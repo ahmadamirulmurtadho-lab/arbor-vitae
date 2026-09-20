@@ -1,0 +1,14 @@
+PASS 013A behavior is retained by the current 013B media owner
+PASS Foto Scan remains one top-level Companion action
+PASS Foto Scan opens explicit Camera or Gallery chooser
+PASS Camera input keeps rear-camera capture intent
+PASS Gallery input deliberately has no capture attribute
+PASS Camera and Gallery feed the same canonical vision pipeline
+PASS Image MIME contract remains JPG PNG WEBP
+PASS 50 MB media cap is unchanged
+PASS 013A does not add in-page video getUserMedia camera capture
+PASS All three personas receive identical Camera Gallery behavior
+PASS Document and voice actions remain present
+PASS Menu resets to main view when closed
+
+MEDIA-GALLERY-013A successor: 12/12 PASS

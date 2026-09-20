@@ -1,0 +1,24 @@
+{
+  "id": "FIN-EQ-001-R2",
+  "date": "2026-08-22",
+  "parent": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_CANDIDATE_2026-08-22.zip",
+  "scope": "Equity current-stock corrective only",
+  "runtime_files_changed": [
+    "public/assets/dashboard-equity-hotfix7i.js",
+    "public/index.html"
+  ],
+  "non_runtime_files_changed": [
+    "tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs",
+    "FIN_EQ_001_R2_QA_2026-08-22.md",
+    "FIN_EQ_001_R2_PATCH_MANIFEST.json"
+  ],
+  "database_changed": false,
+  "auth_rls_changed": false,
+  "deployment_performed": false,
+  "runtime_qa": "NOT RUN",
+  "rollback": "Restore the two runtime files from FIN-EQ-001 parent candidate.",
+  "sha256": {
+    "public/assets/dashboard-equity-hotfix7i.js": "6a87de70c00abd4f0529cf94463375264726b10c40bf908305a7d9e81bbe9e25",
+    "public/index.html": "1e3adfafd1b9bff87a8ba727c2168e3a533bb7a6d9dbba85487e5849f79cc2b8"
+  }
+}

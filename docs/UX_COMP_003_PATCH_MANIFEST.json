@@ -1,0 +1,33 @@
+{
+  "change_id": "UX-COMP-003",
+  "date": "2026-08-24",
+  "title": "Center Control Wake + Hierarchical Return Corrective",
+  "baseline_package": "HCMS_UX_COMP_002_PROPORTIONAL_DESKTOP_HIERARCHICAL_MOBILE_CENTER_CONTROL_CANDIDATE_2026-08-24.zip",
+  "baseline_sha256": "9c9252a800002eef30ebef8bc717c9ba7d34a15b2c363e6b3427cc75bab07259",
+  "founder_decision": "UX-COMP-002 promoted as baseline; direct execution authorized for the two reported center-control defects.",
+  "production_changed": [
+    "public/assets/focus-companion-phone.js",
+    "public/assets/focus-companion-phone.css",
+    "public/index.html"
+  ],
+  "test_added": [
+    "tests/UX_COMP_003_harness.mjs"
+  ],
+  "documentation_added_or_updated": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "docs/PARENT_CURRENT_RELEASE.md",
+    "docs/UX_COMP_003_RELEASE_2026-08-24.md",
+    "docs/UX_COMP_003_QA_2026-08-24.md",
+    "docs/UX_COMP_003_PATCH_MANIFEST.json"
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "auth_change": false,
+  "provider_change": false,
+  "owner_library_change": false,
+  "deployment_performed": false,
+  "browser_runtime_status": "NOT_RUN",
+  "wrangler_dry_run_status": "NOT_RUN_NPM_CI_TIMEOUT",
+  "rollback_sha256": "9c9252a800002eef30ebef8bc717c9ba7d34a15b2c363e6b3427cc75bab07259"
+}

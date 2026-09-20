@@ -1,0 +1,17 @@
+PASS NUM-001 extracts clinically meaningful blood-pressure values
+PASS GROUND-001 rejects unsupported Stage 2 threshold against available evidence
+PASS GROUND-002 accepts evidence-supported Stage 2 threshold
+PASS GROUND-003 Grade-vs-Stage mismatch fails closed instead of presenting unsupported cutoff
+PASS GROUND-004 non-hypertension numeric cutoff is also evidence-bound
+PASS GROUND-005 a search actually used on this turn can satisfy the verification boundary
+PASS CITE-001 unsupported numeric answer does not receive MedlinePlus citation label
+PASS CITE-002 supported numeric answer may retain matching MedlinePlus citation
+PASS LINK-001 verified MedlinePlus link is suppressed for unsupported numeric output
+PASS LINK-002 verified MedlinePlus link is retained when numeric output overlaps its evidence
+PASS EVID-001 MedlinePlus evidence preserves enough summary for classification tables
+PASS PROMPT-001 system contract forbids unsupported numeric filling and requires guideline disambiguation
+PASS WIRE-001 final Ami output passes through deterministic numeric grounding guard
+PASS WIRE-002 MedlinePlus verified links use output-aware claim support
+PASS BUILD-001 current build identity is Corrective 010
+
+RESULT 15 PASS / 0 FAIL

@@ -1,0 +1,11 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const base='public/assets/ami-clinic-kb/';const src=fs.readFileSync('public/assets/companion-ami-knowledge.js','utf8');
+const ctx={window:{},fetch:async(url)=>{const name=String(url).split('/').pop().split('?')[0];return {ok:true,json:async()=>JSON.parse(fs.readFileSync(base+name,'utf8'))};}};vm.createContext(ctx);vm.runInContext(src,ctx);const kb=ctx.window.ACMSCompanionAmiKnowledge;await kb.ensureLoaded();
+let p=0;const t=(n,c)=>{assert.ok(c,n);console.log('PASS',n);p++;};
+t('entry count stage C',kb.getState().entry_count>=169);
+const diet=await kb.search('bagaimana isi piringku dan batas gula garam lemak',{maxEvidence:6});t('Isi Piringku retrieval',diet.evidence.some(e=>e.source_id==='ISI_PIRINGKU_GUIDE'));
+const neuro=await kb.search('jelaskan ganglia basal putamen kaudatus globus pallidus',{maxEvidence:6});t('Netter neuro retrieval',neuro.evidence.some(e=>e.source_id==='NETTER_NEURO_2002'));
+const anatomy=await kb.search('apa beda medial lateral proksimal distal',{maxEvidence:6});t('Terminology lecture retrieval',anatomy.evidence.some(e=>e.source_id==='AMI_REF_LECTURE_001'));
+const organ=await kb.search('apa fungsi sistem limfatik dan organ limfoid',{maxEvidence:6});t('Martini anatomy retrieval',organ.evidence.some(e=>e.source_id==='MARTINI_NATH_9_2012'));
+const prog=JSON.parse(fs.readFileSync(base+'install-progress.json','utf8'));for(const id of ['ISI_PIRINGKU_GUIDE','NETTER_NEURO_2002','MARTINI_NATH_9_2012','AMI_REF_LECTURE_001'])t(`${id} active C`,prog.sources.find(s=>s.source_id===id)?.status==='ACTIVE_STAGE_C');
+console.log(`RESULT ${p}/${p} PASS`);

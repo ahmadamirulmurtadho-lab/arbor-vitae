@@ -1,0 +1,12 @@
+{
+  "dom_ids": 858,
+  "duplicates": [],
+  "local_refs": 176,
+  "missing_refs": [],
+  "public_secret_name_findings": [
+    [
+      "public/config.js",
+      "GEMINI_API_KEY"
+    ]
+  ]
+}

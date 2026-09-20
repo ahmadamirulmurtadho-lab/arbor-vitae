@@ -1,0 +1,267 @@
+/* ACMS v1.6.0-alpha5 — R7-C Desktop Anime Foreground Layer
+ * Character appears only while the desktop sidebar is collapsed (controller gate),
+ * floats above application content, and no longer reserves a sidebar-sized rail.
+ */
+@media screen and (min-width: 900px) {
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    /* Keep headings/content comfortably away from the collapsed-sidebar edge. */
+    padding: 18px clamp(16px, 2.2vw, 30px) 30px clamp(92px, 9.5vw, 150px) !important;
+    box-sizing: border-box !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .workspace-header {
+    padding-left: 0 !important;
+  }
+
+  /* Foreground character layer: above normal content/toasts, below blocking modals/privacy vault. */
+  body[data-anime-package-active]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail:not([hidden]) {
+    position: fixed !important;
+    inset: auto auto 16px 18px !important;
+    z-index: 320 !important;
+    width: clamp(150px, 16vw, 235px) !important;
+    height: min(58dvh, 600px) !important;
+    min-height: 320px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    contain: none !important;
+    transform: translate3d(var(--app-anime-position-x, 0px), var(--app-anime-position-y, 0px), 0) !important;
+    transition: none !important;
+    will-change: transform !important;
+  }
+
+  body[data-anime-package-active]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail .app-anime-character {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: block !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  body[data-anime-package-active]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail .app-anime-character-image {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: block !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    pointer-events: auto !important;
+    cursor: grab !important;
+    user-select: none !important;
+    touch-action: none !important;
+    transform: none !important;
+    transform-origin: 50% 100% !important;
+    filter: none !important;
+    transition: filter 150ms ease !important;
+    will-change: filter !important;
+  }
+
+  body[data-anime-package-active]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail.app-anime-dragging .app-anime-character-image,
+  body[data-anime-package-active]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail .app-anime-character.app-anime-dragging .app-anime-character-image {
+    cursor: grabbing !important;
+    filter:
+      drop-shadow(0 0 11px rgba(255, 194, 120, .98))
+      drop-shadow(0 0 30px rgba(255, 145, 66, .58)) !important;
+  }
+
+  body[data-anime-package-active="feminina"]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail.app-anime-dragging .app-anime-character-image,
+  body[data-anime-package-active="feminina"]
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail .app-anime-character.app-anime-dragging .app-anime-character-image {
+    filter:
+      drop-shadow(0 0 11px rgba(255, 177, 216, .98))
+      drop-shadow(0 0 30px rgba(244, 122, 185, .55)) !important;
+  }
+
+  /* Decorative rail chrome from Packages E/R6-E is intentionally disabled. */
+  #appAnimeRail :is(.app-anime-vignette,.app-anime-shield,.app-anime-ekg,.app-anime-caption) {
+    display: none !important;
+  }
+
+  /* Keep the sidebar-open control reachable even if the character is dragged nearby. */
+  .sidebar-collapsed .sidebar-flyout-toggle {
+    z-index: 410 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appAnimeRail,
+  #appAnimeRail .app-anime-character-image {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  #appAnimeRail { display: none !important; }
+}
+
+
+/* RC25 — Focus First full-background Anime parity.
+ * Full background is a layout state only: use the existing Focus Anime as a free-drag foreground character. */
+@media screen and (min-width: 981px) {
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard.anime-dock-active .focus-content-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding-right: 0 !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard #focusAnimeDock:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    inset: auto auto 16px 18px !important;
+    z-index: 2050 !important;
+    width: clamp(150px, 16vw, 235px) !important;
+    height: min(58dvh, 600px) !important;
+    min-width: 0 !important;
+    min-height: 320px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    contain: none !important;
+    pointer-events: none !important;
+    transform: translate3d(var(--focus-anime-position-x, 0px), var(--focus-anime-position-y, 0px), 0) !important;
+    transition: none !important;
+    will-change: transform !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusAnimeDock .focus-anime-character {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusAnimeDock .focus-anime-character-image {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: block !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    pointer-events: auto !important;
+    cursor: grab !important;
+    user-select: none !important;
+    touch-action: none !important;
+    -webkit-user-drag: none !important;
+    transform: none !important;
+    transform-origin: 50% 100% !important;
+    animation: none !important;
+    filter: none !important;
+    transition: filter 150ms ease !important;
+  }
+
+  body.focus-background-mode #focusAnimeDock.focus-anime-dragging .focus-anime-character-image,
+  body.focus-background-mode #focusAnimeDock .focus-anime-character.focus-anime-dragging .focus-anime-character-image {
+    cursor: grabbing !important;
+    filter:
+      drop-shadow(0 0 11px rgba(255, 194, 120, .98))
+      drop-shadow(0 0 30px rgba(255, 145, 66, .58)) !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active="feminina"]
+  #focusAnimeDock.focus-anime-dragging .focus-anime-character-image,
+  body.focus-background-mode[data-anime-package-active="feminina"]
+  #focusAnimeDock .focus-anime-character.focus-anime-dragging .focus-anime-character-image {
+    filter:
+      drop-shadow(0 0 11px rgba(255, 177, 216, .98))
+      drop-shadow(0 0 30px rgba(244, 122, 185, .55)) !important;
+  }
+
+  body.focus-background-mode #focusAnimeDock :is(
+    .focus-anime-vignette,.focus-anime-shield,.focus-anime-ekg,.focus-anime-caption
+  ) {
+    display: none !important;
+  }
+}
+
+
+/* RC25 print guard for fullscreen Focus Anime. */
+@media print {
+  body.focus-background-mode #focusAnimeDock { display: none !important; }
+}
+
+
+/* RC31R1 — Desktop Feminina visibility corrective.
+ * Runtime evidence: Feminina remains healthy on mobile but can disappear on desktop.
+ * Keep the corrective desktop-only and only force visibility when the controller has
+ * already marked the corresponding Anime surface active. Companion-hidden states remain protected. */
+@media screen and (min-width: 981px) {
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail:not([hidden]),
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail:not([hidden]) .app-anime-character,
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active #appAnimeRail:not([hidden]) .app-anime-character-image {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime"] #focusAnimeDock:not([hidden]),
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime-enter"] #focusAnimeDock:not([hidden]),
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime"] #focusAnimeDock:not([hidden]) .focus-anime-character,
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime-enter"] #focusAnimeDock:not([hidden]) .focus-anime-character,
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime"] #focusAnimeDock:not([hidden]) .focus-anime-character-image,
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime-enter"] #focusAnimeDock:not([hidden]) .focus-anime-character-image {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime"] #focusAnimeDock:not([hidden]),
+  html[data-anime-effective="feminina"] body:not(.focus-background-mode):not(.printing-report)
+  #focusBoard.anime-dock-active[data-focus-companion="anime-enter"] #focusAnimeDock:not([hidden]) {
+    display: block !important;
+  }
+}

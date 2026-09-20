@@ -1,0 +1,60 @@
+/* UX-UI-230 — Active-theme consistency, compact status badges, and dashboard cleanup. */
+
+/* Semantic guidance surfaces inherit the active ACMS theme instead of legacy amber/Senja surfaces. */
+.period-banner,
+.period-banner.warn,
+.notice.warning,
+.planning-warning {
+  background: color-mix(in srgb, var(--panel) 90%, var(--primary-soft) 10%) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+}
+.notice.warning,
+.planning-warning {
+  border-left-color: var(--primary) !important;
+}
+.period-banner p,
+.notice.warning p,
+.planning-warning p {
+  color: var(--muted) !important;
+}
+
+/* Status labels must size to their text, especially in collapsed settings cards on mobile. */
+.status-badge {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: max-content !important;
+  max-width: 100%;
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+#tab-settings .panel-heading > .status-badge {
+  align-self: flex-start;
+  justify-self: start;
+}
+@media screen and (max-width: 760px) {
+  #tab-settings .panel-heading > .status-badge,
+  #tab-settings .settings-grid .status-badge {
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    align-self: flex-start !important;
+    justify-self: start !important;
+  }
+}
+
+/* Settings sub-surfaces and help/version chips also inherit current theme variables. */
+#tab-settings :is(.settings-empty,.settings-row,.account-add-form-enhanced,.catalog-logo-picker,.stamp-current-summary,.treasury-settings-card,.treasury-settings-editor),
+.settings-intro-row .version-badge {
+  background: color-mix(in srgb, var(--panel-strong, var(--panel)) 92%, var(--primary-soft) 8%) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+.period-banner.good {
+  background: color-mix(in srgb, var(--panel) 90%, var(--primary-soft) 10%) !important;
+  border-color: var(--line) !important;
+}

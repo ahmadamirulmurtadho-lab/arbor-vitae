@@ -1,0 +1,27 @@
+{
+  "package": "CORR-RADIO-001-R3",
+  "date": "2026-08-21",
+  "parent": "CORR-RADIO-001-R2",
+  "status": "STATIC_DETERMINISTIC_PASS_READY_FOR_RUNTIME_QA",
+  "files": [
+    {
+      "path": "public/assets/companion-chat-actions.js",
+      "before_sha256": "2ac5301ab5ab7eb18d55dddb406b6183fd07a4e3972a61d56b72a3142ca7c23d",
+      "after_sha256": "9a73b91d5a8fd4ad0dea7f432e9ee93f7d2adc366fde11365dcd763b140073e9"
+    },
+    {
+      "path": "public/index.html",
+      "before_sha256": "00d2b5ad4945658d11789287ed267f0150c6823b11c02f5bfb79e65c7e460a87",
+      "after_sha256": "524bf553cf8e6ffaea8809a3b888842512579b29d29db37d04243e0035204a2e"
+    },
+    {
+      "path": "tests/CORR_RADIO_001_R3_tool_error_harness.mjs",
+      "before_sha256": "ABSENT",
+      "after_sha256": "df4a8c58f932e4ac21f5662ae8563be4fce01c8303dc0dedc0f3c57701387573"
+    }
+  ],
+  "qa_report": "CORR_RADIO_001_R3_QA_2026-08-21.md",
+  "invite_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "db_rls_impact": "NONE",
+  "deployment": "NOT_RUN"
+}

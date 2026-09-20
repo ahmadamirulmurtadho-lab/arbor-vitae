@@ -1,0 +1,26 @@
+{
+  "id": "CAPABILITY-UNBLOCK-001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_AMI_CHAT_UI_INTERACTION_R1_CANDIDATE_2026-08-21",
+  "files": [
+    {
+      "path": "public/assets/ai-maintainer-companion-map.js",
+      "sha256": "e515f89d457376422d71293fe4a60b05fb6df6f639b81df8bbccab966453fcfc"
+    },
+    {
+      "path": "public/assets/focus-board.js",
+      "sha256": "4d194b9cbc2ea3fb90447b56f508f56ad0c03e26ea14d61823579c67c922db28"
+    },
+    {
+      "path": "tests/CAPABILITY_UNBLOCK_001_harness.mjs",
+      "sha256": "79e2a4bd77962d3f091f488f37a25b74b85a9b0c1638313006a7d4a029c74c9f"
+    },
+    {
+      "path": "CAPABILITY_UNBLOCK_001_QA_2026-08-21.md",
+      "sha256": "01ed38b94e5aa772c35e39fe2f8ba0ae93b8776e17514f15f432eb0c5696e9c7"
+    }
+  ],
+  "db_schema_change": false,
+  "rls_change": false,
+  "invite_no_touch": true
+}

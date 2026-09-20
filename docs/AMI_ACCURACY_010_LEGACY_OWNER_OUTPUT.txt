@@ -1,0 +1,22 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001B_WORKER",
+  "passed": 5,
+  "total": 8,
+  "failed": [
+    {
+      "name": "printed page is primary and PDF trace remains",
+      "pass": false,
+      "detail": "Jawaban klinis.\n\n📚 Rujukan:\n• Robbins\n• Demam Typhoid"
+    },
+    {
+      "name": "slide locator is not mislabeled PDF",
+      "pass": false,
+      "detail": "Jawaban klinis.\n\n📚 Rujukan:\n• Robbins\n• Demam Typhoid"
+    },
+    {
+      "name": "single source block",
+      "pass": false,
+      "detail": "Jawaban klinis.\n\n📚 Rujukan:\n• Robbins\n• Demam Typhoid"
+    }
+  ]
+}

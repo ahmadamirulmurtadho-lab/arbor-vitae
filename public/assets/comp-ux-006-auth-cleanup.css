@@ -1,0 +1,116 @@
+/* COMP-UX-006 + AUTH-CLEANUP-002
+ * Presentation-only corrective: registration/login visual parity, Paper-first Companion,
+ * and hidden chat scroll chrome while preserving native scrolling.
+ */
+
+#registrationView {
+  --auth-accent: #944713;
+  --auth-accent-strong: #6f310b;
+  --auth-card-text: #2c1c2a;
+  --auth-card-muted: #6f5b6d;
+  --auth-card-border: rgba(148, 71, 19, 0.22);
+  --auth-focus: rgba(148, 71, 19, 0.23);
+}
+
+#registrationView[data-login-theme="feminina"] {
+  --auth-accent: #b33b78;
+  --auth-accent-strong: #7f285c;
+  --auth-card-border: rgba(179, 59, 120, 0.23);
+  --auth-focus: rgba(179, 59, 120, 0.22);
+}
+
+#registrationView[data-login-theme="neon"] {
+  --auth-accent: #2b7ee8;
+  --auth-accent-strong: #1457ad;
+  --auth-card-border: rgba(92, 160, 244, 0.25);
+  --auth-focus: rgba(43, 126, 232, 0.22);
+}
+
+#registrationView:not(.hidden) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left)) !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: auto !important;
+  background-color: #1d1715 !important;
+  background-image: url("./acms-background.jpg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+#registrationView[data-login-background="masculina"] {
+  background-image: url("./anime/masculina/experience-background-approved.png") !important;
+}
+
+#registrationView[data-login-background="feminina"] {
+  background-image: url("./anime/feminina/experience-background-approved.png") !important;
+}
+
+#registrationView .auth-form-stage {
+  box-sizing: border-box !important;
+  width: clamp(336px, 30vw, 392px) !important;
+  max-width: calc(100vw - 20px) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+#registrationView .auth-card {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 392px !important;
+  min-height: clamp(520px, 82dvh, 704px) !important;
+  margin: 0 auto !important;
+  border-radius: 12px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#registrationView .auth-card::before,
+#registrationView .auth-card::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#registrationView .form-grid {
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+#registrationView input {
+  min-height: 46px !important;
+}
+
+/* Native wheel, touchpad, touch, keyboard and programmatic scrolling remain active. */
+.companion-chat-messages,
+.companion-chat-guide-groups {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.companion-chat-messages::-webkit-scrollbar,
+.companion-chat-guide-groups::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+@media (max-width: 520px) {
+  #registrationView .auth-form-stage {
+    width: min(392px, calc(100vw - 20px)) !important;
+  }
+  #registrationView .auth-card {
+    min-height: min(704px, calc(100dvh - 16px)) !important;
+  }
+}

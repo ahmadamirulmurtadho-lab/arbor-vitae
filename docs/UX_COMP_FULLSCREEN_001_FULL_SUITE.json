@@ -1,0 +1,307 @@
+[
+  {
+    "test": "AI_PROVIDER_OBSERVABILITY_001E_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AI_PROVIDER_RESILIENCE_001A_R1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AI_PROVIDER_RESILIENCE_001A_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AI_PROVIDER_RESILIENCE_001B_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AI_PROVIDER_RESILIENCE_001C_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AI_PROVIDER_ROUTER_001D_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AM2_C1_reload_identity_language_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AM2_C1_worker_runtime_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AM2_C2_fast_execution_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AMI_CHAT_002_R2_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AMI_CLINIC_KB_001_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_SOURCE_COVERAGE_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_STAGE_A_CONTRACT_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_STAGE_A_PERSONAL_HEALTH_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_STAGE_B_PHYSIOLOGY_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_STAGE_C_ANATOMY_NUTRITION_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_CLINIC_KB_002_STAGE_D_CLINICAL_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_LOCAL_001_R1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AMI_MEDLINEPLUS_001A_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_MEDLINEPLUS_001B_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_OWNER_LIBRARY_RUNTIME_001A_R1_CITATION_RELEVANCE_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_OWNER_LIBRARY_RUNTIME_001A_R2_CITATION_INTENT_CLEAN_UX_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_OWNER_LIBRARY_RUNTIME_001A_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AMI_SOURCE_CONTEXT_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "ARCH_CLEANUP_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "ARCH_INVENTORY_001_UX_COMP_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AUTH_CORR_01_session_provisioning_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "AUTH_CORR_02_invite_finalization_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "AUTH_OPT_003_login_resilience_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "BG_ALARM_PUSH_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "BUG_COMP_004_followup_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CAL_001_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "CAL_ALARM_001_R1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "CAPABILITY_UNBLOCK_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CLINIC_EDU_MAINTAINER_P1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "COMP_MULTI_001_compound_planning_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "COMP_MUSIC_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CORR_AMI_CLINIC_KB_001_R1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "CORR_AMI_GEMINI_SEARCH_ROUTER_R2_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CORR_CAL_001_R1_runtime_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "CORR_MEM_FIFI_001_R1_routing_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "DASHBOARD_SLIDE_ORDER_001_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "FIN_EQ_001_equity_actual_snapshot_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "INLINE_PERSONALIZATION_EDIT_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "LANG_CAPITALIZATION_001_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "MEM_CANON_IMPORT_003_R1_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "MEM_FIFI_001_longitudinal_recall_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "PRIV_AI_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "REMOVE_RADIO_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "TREASURY_CARD_EDIT_001_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "UX_CLASSIC_PERSONA_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "UX_COMP_FULLSCREEN_001_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "WP_01_hybrid_confidence_arbitration_harness.mjs",
+    "pass": true,
+    "code": 0
+  },
+  {
+    "test": "ai_maintainer_am1_static_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "system_maintainer_am2_static_harness.mjs",
+    "pass": false,
+    "code": 1
+  },
+  {
+    "test": "system_maintainer_am2_worker_runtime_harness.mjs",
+    "pass": false,
+    "code": 1
+  }
+]

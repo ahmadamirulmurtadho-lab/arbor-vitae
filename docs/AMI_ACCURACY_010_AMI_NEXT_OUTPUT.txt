@@ -1,0 +1,27 @@
+PASS R2 stores four message objects
+PASS R2 message payload does not contain plaintext clinical content
+PASS authorized vault decrypt restores exact message order/content
+PASS state counts encrypted messages
+PASS 30-day half-life deletes oldest 50 percent
+PASS half-life deletion is oldest-first
+PASS manual user clear purges remaining vault messages
+PASS manual clear leaves empty vault state
+PASS H+7 subscription expiry performs full purge
+PASS H+7 full purge removes all messages
+PASS expired subscription remains intact during H+7 grace period
+PASS H+7 grace does not delete conversation early
+PASS renewal before H+7 cancels expiry full purge
+PASS renewed account retains clinical history
+PASS retention policy exposes Founder-approved 30-day half-life and H+7 purge
+PASS Dokter Ami input has no arbitrary maxlength and uses long-form textarea
+PASS provider no longer truncates Ami message to 4000 characters
+PASS Command drawer lists all approved medical API tools
+PASS user and Administrator clinical-history clear controls are present
+PASS Worker routes and scheduled retention are wired
+PASS Administrator vault endpoint exposes metadata/clear controls but not chat content
+PASS generic unknown-source fallback is exactly Rujukan Ami
+PASS page/locator output is gated by explicit page-detail request
+PASS verified medical source links render one per line
+PASS Dokter Ami clinical vault uses a dedicated private R2 bucket binding
+PASS Ami client restores and tracks persistent vault state
+RESULT 26/26 PASS

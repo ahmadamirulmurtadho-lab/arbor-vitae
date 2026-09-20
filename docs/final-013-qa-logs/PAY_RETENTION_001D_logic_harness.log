@@ -1,0 +1,11 @@
+PASS retention is fixed at 30 days
+PASS pending review has no retention anchor
+PASS hold has no retention anchor
+PASS approved uses reviewed_at
+PASS rejected uses reviewed_at
+PASS auto active uses activated_at
+PASS resolved proof is not eligible one millisecond before 30d
+PASS resolved proof becomes eligible at 30d
+PASS delete_after is exactly 30d from resolution
+PASS pending remains ineligible even long after submission
+PAY-RETENTION-001D LOGIC: 10/10 PASS

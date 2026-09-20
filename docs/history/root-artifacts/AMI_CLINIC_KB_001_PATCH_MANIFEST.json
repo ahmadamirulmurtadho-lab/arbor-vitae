@@ -1,0 +1,86 @@
+{
+  "package_id": "AMI-CLINIC-KB-001",
+  "title": "Source-Bounded Clinic Knowledge Runtime + Initial Cardiovascular and AKG Module",
+  "date": "2026-08-22",
+  "parent": "ACMS_HCMS_LANG_CAPITALIZATION_001_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "60ac766085f33bab0e511e74f98c986ef92922cb56cdfe7fe263419af10bae8c",
+  "scope": [
+    "Add lightweight static JSON knowledge runtime for Dokter Ami Klinik",
+    "Initial cardiovascular educational knowledge from approved lecture materials",
+    "Structured Kemenkes AKG 2019 Table 1 lookup for age/sex nutrition reference",
+    "Source-first / no-source-no-claim guard before Gemini",
+    "Deterministic public source footer based only on retrieved evidence",
+    "Hide lecture identity from public assets; keep full provenance only in build package internal registry"
+  ],
+  "out_of_scope": [
+    "Human handoff / Dokter Ami dan Tim inbox",
+    "System Maintainer feature control",
+    "Community/social",
+    "DB migration",
+    "RLS changes",
+    "diagnosis or prescribing",
+    "full extraction of all textbooks"
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "auth_invite_change": false,
+  "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "database_byte_identical": true,
+  "changed_files": [
+    {
+      "path": "AMI_CLINIC_KB_001_INTERNAL_SOURCE_REGISTRY.json",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "5bd60f04b9087181278d7a1beda3cc00b6583b893442fbcd7b96c003a251c1d4"
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/akg-2019.json",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "cfa04dc5c583513497a97cc470e9860f8e720856136564471107cf9fce476ae4"
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/knowledge-cardiovascular-001.json",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "951d17ea751b6ebdc7261b4d9e1b5000380b71c24eae8605ff7a84ec44a33ce3"
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/sources.json",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "fad99cd72f18f470f17f6d9788b1310277d737ffeb34d8542295d990126ee3ca"
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "change": "modified",
+      "parent_sha256": "6df750ed90cdc7bf749128985854a80bcf2945265100b53336e7cc161eaf8219",
+      "candidate_sha256": "2ef5c7ead984b747ca519ba1a11d49263bdee6a1134431b5ca37bcb969c0b5eb"
+    },
+    {
+      "path": "public/assets/companion-ami-knowledge.js",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "3809e4e8154d2ae0119a97b884abbebf1309676239d8a917e0490cb01d4fe20e"
+    },
+    {
+      "path": "public/index.html",
+      "change": "modified",
+      "parent_sha256": "978de508aded819482873ebebab2f3c764f5aac3f70fbb486536a50992fa9427",
+      "candidate_sha256": "2942c2bb96df851082fef92d2d31605a8d93111c50b4f79eea7c834f1752e81d"
+    },
+    {
+      "path": "tests/AMI_CLINIC_KB_001_harness.mjs",
+      "change": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "6595f39202d9ca13a74ced9be4316288743b8d62cef1598bc1a2ab2c6c5f837c"
+    },
+    {
+      "path": "worker/index.js",
+      "change": "modified",
+      "parent_sha256": "5e6469c126e5fa9594c1550cb481f51e0bb8761a726c8d2fe821a2c407d16697",
+      "candidate_sha256": "b3711fc88070abce1e37b369f66fae584df81ebbed67f026cb85d427e1c53705"
+    }
+  ],
+  "rollback": "Redeploy exact parent candidate. No database rollback is required because no DB/RLS migration is included."
+}

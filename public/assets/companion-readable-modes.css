@@ -1,0 +1,165 @@
+/* COMP-UX-004 — Companion Readability, Theme Modes & Full Chat Simplification.
+   Scope: presentation + local display preference only. No finance/auth/provider/storage behavior. */
+
+.focus-companion-panel{
+  --companion-reading-bg:#0d1824;
+  --companion-reading-surface:#142438;
+  --companion-reading-surface-2:#192b42;
+  --companion-reading-text:#f5f9ff;
+  --companion-reading-muted:#bcc9d8;
+  --companion-reading-line:#38506b;
+  --companion-reading-accent:#6ab8ff;
+  --companion-reading-accent-strong:#2d79ba;
+  --companion-reading-user:#203a55;
+  --companion-reading-shadow:0 16px 38px rgba(0,0,0,.18);
+}
+body[data-companion-appearance="classic"][data-acms-theme="neon"] .focus-companion-panel{
+  --companion-reading-bg:#0b1624;--companion-reading-surface:#12243a;--companion-reading-surface-2:#172c45;
+  --companion-reading-text:#f4f9ff;--companion-reading-muted:#b8c9dc;--companion-reading-line:#365473;
+  --companion-reading-accent:#66b7ff;--companion-reading-accent-strong:#2b78bd;--companion-reading-user:#173b5b;
+}
+body[data-companion-appearance="classic"][data-acms-theme="senja"] .focus-companion-panel{
+  --companion-reading-bg:#251710;--companion-reading-surface:#342116;--companion-reading-surface-2:#40291b;
+  --companion-reading-text:#fff8f1;--companion-reading-muted:#dec7b2;--companion-reading-line:#75513a;
+  --companion-reading-accent:#f1ad6a;--companion-reading-accent-strong:#a75b24;--companion-reading-user:#52311d;
+}
+body[data-companion-appearance="classic"][data-acms-theme="feminina"] .focus-companion-panel,
+body[data-companion-appearance="classic"][data-anime-theme-active="feminina"] .focus-companion-panel{
+  --companion-reading-bg:#24141f;--companion-reading-surface:#351d2d;--companion-reading-surface-2:#422438;
+  --companion-reading-text:#fff8fc;--companion-reading-muted:#e3c2d2;--companion-reading-line:#754a61;
+  --companion-reading-accent:#ef96bd;--companion-reading-accent-strong:#a85279;--companion-reading-user:#54283f;
+}
+body[data-companion-appearance="classic"][data-anime-theme-active="masculina"] .focus-companion-panel{
+  --companion-reading-bg:#18202a;--companion-reading-surface:#222d39;--companion-reading-surface-2:#2b3846;
+  --companion-reading-text:#fbf8f2;--companion-reading-muted:#d7c9b7;--companion-reading-line:#665849;
+  --companion-reading-accent:#e5a15d;--companion-reading-accent-strong:#9a5e28;--companion-reading-user:#443324;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-panel{
+  --companion-reading-bg:#f3eee5;--companion-reading-surface:#fffdf8;--companion-reading-surface-2:#f8f3e9;
+  --companion-reading-text:#27231e;--companion-reading-muted:#6e665c;--companion-reading-line:#d5ccbe;
+  --companion-reading-accent:#405f7c;--companion-reading-accent-strong:#294a67;--companion-reading-user:#e8eef3;
+  --companion-reading-shadow:0 14px 34px rgba(49,39,27,.10);
+}
+body[data-companion-appearance="paper"][data-acms-theme="neon"] .focus-companion-panel{--companion-reading-accent:#2f6394;--companion-reading-accent-strong:#214b72;--companion-reading-user:#e7eff7}
+body[data-companion-appearance="paper"][data-acms-theme="senja"] .focus-companion-panel{--companion-reading-accent:#8a4c20;--companion-reading-accent-strong:#643717;--companion-reading-user:#f5e9dd}
+body[data-companion-appearance="paper"][data-acms-theme="feminina"] .focus-companion-panel,
+body[data-companion-appearance="paper"][data-anime-theme-active="feminina"] .focus-companion-panel{--companion-reading-accent:#8e4b68;--companion-reading-accent-strong:#68364c;--companion-reading-user:#f5e7ed}
+body[data-companion-appearance="paper"][data-anime-theme-active="masculina"] .focus-companion-panel{--companion-reading-accent:#7d552d;--companion-reading-accent-strong:#5f4021;--companion-reading-user:#f2eadf}
+
+body[data-companion-appearance] .focus-companion-panel{
+  --companion-screen-surface:var(--companion-reading-bg);
+  --companion-text:var(--companion-reading-text);
+  --companion-muted:var(--companion-reading-muted);
+  --companion-line:var(--companion-reading-line);
+  --companion-accent:var(--companion-reading-accent);
+  --companion-accent-strong:var(--companion-reading-accent-strong);
+  --companion-soft:color-mix(in srgb,var(--companion-reading-accent) 12%,transparent);
+}
+body[data-companion-appearance] .focus-companion-screen::after{opacity:.10}
+body[data-companion-appearance="paper"] .focus-companion-screen::after{opacity:.025;background:linear-gradient(154deg,rgba(255,255,255,.18),transparent 40%)}
+body[data-companion-appearance] :is(.companion-chat-app,.companion-ami-app,.companion-settings-app){background:var(--companion-reading-bg)!important;color:var(--companion-reading-text)!important}
+body[data-companion-appearance] :is(.companion-chat-message-body,.companion-chat-mini-button,.companion-chat-persona,.companion-chat-consent,.companion-character-stage,.ami-panel,.ami-supporting div,.ami-result-row,.ami-command-menu,.companion-settings-row,.companion-settings-toggle,.companion-screen-zoom-button,.companion-screen-zoom-value,.companion-settings-status){
+  background:var(--companion-reading-surface)!important;color:var(--companion-reading-text)!important;border-color:var(--companion-reading-line)!important;box-shadow:none;
+}
+body[data-companion-appearance] :is(.companion-chat-message-role,.companion-chat-status,.companion-character-copy small,.companion-chat-guide-heading span,.companion-chat-guide-note,.ami-header span,.ami-panel-title small,.ami-field,.ami-profile-status,.ami-akg-status,.ami-wellness-note,.ami-command-option span,.ami-command-note,.companion-settings-header span,.companion-settings-row small,.companion-settings-note){color:var(--companion-reading-muted)!important}
+body[data-companion-appearance] :is(.companion-chat-title-row small,.ami-header small,.companion-settings-header small,.ami-command-drawer>summary){color:var(--companion-reading-accent)!important}
+body[data-companion-appearance] .companion-chat-message.is-user .companion-chat-message-body{background:var(--companion-reading-user)!important;border-color:color-mix(in srgb,var(--companion-reading-accent) 48%,var(--companion-reading-line))!important}
+body[data-companion-appearance] .companion-chat-input,
+body[data-companion-appearance] :is(.ami-field input,.ami-field select){background:var(--companion-reading-surface)!important;color:var(--companion-reading-text)!important;border-color:var(--companion-reading-line)!important}
+body[data-companion-appearance] :is(.companion-chat-input,.ami-field input)::placeholder{color:color-mix(in srgb,var(--companion-reading-muted) 82%,transparent)!important}
+body[data-companion-appearance] .companion-chat-input:focus,
+body[data-companion-appearance] :is(.ami-field input,.ami-field select):focus{border-color:var(--companion-reading-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--companion-reading-accent) 18%,transparent)!important}
+body[data-companion-appearance] :is(.companion-chat-send,.ami-submit,.ami-chat-button,.companion-settings-toggle.is-on){background:var(--companion-reading-accent)!important;color:#fff!important}
+body[data-companion-appearance="paper"] :is(.companion-chat-send,.ami-submit,.ami-chat-button,.companion-settings-toggle.is-on){color:#fff!important}
+body[data-companion-appearance] .companion-character-glow{opacity:.35;filter:blur(8px)}
+body[data-companion-appearance="paper"] .companion-character-glow{opacity:.14}
+body[data-companion-appearance="paper"] .companion-character-stage{background:var(--companion-reading-surface-2)!important}
+
+/* Minimum readable type scale across the compact phone surface. */
+body[data-companion-appearance] .companion-chat-message-body{font-size:max(.64rem,10px);line-height:1.58}
+body[data-companion-appearance] .companion-chat-message-role{font-size:max(.48rem,8px)}
+body[data-companion-appearance] .companion-chat-input{font-size:max(.64rem,11px);line-height:1.35}
+body[data-companion-appearance] .companion-chat-status{font-size:max(.49rem,8px)}
+body[data-companion-appearance] .ami-command-option span{font-size:max(.45rem,8px);line-height:1.45}
+body[data-companion-appearance] .ami-command-option strong{font-size:max(.52rem,9px)}
+
+/* Companion settings — explicit display choice. */
+.companion-appearance-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-top:8px}
+.companion-appearance-choice{min-height:42px;padding:8px 9px;border:1px solid var(--companion-reading-line,var(--companion-line));border-radius:12px;background:var(--companion-reading-surface,var(--companion-screen-surface));color:var(--companion-reading-text,var(--companion-text));font:inherit;cursor:pointer;text-align:left}
+.companion-appearance-choice strong{display:block;font-size:.61rem}
+.companion-appearance-choice small{display:block!important;margin-top:2px!important;font-size:.47rem!important;line-height:1.32!important;color:var(--companion-reading-muted,var(--companion-muted))!important}
+.companion-appearance-choice.is-active{border-color:var(--companion-reading-accent,var(--companion-accent));box-shadow:0 0 0 2px color-mix(in srgb,var(--companion-reading-accent,var(--companion-accent)) 18%,transparent)}
+
+/* Full Chat mode — deliberately simple, reading-first, and consistent across Fifi/Fafa/Ami. */
+@media screen {
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-shell,
+  body.companion-immersive-mode #amiChatShell:not([hidden]){
+    width:100%;max-width:none;margin:0;grid-template-rows:auto minmax(0,1fr) auto;
+    padding:max(16px,env(safe-area-inset-top)) max(20px,calc((100vw - 920px)/2)) max(18px,env(safe-area-inset-bottom));gap:10px;
+    background:var(--companion-reading-bg)!important;
+  }
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-character-stage,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-character-stage{display:none!important}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-character-header,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-character-header{min-height:0!important;padding:0 0 10px;border-bottom:1px solid var(--companion-reading-line)}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-title-row,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-title-row{align-items:center}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-title-row small,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-title-row small{font-size:.72rem;letter-spacing:.08em}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-title-row strong,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-title-row strong{font-size:1.12rem}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-mini-button,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-mini-button{min-height:34px;padding:6px 10px;border-radius:9px;font-size:.72rem}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-messages,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-messages{gap:12px;padding:14px 0 18px;scroll-padding-bottom:24px}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message{width:min(100%,800px);max-width:min(100%,800px)}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message.is-user,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message.is-user{width:min(86%,680px);max-width:min(86%,680px)}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message-role,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message-role{padding-inline:3px;font-size:.72rem;color:var(--companion-reading-muted)!important}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message-body,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message-body{padding:5px 2px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;font-size:clamp(.98rem,1.2vw,1.08rem);line-height:1.72;color:var(--companion-reading-text)!important}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message.is-user .companion-chat-message-body,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message.is-user .companion-chat-message-body{padding:10px 13px;border:1px solid var(--companion-reading-line)!important;border-radius:16px;background:var(--companion-reading-user)!important}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-footer,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-footer{padding-top:10px;border-top:1px solid var(--companion-reading-line);background:var(--companion-reading-bg)}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-status,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-status{font-size:.72rem}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-input,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-input{height:50px;padding:11px 14px;border-radius:14px;font-size:1rem}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-send,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-send{width:50px;min-width:50px;height:50px;border-radius:14px;font-size:1.05rem}
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .ami-command-bar{width:min(100%,920px);margin:0 auto}
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .ami-command-drawer>summary{min-height:34px;padding:7px 10px;font-size:.72rem;background:transparent;border-color:var(--companion-reading-line)}
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .ami-command-menu{margin-top:5px;padding:8px;border-radius:12px;box-shadow:var(--companion-reading-shadow)}
+}
+@media screen and (max-width:720px){
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-shell,
+  body.companion-immersive-mode #amiChatShell:not([hidden]){padding:max(12px,env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));gap:7px}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-title-row,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-title-row{align-items:flex-start;gap:8px}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-header-actions,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-header-actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message{width:100%;max-width:100%}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message.is-user,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message.is-user{width:90%;max-width:90%}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-message-body,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-message-body{font-size:.96rem;line-height:1.65}
+  body.companion-immersive-mode :is(#companionAppFifi.is-active,#companionAppFafa.is-active) .companion-chat-input,
+  body.companion-immersive-mode #amiChatShell:not([hidden]) .companion-chat-input{font-size:16px}
+}
+
+/* Remove translucent/blur-heavy Companion overlays that reduce legibility. */
+body[data-companion-appearance] .companion-chat-guide{
+  background:var(--companion-reading-surface)!important;border-color:var(--companion-reading-line)!important;color:var(--companion-reading-text)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:var(--companion-reading-shadow)!important;
+}
+body[data-companion-appearance] :is(.companion-chat-guide-note,.companion-chat-guide-group,.companion-chat-guide-examples button){
+  background:var(--companion-reading-surface-2)!important;border-color:var(--companion-reading-line)!important;color:var(--companion-reading-text)!important;
+}
+body[data-companion-appearance] .ami-command-bar{background:var(--companion-reading-bg)!important}
+body[data-companion-appearance] .ami-command-drawer{background:var(--companion-reading-surface)!important;border-color:var(--companion-reading-line)!important}
+body[data-companion-appearance] .ami-command-option{background:var(--companion-reading-surface-2)!important;color:var(--companion-reading-text)!important;border-color:var(--companion-reading-line)!important}

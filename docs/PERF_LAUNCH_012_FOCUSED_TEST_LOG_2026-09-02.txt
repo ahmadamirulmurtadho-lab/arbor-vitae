@@ -1,0 +1,135 @@
+=== PERF_LAUNCH_012 ===
+PASS 012 build identity is synchronized across HTML Worker and service worker
+PASS version endpoint reports PERF-LAUNCH-012 work package
+PASS existing auth boot gate remains canonical and staging is additive after it
+PASS login registration payment and recovery CSS remain render-critical
+PASS 25 app-only styles are removed from anonymous critical path without deferring auth/payment CSS
+PASS deferred styling preloads on real auth intent/restored sessions and never gates auth controls
+PASS LCP character is early-discovered and explicitly high priority
+PASS hidden app companion characters use optimized native-lazy assets
+PASS four-frame rotation preload is removed from startup but retained for actual interaction/state transitions
+PASS modern image derivatives exist and materially reduce source bytes while originals remain available for rollback
+PASS login/app anime backgrounds use responsive modern-format derivatives
+PASS login and account-creation reliability contracts remain present
+PASS Referral Paywall 009 server contract remains present
+PASS initial anime runtime no longer references heavyweight canonical PNG frames directly
+RESULT 14/14 PASS
+=== REGISTRATION_HANDOFF ===
+PASS post-registration continuation has an explicit payment/access-recovery terminal branch
+PASS access-allowed registration continues through Privacy/PIN and into the app
+PASS finishRegistration no longer ends at access check without a visible terminal transition
+PASS post-create recovery has an explicit non-ordinary registration UI state
+PASS provisional verification truthfully states that account creation already succeeded
+PASS post-create session recovery remains idempotent and visibly distinct from fresh signup
+PASS recovery locks identity/referral fields so retry cannot silently become a second signup
+PASS registration view re-synchronizes recovery state whenever it is reopened
+PASS Privacy/PIN failure routes to a visible login recovery notice rather than hidden registration text
+PASS server-side truthful partial-success registration contract is preserved
+PASS registration recovery notice remains exposed as a status region
+RESULT 11/11 PASS
+=== AUTH_OPT_003 ===
+{
+  "ok": true,
+  "bounded_retry": true,
+  "invalid_credentials_no_retry": true,
+  "rate_limit_no_retry": true,
+  "provisional_session_preserved": true,
+  "verification_retry_without_second_password_grant": true,
+  "identity_mismatch_rejected": true,
+  "rotated_token_preserved": true,
+  "invitation_flow_removed": true
+}
+=== REFERRAL_PAYWALL_009 ===
+REFERRAL_PAYWALL_BYPASS_009 PASS: 31/31
+=== REFERRAL_001B ===
+REFERRAL-001B PASS — 41 assertions
+=== PAY_RETENTION ===
+PAY-RETENTION-001D: 47/47 PASS
+=== PAY_RETENTION_LOGIC ===
+PASS retention is fixed at 30 days
+PASS pending review has no retention anchor
+PASS hold has no retention anchor
+PASS approved uses reviewed_at
+PASS rejected uses reviewed_at
+PASS auto active uses activated_at
+PASS resolved proof is not eligible one millisecond before 30d
+PASS resolved proof becomes eligible at 30d
+PASS delete_after is exactly 30d from resolution
+PASS pending remains ineligible even long after submission
+PAY-RETENTION-001D LOGIC: 10/10 PASS
+=== CORRECTIVE_006 ===
+PASS composer plus is compact and vertically aligned while input remains dominant
+PASS ephemeral media exposes a real attachment turn without consuming the temporary source
+PASS Dokter Ami allows attachment-only send and uses attachment context internally
+PASS Fifi/Fafa allow attachment-only send as a real user turn
+PASS attachment-only generic chat requests consent before appending a duplicate turn
+PASS audio trace spans browser capture through transcript preview without content logging
+PASS MediaRecorder chooses a supported audio MIME and keeps one request id across capture/transcription
+PASS server returns metadata-only transcription diagnostics
+PASS Gemini normalizes browser codec MIME before inline audio request
+PASS Fifi neutral greeting is close but non-romantic
+PASS temporary source remains fixed at 30 minutes
+PASS Corrective 006 assets have explicit cache busting
+
+CORRECTIVE-006-STAGE2: 12/12 PASS
+=== AMI_MEDICAL_PROVENANCE ===
+PASS QUERY-001 formatting instructions removed
+PASS PMID-001 explicit form detected
+PASS PMID-002 explicit form detected
+PASS PMID-003 explicit form detected
+PASS PMID-004 explicit form detected
+PASS PMID-005 explicit form detected
+PASS PMID-006 malformed identifier fails closed
+PASS PMID-007 zero identifier fails closed
+PASS ROUTE-001 explicit PMID always routes exact
+PASS ROUTE-002 article follow-up requires source verification
+PASS ATOM-001 exact fixture metadata is atomic
+PASS ATOM-002 mismatched result UID fails closed
+PASS ATOM-003 mismatched article PMID fails closed
+PASS ATOM-004 mismatched summary UID set fails closed
+PASS ATOM-005 invalid DOI fails closed
+PASS ATOM-006 PMID zero never creates a record
+PASS EXACT-001 lookup calls ESummary directly
+PASS EXACT-002 exact mismatch never trusts requested identity
+PASS EXACT-003 not-found exact PMID is honest
+PASS CONTENT-001 abstract XML maps content by exact PMID
+PASS CONTENT-002 foreign PMID content is rejected
+PASS CONTENT-003 unavailable abstract preserves metadata only
+PASS CONTENT-004 available abstract is attached atomically
+PASS CONTENT-005 metadata-only route discards model claims
+PASS CONTENT-006 verified-content route rejects another PMID
+PASS CONTENT-007 verified-content route may cite same PMID
+PASS CONTENT-008 unbound follow-up fails before network
+PASS INCIDENT-001 three PubMed records remain internally consistent
+PASS INCIDENT-002 deterministic renderer owns literature output
+PASS MERGE-001 verified external evidence cannot be starved
+PASS MERGE-002 verified external duplicate wins stale local
+PASS EVIDENCE-001 PubMed evidence marks metadata-only scope
+PASS LINK-001 valid PMID produces exact HTTPS URL
+PASS LINK-002 malformed PMID produces no URL
+PASS LINK-003 valid RxCUI produces exact official record URL
+PASS LINK-004 malformed RxCUI produces no URL
+PASS LINK-005 OpenMedCalc only exposes audited source
+PASS LINK-006 openFDA record URL binds dataset and identifier
+PASS LINK-007 javascript URL rejected
+PASS LINK-008 data URL rejected
+PASS LINK-009 malicious official-looking URL rejected
+PASS LINK-010 LLM cannot overwrite canonical URL
+PASS LINK-011 verified source list is generated from canonical record
+PASS OMC-001 null score is not coerced to zero
+PASS OMC-002 false score is not coerced to zero
+PASS OMC-003 numeric result retains verified official source
+PASS RX-001 ambiguous RxCUI fails closed
+PASS RX-002 canonical RxCUI and properties stay atomic
+PASS FDA-001 missing upstream label identifier is not fabricated
+PASS FDA-002 valid record source is bound to same identifier
+PASS FDA-003 zero total remains zero
+PASS UI-001 response bridge carries only structured verified sources
+PASS UI-002 message body remains textContent-sanitized
+PASS UI-003 verified links use DOM anchor and new-tab isolation
+PASS UI-004 client rejects non-HTTPS structured link
+PASS INDEX-001 server returns combined verified medical link contract
+PASS INDEX-002 sanitized final replaces medical raw history steps
+PASS INDEX-003 medical request blocks generic search fallback
+PASS INDEX-004 exact PMID provider input excludes prior model history
+AMI-MEDICAL-PROVENANCE-001: 59/59 PASS

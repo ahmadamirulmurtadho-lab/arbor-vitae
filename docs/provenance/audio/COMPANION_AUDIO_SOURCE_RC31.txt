@@ -1,0 +1,20 @@
+ACMS Companion Audio Source Notes — RC31
+Date: 2026-08-14
+
+Runtime audio files:
+- companion-boot.wav — existing ACMS local boot chime preserved from RC29/RC30R1.
+- companion-click.wav — existing ACMS local UI click preserved from RC29/RC30R1.
+- companion-arrival-male.wav — new RC31 local synthesized male arrival voice saying:
+  "A C M S. Your personal companion."
+
+Arrival voice generation:
+- Generated locally for ACMS with eSpeak male English voice and post-processed locally with SoX
+  (lower pitch, restrained bass lift, light reverb, normalization).
+- No Apple/iPhone voice asset, commercial voice clone, customer voice, or third-party recorded speech is embedded.
+- Runtime file is local/offline and does not call an external TTS or AI service.
+
+Behavior contract:
+- Arrival voice plays once after each Companion materialization/summon.
+- It does not replay on sleep/wake, Podomoro navigation, drag, or resize.
+- Starting Companion boot stops any remaining arrival voice before the boot chime.
+- Rain/distant-storm ambience ownership is unchanged.

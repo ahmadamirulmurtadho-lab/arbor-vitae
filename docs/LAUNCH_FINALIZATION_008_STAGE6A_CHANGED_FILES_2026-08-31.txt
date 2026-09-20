@@ -1,0 +1,15 @@
+Functional/configuration:
+public/_headers
+public/index.html
+public/service-worker.js
+worker/index.js
+
+Tests:
+tests/LAUNCH_FINALIZATION_008_STAGE6A_MIC_POLICY_harness.mjs
+
+Documentation/state:
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md
+docs/CHANGE_LAUNCH_FINALIZATION_008_STAGE6A_MIC_POLICY_2026-08-31.md
+docs/QA_LAUNCH_FINALIZATION_008_STAGE6A_MIC_POLICY_2026-08-31.md
+docs/LAUNCH_FINALIZATION_008_STAGE6A_CHANGED_FILES_2026-08-31.txt

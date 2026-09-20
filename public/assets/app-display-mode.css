@@ -1,0 +1,103 @@
+/* ACMS FIX9 RC19 — installed-app and explicit fullscreen controls. */
+.app-display-mode-setting {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line, #8ba6cc);
+  border-color: color-mix(in srgb, var(--line, #8ba6cc) 72%, transparent);
+  border-radius: 16px;
+  background: var(--panel, #071631);
+  background: color-mix(in srgb, var(--panel, #071631) 86%, transparent);
+}
+
+.app-display-mode-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.app-display-mode-heading > div {
+  min-width: 0;
+}
+
+.app-display-mode-heading .field-help {
+  margin: 5px 0 0;
+}
+
+.app-display-mode-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-display-mode-status-grid > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line, #8ba6cc);
+  border-color: color-mix(in srgb, var(--line, #8ba6cc) 62%, transparent);
+  border-radius: 12px;
+  background: var(--surface, #0b1d3d);
+  background: color-mix(in srgb, var(--surface, #0b1d3d) 82%, transparent);
+}
+
+.app-display-mode-status-grid span {
+  color: var(--muted, #aebfd8);
+  font-size: .76rem;
+}
+
+.app-display-mode-status-grid strong {
+  overflow-wrap: anywhere;
+  color: var(--text, #f4f7ff);
+  font-size: .9rem;
+}
+
+.app-display-mode-actions {
+  margin-top: 0;
+}
+
+.app-install-instructions {
+  padding: 11px 12px;
+  border-left: 3px solid var(--accent, #168cff);
+  border-radius: 10px;
+  background: rgba(22, 140, 255, .11);
+  background: color-mix(in srgb, var(--accent, #168cff) 11%, transparent);
+  color: var(--text, #f4f7ff);
+  line-height: 1.55;
+}
+
+.app-install-instructions.hidden {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .app-display-mode-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-display-mode-heading .status-badge {
+    align-self: flex-start;
+  }
+
+  .app-display-mode-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-display-mode-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .app-display-mode-actions .button {
+    width: 100%;
+  }
+}
+
+@media print {
+  .app-display-mode-setting {
+    display: none !important;
+  }
+}

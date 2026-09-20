@@ -1,0 +1,142 @@
+/*
+ * ACMS R7 HOTFIX7-J — Dashboard information hierarchy.
+ * Analysis first -> operational panels -> numeric summary -> treasury/instruments.
+ */
+
+.dashboard-details {
+  min-width: 0;
+}
+
+.dashboard-lower-section {
+  margin-top: 18px;
+  padding: 0;
+  min-width: 0;
+}
+
+.dashboard-lower-heading {
+  margin: 0 0 10px;
+  padding: 0 2px;
+}
+
+.dashboard-lower-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.dashboard-lower-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.dashboard-numeric-summary-section {
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.dashboard-numeric-summary-section #debtSummaryCard:not(:empty) {
+  margin-top: 12px;
+}
+
+.dashboard-treasury-summary-section {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.dashboard-treasury-summary-section .account-card-grid:empty {
+  display: none;
+}
+
+@media screen and (max-width: 640px) {
+  .dashboard-lower-section {
+    margin-top: 14px;
+  }
+
+  .dashboard-lower-heading h2 {
+    font-size: .94rem;
+  }
+}
+
+
+/* Corrective1 — Analytics are primary and remain above collapsible details. */
+.dashboard-core-analytics {
+  margin-top: 14px;
+  min-width: 0;
+}
+.dashboard-details { margin-top: 16px; }
+#dashboardNumericSummarySection:last-child { padding-bottom: 6px; }
+
+
+
+
+/* RC6 — One analysis viewer on desktop and mobile. Previous/Next live inside each chart frame. */
+.dashboard-dismissible-notice { position:relative; padding-right:46px !important; }
+.dashboard-notice-dismiss {
+  position:absolute; top:8px; right:8px; z-index:3; width:34px; height:34px;
+  display:grid; place-items:center; border:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+  border-radius:999px; background:color-mix(in srgb,var(--panel-strong) 82%,transparent);
+  color:var(--text); font:800 22px/1 system-ui,sans-serif; cursor:pointer;
+}
+.dashboard-notice-dismiss:focus-visible { outline:3px solid color-mix(in srgb,var(--primary) 45%,transparent); outline-offset:2px; }
+
+.dashboard-analysis-slide-hidden { display:none !important; }
+.dashboard-core-analytics { margin-top:0; }
+.dashboard-core-analytics .chart-grid { grid-template-columns:minmax(0,1fr) !important; }
+.dashboard-core-analytics .chart-grid > article.panel:not(.dashboard-analysis-slide-hidden) {
+  grid-column:1/-1 !important;
+  width:100%;
+  margin:0 !important;
+}
+.dashboard-primary-panel:not(.dashboard-analysis-slide-hidden),
+.dashboard-core-analytics .chart-grid > article.panel:not(.dashboard-analysis-slide-hidden) {
+  min-width:0;
+}
+
+.dashboard-analysis-pager {
+  display:grid;
+  grid-template-columns:minmax(98px,auto) minmax(0,1fr) minmax(98px,auto);
+  align-items:center;
+  gap:10px;
+  margin:0 0 16px;
+  padding:10px;
+  border:1px solid color-mix(in srgb,var(--line) 88%,transparent);
+  border-radius:14px;
+  background:color-mix(in srgb,var(--panel-strong) 72%,transparent);
+}
+.dashboard-analysis-pager .button {
+  min-height:42px;
+  padding:8px 14px;
+}
+.dashboard-analysis-pager .button:disabled {
+  opacity:.42;
+  cursor:not-allowed;
+}
+.dashboard-pager-status {
+  min-width:0;
+  text-align:center;
+  color:var(--text);
+  font-weight:800;
+  font-size:.8rem;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+
+/* Details belong only to Komposisi Dana. When another analysis is active they stay closed. */
+body:not([data-dashboard-analysis-page="0"]) #dashboardDetails { display:none !important; }
+
+@media screen and (max-width:640px) {
+  .dashboard-analysis-pager {
+    grid-template-columns:minmax(82px,auto) minmax(0,1fr) minmax(82px,auto);
+    gap:7px;
+    padding:8px;
+    margin-bottom:12px;
+  }
+  .dashboard-analysis-pager .button {
+    min-height:40px;
+    padding:7px 10px;
+    font-size:.78rem;
+  }
+  .dashboard-pager-status { font-size:.73rem; }
+}

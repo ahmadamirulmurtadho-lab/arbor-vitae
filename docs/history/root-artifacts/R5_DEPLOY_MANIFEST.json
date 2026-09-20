@@ -1,0 +1,20 @@
+{
+  "identity": "ACMS M4A Companion R5 — Protected Identity + Dual Guide + Sidebar Compact",
+  "date": "2026-08-18",
+  "parent": "ACMS M4A Companion R4 Financial Interpretation",
+  "status": "RAPID DEPLOY CANDIDATE / FOUNDER RUNTIME QA REQUIRED / NOT BASELINE",
+  "changed_files": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "public/assets/companion-chat-personas.js",
+    "public/assets/companion-chat.css",
+    "public/assets/companion-chat.js",
+    "public/index.html",
+    "worker/index.js"
+  ],
+  "added_files": [
+    "R5_COMPANION_REFINEMENT_NOTES.md"
+  ],
+  "deleted_files": [],
+  "security_scope": "No database/RLS/Neon/Supabase/R2/Recovery/Auth/secret changes."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "TREASURY-SLIDE-HEADING-REMOVE-001",
+  "date": "2026-08-21",
+  "parent": "TREASURY-QUICK-ACTIONS-001",
+  "changed_files": [
+    {
+      "path": "public/index.html",
+      "sha256": "39194c9fc7b1d135e8d6aada9954b6f83d6491ceb77de71ae340a4d96d1e7536"
+    }
+  ],
+  "database_impact": "NONE",
+  "rls_impact": "NONE",
+  "rollback": "Redeploy TREASURY_QUICK_ACTIONS_001 parent candidate."
+}

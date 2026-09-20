@@ -1,0 +1,152 @@
+/* ACMS FIX8 / FIX9 RC6 — scoped Anime/Senja/Feminina palette cleanup. */
+@layer acmsAnimeResidue {
+  body[data-anime-theme-active="feminina"] {
+    --acms-anime-control-bg:rgba(91,45,76,.76);
+    --acms-anime-control-bg-strong:rgba(58,32,52,.90);
+    --acms-anime-control-border:rgba(255,198,222,.38);
+    --acms-anime-control-text:#fff7fb;
+    --acms-anime-control-muted:#efd4e2;
+    --acms-anime-focus:rgba(211,111,158,.34);
+  }
+  body[data-anime-theme-active="masculina"] {
+    --acms-anime-control-bg:rgba(78,44,27,.78);
+    --acms-anime-control-bg-strong:rgba(45,28,22,.91);
+    --acms-anime-control-border:rgba(239,190,137,.36);
+    --acms-anime-control-text:#fffaf3;
+    --acms-anime-control-muted:#ead2bd;
+    --acms-anime-focus:rgba(201,123,61,.32);
+  }
+
+  body[data-anime-theme-active] :is(
+    .period-label,.period-display,.period-controls,.period-change-picker,
+    .catalog-logo-picker,.catalog-logo-preview,.logo-asset-preview,
+    .settings-row,.settings-subsection-panel,.treasury-settings-card,
+    .treasury-settings-editor,.account-add-form-enhanced,
+    .dashboard-chart-mode-toggle,.dashboard-chart-status,
+    .dashboard-cashflow-legend,.dashboard-equity-note,
+    .mobile-table-hint,.table-mobile-hint,.focus-toolbar
+  ) { border-color:var(--acms-anime-control-border) !important; }
+
+  body[data-anime-theme-active] :is(
+    .period-label,.period-change-picker,.catalog-logo-picker,
+    .settings-row,.settings-subsection-panel,.treasury-settings-card,
+    .treasury-settings-editor,.account-add-form-enhanced,.focus-toolbar
+  ) {
+    color:var(--acms-anime-control-text) !important;
+    background:linear-gradient(150deg,var(--acms-anime-control-bg),var(--acms-anime-control-bg-strong)) !important;
+    box-shadow:none !important;
+  }
+
+  body[data-anime-theme-active] :is(
+    .field-stack-label,.settings-row label,.settings-row small,
+    .dashboard-chart-status,.dashboard-cashflow-legend,
+    .dashboard-equity-note,.mobile-table-hint,.table-mobile-hint
+  ) { color:var(--acms-anime-control-muted) !important; }
+
+  body[data-anime-theme-active] :is(input,select,textarea,.button,.period-arrow,.current-period-button):focus-visible {
+    outline:3px solid var(--acms-anime-focus) !important;
+    outline-offset:2px !important;
+  }
+
+  /* Semantic chart color: Kas Bersih may remain blue as data encoding, not Neon chrome. */
+  body[data-anime-theme-active] .cashflow-series-net { stroke:#6fa8e8 !important; }
+  body[data-anime-theme-active] .cashflow-point-net,
+  body[data-anime-theme-active] .cashflow-net-swatch { fill:#6fa8e8 !important; background:#6fa8e8 !important; }
+}
+
+/* RC6 corrective — remove Neon chrome after all Anime runtime styles have loaded. */
+body[data-anime-theme-active] :is(
+  .panel,.summary-card,.account-card,.workspace-header,.modal-card,
+  .chart-box,.dashboard-analysis-pager,.donut-breakdown span,.legend-row-clean,
+  .print-option-panel,.print-settings-panel,.print-settings-summary-card,
+  .catalog-logo-preview,.settings-row,.treasury-settings-card,.treasury-settings-editor
+) {
+  border-color:var(--acms-anime-control-border) !important;
+}
+
+body[data-anime-theme-active] :is(
+  .donut-breakdown span,.dashboard-analysis-pager,.print-option-panel,
+  .print-settings-summary-card,.catalog-logo-preview,.settings-row,
+  .treasury-settings-card,.treasury-settings-editor
+) {
+  background:linear-gradient(150deg,var(--acms-anime-control-bg),var(--acms-anime-control-bg-strong)) !important;
+  color:var(--acms-anime-control-text) !important;
+  box-shadow:none !important;
+}
+
+body[data-anime-theme-active] :is(
+  .donut-breakdown b,.legend-account small,.field-help,.panel-heading p,
+  .summary-label,.summary-meta,.account-sub,.muted
+) { color:var(--acms-anime-control-muted) !important; }
+
+/* Default ACMS shield must follow active visual package; personal logos are untouched. */
+body[data-acms-theme="senja"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"],
+body[data-anime-theme-active="masculina"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"] {
+  filter:sepia(1) saturate(2.2) hue-rotate(338deg) brightness(1.1) drop-shadow(0 6px 14px rgba(201,123,61,.24)) !important;
+}
+body[data-acms-theme="feminina"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"],
+body[data-anime-theme-active="feminina"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"] {
+  filter:sepia(1) saturate(1.9) hue-rotate(285deg) brightness(1.14) drop-shadow(0 6px 14px rgba(211,111,158,.26)) !important;
+}
+
+/* RC6 final — broad conventional-theme coverage for hard-coded Neon base chrome. */
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) :is(
+  .donut-breakdown span,.mobile-table-hint,.table-mobile-hint,.sticky-actions,
+  .dashboard-analysis-pager,.workspace-header-visibility-setting,.mobile-session-actions
+) {
+  background:color-mix(in srgb,var(--panel-strong) 88%,transparent) !important;
+  border-color:var(--line) !important;
+  color:var(--text) !important;
+  box-shadow:none !important;
+}
+
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) :is(
+  .donut-breakdown b,.legend-account small,.mobile-table-hint,.table-mobile-hint,.field-help
+) { color:var(--muted) !important; }
+
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) .legend-row-clean {
+  border-color:color-mix(in srgb,var(--line) 72%,transparent) !important;
+}
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) .legend-row-clean .legend-value {
+  color:var(--text) !important;
+}
+
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) .table-shell::before {
+  color:var(--muted) !important;
+  background:color-mix(in srgb,var(--panel-strong) 94%,transparent) !important;
+  border-bottom-color:color-mix(in srgb,var(--line) 72%,transparent) !important;
+}
+
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) .file-input-label,
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"],body[data-anime-theme-active]) .file-input-label.has-file {
+  color:var(--text) !important;
+  background:color-mix(in srgb,var(--panel-strong) 88%,transparent) !important;
+  border-color:var(--line) !important;
+}
+
+@media screen and (max-width:980px) {
+  body[data-anime-package-active="masculina"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"],
+  html[data-anime-theme-active="masculina"] body img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"] {
+    filter:sepia(1) saturate(3.1) hue-rotate(338deg) brightness(1.08) contrast(1.08) drop-shadow(0 6px 14px rgba(201,123,61,.24)) !important;
+  }
+  body[data-anime-package-active="feminina"] img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"],
+  html[data-anime-theme-active="feminina"] body img.brand-acms[src*="acms-founder-finance-tree-20260917-640.webp"] {
+    filter:sepia(1) saturate(2.7) hue-rotate(285deg) brightness(1.13) contrast(1.05) drop-shadow(0 6px 14px rgba(211,111,158,.26)) !important;
+  }
+}
+
+/* RC11 — period selector must never inherit the legacy blue/Neon surface outside Neon theme. */
+body[data-anime-theme-active] .period-display {
+  color:var(--acms-anime-control-text) !important;
+  background:linear-gradient(150deg,var(--acms-anime-control-bg),var(--acms-anime-control-bg-strong)) !important;
+  border-color:var(--acms-anime-control-border) !important;
+  box-shadow:none !important;
+}
+body[data-anime-theme-active] .period-display :is(span,.period-label) {
+  color:var(--acms-anime-control-text) !important;
+}
+:is(body[data-acms-theme="senja"],body[data-acms-theme="feminina"]) .period-display {
+  background:color-mix(in srgb,var(--panel-strong) 92%,transparent) !important;
+  border-color:var(--line) !important;
+  box-shadow:none !important;
+}

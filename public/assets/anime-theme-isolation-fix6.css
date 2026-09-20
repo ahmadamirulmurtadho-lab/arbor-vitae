@@ -1,0 +1,409 @@
+/*
+ * ACMS R7 FIX6 — Anime Theme Isolation Final Pass
+ * Loaded LAST by the Anime runtime.
+ * Scope is intentionally limited to built-in Anime Theme active states.
+ * Neon remains unchanged when Anime is OFF or conventional Neon is explicitly selected.
+ */
+
+@media screen {
+  /* -------- Package tokens -------- */
+  html[data-anime-theme-active="feminina"],
+  body[data-anime-theme-active="feminina"] {
+    --bg:#3a1f33 !important;
+    --panel:rgba(102,56,85,.82) !important;
+    --panel-strong:rgba(70,38,61,.94) !important;
+    --text:#fff9fc !important;
+    --muted:#f1cfdf !important;
+    --line:rgba(255,193,220,.38) !important;
+    --primary:#d36f9e !important;
+    --primary-dark:#9f426e !important;
+    --primary-soft:rgba(243,155,195,.24) !important;
+    --info:#d36f9e !important;
+    --theme-glow:rgba(244,151,193,.30) !important;
+    --anime-package-surface-a:rgba(112,59,92,.86) !important;
+    --anime-package-surface-b:rgba(61,36,55,.84) !important;
+    --anime-package-border:rgba(255,198,222,.38) !important;
+    --anime-package-hover:rgba(153,78,119,.56) !important;
+    --anime-package-soft:rgba(236,147,188,.16) !important;
+    --chart-1:#d36f9e !important;
+    --chart-2:#9b5a84 !important;
+    --chart-3:#d9a45d !important;
+    --chart-4:#b27ca7 !important;
+    --chart-5:#d36f72 !important;
+  }
+
+  html[data-anime-theme-active="masculina"],
+  body[data-anime-theme-active="masculina"] {
+    --bg:#2a1810 !important;
+    --panel:rgba(77,44,27,.82) !important;
+    --panel-strong:rgba(52,30,20,.95) !important;
+    --text:#fffaf3 !important;
+    --muted:#ead1ba !important;
+    --line:rgba(239,188,132,.36) !important;
+    --primary:#c97b3d !important;
+    --primary-dark:#8f4f25 !important;
+    --primary-soft:rgba(231,154,82,.22) !important;
+    --info:#c97b3d !important;
+    --theme-glow:rgba(239,156,79,.28) !important;
+    --anime-package-surface-a:rgba(83,47,28,.87) !important;
+    --anime-package-surface-b:rgba(44,27,21,.85) !important;
+    --anime-package-border:rgba(239,190,137,.36) !important;
+    --anime-package-hover:rgba(132,76,40,.56) !important;
+    --anime-package-soft:rgba(224,144,73,.14) !important;
+    --chart-1:#c97b3d !important;
+    --chart-2:#9e6f43 !important;
+    --chart-3:#d8a45d !important;
+    --chart-4:#8f7755 !important;
+    --chart-5:#bd6746 !important;
+  }
+
+  /* -------- Kill the global Neon page layer while Anime Theme is active -------- */
+  body[data-anime-theme-active]::before,
+  body[data-anime-theme-active]::after {
+    background:none !important;
+  }
+
+  /* -------- Header / sidebar / navigation -------- */
+  body[data-anime-theme-active] :is(.topbar,.workspace-header,.desktop-sidebar,.sidebar-brand-card,.sidebar-footer,.brand,.period-label,.tabs) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:linear-gradient(150deg,var(--anime-package-surface-a),var(--anime-package-surface-b)) !important;
+    box-shadow:0 14px 34px color-mix(in srgb,var(--bg) 35%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] :is(.brand-subtitle,.user-email,.sidebar-brand-subtitle,.sidebar-user-email,.workspace-kicker,.period-display span,.powered-by,.version-badge) {
+    color:var(--muted) !important;
+  }
+
+  body[data-anime-theme-active] :is(.brand-logo,.sidebar-brand-logo,.brand-acms) {
+    filter:drop-shadow(0 7px 16px var(--theme-glow)) !important;
+  }
+
+  body[data-anime-theme-active] .brand-mark {
+    color:#fff !important;
+    border-color:var(--anime-package-border) !important;
+    background:linear-gradient(145deg,var(--primary),var(--primary-dark)) !important;
+    box-shadow:0 0 24px var(--theme-glow) !important;
+  }
+
+  body[data-anime-theme-active] .user-controls,
+  body[data-anime-theme-active] .brand {
+    border-color:var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active] :is(.tab-button,.sidebar-tab-button,.sidebar-flyout-toggle,.period-arrow,.current-period-button,.period-change-segment,.button:not(.danger):not(.success)) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 91%,transparent) !important;
+    box-shadow:none !important;
+  }
+
+  body[data-anime-theme-active] :is(.tab-button,.sidebar-tab-button,.sidebar-flyout-toggle,.period-arrow,.current-period-button,.period-change-segment,.button:not(.danger):not(.success)):hover {
+    color:#fff !important;
+    border-color:color-mix(in srgb,var(--primary) 72%,white 7%) !important;
+    background:var(--anime-package-hover) !important;
+  }
+
+  body[data-anime-theme-active] :is(.tab-button.active,.sidebar-tab-button.active,.period-change-segment.active,.button.primary) {
+    color:#fff !important;
+    border-color:var(--primary) !important;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark)) !important;
+    box-shadow:0 8px 22px var(--theme-glow) !important;
+  }
+
+  body[data-anime-theme-active] .version-badge {
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 90%,transparent) !important;
+  }
+
+  /* -------- Generic surfaces -------- */
+  body[data-anime-theme-active] :is(
+    .panel,.summary-card,.account-card,.auth-card,.modal-card,.table-shell,.report-table,
+    .settings-subsection-panel,.personalization-panel,.personalization-welcome,
+    .personalization-asset-card,.stamp-settings-section,.print-settings-summary-card,
+    .print-settings-panel,.treasury-settings-card,.treasury-settings-editor,
+    .account-add-form-enhanced,.catalog-logo-picker,.stamp-current-summary,
+    .period-delete-summary,.classification-preview,.debt-summary-card,
+    .valuation-base-card,.valuation-preview,.dashboard-empty,.settings-empty,
+    .print-mode-options,.print-option-panel,.asset-preview,.sticky-actions
+  ) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:linear-gradient(150deg,var(--anime-package-surface-a),var(--anime-package-surface-b)) !important;
+    box-shadow:0 14px 34px color-mix(in srgb,var(--bg) 34%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] :is(.panel:hover,.account-card:hover,.personalization-panel:hover) {
+    border-color:color-mix(in srgb,var(--primary) 66%,white 8%) !important;
+  }
+
+  body[data-anime-theme-active] .summary-card::before {
+    background:radial-gradient(circle,var(--anime-package-soft),transparent 66%) !important;
+  }
+
+  body[data-anime-theme-active] :is(.summary-value,.account-balance) {
+    color:var(--text) !important;
+    text-shadow:0 0 16px var(--theme-glow) !important;
+  }
+
+  body[data-anime-theme-active] .account-card::after {
+    color:#fff !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--primary) 42%,var(--panel-strong)) !important;
+  }
+
+  body[data-anime-theme-active] .account-logo {
+    border-color:var(--anime-package-border) !important;
+    background:rgba(255,255,255,.95) !important;
+    filter:drop-shadow(0 0 9px var(--theme-glow)) !important;
+  }
+
+  /* -------- Period banners / notices / status-neutral surfaces -------- */
+  body[data-anime-theme-active] :is(.period-banner,.notice,.focus-load-state) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 88%,var(--primary-soft)) !important;
+  }
+
+  body[data-anime-theme-active] .notice {
+    border-left-color:var(--primary) !important;
+  }
+
+  body[data-anime-theme-active] .period-banner.good {
+    border-color:color-mix(in srgb,var(--good) 55%,var(--anime-package-border)) !important;
+    background:color-mix(in srgb,var(--good) 13%,var(--panel-strong)) !important;
+  }
+
+  body[data-anime-theme-active] .period-banner.warn,
+  body[data-anime-theme-active] .notice.warning {
+    border-color:color-mix(in srgb,var(--warn) 58%,var(--anime-package-border)) !important;
+    background:color-mix(in srgb,var(--warn) 13%,var(--panel-strong)) !important;
+  }
+
+  /* -------- Forms -------- */
+  body[data-anime-theme-active] :is(input,select,textarea) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 93%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] :is(input,textarea)::placeholder {
+    color:color-mix(in srgb,var(--muted) 82%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] select option {
+    color:var(--text) !important;
+    background:var(--panel-strong) !important;
+  }
+
+  body[data-anime-theme-active] :is(input,select,textarea):focus {
+    border-color:var(--primary) !important;
+    outline:3px solid var(--primary-soft) !important;
+  }
+
+  /* -------- Tables -------- */
+  body[data-anime-theme-active] th {
+    color:var(--muted) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 96%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] td {
+    color:var(--text) !important;
+    border-color:color-mix(in srgb,var(--anime-package-border) 64%,transparent) !important;
+    background:color-mix(in srgb,var(--panel) 89%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] tr:hover td {
+    background:var(--anime-package-hover) !important;
+  }
+
+  /* -------- Charts -------- */
+  body[data-anime-theme-active] .donut::after {
+    background:var(--panel-strong) !important;
+  }
+
+  body[data-anime-theme-active] :is(.donut-center span,.line-label,.legend-row,.account-card h3,.summary-label,.summary-meta,.account-sub,.field-help,.panel-heading p) {
+    color:var(--muted) !important;
+    fill:var(--muted) !important;
+  }
+
+  body[data-anime-theme-active] .legend-logo {
+    border-color:var(--anime-package-border) !important;
+    background:rgba(255,255,255,.96) !important;
+  }
+
+  body[data-anime-theme-active] .bar-track {
+    background:color-mix(in srgb,var(--panel-strong) 76%,white 9%) !important;
+  }
+
+  body[data-anime-theme-active] .line-axis {
+    stroke:color-mix(in srgb,var(--muted) 46%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .line-area {
+    fill:var(--primary-soft) !important;
+  }
+
+  body[data-anime-theme-active] .line-path,
+  body[data-anime-theme-active] .line-point {
+    stroke:var(--primary) !important;
+    fill:var(--primary) !important;
+  }
+
+  /* -------- Personalization / print settings -------- */
+  body[data-anime-theme-active] :is(.personalization-panel > .panel-heading,.personalization-footer,.custom-stamp-control) {
+    border-color:var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active] :is(.stamp-card,.print-mode-options label) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 92%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .stamp-card:hover {
+    border-color:var(--primary) !important;
+    background:var(--anime-package-hover) !important;
+  }
+
+  body[data-anime-theme-active] .stamp-card.selected {
+    border-color:var(--primary) !important;
+    background:linear-gradient(150deg,var(--primary-soft),var(--panel-strong)) !important;
+    box-shadow:0 0 0 3px var(--primary-soft),0 10px 28px color-mix(in srgb,var(--bg) 36%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] :is(.stamp-card small,.stamp-none-icon,.modal-header p,.print-mode-options legend,.print-settings-summary-card>span) {
+    color:var(--muted) !important;
+  }
+
+  body[data-anime-theme-active] .stamp-none-icon {
+    border-color:var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active] .modal-overlay {
+    background:color-mix(in srgb,var(--bg) 76%,transparent) !important;
+  }
+
+  /* -------- Classification / valuation -------- */
+  body[data-anime-theme-active] :is(.taxonomy-badge,.settings-empty,.dashboard-empty,.valuation-base-card,.valuation-preview,.debt-summary-card) {
+    border-color:var(--anime-package-border) !important;
+  }
+
+  /* Explicit taxonomy colors remain semantic; only the neutral shell is rethemed. */
+  body[data-anime-theme-active] .taxonomy-badge:not([data-color]) {
+    color:var(--text) !important;
+    background:color-mix(in srgb,var(--panel-strong) 90%,transparent) !important;
+  }
+
+  /* -------- Papan Fokus shell -------- */
+  body[data-anime-theme-active] .focus-board {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--bg) 91%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .focus-board-scrim {
+    background:
+      linear-gradient(180deg,color-mix(in srgb,var(--bg) 68%,transparent),transparent 34%,color-mix(in srgb,var(--bg) 62%,transparent)),
+      linear-gradient(90deg,color-mix(in srgb,var(--bg) 44%,transparent),transparent,color-mix(in srgb,var(--bg) 44%,transparent)) !important;
+  }
+
+  body[data-anime-theme-active] :is(.focus-toolbar,.focus-load-state,.focus-empty-state) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 86%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] :is(.focus-toolbar p,.focus-note-meta,.focus-empty-state span) {
+    color:var(--muted) !important;
+  }
+
+  body[data-anime-theme-active] .focus-kicker {
+    color:var(--primary) !important;
+  }
+
+  body[data-anime-theme-active] .focus-note-card {
+    color:var(--text) !important;
+    background:linear-gradient(145deg,var(--anime-package-surface-a),var(--anime-package-surface-b)) !important;
+  }
+
+  body[data-anime-theme-active] .focus-note-content {
+    color:var(--text) !important;
+  }
+
+  body[data-anime-theme-active] .focus-note-actions {
+    border-color:var(--anime-package-border) !important;
+  }
+
+  /* -------- Toast/loading neutral app chrome -------- */
+  body[data-anime-theme-active] .toast:not(.success):not(.warning):not(.error),
+  body[data-anime-theme-active] .loading-overlay {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 94%,transparent) !important;
+  }
+
+  /* Preserve semantic success/warn/error/danger colors. */
+  body[data-anime-theme-active] .button.danger {
+    background:color-mix(in srgb,var(--bad) 14%,var(--panel-strong)) !important;
+  }
+
+  /* Mobile keeps the same package colors without fixed-background jank. */
+  @media screen and (max-width:899px) {
+    body[data-anime-theme-active] {
+      background-attachment:scroll !important;
+    }
+  }
+}
+
+/* -------- Login isolation follows BUILT-IN Anime Theme, not character alone -------- */
+html[data-anime-built-in-theme="feminina"] #loginView {
+  --auth-accent:#d36f9e !important;
+  --auth-accent-strong:#9f426e !important;
+  --auth-accent-soft:rgba(243,155,195,.24) !important;
+  --auth-card-text:#3f2635 !important;
+  --auth-card-muted:#7a5b6c !important;
+  --auth-card-border:rgba(211,111,158,.34) !important;
+  --auth-focus:rgba(211,111,158,.24) !important;
+}
+
+html[data-anime-built-in-theme="masculina"] #loginView {
+  --auth-accent:#c97b3d !important;
+  --auth-accent-strong:#8f4f25 !important;
+  --auth-accent-soft:rgba(231,154,82,.22) !important;
+  --auth-card-text:#3d2a20 !important;
+  --auth-card-muted:#786151 !important;
+  --auth-card-border:rgba(201,123,61,.34) !important;
+  --auth-focus:rgba(201,123,61,.22) !important;
+}
+
+html[data-anime-built-in-theme="feminina"] #loginView :is(.auth-card,input,select,textarea,.password-visibility-button),
+html[data-anime-built-in-theme="masculina"] #loginView :is(.auth-card,input,select,textarea,.password-visibility-button) {
+  border-color:var(--auth-card-border) !important;
+}
+
+html[data-anime-built-in-theme="feminina"] #loginView :is(input,select,textarea),
+html[data-anime-built-in-theme="masculina"] #loginView :is(input,select,textarea) {
+  color:var(--auth-card-text) !important;
+  background:rgba(255,255,255,.91) !important;
+}
+
+html[data-anime-built-in-theme="feminina"] #loginView :is(input,select,textarea):focus,
+html[data-anime-built-in-theme="masculina"] #loginView :is(input,select,textarea):focus {
+  border-color:var(--auth-accent) !important;
+  outline:3px solid var(--auth-focus) !important;
+}
+
+html[data-anime-built-in-theme="feminina"] #loginView .login-brand-mark img {
+  filter:drop-shadow(0 8px 18px rgba(211,111,158,.26)) !important;
+}
+
+html[data-anime-built-in-theme="masculina"] #loginView .login-brand-mark img {
+  filter:drop-shadow(0 8px 18px rgba(201,123,61,.24)) !important;
+}
+
+html[data-anime-built-in-theme="feminina"] #loginView :is(.login-intro,.powered-by,.muted,.anime-selector-note),
+html[data-anime-built-in-theme="masculina"] #loginView :is(.login-intro,.powered-by,.muted,.anime-selector-note) {
+  color:var(--auth-card-muted) !important;
+}

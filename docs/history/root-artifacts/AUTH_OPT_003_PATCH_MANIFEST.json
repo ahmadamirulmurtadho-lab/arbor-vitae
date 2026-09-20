@@ -1,0 +1,45 @@
+{
+  "work_package": "AUTH-OPT-003",
+  "date": "2026-08-21",
+  "status": "STATIC_DETERMINISTIC_PASS_READY_FOR_RUNTIME_QA",
+  "parent": {
+    "name": "ACMS_HCMS_CAL_ALARM_001_R1_COMPLETE_CANDIDATE_2026-08-21.zip",
+    "sha256": "7be079bb918059d58fa3781fdd57f9f89eec9f2f25109a430ed45431796597f2"
+  },
+  "runtime_files_changed": [
+    {
+      "path": "public/assets/app.js",
+      "before": "8a8748ef31361ca27777a5481c7adb1c4ae6b3bce1bc313a37df862fe4e87470",
+      "after": "7e60c59f363c496700d3dabb3533e6b80d138ebc5f6399179369af70474aa4dc"
+    },
+    {
+      "path": "public/index.html",
+      "before": "9a028c67c0c48598c467fc9f33282556be4e05cdcb32d6885af82164fc285f54",
+      "after": "aa3ac641e85ea3294dd2488f4d27568bd9f39355fd0e62b9f6afcf6243dd9279"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "tests/AUTH_OPT_003_login_resilience_harness.mjs",
+      "sha256": "da039e402b013195866f36007ae6ad5d454a1e81d3eabfc58d2e967c863e18de"
+    },
+    {
+      "path": "AUTH_OPT_003_QA_2026-08-21.md",
+      "sha256": "5e60ec91d0c994af5ffc21d9d2d09ea3093bc6c5b389e7070a5feba53cdbf0f3"
+    }
+  ],
+  "invitation_no_touch": {
+    "path": "public/assets/invite-password.js",
+    "sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+    "expected_parent_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+    "byte_identical": true
+  },
+  "database_schema_rls_impact": "NONE",
+  "deployment": "NOT_RUN",
+  "browser_runtime_qa": "NOT_RUN",
+  "rollback": {
+    "app_js": "restore parent SHA 8a8748ef31361ca27777a5481c7adb1c4ae6b3bce1bc313a37df862fe4e87470",
+    "index_html": "restore parent SHA 9a028c67c0c48598c467fc9f33282556be4e05cdcb32d6885af82164fc285f54",
+    "database": "none"
+  }
+}

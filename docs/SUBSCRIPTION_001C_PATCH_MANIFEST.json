@@ -1,0 +1,58 @@
+{
+  "change_id": "SUBSCRIPTION-001C",
+  "date": "2026-08-24",
+  "baseline": "HCMS_PAY_PROOF_001B_ADMIN_CONFIG_PRIVATE_PROOF_REVIEW_CANDIDATE_2026-08-24.zip",
+  "baseline_sha256": "86264a8afdabc203ce5bcf49633b80ea1adeea00c65b93ed78c359052710c9b3",
+  "production_files_changed": [
+    "public/index.html",
+    "public/assets/app.js",
+    "public/assets/access-subscription.css",
+    "public/assets/system-maintainer-payment.js",
+    "worker/index.js"
+  ],
+  "file_hashes": {
+    "public/index.html": {
+      "before_sha256": "56ad6257b57c77d8b2ec97b56099ac94f83224f9f24e07b8ccf5f6b315db9612",
+      "after_sha256": "d6b8ffc662c91bce488ff568495dd989cea9722be78952dcad7333d371be54d5"
+    },
+    "public/assets/app.js": {
+      "before_sha256": "e93e6cee91b34fb6597db33023a90f5d08dd36af0a92a3e67c4e1c3277505b0d",
+      "after_sha256": "c76d941b64eec638c0cefc40204138a2febf0fcd8e452d6609ee5296e2e36487"
+    },
+    "public/assets/access-subscription.css": {
+      "before_sha256": "8ac1b5a1354345c973d33d66eb8773fc08acee7258e5b8c459a800da60e78ca6",
+      "after_sha256": "3045beb3c807a9bbfaa0e98af0ff49ede3c5c8ef42603e182ae93355df17c325"
+    },
+    "public/assets/system-maintainer-payment.js": {
+      "before_sha256": "4baa01951d8cbba036dd33ef2f485b371e069ebbf842b4f71b74bdfab9ddf213",
+      "after_sha256": "be87aaadfbb89fe5653a8a2cd04ef996578e6be796727716ba8f951baec113b3"
+    },
+    "worker/index.js": {
+      "before_sha256": "e34d3145b46574cbd9f175df7fd2c4af7859b1e05b23c4dfab371323c81678ec",
+      "after_sha256": "7a5d18ffd45376b9d65858d275ebd41c654de9fd2013ac609e47df0d01b3b4b3"
+    }
+  },
+  "database_schema_changed": false,
+  "rls_changed": false,
+  "auth_architecture_changed": false,
+  "new_private_r2_namespaces": [
+    "__access/config/subscription-policy.json",
+    "__system_maintainer/audit/subscription-policy/",
+    "__system_maintainer/audit/subscription-action/"
+  ],
+  "access_states_added_or_activated": [
+    "PENDING_REVIEW",
+    "ON_HOLD",
+    "SCHEDULED",
+    "ACTIVE",
+    "AUTO_ACTIVE_UNVERIFIED",
+    "LIFETIME",
+    "SUSPENDED",
+    "EXPIRED"
+  ],
+  "default_auto_activation_minutes": 10,
+  "default_access_duration_months": 1,
+  "retention_cleanup_in_scope": false,
+  "next_stage": "PAY-RETENTION-001D",
+  "deployment": "NOT_RUN"
+}

@@ -1,0 +1,78 @@
+.companion-app-icon-ami{background:linear-gradient(145deg,#43a98f,#17685d)}
+.companion-app-icon-ami span{font-size:1.35rem;font-weight:950;line-height:1}
+.companion-ami-app{overflow:auto;color:var(--companion-text);background:var(--companion-screen-surface)}
+.ami-shell{min-height:100%;padding:58px 14px 38px;display:grid;align-content:start;gap:10px}
+.ami-header{display:grid;gap:3px}
+.ami-header small{color:var(--companion-accent);font-size:.5rem;font-weight:900;letter-spacing:.12em}
+.ami-header strong{font-size:1.05rem;line-height:1.05}
+.ami-header span{color:var(--companion-muted);font-size:.5rem;line-height:1.35}
+.ami-panel{padding:11px;border:1px solid var(--companion-line);border-radius:16px;background:color-mix(in srgb,var(--panel,#fff) 90%,var(--companion-soft) 10%)}
+.ami-panel-title{display:grid;gap:2px;margin-bottom:8px}
+.ami-panel-title strong{font-size:.68rem}
+.ami-panel-title small{color:var(--companion-muted);font-size:.45rem;line-height:1.35}
+.ami-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ami-field{display:grid;gap:3px;min-width:0;font-size:.46rem;font-weight:800;color:var(--companion-muted)}
+.ami-field-wide{grid-column:1/-1}
+.ami-field input,.ami-field select{width:100%;min-width:0;min-height:30px;padding:5px 7px;border:1px solid var(--companion-line);border-radius:9px;background:color-mix(in srgb,var(--panel,#fff) 94%,var(--companion-soft) 6%);color:var(--companion-text);font:inherit;font-size:.56rem}
+.ami-optional{margin-top:8px;border-top:1px solid var(--companion-line);padding-top:7px}
+.ami-optional summary{cursor:pointer;color:var(--companion-text);font-size:.52rem;font-weight:850}
+.ami-optional .ami-form-grid{margin-top:7px}
+.ami-submit{width:100%;min-height:34px;margin-top:9px;font-size:.56rem}
+.ami-profile-status{min-height:1.4em;margin:7px 0 0;color:var(--companion-muted);font-size:.45rem;line-height:1.4}
+.ami-profile-status[data-state="ready"]{color:#25806d}
+.ami-profile-status[data-state="error"]{color:#b64545}
+.ami-supporting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:7px}
+.ami-supporting div{padding:7px;border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 78%,var(--companion-soft) 22%)}
+.ami-supporting small,.ami-result-row small{display:block;color:var(--companion-muted);font-size:.43rem}
+.ami-supporting strong{display:block;margin-top:2px;font-size:.62rem}
+.ami-results-list{display:grid;gap:5px}
+.ami-result-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 7px;border-bottom:1px solid color-mix(in srgb,var(--companion-line) 75%,transparent)}
+.ami-result-row:last-child{border-bottom:0}
+.ami-result-row strong{font-size:.56rem;text-align:right}
+.ami-akg-status{margin:7px 0 0;color:var(--companion-muted);font-size:.43rem;line-height:1.35}
+.ami-chat-button{width:100%;min-height:34px;font-size:.55rem}
+.ami-wellness-note{margin:0;color:var(--companion-muted);font-size:.43rem;line-height:1.45}
+
+.ami-shell[hidden]{display:none!important}
+.companion-ami-app .companion-chat-shell[hidden]{display:none!important}
+
+
+/* AMI-CMD-001 — compact per-turn learning command drawer */
+.companion-chat-shell[data-chat-persona="ami"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+body.companion-immersive-mode .companion-chat-shell[data-chat-persona="ami"] > .ami-command-bar{width:min(100%,1100px);margin-inline:auto}
+.ami-command-bar{position:relative;z-index:4;padding:6px 10px 0;background:var(--companion-screen-surface)}
+.ami-command-drawer{border:1px solid var(--companion-line);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 92%,var(--companion-soft) 8%);overflow:hidden}
+.ami-command-drawer summary{list-style:none;cursor:pointer;user-select:none;padding:7px 9px;color:var(--companion-accent);font-size:.48rem;font-weight:950;letter-spacing:.1em}
+.ami-command-drawer summary::-webkit-details-marker{display:none}
+.ami-command-drawer summary::after{content:"＋";float:right;color:var(--companion-muted);font-size:.58rem;line-height:1}
+.ami-command-drawer[open] summary::after{content:"−"}
+.ami-command-menu{display:grid;gap:5px;padding:0 7px 7px}
+.ami-command-option{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:7px;width:100%;padding:7px;border:1px solid color-mix(in srgb,var(--companion-line) 86%,transparent);border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 88%,var(--companion-soft) 12%);color:var(--companion-text);text-align:left;cursor:pointer;font:inherit}
+.ami-command-option:hover,.ami-command-option:focus-visible{border-color:color-mix(in srgb,var(--companion-accent) 56%,var(--companion-line));outline:none}
+.ami-command-option strong{font-size:.52rem;color:var(--companion-accent);line-height:1.35}
+.ami-command-option span{font-size:.43rem;line-height:1.4;color:var(--companion-muted)}
+.ami-command-note{margin:1px 2px 0;font-size:.41rem;line-height:1.4;color:var(--companion-muted)}
+@media (max-width:760px){.ami-command-bar{padding-inline:8px}.ami-command-option{grid-template-columns:44px minmax(0,1fr)}}
+
+/* ADMIN-CHAT-002 — clean direct support + consented Wellness snapshot sharing. */
+.ami-admin-chat-panel{border-style:dashed}
+.ami-admin-chat-shell{grid-template-rows:auto minmax(0,1fr) auto}
+.ami-admin-chat-header{display:grid;gap:8px}
+.ami-admin-chat-time{padding-inline:5px;color:var(--companion-muted);font-size:.4rem;line-height:1.2}
+.companion-chat-message.is-user .ami-admin-chat-time{text-align:right}
+.ami-admin-chat-wellness-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--companion-line);border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 94%,var(--companion-soft) 6%);color:var(--companion-text);font-size:.47rem;line-height:1.25;cursor:pointer}
+.ami-admin-chat-wellness-toggle>span{display:flex;align-items:center;gap:5px;font-weight:850}.ami-admin-chat-wellness-toggle input{margin:0;accent-color:var(--companion-accent)}
+.ami-admin-chat-wellness-toggle small{color:var(--companion-muted);font-size:.4rem;text-align:right}
+.ami-admin-chat-wellness-preview{display:grid;gap:4px;margin-top:8px;padding:7px;border:1px solid var(--companion-line);border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,var(--companion-soft) 8%)}
+.ami-admin-chat-wellness-preview>div{display:grid;grid-template-columns:minmax(92px,.72fr) minmax(0,1fr);gap:7px;align-items:baseline}.ami-admin-chat-wellness-preview small{color:var(--companion-muted);font-size:.43rem;letter-spacing:0}.ami-admin-chat-wellness-preview strong{font-size:.48rem;overflow-wrap:anywhere}
+.ami-admin-chat-wellness-card{display:grid;gap:9px;margin-top:10px;padding:12px 14px;border:1px solid #cfbda9;border-radius:12px;background:#fffaf3;color:#2b211a;text-align:left;box-shadow:0 1px 0 rgba(67,45,31,.05)}
+.ami-admin-chat-wellness-card>strong{font-size:.62rem;line-height:1.35;color:#7a4d27;letter-spacing:.01em}
+.ami-admin-chat-wellness-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.ami-admin-chat-wellness-card-grid>div{display:grid;gap:3px;min-width:0}.ami-admin-chat-wellness-card-grid small{font-size:.48rem;line-height:1.3;color:#75695f;font-weight:750}.ami-admin-chat-wellness-card-grid span{font-size:.54rem;line-height:1.4;color:#251c16;font-weight:650;overflow-wrap:anywhere}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .companion-chat-messages{gap:12px;padding:14px 0 18px;scroll-padding-bottom:24px}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .companion-chat-message{width:min(100%,800px);max-width:min(100%,800px)}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .companion-chat-message.is-user{width:min(86%,680px);max-width:min(86%,680px)}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .companion-chat-message-body{font-size:clamp(.92rem,1.15vw,1.04rem);line-height:1.68}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-time{font-size:.7rem}
+body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-wellness-card{padding:16px 18px;gap:12px}body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-wellness-card>strong{font-size:.9rem}body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-wellness-card-grid{gap:12px 22px}body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-wellness-card-grid small{font-size:.72rem}body.companion-immersive-mode #amiAdminChatShell:not([hidden]) .ami-admin-chat-wellness-card-grid span{font-size:.82rem}
+@media(max-width:760px){.ami-admin-chat-time{font-size:.39rem}.ami-admin-chat-wellness-toggle{font-size:.45rem}.ami-admin-chat-wellness-toggle small{font-size:.38rem}.ami-admin-chat-wellness-card-grid{grid-template-columns:1fr}}

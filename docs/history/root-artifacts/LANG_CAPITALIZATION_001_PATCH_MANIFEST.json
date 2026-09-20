@@ -1,0 +1,154 @@
+{
+  "id": "LANG_CAPITALIZATION_001",
+  "date": "2026-08-22",
+  "parent": {
+    "file": "ACMS_HCMS_UX_INLINE_EDIT_001_CANDIDATE_2026-08-22.zip",
+    "sha256": "a073028be7fff4fab659937c3ffc13250b7e8bf39d1e76ea5af3d736824f81ce"
+  },
+  "scope": "Normalize capitalization of Indonesian UI copy contextually; preserve product/proper names and behavior.",
+  "rules": [
+    "Sentence case for buttons, form labels, status text, transaction-type labels, and prose.",
+    "Preserve proper/product names and acronyms such as ACMS, Focus First, Fifi, Fafa, Dokter Ami, Gemini, Recovery Key, Owner-Blind, System Maintainer.",
+    "No mass transformation of user-entered text or data values."
+  ],
+  "changed_files": [
+    {
+      "path": "public/assets/acms-reminder.js",
+      "status": "modified",
+      "sha256_before": "7086cee9f788f37bf014a7845e41c29b24200141b504a84634c8c72b71762aca",
+      "sha256_after": "f8432835707f2146792435247b4dfae5d2eaa90cc7cbe8e7714bc25a1e7af1b3"
+    },
+    {
+      "path": "public/assets/ai-maintainer-companion-map.js",
+      "status": "modified",
+      "sha256_before": "e515f89d457376422d71293fe4a60b05fb6df6f639b81df8bbccab966453fcfc",
+      "sha256_after": "0413c594e7f954cd2c1cac88993eb39ab9419729bab522901ca3460ad43c0112"
+    },
+    {
+      "path": "public/assets/app-reset-r7-hotfix9.js",
+      "status": "modified",
+      "sha256_before": "60895423cc64d7cfef81db48803ac259c10567156b731de1d814337afeaacf1c",
+      "sha256_after": "160ccffb0e52e535895d157c8da06ea33e7295da6805f4c1b4d263f1ce8daab8"
+    },
+    {
+      "path": "public/assets/app.js",
+      "status": "modified",
+      "sha256_before": "d4a583830c2d4be9575389dfb577b06e4aefa0020f41c6dc5b97f4f46df0f20e",
+      "sha256_after": "90ab85cb8e1326207e048641f58cfc2515b4e32e97e37e89f123c358ebee8e09"
+    },
+    {
+      "path": "public/assets/classification-r7-hotfix4.js",
+      "status": "modified",
+      "sha256_before": "88a436d1a77d810a7a8c3f8f40395fb3eaea7c8637853b2438030a0a178742f8",
+      "sha256_after": "25507cee529b498d32541e344dd9f66b0cc1b24b3ba89feb74e46c0af5dcf7a0"
+    },
+    {
+      "path": "public/assets/companion-chat-context.js",
+      "status": "modified",
+      "sha256_before": "0e215f70be36c91ac6ec20043fbb2d72bcdb54c57a5c9ae08029e1b9dd5e3f6d",
+      "sha256_after": "8e56e3144aad95b251a2339e554b271cb51614af1150ec1f0f3cc3fc9c405712"
+    },
+    {
+      "path": "public/assets/companion-compound-planner.js",
+      "status": "modified",
+      "sha256_before": "0503d865fb428ab184f22590c4a630039a1af4a26a26b783495fb7a352f15466",
+      "sha256_after": "18c9db8f217d2f9d7e347df91f8c15b4e5c1d0a2e07079d981ee59571ddb8643"
+    },
+    {
+      "path": "public/assets/companion-core-financial-write.js",
+      "status": "modified",
+      "sha256_before": "4e8d098f2d181c81ccbe6f337f4b34f9728f7c01b4ba14619475ccda20f1af15",
+      "sha256_after": "6a33827de1adbafc6ea4b943531c4fd6d0db16dfc0978a72faf7815394c7829f"
+    },
+    {
+      "path": "public/assets/companion-fifi-generic-engine.js",
+      "status": "modified",
+      "sha256_before": "747df391ac0b5540a4acc9feb9daef5ffeb90ae04ae3c799105387fc6b2e094f",
+      "sha256_after": "e8865607a9f5d2d75b0467b4244bd7a6a1d91885b9bd7ea237859a9ce9ad85e8"
+    },
+    {
+      "path": "public/assets/companion-finance-query.js",
+      "status": "modified",
+      "sha256_before": "27591c874e8509f42e7ec41f34bd9b4a74d843597189e3ba23993b9a5aa40b86",
+      "sha256_after": "66643429e6f2d766abc21c90b074d7e81af17688774e4884800879600e17d5f4"
+    },
+    {
+      "path": "public/assets/companion-high-risk-actions.js",
+      "status": "modified",
+      "sha256_before": "02ce7829312d36367858469c2a06d847143adcb6c46cf52775c74a121d3e8e8d",
+      "sha256_after": "7e71915ca0cc05723f5055e6e91df3b3a4f7c0d605941747f27f6f219633fd80"
+    },
+    {
+      "path": "public/assets/companion-transaction-write.js",
+      "status": "modified",
+      "sha256_before": "348a143080af2eaad99cd444a22656a4f8551dab02a14face75353dd422d3077",
+      "sha256_after": "6499740f70865f1fcb450947d65dca7c69907e6733d0313c1d82c9a866f0a2d6"
+    },
+    {
+      "path": "public/assets/dashboard-equity-hotfix7i.js",
+      "status": "modified",
+      "sha256_before": "f32a7917f9ce00af8e741ea675d0964138b950b76b5dcfcc1686fb1b4875b091",
+      "sha256_after": "1acc25f27a816f4638ba8afdc995f83f048c0e82e24ac5ee98c66138ed61edc7"
+    },
+    {
+      "path": "public/assets/dashboard-hotfix7h.js",
+      "status": "modified",
+      "sha256_before": "4c855e6a715e280848ff12f3e858412e455dcf5aaad15a0e90797741319aed28",
+      "sha256_after": "be943c684a02bc185eb422409a1b77453a225d6729da18324cc4009c0f6bd4c8"
+    },
+    {
+      "path": "public/assets/dashboard-r7-hotfix4.js",
+      "status": "modified",
+      "sha256_before": "80010d4f39e39081914d54e9b5316aa6b2cf0c51cb9d63b174139af648f57973",
+      "sha256_after": "9e218cddcba82bb5d116bcb7e8b43b80685a178d65c55c60bf7040c24ad3655d"
+    },
+    {
+      "path": "public/assets/focus-companion-phone.js",
+      "status": "modified",
+      "sha256_before": "411925445e2d7c471a5b9fb9027cebbb36f2fc47b375e7681bae6fb34d202246",
+      "sha256_after": "f0cc23d26434b67c226b1ce39d4be8f52497c27f07fdc6f816a2213650013e79"
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "status": "modified",
+      "sha256_before": "119d9b91020ca61f32221dd51f7805e3e67b23f952629907f4613785a62b0c3c",
+      "sha256_after": "289b9e1ace42e498d3c35181778e50f7626cb4b0ba0d54baf74444c6c43664f1"
+    },
+    {
+      "path": "public/assets/privacy-vault.js",
+      "status": "modified",
+      "sha256_before": "0ab1cc5ddebe2664b5c559f0b36f38f82c803bd8d05d93e03e92949587a368b6",
+      "sha256_after": "e7375dd6a0924aac0b618387835e9084bb495310ec44062b5f06b0fb93ead0c3"
+    },
+    {
+      "path": "public/assets/trusted-device-login.js",
+      "status": "modified",
+      "sha256_before": "ab76a5290800b48d36cdc3a9d8ddcb3b9d753f29fa955293ce2839bc430ba781",
+      "sha256_after": "ce0a5bfb9ea579b85f535b5549472cfa7ac6bbb6f65c009c68977f0e1cedab88"
+    },
+    {
+      "path": "public/assets/ui-optimization.js",
+      "status": "modified",
+      "sha256_before": "5b051cba4be3e986c7f33028dc914388682e63953e65b3dec7a677c7e5fdc27a",
+      "sha256_after": "ff1519885db6134838c83393189a776dc71683c3454cd3d773fba34690478ac2"
+    },
+    {
+      "path": "public/index.html",
+      "status": "modified",
+      "sha256_before": "22118202cf3eded6edd94e5b46b0a7d4198d25de2f6e0630e19dcccbe46ecca0",
+      "sha256_after": "978de508aded819482873ebebab2f3c764f5aac3f70fbb486536a50992fa9427"
+    },
+    {
+      "path": "tests/LANG_CAPITALIZATION_001_harness.mjs",
+      "status": "added",
+      "sha256_after": "3bd2c6ea2b8b8243394ca59a9bb5a7e407ce331a737749ff599a4a943821c22d"
+    }
+  ],
+  "protected": {
+    "database_tree": "byte-identical to parent",
+    "worker_tree": "byte-identical to parent",
+    "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+    "css_layout": "no CSS files modified"
+  },
+  "rollback": "Deploy exact parent candidate ACMS_HCMS_UX_INLINE_EDIT_001_CANDIDATE_2026-08-22.zip."
+}

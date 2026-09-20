@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-labelledby="title desc">
+  <title id="title">Ikon treasury generik</title>
+  <desc id="desc">Ilustrasi dompet dan koin untuk treasury umum.</desc>
+  <rect width="320" height="160" rx="28" fill="#ffffff"/>
+  <rect x="45" y="45" width="205" height="82" rx="20" fill="#123a70"/>
+  <path d="M62 45h158c17 0 30 13 30 30H62c-10 0-18-7-18-15s8-15 18-15Z" fill="#1e63a7"/>
+  <rect x="190" y="72" width="82" height="48" rx="14" fill="#e8f3ff" stroke="#123a70" stroke-width="8"/>
+  <circle cx="218" cy="96" r="8" fill="#123a70"/>
+  <circle cx="266" cy="42" r="25" fill="#d8a928"/>
+  <path d="M266 28v28M258 34h13c6 0 10 3 10 8s-4 8-10 8h-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>

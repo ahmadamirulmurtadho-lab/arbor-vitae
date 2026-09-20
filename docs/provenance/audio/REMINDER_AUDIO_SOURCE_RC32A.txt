@@ -1,0 +1,5 @@
+ACMS Reminder Tone — RC32A
+Generated locally for ACMS on 2026-08-14.
+Original synthesized WAV; no third-party ringtone or copyrighted notification sound embedded.
+Purpose: local Calendar alarm and Podomoro completion alarm while ACMS is running.
+Closed-app system notifications use the operating system/browser notification sound because the Web Notifications API does not provide a custom sound file field.

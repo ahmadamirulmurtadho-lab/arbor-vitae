@@ -1,0 +1,13 @@
+public/assets/companion-ami-chat.js
+public/assets/companion-chat.js
+public/assets/companion-ephemeral-media.js
+public/assets/companion-fifi-generic-engine.js
+public/assets/styles.css
+public/index.html
+tests/CORRECTIVE_006_STAGE2_harness.mjs
+worker/ai/media-provider-router.js
+worker/index.js
+docs/CHANGE_CORRECTIVE_006_STAGE2_2026-08-30.md
+docs/QA_CORRECTIVE_006_STAGE2_2026-08-30.md
+docs/ACMS_STATE.md
+CURRENT_RELEASE.md

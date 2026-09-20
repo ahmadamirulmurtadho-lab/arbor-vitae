@@ -1,0 +1,29 @@
+{
+  "change_id": "COMP-GUARD-001",
+  "date": "2026-08-25",
+  "parent": {
+    "change_id": "AMI-LIB-RUNTIME-001C",
+    "sha256": "08652fe2ea0f52907a78a4f43244faa70782cbd1fff1726b87fae8ae5426df66"
+  },
+  "scope": ["FIFI", "FAFA"],
+  "excluded_scope": ["DOKTER_AMI_CUSTOM_GUARD"],
+  "canonical_cards": 12,
+  "production_files": {
+    "modified": [
+      "public/index.html",
+      "public/assets/companion-chat.js",
+      "public/assets/companion-fifi-generic-engine.js"
+    ],
+    "added": [
+      "public/assets/companion-islamic-canonical-layer.js",
+      "public/assets/companion-islamic-canonical-layer.json"
+    ]
+  },
+  "database_impact": "NONE",
+  "rls_impact": "NONE",
+  "auth_impact": "NONE",
+  "treasury_impact": "NONE",
+  "owner_library_impact": "NONE_BYTE_IDENTICAL",
+  "deployment": "NOT_RUN",
+  "rollback": "Restore exact AMI-LIB-RUNTIME-001C parent ZIP."
+}

@@ -1,0 +1,351 @@
+/*
+ * ACMS v1.6.0-alpha5 — R7 HOTFIX2 UI refinement
+ * Scope:
+ * - safer collapsed-sidebar spacing
+ * - taller/slimmer login card
+ * - compact Anime Experience popover beside Forgot password
+ * - approved Anime background remains visible inside app and drives package colors
+ */
+
+/* ---- Collapsed sidebar breathing room ---- */
+@media screen and (min-width: 981px) {
+  body:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed .main {
+    padding-left: clamp(52px, 4.6vw, 76px) !important;
+  }
+
+  body[data-anime-package-active]:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .main {
+    padding-left: clamp(168px, 11vw, 214px) !important;
+    padding-right: clamp(28px, 3vw, 44px) !important;
+  }
+
+  body[data-anime-package-active]:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .workspace-header {
+    margin-left: 0 !important;
+  }
+}
+
+/* ---- Taller, slimmer login card ---- */
+#loginView .auth-form-stage > .auth-card {
+  overflow: visible !important;
+}
+
+@media screen and (min-width: 920px) {
+  #loginExperience,
+  #loginExperience[data-anime-effective="off"] {
+    grid-template-columns: minmax(390px, 590px) 390px !important;
+    column-gap: clamp(34px, 5vw, 78px) !important;
+  }
+
+  #loginExperience .auth-form-stage {
+    width: 390px !important;
+    max-width: 390px !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    width: 390px !important;
+    max-width: 390px !important;
+    min-height: min(530px, calc(100dvh - 54px)) !important;
+    padding: clamp(26px, 3.1vh, 34px) 27px 25px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+
+  #loginView .login-branding {
+    margin-bottom: 10px !important;
+  }
+
+  #loginView .login-intro {
+    margin: 13px 0 16px !important;
+    line-height: 1.48 !important;
+  }
+
+  #loginView .auth-form-stage .auth-card label {
+    margin-top: 12px !important;
+  }
+
+  #loginView #loginButton.button.primary.wide {
+    margin-top: 12px !important;
+  }
+
+  #loginView .powered-by {
+    margin-top: 14px !important;
+  }
+}
+
+@media screen and (min-width: 920px) and (max-height: 720px) {
+  #loginView .auth-form-stage > .auth-card {
+    min-height: min(485px, calc(100dvh - 26px)) !important;
+    padding: 20px 24px 18px !important;
+  }
+  #loginView .login-intro { margin: 8px 0 10px !important; }
+  #loginView .auth-form-stage .auth-card label { margin-top: 7px !important; }
+  #loginView .powered-by { margin-top: 8px !important; }
+}
+
+@media screen and (max-width: 919px) {
+  #loginExperience .auth-form-stage,
+  #loginView .auth-form-stage > .auth-card {
+    max-width: 390px !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    border-radius: 9px !important;
+    overflow: visible !important;
+  }
+
+  /* Keep iOS/Safari from zooming while focusing inputs. */
+  #loginView .auth-form-stage :is(input, select, textarea) {
+    font-size: 16px !important;
+  }
+}
+
+/* ---- Anime Experience login control ---- */
+#loginView .login-auth-actions-row {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between !important;
+  gap: 16px;
+  margin: 8px 0 8px !important;
+}
+
+#loginView .login-anime-experience-button {
+  color: #1c1b19 !important;
+  text-decoration: none !important;
+  font-weight: 760 !important;
+}
+
+#loginView .login-anime-experience-button::after {
+  content: "⌄";
+  display: inline-block;
+  margin-left: 5px;
+  font-size: .86em;
+  transition: transform 140ms ease;
+}
+
+#loginView .login-anime-experience-button[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+#loginView .login-anime-selector-popover {
+  position: absolute;
+  z-index: 1200;
+  left: 24px;
+  right: 24px;
+  bottom: 80px;
+  padding: 14px;
+  color: #171513;
+  background: rgba(255, 253, 249, .985);
+  border: 1px solid rgba(67, 52, 35, .20);
+  border-radius: 10px;
+  box-shadow:
+    0 24px 54px rgba(20, 13, 8, .22),
+    0 5px 16px rgba(20, 13, 8, .10);
+  backdrop-filter: blur(18px) saturate(108%);
+  -webkit-backdrop-filter: blur(18px) saturate(108%);
+}
+
+#loginView .login-anime-selector-popover.hidden {
+  display: none !important;
+}
+
+#loginView .login-anime-selector-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#loginView .login-anime-selector-heading strong {
+  font-size: .94rem;
+}
+
+#loginView .login-anime-selector-heading span {
+  color: #71685e;
+  font-size: .69rem;
+  text-align: right;
+}
+
+#loginView .login-anime-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#loginView .login-anime-choice {
+  position: relative;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 9px 7px !important;
+  display: grid !important;
+  grid-template-columns: 34px minmax(0,1fr);
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  border: 1px solid rgba(35, 30, 25, .14);
+  border-radius: 8px;
+  background: rgba(255,255,255,.78);
+  transition: border-color 130ms ease, box-shadow 130ms ease, background 130ms ease;
+}
+
+#loginView .login-anime-choice:hover {
+  border-color: rgba(154, 112, 55, .46);
+  background: #fff;
+}
+
+#loginView .login-anime-choice:has(input:checked) {
+  border-color: rgba(154, 112, 55, .72);
+  background: rgba(250, 244, 234, .98);
+  box-shadow: 0 0 0 2px rgba(189, 149, 86, .12);
+}
+
+#loginView .login-anime-choice input {
+  position: absolute !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+}
+
+#loginView .login-anime-choice-thumb {
+  width: 34px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #eee9e2;
+  border: 1px solid rgba(35,30,25,.10);
+}
+
+#loginView .login-anime-choice-thumb-off {
+  font-size: 1.2rem;
+  color: #58524b;
+}
+
+#loginView .login-anime-choice > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+#loginView .login-anime-choice strong {
+  color: #171513 !important;
+  font-size: .74rem;
+  line-height: 1.1;
+}
+
+#loginView .login-anime-choice small {
+  color: #746b62;
+  font-size: .61rem;
+  line-height: 1.15;
+}
+
+@media screen and (max-width: 919px) {
+  #loginView .login-anime-selector-popover {
+    left: 10px;
+    right: 10px;
+    bottom: 70px;
+    padding: 11px;
+  }
+
+  #loginView .login-anime-selector-heading {
+    align-items: flex-start;
+  }
+
+  #loginView .login-anime-selector-heading span {
+    max-width: 48%;
+  }
+
+  #loginView .login-anime-selector {
+    gap: 6px;
+  }
+
+  #loginView .login-anime-choice {
+    grid-template-columns: 28px minmax(0,1fr);
+    gap: 5px;
+    padding: 7px 5px !important;
+  }
+
+  #loginView .login-anime-choice-thumb {
+    width: 28px;
+    height: 36px;
+  }
+
+  #loginView .login-anime-choice small {
+    display: none;
+  }
+}
+
+/* ---- Anime package: same approved login background is visibly carried into the app ---- */
+@media screen {
+  body[data-anime-package-active="feminina"] {
+    --panel: rgba(79, 39, 66, .78);
+    --panel-strong: rgba(48, 29, 45, .90);
+    --primary: #bd6c91;
+    --primary-dark: #854763;
+    --primary-soft: rgba(244, 179, 209, .18);
+    --theme-glow: rgba(239, 158, 199, .30);
+    --anime-package-surface-a: rgba(86, 45, 73, .79);
+    --anime-package-surface-b: rgba(44, 29, 43, .86);
+    --anime-package-border: rgba(246, 189, 215, .31);
+  }
+
+  body[data-anime-package-active="masculina"] {
+    --panel: rgba(58, 34, 24, .79);
+    --panel-strong: rgba(35, 24, 21, .91);
+    --primary: #c18142;
+    --primary-dark: #845025;
+    --primary-soft: rgba(242, 184, 118, .17);
+    --theme-glow: rgba(236, 164, 89, .29);
+    --anime-package-surface-a: rgba(67, 39, 27, .80);
+    --anime-package-surface-b: rgba(31, 23, 22, .87);
+    --anime-package-border: rgba(237, 192, 139, .30);
+  }
+
+  body[data-anime-package-active="feminina"] {
+    background-image:
+      linear-gradient(90deg, rgba(56,24,49,.62), rgba(99,49,82,.20) 48%, rgba(45,21,42,.58)),
+      linear-gradient(180deg, rgba(255,236,246,.035), rgba(40,13,34,.38)),
+      var(--anime-package-background) !important;
+  }
+
+  body[data-anime-package-active="masculina"] {
+    background-image:
+      linear-gradient(90deg, rgba(35,17,10,.66), rgba(90,46,23,.18) 48%, rgba(27,16,17,.58)),
+      linear-gradient(180deg, rgba(255,225,176,.035), rgba(23,11,11,.40)),
+      var(--anime-package-background) !important;
+  }
+
+  body[data-anime-package-active="feminina"] .app::before {
+    background:
+      linear-gradient(90deg, rgba(55,25,49,.58), rgba(70,35,62,.18) 48%, rgba(43,21,41,.54)),
+      linear-gradient(180deg, rgba(255,239,247,.025), rgba(36,15,33,.34)),
+      var(--anime-package-background) center/cover no-repeat fixed !important;
+  }
+
+  body[data-anime-package-active="masculina"] .app::before {
+    background:
+      linear-gradient(90deg, rgba(35,18,12,.61), rgba(70,37,21,.18) 48%, rgba(27,17,18,.54)),
+      linear-gradient(180deg, rgba(255,232,188,.025), rgba(23,12,13,.35)),
+      var(--anime-package-background) center/cover no-repeat fixed !important;
+  }
+
+  body[data-anime-package-active] .app::after {
+    opacity: .48 !important;
+  }
+}
+
+
+/* R7 HOTFIX2 explicitly restores the login selector; override the old R6-A removal guard. */
+#loginView #loginAnimeSelector {
+  display: grid !important;
+}

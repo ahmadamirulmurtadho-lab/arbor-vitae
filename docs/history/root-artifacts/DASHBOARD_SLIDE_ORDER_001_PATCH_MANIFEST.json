@@ -1,0 +1,24 @@
+{
+  "id": "DASHBOARD-SLIDE-ORDER-001",
+  "date": "2026-08-21",
+  "parent": "TREASURY-CARD-EDIT-001",
+  "purpose": "Move existing Treasury and financial instruments section to Dashboard pager slide #3 without changing visual/UX.",
+  "production_files_changed": [
+    {
+      "path": "public/assets/dashboard-r7-hotfix4.js",
+      "sha256": "7f22b89624e03d74dbdd36e5aed64810c0ec155f2c93590ffcfc434470d1f9a2"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "a2bf8a5651d46e32f02c2ab6bd02fe637f095cdbe6af664c48f0d1e32c38cfed"
+    }
+  ],
+  "database_changes": "NONE",
+  "rls_changes": "NONE",
+  "invite_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "runtime_status": "NOT_RUN",
+  "rollback_files": [
+    "public/assets/dashboard-r7-hotfix4.js",
+    "public/index.html"
+  ]
+}

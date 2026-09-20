@@ -1,0 +1,15 @@
+PASS 012 build identity is synchronized across HTML Worker and service worker
+PASS version endpoint reports current Marathon 013 work package
+PASS existing auth boot gate remains canonical and staging is additive after it
+PASS login registration payment and recovery CSS remain render-critical
+PASS 25 app-only styles are removed from anonymous critical path without deferring auth/payment CSS
+PASS deferred styling preloads on real auth intent/restored sessions and never gates auth controls
+PASS LCP character is early-discovered and explicitly high priority
+PASS hidden app companion characters use optimized native-lazy assets
+PASS four-frame rotation preload is removed from startup but retained for actual interaction/state transitions
+PASS modern image derivatives exist and materially reduce source bytes while originals remain available for rollback
+PASS login/app anime backgrounds use responsive modern-format derivatives
+PASS login and account-creation reliability contracts remain present
+PASS Referral Paywall 009 server contract remains present
+PASS initial anime runtime no longer references heavyweight canonical PNG frames directly
+RESULT 14/14 PASS

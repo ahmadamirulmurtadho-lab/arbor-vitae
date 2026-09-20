@@ -1,0 +1,73 @@
+{
+  "work_package": "COMP-UX-006A",
+  "title": "Paper Default Enforcement + Auth Surface Neon Lock + Activation Visual Cleanup",
+  "date": "2026-08-25",
+  "status": "LOCAL_STATIC_TARGETED_QA_PASS_NOT_DEPLOYED_LIVE_VISUAL_AUTH_REQUIRED",
+  "technical_parent": {
+    "package": "HCMS_COMP_UX_006_AUTH_CLEANUP_002_PAPER_DEFAULT_CLEAN_CHAT_REGISTER_PARITY_INVITATION_REMOVAL_CANDIDATE_2026-08-25.zip",
+    "sha256": "bb441ff5ccc0536bb3fe455f9680fab44041e1c5932cf8e34e5725e3c87d1b65",
+    "founder_previous_live_marker": "fa9a3366-662a-424c-b6af-9c63b43bb4cc",
+    "screenshot_build_live_version_id": "NOT_SUPPLIED"
+  },
+  "findings": [
+    {
+      "id": "UX-006-001",
+      "status": "CORRECTED_LOCAL",
+      "area": "Companion home Paper rendering"
+    },
+    {
+      "id": "UX-006-002",
+      "status": "CORRECTED_LOCAL",
+      "area": "Register auth surface Neon lock"
+    },
+    {
+      "id": "UX-006-003",
+      "status": "CORRECTED_LOCAL",
+      "area": "Login/Register geometry and surface parity"
+    },
+    {
+      "id": "UX-006-004",
+      "status": "CORRECTED_LOCAL",
+      "area": "Activation background blur/tint and form surface lock"
+    }
+  ],
+  "production_changes": [
+    {
+      "file": "public/index.html",
+      "change": "load isolated 006A corrective stylesheet",
+      "risk": "low",
+      "rollback": "remove 006A link"
+    },
+    {
+      "file": "public/assets/comp-ux-006a-corrective.css",
+      "change": "Paper entry enforcement + auth/activation immutable Neon surface contract",
+      "risk": "medium visual",
+      "rollback": "remove file/link and restore parent"
+    }
+  ],
+  "preserved": {
+    "database": true,
+    "rls": true,
+    "provider_router": true,
+    "treasury": true,
+    "payment_logic": true,
+    "comp_guard_001": true,
+    "ami_lib_runtime_001c": true,
+    "invitation_auth_removed": true,
+    "owner_library": "5313/5313 byte-identical"
+  },
+  "qa": {
+    "comp_ux_006a": "21/21 PASS",
+    "comp_ux_006_auth_cleanup_002": "35/35 PASS",
+    "comp_guard_001": "42/42 PASS",
+    "ami_lib_runtime_001c": "26/26 PASS",
+    "js_mjs_syntax": "99/99 PASS",
+    "html_missing_assets": 0,
+    "css_missing_assets": 0
+  },
+  "deployment_performed": false,
+  "rollback": {
+    "sha256": "bb441ff5ccc0536bb3fe455f9680fab44041e1c5932cf8e34e5725e3c87d1b65",
+    "database_rollback_required": false
+  }
+}

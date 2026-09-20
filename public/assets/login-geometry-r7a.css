@@ -1,0 +1,284 @@
+/*
+ * ACMS v1.6.0-alpha5 — R7-A Login Card Geometry & Viewport Lock
+ * Presentation-only override. Auth and credential logic remain untouched.
+ */
+
+/* The form stage owns one stable coordinate in both Anime active and Anime off. */
+#loginView {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100svh;
+  overflow: hidden !important;
+}
+
+#loginExperience,
+#loginExperience[data-anime-effective="off"] {
+  box-sizing: border-box;
+}
+
+#loginView .auth-form-stage > .auth-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  color: #151515 !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.975), rgba(250,249,247,.965)) !important;
+  border: 1px solid rgba(18,18,18,.22) !important;
+  border-radius: 12px !important;
+  box-shadow:
+    0 26px 68px rgba(7,7,7,.24),
+    0 5px 18px rgba(7,7,7,.08),
+    inset 0 1px 0 rgba(255,255,255,.96) !important;
+  backdrop-filter: blur(18px) saturate(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(106%);
+}
+
+#loginView .auth-form-stage > .auth-card::before {
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, rgba(166,128,64,.62), transparent) !important;
+}
+
+/* Official logo stays visually transparent — no dark tile behind it. */
+#loginView .login-brand-mark,
+#loginView .brand-mark.login-brand-mark {
+  flex: 0 0 auto;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#loginView .login-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent !important;
+  filter: drop-shadow(0 5px 10px rgba(0,0,0,.10));
+}
+
+#loginView .auth-form-stage :is(input, select, textarea),
+#loginView #loginButton.button.primary.wide,
+#loginView .form-error,
+#loginView .auth-notice {
+  border-radius: 8px !important;
+}
+
+#loginView .password-input-wrap,
+#loginView .password-visibility-button {
+  border-radius: 8px !important;
+}
+
+@media (min-width: 920px) {
+  #loginView {
+    padding: clamp(12px, 1.8vh, 20px) clamp(20px, 3vw, 48px) !important;
+    display: grid;
+    place-items: center;
+  }
+
+  #loginExperience,
+  #loginExperience[data-anime-effective="off"] {
+    width: min(1240px, 100%);
+    height: min(760px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+    display: grid !important;
+    grid-template-columns: minmax(380px, 560px) 420px !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    column-gap: clamp(28px, 4vw, 66px) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  /* Even with Anime disabled, this first column remains so the card never jumps. */
+  #loginExperience[data-anime-effective="off"] #loginAnimeStage {
+    visibility: hidden !important;
+    display: block !important;
+  }
+
+  #loginExperience .auth-anime-stage {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+
+  #loginExperience .auth-form-stage {
+    grid-column: 2;
+    grid-row: 1;
+    width: 420px !important;
+    max-width: 420px !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: 0 !important;
+    align-self: center !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    padding: clamp(22px, 2.8vh, 28px) 28px 22px !important;
+  }
+
+  #loginView .login-branding {
+    gap: 14px !important;
+    margin-bottom: 7px !important;
+  }
+
+  #loginView .login-brand-mark,
+  #loginView .login-brand-mark img {
+    width: 54px !important;
+    height: 54px !important;
+  }
+
+  #loginView .login-intro {
+    margin: 11px 0 14px !important;
+  }
+
+  #loginView .auth-form-stage .auth-card label {
+    margin-top: 10px !important;
+  }
+
+  #loginView .auth-form-stage :is(input, select, textarea) {
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+  }
+
+  #loginView #loginButton.button.primary.wide {
+    min-height: 48px !important;
+    margin-top: 10px !important;
+  }
+}
+
+@media (min-width: 920px) and (max-height: 700px) {
+  #loginExperience,
+  #loginExperience[data-anime-effective="off"] {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    padding: 16px 23px 14px !important;
+  }
+
+  #loginView .login-brand-mark,
+  #loginView .login-brand-mark img {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  #loginView .login-intro {
+    margin: 6px 0 8px !important;
+    font-size: .88rem !important;
+  }
+
+  #loginView .auth-form-stage .auth-card label { margin-top: 6px !important; }
+  #loginView .auth-form-stage :is(input, select, textarea) { min-height: 43px !important; }
+  #loginView #loginButton.button.primary.wide { min-height: 44px !important; margin-top: 6px !important; }
+  #loginView .powered-by { margin-top: 6px !important; }
+}
+
+@media (max-width: 919px) {
+  #loginView {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100svh;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left)) !important;
+    display: grid !important;
+    place-items: center !important;
+    overflow: hidden !important;
+  }
+
+  #loginExperience,
+  #loginExperience[data-anime-effective="off"] {
+    width: min(100%, 430px) !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: minmax(92px, 27dvh) auto !important;
+    gap: clamp(6px, 1.4dvh, 12px) !important;
+    align-content: center !important;
+  }
+
+  #loginExperience .auth-anime-stage {
+    grid-row: 1;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 92px !important;
+    max-height: 220px !important;
+    margin: 0 !important;
+  }
+
+  #loginExperience[data-anime-effective="off"] #loginAnimeStage {
+    visibility: hidden !important;
+    display: block !important;
+  }
+
+  #loginExperience .auth-form-stage {
+    grid-row: 2;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    align-self: center !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 !important;
+    padding: 18px 18px 15px !important;
+    border-radius: 10px !important;
+  }
+
+  #loginView .login-branding { gap: 11px !important; margin-bottom: 4px !important; }
+  #loginView .login-brand-mark,
+  #loginView .login-brand-mark img { width: 46px !important; height: 46px !important; }
+  #loginView .login-branding h1 { font-size: clamp(1.34rem, 6vw, 1.65rem) !important; }
+  #loginView .login-branding p { font-size: .83rem !important; }
+  #loginView .login-intro { margin: 7px 0 9px !important; font-size: .87rem !important; line-height: 1.35 !important; }
+  #loginView .auth-form-stage .auth-card label { margin: 6px 0 3px !important; }
+
+  /* 16px prevents Safari/iOS form-focus page zoom. */
+  #loginView .auth-form-stage :is(input, select, textarea) {
+    min-height: 45px !important;
+    padding: 9px 11px !important;
+    font-size: 16px !important;
+  }
+
+  #loginView #loginButton.button.primary.wide {
+    min-height: 45px !important;
+    margin-top: 7px !important;
+    padding-block: 8px !important;
+  }
+
+  #loginView .auth-help-row { margin: 2px 0 4px !important; }
+  #loginView .powered-by { margin-top: 6px !important; font-size: .65rem !important; }
+}
+
+@media (max-width: 919px) and (max-height: 680px) {
+  #loginExperience,
+  #loginExperience[data-anime-effective="off"] {
+    grid-template-rows: minmax(74px, 19dvh) auto !important;
+    gap: 4px !important;
+  }
+  #loginView .auth-form-stage > .auth-card { padding: 13px 16px 11px !important; }
+  #loginView .login-brand-mark,
+  #loginView .login-brand-mark img { width: 39px !important; height: 39px !important; }
+  #loginView .login-branding h1 { font-size: 1.24rem !important; }
+  #loginView .login-intro { margin: 4px 0 5px !important; font-size: .80rem !important; }
+  #loginView .auth-form-stage .auth-card label { margin-top: 4px !important; font-size: .82rem !important; }
+  #loginView .auth-form-stage :is(input, select, textarea) { min-height: 41px !important; }
+  #loginView #loginButton.button.primary.wide { min-height: 41px !important; margin-top: 4px !important; }
+  #loginView .powered-by { display: none !important; }
+}

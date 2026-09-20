@@ -1,0 +1,14 @@
+PASS composer plus is compact and vertically aligned while input remains dominant
+PASS ephemeral media exposes a real attachment turn without consuming the temporary source
+PASS Dokter Ami allows attachment-only send and uses attachment context internally
+PASS Fifi/Fafa allow attachment-only send as a real user turn
+PASS attachment-only generic chat requests consent before appending a duplicate turn
+PASS audio trace spans browser capture through transcript preview without content logging
+PASS MediaRecorder chooses a supported audio MIME and keeps one request id across capture/transcription
+PASS server returns metadata-only transcription diagnostics
+PASS Gemini normalizes browser codec MIME before inline audio request
+PASS Fifi neutral greeting is close but non-romantic
+PASS temporary source remains fixed at 30 minutes
+PASS Corrective 006 assets have explicit cache busting
+
+CORRECTIVE-006-STAGE2: 12/12 PASS

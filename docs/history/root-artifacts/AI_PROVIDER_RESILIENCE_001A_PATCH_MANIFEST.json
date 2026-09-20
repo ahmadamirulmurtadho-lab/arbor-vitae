@@ -1,0 +1,83 @@
+{
+  "work_package": "AI_PROVIDER_RESILIENCE_001A",
+  "date": "2026-08-23",
+  "parent": {
+    "filename": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_AMI_MEDLINEPLUS_001A_R1_AMI_MEDLINEPLUS_001B_CANDIDATE_2026-08-23.zip",
+    "sha256": "2d31ff9f1d504e2ea9be625d5dd3251e14ec70e640e399e97ecf7dac65b2fb68",
+    "live_version_id": "bb3a9444-9e08-4783-9e91-8cff3b7567c8",
+    "founder_status": "ACC as official baseline before AI_PROVIDER_RESILIENCE_001A"
+  },
+  "purpose": "Canonical provider request/result contract, capability registry, compatibility gate, and non-bypass failover policy; no provider routing/failover activated.",
+  "runtime_files_changed": [
+    {
+      "path": "worker/ai/provider-contract.js",
+      "change": "new",
+      "sha256": "4a7af22c912035a7a9e202082a4a9545c6c846019c3c97f7ebad0cbd1d43f3d1"
+    },
+    {
+      "path": "worker/index.js",
+      "change": "modified",
+      "sha256": "f5cbc3944ceda72c0b6b8d8ef9f1cd1f3bbff7624f06f5b09867ca4a0522f568"
+    }
+  ],
+  "qa_files_added": [
+    {
+      "path": "tests/AI_PROVIDER_RESILIENCE_001A_harness.mjs",
+      "sha256": "5b54ca6da2f5836779fd206acc267b99ee4e1a118ef657946fca2bb5cd815576"
+    }
+  ],
+  "contract": {
+    "contract_version": "hcms.ai-provider-contract.v1",
+    "registry_version": "hcms.ai-provider-registry.v1",
+    "providers": [
+      "gemini",
+      "cloudflare_workers_ai",
+      "mistral",
+      "local_deterministic"
+    ],
+    "routing_mode": "legacy_gemini_only",
+    "failover_active": false,
+    "current_primary": "gemini"
+  },
+  "security_invariants": {
+    "availability_only_failover_policy_defined": true,
+    "safety_refusal_bypass_forbidden": true,
+    "consent_bypass_forbidden": true,
+    "auth_entitlement_bypass_forbidden": true,
+    "strong_confirmation_bypass_forbidden": true,
+    "mutation_owner_remains_browser_authorized_tools": true,
+    "secret_values_exposed": false
+  },
+  "explicit_non_changes": {
+    "provider_router": false,
+    "automatic_fallback": false,
+    "workers_ai_adapter": false,
+    "mistral_adapter": false,
+    "workers_ai_binding": false,
+    "mistral_wrangler_config": false,
+    "system_maintainer_provider_ui": false,
+    "database": false,
+    "supabase": false,
+    "rls": false,
+    "finance": false,
+    "medlineplus_behavior": false,
+    "frontend": false
+  },
+  "privacy_dependency": "PRIV-AI-001 required before any non-Gemini provider may receive user content because current consent remains Gemini-specific.",
+  "qa_summary": {
+    "AI_PROVIDER_RESILIENCE_001A": "57/57 PASS",
+    "AMI_MEDLINEPLUS_001B": "27/27 PASS",
+    "AMI_MEDLINEPLUS_001A_R1": "22/22 PASS",
+    "AMI_SOURCE_CONTEXT_001": "26/26 PASS",
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2": "22/22 PASS",
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1": "16/16 PASS",
+    "FIN_EQ_001_R2": "6/6 PASS",
+    "javascript_syntax": "90/90 PASS",
+    "duplicate_dom_ids": "0",
+    "missing_local_assets": "0",
+    "npm_ci": "TIMEOUT in artifact environment; Wrangler dry-run not run",
+    "inherited_stale_harnesses": "Documented in QA report; reproduced on parent baseline."
+  },
+  "deployment_status": "NOT DEPLOYED",
+  "rollback": "Restore worker/index.js from exact parent and remove worker/ai/provider-contract.js. No database rollback required."
+}

@@ -1,0 +1,16 @@
+{
+  "change_id": "BUG-STORAGE-003A-001 / STORAGE-003A-R1",
+  "date": "2026-08-27",
+  "parent_sha256": "3d3e0a3f1403e1e614824f4d7a142d00c76ee2e0b085d5226cc58cc9764c7d81",
+  "root_cause_confidence": "CONFIRMED",
+  "root_cause": "Storage Health frontend referenced nonexistent window.ACMSAIMaintainerBridge instead of canonical window.ACMS_APP_BRIDGE.",
+  "runtime_files_modified": [
+    "public/assets/system-maintainer-storage-health.js",
+    "public/index.html"
+  ],
+  "worker_modified": false,
+  "database_modified": false,
+  "rls_modified": false,
+  "auth_modified": false,
+  "deployment_performed": false
+}

@@ -1,0 +1,238 @@
+
+/*
+ * ACMS R7 CORRECTIVE1 FIX3 — Anime Theme Isolation
+ * Loaded LAST inside Anime runtime.
+ * Goal:
+ * 1) approved Founder background must be visibly rendered;
+ * 2) Anime Theme must not inherit Neon hardcoded surfaces/controls.
+ */
+
+@media screen {
+  /* ---------- FEMININA PACKAGE ---------- */
+  html[data-anime-theme-active="feminina"],
+  body[data-anime-theme-active="feminina"] {
+    --bg:#3a1f33 !important;
+    --panel:rgba(103,57,86,.76) !important;
+    --panel-strong:rgba(74,39,64,.90) !important;
+    --text:#fff9fc !important;
+    --muted:#f0cfdd !important;
+    --line:rgba(255,193,219,.36) !important;
+    --primary:#d36f9e !important;
+    --primary-dark:#a44772 !important;
+    --primary-soft:rgba(243,155,195,.23) !important;
+    --theme-glow:rgba(244,151,193,.32) !important;
+    --info:#d36f9e !important;
+    --anime-package-surface-a:rgba(111,57,91,.80) !important;
+    --anime-package-surface-b:rgba(64,38,58,.78) !important;
+    --anime-package-border:rgba(255,198,221,.36) !important;
+  }
+
+  /* ---------- MASCULINA PACKAGE ---------- */
+  html[data-anime-theme-active="masculina"],
+  body[data-anime-theme-active="masculina"] {
+    --bg:#2a1810 !important;
+    --panel:rgba(76,43,26,.76) !important;
+    --panel-strong:rgba(53,30,20,.91) !important;
+    --text:#fffaf3 !important;
+    --muted:#ead2bd !important;
+    --line:rgba(239,188,132,.34) !important;
+    --primary:#c97b3d !important;
+    --primary-dark:#925126 !important;
+    --primary-soft:rgba(231,154,82,.21) !important;
+    --theme-glow:rgba(239,156,79,.30) !important;
+    --info:#c97b3d !important;
+    --anime-package-surface-a:rgba(82,47,28,.80) !important;
+    --anime-package-surface-b:rgba(45,28,22,.80) !important;
+    --anime-package-border:rgba(239,190,137,.34) !important;
+  }
+
+  /* ---------- BACKGROUND: render directly on app, not only pseudo layer ---------- */
+  body[data-anime-background-active="feminina"] .app {
+    background:
+      linear-gradient(90deg,rgba(72,32,61,.23),rgba(95,46,75,.08) 48%,rgba(58,29,51,.22)),
+      linear-gradient(180deg,rgba(255,255,255,.02),rgba(45,17,37,.18)),
+      url("./anime/feminina/experience-background-founder-20260810-1448.webp?v=perf-launch-012") center/cover no-repeat fixed !important;
+  }
+
+  body[data-anime-background-active="masculina"] .app {
+    background:
+      linear-gradient(90deg,rgba(45,22,11,.24),rgba(72,37,18,.07) 48%,rgba(42,22,14,.22)),
+      linear-gradient(180deg,rgba(255,255,255,.01),rgba(33,17,11,.18)),
+      url("./anime/masculina/experience-background-founder-20260810-1448.webp?v=perf-launch-012") center/cover no-repeat fixed !important;
+  }
+
+  /* Remove the old Museum/Neon pseudo-background from competing with the Anime image. */
+  body[data-anime-background-active] .app::before {
+    background: linear-gradient(180deg,rgba(10,6,10,.03),rgba(10,6,10,.12)) !important;
+  }
+
+  body[data-anime-background-active]::after {
+    background:none !important;
+  }
+
+  /* ---------- ANIME SURFACES ---------- */
+  body[data-anime-theme-active] :is(
+    .workspace-header,.panel,.summary-card,.account-card,.modal-card,
+    .sidebar-brand-card,.sidebar-footer,.table-shell,.report-table,
+    .settings-subsection-panel,.personalization-panel,.personalization-asset-card,
+    .stamp-settings-section,.print-settings-summary-card,.print-settings-panel,
+    .treasury-settings-card,.treasury-settings-editor,.account-add-form-enhanced,
+    .catalog-logo-picker,.stamp-current-summary,.period-delete-summary,
+    .classification-preview,.debt-summary-card
+  ) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:linear-gradient(150deg,var(--anime-package-surface-a),var(--anime-package-surface-b)) !important;
+    box-shadow:0 14px 34px color-mix(in srgb,var(--bg) 35%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .desktop-sidebar {
+    border-right-color:var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active="feminina"] .desktop-sidebar {
+    background:linear-gradient(180deg,rgba(91,45,76,.93),rgba(52,31,48,.94)) !important;
+  }
+
+  body[data-anime-theme-active="masculina"] .desktop-sidebar {
+    background:linear-gradient(180deg,rgba(67,38,23,.94),rgba(38,25,20,.95)) !important;
+  }
+
+  /* ---------- REMOVE BLUE/NEON SECONDARY CONTROLS ---------- */
+  body[data-anime-theme-active] :is(
+    .button:not(.danger):not(.success),
+    .period-arrow,.current-period-button,.sidebar-flyout-toggle,
+    .sidebar-tab-button,.tab-button,.period-change-segment
+  ) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 88%,transparent) !important;
+    box-shadow:none !important;
+  }
+
+  body[data-anime-theme-active] :is(
+    .button:not(.danger):not(.success),
+    .period-arrow,.current-period-button,.sidebar-flyout-toggle,
+    .sidebar-tab-button,.tab-button,.period-change-segment
+  ):hover {
+    border-color:color-mix(in srgb,var(--primary) 72%,white 8%) !important;
+    background:color-mix(in srgb,var(--primary-soft) 58%,var(--panel-strong)) !important;
+  }
+
+  body[data-anime-theme-active] :is(
+    .button.primary,.tab-button.active,.sidebar-tab-button.active,.period-change-segment.active
+  ) {
+    color:#fff !important;
+    border-color:var(--primary) !important;
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark)) !important;
+    box-shadow:0 8px 22px var(--theme-glow) !important;
+  }
+
+  body[data-anime-theme-active] :is(input,select,textarea) {
+    color:var(--text) !important;
+    background:color-mix(in srgb,var(--panel-strong) 92%,transparent) !important;
+    border-color:var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active] :is(input,select,textarea):focus {
+    border-color:var(--primary) !important;
+    outline-color:var(--primary-soft) !important;
+  }
+
+  /* ---------- TABLE / TOOLBAR / CHART NEUTRALIZATION ---------- */
+  body[data-anime-theme-active] :is(th,.sticky-actions,.tabs,.catalog-logo-preview) {
+    color:var(--text) !important;
+    border-color:var(--anime-package-border) !important;
+    background:color-mix(in srgb,var(--panel-strong) 92%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] td {
+    color:var(--text) !important;
+    border-color:color-mix(in srgb,var(--anime-package-border) 65%,transparent) !important;
+    background:color-mix(in srgb,var(--panel) 88%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .bar-track {
+    background:color-mix(in srgb,var(--panel-strong) 74%,white 10%) !important;
+  }
+
+  body[data-anime-theme-active] .line-axis {
+    stroke:color-mix(in srgb,var(--muted) 48%,transparent) !important;
+  }
+
+  body[data-anime-theme-active] .line-path,
+  body[data-anime-theme-active] .line-point {
+    stroke:var(--primary) !important;
+    fill:var(--primary) !important;
+  }
+
+  body[data-anime-theme-active] .donut::after {
+    background:var(--panel-strong) !important;
+  }
+
+  body[data-anime-theme-active] :is(
+    .workspace-kicker,.period-label,.period-display span,
+    .summary-label,.summary-meta,.account-sub,.field-help,.panel-heading p,
+    .brand-subtitle,.user-email,.sidebar-brand-subtitle,.sidebar-user-email,.powered-by
+  ) {
+    color:var(--muted) !important;
+  }
+
+  /* Keep semantic danger/success colors, but remove their blue surroundings. */
+  body[data-anime-theme-active] .button.danger {
+    background:color-mix(in srgb,var(--bad) 15%,var(--panel-strong)) !important;
+  }
+
+  /* Mobile: fixed background attachment is unreliable and causes jank. */
+  @media screen and (max-width:899px) {
+    body[data-anime-background-active="feminina"] .app,
+    body[data-anime-background-active="masculina"] .app {
+      background-attachment:scroll !important;
+    }
+  }
+}
+
+/* LOGIN package palette also follows the exact Founder background files. */
+#loginView[data-login-background="feminina"] {
+  --auth-accent:#d36f9e !important;
+  --auth-accent-strong:#a44772 !important;
+  --auth-accent-soft:rgba(243,155,195,.23) !important;
+  background-image:
+    linear-gradient(100deg,rgba(76,34,64,.25),rgba(105,49,83,.09) 48%,rgba(63,30,55,.27)),
+    url("./anime/feminina/experience-background-founder-20260810-1448.webp?v=perf-launch-012") !important;
+}
+
+#loginView[data-login-background="masculina"] {
+  --auth-accent:#c97b3d !important;
+  --auth-accent-strong:#925126 !important;
+  --auth-accent-soft:rgba(231,154,82,.21) !important;
+  background-image:
+    linear-gradient(100deg,rgba(49,24,12,.25),rgba(80,41,20,.08) 48%,rgba(47,25,16,.28)),
+    url("./anime/masculina/experience-background-founder-20260810-1448.webp?v=perf-launch-012") !important;
+}
+
+@media screen and (max-width:899px) {
+  #loginView[data-login-background="feminina"] {
+    background-image:
+      linear-gradient(100deg,rgba(76,34,64,.25),rgba(105,49,83,.09) 48%,rgba(63,30,55,.27)),
+      url("./anime/feminina/experience-background-founder-20260810-900.webp?v=perf-launch-012") !important;
+  }
+  #loginView[data-login-background="masculina"] {
+    background-image:
+      linear-gradient(100deg,rgba(49,24,12,.25),rgba(80,41,20,.08) 48%,rgba(47,25,16,.28)),
+      url("./anime/masculina/experience-background-founder-20260810-900.webp?v=perf-launch-012") !important;
+  }
+  body[data-anime-background-active="feminina"] .app {
+    background:
+      linear-gradient(90deg,rgba(72,32,61,.23),rgba(95,46,75,.08) 48%,rgba(58,29,51,.22)),
+      linear-gradient(180deg,rgba(255,255,255,.02),rgba(45,17,37,.18)),
+      url("./anime/feminina/experience-background-founder-20260810-900.webp?v=perf-launch-012") center/cover no-repeat scroll !important;
+  }
+  body[data-anime-background-active="masculina"] .app {
+    background:
+      linear-gradient(90deg,rgba(45,22,11,.24),rgba(72,37,18,.07) 48%,rgba(42,22,14,.22)),
+      linear-gradient(180deg,rgba(255,255,255,.01),rgba(33,17,11,.18)),
+      url("./anime/masculina/experience-background-founder-20260810-900.webp?v=perf-launch-012") center/cover no-repeat scroll !important;
+  }
+}
+

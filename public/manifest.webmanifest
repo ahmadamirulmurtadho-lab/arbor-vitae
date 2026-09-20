@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Arbor Vitae",
+  "short_name": "Arbor Vitae",
+  "description": "Ekosistem Arbor Vitae untuk ACMS, Learning, dan Student Tools.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#020818",
+  "theme_color": "#020818",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./assets/logos/arbor-vitae-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/logos/arbor-vitae-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "work_package": "AI_PROVIDER_RESILIENCE_001A_R1",
+  "date": "2026-08-23",
+  "parent": {
+    "filename": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_AMI_MEDLINEPLUS_001A_R1_AMI_MEDLINEPLUS_001B_AI_PROVIDER_RESILIENCE_001A_CANDIDATE_2026-08-23.zip",
+    "sha256": "76f654da116a0e0918b4f1c8c2070e285fbf834b36da9850942270fe5bc2b7f4",
+    "status": "AI_PROVIDER_RESILIENCE_001A candidate; not yet promoted/deployed"
+  },
+  "founder_request": "Add reserved places for OpenAI Premium and Gemini Premium.",
+  "runtime_files_changed": [
+    {
+      "path": "worker/ai/provider-contract.js",
+      "sha256": "8d90f6eb44e358b3ef08087625e770d3bd2303733964cf2db61967703567c809"
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "313c47e85a83f62f4b71028078a25c48249fb23bc6389f48580abc8e9d25e83e"
+    }
+  ],
+  "qa_files_added": [
+    {
+      "path": "tests/AI_PROVIDER_RESILIENCE_001A_R1_harness.mjs",
+      "sha256": "8f3f07b54045bffe70c7327d0b3271f42129e2d4486c2026568f0d720b3f95db"
+    },
+    {
+      "path": "AI_PROVIDER_RESILIENCE_001A_R1_QA_2026-08-23.md",
+      "sha256": "a5eea2cbb1e4b9befbda05a9b831fe45664c3cf4d3da7e9956f62105b193c90d"
+    },
+    {
+      "path": "AI_PROVIDER_RESILIENCE_001A_R1_RELEASE_2026-08-23.md",
+      "sha256": "bc668e379767aaf45fe49a770a7d46ce9acd46381ee45f96c7bb7944ca4a0700"
+    }
+  ],
+  "registry": {
+    "contract_version": "hcms.ai-provider-contract.v1",
+    "registry_version": "hcms.ai-provider-registry.v1.1",
+    "providers": [
+      "gemini",
+      "gemini_premium",
+      "openai_premium",
+      "cloudflare_workers_ai",
+      "mistral",
+      "local_deterministic"
+    ],
+    "current_primary": "gemini",
+    "routing_mode": "legacy_gemini_only",
+    "failover_active": false
+  },
+  "premium_slots": {
+    "gemini_premium": {
+      "service_profile": "paid_api_slot",
+      "configured": false,
+      "adapter_implemented": false,
+      "route_enabled": false,
+      "selectable_now": false
+    },
+    "openai_premium": {
+      "service_profile": "paid_api_slot",
+      "configured": false,
+      "adapter_implemented": false,
+      "route_enabled": false,
+      "selectable_now": false
+    }
+  },
+  "explicit_non_changes": {
+    "openai_adapter": false,
+    "gemini_premium_adapter": false,
+    "provider_router": false,
+    "automatic_fallback": false,
+    "wrangler_config": false,
+    "new_secrets": false,
+    "frontend": false,
+    "database": false,
+    "supabase": false,
+    "rls": false,
+    "finance": false,
+    "medlineplus_behavior": false
+  },
+  "privacy_dependency": "PRIV-AI-001 remains mandatory before a new external provider receives user content.",
+  "qa_summary": {
+    "AI_PROVIDER_RESILIENCE_001A_R1": "74/74 PASS",
+    "AMI_MEDLINEPLUS_001B": "27/27 PASS",
+    "AMI_SOURCE_CONTEXT_001": "26/26 PASS",
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2": "22/22 PASS",
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1": "16/16 PASS",
+    "javascript_syntax": "88/88 PASS",
+    "npm_ci": "TIMEOUT; Wrangler dry-run NOT RUN"
+  },
+  "deployment_status": "NOT DEPLOYED",
+  "rollback": "Restore worker/ai/provider-contract.js and worker/index.js from exact 001A parent; no database rollback."
+}

@@ -1,0 +1,52 @@
+/* ACMS R7 CORRECTIVE1 — final desktop header spacing polish. */
+@media screen and (min-width: 900px) {
+  body:not(.focus-background-mode):not(.printing-report) .app .workspace-header {
+    box-sizing: border-box !important;
+    padding-left: clamp(24px, 2.35vw, 38px) !important;
+    padding-right: clamp(24px, 2.35vw, 38px) !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app .workspace-title {
+    min-width: 0 !important;
+    padding-left: clamp(12px, 1.1vw, 20px) !important;
+    padding-right: clamp(8px, 1vw, 16px) !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app .workspace-title :is(.workspace-kicker, h1, p) {
+    max-width: 100% !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app .period-controls {
+    min-width: 0 !important;
+    padding-right: 2px !important;
+  }
+}
+@media screen and (min-width: 981px) {
+  body:not(.focus-background-mode):not(.printing-report) .app:not(.sidebar-collapsed) .main {
+    padding-left: calc(var(--sidebar-width) + clamp(24px, 2.2vw, 36px)) !important;
+    padding-right: clamp(26px, 2.5vw, 42px) !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app:not(.sidebar-collapsed) .workspace-header {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed .main {
+    padding-left: clamp(82px, 6.6vw, 112px) !important;
+    padding-right: clamp(28px, 2.7vw, 44px) !important;
+  }
+  body[data-anime-package-active]:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed.anime-rail-active .main {
+    padding-left: clamp(194px, 13vw, 244px) !important;
+    padding-right: clamp(30px, 2.9vw, 46px) !important;
+  }
+}
+@media screen and (min-width: 900px) and (max-width: 980px) {
+  body:not(.focus-background-mode):not(.printing-report) .app:not(.sidebar-collapsed) .main {
+    padding-left: calc(var(--sidebar-width) + clamp(14px, 1.8vw, 20px)) !important;
+    padding-right: clamp(14px, 1.8vw, 20px) !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed .main {
+    padding-left: clamp(68px, 7.5vw, 82px) !important;
+    padding-right: clamp(16px, 2vw, 22px) !important;
+  }
+  body:not(.focus-background-mode):not(.printing-report) .app .workspace-header {
+    padding-left: clamp(18px, 2.3vw, 24px) !important;
+    padding-right: clamp(18px, 2.3vw, 24px) !important;
+  }
+}

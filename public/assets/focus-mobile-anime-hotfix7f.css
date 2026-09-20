@@ -1,0 +1,203 @@
+/* ACMS R7 HOTFIX7-F / FIX9 RC6 — Papan Fokus mobile Anime.
+ * Character-only foreground. On mobile the active runtime moves #focusAnimeDock
+ * into .focus-toolbar and anchors it at the upper-right without its own panel.
+ */
+
+@media screen and (max-width:980px) {
+  #focusBoard.anime-dock-active {
+    position:relative !important;
+    padding-bottom:0 !important;
+  }
+
+  #focusBoard.anime-dock-active .focus-content-layout {
+    grid-template-columns:minmax(0,1fr) !important;
+    padding-right:0 !important;
+    min-height:0 !important;
+  }
+
+  #focusBoard.focus-anime-toolbar-layout .focus-toolbar {
+    position:relative !important;
+    overflow:visible !important;
+  }
+
+  #focusBoard.focus-anime-toolbar-layout .focus-toolbar > div:first-child {
+    box-sizing:border-box !important;
+    width:100% !important;
+    padding-right:clamp(118px,30vw,150px) !important;
+    min-height:clamp(154px,34vw,188px) !important;
+  }
+
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar:not([hidden]) {
+    display:block !important;
+    position:absolute !important;
+    z-index:365 !important;
+    top:12px !important;
+    right:12px !important;
+    left:auto !important;
+    bottom:auto !important;
+    width:clamp(96px,27vw,126px) !important;
+    height:clamp(144px,40vw,184px) !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    overflow:visible !important;
+    contain:none !important;
+    pointer-events:none !important;
+    transform:none !important;
+    animation:none !important;
+  }
+
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar .focus-anime-character {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    display:block !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    overflow:visible !important;
+    pointer-events:none !important;
+    transform:none !important;
+    animation:none !important;
+  }
+
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar .focus-anime-character-image {
+    width:100% !important;
+    height:100% !important;
+    display:block !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    background-image:none !important;
+    box-shadow:none !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    object-fit:contain !important;
+    object-position:center bottom !important;
+    animation:none !important;
+    transform:none !important;
+    pointer-events:none !important;
+    user-select:none !important;
+    -webkit-user-drag:none !important;
+    filter:drop-shadow(0 9px 14px rgba(20,10,6,.18)) !important;
+  }
+
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar :is(
+    .focus-anime-vignette,
+    .focus-anime-shield,
+    .focus-anime-ekg,
+    .focus-anime-caption,
+    .anime-companion-message
+  ) {
+    display:none !important;
+  }
+}
+
+@media screen and (max-width:650px) {
+  #focusBoard.focus-anime-toolbar-layout .focus-toolbar > div:first-child {
+    padding-right:clamp(108px,31vw,132px) !important;
+    min-height:156px !important;
+  }
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar:not([hidden]) {
+    top:10px !important;
+    right:10px !important;
+    width:clamp(92px,27vw,116px) !important;
+    height:clamp(138px,42vw,176px) !important;
+  }
+}
+
+
+/* RC25 — in Focus Full Background the same mobile character becomes a free-drag foreground layer. */
+@media screen and (max-width:980px) {
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard.focus-anime-toolbar-layout .focus-toolbar > div:first-child {
+    padding-right: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar:not([hidden]) {
+    display: block !important;
+    position: fixed !important;
+    z-index: 2050 !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: 14px !important;
+    left: 14px !important;
+    width: clamp(96px, 27vw, 132px) !important;
+    height: clamp(144px, 40vw, 192px) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+    contain: none !important;
+    pointer-events: none !important;
+    transform: translate3d(var(--focus-anime-position-x, 0px), var(--focus-anime-position-y, 0px), 0) !important;
+    transition: none !important;
+    animation: none !important;
+    will-change: transform !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar .focus-anime-character {
+    pointer-events: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active]
+  #focusBoard #focusAnimeDock.focus-anime-mobile-toolbar .focus-anime-character-image {
+    pointer-events: auto !important;
+    touch-action: none !important;
+    cursor: grab !important;
+    transform: none !important;
+    animation: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+  }
+
+  body.focus-background-mode #focusAnimeDock.focus-anime-dragging .focus-anime-character-image,
+  body.focus-background-mode #focusAnimeDock .focus-anime-character.focus-anime-dragging .focus-anime-character-image {
+    cursor: grabbing !important;
+    filter:
+      drop-shadow(0 0 9px rgba(255, 194, 120, .96))
+      drop-shadow(0 0 24px rgba(255, 145, 66, .52)) !important;
+  }
+
+  body.focus-background-mode[data-anime-package-active="feminina"]
+  #focusAnimeDock.focus-anime-dragging .focus-anime-character-image,
+  body.focus-background-mode[data-anime-package-active="feminina"]
+  #focusAnimeDock .focus-anime-character.focus-anime-dragging .focus-anime-character-image {
+    filter:
+      drop-shadow(0 0 9px rgba(255, 177, 216, .96))
+      drop-shadow(0 0 24px rgba(244, 122, 185, .52)) !important;
+  }
+}
+
+@media print {
+  #focusAnimeDock { display:none !important; }
+}

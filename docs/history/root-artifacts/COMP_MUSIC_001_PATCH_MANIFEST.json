@@ -1,0 +1,19 @@
+{
+  "package": "COMP-MUSIC-001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_AUTH_OPT_003_LOGIN_RESILIENCE_CANDIDATE_2026-08-21",
+  "deployment": "NOT RUN",
+  "db_rls": "NONE",
+  "invite_no_touch_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "files": {
+    "public/assets/settings-music.js": "297ec0a73fdd89225601a37065749680edb171cf77ab8a8880e7b3f4627c0942",
+    "public/assets/companion-capability-registry.js": "6cf19bbf43f2e49f16dbea89818306a242eaea369684a793f259600fcc89ab0a",
+    "public/assets/companion-chat-actions.js": "15bb5093f615d848d1cb6aebb8be32188cb488654c7e4c894ec11ffdcbfc00e7",
+    "public/assets/companion-chat-context.js": "0e215f70be36c91ac6ec20043fbb2d72bcdb54c57a5c9ae08029e1b9dd5e3f6d",
+    "public/assets/companion-fifi-generic-engine.js": "198bbcc131b0aec5b20f17c19cf3a68aea7ce324fb543165bf926912120eca7f",
+    "worker/index.js": "3e37c472cdecfd4de8560e299f060e44a4be15f45bd5af586d6769a5ac89e887",
+    "public/index.html": "2d629073afb6b224674ffb2dc9387597b00e3817e6e870c6a5c8a10578fe3bb0",
+    "tests/COMP_MUSIC_001_harness.mjs": "dbfb3e3c811a42167150edfa87ecc36c74130ba5d58343afdaa8a7285a08d6fc",
+    "COMP_MUSIC_001_QA_2026-08-21.md": "f350dae50c477a0f6206cf96e664b8d5d62225a13d3dd8be034bab11dafe952e"
+  }
+}

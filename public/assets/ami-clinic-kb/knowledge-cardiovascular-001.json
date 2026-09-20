@@ -1,0 +1,777 @@
+{
+  "version": "cardiovascular-001",
+  "generated_at": "2026-08-22",
+  "scope": "initial cardiovascular education module",
+  "source_bound": true,
+  "entries": [
+    {
+      "id": "cvs-heart-location",
+      "source_id": "AMI_REF_LECTURE_002",
+      "source_type": "lecture",
+      "page": 7,
+      "title": "Lokasi jantung",
+      "claim": "Jantung berada di rongga toraks pada mediastinum, di belakang sternum, dengan sekitar dua pertiga bagian berada di sisi kiri garis tengah.",
+      "keywords": [
+        "letak jantung",
+        "lokasi jantung",
+        "mediastinum",
+        "sternum",
+        "rongga dada",
+        "thorax",
+        "toraks"
+      ],
+      "tags": [
+        "cardiovascular",
+        "anatomy"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-mediastinum-borders",
+      "source_id": "AMI_REF_LECTURE_002",
+      "source_type": "lecture",
+      "page": 8,
+      "title": "Batas mediastinum",
+      "claim": "Mediastinum merupakan ruang di dalam rongga toraks; batas depannya sternum, belakangnya korpus vertebra, bawahnya diafragma, dan sisi kanan-kirinya paru.",
+      "keywords": [
+        "mediastinum",
+        "batas mediastinum",
+        "sternum",
+        "vertebra",
+        "diafragma"
+      ],
+      "tags": [
+        "cardiovascular",
+        "anatomy"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-heart-layers",
+      "source_id": "AMI_REF_LECTURE_002",
+      "source_type": "lecture",
+      "page": 12,
+      "title": "Lapisan jantung",
+      "claim": "Lapisan jantung yang dibahas meliputi perikardium/epikardium, miokardium, dan endokardium.",
+      "keywords": [
+        "lapisan jantung",
+        "perikardium",
+        "epikardium",
+        "miokardium",
+        "endokardium"
+      ],
+      "tags": [
+        "cardiovascular",
+        "anatomy"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-pericardium",
+      "source_id": "AMI_REF_LECTURE_002",
+      "source_type": "lecture",
+      "page": 14,
+      "title": "Perikardium",
+      "claim": "Perikardium terdiri atas komponen fibrosa dan serosa; lapisan serosa memiliki lamina parietal dan viseral, dengan lamina viseral melekat pada permukaan jantung sebagai epikardium.",
+      "keywords": [
+        "perikardium",
+        "pericardium",
+        "serosa",
+        "fibrosa",
+        "epikardium"
+      ],
+      "tags": [
+        "cardiovascular",
+        "anatomy"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-coronary-circulation",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 6,
+      "title": "Sirkulasi koroner",
+      "claim": "Otot jantung memperoleh suplai metabolik melalui sirkulasi koroner. Sumbatan arteri koroner dapat menyebabkan iskemia dan kerusakan hingga kematian sel otot jantung.",
+      "keywords": [
+        "arteri koroner",
+        "koroner",
+        "sirkulasi koroner",
+        "iskemia",
+        "sumbatan jantung"
+      ],
+      "tags": [
+        "cardiovascular",
+        "pathophysiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-heart-pump",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 4,
+      "title": "Jantung sebagai pompa",
+      "claim": "Jantung berfungsi sebagai pompa yang mempertahankan sirkulasi darah sehingga oksigen dan nutrisi dapat dibawa ke jaringan dan hasil metabolisme dapat diangkut kembali.",
+      "keywords": [
+        "fungsi jantung",
+        "jantung pompa",
+        "pompa darah",
+        "sirkulasi darah"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-two-pumps",
+      "source_id": "AMI_REF_LECTURE_004",
+      "source_type": "lecture",
+      "page": 2,
+      "title": "Dua pompa jantung",
+      "claim": "Sisi kanan jantung bekerja sebagai pompa bertekanan lebih rendah menuju paru, sedangkan sisi kiri bekerja sebagai pompa bertekanan lebih tinggi menuju sirkulasi sistemik. Dalam keadaan seimbang, curah kedua ventrikel harus sama.",
+      "keywords": [
+        "pompa kanan",
+        "pompa kiri",
+        "ventrikel kanan",
+        "ventrikel kiri",
+        "cardiac output",
+        "curah jantung"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-fetal-shunts",
+      "source_id": "AMI_REF_LECTURE_004",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Tiga shunt sirkulasi fetal",
+      "claim": "Tiga jalur pintas utama pada sirkulasi fetal adalah duktus venosus, foramen ovale, dan duktus arteriosus. Ketiganya membantu mengarahkan aliran darah selama paru janin belum berfungsi penuh seperti setelah lahir.",
+      "keywords": [
+        "sirkulasi fetal",
+        "sirkulasi janin",
+        "ductus venosus",
+        "duktus venosus",
+        "foramen ovale",
+        "ductus arteriosus",
+        "duktus arteriosus",
+        "shunt janin"
+      ],
+      "tags": [
+        "cardiovascular",
+        "fetal"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-fetal-ductus-venosus",
+      "source_id": "AMI_REF_LECTURE_004",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Duktus venosus",
+      "claim": "Duktus venosus mengalihkan sebagian darah dari vena umbilikalis menuju vena cava inferior sehingga tidak seluruh darah harus melewati sirkulasi hati terlebih dahulu. Setelah lahir, struktur ini menjadi ligamentum venosum.",
+      "keywords": [
+        "ductus venosus",
+        "duktus venosus",
+        "vena umbilikalis",
+        "ligamentum venosum"
+      ],
+      "tags": [
+        "cardiovascular",
+        "fetal"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-fetal-foramen-ovale",
+      "source_id": "AMI_REF_LECTURE_004",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Foramen ovale",
+      "claim": "Foramen ovale mengalihkan darah dari atrium kanan ke atrium kiri pada janin dan membantu mengurangi aliran ke paru yang resistensinya masih tinggi. Setelah lahir, sisa anatomisnya adalah fossa ovalis.",
+      "keywords": [
+        "foramen ovale",
+        "fossa ovalis",
+        "atrium kanan",
+        "atrium kiri",
+        "sirkulasi fetal"
+      ],
+      "tags": [
+        "cardiovascular",
+        "fetal"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-fetal-ductus-arteriosus",
+      "source_id": "AMI_REF_LECTURE_004",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Duktus arteriosus",
+      "claim": "Duktus arteriosus mengalihkan sebagian besar aliran dari arteri pulmonalis menuju aorta desendens pada janin. Setelah lahir, sisa anatomisnya adalah ligamentum arteriosum.",
+      "keywords": [
+        "ductus arteriosus",
+        "duktus arteriosus",
+        "arteri pulmonalis",
+        "aorta desendens",
+        "ligamentum arteriosum"
+      ],
+      "tags": [
+        "cardiovascular",
+        "fetal"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-pulmonary-systemic",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 2,
+      "title": "Sirkulasi pulmonal dan sistemik",
+      "claim": "Sistem kardiovaskular memiliki sirkulasi pulmonal dari ventrikel kanan menuju paru lalu ke atrium kiri, serta sirkulasi sistemik dari ventrikel kiri menuju jaringan tubuh lalu kembali ke atrium kanan.",
+      "keywords": [
+        "sirkulasi pulmonal",
+        "sirkulasi sistemik",
+        "pulmonary circulation",
+        "systemic circulation"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-artery-vein-direction",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 4,
+      "title": "Arah aliran arteri dan vena",
+      "claim": "Arteri membawa darah menjauhi jantung, sedangkan vena membawa darah menuju jantung. Penamaan ini berdasarkan arah aliran terhadap jantung, bukan semata-mata kadar oksigen darah.",
+      "keywords": [
+        "arteri vena",
+        "beda arteri vena",
+        "arteri membawa",
+        "vena membawa",
+        "arah aliran darah"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-arteriole-control",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Arteriol sebagai pembuluh kontrol",
+      "claim": "Arteriol merupakan cabang kecil sistem arteri dengan dinding otot yang dapat menyempit atau melebar sehingga sangat memengaruhi banyaknya aliran darah yang masuk ke kapiler jaringan.",
+      "keywords": [
+        "arteriol",
+        "arteriole",
+        "resistensi perifer",
+        "vasokonstriksi",
+        "vasodilatasi",
+        "aliran kapiler"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-capillary-exchange",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Fungsi kapiler",
+      "claim": "Kapiler merupakan lokasi penting pertukaran cairan, nutrisi, elektrolit, hormon, dan zat lain antara darah dan cairan interstisial. Dindingnya sangat tipis untuk mendukung pertukaran tersebut.",
+      "keywords": [
+        "kapiler",
+        "capillary",
+        "pertukaran kapiler",
+        "cairan interstisial",
+        "mikrosirkulasi"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-vein-reservoir",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 6,
+      "title": "Fungsi vena",
+      "claim": "Vena mengembalikan darah dari venula menuju jantung dan juga berfungsi sebagai reservoir darah yang dapat menampung volume darah tambahan karena sistem vena bertekanan relatif rendah dan bersifat mudah mengembang.",
+      "keywords": [
+        "vena",
+        "venous",
+        "reservoir darah",
+        "venous return",
+        "aliran balik vena"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-vascular-wall",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 7,
+      "title": "Lapisan dinding arteri",
+      "claim": "Dinding arteri secara umum memiliki tunika adventisia di luar, tunika media yang kaya otot polos di tengah, dan tunika intima di bagian dalam yang mencakup endotel.",
+      "keywords": [
+        "tunika intima",
+        "tunika media",
+        "tunika adventisia",
+        "dinding arteri",
+        "endotel"
+      ],
+      "tags": [
+        "cardiovascular",
+        "anatomy"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-flow-resistance",
+      "source_id": "AMI_REF_LECTURE_005",
+      "source_type": "lecture",
+      "page": 11,
+      "title": "Penentu utama resistensi aliran",
+      "claim": "Resistensi aliran darah dipengaruhi oleh viskositas dan terutama diameter pembuluh. Perubahan kecil diameter arteriol dapat menghasilkan perubahan besar pada resistensi perifer dan aliran jaringan.",
+      "keywords": [
+        "resistensi aliran",
+        "diameter pembuluh",
+        "viskositas",
+        "resistensi perifer",
+        "hemodinamika"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-venous-capillary-sequence",
+      "source_id": "AMI_REF_LECTURE_006",
+      "source_type": "lecture",
+      "page": 4,
+      "title": "Urutan pembuluh sirkulasi",
+      "claim": "Arteri bercabang menjadi arteriol lalu kapiler. Kapiler kemudian bergabung menjadi venula, vena kecil, dan akhirnya vena yang lebih besar menuju jantung.",
+      "keywords": [
+        "arteri arteriol kapiler venula vena",
+        "urutan pembuluh",
+        "mikrosirkulasi"
+      ],
+      "tags": [
+        "cardiovascular",
+        "physiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-lymph-role",
+      "source_id": "AMI_REF_LECTURE_006",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Peran sistem limfatik",
+      "claim": "Dalam konteks sistem kardiovaskular, sistem limfatik berperan membantu pengembalian cairan dari jaringan serta berhubungan dengan fungsi pertahanan tubuh.",
+      "keywords": [
+        "sistem limfatik",
+        "limfe",
+        "lymphatic",
+        "cairan jaringan",
+        "aliran limfe"
+      ],
+      "tags": [
+        "cardiovascular",
+        "lymphatic"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-cardiac-marker-definition",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 2,
+      "title": "Cardiac marker",
+      "claim": "Ketika sel otot jantung mengalami kerusakan atau stres, zat endogen tertentu dapat dilepaskan ke aliran darah. Zat yang digunakan untuk membantu menilai kerusakan jantung disebut cardiac marker atau biomarker jantung.",
+      "keywords": [
+        "cardiac marker",
+        "biomarker jantung",
+        "enzim jantung",
+        "marker jantung"
+      ],
+      "tags": [
+        "cardiovascular",
+        "laboratory"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-mi-necrosis-marker",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 7,
+      "title": "Infark dan pelepasan marker",
+      "claim": "Pada infark miokard, oklusi koroner dapat menyebabkan iskemia lalu nekrosis sel. Kerusakan membran sel miokard membuat komponen intraseluler dilepaskan dan dapat terdeteksi sebagai marker kerusakan miokard.",
+      "keywords": [
+        "infark miokard",
+        "nekrosis miokard",
+        "iskemia miokard",
+        "marker infark",
+        "miokard"
+      ],
+      "tags": [
+        "cardiovascular",
+        "pathophysiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-marker-types",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 11,
+      "title": "Jenis marker jantung",
+      "claim": "Bahan ajar mencantumkan AST, LDH/LDH1, CK-MB, mioglobin, troponin jantung, dan heart fatty acid binding protein sebagai marker yang dapat dibahas dalam konteks kerusakan jantung.",
+      "keywords": [
+        "troponin",
+        "ckmb",
+        "ck-mb",
+        "mioglobin",
+        "ldh",
+        "ast",
+        "sgot",
+        "heart fatty acid binding protein",
+        "hfabp"
+      ],
+      "tags": [
+        "cardiovascular",
+        "laboratory"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-ast-limitation",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 15,
+      "title": "Keterbatasan AST sebagai marker",
+      "claim": "AST dapat meningkat pada kerusakan miokard, tetapi tidak spesifik untuk jantung karena juga terdapat pada jaringan lain seperti hati dan otot. Karena itu interpretasinya harus mempertimbangkan keterbatasan spesifisitasnya.",
+      "keywords": [
+        "ast jantung",
+        "sgot jantung",
+        "ast infark",
+        "ast cardiac marker"
+      ],
+      "tags": [
+        "cardiovascular",
+        "laboratory"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-troponin-relative-specificity",
+      "source_id": "AMI_REF_LECTURE_003",
+      "source_type": "lecture",
+      "page": 15,
+      "title": "Troponin sebagai marker yang lebih spesifik",
+      "claim": "Bahan ajar menekankan bahwa troponin T dan I lebih spesifik untuk kerusakan miokard dibanding AST dalam konteks penilaian infark miokard.",
+      "keywords": [
+        "troponin t",
+        "troponin i",
+        "troponin lebih spesifik",
+        "marker infark"
+      ],
+      "tags": [
+        "cardiovascular",
+        "laboratory"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-ecg-conduction",
+      "source_id": "AMI_REF_LECTURE_008",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Sistem konduksi jantung",
+      "claim": "Aktivitas listrik jantung dimulai dari nodus sinoatrial, diteruskan melalui atrium menuju nodus atrioventrikular, lalu melalui berkas His, cabang berkas, dan serabut Purkinje menuju ventrikel.",
+      "keywords": [
+        "sistem konduksi jantung",
+        "sa node",
+        "nodus sinoatrial",
+        "av node",
+        "nodus atrioventrikular",
+        "bundle his",
+        "purkinje"
+      ],
+      "tags": [
+        "cardiovascular",
+        "ecg"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-ecg-precordial-leads",
+      "source_id": "AMI_REF_LECTURE_008",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Penempatan sadapan prekordial",
+      "claim": "Sadapan prekordial standar ditempatkan bertahap dari V1 di ruang interkostal ke-4 tepi sternum kanan, V2 di ruang interkostal ke-4 tepi sternum kiri, V4 di ruang interkostal ke-5 garis midklavikula, V3 di antara V2 dan V4, V5 sejajar V4 di garis aksila anterior, dan V6 sejajar V4 di garis midaksila.",
+      "keywords": [
+        "v1 v2 v3 v4 v5 v6",
+        "lead ecg",
+        "sadapan prekordial",
+        "penempatan ecg",
+        "pasang ekg"
+      ],
+      "tags": [
+        "cardiovascular",
+        "ecg"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-ecg-p-wave",
+      "source_id": "AMI_REF_LECTURE_008",
+      "source_type": "lecture",
+      "page": 17,
+      "title": "Karakteristik dasar gelombang P normal",
+      "claim": "Bahan ajar mencantumkan durasi gelombang P normal sekitar 0,08–0,11 detik dan sumbu P sekitar 0–75 derajat, dengan morfologi yang dinilai menurut sadapan. Interpretasi EKG tetap harus mempertimbangkan keseluruhan rekaman dan konteks klinis.",
+      "keywords": [
+        "gelombang p",
+        "p wave",
+        "durasi p wave",
+        "sumbu p",
+        "ekg normal"
+      ],
+      "tags": [
+        "cardiovascular",
+        "ecg"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-electrical-sa-node",
+      "source_id": "AMI_REF_LECTURE_009",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Nodus SA sebagai pacemaker fisiologis",
+      "claim": "Nodus sinoatrial berperan sebagai pacemaker fisiologis utama jantung dan secara normal memulai impuls listrik yang mengatur irama dasar jantung.",
+      "keywords": [
+        "nodus sa",
+        "sa node",
+        "pacemaker jantung",
+        "sinus node"
+      ],
+      "tags": [
+        "cardiovascular",
+        "electrophysiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-electrical-av-node",
+      "source_id": "AMI_REF_LECTURE_009",
+      "source_type": "lecture",
+      "page": 6,
+      "title": "Nodus AV",
+      "claim": "Nodus atrioventrikular menerima impuls dari atrium dan meneruskannya menuju sistem His–Purkinje; adanya perlambatan konduksi pada tingkat ini membantu koordinasi aktivasi atrium dan ventrikel.",
+      "keywords": [
+        "nodus av",
+        "av node",
+        "delay av",
+        "konduksi av"
+      ],
+      "tags": [
+        "cardiovascular",
+        "electrophysiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-electrical-purkinje",
+      "source_id": "AMI_REF_LECTURE_009",
+      "source_type": "lecture",
+      "page": 8,
+      "title": "Jaringan Purkinje",
+      "claim": "Cabang berkas dan serabut Purkinje mendistribusikan impuls listrik dengan cepat ke miokard ventrikel sehingga kontraksi ventrikel dapat berlangsung terkoordinasi.",
+      "keywords": [
+        "purkinje",
+        "bundle branch",
+        "cabang berkas",
+        "konduksi ventrikel"
+      ],
+      "tags": [
+        "cardiovascular",
+        "electrophysiology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-pharmacokinetics",
+      "source_id": "AMI_REF_LECTURE_007",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Farmakokinetik",
+      "claim": "Farmakokinetik membahas apa yang dialami obat di dalam tubuh, terutama proses absorpsi, distribusi, metabolisme/biotransformasi, dan ekskresi.",
+      "keywords": [
+        "farmakokinetik",
+        "absorpsi obat",
+        "distribusi obat",
+        "metabolisme obat",
+        "ekskresi obat"
+      ],
+      "tags": [
+        "pharmacology",
+        "cardiovascular"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-pharmacodynamics",
+      "source_id": "AMI_REF_LECTURE_007",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Farmakodinamik",
+      "claim": "Farmakodinamik membahas pengaruh obat terhadap sel, organ, dan tubuh, termasuk efek biokimia, efek fisiologis, dan mekanisme kerjanya.",
+      "keywords": [
+        "farmakodinamik",
+        "mekanisme kerja obat",
+        "efek obat"
+      ],
+      "tags": [
+        "pharmacology",
+        "cardiovascular"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-beta1-receptor",
+      "source_id": "AMI_REF_LECTURE_007",
+      "source_type": "lecture",
+      "page": 9,
+      "title": "Reseptor beta-1",
+      "claim": "Bahan ajar menempatkan reseptor beta-1 terutama pada jantung dan sel jukstaglomerular ginjal; aktivasi reseptor ini merupakan bagian penting respons adrenergik kardiovaskular.",
+      "keywords": [
+        "beta 1",
+        "beta1",
+        "reseptor beta1",
+        "adrenergik jantung"
+      ],
+      "tags": [
+        "pharmacology",
+        "cardiovascular"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    },
+    {
+      "id": "cvs-alpha-receptors",
+      "source_id": "AMI_REF_LECTURE_007",
+      "source_type": "lecture",
+      "page": 8,
+      "title": "Reseptor alfa adrenergik",
+      "claim": "Reseptor alfa adrenergik dibedakan menjadi alfa-1 dan alfa-2. Bahan ajar menggambarkan alfa-1 pada otot polos dan jantung, sedangkan alfa-2 antara lain terdapat pada ujung saraf adrenergik dan berbagai sel efektor.",
+      "keywords": [
+        "alfa 1",
+        "alpha 1",
+        "alfa 2",
+        "alpha 2",
+        "reseptor adrenergik"
+      ],
+      "tags": [
+        "pharmacology",
+        "cardiovascular"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_only"
+    }
+  ]
+}

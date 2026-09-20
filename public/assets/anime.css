@@ -1,0 +1,890 @@
+/*
+ * ACMS v1.6.0-alpha5 — Paket F: motion, aksesibilitas, performa, dan konsolidasi.
+ * Aset raster masih merupakan fallback review; autentikasi dan backend tidak diubah.
+ */
+
+.auth-anime-stage,
+.app-anime-rail,
+.focus-anime-dock {
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint;
+}
+
+.auth-anime-stage[hidden],
+.app-anime-rail[hidden],
+.focus-anime-dock[hidden] {
+  display: none !important;
+}
+
+.auth-anime-stage {
+  position: relative;
+  width: min(430px, 100%);
+  min-width: 0;
+  min-height: 560px;
+  border-radius: 32px;
+  overflow: hidden;
+  display: grid;
+  place-items: end center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 14%, rgba(255,255,255,.25), transparent 34%),
+    linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 32px 84px rgba(7, 5, 14, .30);
+}
+
+.auth-anime-character {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: end center;
+  transform-origin: 50% 100%;
+  animation: acms-auth-anime-breathe 7.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.auth-anime-character-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transform: translate3d(var(--anime-pointer-x, 0px), var(--anime-pointer-y, 0px), 0);
+  animation: acms-auth-anime-float 8.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.auth-anime-character-image.anime-character-image-fallback {
+  object-fit: contain;
+  object-position: center;
+  image-rendering: auto;
+}
+
+.auth-anime-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(25,14,25,.42));
+}
+
+.auth-anime-ekg {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 9%;
+  height: 54px;
+  color: var(--anime-ekg, #ffb46e);
+  filter: drop-shadow(0 0 9px currentColor);
+  opacity: .88;
+  animation: acms-auth-ekg-calm 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.auth-anime-caption {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  z-index: 2;
+  margin: 0;
+  padding-top: 58px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(0,0,0,.55);
+}
+
+.auth-anime-character[data-anime="feminina"] {
+  --anime-ekg: #ff85c2;
+}
+
+.auth-anime-character[data-anime="masculina"] {
+  --anime-ekg: #ff9b4c;
+}
+
+.auth-anime-character[data-anime-state="auth-loading"] .auth-anime-ekg {
+  animation-duration: 1.55s;
+}
+
+.auth-anime-character[data-anime-state="auth-error"] .auth-anime-ekg {
+  animation: none;
+  opacity: .58;
+  transform: scaleX(.99);
+}
+
+
+.auth-experience[data-anime-effective="off"] .auth-anime-stage {
+  display: none !important;
+}
+
+.app-anime-rail {
+  display: none;
+}
+
+.focus-anime-dock {
+  display: none;
+}
+
+body.focus-background-mode .auth-anime-stage,
+body.focus-background-mode .app-anime-rail {
+  display: none !important;
+}
+
+@media (max-width: 919px) {
+  .auth-anime-stage {
+    width: min(430px, 100%);
+    min-height: 0;
+    height: clamp(150px, 26vh, 260px);
+    border-radius: 22px;
+  }
+
+  .auth-anime-character-image {
+    object-position: center 18%;
+  }
+
+  .auth-anime-caption,
+  .auth-anime-ekg {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-anime-stage {
+    height: clamp(120px, 22vh, 205px);
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-anime-stage *,
+  .app-anime-rail *,
+  .focus-anime-dock * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .auth-anime-character,
+  .auth-anime-character-image,
+  .focus-anime-character,
+  .focus-anime-character-image,
+  .app-anime-character,
+  .app-anime-character-image {
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .auth-anime-ekg,
+  .focus-anime-ekg,
+  .app-anime-ekg {
+    opacity: .82 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
+
+@keyframes acms-auth-anime-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.006); }
+}
+
+@keyframes acms-auth-anime-float {
+  0%, 100% {
+    transform: translate3d(var(--anime-pointer-x, 0px), var(--anime-pointer-y, 0px), 0);
+  }
+  50% {
+    transform: translate3d(var(--anime-pointer-x, 0px), calc(var(--anime-pointer-y, 0px) - 3px), 0);
+  }
+}
+
+@keyframes acms-auth-ekg-calm {
+  0%, 100% { opacity: .68; transform: scaleX(.988); }
+  50% { opacity: .96; transform: scaleX(1.012); }
+}
+
+@keyframes acms-auth-success-glow {
+  0% { opacity: 0; transform: scale(.94); }
+  45% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: .92; transform: scale(1); }
+}
+
+@media print {
+  .auth-anime-stage,
+  .app-anime-rail,
+  .focus-anime-dock {
+    display: none !important;
+  }
+}
+
+.auth-anime-ekg {
+  background: currentColor;
+  -webkit-mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+  mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+}
+
+/* Paket D — Pengaturan Anime lokal dan dock Papan Fokus.
+ * Tema, Background, data catatan, autentikasi, dan backend tidak diubah. */
+.anime-settings-panel {
+  overflow: hidden;
+}
+
+.settings-anime-selector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-anime-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.settings-anime-card {
+  position: relative;
+  min-width: 0;
+  min-height: 132px;
+  margin: 0 !important;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: grid !important;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.settings-anime-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary) 56%, var(--line));
+}
+
+.settings-anime-card:has(input:checked) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, var(--panel));
+}
+
+.settings-anime-card:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--primary) 36%, transparent);
+  outline-offset: 3px;
+}
+
+.settings-anime-card input {
+  position: absolute;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.settings-anime-card > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.settings-anime-card strong {
+  font-size: .96rem;
+}
+
+.settings-anime-card small {
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.settings-anime-thumb {
+  width: 72px;
+  height: 96px;
+  border-radius: 13px;
+  display: block;
+  object-fit: cover;
+  object-position: center 18%;
+  background: color-mix(in srgb, var(--panel) 88%, #fff);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .13);
+}
+
+.settings-anime-thumb-off {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 2.5rem;
+  box-shadow: none;
+}
+
+.anime-settings-summary {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.anime-settings-summary p {
+  margin: 5px 0 0;
+}
+
+#settingsAnimeSaveNotice {
+  margin-top: 14px;
+}
+
+#settingsAnimeSaveNotice.warning {
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
+}
+
+.focus-content-layout {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.focus-content-main {
+  min-width: 0;
+}
+
+.focus-board.anime-dock-active .focus-content-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  padding-right: 16px;
+}
+
+.focus-board.anime-dock-active .focus-anime-dock {
+  display: block;
+}
+
+.focus-anime-dock {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  min-width: 0;
+  min-height: 410px;
+  margin: 4px 0 24px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 255, 255, .18), transparent 40%),
+    linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(0, 0, 0, .12));
+  box-shadow: 0 22px 48px rgba(0, 0, 0, .24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.focus-anime-character {
+  --anime-ekg: #ff9b4c;
+  position: relative;
+  width: 100%;
+  height: 410px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: acms-focus-anime-breathe 6.4s ease-in-out infinite;
+}
+
+.focus-anime-character[data-anime="feminina"] {
+  --anime-ekg: #ff85c2;
+}
+
+.focus-anime-character[data-anime="masculina"] {
+  --anime-ekg: #ff9b4c;
+}
+
+.focus-anime-character-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 14%;
+  animation: acms-focus-anime-float 7.8s ease-in-out infinite;
+}
+
+.focus-anime-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 46%, rgba(9, 8, 18, .48));
+}
+
+.focus-anime-shield {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  top: 16px;
+  width: 60px;
+  height: 68px;
+  color: var(--anime-ekg);
+  background: currentColor;
+  -webkit-mask: url("./anime/common/acms-shield.svg") center / contain no-repeat;
+  mask: url("./anime/common/acms-shield.svg") center / contain no-repeat;
+  opacity: .46;
+  filter: drop-shadow(0 0 11px currentColor);
+}
+
+.focus-anime-ekg {
+  position: absolute;
+  z-index: 2;
+  left: 12%;
+  right: 12%;
+  bottom: 52px;
+  height: 42px;
+  color: var(--anime-ekg);
+  background: currentColor;
+  -webkit-mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+  mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+  opacity: .82;
+  filter: drop-shadow(0 0 8px currentColor);
+  animation: acms-focus-ekg-calm 3s ease-in-out infinite;
+}
+
+.focus-anime-caption {
+  position: absolute;
+  z-index: 3;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  margin: 0;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .62);
+}
+
+@keyframes acms-focus-anime-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.006); }
+}
+
+@keyframes acms-focus-anime-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes acms-focus-ekg-calm {
+  0%, 100% { opacity: .64; transform: scaleX(.985); }
+  50% { opacity: .94; transform: scaleX(1.015); }
+}
+
+body:has(.privacy-vault-overlay) .focus-anime-dock,
+body:has(.modal-overlay:not(.hidden)) .focus-anime-dock {
+  display: none !important;
+}
+
+@media (max-width: 1180px) {
+  .focus-board.anime-dock-active .focus-content-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+
+  .focus-board.anime-dock-active .focus-anime-dock {
+    display: block;
+    position: relative;
+    top: auto;
+    order: -1;
+    width: calc(100% - 32px);
+    min-height: 150px;
+    margin: 0 16px;
+  }
+
+  .focus-anime-character {
+    height: 150px;
+  }
+
+  .focus-anime-character-image {
+    object-position: center 18%;
+  }
+
+  .focus-anime-shield {
+    width: 44px;
+    height: 50px;
+  }
+
+  .focus-anime-ekg {
+    left: 32%;
+    right: 32%;
+    bottom: 18px;
+    height: 28px;
+  }
+
+  .focus-anime-caption {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .settings-anime-options {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-anime-card {
+    min-height: 104px;
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .settings-anime-thumb {
+    width: 58px;
+    height: 78px;
+  }
+
+  .anime-settings-summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .anime-settings-summary .button {
+    width: 100%;
+  }
+
+  .focus-board.anime-dock-active .focus-anime-dock {
+    width: calc(100% - 20px);
+    min-height: 112px;
+    margin-inline: 10px;
+    border-radius: 16px;
+  }
+
+  .focus-anime-character {
+    height: 112px;
+  }
+
+  .focus-anime-ekg {
+    display: none;
+  }
+
+  .focus-anime-shield {
+    width: 36px;
+    height: 42px;
+    right: 10px;
+    top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-anime-character,
+  .focus-anime-character-image,
+  .focus-anime-ekg,
+  .settings-anime-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .anime-settings-panel,
+  .focus-anime-dock {
+    display: none !important;
+  }
+}
+
+.anime-settings-panel .sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+
+/* Paket E — Anime rail saat sidebar desktop ditutup.
+ * Saat Anime efektif aktif: rail menggantikan ruang sidebar dan lebar konten tetap seperti sidebar terbuka.
+ * Saat Anime nonaktif/ter-suppress: perilaku collapsed lama tetap berlaku dan konten boleh melebar. */
+@media screen and (min-width: 981px) {
+  .app.sidebar-collapsed.anime-rail-active .main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 22px 24px 34px calc(var(--sidebar-width) + 24px) !important;
+    box-sizing: border-box !important;
+  }
+
+  .app.sidebar-collapsed.anime-rail-active .workspace-header {
+    padding-left: 0;
+  }
+
+  .app.sidebar-collapsed.anime-rail-active .app-anime-rail:not([hidden]) {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    padding: 66px 14px 18px;
+    display: block;
+    overflow: hidden;
+    border-right: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    background:
+      radial-gradient(circle at 50% 12%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 38%),
+      linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, #0c1020), color-mix(in srgb, var(--panel) 88%, #090a12));
+    box-shadow: 18px 0 45px rgba(0, 0, 0, .22);
+  }
+
+  .app-anime-character {
+    --anime-ekg: #ff9b4c;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: calc(100vh - 84px);
+    display: grid;
+    place-items: end center;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(255, 255, 255, .18), transparent 40%),
+      linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(0, 0, 0, .12));
+    box-shadow: 0 22px 50px rgba(0, 0, 0, .22);
+    transform-origin: 50% 100%;
+    animation: acms-app-rail-breathe 7.2s ease-in-out infinite;
+  }
+
+  .app-anime-character[data-anime="feminina"] { --anime-ekg: #ff85c2; }
+  .app-anime-character[data-anime="masculina"] { --anime-ekg: #ff9b4c; }
+
+  .app-anime-character-image {
+    width: 100%;
+    height: 100%;
+    min-height: calc(100vh - 84px);
+    display: block;
+    object-fit: cover;
+    object-position: center 13%;
+    animation: acms-app-rail-float 8.6s ease-in-out infinite;
+  }
+
+  .app-anime-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 42%, rgba(10, 8, 17, .54));
+  }
+
+  .app-anime-shield {
+    position: absolute;
+    z-index: 2;
+    right: 16px;
+    top: 18px;
+    width: 58px;
+    height: 66px;
+    color: var(--anime-ekg);
+    background: currentColor;
+    -webkit-mask: url("./anime/common/acms-shield.svg") center / contain no-repeat;
+    mask: url("./anime/common/acms-shield.svg") center / contain no-repeat;
+    opacity: .42;
+    filter: drop-shadow(0 0 11px currentColor);
+  }
+
+  .app-anime-ekg {
+    position: absolute;
+    z-index: 2;
+    left: 12%;
+    right: 12%;
+    bottom: 58px;
+    height: 42px;
+    color: var(--anime-ekg);
+    background: currentColor;
+    -webkit-mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+    mask: url("./anime/common/ekg-path.svg") center / contain no-repeat;
+    opacity: .80;
+    filter: drop-shadow(0 0 8px currentColor);
+    animation: acms-app-rail-ekg-calm 3.2s ease-in-out infinite;
+  }
+
+  .app-anime-caption {
+    position: absolute;
+    z-index: 3;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    margin: 0;
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .68);
+  }
+}
+
+@keyframes acms-app-rail-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.006); }
+}
+
+@keyframes acms-app-rail-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes acms-app-rail-ekg-calm {
+  0%, 100% { opacity: .62; transform: scaleX(.988); }
+  50% { opacity: .92; transform: scaleX(1.012); }
+}
+
+@media screen and (min-width: 981px) and (max-height: 700px) {
+  .app.sidebar-collapsed.anime-rail-active .app-anime-rail:not([hidden]) {
+    padding-top: 58px;
+  }
+
+  .app-anime-character,
+  .app-anime-character-image {
+    min-height: calc(100vh - 74px);
+  }
+
+  .app-anime-caption { display: none; }
+  .app-anime-ekg { bottom: 22px; }
+}
+
+@media screen and (max-width: 980px) {
+  .app-anime-rail { display: none !important; }
+  .app.anime-rail-active { --anime-rail-mobile-disabled: 1; }
+}
+
+body.focus-background-mode .app-anime-rail,
+body.printing-report .app-anime-rail,
+body:has(.privacy-vault-overlay) .app-anime-rail,
+body:has(.modal-overlay:not(.hidden)) .app-anime-rail {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-anime-character,
+  .app-anime-character-image,
+  .app-anime-ekg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .app-anime-rail { display: none !important; }
+  .app.anime-rail-active .main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+}
+
+
+/* Paket F — pause global, performa, dan fallback aman. */
+html[data-anime-motion-paused="true"] :is(
+  .auth-anime-character,
+  .auth-anime-character-image,
+  .auth-anime-ekg,
+  .auth-anime-success-accent,
+  .focus-anime-character,
+  .focus-anime-character-image,
+  .focus-anime-ekg,
+  .app-anime-character,
+  .app-anime-character-image,
+  .app-anime-ekg
+) {
+  animation-play-state: paused !important;
+}
+
+.auth-anime-stage,
+.focus-anime-dock,
+.app-anime-rail {
+  contain: layout paint style;
+}
+
+@media (forced-colors: active) {
+  .auth-anime-stage,
+  .focus-anime-dock,
+  .app-anime-rail {
+    display: none !important;
+  }
+}
+
+/* Paket F final — pause per-surface dan profil ringan untuk perangkat hemat data/daya. */
+:is(
+  .auth-anime-stage,
+  .focus-anime-dock,
+  .app-anime-rail
+)[data-anime-in-viewport="false"] :is(
+  .auth-anime-character,
+  .auth-anime-character-image,
+  .auth-anime-ekg,
+  .auth-anime-success-accent,
+  .focus-anime-character,
+  .focus-anime-character-image,
+  .focus-anime-ekg,
+  .app-anime-character,
+  .app-anime-character-image,
+  .app-anime-ekg
+) {
+  animation-play-state: paused !important;
+}
+
+html[data-anime-motion-profile="lite"] :is(
+  .auth-anime-character,
+  .focus-anime-character,
+  .app-anime-character
+) {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+html[data-anime-motion-profile="lite"] :is(
+  .auth-anime-character-image,
+  .focus-anime-character-image,
+  .app-anime-character-image
+) {
+  animation-duration: 12s !important;
+  will-change: auto !important;
+}
+
+html[data-anime-motion-profile="lite"] :is(
+  .auth-anime-shield,
+  .focus-anime-shield,
+  .app-anime-shield,
+  .auth-anime-ekg,
+  .focus-anime-ekg,
+  .app-anime-ekg
+) {
+  filter: none !important;
+}
+
+html[data-anime-motion-profile="static"] :is(
+  .auth-anime-character,
+  .auth-anime-character-image,
+  .auth-anime-ekg,
+  .auth-anime-success-accent,
+  .focus-anime-character,
+  .focus-anime-character-image,
+  .focus-anime-ekg,
+  .app-anime-character,
+  .app-anime-character-image,
+  .app-anime-ekg
+) {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+/* QA2 — koreksi prioritas layout Anime rail.
+ * Rule baseline sidebar-collapsed memiliki specificity lebih tinggi dan sempat
+ * memaksa padding 78px, sehingga rail menindih konten. Rule ini memastikan
+ * konten tetap memakai ruang sidebar penuh ketika Anime rail aktif. */
+@media screen and (min-width: 981px) {
+  body:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed.anime-rail-active .main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 22px 24px 34px calc(var(--sidebar-width) + 24px) !important;
+    box-sizing: border-box !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report) .app.sidebar-collapsed.anime-rail-active .workspace-header {
+    padding-left: 0 !important;
+  }
+}

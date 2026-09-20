@@ -1,0 +1,53 @@
+{
+  "candidate": "ACMS R12 System Maintainer AM2",
+  "parent": "ACMS_R12_AM1_SYSTEM_MAINTAINER_ADMIN_GATE_2026-08-20",
+  "date": "2026-08-20",
+  "changed_files": [
+    {
+      "path": "public/index.html",
+      "sha256": "39f40beafeabbbbfd44837897478f787c4abdfbf828d320f2b81701b60f03ea4",
+      "bytes": 142498
+    },
+    {
+      "path": "public/assets/ai-maintainer-companion-map.js",
+      "sha256": "b08157b4f9422fe810ec0b7a428e964b6e4a69ab680bc3760285923958e0dd0b",
+      "bytes": 19012
+    },
+    {
+      "path": "public/assets/app.js",
+      "sha256": "eb64b6f2d646790172e1a9ed1b7aa982b7dd8c7002097400667535bd7471bc6f",
+      "bytes": 180096
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "aaddd9d6f8db637962876e01c405a9b4487534209174c3aea3b1f25b80f9dad6",
+      "bytes": 52095
+    },
+    {
+      "path": "tests/system_maintainer_am2_static_harness.mjs",
+      "sha256": "96a4de3a9bbf10a64257d02069571edb9a062348c8ee9a2a1600cd4c3002bc48",
+      "bytes": 2272
+    },
+    {
+      "path": "tests/system_maintainer_am2_worker_runtime_harness.mjs",
+      "sha256": "75fa46a89f97c32e83c03ab19e69d9e9515b974e2fc09b92a0a5721524551d8a",
+      "bytes": 3480
+    },
+    {
+      "path": "SYSTEM_MAINTAINER_AM2_ACTIVE_VERIFICATION_CONTROLLED_MAINTENANCE_NOTES.md",
+      "sha256": "373857ee9c7e82a9b00ef72016d28c3a5dff5b2c15b88a318b48cce8185bfe42",
+      "bytes": 1803
+    },
+    {
+      "path": "SYSTEM_MAINTAINER_AM2_QA_2026-08-20.md",
+      "sha256": "0441e7c97d262dc525e421a9e1601bd5386791b0665d96746381b57d76687680",
+      "bytes": 1411
+    }
+  ],
+  "qa": {
+    "static": "PASS",
+    "worker_gate_harness": "6/6 PASS",
+    "BUG_COMP_004": "7/7 PASS",
+    "full_browser_runtime": "PENDING"
+  }
+}

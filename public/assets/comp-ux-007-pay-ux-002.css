@@ -1,0 +1,249 @@
+/* COMP-UX-007 + PAY-UX-002
+ * Desktop auth character positioning, exact Login/Register card parity,
+ * full Paper-mode Companion continuity, and two-step activation/payment layout.
+ * Presentation only; payment/auth/provider/data contracts are unchanged.
+ */
+
+/* --------------------------------------------------------------------------
+   1. Desktop Auth parity + foreground Anime placement.
+   Login is canonical: both Login and Registration use the same fixed center card.
+   Character is an independent foreground layer positioned immediately to the left.
+   -------------------------------------------------------------------------- */
+@media screen and (min-width: 900px) {
+  #loginView:not(.hidden),
+  #registrationView:not(.hidden) {
+    display: grid !important;
+    place-items: center !important;
+    padding: 16px !important;
+    overflow: hidden !important;
+  }
+
+  #loginExperience,
+  #loginView .auth-form-stage,
+  #registrationView .auth-form-stage {
+    width: 392px !important;
+    max-width: 392px !important;
+    min-width: 392px !important;
+    margin: 0 !important;
+    justify-self: center !important;
+    align-self: center !important;
+  }
+
+  #loginExperience {
+    display: grid !important;
+    grid-template-columns: 392px !important;
+    justify-content: center !important;
+    align-content: center !important;
+    padding: 0 !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card,
+  #registrationView .auth-form-stage > .auth-card {
+    width: 392px !important;
+    max-width: 392px !important;
+    min-width: 392px !important;
+    height: min(620px, calc(100dvh - 32px)) !important;
+    min-height: 520px !important;
+    max-height: min(620px, calc(100dvh - 32px)) !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  /* 006A intentionally hid the Login Anime. 007 restores it in a stable,
+     card-anchored foreground position without changing card geometry. */
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage,
+  #registrationView:not([data-login-anime="off"]) #registrationAnimeStage.auth-anime-stage {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 112 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+  }
+
+  #loginView #loginAnimeStage .auth-anime-character[data-anime-context="login"],
+  #registrationView #registrationAnimeStage .auth-anime-character[data-anime-context="registration"] {
+    position: absolute !important;
+    left: calc(50% - 196px - clamp(132px, 10vw, 166px)) !important;
+    top: 50% !important;
+    bottom: auto !important;
+    width: clamp(150px, 11.5vw, 188px) !important;
+    height: min(64dvh, 570px) !important;
+    display: grid !important;
+    place-items: end center !important;
+    overflow: visible !important;
+    transform: translate3d(var(--login-character-x, 0px), calc(-50% + var(--login-character-y, 0px)), 0) !important;
+    transform-origin: 50% 100% !important;
+    pointer-events: none !important;
+    animation: none !important;
+  }
+
+  #loginView #loginAnimeStage .auth-anime-character[data-anime-context="login"] .auth-anime-character-image,
+  #registrationView #registrationAnimeStage .auth-anime-character[data-anime-context="registration"] .auth-anime-character-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    filter: drop-shadow(0 14px 26px rgba(17,9,10,.22)) !important;
+    pointer-events: auto !important;
+  }
+
+  #registrationAnimeStage .auth-anime-vignette,
+  #registrationAnimeStage .auth-anime-shield,
+  #registrationAnimeStage .auth-anime-ekg,
+  #registrationAnimeStage .auth-anime-caption,
+  #registrationAnimeStage .auth-anime-success-accent,
+  #registrationAnimeStage .auth-anime-state-mark {
+    display: none !important;
+  }
+
+  /* Auth cards stay above ordinary background but below the foreground character. */
+  #loginView .auth-form-stage,
+  #registrationView .auth-form-stage {
+    position: relative !important;
+    z-index: 20 !important;
+  }
+}
+
+/* Registration character is desktop-only for this scope; mobile retains the
+   existing safe single-column registration experience. */
+@media screen and (max-width: 899px) {
+  #registrationAnimeStage { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Paper continuity: when Paper is active, every Companion screen surface
+   inherits a light reading system, not only Fifi/Fafa chat.
+   -------------------------------------------------------------------------- */
+body[data-companion-appearance="paper"] .focus-companion-panel {
+  --companion-screen-surface: #f3eee5 !important;
+  --companion-text: #27231e !important;
+  --companion-muted: #6e665c !important;
+  --companion-line: #d5ccbe !important;
+  --companion-reading-bg: #f3eee5 !important;
+  --companion-reading-surface: #fbf8f2 !important;
+  --companion-reading-surface-2: #eee7dc !important;
+  --companion-reading-text: #27231e !important;
+  --companion-reading-muted: #6e665c !important;
+  --companion-reading-line: #d5ccbe !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-panel :is(
+  .focus-companion-screen,
+  .companion-screen-surface,
+  .companion-lock-screen,
+  .companion-home-screen,
+  .companion-app,
+  .companion-settings-app,
+  .companion-calendar-app,
+  .companion-app-podomoro,
+  .companion-ami-app
+) {
+  color: var(--companion-reading-text) !important;
+  background-color: var(--companion-reading-bg) !important;
+  background-image: none !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-panel :is(
+  .companion-home-heading,
+  .companion-home-footer,
+  .companion-settings-shell,
+  .companion-calendar-shell,
+  .focus-pomodoro-shell,
+  .ami-shell
+) {
+  color: var(--companion-reading-text) !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-panel :is(
+  .companion-settings-card,
+  .companion-calendar-card,
+  .focus-pomodoro-card,
+  .ami-panel
+) {
+  background: var(--companion-reading-surface) !important;
+  border-color: var(--companion-reading-line) !important;
+  color: var(--companion-reading-text) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-screen::after {
+  opacity: .018 !important;
+  background: linear-gradient(154deg, rgba(255,255,255,.14), transparent 42%) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. PAY-UX-002 — two-step activation/payment page.
+   -------------------------------------------------------------------------- */
+#paymentGateView .access-payment-card {
+  width: min(100%, 520px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: auto !important;
+}
+
+#paymentGateView .access-payment-step[hidden] {
+  display: none !important;
+}
+
+#paymentGateView .access-payment-step {
+  display: grid;
+  gap: 14px;
+}
+
+#paymentGateView .access-payment-step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 4px;
+  color: #6f626f;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+#paymentGateView .access-payment-step-indicator span:last-child {
+  color: #156fc5;
+}
+
+#paymentGateView .access-payment-step-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+#paymentGateView .access-payment-step-actions .button {
+  flex: 1 1 170px;
+}
+
+#paymentGateView .access-payment-step[data-payment-step="2"] .access-payment-proof-form {
+  margin-top: 0;
+}
+
+#paymentGateView .access-payment-step[data-payment-step="2"] .access-payment-actions {
+  margin-top: 4px;
+}
+
+@media (max-width: 560px) {
+  #paymentGateView .access-payment-card {
+    width: min(100%, calc(100vw - 24px)) !important;
+    max-height: none !important;
+  }
+  #paymentGateView .access-payment-step-actions {
+    display: grid;
+  }
+  #paymentGateView .access-payment-step-actions .button {
+    width: 100%;
+  }
+}

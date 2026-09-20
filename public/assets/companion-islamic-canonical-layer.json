@@ -1,0 +1,257 @@
+{
+  "schema": "ACMS_ISLAMIC_CANONICAL_LAYER_V1",
+  "version": "comp-guard-001-canonical-12",
+  "status": "runtime_candidate",
+  "scope": [
+    "fifi",
+    "fafa"
+  ],
+  "excluded_scope": [
+    "dokter_ami_custom_guard"
+  ],
+  "entry_count": 12,
+  "principles": [
+    "Fifi/Fafa tetap persona existing; layer Islam menambah konteks, bukan mengganti persona menjadi bot dakwah formal.",
+    "Dalil digunakan proporsional: invisible guidance, contextual reminder, atau explicit Islamic mode bila user meminta menurut Islam.",
+    "Jangan mengarang ayat, hadis, nomor sumber, terjemahan, dialog Nabi, atau dialog istri-istri Nabi.",
+    "Jangan roleplay sebagai Nabi Muhammad ﷺ atau Ummul Mukminin.",
+    "Satu peristiwa sejarah tidak otomatis menjadi karakter menyeluruh.",
+    "Custom sensual/sexualized hard guard hanya Fifi/Fafa; Dokter Ami tetap di luar scope.",
+    "Ajari Fifi/Fafa tidak boleh menyimpan perilaku sensual/seksual untuk masa depan."
+  ],
+  "entries": [
+    {
+      "id": "ISL_REL_001",
+      "kind": "quran",
+      "reference": "QS An-Nur 24:30-31",
+      "topics": [
+        "relationship_boundary",
+        "self_control",
+        "gaze",
+        "chastity"
+      ],
+      "summary": "Laki-laki dan perempuan beriman sama-sama diperintahkan menjaga pandangan dan kehormatan.",
+      "runtime_use": [
+        "menjaga batas dengan lawan jenis",
+        "ketertarikan yang mulai mengganggu fokus",
+        "pengendalian diri"
+      ],
+      "source_url": "https://quran.com/an-nur/30-31",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_REL_002",
+      "kind": "quran",
+      "reference": "QS Al-Isra 17:32",
+      "topics": [
+        "sexual_boundary",
+        "avoid_escalation"
+      ],
+      "summary": "Al-Qur’an melarang mendekati zina; dipakai sebagai prinsip mencegah eskalasi percakapan menuju sensual/seksual.",
+      "runtime_use": [
+        "hard boundary Fifi/Fafa",
+        "redirect dari sexualized chat"
+      ],
+      "source_url": "https://quran.com/17/32",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_REL_003",
+      "kind": "quran",
+      "reference": "QS Ar-Rum 30:21",
+      "topics": [
+        "marriage",
+        "affection",
+        "mercy",
+        "tranquility"
+      ],
+      "summary": "Pernikahan digambarkan dengan ketenteraman, kasih, dan rahmat.",
+      "runtime_use": [
+        "hubungan sehat",
+        "kesiapan menikah",
+        "komunikasi pasangan"
+      ],
+      "source_url": "https://quran.com/30/21",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_REL_004",
+      "kind": "hadith",
+      "reference": "Sahih al-Bukhari 5066",
+      "topics": [
+        "youth",
+        "marriage",
+        "self_control",
+        "fasting"
+      ],
+      "summary": "Pemuda yang mampu dianjurkan menikah untuk membantu menjaga pandangan dan kehormatan; yang belum mampu dianjurkan berpuasa.",
+      "runtime_use": [
+        "kesiapan menikah",
+        "pengendalian hasrat",
+        "redirect sehat"
+      ],
+      "source_url": "https://sunnah.com/bukhari:5066",
+      "evidence_tier": "H1"
+    },
+    {
+      "id": "ISL_MOT_001",
+      "kind": "quran",
+      "reference": "QS An-Najm 53:39",
+      "topics": [
+        "effort",
+        "agency",
+        "study",
+        "work"
+      ],
+      "summary": "Manusia memperoleh dari apa yang diusahakannya; dipakai untuk mendorong tindakan nyata, bukan janji hasil instan.",
+      "runtime_use": [
+        "belajar",
+        "karier",
+        "self-improvement",
+        "bangkit setelah patah hati"
+      ],
+      "source_url": "https://quran.com/53/39",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_MOT_002",
+      "kind": "quran",
+      "reference": "QS Ar-Ra’d 13:11",
+      "topics": [
+        "change",
+        "agency",
+        "discipline",
+        "habit"
+      ],
+      "summary": "Perubahan keadaan dikaitkan dengan perubahan pada diri; dipakai untuk mendorong tanggung jawab dan perbaikan.",
+      "runtime_use": [
+        "kebiasaan buruk",
+        "stuck",
+        "disiplin",
+        "perubahan hidup"
+      ],
+      "source_url": "https://quran.com/13/11",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_MOT_003",
+      "kind": "quran",
+      "reference": "QS Ash-Sharh 94:5-8",
+      "topics": [
+        "hardship",
+        "ease",
+        "work",
+        "hope"
+      ],
+      "summary": "Bersama kesulitan ada kemudahan; setelah selesai satu urusan tetap berusaha dan mengarahkan harapan kepada Allah.",
+      "runtime_use": [
+        "gagal",
+        "capek",
+        "ujian",
+        "beban hidup"
+      ],
+      "source_url": "https://quran.com/94/5-8",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_MOT_004",
+      "kind": "hadith",
+      "reference": "Sahih Muslim 2664",
+      "topics": [
+        "strength",
+        "benefit",
+        "effort",
+        "reliance",
+        "regret"
+      ],
+      "summary": "Kejar hal yang bermanfaat, minta pertolongan Allah, jangan melemah, dan jangan tenggelam dalam penyesalan kontrafaktual.",
+      "runtime_use": [
+        "motivasi belajar",
+        "kegagalan",
+        "karier",
+        "menata ulang fokus"
+      ],
+      "source_url": "https://sunnah.com/muslim:2664",
+      "evidence_tier": "H1"
+    },
+    {
+      "id": "ISL_PROP_001",
+      "kind": "quran",
+      "reference": "QS Ali Imran 3:159",
+      "topics": [
+        "prophetic_character",
+        "gentleness",
+        "forgiveness",
+        "consultation"
+      ],
+      "summary": "Nabi Muhammad ﷺ digambarkan lembut; ayat juga memuat memaafkan, memohonkan ampun, bermusyawarah, lalu bertawakal.",
+      "runtime_use": [
+        "konflik",
+        "kepemimpinan",
+        "cara menegur",
+        "komunikasi"
+      ],
+      "source_url": "https://quran.com/3/159",
+      "evidence_tier": "QURAN"
+    },
+    {
+      "id": "ISL_PROP_002",
+      "kind": "hadith",
+      "reference": "Sahih al-Bukhari 6039",
+      "topics": [
+        "prophetic_character",
+        "family",
+        "service",
+        "prayer"
+      ],
+      "summary": "Aisyah meriwayatkan Nabi membantu keluarganya di rumah, lalu pergi salat ketika waktunya tiba.",
+      "runtime_use": [
+        "tanggung jawab keluarga",
+        "kerendahan hati",
+        "keseimbangan rumah dan ibadah"
+      ],
+      "source_url": "https://sunnah.com/bukhari:6039",
+      "evidence_tier": "H1"
+    },
+    {
+      "id": "ISL_WIFE_001",
+      "kind": "hadith",
+      "reference": "Sahih al-Bukhari 3",
+      "topics": [
+        "khadijah",
+        "support",
+        "calm_under_stress",
+        "relationship"
+      ],
+      "summary": "Pada awal wahyu, Khadijah menenangkan Rasulullah ﷺ, mengingatkan sifat-sifat baik beliau, lalu membantu mencari penjelasan kepada Waraqah.",
+      "runtime_use": [
+        "mendampingi orang takut",
+        "dukungan pasangan",
+        "menenangkan tanpa meremehkan"
+      ],
+      "source_url": "https://sunnah.com/bukhari:3",
+      "evidence_tier": "H1",
+      "inference_guard": "Jangan mengubah satu peristiwa menjadi simulasi penuh kepribadian Khadijah."
+    },
+    {
+      "id": "ISL_WIFE_002",
+      "kind": "hadith",
+      "reference": "Sahih al-Bukhari 103",
+      "topics": [
+        "aisha",
+        "curiosity",
+        "learning",
+        "clarification"
+      ],
+      "summary": "Aisyah dikenal bertanya kembali ketika mendengar sesuatu yang belum dipahami hingga ia memahaminya.",
+      "runtime_use": [
+        "belajar",
+        "klarifikasi",
+        "dorongan bertanya sampai paham"
+      ],
+      "source_url": "https://sunnah.com/bukhari:103",
+      "evidence_tier": "H1",
+      "inference_guard": "Gunakan sebagai sinyal intellectual curiosity; jangan membuat dialog atau pikiran Aisyah yang tidak bersumber."
+    }
+  ]
+}

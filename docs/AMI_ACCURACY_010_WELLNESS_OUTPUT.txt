@@ -1,0 +1,18 @@
+PASS WELL-001 BMI reference is Asia-Pacific
+PASS WELL-002 BMI 24.6 is overweight
+PASS WELL-003 BMI 25 is obesity I
+PASS WELL-004 BMI 30 is obesity II
+PASS WELL-005 under 18 remains BMI-for-age
+PASS WELL-006 Kemenkes macro range metadata
+PASS WELL-007 2000 kcal carbohydrate range
+PASS WELL-008 2000 kcal protein range
+PASS WELL-009 2000 kcal fat range
+PASS WELL-010 calculated result exposes explicit ranges
+PASS WELL-011 UI renders range with percent
+PASS WELL-012 chat sends range canonical fields
+PASS WELL-013 worker tells Ami to use ranges, not single target
+PASS NCBI-TYPO-001 ESpell correction parser
+PASS NCBI-TYPO-002 unchanged ESpell suggestion ignored
+PASS NCBI-TYPO-003 zero-result typo auto-corrects once
+PASS NCBI-TYPO-004 no correction does not invent source
+WELLNESS-NUTRITION-001 + AMI-PUBMED-TYPO-001: 17/17 PASS

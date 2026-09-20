@@ -1,0 +1,66 @@
+{
+  "change_id": "PAY-RETENTION-001D",
+  "date": "2026-08-25",
+  "baseline_package": "HCMS_UX_MAINT_002_ON_DEMAND_CARDS_GLOBAL_DEFAULT_INHERITANCE_CANDIDATE_2026-08-25.zip",
+  "baseline_sha256": "69f5cd954d4a4ddde445d40dc53945c91c3b54ebb457eae5597e0fd651064627",
+  "production_files_modified": [
+    {
+      "file": "worker/index.js",
+      "baseline_sha256": "d8e6be8c8c9ba151c98ec5332b0f62a70b70a295456c7fae85cc21c1c44eeb92",
+      "candidate_sha256": "1d78520f66cf8028fca427e723fec702da31b9d8238aece2c2e953c21340834d"
+    },
+    {
+      "file": "wrangler.jsonc",
+      "baseline_sha256": "99b0b556b7e9a9d8f3cbd7adf3cfd3e50751b22deeb62feb2ebcd1f917c76f4e",
+      "candidate_sha256": "03a08b6407299429dbc16a06fb83d6f66d29cdf7ce07c3c1fedfd1d2e357fed0"
+    },
+    {
+      "file": "public/index.html",
+      "baseline_sha256": "8eb48a1973f76d053e98a82a5fa82f132701aa01a77e43e24bb1b92b469955a2",
+      "candidate_sha256": "731757f409426971ebcf6791f7e5aaad600d40e769b4cc2253daf1c0eec114a4"
+    },
+    {
+      "file": "public/assets/system-maintainer-payment.js",
+      "baseline_sha256": "be87aaadfbb89fe5653a8a2cd04ef996578e6be796727716ba8f951baec113b3",
+      "candidate_sha256": "b7278ec7f35546396e4152997259d2b5a35a81fb10e746f27b7a0c00808b35e1"
+    },
+    {
+      "file": "public/assets/access-subscription.css",
+      "baseline_sha256": "3045beb3c807a9bbfaa0e98af0ff49ede3c5c8ef42603e182ae93355df17c325",
+      "candidate_sha256": "8d89f997175ad9b1a00c24dea4c4037ca2c2f2f78f17dc6018c98209ca5b2d55"
+    }
+  ],
+  "production_files_added": [],
+  "test_files_added": [
+    "tests/PAY_RETENTION_001D_harness.mjs",
+    "tests/PAY_RETENTION_001D_logic_harness.mjs"
+  ],
+  "documentation_added": [
+    "docs/PAY_RETENTION_001D_RELEASE_2026-08-25.md",
+    "docs/PAY_RETENTION_001D_QA_2026-08-25.md",
+    "docs/PAY_RETENTION_001D_PATCH_MANIFEST.json"
+  ],
+  "documentation_modified": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "DEPLOY_MANIFEST.json"
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "auth_impact": "none",
+  "rollback": "Exact UX-MAINT-002 baseline; deleted proof bytes cannot be recovered by code rollback.",
+  "qa": {
+    "PAY_RETENTION_001D": "47/47 PASS",
+    "PAY_RETENTION_001D_LOGIC": "10/10 PASS",
+    "UX_MAINT_002": "93/93 PASS",
+    "JS_MJS_SYNTAX": "169/169 PASS",
+    "DUPLICATE_DOM_ID": "0",
+    "MISSING_LOCAL_ASSET": "0"
+  },
+  "not_run": [
+    "browser runtime",
+    "real Worker/R2 scheduled cleanup",
+    "Wrangler dry-run",
+    "deployment"
+  ]
+}

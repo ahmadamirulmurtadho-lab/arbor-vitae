@@ -1,0 +1,29 @@
+{
+  "patch_id": "AMI_MEDLINEPLUS_001A_R1",
+  "date": "2026-08-23",
+  "parent": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_AMI_MEDLINEPLUS_001A_CANDIDATE_2026-08-23.zip",
+  "parent_sha256": "5d9cffaed6952363d3cb55595550e89dd1c8a80c9b0ebf07d6184ebba601889f",
+  "verified_trigger": "Live MedlinePlus response contained XML-escaped HTML/query-highlight markup after normalization.",
+  "runtime_changed": [
+    "worker/ami-medlineplus.js",
+    "worker/index.js"
+  ],
+  "test_changed": [
+    "tests/AMI_MEDLINEPLUS_001A_harness.mjs"
+  ],
+  "runtime_preserved": [
+    "public/**",
+    "database/**",
+    "Dokter Ami companion-chat routing",
+    "Fifi/Fafa",
+    "Finance FIN_EQ_001_R2",
+    "Supabase Auth",
+    "Neon/PostgreSQL",
+    "RLS",
+    "Privacy Vault"
+  ],
+  "cache_namespace": "ami-medlineplus-v1r1",
+  "sanitizer_revision": "live-markup-r1",
+  "deployment_performed": false,
+  "live_r1_probe": "PENDING"
+}

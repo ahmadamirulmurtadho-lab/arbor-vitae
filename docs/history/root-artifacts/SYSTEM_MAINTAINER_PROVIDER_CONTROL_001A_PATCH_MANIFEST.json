@@ -1,0 +1,61 @@
+{
+  "work_package": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A",
+  "title": "Live Default + Ordered Fallback Policy",
+  "date": "2026-08-23",
+  "parent_baseline": "AI_PROVIDER_RESILIENCE_001C",
+  "parent_sha256": "92f8f7c7a0c4c92e89791f1335db3d4a20f2f019fe08ec063372bec65f7d84fa",
+  "runtime_router_enabled": false,
+  "automatic_failover_active": false,
+  "effective_user_provider": "gemini",
+  "next_required_execution_package": "AI_PROVIDER_ROUTER_001D",
+  "files": [
+    {
+      "path": "worker/index.js",
+      "sha256": "e57cb1a706c3591a61b6f75836571fff56ebaa2f450156893063972a50ee811a",
+      "size_bytes": 125020,
+      "change": "modified"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "e454f7a3af32c9786682bbd83ee6f7cad0362818e232234d9149f4a0fda66c55",
+      "size_bytes": 164096,
+      "change": "modified"
+    },
+    {
+      "path": "public/assets/styles.css",
+      "sha256": "f4cec5c30f5f5961c4b33697343da53dded7cefa3e1c5c9d924e99e2d72c05ce",
+      "size_bytes": 80477,
+      "change": "modified"
+    },
+    {
+      "path": "public/assets/system-maintainer-provider-policy.js",
+      "sha256": "595b40e7002f241f7b02eb779ffa0f67ed0712f231a540af95b582d4ec06ef33",
+      "size_bytes": 11971,
+      "change": "added"
+    },
+    {
+      "path": "tests/SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_harness.mjs",
+      "sha256": "13be657542d625d63f62e3b09e66dfa00be36832ddf25d822a0c00df6c605934",
+      "size_bytes": 5977,
+      "change": "added"
+    },
+    {
+      "path": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_FULL_SUITE_COMPARISON.json",
+      "sha256": "2da5484316a9aa2bf146bdc79d58ff7b513bc6d9a879abcc63931fadb6ce7e68",
+      "size_bytes": 27328,
+      "change": "added"
+    },
+    {
+      "path": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_QA_2026-08-23.md",
+      "sha256": "2f2ad4006ca5accc5ece7effa0889768d1b815b7c930b40d0ea0d4081c864b08",
+      "size_bytes": 4474,
+      "change": "added"
+    },
+    {
+      "path": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_RELEASE_2026-08-23.md",
+      "sha256": "e409a6eec1a3c81b3f63ce12e6a4441df8bf54aedf3f53201058b5c2828ba45e",
+      "size_bytes": 2860,
+      "change": "added"
+    }
+  ]
+}

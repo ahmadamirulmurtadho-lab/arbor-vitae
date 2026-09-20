@@ -1,0 +1,1298 @@
+{
+  "version": "clinic-kb-003-anatomy-neuro-nutrition",
+  "generated_at": "2026-08-22",
+  "scope": "Anatomy, neuroanatomy, terminology, and practical nutrition guidance",
+  "source_bound": true,
+  "entries": [
+    {
+      "id": "isipiringku-001",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 1,
+      "title": "Komposisi Isi Piringku",
+      "claim": "Panduan Isi Piringku membagi satu piring menjadi setengah bagian sayur dan buah serta setengah bagian makanan pokok dan lauk-pauk.",
+      "keywords": [
+        "isi piringku",
+        "sayur",
+        "buah",
+        "makanan pokok",
+        "lauk"
+      ],
+      "tags": [
+        "nutrition"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-002",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 1,
+      "title": "Proporsi sayur dan buah",
+      "claim": "Pada setengah piring untuk sayur dan buah, porsi sayur lebih besar daripada buah: sekitar dua pertiga bagian untuk sayur dan sepertiga untuk buah.",
+      "keywords": [
+        "sayur",
+        "buah",
+        "dua pertiga",
+        "sepertiga"
+      ],
+      "tags": [
+        "nutrition"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-003",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 1,
+      "title": "Proporsi makanan pokok dan lauk",
+      "claim": "Pada setengah piring untuk makanan pokok dan lauk, porsi makanan pokok lebih besar: sekitar dua pertiga bagian untuk makanan pokok dan sepertiga untuk lauk.",
+      "keywords": [
+        "makanan pokok",
+        "lauk",
+        "protein",
+        "dua pertiga"
+      ],
+      "tags": [
+        "nutrition"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-004",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 2,
+      "title": "Aktivitas fisik",
+      "claim": "Panduan menganjurkan aktivitas fisik sekitar 30 menit setiap hari sebagai bagian dari pola hidup sehat.",
+      "keywords": [
+        "aktivitas fisik",
+        "30 menit",
+        "olahraga"
+      ],
+      "tags": [
+        "nutrition",
+        "lifestyle"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-005",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 2,
+      "title": "Air minum",
+      "claim": "Panduan mencantumkan kebiasaan minum air sekitar delapan gelas per hari sebagai pesan praktis.",
+      "keywords": [
+        "air",
+        "8 gelas",
+        "minum"
+      ],
+      "tags": [
+        "nutrition",
+        "hydration"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-006",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 2,
+      "title": "Batas gula garam lemak",
+      "claim": "Pesan praktis GGL pada panduan mencantumkan batas harian gula 4 sendok makan, garam 1 sendok teh, dan lemak/minyak 5 sendok makan.",
+      "keywords": [
+        "gula",
+        "garam",
+        "lemak",
+        "ggl",
+        "4 sendok makan",
+        "1 sendok teh",
+        "5 sendok makan"
+      ],
+      "tags": [
+        "nutrition"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-007",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 2,
+      "title": "Rumus IMT",
+      "claim": "IMT dihitung dari berat badan dalam kilogram dibagi kuadrat tinggi badan dalam meter.",
+      "keywords": [
+        "imt",
+        "bmi",
+        "berat badan",
+        "tinggi badan",
+        "rumus"
+      ],
+      "tags": [
+        "nutrition",
+        "bmi"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "isipiringku-008",
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "source_type": "official_education",
+      "page": 2,
+      "title": "Lingkar pinggang",
+      "claim": "Panduan menampilkan angka lingkar pinggang 90 cm untuk laki-laki dan 80 cm untuk perempuan sebagai batas praktis yang perlu diperhatikan.",
+      "keywords": [
+        "lingkar pinggang",
+        "90 cm",
+        "80 cm",
+        "laki-laki",
+        "perempuan"
+      ],
+      "tags": [
+        "nutrition",
+        "anthropometry"
+      ],
+      "public_citation": "Panduan Isi Piringku",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-001",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 7,
+      "title": "Permukaan medial serebrum",
+      "claim": "Permukaan medial serebrum mencakup struktur seperti girus cinguli, korpus kalosum, fornix, thalamus, hipotalamus, batang otak, dan serebelum dalam hubungan anatomi yang berdekatan.",
+      "keywords": [
+        "serebrum",
+        "girus cinguli",
+        "korpus kalosum",
+        "fornix",
+        "thalamus"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-002",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 9,
+      "title": "Ganglia basal",
+      "claim": "Ganglia basal mencakup nukleus kaudatus, putamen, dan globus pallidus; putamen dan globus pallidus membentuk nukleus lentiformis.",
+      "keywords": [
+        "ganglia basal",
+        "kaudatus",
+        "putamen",
+        "globus pallidus",
+        "lentiform"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-003",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 10,
+      "title": "Thalamus",
+      "claim": "Thalamus memiliki kelompok nukleus anterior, medial, lateral, intralaminar, dan retikular yang menempati posisi sentral di diensefalon.",
+      "keywords": [
+        "thalamus",
+        "nukleus thalamus",
+        "diensefalon"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-004",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 11,
+      "title": "Serebelum",
+      "claim": "Serebelum tersusun atas lobus dan vermis serta memiliki nukleus dalam seperti dentatus, emboliformis, globosus, dan fastigial.",
+      "keywords": [
+        "serebelum",
+        "dentatus",
+        "fastigial",
+        "vermis",
+        "lobus"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-005",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 12,
+      "title": "Batang otak",
+      "claim": "Batang otak mencakup mesensefalon, pons, dan medula oblongata serta menjadi tempat keluarnya banyak saraf kranialis.",
+      "keywords": [
+        "batang otak",
+        "pons",
+        "medula oblongata",
+        "mesensefalon",
+        "saraf kranialis"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-006",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 13,
+      "title": "Ventrikel keempat",
+      "claim": "Ventrikel keempat terletak di antara pons/medula dan serebelum serta berhubungan dengan akuaduktus serebri dan kanalis sentralis.",
+      "keywords": [
+        "ventrikel keempat",
+        "akuaduktus serebri",
+        "pons",
+        "serebelum"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-007",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 15,
+      "title": "Sirkulus Willis",
+      "claim": "Sirkulasi arteri otak melibatkan arteri karotis interna dan vertebrobasilar yang dihubungkan melalui sirkulus arteriosus serebri atau Circle of Willis.",
+      "keywords": [
+        "circle of willis",
+        "sirkulus willis",
+        "karotis interna",
+        "vertebral",
+        "basilar"
+      ],
+      "tags": [
+        "neurovascular"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-008",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Hipotalamus dan hipofisis",
+      "claim": "Hipotalamus berhubungan erat dengan hipofisis melalui tangkai hipofisis dan sistem vaskular yang mendukung kontrol neuroendokrin.",
+      "keywords": [
+        "hipotalamus",
+        "hipofisis",
+        "pituitary",
+        "neuroendokrin"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "endocrine"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-009",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf optik",
+      "claim": "Jalur visual mencakup nervus optikus, kiasma optikum, traktus optikus, dan relai menuju struktur visual sentral.",
+      "keywords": [
+        "nervus optikus",
+        "kiasma optikum",
+        "visual pathway"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "vision"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-010",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf trigeminal",
+      "claim": "Nervus trigeminus merupakan saraf kranialis utama untuk sensorik wajah dan memiliki komponen motorik tertentu.",
+      "keywords": [
+        "trigeminal",
+        "nervus v",
+        "sensorik wajah"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-011",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf fasialis",
+      "claim": "Nervus facialis memiliki jalur motorik wajah dan hubungan dengan komponen sensorik serta otonom tertentu.",
+      "keywords": [
+        "facial nerve",
+        "nervus vii",
+        "wajah"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-012",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf vagus",
+      "claim": "Nervus vagus memanjang dari batang otak menuju organ leher, toraks, dan abdomen serta membawa komponen parasimpatis penting.",
+      "keywords": [
+        "vagus",
+        "nervus x",
+        "parasimpatis"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "autonomic"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-013",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Sistem saraf otonom",
+      "claim": "Topografi sistem saraf otonom memperlihatkan jalur simpatis dan parasimpatis menuju organ viseral.",
+      "keywords": [
+        "autonomic nervous system",
+        "simpatis",
+        "parasimpatis",
+        "viseral"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "autonomic"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-014",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf jantung",
+      "claim": "Persarafan jantung menerima kontribusi simpatis dan parasimpatis melalui pleksus serta saraf otonom.",
+      "keywords": [
+        "saraf jantung",
+        "cardiac nerves",
+        "simpatis",
+        "parasimpatis"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "cardiovascular"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-015",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Saraf ginjal dan kandung kemih",
+      "claim": "Organ ginjal, ureter, dan kandung kemih memiliki persarafan otonom yang terhubung dengan pleksus abdominal dan pelvis.",
+      "keywords": [
+        "ginjal",
+        "ureter",
+        "kandung kemih",
+        "persarafan otonom"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "renal"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-016",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Nervus medianus",
+      "claim": "Nervus medianus merupakan saraf perifer utama ekstremitas atas dengan distribusi motorik dan sensorik ke bagian lengan bawah serta tangan.",
+      "keywords": [
+        "median nerve",
+        "nervus medianus",
+        "tangan"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "peripheral nerve"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-017",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": null,
+      "title": "Nervus ischiadicus",
+      "claim": "Nervus ischiadicus merupakan saraf besar ekstremitas bawah yang berlanjut ke cabang tibialis dan fibularis.",
+      "keywords": [
+        "sciatic nerve",
+        "ischiadicus",
+        "tibial",
+        "fibular"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "peripheral nerve"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "netter-neuro-018",
+      "source_id": "NETTER_NEURO_2002",
+      "source_type": "atlas",
+      "page": 14,
+      "title": "Nervus aksesorius",
+      "claim": "Nervus aksesorius terutama berkaitan dengan persarafan sternokleidomastoideus dan trapezius.",
+      "keywords": [
+        "accessory nerve",
+        "nervus xi",
+        "sternokleidomastoideus",
+        "trapezius"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Netter, Atlas of Neuroanatomy and Neurophysiology (2002)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-001",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 1,
+      "title": "Tingkat organisasi tubuh",
+      "claim": "Tubuh dapat dipahami dari tingkat kimia, sel, jaringan, organ, sistem organ, hingga organisme sebagai satu kesatuan.",
+      "keywords": [
+        "tingkat organisasi",
+        "sel",
+        "jaringan",
+        "organ",
+        "sistem organ"
+      ],
+      "tags": [
+        "anatomy",
+        "general"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-002",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 108,
+      "title": "Jaringan epitel",
+      "claim": "Jaringan epitel membentuk permukaan dan lapisan, memiliki polaritas, serta berperan dalam proteksi, absorpsi, sekresi, dan pertukaran.",
+      "keywords": [
+        "epitel",
+        "jaringan epitel",
+        "polaritas",
+        "absorpsi",
+        "sekresi"
+      ],
+      "tags": [
+        "anatomy",
+        "histology"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-003",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 108,
+      "title": "Jaringan ikat",
+      "claim": "Jaringan ikat menyediakan dukungan struktural, menghubungkan jaringan, dan memiliki matriks ekstraseluler yang bervariasi.",
+      "keywords": [
+        "jaringan ikat",
+        "connective tissue",
+        "matriks ekstraseluler"
+      ],
+      "tags": [
+        "anatomy",
+        "histology"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-004",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 144,
+      "title": "Sistem integumen",
+      "claim": "Kulit dan struktur terkait membentuk sistem integumen yang berperan dalam perlindungan, sensasi, regulasi suhu, dan fungsi metabolik tertentu.",
+      "keywords": [
+        "kulit",
+        "integumen",
+        "suhu",
+        "proteksi"
+      ],
+      "tags": [
+        "anatomy"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-005",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 169,
+      "title": "Tulang",
+      "claim": "Tulang merupakan jaringan dinamis yang memberi dukungan, melindungi organ, menyimpan mineral, dan menjadi bagian sistem gerak.",
+      "keywords": [
+        "tulang",
+        "skeleton",
+        "mineral",
+        "kalsium"
+      ],
+      "tags": [
+        "anatomy",
+        "musculoskeletal"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-006",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 253,
+      "title": "Sendi",
+      "claim": "Artikulasi menghubungkan tulang dan dapat diklasifikasikan berdasarkan struktur serta derajat geraknya.",
+      "keywords": [
+        "sendi",
+        "artikulasi",
+        "sinovial"
+      ],
+      "tags": [
+        "anatomy",
+        "musculoskeletal"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-007",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 279,
+      "title": "Otot rangka",
+      "claim": "Otot rangka tersusun dalam unit kontraktil dan bekerja bersama tulang serta sendi untuk menghasilkan gerakan.",
+      "keywords": [
+        "otot rangka",
+        "sarcomere",
+        "gerakan"
+      ],
+      "tags": [
+        "anatomy",
+        "musculoskeletal"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-008",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 374,
+      "title": "Jaringan saraf",
+      "claim": "Jaringan saraf terdiri dari neuron dan neuroglia yang mendukung penerimaan, pemrosesan, serta penghantaran informasi.",
+      "keywords": [
+        "neuron",
+        "neuroglia",
+        "jaringan saraf"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-009",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 416,
+      "title": "Medula spinalis",
+      "claim": "Medula spinalis mengandung substansia grisea dan alba, berhubungan dengan saraf spinal, dan menjadi pusat berbagai refleks.",
+      "keywords": [
+        "medula spinalis",
+        "saraf spinal",
+        "refleks"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-010",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 448,
+      "title": "Otak dan saraf kranialis",
+      "claim": "Otak mencakup serebrum, diensefalon, batang otak, dan serebelum serta berhubungan dengan dua belas pasang saraf kranialis.",
+      "keywords": [
+        "otak",
+        "serebrum",
+        "diensefalon",
+        "batang otak",
+        "serebelum"
+      ],
+      "tags": [
+        "neuroanatomy"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-011",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 516,
+      "title": "Sistem saraf otonom",
+      "claim": "Sistem saraf otonom mengatur organ internal melalui divisi simpatis dan parasimpatis.",
+      "keywords": [
+        "saraf otonom",
+        "simpatis",
+        "parasimpatis"
+      ],
+      "tags": [
+        "neuroanatomy",
+        "autonomic"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-012",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 593,
+      "title": "Sistem endokrin",
+      "claim": "Kelenjar endokrin menghasilkan hormon yang beredar melalui darah dan mengatur fungsi sel target melalui reseptor.",
+      "keywords": [
+        "endokrin",
+        "hormon",
+        "kelenjar"
+      ],
+      "tags": [
+        "endocrine"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-013",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 638,
+      "title": "Darah",
+      "claim": "Darah terdiri atas plasma dan elemen berbentuk termasuk eritrosit, leukosit, dan trombosit.",
+      "keywords": [
+        "darah",
+        "plasma",
+        "eritrosit",
+        "leukosit",
+        "trombosit"
+      ],
+      "tags": [
+        "blood"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-014",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 669,
+      "title": "Jantung",
+      "claim": "Jantung memiliki empat ruang dan katup yang menjaga aliran satu arah serta sistem konduksi untuk mengoordinasikan kontraksi.",
+      "keywords": [
+        "jantung",
+        "empat ruang",
+        "katup",
+        "sistem konduksi"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-015",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 707,
+      "title": "Pembuluh darah",
+      "claim": "Arteri, arteriol, kapiler, venula, dan vena membentuk jaringan vaskular dengan struktur yang sesuai fungsi masing-masing.",
+      "keywords": [
+        "arteri",
+        "arteriol",
+        "kapiler",
+        "vena",
+        "pembuluh darah"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-016",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 764,
+      "title": "Sistem limfatik dan imunitas",
+      "claim": "Sistem limfatik mengembalikan cairan interstisial ke sirkulasi dan mendukung fungsi imun melalui jaringan serta organ limfoid.",
+      "keywords": [
+        "limfatik",
+        "limfe",
+        "imunitas",
+        "organ limfoid"
+      ],
+      "tags": [
+        "lymphatic",
+        "immune"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-017",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 813,
+      "title": "Sistem respirasi",
+      "claim": "Sistem respirasi mencakup saluran napas dan paru untuk ventilasi serta pertukaran gas dengan darah.",
+      "keywords": [
+        "respirasi",
+        "paru",
+        "ventilasi",
+        "pertukaran gas"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-018",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 862,
+      "title": "Sistem pencernaan",
+      "claim": "Sistem pencernaan memproses makanan melalui motilitas, sekresi, pencernaan, dan absorpsi.",
+      "keywords": [
+        "pencernaan",
+        "motilitas",
+        "sekresi",
+        "absorpsi"
+      ],
+      "tags": [
+        "gastrointestinal"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-019",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 953,
+      "title": "Sistem urinaria",
+      "claim": "Ginjal, ureter, kandung kemih, dan uretra membentuk sistem urinaria yang mengatur cairan serta mengekskresikan zat sisa.",
+      "keywords": [
+        "ginjal",
+        "ureter",
+        "kandung kemih",
+        "uretra",
+        "urinaria"
+      ],
+      "tags": [
+        "renal"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "martini9-020",
+      "source_id": "MARTINI_NATH_9_2012",
+      "source_type": "textbook",
+      "page": 997,
+      "title": "Keseimbangan cairan dan asam-basa",
+      "claim": "Cairan tubuh, elektrolit, dan pH dikendalikan melalui mekanisme terintegrasi yang melibatkan ginjal, respirasi, dan sistem buffer.",
+      "keywords": [
+        "cairan",
+        "elektrolit",
+        "asam basa",
+        "ph"
+      ],
+      "tags": [
+        "renal",
+        "acid-base"
+      ],
+      "public_citation": "Martini, Nath & Bartholomew, Fundamentals of Anatomy & Physiology edisi ke-9 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-001",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Sikap anatomi",
+      "claim": "Sikap anatomi menggambarkan tubuh berdiri tegak, ekstremitas atas di sisi tubuh, wajah dan telapak tangan menghadap ke depan.",
+      "keywords": [
+        "sikap anatomi",
+        "anatomical position",
+        "telapak tangan"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-002",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Bidang median",
+      "claim": "Bidang median membagi tubuh menjadi bagian kanan dan kiri sepanjang garis tengah.",
+      "keywords": [
+        "bidang median",
+        "median plane",
+        "kanan kiri"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-003",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Bidang sagital",
+      "claim": "Bidang sagital berjalan sejajar bidang median dan membagi tubuh menjadi bagian kanan serta kiri dengan proporsi yang dapat berbeda.",
+      "keywords": [
+        "sagital",
+        "sagittal plane"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-004",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Bidang koronal",
+      "claim": "Bidang koronal atau frontal membagi tubuh menjadi bagian anterior dan posterior.",
+      "keywords": [
+        "koronal",
+        "frontal",
+        "anterior",
+        "posterior"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-005",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 3,
+      "title": "Bidang horizontal",
+      "claim": "Bidang horizontal atau transversal membagi tubuh menjadi bagian superior dan inferior.",
+      "keywords": [
+        "horizontal",
+        "transversal",
+        "superior",
+        "inferior"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-006",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Medial dan lateral",
+      "claim": "Medial berarti lebih dekat ke garis tengah tubuh, sedangkan lateral berarti lebih jauh dari garis tengah.",
+      "keywords": [
+        "medial",
+        "lateral"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-007",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Anterior dan posterior",
+      "claim": "Anterior atau ventral menunjukkan arah ke depan, sedangkan posterior atau dorsal menunjukkan arah ke belakang.",
+      "keywords": [
+        "anterior",
+        "posterior",
+        "ventral",
+        "dorsal"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-008",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Superior dan inferior",
+      "claim": "Superior menunjukkan arah lebih ke atas, sedangkan inferior menunjukkan arah lebih ke bawah.",
+      "keywords": [
+        "superior",
+        "inferior"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-009",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Proksimal dan distal",
+      "claim": "Proksimal berarti lebih dekat ke pangkal atau titik asal, sedangkan distal berarti lebih jauh dari pangkal atau titik asal.",
+      "keywords": [
+        "proksimal",
+        "distal"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-010",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Superfisial dan profunda",
+      "claim": "Superfisial menunjukkan posisi lebih dekat ke permukaan, sedangkan profunda atau deep menunjukkan posisi lebih dalam.",
+      "keywords": [
+        "superfisial",
+        "profunda",
+        "deep"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-011",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Ipsilateral dan kontralateral",
+      "claim": "Ipsilateral menunjukkan struktur pada sisi tubuh yang sama, sedangkan kontralateral berada pada sisi yang berlawanan.",
+      "keywords": [
+        "ipsilateral",
+        "kontralateral"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-012",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 5,
+      "title": "Aferen dan eferen",
+      "claim": "Aferen menunjukkan arah menuju pusat atau struktur referensi, sedangkan eferen menunjukkan arah menjauh dari pusat atau struktur referensi.",
+      "keywords": [
+        "aferen",
+        "eferen",
+        "afferent",
+        "efferent"
+      ],
+      "tags": [
+        "anatomy",
+        "terminology"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-013",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 13,
+      "title": "Fleksi dan ekstensi",
+      "claim": "Fleksi umumnya mengurangi sudut suatu sendi, sedangkan ekstensi menambah sudut atau meluruskan sendi.",
+      "keywords": [
+        "fleksi",
+        "ekstensi",
+        "flexion",
+        "extension"
+      ],
+      "tags": [
+        "anatomy",
+        "movement"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-014",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 13,
+      "title": "Abduksi dan adduksi",
+      "claim": "Abduksi menggerakkan bagian tubuh menjauh dari garis tengah, sedangkan adduksi menggerakkannya mendekati garis tengah.",
+      "keywords": [
+        "abduksi",
+        "adduksi",
+        "abduction",
+        "adduction"
+      ],
+      "tags": [
+        "anatomy",
+        "movement"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-015",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 13,
+      "title": "Pronasi dan supinasi",
+      "claim": "Pronasi dan supinasi adalah gerakan rotasi khas lengan bawah yang mengubah orientasi telapak tangan.",
+      "keywords": [
+        "pronasi",
+        "supinasi",
+        "forearm"
+      ],
+      "tags": [
+        "anatomy",
+        "movement"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "anatomi-term-016",
+      "source_id": "AMI_REF_LECTURE_001",
+      "source_type": "lecture",
+      "page": 13,
+      "title": "Inversi dan eversi",
+      "claim": "Inversi dan eversi menggambarkan gerakan telapak kaki ke arah medial atau lateral.",
+      "keywords": [
+        "inversi",
+        "eversi",
+        "kaki"
+      ],
+      "tags": [
+        "anatomy",
+        "movement"
+      ],
+      "public_citation": "Berdasarkan bahan rujukan Ami",
+      "public_citation_style": "generic_ami_reference",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "who-bmi-adult-001",
+      "source_id": "WHO_BMI_ADULT",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Klasifikasi IMT dewasa",
+      "claim": "Pada orang dewasa, IMT dihitung dari berat badan dalam kilogram dibagi kuadrat tinggi badan dalam meter. Kategori yang digunakan adalah berat badan kurang di bawah 18,5; rentang normal 18,5–24,9; berat badan berlebih 25,0–29,9; obesitas kelas I 30,0–34,9; kelas II 35,0–39,9; dan kelas III mulai 40. Untuk anak dan remaja, interpretasi harus mempertimbangkan umur dan jenis kelamin, bukan memakai batas dewasa secara langsung.",
+      "keywords": [
+        "imt",
+        "bmi",
+        "indeks massa tubuh",
+        "berat badan kurang",
+        "overweight",
+        "obesitas",
+        "obesity",
+        "kategori imt"
+      ],
+      "tags": [
+        "nutrition",
+        "anthropometry",
+        "screening"
+      ],
+      "public_citation": "World Health Organization (WHO) — klasifikasi IMT dewasa",
+      "public_citation_style": "explicit",
+      "safety_scope": "screening_reference"
+    }
+  ]
+}

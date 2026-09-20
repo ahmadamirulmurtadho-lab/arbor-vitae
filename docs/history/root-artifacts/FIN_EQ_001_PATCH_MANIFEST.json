@@ -1,0 +1,33 @@
+{
+  "change_id": "FIN-EQ-001",
+  "version": "ACMS HCMS LANG_TITLE_BAKU_R2 + FIN-EQ-001",
+  "date": "2026-08-22",
+  "status": "CANDIDATE_NOT_DEPLOYED",
+  "parent_package": "ACMS_HCMS_LANG_TITLE_BAKU_R2_CANDIDATE_2026-08-22(1).zip",
+  "parent_sha256": "880072520fbfc699273ecdbc51ee01e0bc820bf671b3efd836f3ded2f80f1825",
+  "purpose": "Align Equity stock-position calculation with dated actual Treasury balances while preserving Cash Flow semantics.",
+  "runtime_files_modified": [
+    "public/assets/dashboard-equity-hotfix7i.js",
+    "public/index.html"
+  ],
+  "runtime_files_not_modified": [
+    "public/assets/app.js",
+    "public/assets/dashboard-r7-hotfix4.js",
+    "public/assets/dashboard-hotfix7h.js",
+    "public/assets/dashboard-equity-hotfix7i.css",
+    "public/assets/privacy-vault.js",
+    "database/*",
+    "auth/RLS/config"
+  ],
+  "new_test": "tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs",
+  "sha256": {
+    "public/assets/dashboard-equity-hotfix7i.js": "1a23669d6c9b1d54ab20bc2fca4c7fcdd1067a1efaddc2148313eea1b7d8cbe8",
+    "public/index.html": "5fa9bbdae58836e4b33291be578a6690af3479b5e8ec228165e2a15b4290edeb",
+    "tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs": "81eb4228560e0e1d348341668d8571723f2187150be52c35f5c475f022cf99e6"
+  },
+  "database_impact": "NONE",
+  "security_privacy_impact": "NONE IDENTIFIED; no auth, RLS, encryption, secret, or owner-blind code changed.",
+  "deployment": "NOT PERFORMED",
+  "runtime_browser_qa": "NOT RUN",
+  "rollback": "Redeploy the exact parent ZIP."
+}

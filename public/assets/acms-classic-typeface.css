@@ -1,0 +1,9 @@
+/* ACMS TYPEFACE-001 — Founder-approved classic screen UI typeface.
+   No external font dependency. Print layout and security/recovery technical fields stay unchanged. */
+:root{--acms-ui-font:"Times New Roman",Times,"Liberation Serif",serif}
+@media screen{
+  html,body,button,input,select,textarea{font-family:var(--acms-ui-font)!important}
+  body{font-family:var(--acms-ui-font)!important}
+  .companion-chat-guide-example-text{font-family:var(--acms-ui-font)!important}
+  .forgot-password-recovery textarea,code,pre,kbd,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important}
+}

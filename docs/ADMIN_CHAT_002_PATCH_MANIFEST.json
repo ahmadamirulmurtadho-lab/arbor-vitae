@@ -1,0 +1,31 @@
+{
+  "change_id": "ADMIN-CHAT-002",
+  "date": "2026-08-26",
+  "status": "CANDIDATE_NOT_DEPLOYED",
+  "parent_zip": "HCMS_ADMIN_CHAT_001_DIRECT_ADMINISTRATOR_SUPPORT_CANDIDATE_2026-08-26.zip",
+  "parent_sha256": "7855bf90433c8e0d8baaade39a0616bce34c432895ff4d744a76554044cf9cfe",
+  "build_marker": "A10C2",
+  "production_files_modified": [
+    "public/index.html",
+    "public/assets/companion-admin-chat.js",
+    "public/assets/companion-ami.css",
+    "public/assets/system-maintainer-admin-chat.js",
+    "public/assets/styles.css",
+    "worker/index.js"
+  ],
+  "tests_added": [
+    "tests/ADMIN_CHAT_002_harness.mjs",
+    "tests/ADMIN_CHAT_002_runtime_logic_harness.mjs"
+  ],
+  "tests_updated": [
+    "tests/ADMIN_CHAT_001_harness.mjs",
+    "tests/ADMIN_CHAT_001_runtime_logic_harness.mjs",
+    "tests/AUTH_PREF_001_ACCESS_AUTO_001_harness.mjs"
+  ],
+  "database_changed": false,
+  "rls_changed": false,
+  "auth_changed": false,
+  "owner_blind_finance_changed": false,
+  "deployment_performed": false,
+  "rollback_sha256": "7855bf90433c8e0d8baaade39a0616bce34c432895ff4d744a76554044cf9cfe"
+}

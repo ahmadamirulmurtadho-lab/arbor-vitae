@@ -1,0 +1,87 @@
+/* ACMS Login R6-B — local identity greeting. Scope: login only. */
+
+#loginExperience {
+  position: relative;
+}
+
+.login-identity-greeting {
+  position: absolute;
+  z-index: 8;
+  left: clamp(35%, 42.2vw, 47%);
+  top: clamp(11.5rem, 25.5vh, 17rem);
+  width: min(18rem, 20vw);
+  padding: .78rem .92rem;
+  border: 1px solid rgba(255,255,255,.26);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(18,18,19,.72), rgba(31,28,27,.52));
+  color: rgba(255,255,255,.94);
+  box-shadow: 0 16px 42px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(12px) saturate(112%);
+  -webkit-backdrop-filter: blur(12px) saturate(112%);
+  pointer-events: none;
+  transform: translateY(0);
+  opacity: 1;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.login-identity-greeting.hidden {
+  display: block !important;
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+}
+
+.login-identity-greeting strong,
+.login-identity-greeting span {
+  display: block;
+}
+
+.login-identity-greeting strong {
+  margin: 0 0 .22rem;
+  font-size: clamp(.94rem, 1.05vw, 1.08rem);
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  font-weight: 780;
+}
+
+.login-identity-greeting span {
+  color: rgba(255,255,255,.72);
+  font-size: clamp(.76rem, .84vw, .86rem);
+  line-height: 1.38;
+}
+
+#loginView[data-login-anime="feminina"] .login-identity-greeting {
+  border-color: rgba(255,198,221,.36);
+  background: linear-gradient(145deg, rgba(71,34,55,.72), rgba(69,42,57,.52));
+}
+
+#loginView[data-login-anime="off"] .login-identity-greeting,
+#loginView[data-login-anime-effective="off"] .login-identity-greeting {
+  display: none !important;
+}
+
+@media (max-width: 1180px) {
+  .login-identity-greeting {
+    left: 37%;
+    width: min(15rem, 19vw);
+    top: 24vh;
+  }
+}
+
+@media (max-width: 919px) {
+  .login-identity-greeting {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(92%, 28rem);
+    margin: -.25rem auto .6rem;
+    text-align: center;
+    padding: .64rem .78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-identity-greeting { transition: none; }
+}
+
+.login-identity-greeting span:empty { display: none; }

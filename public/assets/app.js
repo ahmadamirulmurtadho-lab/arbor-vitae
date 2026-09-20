@@ -1,0 +1,2648 @@
+(() => {
+  "use strict";
+
+  const SAFE_LOCAL_ERROR_PATTERNS = [
+    /^(?:Pilih|Isi|Masukkan|Tambahkan|Tanggal|Jumlah|Nilai|Nama|Awal periode|Akhir periode|Rentang periode|Treasury|Kategori|Saldo awal|Ukuran logo|Logo harus|Kolom pemilihan|Saat ini ACMS|Koneksi aplikasi belum siap)[^<>{}\[\]]{0,220}$/i
+  ];
+
+  function createErrorReference() {
+    const bytes = new Uint8Array(6);
+    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+    else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+    return `ERR-${[...bytes].map((value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  }
+
+  function errorStatus(error) {
+    const candidates = [error?.status, error?.statusCode, error?.response?.status];
+    const status = candidates.map(Number).find((value) => Number.isInteger(value) && value >= 100 && value <= 599);
+    return status || null;
+  }
+
+  function classifyError(error, operation = "general") {
+    const status = errorStatus(error);
+    const name = typeof error?.name === "string" ? error.name : "";
+    const code = typeof error?.code === "string" ? error.code.toUpperCase() : "";
+    if (status === 401 || /AUTH|TOKEN|SESSION|JWT/.test(code)) return "authentication";
+    if (status === 403) return "forbidden";
+    if (status === 409 || /CONFLICT|DUPLICATE|UNIQUE/.test(code)) return "conflict";
+    if (status === 429) return "rate_limit";
+    if (name === "AbortError" || status === 408 || status === 504) return "network";
+    const message = typeof error?.message === "string" ? error.message : "";
+    const fetchNetworkFailure = name === "TypeError"
+      && /(?:failed to fetch|networkerror|network request failed|load failed|fetch failed)/i.test(message);
+    if (!status && (/NETWORK|FETCH/.test(code) || fetchNetworkFailure)) return "network";
+    if (/storage|asset|logo|background|stamp/i.test(operation)) return "storage";
+    if (/print|report|laporan/i.test(operation)) return "report";
+    return "unexpected";
+  }
+
+  function safeLocalErrorMessage(error) {
+    if (errorStatus(error) || error?.code) return "";
+    const message = typeof error?.message === "string" ? error.message.trim() : "";
+    if (!message || /[\r\n]/.test(message)) return "";
+    if (/^(?:\s*[\[{])|(?:[\]}]\s*)$/.test(message)) return "";
+    if (/\b(?:constraint|schema|table|column|database|postgres|sql|rpc|jwt|token|authorization|bearer|supabase|storage|bucket|policy|payload|ciphertext|https?|url|path|query)\b/i.test(message)) return "";
+    if (/(?:[?#&](?:access_token|refresh_token|token|code|state|signature|sig|expires|key)=)|(?:x-amz-|x-goog-|signature=)|https?:\/\//i.test(message)) return "";
+    if (/\b(?:eyJ[A-Za-z0-9_-]{12,}|[A-Za-z0-9_-]{28,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}|[A-Fa-f0-9]{40,}|[A-Za-z0-9+/_=-]{48,})\b/.test(message)) return "";
+    return SAFE_LOCAL_ERROR_PATTERNS.some((pattern) => pattern.test(message)) ? message : "";
+  }
+
+  function safeUserMessage(error, operation = "general", fallback = "") {
+    const localMessage = safeLocalErrorMessage(error);
+    if (localMessage) return localMessage;
+    const category = classifyError(error, operation);
+    const messages = {
+      authentication: "Autentikasi gagal. Silakan masuk kembali.",
+      network: "Koneksi bermasalah. Periksa jaringan lalu coba kembali.",
+      forbidden: "Akses ditolak untuk operasi ini.",
+      conflict: "Data telah berubah atau mengalami konflik. Muat ulang lalu coba kembali.",
+      rate_limit: "Terlalu banyak permintaan. Coba kembali beberapa saat lagi.",
+      storage: "Penyimpanan aset gagal. Periksa file lalu coba kembali.",
+      report: "Proses laporan gagal. Coba kembali.",
+      unexpected: fallback || "Terjadi kesalahan tidak terduga."
+    };
+    return messages[category];
+  }
+
+  function reportError(operation, error, fallback = "") {
+    const referenceId = createErrorReference();
+    const diagnostic = Object.freeze({
+      referenceId,
+      operation: String(operation || "general").slice(0, 64),
+      category: classifyError(error, operation),
+      status: errorStatus(error),
+      timestamp: new Date().toISOString()
+    });
+    console.error("[ACMS]", diagnostic);
+    return { ...diagnostic, message: safeUserMessage(error, operation, fallback) };
+  }
+
+  function formatErrorReport(report) {
+    return `${report.message} Referensi: ${report.referenceId}`;
+  }
+
+  function safeErrorText(operation, error, fallback = "") {
+    return formatErrorReport(reportError(operation, error, fallback));
+  }
+
+
+  const SOURCE_CONFIG = window.ACMS_CONFIG || {};
+  const CONFIG = {
+    ...SOURCE_CONFIG,
+    supabasePublishableKey: String(SOURCE_CONFIG.supabasePublishableKey || SOURCE_CONFIG.supabaseAnonKey || "").trim()
+  };
+  const isConfigPlaceholder = (value) => /^(?:ISI_|YOUR_|GANTI_|CHANGE_|PUBLISHABLE_KEY|ANON_KEY|SUPABASE_)/i.test(String(value || "").trim());
+  const SESSION_KEY = "acms_supabase_session_v2";
+  const REQUEST_TIMEOUT_MS = 18000;
+  const AUTH_VERIFY_RETRY_DELAYS_MS = Object.freeze([1200,3000,7000]);
+  const ACCESS_NETWORK_RETRY_DELAY_MS = 650;
+  const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)", "var(--chart-7)", "var(--chart-8)", "var(--chart-9)", "var(--chart-10)"];
+  const ICONS = [
+    ["generic", "Ikon treasury generik", "catalog/generic-treasury.svg"],
+    ["acms", "ACMS — Pohon Finansial", "acms-founder-finance-tree-20260917-640.webp"],
+    ["jago", "Bank Jago", "catalog/jago.png"],
+    ["wondr", "wondr by BNI", "catalog/wondr.webp"],
+    ["bsi", "BYOND by BSI", "catalog/bsi.png"],
+    ["bibit", "Bibit / RDN Wallet", "catalog/bibit.webp"],
+    ["stockbit", "Stockbit", "catalog/stockbit.webp"],
+    ["gopay", "GoPay", "catalog/gopay.webp"],
+    ["shopeepay", "ShopeePay", "catalog/shopeepay.webp"],
+    ["cash", "Uang tunai", "catalog/cash.webp"],
+    ["education", "Pendidikan (ikon generik)", "catalog/generic-treasury.svg"],
+    ["business", "Bisnis (ikon generik)", "catalog/generic-treasury.svg"],
+    ["bca", "BCA", "catalog/bca.png"],
+    ["brimo", "BRImo", "catalog/brimo.webp"],
+    ["brimo-alt", "BRImo alternatif", "catalog/brimo-alt.png"],
+    ["mandiri", "Bank Mandiri", "catalog/mandiri.webp"],
+    ["qris", "QRIS", "catalog/qris.png"],
+    ["seabank", "SeaBank", "catalog/generic-treasury.svg"],
+    ["dana", "DANA", "catalog/dana.webp"],
+    ["ovo", "OVO", "catalog/ovo.webp"],
+    ["ajaib", "Ajaib", "catalog/ajaib.webp"],
+    ["keluarga", "Kebutuhan Keluarga", "catalog/keluarga.png"],
+    ["ketahanan-pangan", "Ketahanan Pangan Nasional", "catalog/ketahanan-pangan.webp"],
+    ["pdip", "PDI Perjuangan", "catalog/pdip.webp"],
+    ["gerindra", "Gerindra", "catalog/gerindra.webp"],
+    ["pan", "PAN", "catalog/pan.webp"],
+    ["prabowo", "Prabowo", "catalog/prabowo.webp"],
+    ["jokowi", "Presiden Jokowi", "catalog/jokowi.png"],
+    ["anies", "Anies Baswedan", "catalog/anies.webp"]
+  ];
+
+  const state = {
+    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null,
+    accounts: [], categories: [], recurring: [], transactions: [], periodBalances: [], periods: [],
+    assetUrls: new Map(), transactionCache: new Map(),
+    activeTab: "focus", currentPeriodStart: null, editingTransactionId: null,
+    networkTodayISO: null, networkTimeSource: "local-fallback",
+    demoMode: false, demoDataset: null, demoReturnPeriodStart: null, realApi: null,
+    transactionVisibleCount: 50, loadingCount: 0,
+    openAccountEditorId: null,
+    reportDeleteStatus: new Map(), reportDeleteLoading: new Set(), periodChangeDraft: null, periodDeleteDraft: null
+  };
+
+  // MIG-M2-001: ephemeral idempotency receipts for canonical Companion writes.
+  // Runtime-only: cleared with live session/runtime state; never persisted.
+  const companionMutationReceipts = new Map();
+
+  const el = (id) => document.getElementById(id);
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const num = (value) => Number(value ?? 0) || 0;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#039;",'"':"&quot;"}[char]));
+  const money = (value) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(num(value));
+  const uid = () => globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const compareISO = (a, b) => String(a || "").localeCompare(String(b || ""));
+  const isoToUtcDate = (iso) => { const [y,m,d] = String(iso).split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); };
+  const utcDateToISO = (date) => [date.getUTCFullYear(), String(date.getUTCMonth()+1).padStart(2,"0"), String(date.getUTCDate()).padStart(2,"0")].join("-");
+  const addDaysISO = (iso, days) => { const date = isoToUtcDate(iso); date.setUTCDate(date.getUTCDate()+days); return utcDateToISO(date); };
+  const shiftMonthsISO = (iso, months) => { const date = isoToUtcDate(iso); const day = date.getUTCDate(); date.setUTCDate(1); date.setUTCMonth(date.getUTCMonth()+months); date.setUTCDate(day); return utcDateToISO(date); };
+  const localTodayISO = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
+  const dateToLocalISO = (d) => [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  const currentNetworkDateISO = () => state.networkTodayISO || localTodayISO();
+  async function refreshNetworkTodayISO(){
+    const fallback=localTodayISO(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2800);
+    try{
+      const url=new URL(window.location.href);url.searchParams.set("acms_network_time",String(Date.now()));
+      const response=await fetch(url.toString(),{method:"HEAD",cache:"no-store",credentials:"same-origin",signal:controller.signal});
+      const header=response.headers.get("date"),instant=header?new Date(header):null;
+      if(instant&&!Number.isNaN(instant.getTime())){state.networkTodayISO=dateToLocalISO(instant);state.networkTimeSource="network";return state.networkTodayISO;}
+    }catch{}finally{clearTimeout(timer);}
+    state.networkTodayISO=fallback;state.networkTimeSource="local-fallback";return fallback;
+  }
+  const periodOverrideKey = () => state.demoMode ? `acms:v1.6:demo:period-override` : `acms:v1.6:period-override:${state.user?.id || "guest"}`;
+  function loadPeriodOverrideStart(){try{return localStorage.getItem(periodOverrideKey())||"";}catch{return "";}}
+  function savePeriodOverrideStart(start){try{if(start)localStorage.setItem(periodOverrideKey(),start);else localStorage.removeItem(periodOverrideKey());}catch{}}
+  function clearPeriodOverride(){savePeriodOverrideStart("");}
+
+  const demoSessionKey = () => `acms:v1.6:demo-mode:${state.user?.id || "guest"}`;
+  function loadDemoModeFlag(){try{return sessionStorage.getItem(demoSessionKey())==="1";}catch{return false;}}
+  function saveDemoModeFlag(active){try{if(active)sessionStorage.setItem(demoSessionKey(),"1");else sessionStorage.removeItem(demoSessionKey());}catch{}}
+  function demoBridgeUser(){return state.demoMode?{id:window.ACMS_DEMO_MODE?.DEMO_USER_ID||"00000000-0000-4000-8000-00000000d016",email:state.user?.email||"demo@acms.local"}:(state.user?{id:state.user.id,email:state.user.email||""}:null);}
+  function updateDemoSettingsCard(){
+    const status=el("demoModeStatus"),enter=el("enterDemoModeButton"),exit=el("exitDemoModeButton");
+    if(status){status.textContent=state.demoMode?"Aktif":"Nonaktif";status.className=`status-badge ${state.demoMode?"good":"neutral"}`;}
+    if(enter)enter.disabled=state.demoMode;
+    if(exit)exit.disabled=!state.demoMode;
+    document.body.classList.toggle("acms-demo-mode",state.demoMode);
+  }
+  function isDemoAllowedControl(node){
+    if(!node)return false;
+    if(node.matches?.('input[name="cashflowDataDateMode"], #cashflowManualDataDate'))return true;
+    return false;
+  }
+  function applyDemoReadOnlyUi(){
+    updateDemoSettingsCard();
+    const roots=["transactionForm","transactionTable","monthlyBalanceTable","addAccountForm","addCategoryForm","addRecurringForm","accountSettingsList","categorySettingsList","recurringSettingsList","spendingCharacterSettingsList","planningStatusSettingsList","identityAppearanceForm","animeSettingsPanel","focusNoteForm","focusNotesGrid","investmentValuationForm","debtSummaryForm","periodChangeModal","periodDeleteModal"];
+    roots.forEach((id)=>{const root=el(id);if(!root)return;root.querySelectorAll("input,select,textarea,button").forEach((node)=>{if(state.demoMode&&!isDemoAllowedControl(node)){node.dataset.demoLocked="1";node.disabled=true;}else if(node.dataset.demoLocked==="1"){node.disabled=false;delete node.dataset.demoLocked;}});});
+    ["saveOpeningBalancesButton","saveActualBalancesButton","finalizePeriodButton","deleteReportPeriodButton","openAppResetButton","addFocusNoteButton","restoreHelpPanelsButton","toggleInterfaceNotesButton","openInvestmentValuationButton","reopenPeriodButton"].forEach((id)=>{const node=el(id);if(!node)return;if(state.demoMode){node.dataset.demoLocked="1";node.disabled=true;}else if(node.dataset.demoLocked==="1"){node.disabled=false;delete node.dataset.demoLocked;}});
+    const form=el("generalSettingsForm");
+    form?.querySelectorAll("input,select,textarea,button").forEach((node)=>{if(isDemoAllowedControl(node))return;if(state.demoMode){node.dataset.demoLocked="1";node.disabled=true;}else if(node.dataset.demoLocked==="1"){node.disabled=false;delete node.dataset.demoLocked;}});
+    const note=el("demoModeReadOnlyNotice");if(note)note.classList.toggle("hidden",!state.demoMode);
+  }
+  function ensureDemoApi(){
+    if(!state.demoMode)return;
+    if(!window.ACMS_DEMO_MODE)throw new Error("Modul Mode Demo tidak tersedia.");
+    if(!state.realApi)state.realApi=state.api?.__acmsDemoApi?state.api.__realApi:state.api;
+    const anchor=currentNetworkDateISO();
+    if(!state.demoDataset||state.demoDataset.anchorDate.slice(0,7)!==anchor.slice(0,7))state.demoDataset=window.ACMS_DEMO_MODE.buildDataset(anchor,state.user?.id||"");
+    if(!state.api?.__acmsDemoApi)state.api=window.ACMS_DEMO_MODE.createReadOnlyApi(state.realApi,state.demoDataset);
+  }
+  async function enterDemoMode({silent=false}={}){
+    if(state.demoMode)return;
+    state.demoReturnPeriodStart=state.currentPeriodStart;state.demoMode=true;saveDemoModeFlag(true);state.transactionCache.clear();state.currentPeriodStart=null;
+    await refreshNetworkTodayISO();ensureDemoApi();
+    await loadAllData({keepPeriod:false});setTab("focus");
+    window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:demoBridgeUser()?.id||null}}));
+    window.dispatchEvent(new CustomEvent("acms:demo-mode-change",{detail:{active:true}}));
+    if(!silent)toast("Mode Demo aktif. Dataset contoh bersifat read-only; hanya periode/cut-off grafik dapat diubah.","success",6500);
+  }
+  async function exitDemoMode({silent=false}={}){
+    if(!state.demoMode)return;
+    const returnStart=state.demoReturnPeriodStart;state.demoMode=false;saveDemoModeFlag(false);
+    if(state.realApi)state.api=state.realApi;state.realApi=null;state.demoDataset=null;state.transactionCache.clear();state.currentPeriodStart=returnStart||null;
+    await loadAllData({keepPeriod:Boolean(returnStart)});setTab("settings");
+    window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:state.user?.id||null}}));
+    window.dispatchEvent(new CustomEvent("acms:demo-mode-change",{detail:{active:false}}));
+    if(!silent)toast("Mode Demo dinonaktifkan. Data asli Anda kembali tanpa perubahan.","success",6000);
+  }
+  const transactionDateOverrideKey = (periodStart) => `${state.demoMode ? "acms:v1.6:demo:transaction-date-override" : `acms:v1.6:transaction-date-override:${state.user?.id || "guest"}`}:${periodStart || "none"}`;
+  function loadTransactionDateOverride(periodStart){try{return localStorage.getItem(transactionDateOverrideKey(periodStart))||"";}catch{return "";}}
+  function saveTransactionDateOverride(date,periodStart){try{if(date)localStorage.setItem(transactionDateOverrideKey(periodStart),date);else localStorage.removeItem(transactionDateOverrideKey(periodStart));}catch{}}
+  function applyTransactionDateDefault({force=false}={}){
+    const input=el("transactionDate");if(!input||state.editingTransactionId)return;
+    if(!force&&input.value)return;
+    const period=selectedPeriod(),override=loadTransactionDateOverride(period?.start);
+    input.value=override||currentNetworkDateISO();
+  }
+  const formatDate = (iso) => { if(!iso) return "—"; const [y,m,d]=iso.split("-").map(Number); return new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric"}).format(new Date(y,m-1,d)); };
+  const LOCAL_ICON_FILES = Object.fromEntries(ICONS.map(([key,,file])=>[key,file]));
+  const LOCAL_ICON_PATH = (key) => encodeURI(`./assets/logos/${LOCAL_ICON_FILES[ICONS.some(([id])=>id===key)?key:"acms"] || LOCAL_ICON_FILES.acms}`);
+  const iconLabel = (key) => ICONS.find(([id])=>id===key)?.[1] || "ACMS (logo umum)";
+  const assetKey = (bucket,path) => `${bucket}:${path || ""}`;
+  const revokeBlobUrl = (url) => { if(typeof url === "string" && url.startsWith("blob:")){ try{ URL.revokeObjectURL(url); }catch{} } };
+  const cachedAssetUrl = (bucket,path) => path ? (state.assetUrls.get(assetKey(bucket,path))?.url || "") : "";
+  const forgetAssetUrl = (bucket,path) => {
+    if(!path)return;
+    const key=assetKey(bucket,path),entry=state.assetUrls.get(key);
+    revokeBlobUrl(entry?.url);
+    state.assetUrls.delete(key);
+  };
+  const clearAssetUrls = () => {
+    for(const entry of state.assetUrls.values())revokeBlobUrl(entry?.url);
+    state.assetUrls.clear();
+  };
+  const accountLogoUrl = (accountOrKey) => {
+    if(accountOrKey && typeof accountOrKey === "object" && accountOrKey.custom_logo_path) return cachedAssetUrl("acms-logos",accountOrKey.custom_logo_path) || LOCAL_ICON_PATH(accountOrKey.icon_key || "acms");
+    const key = typeof accountOrKey === "string" ? accountOrKey : accountOrKey?.icon_key;
+    return LOCAL_ICON_PATH(key || "acms");
+  };
+  const acmsLogoUrl = () => state.settings?.acms_logo_path ? (cachedAssetUrl("acms-logos",state.settings.acms_logo_path) || LOCAL_ICON_PATH("acms")) : LOCAL_ICON_PATH("acms");
+  const fallbackIconPath = (accountOrKey) => {
+    const key = typeof accountOrKey === "string" ? accountOrKey : accountOrKey?.icon_key || "acms";
+    if (accountOrKey && typeof accountOrKey === "object" && accountOrKey.custom_logo_path) {
+      return LOCAL_ICON_PATH(key || "acms");
+    }
+    return key === "generic" ? LOCAL_ICON_PATH("acms") : LOCAL_ICON_PATH("generic");
+  };
+  const iconImg = (accountOrKey, alt="", className="account-logo") => {
+    const key = typeof accountOrKey === "string" ? accountOrKey : accountOrKey?.icon_key || "acms";
+    const loading=className.includes("settings")?"lazy":"eager";
+    return `<img class="${className} brand-${escapeHtml(key)}" src="${accountLogoUrl(accountOrKey)}" alt="${escapeHtml(alt)}" data-fallback="${fallbackIconPath(accountOrKey)}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}this.onerror=null;" loading="${loading}" decoding="${loading==="lazy"?"async":"sync"}"/>`;
+  };
+  const validateLogoFile = (file) => {
+    if(!file) return;
+    const allowed=["image/png","image/jpeg","image/webp","image/svg+xml"];
+    if(!allowed.includes(file.type)) throw new Error("Logo harus berupa PNG, JPG, WEBP, atau SVG.");
+    if(file.size > 2*1024*1024) throw new Error("Ukuran logo maksimal 2 MB.");
+  };
+  const updateFileLabel = (input, emptyText="Pilih logo") => {
+    const label=input?.closest(".file-input-label");
+    const text=label?.querySelector(".file-label-text") || label?.querySelector("span");
+    if(text) text.textContent=input?.files?.[0]?.name || emptyText;
+    label?.classList.toggle("has-file", Boolean(input?.files?.[0]));
+  };
+  const safeFilename = (name) => String(name||"logo").replace(/[^a-z0-9._-]+/gi,"-").replace(/^-+|-+$/g,"") || "logo";
+  const sidebarStateKey = () => `acms:v1.5:sidebar:${state.user?.id || "guest"}`;
+  const normalizePeriod = (row) => row ? ({
+    ...row,
+    start: row.period_start || row.start,
+    end: row.period_end || row.end,
+    nextStart: addDaysISO(row.period_end || row.end, 1),
+    custom: row.period_kind === "transition"
+  }) : null;
+  function sortedPeriods(){ return state.periods.map(normalizePeriod).filter(Boolean).sort((a,b)=>compareISO(a.start,b.start)); }
+  function periodByStart(start){ return sortedPeriods().find(period=>period.start===start) || null; }
+  function sourceLabel(source){ return ({actual:"Saldo aktual",calculated:"Saldo terhitung sementara",manual:"Manual",carry_forward:"Dibawa dari periode sebelumnya",legacy:"Data lama"})[source] || "Belum diketahui"; }
+  function applySidebarState(collapsed){
+    const app=el("appView"); if(!app) return;
+    const next=Boolean(collapsed), previous=app.classList.contains("sidebar-collapsed");
+    app.classList.toggle("sidebar-collapsed", next);
+    el("sidebarExpandButton")?.classList.toggle("hidden", !next);
+    if(previous!==next){
+      window.dispatchEvent(new CustomEvent("acms:sidebar-state-change",{detail:{collapsed:next,state:next?"closed":"open",viewport:window.matchMedia("(min-width:981px)").matches?"desktop":"mobile"}}));
+    }
+  }
+  function setSidebarCollapsed(collapsed){ try{ localStorage.setItem(sidebarStateKey(), collapsed?"1":"0"); }catch{} applySidebarState(collapsed); }
+  function loadSidebarCollapsed(){ try{ return localStorage.getItem(sidebarStateKey())==="1"; }catch{return false;} }
+
+  function showLoading(message="Memuat data…") { state.loadingCount++; el("loadingText").textContent=message; el("loadingOverlay").classList.remove("hidden"); }
+  function hideLoading() { state.loadingCount=Math.max(0,state.loadingCount-1); if(!state.loadingCount) el("loadingOverlay").classList.add("hidden"); }
+  function toast(message,type="success",duration=3500) { const node=el("toast"); node.textContent=message; node.className=`toast ${type}`; clearTimeout(toast.timer); toast.timer=setTimeout(()=>node.classList.add("hidden"),duration); }
+  function setButtonBusy(button,busy,label="Memproses…") { if(!button)return; if(busy){button.dataset.originalText=button.textContent;button.textContent=label;button.disabled=true;}else{button.textContent=button.dataset.originalText||button.textContent;button.disabled=false;} }
+
+  function calendarPeriodForDate(dateISO) {
+    const date=isoToUtcDate(dateISO);
+    const y=date.getUTCFullYear(),m=date.getUTCMonth();
+    const start=utcDateToISO(new Date(Date.UTC(y,m,1))); const nextStart=utcDateToISO(new Date(Date.UTC(y,m+1,1)));
+    return {start,end:addDaysISO(nextStart,-1),nextStart,period_kind:"regular",status:"draft",is_active:false,custom:false};
+  }
+  function periodForDate(dateISO) {
+    return sortedPeriods().find(period=>compareISO(dateISO,period.start)>=0&&compareISO(dateISO,period.end)<=0) || calendarPeriodForDate(dateISO);
+  }
+  function selectedPeriod() {
+    return periodByStart(state.currentPeriodStart)
+      || sortedPeriods().find(period=>compareISO(currentNetworkDateISO(),period.start)>=0&&compareISO(currentNetworkDateISO(),period.end)<=0)
+      || sortedPeriods().find(period=>period.is_active)
+      || periodForDate(currentNetworkDateISO());
+  }
+  function dateForDueDay(period,dueDay) {
+    const requestedDay=clamp(Number(dueDay||1),1,31);
+    const startDate=isoToUtcDate(period.start),endDate=isoToUtcDate(period.end);
+    let year=startDate.getUTCFullYear(),month=startDate.getUTCMonth();
+    const endYear=endDate.getUTCFullYear(),endMonth=endDate.getUTCMonth();
+    while(year<endYear || (year===endYear&&month<=endMonth)){
+      const lastDay=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+      const candidate=utcDateToISO(new Date(Date.UTC(year,month,Math.min(requestedDay,lastDay))));
+      if(compareISO(candidate,period.start)>=0&&compareISO(candidate,period.end)<=0)return candidate;
+      month++;if(month>11){month=0;year++;}
+    }
+    return period.end;
+  }
+
+  function validateAuthConfig() {
+    const url=String(CONFIG.supabaseUrl||"").trim(),key=String(CONFIG.supabasePublishableKey||"").trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return "supabaseUrl belum diisi dengan URL proyek Supabase Auth yang valid.";
+    if(!key||isConfigPlaceholder(key)||key.length<20) return "Publishable key Supabase Auth belum diisi. Periksa config.js.";
+    return null;
+  }
+
+  function validateDataConfig() {
+    const dataUrl=String(CONFIG.neonDataApiUrl||"").trim();
+    if(!/^https:\/\//i.test(dataUrl)||isConfigPlaceholder(dataUrl)) return "neonDataApiUrl belum diisi dengan endpoint Neon Data API yang valid.";
+    return null;
+  }
+
+  class AcmsHybridDataClient {
+    constructor(authBaseUrl,publishableKey,dataBaseUrl){this.baseUrl=authBaseUrl.replace(/\/$/,"");this.key=publishableKey;this.dataBaseUrl=String(dataBaseUrl||"").replace(/\/$/,"");this.refreshPromise=null;}
+    async fetchJson(url,options={}){
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+      try{
+        const response=await fetch(url,{...options,signal:controller.signal}); const text=await response.text(); let data=null;
+        if(text){try{data=JSON.parse(text);}catch{data=text;}}
+        if(!response.ok){const message=data?.message||data?.msg||data?.error_description||data?.error||`HTTP ${response.status}`;const error=new Error(message);error.status=response.status;error.details=data;throw error;}
+        return {data,response};
+      }catch(error){if(error.name==="AbortError")throw Object.assign(new Error("Permintaan ke layanan ACMS melewati batas waktu."),{code:"ACMS_AUTH_NETWORK_TIMEOUT"});throw error;}finally{clearTimeout(timeout);}
+    }
+    authErrorCode(error){return String(error?.details?.error_code||error?.details?.code||error?.code||"").trim().toLowerCase();}
+    shouldRefreshAfterAuthError(error){const status=Number(error?.status||0),code=this.authErrorCode(error),message=String(error?.message||"").toLowerCase();return status===401||(status===403&&(/bad_jwt|jwt.*expired|token.*expired|expired.*token/.test(`${code} ${message}`)));}
+    async signIn(email,password){const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:this.key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});return this.normalizeSession(data);}
+    normalizeSession(data,fallback={}){return {access_token:data?.access_token||fallback?.access_token||"",refresh_token:data?.refresh_token||fallback?.refresh_token||"",expires_at:Number(data?.expires_at||Math.floor(Date.now()/1000)+Number(data?.expires_in||3600)),user:data?.user||fallback?.user||null};}
+    async refreshSession(refreshToken,fallback=state.session){const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/token?grant_type=refresh_token`,{method:"POST",headers:{apikey:this.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:refreshToken})});const refreshed=this.normalizeSession(data,fallback||{});if(!refreshed.access_token||!refreshed.refresh_token)throw Object.assign(new Error("Sesi baru dari layanan login tidak lengkap."),{code:"ACMS_AUTH_REFRESH_INCOMPLETE"});return refreshed;}
+    async forceRefreshSession(){if(!state.session?.refresh_token)throw Object.assign(new Error("Sesi login tidak dapat diperbarui."),{code:"ACMS_AUTH_REFRESH_UNAVAILABLE"});if(this.refreshPromise)return this.refreshPromise;const baseSession=state.session;this.refreshPromise=(async()=>{const refreshed=await this.refreshSession(baseSession.refresh_token,baseSession);state.session=refreshed;state.user=refreshed.user||state.user;saveSession({...refreshed,user:state.user});window.dispatchEvent(new CustomEvent("acms:session-refreshed",{detail:{expiresAt:refreshed.expires_at}}));return state.session;})().finally(()=>{this.refreshPromise=null;});return this.refreshPromise;}
+    async ensureFreshSession({force=false}={}){if(!state.session)throw Object.assign(new Error("Sesi login tidak tersedia."),{code:"ACMS_AUTH_SESSION_MISSING"});if(!force&&Number(state.session.expires_at||0)-Math.floor(Date.now()/1000)>300)return state.session;return this.forceRefreshSession();}
+    async getUser(token){const request=async(accessToken)=>{const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/user`,{headers:{apikey:this.key,Authorization:`Bearer ${accessToken}`}});return data;};try{return await request(token);}catch(error){if(!this.shouldRefreshAfterAuthError(error)||!state.session?.refresh_token||token!==state.session?.access_token)throw error;const refreshed=await this.ensureFreshSession({force:true});return request(refreshed.access_token);}}
+    async signOut(token){try{await this.fetchJson(`${this.baseUrl}/auth/v1/logout`,{method:"POST",headers:{apikey:this.key,Authorization:`Bearer ${token}`}});}catch(error){reportError("auth.signOut",error);}}
+    async withSessionRetry(operation){let session=await this.ensureFreshSession();try{return await operation(session);}catch(error){if(!this.shouldRefreshAfterAuthError(error))throw error;session=await this.ensureFreshSession({force:true});return operation(session);}}
+    async rawRestRequest(path,{method="GET",query={},body=null,headers={}}={}){
+      const url=new URL(`${this.dataBaseUrl}/${path}`); Object.entries(query).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")url.searchParams.set(k,String(v));});
+      return this.withSessionRetry((session)=>this.fetchJson(url.toString(),{method,headers:{Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",...headers},body:body===null?undefined:JSON.stringify(body)}));
+    }
+    async restRequest(path,options={}){
+      let prepared={...options};
+      const rpcName=String(path||"").startsWith("rpc/")?String(path).slice(4):"";
+      if(rpcName&&window.ACMS_PRIVACY?.isUnlocked?.()&&prepared.body){prepared={...prepared,body:await window.ACMS_PRIVACY.encryptRpcBody(rpcName,prepared.body)};}
+      else if(window.ACMS_PRIVACY?.isUnlocked?.()){prepared=await window.ACMS_PRIVACY.prepareRequest(path,prepared);}
+      const result=await this.rawRestRequest(path,prepared);
+      if(!rpcName&&window.ACMS_PRIVACY?.isUnlocked?.())result.data=await window.ACMS_PRIVACY.processResponse(path,result.data);
+      return result;
+    }
+    async selectAll(table,query={}){const pageSize=500,result=[];for(let start=0;start<100000;start+=pageSize){const {data}=await this.restRequest(table,{query,headers:{"Range-Unit":"items",Range:`${start}-${start+pageSize-1}`}});const rows=Array.isArray(data)?data:[];result.push(...rows);if(rows.length<pageSize)break;}return result;}
+    async insert(table,rows){const {data}=await this.restRequest(table,{method:"POST",body:rows,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data:[];}
+    async update(table,id,patch){const {data}=await this.restRequest(table,{method:"PATCH",query:{id:`eq.${id}`},body:patch,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data[0]:null;}
+    async delete(table,id){await this.restRequest(table,{method:"DELETE",query:{id:`eq.${id}`},headers:{Prefer:"return=minimal"}});}
+    async upsert(table,rows,conflictColumns){const {data}=await this.restRequest(table,{method:"POST",query:{on_conflict:conflictColumns},body:rows,headers:{Prefer:"resolution=merge-duplicates,return=representation"}});return Array.isArray(data)?data:[];}
+    async rpc(name,body){const {data}=await this.restRequest(`rpc/${name}`,{method:"POST",body});return data;}
+    async assetRequest(endpoint,{method="GET",bucket="acms-logos",path="",paths=null,file=null}={}){
+      let body,baseHeaders={};
+      if(file){baseHeaders["Content-Type"]=file.type||"application/octet-stream";baseHeaders["X-ACMS-Asset-Bucket"]=bucket;baseHeaders["X-ACMS-Asset-Path"]=path;body=file;}
+      else if(paths){baseHeaders["Content-Type"]="application/json";body=JSON.stringify({bucket,paths});}
+      return this.withSessionRetry(async(session)=>{const response=await fetch(endpoint,{method,credentials:"same-origin",headers:{...baseHeaders,Authorization:`Bearer ${session.access_token}`},body});if(!response.ok){let data=null;try{data=await response.json();}catch{}const error=new Error(data?.error?.message||data?.message||`HTTP ${response.status}`);error.status=response.status;error.details=data;throw error;}return response;});
+    }
+    async uploadLogo(path,file){const response=await this.assetRequest("/api/assets/upload",{method:"POST",bucket:"acms-logos",path,file});return response.json();}
+    async removeAssets(bucket,paths){const clean=(paths||[]).filter(Boolean);if(!clean.length)return;await this.assetRequest("/api/assets/delete",{method:"POST",bucket,paths:clean});}
+    async removeLogos(paths){return this.removeAssets("acms-logos",paths);}
+    async createSignedUrl(bucket,path,expiresIn=3600){
+      if(!path)return "";
+      const url=new URL("/api/assets/object",location.origin);url.searchParams.set("bucket",bucket);url.searchParams.set("path",path);
+      const response=await this.withSessionRetry(async(session)=>{const result=await fetch(url.toString(),{headers:{Authorization:`Bearer ${session.access_token}`},credentials:"same-origin",cache:"no-store"});if(!result.ok){let data=null;try{data=await result.json();}catch{}const error=new Error(data?.error?.message||"Aset privat tidak dapat dibaca.");error.status=result.status;error.details=data;throw error;}return result;});
+      return URL.createObjectURL(await response.blob());
+    }
+  }
+
+  let memorySession=null;
+  let maintainerUnlockToken="";
+  function parseStoredSession(raw){if(!raw)return null;try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==="object"?parsed:null;}catch{return null;}}
+  function trustedMeta(){return window.ACMS_PRIVACY?.getTrustedDeviceMeta?.()||null;}
+  function shouldPersistSession(session){const meta=trustedMeta(),userId=session?.user?.id||state.user?.id||null;return Boolean(meta?.enabled&&meta?.userId&&userId&&meta.userId===userId);}
+  function saveSession(session){
+    memorySession=session;
+    let raw="";try{raw=JSON.stringify(session);}catch(error){reportError("session.serialize",error);return;}
+    try{sessionStorage.setItem(SESSION_KEY,raw);}catch(error){reportError("session.save.tab",error);}
+    if(shouldPersistSession(session)){try{localStorage.setItem(SESSION_KEY,raw);}catch(error){reportError("session.save.persistent",error);}}
+    else{try{localStorage.removeItem(SESSION_KEY);}catch{}}
+  }
+  function loadSavedSession(){
+    const meta=trustedMeta();
+    if(meta?.enabled&&meta?.userId){
+      let persistentRaw="";try{persistentRaw=localStorage.getItem(SESSION_KEY)||"";}catch{}
+      const saved=parseStoredSession(persistentRaw);
+      const savedUserId=saved?.user?.id||null;
+      if(saved&&savedUserId===meta.userId){memorySession=saved;try{sessionStorage.setItem(SESSION_KEY,persistentRaw);}catch{}return saved;}
+      if(persistentRaw){try{localStorage.removeItem(SESSION_KEY);}catch{}}
+    }else{try{localStorage.removeItem(SESSION_KEY);}catch{}}
+    let tabRaw="";try{tabRaw=sessionStorage.getItem(SESSION_KEY)||"";}catch{}
+    const saved=parseStoredSession(tabRaw);
+    if(saved){memorySession=saved;return saved;}
+    if(tabRaw){try{sessionStorage.removeItem(SESSION_KEY);}catch{}}
+    return memorySession;
+  }
+  function setTrustedSessionPersistence(enabled){
+    if(!state.session)return false;
+    let raw="";try{raw=JSON.stringify(state.session);}catch{return false;}
+    try{sessionStorage.setItem(SESSION_KEY,raw);}catch{}
+    if(enabled&&shouldPersistSession(state.session)){try{localStorage.setItem(SESSION_KEY,raw);}catch{return false;}}
+    else{try{localStorage.removeItem(SESSION_KEY);}catch{}}
+    return true;
+  }
+  function clearSession(){
+    if(state.demoMode)saveDemoModeFlag(false);
+    if(state.realApi)state.api=state.realApi;
+    state.demoMode=false;state.demoDataset=null;state.demoReturnPeriodStart=null;state.realApi=null;
+    window.ACMS_PRIVACY?.lock?.();
+    memorySession=null;maintainerUnlockToken="";pendingAuthVerification=null;pendingAuthVerificationPromise=null;registrationResumeEmail="";
+    try{localStorage.removeItem(SESSION_KEY);}catch{}
+    try{sessionStorage.removeItem(SESSION_KEY);}catch{}
+    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;
+    state.accounts=[];state.categories=[];state.recurring=[];state.transactions=[];state.periodBalances=[];state.periods=[];state.periodChangeDraft=null;state.periodDeleteDraft=null;
+    state.editingTransactionId=null;state.transactionVisibleCount=50;clearAssetUrls();state.transactionCache.clear();companionMutationReceipts.clear();
+    ["summaryCards","accountCards","balancePieChart","expenseBarChart","dailyLineChart","recurringCompliance","recentTransactions","transactionTable","monthlyBalanceTable","reportContent","accountSettingsList","categorySettingsList","recurringSettingsList","personalizationWelcomeBanner","periodStatusBanner","planningStatusNotice","debtSummaryCard"].forEach(id=>el(id)?.replaceChildren());
+    el("transactionForm")?.reset();el("generalSettingsForm")?.reset();
+    if(el("transactionId"))el("transactionId").value="";
+    if(el("userEmail"))el("userEmail").textContent=""; if(el("sidebarUserEmail"))el("sidebarUserEmail").textContent="";
+  }
+  function clearRuntimeForTrustedExit(){
+    if(state.demoMode)saveDemoModeFlag(false);
+    if(state.realApi)state.api=state.realApi;
+    state.demoMode=false;state.demoDataset=null;state.demoReturnPeriodStart=null;state.realApi=null;
+    window.ACMS_PRIVACY?.lock?.();
+    // Keep the persistent trusted session in localStorage, but remove all live/tab credentials
+    // and decrypted application data from memory before returning to the ACMS power screen.
+    memorySession=null;maintainerUnlockToken="";
+    try{sessionStorage.removeItem(SESSION_KEY);}catch{}
+    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;
+    state.accounts=[];state.categories=[];state.recurring=[];state.transactions=[];state.periodBalances=[];state.periods=[];state.periodChangeDraft=null;state.periodDeleteDraft=null;
+    state.editingTransactionId=null;state.transactionVisibleCount=50;clearAssetUrls();state.transactionCache.clear();companionMutationReceipts.clear();
+    ["summaryCards","accountCards","balancePieChart","expenseBarChart","dailyLineChart","recurringCompliance","recentTransactions","transactionTable","monthlyBalanceTable","reportContent","accountSettingsList","categorySettingsList","recurringSettingsList","personalizationWelcomeBanner","periodStatusBanner","planningStatusNotice","debtSummaryCard"].forEach(id=>el(id)?.replaceChildren());
+    el("transactionForm")?.reset();el("generalSettingsForm")?.reset();
+    if(el("transactionId"))el("transactionId").value="";
+    if(el("userEmail"))el("userEmail").textContent="";if(el("sidebarUserEmail"))el("sidebarUserEmail").textContent="";
+  }
+
+  async function restoreTrustedAccess(){
+    if(!await restoreSession({trustedStartup:true}))throw Object.assign(new Error("Login tersimpan sudah kedaluwarsa. Silakan masuk kembali."),{code:"ACMS_TRUSTED_SESSION_INVALID"});
+    state.demoMode=loadDemoModeFlag();
+    await enterAuthenticatedLauncher({silent:true});
+    return true;
+  }
+
+  async function runTrustedPowerStartup(){
+    try{
+      await window.ACMSTrustedDevice.runStartupBoot(restoreTrustedAccess);
+      return true;
+    }catch(error){
+      if(error?.code==="ACMS_TRUSTED_VAULT_UNAVAILABLE"&&state.session&&state.user){
+        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);showLauncher();toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
+        catch(unlockError){reportError("privacy.unlock.trusted",unlockError);showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login masih valid, tetapi brankas privasi belum dapat dibuka. Simpan login tidak dihapus.";notice.classList.remove("hidden");}toast(safeErrorText("privacy.unlock",unlockError,"Brankas privasi gagal dibuka."),"error",8000);return false;}
+      }
+      if(error?.code==="ACMS_TRUSTED_SESSION_TEMPORARY"){
+        showLogin();
+        const notice=el("loginNotice");if(notice){notice.textContent="Koneksi sementara tidak tersedia. Simpan login tetap aktif; coba buka ACMS kembali saat koneksi stabil.";notice.classList.remove("hidden");}
+        toast("Simpan login tetap aktif. Sesi lokal tidak dihapus karena gangguan jaringan sementara.","warning",7500);
+        return false;
+      }
+      if(isExplicitSessionRejection(error))clearSession();
+      showLogin();
+      const notice=el("loginNotice");if(notice){notice.textContent=isExplicitSessionRejection(error)?(error?.message||"Login tersimpan tidak dapat digunakan. Silakan masuk kembali."):"Sesi login tidak dihapus karena gangguan di luar layanan autentikasi. Coba kembali saat koneksi stabil.";notice.classList.remove("hidden");}
+      return false;
+    }
+  }
+
+  function emitSessionState(){window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:Boolean(state.user),userId:state.user?.id||null}}));}
+  const ARBOR_HISTORY_KEY="__arborVitaeNavigation";
+  const ARBOR_HISTORY_DEPTH=Object.freeze({login:0,launcher:1,acms:2,learning:2,learningActivation:3});
+  function readArborNavigation(value=history.state){
+    const nav=value?.[ARBOR_HISTORY_KEY];
+    if(!nav||typeof nav!=="object")return null;
+    const screen=String(nav.screen||"");
+    if(!(screen in ARBOR_HISTORY_DEPTH))return null;
+    return {screen,depth:Number.isFinite(Number(nav.depth))?Number(nav.depth):ARBOR_HISTORY_DEPTH[screen],section:nav.section||"home",learningLevel:Number(nav.learningLevel)||0};
+  }
+  function writeArborNavigation(screen,{mode="push"}={}){
+    if(!(screen in ARBOR_HISTORY_DEPTH))return false;
+    const next={...(history.state||{}),[ARBOR_HISTORY_KEY]:{screen,depth:ARBOR_HISTORY_DEPTH[screen],version:1}};
+    try{
+      if(mode==="replace")history.replaceState(next,"");
+      else history.pushState(next,"");
+      return true;
+    }catch(error){reportError("arbor.navigation.history",error);return false;}
+  }
+  function initializeArborNavigationBase(){
+    if(readArborNavigation())return;
+    writeArborNavigation("login",{mode:"replace"});
+  }
+  function recordLauncherNavigation(){
+    const current=readArborNavigation();
+    if(current?.screen==="launcher")return true;
+    if(current?.screen==="login"||!current)return writeArborNavigation("launcher",{mode:"push"});
+    return writeArborNavigation("launcher",{mode:"replace"});
+  }
+  function recordServiceNavigation(screen,{mode="push"}={}){
+    const current=readArborNavigation();
+    if(current?.screen===screen)return true;
+    if(mode==="none")return true;
+    if(mode==="replace")return writeArborNavigation(screen,{mode:"replace"});
+    if(current?.screen==="launcher"||(screen==="learning"&&current?.screen==="login"))return writeArborNavigation(screen,{mode:"push"});
+    return writeArborNavigation(screen,{mode:"replace"});
+  }
+  function backToLauncherHistory(){
+    const current=readArborNavigation();
+    if(current?.depth>=2){try{history.back();return true;}catch(error){reportError("arbor.navigation.back",error);}}
+    return false;
+  }
+  function backToLoginHistory(){
+    const current=readArborNavigation();
+    if(current?.depth>0){try{history.go(-current.depth);return true;}catch(error){reportError("arbor.navigation.login",error);}}
+    if(current?.screen!=="login")writeArborNavigation("login",{mode:"replace"});
+    return false;
+  }
+  function hideAccessAuthViews(){el("registrationView")?.classList.add("hidden");el("paymentGateView")?.classList.add("hidden");}
+  function sanitizeLauncherAppearance(value={}){
+    const anime=["off","feminina","masculina"].includes(String(value?.anime||"").toLowerCase())?String(value.anime).toLowerCase():"masculina";
+    let background=String(value?.background||"").toLowerCase();
+    if(!["masculina","feminina","museum"].includes(background))background=anime==="feminina"?"feminina":anime==="masculina"?"masculina":"museum";
+    return {anime,background};
+  }
+  function captureLauncherAppearanceFromAuth(){
+    const login=el("loginView"),current=window.ACMSLoginAppearance?.getCurrent?.()||{};
+    state.launcherAppearance=sanitizeLauncherAppearance({anime:login?.dataset?.loginAnime||current?.anime||"masculina",background:login?.dataset?.loginBackground||document.documentElement?.dataset?.loginBackground||""});
+    state.launcherAppearanceSource="auth";
+    return state.launcherAppearance;
+  }
+  function currentLauncherAppearance(){
+    if(state.launcherAppearance)return sanitizeLauncherAppearance(state.launcherAppearance);
+    const current=window.ACMSLoginAppearance?.getCurrent?.()||{};
+    state.launcherAppearance=sanitizeLauncherAppearance({anime:current?.anime||"masculina",background:document.documentElement?.dataset?.loginBackground||""});
+    state.launcherAppearanceSource=state.launcherAppearanceSource||"derived";
+    return state.launcherAppearance;
+  }
+  function syncLauncherAppearanceFromLoginEvent(event){
+    const serviceSurfaceActive=["launcherView","learningActivationView","learningWorkspaceView"].some(id=>!el(id)?.classList.contains("hidden"));
+    if(!serviceSurfaceActive)return;
+    if(state.launcherAppearanceSource!=="auth"){
+      const appearance=event?.detail?.appearance||window.ACMSLoginAppearance?.getCurrent?.()||{};
+      const background=appearance?.animeBackgroundActive===false?appearance?.conventionalBackground:appearance?.anime;
+      state.launcherAppearance=sanitizeLauncherAppearance({anime:appearance?.anime||"masculina",background});
+      state.launcherAppearanceSource="account";
+    }
+    applyLauncherAppearance();
+    if(!el("launcherView")?.classList.contains("hidden"))renderLauncherAnime();
+    if(!el("learningWorkspaceView")?.classList.contains("hidden"))renderLearningCharacter();
+  }
+  function applyLauncherAppearance(){
+    const appearance=currentLauncherAppearance();
+    [el("launcherView"),el("learningActivationView"),el("learningWorkspaceView")].filter(Boolean).forEach(view=>{view.dataset.loginBackground=appearance.background;view.dataset.loginAnime=appearance.anime;});
+    return appearance;
+  }
+  let launcherAnimeCleanup=null;
+  function launcherAnimeAsset(anime){return anime==="feminina"?"./assets/anime/feminina/founder-rc30-canonical/feminina_front-640.webp?v=perf-launch-012":"./assets/anime/masculina/turnaround/masculina_turn_0000_front_neutral-640.webp?v=perf-launch-012";}
+  function clearLauncherAnime(){if(typeof launcherAnimeCleanup==="function")launcherAnimeCleanup();launcherAnimeCleanup=null;const stage=el("launcherAnimeStage");if(stage){stage.replaceChildren();stage.hidden=true;stage.classList.add("hidden");}}
+  function renderLauncherAnime(){
+    clearLauncherAnime();
+    const view=el("launcherView"),stage=el("launcherAnimeStage");if(!view||!stage||view.classList.contains("hidden"))return;
+    const appearance=applyLauncherAppearance(),anime=String(appearance?.anime||"masculina");if(anime==="off")return;
+    const wrapper=document.createElement("div"),image=document.createElement("img");wrapper.className="arbor-launcher-anime-character";wrapper.dataset.anime=anime;wrapper.setAttribute("aria-hidden","true");image.className="arbor-launcher-anime-image";image.alt="";image.decoding="async";image.loading="eager";image.draggable=false;image.src=launcherAnimeAsset(anime);wrapper.appendChild(image);stage.replaceChildren(wrapper);stage.hidden=false;stage.classList.remove("hidden");
+    let drag=null,offsetX=0,offsetY=0;const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+    const apply=()=>{wrapper.style.setProperty("--arbor-anime-x",`${offsetX}px`);wrapper.style.setProperty("--arbor-anime-y",`${offsetY}px`);};
+    const end=(event)=>{if(!drag)return;try{wrapper.releasePointerCapture?.(drag.id);}catch{}wrapper.classList.remove("is-dragging");drag=null;event?.preventDefault?.();};
+    const move=(event)=>{if(!drag||event.pointerId!==drag.id)return;const nextX=drag.baseX+(event.clientX-drag.x),nextY=drag.baseY+(event.clientY-drag.y),viewRect=view.getBoundingClientRect(),nodeRect=wrapper.getBoundingClientRect(),maxX=Math.max(40,viewRect.width-nodeRect.width*.45),maxY=Math.max(30,viewRect.height-nodeRect.height*.55);offsetX=clamp(nextX,-Math.min(120,nodeRect.width*.35),maxX);offsetY=clamp(nextY,-maxY,Math.min(100,nodeRect.height*.3));apply();event.preventDefault();};
+    const start=(event)=>{if(event.button!==undefined&&event.button!==0)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,baseX:offsetX,baseY:offsetY};wrapper.classList.add("is-dragging");try{wrapper.setPointerCapture?.(event.pointerId);}catch{}event.preventDefault();};
+    wrapper.addEventListener("pointerdown",start);wrapper.addEventListener("pointermove",move);wrapper.addEventListener("pointerup",end);wrapper.addEventListener("pointercancel",end);
+    launcherAnimeCleanup=()=>{wrapper.removeEventListener("pointerdown",start);wrapper.removeEventListener("pointermove",move);wrapper.removeEventListener("pointerup",end);wrapper.removeEventListener("pointercancel",end);};
+  }
+  const ARBOR_SERVICE_MARKS=Object.freeze({
+    learning:{selector:'img[data-arbor-service-mark="learning"]',src:"./assets/logos/arbor-vitae-founder-20260917-640.webp?v=av-brand-lifecycle-007",fallback:"./assets/logos/arbor-vitae-founder-20260917.png"},
+    acms:{selector:'img[data-arbor-service-mark="acms"]',src:"./assets/logos/acms-founder-finance-tree-20260917-640.webp?v=av-brand-lifecycle-007",fallback:"./assets/logos/acms-founder-finance-tree-20260917.png"}
+  });
+  function restoreLauncherServiceMarks(){
+    const launcher=el("launcherView");if(!launcher)return;
+    for(const spec of Object.values(ARBOR_SERVICE_MARKS)){
+      const image=launcher.querySelector(spec.selector);if(!image)continue;
+      image.hidden=false;image.removeAttribute("hidden");image.removeAttribute("aria-hidden");
+      image.style.removeProperty("display");image.style.removeProperty("visibility");image.style.removeProperty("opacity");
+      image.onerror=()=>{const current=String(image.getAttribute("src")||"");if(current!==spec.fallback){image.setAttribute("src",spec.fallback);}else image.onerror=null;};
+      const current=String(image.getAttribute("src")||"");
+      if(current!==spec.src||image.complete&&image.naturalWidth===0)image.setAttribute("src",spec.src);
+    }
+  }
+  function hideLauncher(){clearLauncherAnime();["launcherView","learningActivationView","learningWorkspaceView"].forEach(id=>el(id)?.classList.add("hidden"));}
+  function syncLauncherAccess(access=state.access||{}){
+    const hasAccessState=Boolean(access&&typeof access==="object"&&Object.keys(access).length);
+    const acms=access?.services?.acms||{},learning=access?.services?.learning||{};
+    const acmsButton=el("openAcmsWorkspaceButton"),acmsStatus=el("launcherAcmsStatus"),learningButton=el("openLearningWorkspaceButton"),learningStatus=el("launcherLearningStatus");
+    const acmsAllowed=acms.allowed===true||access?.allowed===true,learningAllowed=learning.allowed===true;
+    if(acmsButton){acmsButton.disabled=false;acmsButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!acmsAllowed);acmsButton.dataset.acmsAllowed=String(acmsAllowed);}
+    if(acmsStatus)acmsStatus.textContent=!hasAccessState?"Status belum terverifikasi — klik untuk memeriksa.":acmsAllowed?"Akses aktif — buka ACMS.":"Belum aktif — klik untuk aktivasi ACMS.";
+    if(learningButton){learningButton.disabled=false;learningButton.classList.remove("arbor-service-logo-button-locked");learningButton.dataset.learningAllowed="true";learningButton.dataset.sinapsAllowed=String(learningAllowed);}
+    if(learningStatus)learningStatus.textContent=learningAllowed?"Terbuka untuk semua • Ruang Sinaps aktif.":"Terbuka untuk semua • Ruang Sinaps eksklusif.";
+  }
+  function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();}
+  async function enterAuthenticatedLauncher({silent=false}={}){
+    let access=state.access||null,error=null;
+    try{const payload=await fetchAccessStatus();access=payload?.access||{};state.access=access;}
+    catch(caught){error=caught;reportError("arbor.launcher.access",caught);if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status layanan belum dapat diperiksa. Anda tetap dapat berada di Arbor Vitae dan mencoba layanan kembali."),"warning",7000);}
+    showLauncher(access);
+    recordLauncherNavigation();
+    return {access,error};
+  }
+  async function openAcmsWorkspace({historyMode="push"}={}){
+    const button=el("openAcmsWorkspaceButton");setButtonBusy(button,true,"Memeriksa ACMS…");
+    try{
+      try{await registerCurrentAccessIntent();}catch(error){reportError("access.register.intent.acms-entry",error);}
+      const payload=await fetchAccessStatus(),access=payload?.access||{};state.access=access;syncLauncherAccess(access);
+      if(access?.services?.acms?.allowed!==true&&access?.allowed!==true){showPaymentGate(access);return;}
+      await window.ACMS_PRIVACY.unlock(state.api,state.user);
+      showApp();recordServiceNavigation("acms",{mode:historyMode});await loadAllData({keepPeriod:false});
+    }
+    catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();showLauncher(state.access);toast(safeErrorText("arbor.launcher.open-acms",error,"ACMS belum dapat dibuka."),"error",7000);}
+    finally{setButtonBusy(button,false);}
+  }
+  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
+  function syncLearningSinapsState(access=state.access||{}){
+    const allowed=access?.services?.learning?.allowed===true,locked=el("learningSinapsLockedState"),unlocked=el("learningSinapsUnlockedState"),status=el("learningSinapsStatus"),welcome=el("learningSinapsWelcome"),entry=el("openLearningActivationButton");
+    locked?.classList.toggle("hidden",allowed);unlocked?.classList.toggle("hidden",!allowed);
+    if(status)status.textContent=state.user&&state.session?"Akses Ruang Sinaps belum aktif. Gunakan token yang diberikan Administrator.":"Masuk ke akun Arbor Vitae untuk mengakses Ruang Sinaps.";
+    if(entry)entry.textContent=state.user&&state.session?"Aktifkan Ruang Sinaps":"Masuk ke Ruang Sinaps";
+    if(welcome)welcome.textContent=`Akses Ruang Sinaps aktif${access?.services?.learning?.student_name?` untuk ${String(access.services.learning.student_name).slice(0,120)}`:""}.`;
+    return allowed;
+  }
+  function renderLearningCharacter(){
+    const host=el("learningCharacter");if(!host)return;
+    const appearance=currentLauncherAppearance();
+    const character=appearance.background==="feminina"?"feminina":appearance.background==="masculina"?"masculina":appearance.anime;
+    if(character==="off"){host.replaceChildren();host.hidden=true;return;}
+    const src=launcherAnimeAsset(character);
+    if(host.firstElementChild?.getAttribute("src")===src){host.hidden=false;return;}
+    const image=document.createElement("img");
+    image.alt="";image.src=src;image.width=190;image.height=210;image.decoding="async";
+    image.addEventListener("error",()=>{host.hidden=true;},{once:true});
+    host.replaceChildren(image);host.hidden=false;
+  }
+  function writeLearningSectionHistory(section,mode="replace"){
+    const current=readArborNavigation();if(current?.screen!=="learning")return;
+    const learningLevel=section==="home"?0:["bimbel","neurometric"].includes(section)?2:1;
+    const nav={...(history.state?.[ARBOR_HISTORY_KEY]||{}),section,learningLevel};
+    try{history[mode==="push"?"pushState":"replaceState"]({...history.state,[ARBOR_HISTORY_KEY]:nav},"");}
+    catch(error){reportError("arbor.learning.history",error);}
+  }
+  function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
+    const allowed=new Set(["home","encephalon","area17","sinaps","bimbel","neurometric"]);let next=allowed.has(section)?section:"home";
+    const sinapsAllowed=state.access?.services?.learning?.allowed===true;
+    if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
+    const current=readArborNavigation();
+    const nextLevel=next==="home"?0:["bimbel","neurometric"].includes(next)?2:1;
+    if(historyMode==="auto"&&current?.screen==="learning"){
+      if(nextLevel<current.learningLevel&&(next==="home"||next==="sinaps")){
+        try{history.go(nextLevel-current.learningLevel);return state.learningSection;}catch(error){reportError("arbor.learning.parent",error);}
+      }
+      writeLearningSectionHistory(next,nextLevel>current.learningLevel?"push":"replace");
+    }else if(historyMode==="replace")writeLearningSectionHistory(next);
+    state.learningSection=next;
+    const workspace=el("learningWorkspaceView");
+    if(workspace)workspace.dataset.learningSection=next;
+    for(const id of learningPanelIds()){const node=el(id);if(node)node.classList.toggle("hidden",node.dataset.learningPanel!==next);}
+    all("button[data-learning-section]",workspace||document).forEach(button=>{
+      const active=button.dataset.learningSection===next||(button.dataset.learningSection==="sinaps"&&["bimbel","neurometric"].includes(next));
+      button.classList.toggle("is-active",active);
+      if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+    });
+    const back=el("learningBackLabel");if(back)back.textContent=next==="home"?"Kembali":nextLevel===2?"Ruang Sinaps":"Beranda";
+    syncLearningSinapsState();
+    if(focus&&next!=="home"){
+      const heading=workspace?.querySelector('[data-learning-panel="'+next+'"] h2');
+      heading?.focus({preventScroll:true});
+    }
+    try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}
+    return next;
+  }
+  function showLearningWorkspace(access=state.access||{},{historyMode="push",section="home"}={}){
+    if(access&&typeof access==="object"&&Object.keys(access).length)state.access=access;
+    hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");
+    el("learningWorkspaceView")?.classList.remove("hidden");setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
+  }
+  async function openLearningWorkspace({historyMode="push",section="home"}={}){
+    showLearningWorkspace(state.access||{},{historyMode,section});
+    if(!state.user||!state.session)return;
+    try{const payload=await fetchAccessStatus(),access=payload?.access||state.access||{};state.access=access;syncLauncherAccess(access);syncLearningSinapsState(access);if(!access?.services?.learning?.allowed&&["bimbel","neurometric"].includes(state.learningSection))setLearningSection("sinaps",{historyMode:"replace"});}
+    catch(error){reportError("arbor.learning.public-status",error);}
+  }
+  async function openRuangSinaps(){
+    setLearningSection("sinaps");
+    if(!state.user||!state.session){syncLearningSinapsState();return;}
+    try{const payload=await fetchAccessStatus(),access=payload?.access||state.access||{};state.access=access;syncLauncherAccess(access);syncLearningSinapsState(access);}
+    catch(error){reportError("arbor.learning.sinaps-status",error);toast(safeErrorText("arbor.learning.sinaps-status",error,"Status Ruang Sinaps belum dapat diperiksa."),"warning",6000);}
+  }
+  function showLearningActivation({historyMode="push"}={}){
+    if(!state.user||!state.session){showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Masuk ke akun Arbor Vitae untuk melanjutkan ke Ruang Sinaps.";notice.classList.remove("hidden");}writeArborNavigation("login",{mode:"push"});return;}
+    hideLauncher();applyLauncherAppearance();el("learningActivationStatus").textContent="Token Ruang Sinaps hanya dapat dipakai satu kali.";el("learningActivationView")?.classList.remove("hidden");try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning — Ruang Sinaps";recordServiceNavigation("learningActivation",{mode:historyMode});el("learningActivationName")?.focus();emitSessionState();
+  }
+  function returnLearningActivationToWorkspace(){
+    state.learningReturnSection="sinaps";
+    const current=readArborNavigation();
+    if(current?.screen==="learningActivation"){try{history.back();return;}catch(error){reportError("arbor.learning.activation-back",error);}}
+    showLearningWorkspace(state.access||{},{historyMode:"replace",section:"sinaps"});state.learningReturnSection=null;
+  }
+  function normalizeLearningToken(value){const compact=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,15);if(!compact)return "";const groups=[compact.slice(0,3),compact.slice(3,7),compact.slice(7,11),compact.slice(11,15)].filter(Boolean);return groups.join("-");}
+  async function activateLearningAccess(event){
+    event.preventDefault();const button=el("learningActivationSubmitButton"),name=String(el("learningActivationName")?.value||"").trim(),token=String(el("learningActivationToken")?.value||"").trim();
+    if(!name||!token){el("learningActivationStatus").textContent="Nama dan token Ruang Sinaps wajib diisi.";return;}
+    setButtonBusy(button,true,"Mengaktifkan…");el("learningActivationStatus").textContent="Memeriksa token Ruang Sinaps…";
+    try{
+      const payload=await accessControlRequest("/api/learning/activate",{method:"POST",body:{student_name:name,token}}),access=payload?.access;
+      if(!access?.services?.learning?.allowed)throw new Error("Aktivasi belum menghasilkan akses Ruang Sinaps.");
+      state.access=access;el("learningActivationForm")?.reset();syncLearningSinapsState(access);returnLearningActivationToWorkspace();toast("Akses Ruang Sinaps telah aktif.","success",5000);
+    }catch(error){reportError("arbor.learning.activate",error);el("learningActivationStatus").textContent=safeErrorText("arbor.learning.activate",error,"Token Ruang Sinaps tidak dapat digunakan.");}
+    finally{setButtonBusy(button,false);}
+  }
+  function showLogin(){clearPaymentAccessRefreshTimer();el("appView").classList.add("hidden");hideLauncher();hideAccessAuthViews();el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView").classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("loginView").classList.remove("hidden");emitSessionState();}
+  function showRegistration(){el("appView")?.classList.add("hidden");hideLauncher();el("paymentGateView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("loginView")?.classList.add("hidden");el("registrationView")?.classList.remove("hidden");syncRegistrationPostCreateUi();emitSessionState();}
+  function showPaymentGate(access={}){
+    el("appView")?.classList.add("hidden");hideLauncher();el("registrationView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("loginView")?.classList.add("hidden");
+    const view=el("paymentGateView");view?.classList.remove("hidden");
+    const status=String(access?.status||"PAYMENT_REQUIRED");
+    view?.querySelector(".access-payment-card")?.setAttribute("data-payment-access-status",status);
+    if(el("paymentGateStatusBadge"))el("paymentGateStatusBadge").textContent=status==="ACCESS_UNAVAILABLE"?"Status akses belum tersedia":status==="SUSPENDED"?"Akses ditangguhkan":status==="ON_HOLD"?"Aktivasi ditahan":status==="PENDING_REVIEW"?"Menunggu review":status==="SCHEDULED"?"Akses dijadwalkan":status==="EXPIRED"?"Masa aktif berakhir":"Pembayaran diperlukan";
+    if(el("paymentGateUserName"))el("paymentGateUserName").textContent=String(access?.display_name||state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna").slice(0,120);
+    if(el("paymentGateUserEmail"))el("paymentGateUserEmail").textContent=String(access?.email||state.user?.email||"");
+    if(el("paymentGateMessage")){
+      const message=access?.message||(status==="ACCESS_UNAVAILABLE"?"Status aktivasi belum dapat diverifikasi. Data ACMS tetap tidak dimuat sampai layanan akses kembali tersedia.":status==="ON_HOLD"?"Administrator menahan aktivasi akun ini. Auto-aktivasi tidak akan berjalan sampai keputusan diubah.":status==="SUSPENDED"?"Akses akun sedang ditangguhkan oleh Administrator.":status==="SCHEDULED"?"Akses telah disetujui dan akan aktif pada tanggal mulai yang ditetapkan Administrator.":status==="EXPIRED"?"Masa aktif akun telah berakhir. Silakan kirim bukti pembayaran baru untuk perpanjangan.":"Selesaikan pembayaran dan unggah bukti. Administrator dapat meninjau bukti sebelum kebijakan auto-aktivasi berlaku.");
+      el("paymentGateMessage").textContent=String(message).slice(0,900);
+    }
+    void hydratePaymentGate();
+    emitSessionState();
+  }
+  function showApp(){clearPaymentAccessRefreshTimer();hideLauncher();el("loginView").classList.add("hidden");hideAccessAuthViews();el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView").classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("appView").classList.remove("hidden");el("userEmail").textContent=state.user?.email||"Pengguna"; if(el("sidebarUserEmail")) el("sidebarUserEmail").textContent=state.user?.email||"Pengguna"; applySidebarState(loadSidebarCollapsed()); emitSessionState();}
+  function showClosedView({trusted=false}={}){
+    el("appView")?.classList.add("hidden"); hideLauncher(); el("loginView")?.classList.add("hidden"); hideAccessAuthViews(); el("configErrorView")?.classList.add("hidden");  el("forgotPasswordView")?.classList.add("hidden");
+    const closed=el("appClosedView"),message=el("appClosedMessage");
+    if(message)message.textContent=trusted?"Simpan login tetap aktif. Buka kembali ACMS untuk menyalakan aplikasi tanpa mengetik ulang kata sandi dan PIN.":"Buka kembali ACMS saat Anda ingin masuk lagi.";
+    if(closed){closed.classList.remove("hidden");closed.hidden=false;closed.setAttribute("aria-hidden","false");}
+    emitSessionState();
+  }
+  function attemptCloseApplication(options={}){
+    showClosedView(options);
+    window.setTimeout(()=>{try{window.close();}catch(_){}},40);
+  }
+  function isExplicitSessionRejection(error){const status=Number(error?.status||0),code=String(error?.details?.error_code||error?.code||"").toLowerCase(),message=String(error?.message||"").toLowerCase();return status===401||(status===403&&/bad_jwt|expired|session/.test(`${code} ${message}`))||(status===400&&/refresh_token|session_not_found/.test(`${code} ${message}`));}
+  function clearLiveSessionOnly(){memorySession=null;try{sessionStorage.removeItem(SESSION_KEY);}catch{}state.session=null;state.user=null;}
+  async function restoreSession({trustedStartup=false}={}){const saved=loadSavedSession();if(!saved?.access_token||!saved?.refresh_token)return false;state.session=saved;try{await state.api.ensureFreshSession();state.user=await state.api.getUser(state.session.access_token);state.session={...state.session,user:state.user};saveSession(state.session);return true;}catch(error){reportError("session.restore",error);if(isExplicitSessionRejection(error)){clearSession();return false;}if(trustedStartup&&shouldPersistSession(saved)){clearLiveSessionOnly();const transient=Object.assign(new Error("Koneksi ke layanan login sementara tidak tersedia."),{code:"ACMS_TRUSTED_SESSION_TEMPORARY",cause:error});throw transient;}state.session=saved;state.user=saved.user||null;const transient=Object.assign(new Error("Sesi tersimpan belum dapat diverifikasi karena gangguan sementara. Sesi tidak dihapus."),{code:"ACMS_SESSION_TEMPORARY",cause:error});throw transient;}}
+
+  async function secureSelfRegistrationRequest(body){
+    if(typeof navigator!=="undefined"&&navigator.onLine===false){
+      throw Object.assign(new Error("Perangkat sedang offline. Pendaftaran belum dikirim sehingga tidak ada akun baru yang dibuat."),{status:0,code:"REGISTRATION_OFFLINE"});
+    }
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+    let response;
+    try{response=await fetch("/api/auth/register-self",{method:"POST",cache:"no-store",credentials:"same-origin",referrerPolicy:"no-referrer",signal:controller.signal,headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify(body||{})});}
+    catch(error){
+      const timedOut=error?.name==="AbortError",offline=typeof navigator!=="undefined"&&navigator.onLine===false;
+      throw Object.assign(new Error(timedOut?"Pendaftaran melewati batas waktu. Status akun akan dipulihkan dengan aman pada percobaan berikutnya.":offline?"Koneksi terputus sebelum hasil pendaftaran dapat diterima. Tunggu hingga online lalu lanjutkan dengan aman.":"Layanan pendaftaran belum dapat dihubungi."),{status:0,code:timedOut?"REGISTRATION_TIMEOUT":offline?"REGISTRATION_OFFLINE":"REGISTRATION_UNREACHABLE",cause:error});
+    }
+    finally{clearTimeout(timer);}
+    let data=null;try{data=await response.json();}catch{}
+    if(!response.ok||!data?.ok){const retryAfter=Math.max(0,Number(response.headers.get("Retry-After")||data?.retry_after||0)||0);throw Object.assign(new Error(String(data?.message||data?.error?.message||"Pendaftaran belum berhasil.")),{status:response.status,code:String(data?.code||data?.error?.code||"REGISTRATION_ERROR"),details:{...(data||{}),retry_after:retryAfter}});}
+    return data;
+  }
+
+  async function validateRegistrationReferralCode(rawCode){
+    const code=String(rawCode||"").trim().toUpperCase();if(!code)return {valid:true,empty:true,code:""};
+    let response;try{response=await fetch(`/api/referral/validate?code=${encodeURIComponent(code)}`,{method:"GET",cache:"no-store",credentials:"same-origin",referrerPolicy:"no-referrer",headers:{Accept:"application/json"}});}catch(error){throw Object.assign(new Error("Validasi kode referral belum dapat dihubungi."),{status:0,code:"REFERRAL_VALIDATE_UNREACHABLE",cause:error});}
+    let data=null;try{data=await response.json();}catch{}
+    if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.message||"Validasi kode referral belum tersedia.")),{status:response.status,code:String(data?.code||"REFERRAL_VALIDATE_ERROR"),details:data});
+    if(!data.valid)throw Object.assign(new Error("Kode referral tidak valid atau tidak ditemukan."),{status:400,code:"REFERRAL_CODE_INVALID",details:data});
+    return {valid:true,empty:false,code:String(data.code||code)};
+  }
+
+  function accessRequestIsTransient(error){
+    const status=Number(error?.status||0),code=String(error?.code||error?.details?.code||error?.details?.error?.code||"").toUpperCase();
+    return [408,500,502,503,504].includes(status)||["ACCESS_TIMEOUT","ACCESS_UNREACHABLE","ACCESS_OFFLINE"].includes(code);
+  }
+  async function accessControlRequest(path,{method="GET",body=null}={}){
+    if(!state.api||!state.session?.access_token)throw Object.assign(new Error("Sesi login diperlukan untuk memeriksa akses."),{status:401,code:"ACCESS_AUTH_REQUIRED"});
+    const upperMethod=String(method||"GET").toUpperCase();
+    // GET is naturally idempotent. /api/access/register is server-idempotent per authenticated user (read-existing then create once), so one network retry is safe.
+    const retryable=upperMethod==="GET"||(upperMethod==="POST"&&path==="/api/access/register");
+    let lastError=null;
+    for(let attempt=0;attempt<(retryable?2:1);attempt+=1){
+      if(typeof navigator!=="undefined"&&navigator.onLine===false)throw Object.assign(new Error("Perangkat sedang offline. Status akses akan diperiksa saat koneksi kembali."),{status:0,code:"ACCESS_OFFLINE"});
+      try{
+        return await state.api.withSessionRetry(async(session)=>{
+          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+          let response;
+          try{response=await fetch(path,{method:upperMethod,cache:"no-store",credentials:"same-origin",signal:controller.signal,headers:{Accept:"application/json",Authorization:`Bearer ${session.access_token}`,...(body===null?{}:{"Content-Type":"application/json"})},body:body===null?undefined:JSON.stringify(body)});}
+          catch(error){const timedOut=error?.name==="AbortError",offline=typeof navigator!=="undefined"&&navigator.onLine===false;throw Object.assign(new Error(timedOut?"Pemeriksaan akses melewati batas waktu.":offline?"Perangkat sedang offline.":"Layanan status akses belum dapat dihubungi."),{status:0,code:timedOut?"ACCESS_TIMEOUT":offline?"ACCESS_OFFLINE":"ACCESS_UNREACHABLE",cause:error});}
+          finally{clearTimeout(timer);}
+          let data=null;try{data=await response.json();}catch{}
+          if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.error?.message||data?.message||"Status akses belum dapat diverifikasi.")),{status:response.status,code:String(data?.error?.code||data?.code||"ACCESS_ERROR"),details:data});
+          return data;
+        });
+      }catch(error){
+        lastError=error;
+        if(attempt>0||!retryable||!accessRequestIsTransient(error)||Number(error?.status||0)===429)throw error;
+        await new Promise(resolve=>setTimeout(resolve,ACCESS_NETWORK_RETRY_DELAY_MS));
+      }
+    }
+    throw lastError;
+  }
+  async function fetchAccessStatus(){return accessControlRequest("/api/access/status");}
+  async function registerCurrentAccessIntent(){return accessControlRequest("/api/access/register",{method:"POST",body:{version:"access-sub-001a"}});}
+  let paymentQrObjectUrl=null,paymentAccessRefreshTimer=null;
+  function clearPaymentAccessRefreshTimer(){if(paymentAccessRefreshTimer){clearTimeout(paymentAccessRefreshTimer);paymentAccessRefreshTimer=null;}}
+  function schedulePaymentAccessRefresh(submission){
+    clearPaymentAccessRefreshTimer();if(!submission||String(submission.status||"")!=="PENDING_REVIEW"||!submission.auto_activate_at)return;
+    const deadline=Date.parse(submission.auto_activate_at);if(!Number.isFinite(deadline))return;const delay=Math.max(1200,deadline-Date.now()+1200);
+    paymentAccessRefreshTimer=setTimeout(()=>{paymentAccessRefreshTimer=null;void refreshPaymentGateAccess({silent:true});},Math.min(delay,2147483000));
+  }
+  async function paymentGateRequest(path,{method="GET",body=null}={}){
+    if(!state.api||!state.session?.access_token)throw Object.assign(new Error("Sesi login diperlukan untuk pembayaran."),{status:401,code:"PAYMENT_AUTH_REQUIRED"});
+    return state.api.withSessionRetry(async(session)=>{
+      const headers={Accept:"application/json",Authorization:`Bearer ${session.access_token}`};
+      const init={method,cache:"no-store",credentials:"same-origin",headers};
+      if(body instanceof FormData)init.body=body;
+      else if(body!==null){headers["Content-Type"]="application/json";init.body=JSON.stringify(body);}
+      let response;try{response=await fetch(path,init);}catch(error){throw Object.assign(new Error("Layanan pembayaran belum dapat dihubungi."),{status:0,code:"PAYMENT_UNREACHABLE",cause:error});}
+      let data=null;try{data=await response.json();}catch{}
+      if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.error?.message||data?.message||"Permintaan pembayaran belum berhasil.")),{status:response.status,code:String(data?.error?.code||data?.code||"PAYMENT_ERROR"),details:data});
+      return data;
+    });
+  }
+  function setPaymentProofFormEnabled(enabled){for(const id of ["paymentProofName","paymentProofPhone","paymentProofFile","paymentProofNote","paymentProofSubmitButton"]){const node=el(id);if(node)node.disabled=!enabled;}}
+  function renderPaymentSubmission(submission,{canUpload=true}={}){
+    const box=el("paymentSubmissionStatus");if(!box)return;clearPaymentAccessRefreshTimer();setPaymentProofFormEnabled(canUpload);
+    if(!submission){box.classList.add("hidden");box.textContent="";return;}
+    const when=submission.submitted_at?new Date(submission.submitted_at).toLocaleString("id-ID"):"",status=String(submission.status||"PENDING_REVIEW").toUpperCase();
+    let text=`Bukti pembayaran sudah dikirim${when?` pada ${when}`:""}. `;
+    if(status==="PENDING_REVIEW"){const auto=submission.auto_activate_at?new Date(submission.auto_activate_at).toLocaleString("id-ID"):"";text+=auto?`Menunggu review Administrator. Jika tidak di-Hold atau ditolak, akses akan diaktifkan otomatis sesuai kebijakan pada ${auto}. Status auto-aktif tetap belum berarti pembayaran terverifikasi.`:"Menunggu review Administrator. Auto-aktivasi sedang nonaktif.";schedulePaymentAccessRefresh(submission);}
+    else if(status==="ON_HOLD")text+="Aktivasi sedang ditahan Administrator; auto-aktivasi dihentikan.";
+    else if(status==="REJECTED")text+="Bukti ditolak Administrator. Anda dapat mengunggah bukti baru jika status akses mengizinkan.";
+    else if(status==="APPROVED")text+="Bukti telah disetujui Administrator.";
+    else if(status==="AUTO_ACTIVE_UNVERIFIED")text+="Akses telah aktif otomatis berdasarkan kebijakan 10-menit/konfigurasi Administrator; pembayaran belum ditandai sebagai terverifikasi.";
+    else text+=`Status: ${status.replaceAll("_"," ")}.`;
+    box.textContent=text;box.classList.remove("hidden");
+  }
+  async function hydratePaymentGate(){
+    const errorBox=el("paymentGateError");
+    try{
+      const data=await paymentGateRequest("/api/payment/config");const config=data?.config||{};
+      if(el("paymentGateConfigTitle"))el("paymentGateConfigTitle").textContent=config.title||"Aktivasi ACMS";
+      if(el("paymentGateAmount")){el("paymentGateAmount").textContent=config.amount_text||"";el("paymentGateAmount").classList.toggle("hidden",!config.amount_text);}
+      if(el("paymentGateInstructions"))el("paymentGateInstructions").textContent=config.instructions||"Silakan ikuti instruksi pembayaran dari Administrator.";
+      if(el("paymentGateAdditionalMessage")){el("paymentGateAdditionalMessage").textContent=config.additional_message||"";el("paymentGateAdditionalMessage").classList.toggle("hidden",!config.additional_message);}
+      const qrWrap=el("paymentGateQrWrap"),qr=el("paymentGateQrImage");
+      if(paymentQrObjectUrl){URL.revokeObjectURL(paymentQrObjectUrl);paymentQrObjectUrl=null;}
+      if(config.qr_available&&qr){
+        try{
+          const blob=await state.api.withSessionRetry(async(session)=>{const response=await fetch(`/api/payment/qr?t=${Date.now()}`,{method:"GET",cache:"no-store",credentials:"same-origin",headers:{Authorization:`Bearer ${session.access_token}`}});if(!response.ok)throw new Error("QR pembayaran belum dapat dimuat.");return response.blob();});
+          paymentQrObjectUrl=URL.createObjectURL(blob);qr.src=paymentQrObjectUrl;qrWrap?.classList.remove("hidden");
+        }catch{qr.removeAttribute("src");qrWrap?.classList.add("hidden");}
+      }else{if(qr)qr.removeAttribute("src");qrWrap?.classList.add("hidden");}
+      if(el("paymentProofName")&&!el("paymentProofName").value)el("paymentProofName").value=String(state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"").slice(0,120);
+      if(el("paymentProofEmail"))el("paymentProofEmail").value=String(state.user?.email||"");
+      const policy=data?.policy||{},access=data?.access||{};if(el("paymentGatePolicyNotice")){const base="Data Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.";const auto=policy.auto_activation_enabled?` Jika belum ada keputusan Administrator, auto-aktivasi dijadwalkan ${Number(policy.auto_activation_minutes||10)} menit setelah bukti dikirim.`:" Auto-aktivasi saat ini dinonaktifkan Administrator.";const plan=policy.default_access_mode==="LIFETIME"?" Default akses: Lifetime.":` Default masa aktif: ${Number(policy.default_duration_months||1)} bulan.`;el("paymentGatePolicyNotice").textContent=base+auto+plan;}
+      if(access.allowed===true){void refreshPaymentGateAccess({silent:true});return;}
+      const canUpload=["PAYMENT_REQUIRED","EXPIRED"].includes(String(access.status||"PAYMENT_REQUIRED").toUpperCase());renderPaymentSubmission(data?.submission||null,{canUpload});errorBox?.classList.add("hidden");
+    }catch(error){if(errorBox){errorBox.textContent=safeErrorText("payment.config",error,"Informasi pembayaran belum dapat dimuat.");errorBox.classList.remove("hidden");}}
+  }
+  async function enforceAccessGate(){
+    try{
+      const payload=await fetchAccessStatus(),access=payload?.access||{};state.access=access;
+      if(access.allowed===true){clearPaymentAccessRefreshTimer();return {allowed:true,access};}
+      showPaymentGate(access);return {allowed:false,access};
+    }catch(error){
+      reportError("access.status",error);
+      showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi belum dapat diverifikasi. Demi keamanan, data ACMS belum dimuat. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
+      const box=el("paymentGateError");if(box){box.textContent=safeErrorText("access.status",error,"Status akses belum tersedia.");box.classList.remove("hidden");}
+      return {allowed:false,access:null,error};
+    }
+  }
+
+  async function refreshPaymentGateAccess({silent=false}={}){
+    const button=el("paymentGateRefreshButton"),box=el("paymentGateError");box?.classList.add("hidden");if(!silent)setButtonBusy(button,true,"Memeriksa…");
+    try{const gate=await enforceAccessGate();if(!gate.allowed)return false;showLauncher(gate.access);if(gate.access?.status==="AUTO_ACTIVE_UNVERIFIED")toast("Akses ACMS aktif otomatis sesuai kebijakan Administrator. Bukti pembayaran tetap berstatus belum terverifikasi sampai ditinjau.","success",7500);return true;}
+    catch(error){if(box){box.textContent=safeErrorText("access.refresh",error,"Status akses belum dapat diperiksa.");box.classList.remove("hidden");}return false;}finally{if(!silent)setButtonBusy(button,false);}
+  }
+
+  async function completeArborRegistrationToLogin({email="",notice=null}={}){
+    const targetEmail=String(email||state.user?.email||state.session?.user?.email||"").trim().toLowerCase();
+    const token=state.session?.access_token||"";
+    if(token&&state.api?.signOut){try{await state.api.signOut(token);}catch(error){reportError("auth.registration.signout",error);}}
+    clearSession();
+    clearPendingAuthVerificationRetry({resetIndex:true});
+    registrationResumeEmail="";
+    if(el("loginEmail")&&targetEmail)el("loginEmail").value=targetEmail;
+    showLogin();
+    writeArborNavigation("login",{mode:"replace"});
+    const loginNotice=el("loginNotice");
+    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk untuk membuka layanan yang tersedia.";loginNotice.classList.remove("hidden");}
+    return {completed:true,destination:"LOGIN",email:targetEmail,notice};
+  }
+
+  async function cachePrivateAsset(bucket,path){
+    if(!path)return "";
+    const key=assetKey(bucket,path),existing=state.assetUrls.get(key);
+    if(existing?.expiresAt>Date.now()+120000)return existing.url;
+    const url=await state.api.createSignedUrl(bucket,path,3600);
+    revokeBlobUrl(existing?.url);
+    state.assetUrls.set(key,{url,expiresAt:Date.now()+55*60*1000});
+    return url;
+  }
+  async function refreshLogoAssetUrls({includeArchived=false}={}){
+    const visibleAccounts=includeArchived?state.accounts:state.accounts.filter(account=>account.active!==false);
+    const paths=[state.settings?.acms_logo_path,...visibleAccounts.map(account=>account.custom_logo_path)].filter(Boolean);
+    await Promise.all(paths.map(path=>cachePrivateAsset("acms-logos",path).catch(error=>{reportError("storage.privateLogo.load",error);forgetAssetUrl("acms-logos",path);return "";})));
+  }
+
+  async function ensureDefaults(){
+    const userId=state.user.id;
+    const settings=await state.api.selectAll("acms_settings",{select:"*"});
+    if(!settings.length)await state.api.insert("acms_settings",[{
+      user_id:userId,period_start_day:1,base_date:localTodayISO(),report_note:"",
+      report_title:"Laporan Keuangan",signatory_name:"Isikan nama Anda",signatory_role:"Founder",
+      selected_builtin_stamp:null,custom_stamp_path:null,show_powered_by:true
+    }]);
+    // v1.3: akun, kategori, dan transfer rutin sengaja tidak dibuat otomatis.
+    // Pengguna baru memulai dari ruang kerja kosong dan mempersonalisasinya sendiri.
+  }
+
+  function setRecoveryPasswordNotice(message="",kind=""){
+    const node=el("recoveryPasswordNotice");if(!node)return;
+    node.textContent=String(message||"");node.classList.toggle("hidden",!message);
+    if(message)node.dataset.kind=kind||"";else delete node.dataset.kind;
+  }
+  function clearRecoveryPasswordSensitiveFields(){["recoveryPasswordKey","recoveryPasswordNew","recoveryPasswordConfirm"].forEach(id=>{const node=el(id);if(node)node.value="";});}
+  function prepareRecoveryPasswordForm(){
+    const email=String(el("loginEmail")?.value||"").trim();
+    if(el("recoveryPasswordEmail")&&email)el("recoveryPasswordEmail").value=email;
+    clearRecoveryPasswordSensitiveFields();setRecoveryPasswordNotice();
+  }
+  async function secureRecoveryBridgeRequest(path,body){
+    const headers={"Content-Type":"application/json","Accept":"application/json"};
+    let response;
+    try{response=await fetch(path,{method:"POST",headers,body:JSON.stringify(body||{}),cache:"no-store",credentials:"same-origin",referrerPolicy:"no-referrer"});}
+    catch(error){throw Object.assign(new Error("Layanan keamanan ACMS belum dapat dihubungi."),{status:0,code:"BRIDGE_UNREACHABLE",cause:error});}
+    let data=null;try{data=await response.json();}catch(_){data=null;}
+    if(!response.ok||!data?.ok){throw Object.assign(new Error(String(data?.message||"Permintaan keamanan belum berhasil.")),{status:response.status,code:String(data?.code||"BRIDGE_ERROR")});}
+    return data;
+  }
+  async function submitRecoveryPassword(event){
+    event?.preventDefault?.();
+    const email=String(el("recoveryPasswordEmail")?.value||"").trim().toLowerCase();
+    const recoveryKey=String(el("recoveryPasswordKey")?.value||"");
+    const next=String(el("recoveryPasswordNew")?.value||"");
+    const confirm=String(el("recoveryPasswordConfirm")?.value||"");
+    if(!email||!email.includes("@")){setRecoveryPasswordNotice("Masukkan email akun yang valid.","warning");return false;}
+    if(recoveryKey.replace(/[^0-9a-f]/gi,"").length!==64){setRecoveryPasswordNotice("Recovery Key belum valid. Gunakan Recovery Key yang disimpan saat Privacy Vault dibuat.","warning");return false;}
+    if(next.length<8){setRecoveryPasswordNotice("Sandi baru minimal 8 karakter.","warning");return false;}
+    if(next!==confirm){setRecoveryPasswordNotice("Konfirmasi sandi baru belum sama.","warning");return false;}
+    const button=el("recoverPasswordButton");setButtonBusy(button,true,"Memverifikasi…");setRecoveryPasswordNotice("Memverifikasi Recovery Key…","");
+    try{
+      const result=await secureRecoveryBridgeRequest("/api/auth/recover-password",{email,recovery_key:recoveryKey,new_password:next,confirmation:confirm});
+      clearRecoveryPasswordSensitiveFields();
+      if(el("loginEmail"))el("loginEmail").value=email;
+      setRecoveryPasswordNotice(result.sessions_revoked===false?"Sandi berhasil dipulihkan. Login kembali dengan sandi baru. Sebagian sesi lama mungkin tetap valid sampai token aksesnya kedaluwarsa.":"Sandi berhasil dipulihkan. Semua sesi yang dapat dicabut telah diakhiri; silakan login kembali dengan sandi baru.",result.sessions_revoked===false?"warning":"success");
+      return true;
+    }catch(error){
+      reportError("auth.recovery_key_password",error);
+      const message=error?.status===429?"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.":error?.status===422?"Sandi baru ditolak kebijakan keamanan. Gunakan sandi lain minimal 8 karakter.":error?.status===0||error?.status>=500?"Layanan pemulihan sandi belum tersedia. Sandi akun belum diubah.":"Pemulihan belum dapat diverifikasi. Periksa email, Recovery Key, dan sandi baru.";
+      setRecoveryPasswordNotice(message,"error");return false;
+    }finally{setButtonBusy(button,false);}
+  }
+
+  async function loadAllData({keepPeriod=true}={}){
+    showLoading("Mengambil data ACMS…");
+    try{
+      await refreshNetworkTodayISO();
+      if(state.demoMode)ensureDemoApi();else await ensureDefaults();
+      let [settings,accounts,categories,recurring,periodBalances,periods]=await Promise.all([
+        state.api.selectAll("acms_settings",{select:"*"}),state.api.selectAll("acms_accounts",{select:"*",order:"sort_order.asc,created_at.asc"}),
+        state.api.selectAll("acms_categories",{select:"*",order:"sort_order.asc,created_at.asc"}),state.api.selectAll("acms_recurring_transfers",{select:"*",order:"created_at.asc"}),
+        state.api.selectAll("acms_period_balances",{select:"*",order:"period_start.asc,created_at.asc"}),
+        state.api.selectAll("acms_periods",{select:"*",order:"period_start.asc"})
+      ]);
+      const networkDate=currentNetworkDateISO();
+      const containsNetworkDate=(row)=>{const start=row?.period_start||row?.start||"",end=row?.period_end||row?.end||"";return start&&end&&compareISO(networkDate,start)>=0&&compareISO(networkDate,end)<=0;};
+      if(!periods.length||!periods.some(containsNetworkDate)){
+        await state.api.rpc("acms_ensure_period_for_date_v1_4",{p_date:networkDate});
+        periods=await state.api.selectAll("acms_periods",{select:"*",order:"period_start.asc"});
+      }
+      state.settings={period_start_day:1,base_date:networkDate,report_note:"",...(settings[0]||{})};
+      state.accounts=accounts.map(a=>({...a,icon_key:a.icon_key||"acms"}));state.categories=categories;state.recurring=recurring;
+      state.periodBalances=periodBalances;state.periods=periods;state.reportDeleteStatus.clear();state.reportDeleteLoading.clear();
+      if(!state.demoMode && state.categories.length && state.settings.starter_categories_seeded===false){
+        try{const updated=await state.api.updateBy("acms_settings","user_id",state.user.id,{starter_categories_seeded:true});state.settings={...state.settings,...updated,starter_categories_seeded:true};}catch(error){reportError("settings.starterCategories.marker",error);}
+      }
+      if(!state.demoMode && !state.categories.length && state.settings.starter_categories_seeded===false){
+        const starters=[
+          {id:uid(),user_id:state.user.id,name:"Kebutuhan Sehari-hari",group_kind:"expense",sort_order:10,active:true},
+          {id:uid(),user_id:state.user.id,name:"Pendidikan & Pengembangan",group_kind:"expense",sort_order:20,active:true},
+          {id:uid(),user_id:state.user.id,name:"Keinginan Spontan",group_kind:"expense",sort_order:30,active:true}
+        ];
+        try{
+          state.categories=await state.api.insert("acms_categories", starters);
+          const updated=await state.api.updateBy("acms_settings","user_id",state.user.id,{starter_categories_seeded:true});
+          state.settings={...state.settings,...updated,starter_categories_seeded:true};
+        }catch(error){ reportError("settings.starterCategories.create",error); }
+      }
+      await refreshLogoAssetUrls();
+      const available=sortedPeriods(),networkDateForPeriod=currentNetworkDateISO();
+      const storedOverrideStart=loadPeriodOverrideStart(),storedOverride=periodByStart(storedOverrideStart);
+      if(storedOverrideStart&&!storedOverride)clearPeriodOverride();
+      const networkPeriod=available.find(period=>compareISO(networkDateForPeriod,period.start)>=0&&compareISO(networkDateForPeriod,period.end)<=0);
+      const active=storedOverride||networkPeriod||available.find(period=>period.is_active)||available.at(-1);
+      if(!keepPeriod||!periodByStart(state.currentPeriodStart)) state.currentPeriodStart=active?.start||calendarPeriodForDate(networkDateForPeriod).start;
+      applySidebarState(loadSidebarCollapsed());
+      await loadTransactionsForCurrentPeriod({force:true});
+      renderAll();
+      await window.ACMS_V13?.initialize?.();
+      if(state.demoMode){
+        window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:demoBridgeUser()?.id||null}}));
+        window.dispatchEvent(new CustomEvent("acms:demo-mode-change",{detail:{active:true}}));
+        setTimeout(applyDemoReadOnlyUi,0);
+      }
+    }catch(error){toast(safeErrorText("data.load",error,"Gagal memuat data."),"error",8000);if(isExplicitSessionRejection(error)){clearSession();showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login tidak lagi berlaku. Silakan masuk kembali; akun dan data Anda tidak dihapus.";notice.classList.remove("hidden");}}}
+    finally{hideLoading();}
+  }
+
+  const accountById=(id)=>state.accounts.find(x=>x.id===id); const categoryById=(id)=>state.categories.find(x=>x.id===id);
+  const accountName=(id)=>accountById(id)?.name||"—"; const categoryName=(id)=>id?(categoryById(id)?.name||"Kategori lama"):"Tanpa kategori";
+  const periodBalanceRow=(accountId,periodStart)=>state.periodBalances.find(x=>x.account_id===accountId&&x.period_start===periodStart);
+
+  function transactionRangeForPeriod(period=selectedPeriod()){
+    let earliest=period.start;
+    for(const account of state.accounts){
+      if(periodBalanceRow(account.id,period.start))continue;
+      const prior=state.periodBalances.filter(row=>row.account_id===account.id&&compareISO(row.period_start,period.start)<0).sort((a,b)=>compareISO(b.period_start,a.period_start))[0];
+      if(prior){
+        const hasActual=prior.actual_closing_balance!==null&&prior.actual_closing_balance!==undefined;
+        const priorPeriod=periodByStart(prior.period_start)||calendarPeriodForDate(prior.period_start);
+        const needed=hasActual?priorPeriod.nextStart:prior.period_start;
+        if(compareISO(needed,earliest)<0)earliest=needed;
+      }
+    }
+    return{start:earliest,end:period.end};
+  }
+
+  async function loadTransactionsForCurrentPeriod({force=false}={}){
+    const period=selectedPeriod(),range=transactionRangeForPeriod(period),key=`${state.user?.id||"guest"}:${period.start}:${range.start}:${range.end}`;
+    if(!force&&state.transactionCache.has(key)){state.transactions=state.transactionCache.get(key);return;}
+    const rows=await state.api.selectAll("acms_transactions",{select:"*",and:`(transaction_date.gte.${range.start},transaction_date.lte.${range.end})`,order:"transaction_date.desc,created_at.desc"});
+    state.transactions=rows;state.transactionCache.set(key,rows);
+  }
+
+  function transactionEffect(tx,accountId){const amount=num(tx.amount);switch(tx.transaction_type){case"income":return tx.to_account_id===accountId?amount:0;case"expense":return tx.from_account_id===accountId?-amount:0;case"transfer":return(tx.to_account_id===accountId?amount:0)+(tx.from_account_id===accountId?-amount:0);case"valuation":return tx.to_account_id===accountId?amount*num(tx.valuation_direction||1):0;case"debt_increase":return tx.to_account_id===accountId?amount:0;case"debt_payment":return tx.from_account_id===accountId?-amount:0;case"loan_given":return tx.from_account_id===accountId?-amount:0;case"receivable_payment":case"dividend_income":return tx.to_account_id===accountId?amount:0;default:return 0;}}
+  function effectsBetween(accountId,startInclusive,endExclusive){return state.transactions.reduce((total,tx)=>compareISO(tx.transaction_date,startInclusive)>=0&&compareISO(tx.transaction_date,endExclusive)<0?total+transactionEffect(tx,accountId):total,0);}
+
+  function openingBalanceFor(accountId,periodStart){
+    const direct=periodBalanceRow(accountId,periodStart); if(direct)return num(direct.opening_balance);
+    const priorRows=state.periodBalances.filter(r=>r.account_id===accountId&&compareISO(r.period_start,periodStart)<0).sort((a,b)=>compareISO(b.period_start,a.period_start));
+    if(priorRows.length){
+      const anchor=priorRows[0],anchorPeriod=periodByStart(anchor.period_start)||calendarPeriodForDate(anchor.period_start),anchorNext=anchorPeriod.nextStart;
+      const anchorClosing=anchor.actual_closing_balance!==null&&anchor.actual_closing_balance!==undefined?num(anchor.actual_closing_balance):num(anchor.opening_balance)+effectsBetween(accountId,anchor.period_start,anchorNext);
+      return anchorClosing+effectsBetween(accountId,anchorNext,periodStart);
+    }
+    const account=accountById(accountId); const basePeriod=periodForDate(state.settings.base_date).start;
+    return basePeriod===periodStart?num(account?.opening_balance):0;
+  }
+  function accountPeriodMetrics(accountId,period=selectedPeriod()){
+    const opening=openingBalanceFor(accountId,period.start);let externalIn=0,externalOut=0,transferIn=0,transferOut=0,valuation=0;
+    for(const tx of transactionsForPeriod(period)){const amount=num(tx.amount);if(["income","debt_increase","receivable_payment","dividend_income"].includes(tx.transaction_type)&&tx.to_account_id===accountId)externalIn+=amount;if(["expense","debt_payment","loan_given"].includes(tx.transaction_type)&&tx.from_account_id===accountId)externalOut+=amount;if(tx.transaction_type==="transfer"&&tx.to_account_id===accountId)transferIn+=amount;if(tx.transaction_type==="transfer"&&tx.from_account_id===accountId)transferOut+=amount;if(tx.transaction_type==="valuation"&&tx.to_account_id===accountId)valuation+=amount*num(tx.valuation_direction||1);}
+    const theoretical=opening+externalIn-externalOut+transferIn-transferOut+valuation,row=periodBalanceRow(accountId,period.start),actual=row?.actual_closing_balance,actualDate=row?.actual_balance_date||null;
+    return {opening,externalIn,externalOut,transferIn,transferOut,valuation,theoretical,actual:actual===null||actual===undefined?null:num(actual),actualDate,difference:actual===null||actual===undefined?null:num(actual)-theoretical,row};
+  }
+  function investmentValueBefore(accountId,dateISO,excludeTransactionId=null){
+    if(!accountId||!dateISO)return 0;
+    const period=periodForDate(dateISO);
+    return openingBalanceFor(accountId,period.start)+state.transactions.reduce((total,tx)=>{
+      if(tx.id===excludeTransactionId||compareISO(tx.transaction_date,period.start)<0||compareISO(tx.transaction_date,dateISO)>0)return total;
+      return total+transactionEffect(tx,accountId);
+    },0);
+  }
+  function transactionsForPeriod(period=selectedPeriod()){return state.transactions.filter(tx=>compareISO(tx.transaction_date,period.start)>=0&&compareISO(tx.transaction_date,period.end)<=0).sort((a,b)=>compareISO(b.transaction_date,a.transaction_date)||compareISO(b.created_at||"",a.created_at||""));}
+  function summarizePeriod(){
+    const period=selectedPeriod(),transactions=transactionsForPeriod(period),metrics=state.accounts.filter(a=>a.active!==false).map(a=>({account:a,...accountPeriodMetrics(a.id,period)}));
+    let inflow=0,outflow=0,valuation=0;for(const tx of transactions){const amount=num(tx.amount);if(["income","debt_increase","receivable_payment","dividend_income"].includes(tx.transaction_type))inflow+=amount;if(["expense","debt_payment","loan_given"].includes(tx.transaction_type))outflow+=amount;if(tx.transaction_type==="valuation")valuation+=amount*num(tx.valuation_direction||1);}
+    const opening=metrics.reduce((s,x)=>s+x.opening,0),theoreticalClosing=metrics.reduce((s,x)=>s+x.theoretical,0),actualComplete=metrics.length>0&&metrics.every(x=>x.actual!==null&&Boolean(x.actualDate)),actualClosing=actualComplete?metrics.reduce((s,x)=>s+x.actual,0):null;
+    const reportedClosing=metrics.reduce((s,x)=>s+(x.actual!==null?x.actual:x.theoretical),0),investment=metrics.filter(x=>x.account.kind==="investment").reduce((s,x)=>s+(x.actual!==null?x.actual:x.theoretical),0);
+    const openingComplete=metrics.every(x=>Boolean(x.row)); const finalized=metrics.length>0&&metrics.every(x=>x.row?.status==="finalized");
+    return {period,transactions,metrics,opening,inflow,outflow,grossFlow:inflow+outflow,net:inflow-outflow,valuation,theoreticalClosing,actualClosing,actualComplete,reportedClosing,investment,openingComplete,finalized};
+  }
+
+  function recurringCompliance(){const period=selectedPeriod(),txs=transactionsForPeriod(period);return state.recurring.filter(x=>x.active!==false).map(item=>{const dueDate=dateForDueDay(period,item.due_day),realized=txs.filter(tx=>tx.transaction_type==="transfer"&&tx.from_account_id===item.from_account_id&&tx.to_account_id===item.to_account_id&&tx.transaction_date===dueDate).reduce((s,tx)=>s+num(tx.amount),0);return{...item,dueDate,realized,status:realized>=num(item.amount)?"Tercapai":realized>0?"Sebagian":"Belum"};});}
+  function transactionTypeLabel(type){return({income:"Transfer masuk",expense:"Transfer keluar",transfer:"Transfer ke rekening lain",valuation:"Perubahan nilai investasi",debt_increase:"Penerimaan utang",debt_payment:"Pembayaran utang",loan_given:"Pemberian pinjaman",receivable_payment:"Penerimaan pembayaran piutang",dividend_income:"Penerimaan dividen"})[type]||type;}
+  function transactionAmountHtml(tx){const amount=money(tx.amount);if(["income","debt_increase","receivable_payment","dividend_income"].includes(tx.transaction_type))return`<span class="amount-positive">+ ${amount}</span>`;if(["expense","debt_payment","loan_given"].includes(tx.transaction_type))return`<span class="amount-negative">− ${amount}</span>`;if(tx.transaction_type==="valuation"){const up=num(tx.valuation_direction||1)>0;return`<span class="${up?"amount-positive":"amount-negative"}">${up?"+":"−"} ${amount}</span>`;}return`<span class="amount-transfer">↔ ${amount}</span>`;}
+  function badge(status){const kind=status==="Tercapai"||status==="finalized"?"good":status==="Belum"?"bad":status==="Sebagian"||status==="Perlu dicek"?"warn":"neutral";return`<span class="status-badge ${kind}">${escapeHtml(status||"—")}</span>`;}
+
+  function renderCurrentTab(){
+    if(state.activeTab==="dashboard")renderDashboard();
+    else if(state.activeTab==="transactions"){renderTransactionOptions();renderTransactionTable();}
+    else if(state.activeTab==="balances")renderMonthlyBalances();
+    else if(state.activeTab==="report")renderReport();
+    else if(state.activeTab==="settings")renderSettings();
+  }
+  function emitAppRender(){window.dispatchEvent(new CustomEvent("acms:app-render",{detail:{tab:state.activeTab,periodStart:selectedPeriod().start}}));}
+  function renderAll(){renderBranding();renderPeriodLabel();renderCurrentTab();applyTransactionDateDefault();applySmartFitLogos();applySidebarState(loadSidebarCollapsed());applyDemoReadOnlyUi();emitAppRender();setTimeout(applyDemoReadOnlyUi,0);}
+  function renderPeriodLabel(){const p=selectedPeriod();el("periodLabel").textContent=`${formatDate(p.start)} — ${formatDate(p.end)}`;}
+  function invalidateReportDeletionStatus(){state.reportDeleteStatus.clear();state.reportDeleteLoading.clear();state.periodDeleteDraft=null;}
+  function renderReportDeleteControl(){
+    const button=el("deleteReportPeriodButton"),hint=el("deleteReportPeriodHint");if(!button||!hint)return;
+    button.disabled=!sortedPeriods().length;
+    button.title="Pilih penghapusan seluruh periode, periode aktif, atau rentang periode";
+    hint.classList.remove("is-error");hint.classList.add("is-eligible");
+    hint.textContent="Penghapusan tersedia untuk seluruh periode, periode aktif, atau rentang pilihan. Data dasar seperti treasury, kategori, logo, tema, dan pengaturan tidak ikut dihapus.";
+  }
+  function periodDeleteParams(){
+    const mode=all('input[name="periodDeleteMode"]').find(input=>input.checked)?.value||"active";
+    return {p_mode:mode,p_active_start:mode==="active"?selectedPeriod().start:null,p_from_start:mode==="range"?(el("periodDeleteFrom")?.value||null):null,p_to_start:mode==="range"?(el("periodDeleteTo")?.value||null):null};
+  }
+  function populatePeriodDeleteOptions(){
+    const options=sortedPeriods().map(period=>`<option value="${period.start}">${formatDate(period.start)}–${formatDate(period.end)}${period.is_active?" (aktif)":""}</option>`).join("");
+    if(el("periodDeleteFrom"))el("periodDeleteFrom").innerHTML=options;
+    if(el("periodDeleteTo"))el("periodDeleteTo").innerHTML=options;
+    const active=selectedPeriod();if(el("periodDeleteFrom"))el("periodDeleteFrom").value=active.start;if(el("periodDeleteTo"))el("periodDeleteTo").value=active.start;
+  }
+  function updatePeriodDeleteModeUi(){
+    const {p_mode:mode}=periodDeleteParams();el("periodDeleteRangeFields")?.classList.toggle("hidden",mode!=="range");
+    state.periodDeleteDraft=null;el("confirmPeriodDeleteButton").disabled=true;el("periodDeletePreview").innerHTML='<div class="notice">Klik <strong>Pratinjau dampak</strong> untuk melihat data yang akan dihapus.</div>';
+  }
+  function openPeriodDeleteModal(){populatePeriodDeleteOptions();updatePeriodDeleteModeUi();el("periodDeleteModal")?.classList.remove("hidden");}
+  function closePeriodDeleteModal(){el("periodDeleteModal")?.classList.add("hidden");state.periodDeleteDraft=null;}
+  async function previewPeriodDeletion(){
+    const button=el("previewPeriodDeleteButton"),params=periodDeleteParams();setButtonBusy(button,true,"Memeriksa…");
+    try{
+      if(params.p_mode==="range"&&(!params.p_from_start||!params.p_to_start||compareISO(params.p_to_start,params.p_from_start)<0))throw new Error("Rentang periode tidak valid.");
+      const result=await state.api.rpc("acms_period_delete_preview_v1_4",params);state.periodDeleteDraft={params,result};
+      const periods=Array.isArray(result?.periods)?result.periods:[];
+      el("periodDeletePreview").innerHTML=`<div class="period-delete-summary"><strong>${num(result?.period_count)} periode akan dihapus</strong><div>${periods.map(period=>`${formatDate(period.start)}–${formatDate(period.end)}${period.active?" (aktif)":""}`).join("<br>")||"Tidak ada periode terpilih."}</div><dl><div><dt>Transaksi</dt><dd>${num(result?.transaction_count)}</dd></div><div><dt>Klasifikasi</dt><dd>${num(result?.classification_count)}</dd></div><div><dt>Saldo/rekonsiliasi</dt><dd>${num(result?.balance_count)}</dd></div><div><dt>Ringkasan utang</dt><dd>${num(result?.debt_count)}</dd></div><div><dt>Log penutupan</dt><dd>${num(result?.closure_count)}</dd></div><div><dt>Total baris</dt><dd>${num(result?.total_rows)}</dd></div></dl><p>Treasury, kategori, karakter, status, logo, branding, tema, background, dan akun tidak ikut dihapus.</p></div>`;
+      el("confirmPeriodDeleteButton").disabled=!num(result?.period_count);
+    }catch(error){state.periodDeleteDraft=null;el("confirmPeriodDeleteButton").disabled=true;el("periodDeletePreview").innerHTML=`<div class="notice warning">${escapeHtml(safeErrorText("period.delete.preview",error,"Pratinjau penghapusan gagal."))}</div>`;}finally{setButtonBusy(button,false);}
+  }
+  async function applyPeriodDeletion(){
+    const draft=state.periodDeleteDraft;if(!draft){toast("Tampilkan pratinjau penghapusan terlebih dahulu.","warning");return;}
+    const result=draft.result,total=num(result?.total_rows),periodCount=num(result?.period_count);
+    if(!confirm(`Hapus permanen ${periodCount} periode dan ${total} baris data periode?\n\nTreasury, kategori, logo, tema, background, dan pengaturan tidak ikut dihapus. Tindakan ini tidak dapat dibatalkan.`))return;
+    const button=el("confirmPeriodDeleteButton");setButtonBusy(button,true,"Menghapus…");showLoading("Menghapus data periode dari Supabase…");
+    try{
+      const deleted=await state.api.rpc("acms_delete_periods_v1_4",draft.params);state.transactionCache.clear();invalidateReportDeletionStatus();closePeriodDeleteModal();state.currentPeriodStart=null;await loadAllData({keepPeriod:false});setTab("report");toast(`Penghapusan selesai: ${num(deleted?.period_metadata_deleted)} periode dan ${num(deleted?.total_rows_deleted)} baris data dihapus.`,"success",7500);
+    }catch(error){toast(safeErrorText("period.delete",error,"Gagal menghapus data periode."),"error",8500);}finally{hideLoading();setButtonBusy(button,false);}
+  }
+  async function deleteSelectedReportPeriod(){openPeriodDeleteModal();}
+  function renderBranding(){
+    const src = acmsLogoUrl();
+    const fallback = LOCAL_ICON_PATH("acms");
+    [["brandLogoTop","Logo ACMS"],["brandLogoSidebar","Logo ACMS"],["brandLogoReport","Logo ACMS"],["acmsLogoSettingsPreview","Logo ACMS"]].forEach(([id,alt])=>{
+      const node=el(id);
+      if(!node) return;
+      node.src=src;
+      node.alt=alt;
+      node.dataset.fallback=fallback;
+      node.onerror=function(){ if(this.dataset.fallback && this.src!==this.dataset.fallback){ this.src=this.dataset.fallback; } this.onerror=null; };
+    });
+    const source=el("acmsLogoSourceLabel"); if(source) source.textContent = state.settings?.acms_logo_path ? "Logo unggahan" : "Logo bawaan";
+    const removeButton=el("removeAcmsLogoButton"); if(removeButton) removeButton.classList.toggle("hidden", !state.settings?.acms_logo_path);
+  }
+  function renderDashboard(){
+    const summary=summarizePeriod();
+    const growth=window.ACMS_V13?.investmentGrowth?.(summary)||{nominal:summary.valuation,percent:null};
+    const renderer=window.ACMS_DASHBOARD;
+    if(!renderer?.render){
+      el("periodStatusBanner").innerHTML='<div class="notice warning">Modul Dashboard belum dimuat. Muat ulang halaman.</div>';
+      return;
+    }
+    const debtContext=window.ACMS_V13?.reportContext?.(summary)||{};
+    const result=renderer.render({
+      userId:state.user?.id||"",
+      summary,
+      growth,
+      debt:debtContext.debt||null,
+      debtPosition:debtContext.debtPosition||null,
+      recurringItems:recurringCompliance(),
+      helpers:{escapeHtml,money,formatDate,iconImg,categoryName,transactionTypeLabel,transactionAmountHtml,badge}
+    });
+    window.ACMS_V13?.renderDashboardExtras?.({compact:result?.compact!==false});
+  }
+  function accountOptions(selected="",includeBlank=true){return(includeBlank?`<option value="">— Pilih —</option>`:"")+state.accounts.map(a=>`<option value="${a.id}" ${a.id===selected?"selected":""}>${escapeHtml(a.name)}${a.active===false?" (arsip)":""}</option>`).join("");}
+  function categoryOptions(selected=""){return`<option value="">Tanpa kategori</option>`+state.categories.map(c=>`<option value="${c.id}" ${c.id===selected?"selected":""}>${escapeHtml(c.name)}${c.active===false?" (arsip)":""}</option>`).join("");}
+  function iconOptions(selected="acms"){return ICONS.map(([key,label])=>`<option value="${key}" ${key===selected?"selected":""}>${escapeHtml(label)}</option>`).join("");}
+  function updateNewAccountIconPreview(){
+    const select=el("newAccountIcon"),image=el("newAccountIconPreview"),label=el("newAccountIconPreviewLabel"),key=select?.value||"generic";
+    if(image){image.src=LOCAL_ICON_PATH(key);image.alt=iconLabel(key);image.dataset.fallback=LOCAL_ICON_PATH("generic");image.onerror=function(){if(this.dataset.fallback&&this.src!==this.dataset.fallback)this.src=this.dataset.fallback;this.onerror=null;};}
+    if(label)label.textContent=iconLabel(key);
+  }
+  function renderTransactionOptions(){
+    const from=el("fromAccount").value,to=el("toAccount").value,category=el("transactionCategory").value;
+    el("fromAccount").innerHTML=accountOptions(from);el("toAccount").innerHTML=accountOptions(to);el("transactionCategory").innerHTML=categoryOptions(category);
+    const prerequisite=el("transactionPrerequisiteNotice");
+    prerequisite.classList.toggle("hidden",state.accounts.length>0);
+    prerequisite.innerHTML=state.accounts.length?"":`Tambahkan treasury pertama sebelum mencatat transaksi. <button class="button" data-open-tab-v13="settings" type="button">Buka Pengaturan</button>`;
+    updateTransactionFormVisibility();
+  }
+  function updateTransactionFormVisibility(){
+    const type=el("transactionType").value,needsFrom=["expense","transfer","debt_payment","loan_given"].includes(type),needsTo=["income","transfer","debt_increase","receivable_payment","dividend_income"].includes(type);
+    el("fromAccountGroup").classList.toggle("hidden",!needsFrom);el("toAccountGroup").classList.toggle("hidden",!needsTo);el("valuationDirectionGroup").classList.add("hidden");
+    el("fromAccount").required=needsFrom;el("toAccount").required=needsTo;
+    const save=el("saveTransactionButton"),empty=!state.accounts.length,insufficientTransfer=type==="transfer"&&state.accounts.filter(a=>a.active!==false).length<2;
+    save.disabled=empty||insufficientTransfer;
+    save.title=empty?"Tambahkan treasury melalui Pengaturan terlebih dahulu.":insufficientTransfer?"Transfer ke rekening lain memerlukan minimal dua treasury aktif.":"";
+    window.ACMS_V13?.renderTransactionPreview?.();
+  }
+  function clearTransactionForm({preserveDate=false}={}){const period=selectedPeriod(),date=preserveDate?el("transactionDate").value:(loadTransactionDateOverride(period?.start)||currentNetworkDateISO());el("transactionForm").reset();el("transactionId").value="";el("transactionDate").value=date;el("transactionFormTitle").textContent="Catat transaksi";el("saveTransactionButton").textContent="Simpan transaksi";el("cancelEditButton").classList.add("hidden");state.editingTransactionId=null;renderTransactionOptions();}
+  function renderTransactionTable(){
+    const search=el("transactionSearch").value.trim().toLowerCase(),filter=el("transactionTypeFilter").value;
+    const txs=transactionsForPeriod().filter(tx=>{if(filter&&tx.transaction_type!==filter)return false;if(!search)return true;return[tx.transaction_date,transactionTypeLabel(tx.transaction_type),accountName(tx.from_account_id),accountName(tx.to_account_id),categoryName(tx.category_id),tx.purpose,window.ACMS_V13?.classificationText?.(tx),tx.evaluation,tx.reconciliation_plan,tx.notes].join(" ").toLowerCase().includes(search);});
+    el("transactionCount").textContent=`${txs.length} transaksi`;
+    if(!txs.length){el("transactionTable").innerHTML=`<div class="empty-state">Belum ada transaksi yang sesuai.</div>`;return;}
+    const visible=txs.slice(0,state.transactionVisibleCount);
+    el("transactionTable").innerHTML=`<table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Asal</th><th>Tujuan</th><th>Kategori</th><th>Kepentingan</th><th>Klasifikasi</th><th>Aksi</th></tr></thead><tbody>${visible.map(tx=>`<tr><td>${formatDate(tx.transaction_date)}</td><td>${escapeHtml(transactionTypeLabel(tx.transaction_type))}</td><td>${transactionAmountHtml(tx)}</td><td>${escapeHtml(accountName(tx.from_account_id))}</td><td>${escapeHtml(accountName(tx.to_account_id))}</td><td>${escapeHtml(categoryName(tx.category_id))}</td><td>${escapeHtml(tx.purpose||"—")}</td><td>${window.ACMS_V13?.classificationHtml?.(tx)||`<span class="muted">—</span>`}</td><td><div class="row-actions"><button class="button" type="button" data-action="edit-transaction" data-id="${tx.id}">Edit</button><button class="button danger" type="button" data-action="delete-transaction" data-id="${tx.id}">Hapus</button></div></td></tr>`).join("")}</tbody></table>${visible.length<txs.length?`<div class="table-load-more"><button class="button" data-action="load-more-transactions" type="button">Tampilkan 50 lagi (${txs.length-visible.length} tersisa)</button></div>`:""}`;
+  }
+  function editTransaction(id){
+    const tx=state.transactions.find(x=>x.id===id);if(!tx)return;
+    if(tx.transaction_type==="valuation"){window.ACMS_V13?.openInvestmentModal?.(tx);return;}
+    setTab("transactions");state.editingTransactionId=id;el("transactionId").value=id;el("transactionDate").value=tx.transaction_date;el("transactionType").value=tx.transaction_type;renderTransactionOptions();el("transactionAmount").value=num(tx.amount);el("fromAccount").value=tx.from_account_id||"";el("toAccount").value=tx.to_account_id||"";el("transactionCategory").value=tx.category_id||"";el("transactionCompliance").value="Patuh";el("valuationDirection").value="1";el("transactionPurpose").value=tx.purpose||"";el("transactionEvaluation").value=tx.evaluation||"";el("transactionReconciliation").value=tx.reconciliation_plan||"";el("transactionNotes").value=tx.notes||"";el("transactionFormTitle").textContent="Edit transaksi";el("saveTransactionButton").textContent="Simpan perubahan";el("cancelEditButton").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+  }
+  async function deleteTransaction(id){const tx=state.transactions.find(x=>x.id===id);if(!tx||!confirm(`Hapus transaksi ${money(tx.amount)} pada ${formatDate(tx.transaction_date)}?`))return;showLoading("Menghapus transaksi…");try{await state.api.delete("acms_transactions",id);state.transactions=state.transactions.filter(x=>x.id!==id);state.transactionCache.clear();invalidateReportDeletionStatus();if(state.editingTransactionId===id)clearTransactionForm();await window.ACMS_V13?.refreshForCurrentPeriod?.();renderAll();toast("Transaksi berhasil dihapus.");}catch(error){toast(safeErrorText("transaction.delete",error,"Gagal menghapus transaksi."),"error",6000);}finally{hideLoading();}}
+
+  function renderMonthlyBalances(){
+    const s=summarizePeriod();el("balancePeriodDescription").textContent=`Periode ${formatDate(s.period.start)} sampai ${formatDate(s.period.end)} • Periode berikutnya mulai ${formatDate(s.period.nextStart)}`;el("balancePeriodStatus").innerHTML=badge(s.finalized?"finalized":"draft");
+    el("monthlyBalanceTable").innerHTML=s.metrics.length?`<table><thead><tr><th>Treasury/instrumen</th><th>Saldo awal</th><th>Transfer masuk</th><th>Transfer keluar</th><th>Masuk antarrekening</th><th>Keluar antarrekening</th><th>Perubahan investasi</th><th>Saldo terhitung</th><th>Saldo aktual</th><th>Tanggal saldo aktual</th><th>Selisih</th></tr></thead><tbody>${s.metrics.map(({account,opening,externalIn,externalOut,transferIn,transferOut,valuation,theoretical,actual,actualDate,difference,row})=>`<tr data-balance-row="${account.id}"><td><div class="balance-account-cell">${iconImg(account, account.name, "balance-logo")}<div><strong>${escapeHtml(account.name)}</strong><br><span class="muted">${row?sourceLabel(row.source):"Belum disimpan"}</span></div></div></td><td><input aria-label="Saldo awal ${escapeHtml(account.name)}" data-field="opening" type="number" step="1" value="${opening}" ${s.finalized?"disabled":""}/></td><td>${money(externalIn)}</td><td>${money(externalOut)}</td><td>${money(transferIn)}</td><td>${money(transferOut)}</td><td>${money(valuation)}</td><td><strong>${money(theoretical)}</strong></td><td><input aria-label="Saldo aktual ${escapeHtml(account.name)}" data-field="actual" type="number" step="1" value="${actual===null?"":actual}" placeholder="Opsional" ${s.finalized?"disabled":""}/></td><td><input aria-label="Tanggal saldo aktual ${escapeHtml(account.name)}" data-field="actual-date" type="date" value="${actualDate||""}" min="${s.period.start}" max="${s.period.end}" ${s.finalized?"disabled":""}/></td><td class="${difference===null?"":Math.abs(difference)<.01?"difference-zero":"difference-nonzero"}">${difference===null?"—":money(difference)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty-state">Tambahkan treasury di Pengaturan sebelum membuat Laporan Bulanan.</div>`;
+    const noAccounts=!s.metrics.length;
+    el("saveOpeningBalancesButton").disabled=s.finalized||noAccounts;el("saveActualBalancesButton").disabled=s.finalized||noAccounts;el("finalizePeriodButton").disabled=s.finalized||noAccounts;
+    window.ACMS_V13?.renderReopenButton?.(s);
+  }
+  function balanceFormRows(){return all("[data-balance-row]").map(row=>({account_id:row.dataset.balanceRow,opening_balance:num(row.querySelector('[data-field="opening"]').value),actual_closing_balance:row.querySelector('[data-field="actual"]').value.trim()===""?null:num(row.querySelector('[data-field="actual"]').value),actual_balance_date:row.querySelector('[data-field="actual-date"]')?.value||null}));}
+  async function saveOpeningBalances(){const button=el("saveOpeningBalancesButton"),period=selectedPeriod(),rows=balanceFormRows().map(x=>({user_id:state.user.id,account_id:x.account_id,period_start:period.start,opening_balance:x.opening_balance,status:"draft",source:"manual",source_period_start:null,source_period_deleted:false}));setButtonBusy(button,true,"Menyimpan…");try{await state.api.upsert("acms_period_balances",rows,"user_id,account_id,period_start");await loadAllData({keepPeriod:true});toast("Saldo awal periode berhasil disimpan sebagai koreksi manual.");}catch(error){toast(safeErrorText("balance.opening.save",error,"Gagal menyimpan saldo awal."),"error",7000);}finally{setButtonBusy(button,false);}}
+  async function saveActualBalances(){const button=el("saveActualBalancesButton"),period=selectedPeriod(),inputs=balanceFormRows();for(const item of inputs){if(item.actual_closing_balance!==null&&!item.actual_balance_date){toast("Tanggal saldo aktual wajib diisi untuk setiap saldo aktual.","warning",6500);return;}if(item.actual_balance_date&&(compareISO(item.actual_balance_date,period.start)<0||compareISO(item.actual_balance_date,period.end)>0)){toast("Tanggal saldo aktual harus berada di dalam periode aktif.","warning",6500);return;}}const rows=inputs.map(x=>{const existing=periodBalanceRow(x.account_id,period.start);const openingChanged=!existing||Math.abs(num(existing.opening_balance)-x.opening_balance)>.01;return{user_id:state.user.id,account_id:x.account_id,period_start:period.start,opening_balance:x.opening_balance,actual_closing_balance:x.actual_closing_balance,actual_balance_date:x.actual_closing_balance===null?null:x.actual_balance_date,status:"draft",source:openingChanged?"manual":(existing?.source||"manual"),source_period_start:openingChanged?null:(existing?.source_period_start||null),source_period_deleted:openingChanged?false:Boolean(existing?.source_period_deleted)};});setButtonBusy(button,true,"Menyimpan…");try{await state.api.upsert("acms_period_balances",rows,"user_id,account_id,period_start");await loadAllData({keepPeriod:true});toast("Saldo aktual, tanggal efektif, dan rekonsiliasi berhasil disimpan.");}catch(error){toast(safeErrorText("balance.actual.save",error,"Gagal menyimpan saldo aktual."),"error",7000);}finally{setButtonBusy(button,false);}}
+  async function finalizePeriod(){const button=el("finalizePeriodButton"),s=summarizePeriod();if(!s.metrics.length){toast("Tambahkan treasury sebelum menutup periode.","warning");return;}if(!window.ACMS_V13?.isAvailable?.()){toast(window.ACMS_V13?.migrationMessage?.()||"Jalankan migrasi v1.3 sebelum menutup periode.","warning",7500);return;}const formRows=balanceFormRows();const invalidActual=formRows.find(item=>item.actual_closing_balance!==null&&item.actual_balance_date!==s.period.end);if(invalidActual){toast(`Saldo aktual untuk penutupan harus bertanggal ${formatDate(s.period.end)}.`,"warning",7000);return;}if(!confirm(`Tutup periode ${formatDate(s.period.start)}–${formatDate(s.period.end)} dan bawa saldo akhir ke ${formatDate(s.period.nextStart)}?`))return;const inputs=new Map(formRows.map(x=>[x.account_id,x]));const balances=s.metrics.map(m=>{const opening=inputs.get(m.account.id)?.opening_balance??m.opening;const theoretical=opening+m.externalIn-m.externalOut+m.transferIn-m.transferOut+m.valuation;return{account_id:m.account.id,opening_balance:opening,theoretical_closing_balance:theoretical,actual_closing_balance:inputs.get(m.account.id)?.actual_closing_balance};});setButtonBusy(button,true,"Menutup periode…");showLoading("Menutup periode dan membawa saldo…");try{await window.ACMS_V13.finalizePeriod(s.period,balances);state.currentPeriodStart=s.period.nextStart;await loadAllData({keepPeriod:true});setTab("balances");toast("Periode berhasil ditutup. Saldo akhir telah menjadi saldo awal periode berikutnya.","success",6000);}catch(error){toast(safeErrorText("period.finalize",error,"Gagal menutup periode."),"error",8000);}finally{hideLoading();setButtonBusy(button,false);}}
+
+  function renderReport(){
+    const s=summarizePeriod(),context=window.ACMS_V13?.reportContext?.(s)||{growth:{nominal:s.valuation,percent:null},debt:null,evaluation:{coreLabel:"Ideal",nonIdeal:[],unclassified:[],total:0}};el("reportPeriodLabel").textContent=`Periode ${formatDate(s.period.start)} sampai ${formatDate(s.period.end)}`;
+    const accountRows=s.metrics.map(({account,opening,externalIn,externalOut,transferIn,transferOut,valuation,theoretical,actual,actualDate,difference})=>`<tr><td><div class="balance-account-cell">${iconImg(account, account.name, "balance-logo")}<strong>${escapeHtml(account.name)}</strong></div></td><td>${money(opening)}</td><td>${money(externalIn)}</td><td>${money(externalOut)}</td><td>${money(transferIn)}</td><td>${money(transferOut)}</td><td>${money(valuation)}</td><td>${money(theoretical)}</td><td>${actual===null?"Belum diisi":`${money(actual)}${actualDate?`<br><small>per ${formatDate(actualDate)}</small>`:""}`}</td><td>${difference===null?"—":money(difference)}</td></tr>`).join("");
+    const categoryMap=new Map();for(const tx of s.transactions){const key=tx.category_id||"uncategorized";if(!categoryMap.has(key))categoryMap.set(key,{incoming:0,outgoing:0});const item=categoryMap.get(key);if(["income","debt_increase","receivable_payment","dividend_income"].includes(tx.transaction_type))item.incoming+=num(tx.amount);if(["expense","debt_payment","loan_given"].includes(tx.transaction_type))item.outgoing+=num(tx.amount);}const categoryRows=[...categoryMap.entries()].map(([id,x])=>`<tr><td>${escapeHtml(id==="uncategorized"?"Tanpa kategori":categoryName(id))}</td><td>${money(x.incoming)}</td><td>${money(x.outgoing)}</td><td>${money(x.incoming-x.outgoing)}</td></tr>`).join("")||`<tr><td colspan="4">Belum ada arus kas eksternal.</td></tr>`;
+    const complianceRows=recurringCompliance().map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${formatDate(x.dueDate)}</td><td>${money(x.amount)}</td><td>${money(x.realized)}</td><td>${badge(x.status)}</td></tr>`).join("")||`<tr><td colspan="5">Belum ada transfer rutin.</td></tr>`;
+    const evaluation=context.evaluation,problems=[...evaluation.nonIdeal,...evaluation.unclassified],hasNegative=s.metrics.some(x=>x.theoretical<0),hasDiff=s.metrics.some(x=>x.difference!==null&&Math.abs(x.difference)>.01);const status=!s.metrics.length?"Belum dipersonalisasi":!s.openingComplete?"Saldo awal belum lengkap":hasNegative?"Defisit":hasDiff||evaluation.nonIdeal.length?"Perlu dicek":s.actualComplete?"Terekonsiliasi":"Berjalan";const statusKind=status==="Terekonsiliasi"||status==="Berjalan"?"good":status==="Defisit"?"bad":"warn";
+    const growthHasPercent=Number.isFinite(context.growth.percent);
+    const growthPercent=growthHasPercent?`${context.growth.percent>=0?"+":""}${context.growth.percent.toFixed(2)}%`:"";
+    const growthDisplay=`${money(context.growth.nominal)}${growthHasPercent?` (${growthPercent})`:""}`;
+    const growthNote=`Perubahan nilai periode ini, tidak termasuk transfer.${growthHasPercent?"":" Persentase agregat tidak tersedia karena basis gabungan tidak cukup aman."}`;
+    const debtPosition=context.debtPosition||{
+      openingDebt:num(context.debt?.outstanding_amount),
+      openingReceivable:num(context.debt?.receivable_amount),
+      debtIncrease:0,
+      debtPayment:0,
+      loanGiven:0,
+      receivablePayment:0,
+      closingDebt:num(context.debt?.outstanding_amount),
+      closingReceivable:num(context.debt?.receivable_amount)
+    };
+    const debtAmount=num(debtPosition.closingDebt);
+    const receivableAmount=num(debtPosition.closingReceivable);
+    const liquidFunds=s.metrics.filter(({account})=>account.kind!=="investment").reduce((total,item)=>total+num(item.actual!==null?item.actual:item.theoretical),0);
+    const liquidAfterDebt=liquidFunds-debtAmount;
+    const netDebtReceivable=receivableAmount-debtAmount;
+    const planningNotice=evaluation.nonIdeal.length?`<div class="notice warning">Terdapat ${evaluation.nonIdeal.length} transaksi berstatus selain ${escapeHtml(evaluation.coreLabel)} dengan total ${money(evaluation.total)}.</div>`:`<div class="notice">Tidak ada transaksi berstatus selain ${escapeHtml(evaluation.coreLabel)}.</div>`;
+    const unclassifiedNotice=evaluation.unclassified.length?`<div class="notice warning">${evaluation.unclassified.length} transaksi lama atau tanpa pemetaan belum diklasifikasikan; data lama tidak diubah otomatis.</div>`:"";
+    const evaluationRows=(problems.length?problems:s.transactions.filter(tx=>tx.transaction_type==="expense").slice(0,10)).map(tx=>`<tr><td>${formatDate(tx.transaction_date)}</td><td>${escapeHtml(tx.purpose||transactionTypeLabel(tx.transaction_type))}</td><td>${money(tx.amount)}</td><td>${window.ACMS_V13?.classificationHtml?.(tx)||"—"}</td><td>${escapeHtml(tx.evaluation||"—")}</td><td>${escapeHtml(tx.reconciliation_plan||"—")}</td></tr>`).join("")||`<tr><td colspan="6">Belum ada Transfer keluar.</td></tr>`;
+    el("reportContent").innerHTML=`${state.settings.report_note?`<div class="notice">${escapeHtml(state.settings.report_note)}</div>`:""}<section class="report-section"><h2>1. Ringkasan Eksekutif</h2><div class="summary-grid">${[["Saldo awal",money(s.opening)],["Transfer masuk",money(s.inflow)],["Transfer keluar",money(s.outflow)],["Total transaksi kotor",money(s.grossFlow)],["Arus kas bersih",money(s.net)],["Saldo terhitung",money(s.theoreticalClosing)],["Saldo aktual",s.actualComplete?money(s.actualClosing):"Belum lengkap"],["Aset investasi",money(s.investment)],["Pertumbuhan investasi",growthDisplay],["Saldo awal utang",money(debtPosition.openingDebt)],["Penerimaan utang",money(debtPosition.debtIncrease)],["Pembayaran utang",money(debtPosition.debtPayment)],["Saldo utang",money(debtAmount)],["Saldo awal piutang",money(debtPosition.openingReceivable)],["Pemberian pinjaman",money(debtPosition.loanGiven)],["Penerimaan pembayaran piutang",money(debtPosition.receivablePayment)],["Saldo piutang",money(receivableAmount)],["Posisi likuid setelah kewajiban",money(liquidAfterDebt)],["Posisi neto utang-piutang",money(netDebtReceivable)],["Status umum",`<span class="status-badge ${statusKind}">${status}</span>`]].map(([l,v])=>`<article aria-label="${escapeHtml(l)} ${escapeHtml(String(v).replace(/<[^>]*>/g,""))}" class="summary-card"><div class="summary-label">${l}</div><div class="summary-value">${v}</div></article>`).join("")}</div><p class="report-growth-note">${escapeHtml(growthNote)}</p>${context.debt?.note?`<p class="report-debt-note"><strong>Catatan utang:</strong> ${escapeHtml(context.debt.note)}</p>`:""}${context.debt?.receivable_note?`<p class="report-debt-note"><strong>Catatan piutang:</strong> ${escapeHtml(context.debt.receivable_note)}</p>`:""}</section><section class="report-section"><h2>2. Rekapitulasi Treasury dan Instrumen</h2><div class="report-table report-table-instruments"><table><thead><tr><th>Instrumen</th><th>Saldo awal</th><th>Transfer masuk</th><th>Transfer keluar</th><th>Masuk antarrekening</th><th>Keluar antarrekening</th><th>Perubahan investasi</th><th>Saldo terhitung</th><th>Saldo aktual</th><th>Selisih</th></tr></thead><tbody>${accountRows||`<tr><td colspan="10">Belum ada treasury/instrumen.</td></tr>`}</tbody></table></div></section><section class="report-section"><h2>3. Rekapitulasi Kategori</h2><div class="report-table"><table><thead><tr><th>Kategori</th><th>Transfer masuk</th><th>Transfer keluar</th><th>Arus bersih</th></tr></thead><tbody>${categoryRows}</tbody></table></div></section><section class="report-section"><h2>4. Disiplin Transfer Rutin</h2><div class="report-table"><table><thead><tr><th>Rencana</th><th>Tanggal</th><th>Target</th><th>Realisasi</th><th>Status</th></tr></thead><tbody>${complianceRows}</tbody></table></div></section><section class="report-section"><h2>5. Evaluasi dan Rekonsiliasi</h2>${planningNotice}${unclassifiedNotice}<div class="report-table"><table><thead><tr><th>Tanggal</th><th>Kepentingan</th><th>Jumlah</th><th>Klasifikasi</th><th>Evaluasi</th><th>Rencana rekonsiliasi</th></tr></thead><tbody>${evaluationRows}</tbody></table></div></section>`;
+    renderReportDeleteControl(s.period);
+  }
+
+  async function uploadAcmsLogo(file){
+    validateLogoFile(file);
+    const oldPath=state.settings?.acms_logo_path||null;
+    const path=`${state.user.id}/settings/acms-logo-${Date.now()}-${safeFilename(file.name)}`;
+    await state.api.uploadLogo(path,file);
+    await cachePrivateAsset("acms-logos",path);
+    const updated=await (state.api.updateBy?state.api.updateBy("acms_settings","user_id",state.user.id,{acms_logo_path:path}):state.api.upsert("acms_settings",[{user_id:state.user.id,acms_logo_path:path}],"user_id").then(rows=>rows[0]));
+    if(oldPath && oldPath!==path){forgetAssetUrl("acms-logos",oldPath);try{await state.api.removeLogos([oldPath]);}catch(error){reportError("storage.acmsLogo.cleanup",error);}}
+    state.settings = {...state.settings, ...(updated||{}), acms_logo_path:path};
+    return state.settings;
+  }
+  async function removeAcmsLogo(){
+    const oldPath=state.settings?.acms_logo_path||null;
+    if(!oldPath) return false;
+    forgetAssetUrl("acms-logos",oldPath);
+    try{await state.api.removeLogos([oldPath]);}catch(error){reportError("storage.acmsLogo.remove",error);}
+    const updated=await (state.api.updateBy?state.api.updateBy("acms_settings","user_id",state.user.id,{acms_logo_path:null}):state.api.upsert("acms_settings",[{user_id:state.user.id,acms_logo_path:null}],"user_id").then(rows=>rows[0]));
+    state.settings = {...state.settings, ...(updated||{}), acms_logo_path:null};
+    return true;
+  }
+  async function uploadLogoForAccount(account,file){
+    validateLogoFile(file);
+    const oldPath=account.custom_logo_path||null;
+    const path=`${state.user.id}/${account.id}/${Date.now()}-${safeFilename(file.name)}`;
+    await state.api.uploadLogo(path,file);
+    await cachePrivateAsset("acms-logos",path);
+    const updated=await state.api.update("acms_accounts",account.id,{custom_logo_path:path});
+    if(oldPath && oldPath!==path){forgetAssetUrl("acms-logos",oldPath);try{await state.api.removeLogos([oldPath]);}catch(error){reportError("storage.accountLogo.cleanup",error);}}
+    state.accounts=state.accounts.map(item=>item.id===account.id?updated:item);
+    return updated;
+  }
+  async function accountHasReferences(id){
+    if(state.periodBalances.some(row=>row.account_id===id)||state.recurring.some(row=>row.from_account_id===id||row.to_account_id===id))return true;
+    const rows=await state.api.selectAll("acms_transactions",{select:"*",order:"created_at.desc"});
+    return rows.some(row=>row.from_account_id===id||row.to_account_id===id);
+  }
+  async function deleteAccountPermanently(account){
+    if(await accountHasReferences(account.id)) throw new Error("Treasury ini sudah memiliki transaksi, saldo bulanan, atau transfer rutin. Arsipkan treasury agar riwayat laporan tetap utuh.");
+    if(!confirm(`Hapus permanen treasury/instrumen “${account.name}”? Tindakan ini tidak dapat dibatalkan.`)) return false;
+    if(account.custom_logo_path){forgetAssetUrl("acms-logos",account.custom_logo_path);try{await state.api.removeLogos([account.custom_logo_path]);}catch(error){reportError("storage.accountLogo.remove",error);}}
+    await state.api.delete("acms_accounts",account.id);
+    state.accounts=state.accounts.filter(item=>item.id!==account.id);
+    return true;
+  }
+  function revealAccountEditor(accountId,{scroll=false}={}){
+    const targetId=String(accountId||"").trim();
+    if(!targetId)return false;
+    const row=all("#accountSettingsList .treasury-settings-card").find((item)=>String(item.dataset.accountRow||"")===targetId);
+    const editor=row?.querySelector(".treasury-settings-editor");
+    const button=row?.querySelector('[data-action="toggle-account-editor"]');
+    if(!row||!editor||!button)return false;
+    all("#accountSettingsList .treasury-settings-card").forEach((other)=>{
+      const otherEditor=other.querySelector(".treasury-settings-editor");
+      const otherButton=other.querySelector('[data-action="toggle-account-editor"]');
+      const selected=other===row;
+      other.classList.toggle("editor-open",selected);
+      otherEditor?.classList.toggle("hidden",!selected);
+      if(otherButton){otherButton.setAttribute("aria-expanded",selected?"true":"false");otherButton.textContent=selected?"Tutup":"Kelola";}
+    });
+    if(scroll)requestAnimationFrame(()=>row.scrollIntoView?.({behavior:"smooth",block:"center"}));
+    return true;
+  }
+  let dashboardTreasuryActionId="";
+  function closeTreasuryQuickActions(){
+    dashboardTreasuryActionId="";
+    el("treasuryQuickActionsModal")?.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+  function openTreasuryQuickActions(accountId){
+    const targetId=String(accountId||"").trim();
+    const account=state.accounts.find((item)=>String(item.id)===targetId);
+    if(!account)return;
+    dashboardTreasuryActionId=targetId;
+    const title=el("treasuryQuickActionsTitle");
+    if(title)title.textContent=account.name||"Treasury";
+    el("treasuryQuickActionsModal")?.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(()=>el("treasuryQuickEditBalanceButton")?.focus?.());
+  }
+  function openDashboardTreasuryBalanceEditor(accountId){
+    const targetId=String(accountId||"").trim();
+    if(!targetId)return;
+    closeTreasuryQuickActions();
+    setTab("balances");
+    requestAnimationFrame(()=>{
+      const row=el("monthlyBalanceTable")?.querySelector?.(`[data-balance-row="${CSS.escape(targetId)}"]`);
+      if(!row)return;
+      row.scrollIntoView?.({behavior:"smooth",block:"center",inline:"nearest"});
+      const actual=row.querySelector('[data-field="actual"]')||row.querySelector('[data-field="opening"]');
+      actual?.focus?.();
+      actual?.select?.();
+    });
+  }
+  async function archiveDashboardTreasury(accountId){
+    const targetId=String(accountId||"").trim();
+    const account=state.accounts.find((item)=>String(item.id)===targetId);
+    if(!account)return false;
+    if(account.active===false){toast("Treasury ini sudah diarsipkan.","info",3500);closeTreasuryQuickActions();return true;}
+    if(!confirm(`Arsipkan treasury/instrumen “${account.name}”? Riwayat transaksi dan laporan tetap dipertahankan.`))return false;
+    const updated=await state.api.update("acms_accounts",targetId,{active:false});
+    state.accounts=state.accounts.map((item)=>String(item.id)===targetId?updated:item);
+    closeTreasuryQuickActions();
+    renderAll();
+    toast("Treasury/instrumen berhasil diarsipkan.");
+    return true;
+  }
+  async function deleteDashboardTreasury(accountId){
+    const targetId=String(accountId||"").trim();
+    const account=state.accounts.find((item)=>String(item.id)===targetId);
+    if(!account)return false;
+    const removed=await deleteAccountPermanently(account);
+    if(!removed)return false;
+    closeTreasuryQuickActions();
+    renderAll();
+    toast("Treasury/instrumen berhasil dihapus.");
+    return true;
+  }
+
+  function renderSettings(){
+    const activePeriod=selectedPeriod();el("baseDate").value=state.settings.base_date; if(el("customPeriodStart")) el("customPeriodStart").value=activePeriod.start||""; if(el("customPeriodEnd")) el("customPeriodEnd").value=activePeriod.end||""; el("reportNote").value=state.settings.report_note||"";el("newRecurringFrom").innerHTML=accountOptions("",false);el("newRecurringTo").innerHTML=accountOptions("",false);el("newAccountIcon").innerHTML=iconOptions("generic");el("newAccountIcon").value="generic";updateNewAccountIconPreview();renderBranding();
+    el("accountSettingsList").innerHTML=state.accounts.length?state.accounts.map(a=>`<article class="treasury-settings-card" data-account-row="${a.id}">
+      <div class="treasury-settings-summary">
+        <div class="treasury-summary-identity">${iconImg(a, a.name, "settings-icon").replace("class=\"settings-icon", "data-role=\"account-logo-preview\" class=\"settings-icon")}<div><strong>${escapeHtml(a.name)}</strong><span>${a.kind==="investment"?"Investasi":"Dana likuid"} • ${a.active===false?"Diarsipkan":"Aktif"}</span></div></div>
+        <div class="treasury-summary-logo-source" data-role="account-logo-source">${a.custom_logo_path?"Logo unggahan aktif":`Logo bawaan: ${escapeHtml(iconLabel(a.icon_key))}`}</div>
+        <button aria-expanded="false" class="button" data-action="toggle-account-editor" data-id="${a.id}" type="button">Kelola</button>
+      </div>
+      <div class="treasury-settings-editor hidden">
+        <div class="field-stack compact"><span class="field-stack-label">Nama treasury</span><input data-field="name" value="${escapeHtml(a.name)}" maxlength="120" aria-label="Nama treasury"/></div>
+        <div class="field-stack compact"><span class="field-stack-label">Jenis</span><select aria-label="Jenis treasury ${escapeHtml(a.name)}" data-field="kind"><option value="cash" ${a.kind==="cash"?"selected":""}>Dana likuid</option><option value="investment" ${a.kind==="investment"?"selected":""}>Investasi</option></select></div>
+        <div class="field-stack compact"><span class="field-stack-label">Logo bawaan</span><select aria-label="Logo bawaan treasury ${escapeHtml(a.name)}" data-field="icon_key" data-original-icon="${escapeHtml(a.icon_key||"generic")}">${iconOptions(a.icon_key)}</select></div>
+        <label class="file-input-label"><span>Pilih logo sendiri</span><input aria-label="Unggah logo treasury ${escapeHtml(a.name)}" data-field="logo_file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"/></label>
+        <div class="settings-actions account-actions">
+          <button class="button primary" data-action="save-account" data-id="${a.id}" type="button">Simpan</button>
+          <button class="button" data-action="upload-account-logo" data-id="${a.id}" type="button">Unggah logo</button>
+          ${a.custom_logo_path?`<button class="button" data-action="remove-account-logo" data-id="${a.id}" type="button">Hapus logo</button>`:""}
+          <button class="button" data-action="toggle-account" data-id="${a.id}" type="button">${a.active===false?"Aktifkan":"Arsipkan"}</button>
+          <button class="button danger" data-action="delete-account" data-id="${a.id}" type="button">Hapus treasury</button>
+        </div>
+      </div>
+    </article>`).join(""):`<div class="settings-empty">Belum ada treasury. Tambahkan treasury pertama di formulir di atas.</div>`;
+    el("categorySettingsList").innerHTML=state.categories.length?state.categories.map(c=>`<div class="settings-row category-row" data-category-row="${c.id}"><input aria-label="Nama kategori ${escapeHtml(c.name)}" data-field="name" value="${escapeHtml(c.name)}" maxlength="120"/><select aria-label="Jenis transaksi kategori ${escapeHtml(c.name)}" data-field="group_kind">${[["income","Transfer masuk"],["expense","Transfer keluar"],["transfer","Antarrekening/investasi"],["debt","Utang"],["other","Lain-lain"]].map(([v,l])=>`<option value="${v}" ${c.group_kind===v?"selected":""}>${l}</option>`).join("")}</select>${window.ACMS_V13?.categoryControlsHtml?.(c.id)||`<span></span><span></span>`}<div class="settings-actions"><button class="button primary" data-action="save-category" data-id="${c.id}" type="button">Simpan</button><button class="button" data-action="toggle-category" data-id="${c.id}" type="button">${c.active===false?"Aktifkan":"Arsipkan"}</button><button class="button danger" data-action="delete-category" data-id="${c.id}" type="button">Hapus</button></div></div>`).join(""):`<div class="settings-empty">Belum ada kategori. Tambahkan kategori sesuai kebutuhan Anda.</div>`;
+    el("recurringSettingsList").innerHTML=state.recurring.length?state.recurring.map(r=>`<div class="settings-row recurring-row recurring-row-enhanced" data-recurring-row="${r.id}"><div class="field-stack compact"><span class="field-stack-label">Nama kewajiban</span><input aria-label="Nama transfer rutin ${escapeHtml(r.name)}" data-field="name" value="${escapeHtml(r.name)}" maxlength="160"/></div><div class="field-stack compact"><span class="field-stack-label">Treasury asal</span><select aria-label="Treasury asal transfer rutin ${escapeHtml(r.name)}" data-field="from_account_id">${accountOptions(r.from_account_id,false)}</select></div><div class="field-stack compact"><span class="field-stack-label">Treasury tujuan</span><select aria-label="Treasury tujuan transfer rutin ${escapeHtml(r.name)}" data-field="to_account_id">${accountOptions(r.to_account_id,false)}</select></div><div class="field-stack compact"><span class="field-stack-label">Nominal</span><input aria-label="Nominal transfer rutin ${escapeHtml(r.name)}" data-field="amount" type="number" min="1" step="1" value="${num(r.amount)}"/></div><div class="field-stack compact"><span class="field-stack-label">Tanggal rutin</span><input aria-label="Tanggal transfer rutin ${escapeHtml(r.name)}" data-field="due_day" type="number" min="1" max="31" title="Pilih tanggal 1–31. Jika tidak tersedia, digunakan hari terakhir bulan." value="${num(r.due_day)}"/></div><div class="settings-actions recurring-actions"><button class="button primary" data-action="save-recurring" data-id="${r.id}" type="button">Simpan</button><button class="button danger" data-action="delete-recurring" data-id="${r.id}" type="button">Hapus</button></div></div>`).join(""):`<div class="settings-empty">Belum ada transfer rutin.</div>`;
+    window.ACMS_V13?.renderSettings?.();
+    if(state.openAccountEditorId)revealAccountEditor(state.openAccountEditorId);
+    applyDemoReadOnlyUi();setTimeout(applyDemoReadOnlyUi,0);
+  }
+
+  function setTab(name){
+    if(name!=="settings")state.openAccountEditorId=null;
+    state.activeTab=name;state.transactionVisibleCount=50;
+    all(".tab-button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+    all(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===`tab-${name}`));
+    renderCurrentTab();emitAppRender();window.dispatchEvent(new CustomEvent("acms:tab-change",{detail:{tab:name}}));
+    if(name==="settings"){
+      refreshLogoAssetUrls({includeArchived:true}).then(()=>{
+        if(state.activeTab==="settings"){renderSettings();emitAppRender();}
+      }).catch(error=>reportError("storage.archivedLogo.load",error));
+    }
+  }
+  function downloadFile(filename,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function csvEscape(v){const s=String(v??"");return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}
+  function transactionsToCsv(txs){const header=["tanggal","jenis","jumlah","asal","tujuan","kategori","kepentingan","karakter_pengeluaran","status_perencanaan","evaluasi","rekonsiliasi","catatan"];return"\ufeff"+[header.join(","),...txs.map(tx=>{const classification=window.ACMS_V13?.classificationCsvFields?.(tx)||{character:"",planning:""};return[tx.transaction_date,transactionTypeLabel(tx.transaction_type),tx.amount,accountName(tx.from_account_id),accountName(tx.to_account_id),categoryName(tx.category_id),tx.purpose,classification.character,classification.planning,tx.evaluation,tx.reconciliation_plan,tx.notes].map(csvEscape).join(",");})].join("\n");}
+  function transactionsToSpreadsheetRows(txs){return txs.map(tx=>{const classification=window.ACMS_V13?.classificationCsvFields?.(tx)||{character:"",planning:""};return{date:tx.transaction_date||"",type:transactionTypeLabel(tx.transaction_type),amount:num(tx.amount),from:accountName(tx.from_account_id),to:accountName(tx.to_account_id),category:categoryName(tx.category_id),purpose:tx.purpose||"",character:classification.character||"",planning:classification.planning||"",evaluation:tx.evaluation||"",reconciliation:tx.reconciliation_plan||"",notes:tx.notes||""};});}
+  function exportTransactionsXlsx(kind){const exporter=window.ACMSSpreadsheetExport;if(!exporter?.downloadTransactionsWorkbook){toast("Modul ekspor Excel tidak tersedia.","error",7000);return;}const p=selectedPeriod(),isReport=kind==="report";try{exporter.downloadTransactionsWorkbook({filename:isReport?`ACMS_Laporan_Transaksi_${p.start}_${p.end}.xlsx`:`ACMS_Buku_Arus_Kas_${p.start}_${p.end}.xlsx`,title:isReport?"ACMS — Laporan Bulanan Transaksi":"ACMS — Buku Arus Kas",subtitle:`Periode ${formatDate(p.start)} – ${formatDate(p.end)}`,sheetName:isReport?"Transaksi Bulanan":"Buku Arus Kas",rows:transactionsToSpreadsheetRows(transactionsForPeriod())});toast("File Excel berhasil disiapkan.");}catch(error){toast(safeErrorText("spreadsheet.export",error,"Gagal membuat file Excel."),"error",7000);}}
+
+
+  // MIG-M2-001: canonical Generic read/write bridge contract adapted to the existing Hybrid data owner.
+  // Persistence still flows only through state.api (AcmsHybridDataClient -> Neon Data API / existing runtime).
+  function transactionWriteError(code,message){const error=new Error(message);error.code=code;return error;}
+  function canonicalWriteUserId(){return demoBridgeUser()?.id||state.user?.id||"";}
+  function validateCanonicalTransactionInput(input={}){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mencatat transaksi.");
+    const type=String(input.transaction_type||"").trim();
+    const allowed=new Set(["income","expense","transfer","debt_increase","debt_payment","loan_given","receivable_payment","dividend_income"]);
+    if(!allowed.has(type))throw transactionWriteError("INVALID_ARGUMENT","Jenis transaksi tidak didukung untuk pencatatan Fifi.");
+    const amount=num(input.amount),date=String(input.transaction_date||"").trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||amount<=0)throw transactionWriteError("INVALID_ARGUMENT","Tanggal dan jumlah transaksi wajib valid.");
+    if(!state.accounts.length)throw transactionWriteError("NOT_FOUND","Belum ada Treasury untuk mencatat transaksi.");
+    const fromNeeded=["expense","transfer","debt_payment","loan_given"].includes(type),toNeeded=["income","transfer","debt_increase","receivable_payment","dividend_income"].includes(type);
+    const from=fromNeeded?String(input.from_account_id||"").trim():"",to=toNeeded?String(input.to_account_id||"").trim():"";
+    if(fromNeeded&&!from)throw transactionWriteError("INVALID_ARGUMENT","Treasury asal wajib ditentukan.");
+    if(toNeeded&&!to)throw transactionWriteError("INVALID_ARGUMENT","Treasury tujuan wajib ditentukan.");
+    if(from&&!state.accounts.some(a=>a.id===from))throw transactionWriteError("NOT_FOUND","Treasury asal tidak ditemukan.");
+    if(to&&!state.accounts.some(a=>a.id===to))throw transactionWriteError("NOT_FOUND","Treasury tujuan tidak ditemukan.");
+    if(type==="transfer"&&from===to)throw transactionWriteError("INVALID_ARGUMENT","Treasury asal dan tujuan transfer tidak boleh sama.");
+    const category=String(input.category_id||"").trim();
+    if(category&&!state.categories.some(c=>c.id===category))throw transactionWriteError("NOT_FOUND","Kategori tidak ditemukan.");
+    return {user_id:canonicalWriteUserId(),transaction_date:date,transaction_type:type,amount,from_account_id:from||null,to_account_id:to||null,category_id:category||null,valuation_direction:1,compliance_status:"Patuh",purpose:String(input.purpose||"").trim().slice(0,240)||null,evaluation:String(input.evaluation||"").trim().slice(0,800)||null,reconciliation_plan:String(input.reconciliation_plan||"").trim().slice(0,800)||null,notes:String(input.notes||"").trim().slice(0,1200)||null};
+  }
+  function trimCompanionMutationReceipts(){while(companionMutationReceipts.size>50){const first=companionMutationReceipts.keys().next().value;companionMutationReceipts.delete(first);}}
+  async function createCanonicalTransaction(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){
+      const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};
+    }
+    const task=(async()=>{
+      const payload=validateCanonicalTransactionInput(input);payload.id=uid();
+      const inserted=await state.api.insert("acms_transactions",[payload]);const saved=inserted?.[0];
+      if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transaksi tidak menghasilkan baris tersimpan.");
+      state.transactions.push(saved);state.transactionCache.clear();invalidateReportDeletionStatus();
+      let classificationWarning=null;
+      try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){classificationWarning=reportError("classification.transaction.create",error,"Transaksi tersimpan, tetapi klasifikasi gagal.");}
+      renderAll();
+      return {transaction:{id:saved.id,transaction_date:saved.transaction_date,transaction_type:saved.transaction_type,amount:num(saved.amount),from_account_id:saved.from_account_id||null,to_account_id:saved.to_account_id||null,category_id:saved.category_id||null,purpose:saved.purpose||null},classification_warning:Boolean(classificationWarning),classification_report:classificationWarning?{referenceId:classificationWarning.referenceId,message:classificationWarning.message}:null,demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+
+  function validateCanonicalTreasuryInput(input={}){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk membuat Treasury.");
+    const name=String(input.name||"").trim().replace(/\s+/g," ").slice(0,120),kind=String(input.kind||"").trim();
+    if(!name)throw transactionWriteError("INVALID_ARGUMENT","Nama Treasury wajib diisi.");
+    if(!["cash","investment"].includes(kind))throw transactionWriteError("INVALID_ARGUMENT","Jenis Treasury harus Dana likuid atau Investasi.");
+    const existing=state.accounts.find(a=>String(a.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"));
+    return {name,kind,existing:existing||null};
+  }
+  async function createCanonicalTreasury(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
+    const task=(async()=>{
+      const validated=validateCanonicalTreasuryInput(input);
+      if(validated.existing)return {treasury:{...validated.existing},existing:true,demo:state.demoMode,duplicate:false};
+      const payload={id:uid(),user_id:canonicalWriteUserId(),name:validated.name,kind:validated.kind,opening_balance:0,icon_key:"generic",custom_logo_path:null,sort_order:(state.accounts.length+1)*10,active:true};
+      const inserted=await state.api.insert("acms_accounts",[payload]),saved=inserted?.[0];
+      if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Treasury tidak menghasilkan baris tersimpan.");
+      state.accounts.push(saved);renderAll();
+      return {treasury:{id:saved.id,name:saved.name,kind:saved.kind,active:saved.active!==false},existing:false,demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+  function validateCanonicalBalanceInput(input={},mode="opening"){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah saldo.");
+    const accountId=String(input.account_id||input.accountId||"").trim(),account=state.accounts.find(a=>a.id===accountId);
+    if(!account)throw transactionWriteError("NOT_FOUND","Treasury tidak ditemukan.");
+    const value=Number(input.amount);
+    if(!Number.isFinite(value))throw transactionWriteError("INVALID_ARGUMENT","Nominal saldo wajib valid.");
+    const period=selectedPeriod();if(!period)throw transactionWriteError("RUNTIME_DATA_UNAVAILABLE","Periode aktif belum tersedia.");
+    if(String(input.period_start||period.start)!==period.start)throw transactionWriteError("INVALID_ARGUMENT","R3C2 hanya mengubah saldo pada periode yang sedang aktif.");
+    const summary=summarizePeriod();if(summary.finalized)throw transactionWriteError("INVALID_ARGUMENT","Periode aktif sudah ditutup dan saldo tidak dapat diubah.");
+    let actualDate=null;
+    if(mode==="actual"){
+      actualDate=String(input.actual_balance_date||input.date||"").trim();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(actualDate))throw transactionWriteError("INVALID_ARGUMENT","Tanggal saldo aktual wajib valid.");
+      if(compareISO(actualDate,period.start)<0||compareISO(actualDate,period.end)>0)throw transactionWriteError("INVALID_ARGUMENT","Tanggal saldo aktual harus berada di dalam periode aktif.");
+    }
+    return {account,accountId,value,period,actualDate};
+  }
+  async function setCanonicalOpeningBalance(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
+    const task=(async()=>{
+      const v=validateCanonicalBalanceInput(input,"opening"),existing=periodBalanceRow(v.accountId,v.period.start);
+      const row={user_id:canonicalWriteUserId(),account_id:v.accountId,period_start:v.period.start,opening_balance:v.value,status:"draft",source:"manual",source_period_start:null,source_period_deleted:false};
+      await state.api.upsert("acms_period_balances",[row],"user_id,account_id,period_start");await loadAllData({keepPeriod:true});
+      const saved=periodBalanceRow(v.accountId,v.period.start)||row;
+      return {balance:{account_id:v.accountId,account_name:v.account.name,period_start:v.period.start,opening_balance:num(saved.opening_balance)},previous_opening_balance:existing?num(existing.opening_balance):null,demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+  async function setCanonicalActualBalance(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
+    const task=(async()=>{
+      const v=validateCanonicalBalanceInput(input,"actual"),existing=periodBalanceRow(v.accountId,v.period.start),opening=existing?num(existing.opening_balance):openingBalanceFor(v.accountId,v.period.start);
+      const row={user_id:canonicalWriteUserId(),account_id:v.accountId,period_start:v.period.start,opening_balance:opening,actual_closing_balance:v.value,actual_balance_date:v.actualDate,status:"draft",source:existing?.source||"manual",source_period_start:existing?.source_period_start||null,source_period_deleted:Boolean(existing?.source_period_deleted)};
+      await state.api.upsert("acms_period_balances",[row],"user_id,account_id,period_start");await loadAllData({keepPeriod:true});
+      const saved=periodBalanceRow(v.accountId,v.period.start)||row;
+      return {balance:{account_id:v.accountId,account_name:v.account.name,period_start:v.period.start,opening_balance:num(saved.opening_balance),actual_closing_balance:num(saved.actual_closing_balance),actual_balance_date:saved.actual_balance_date||v.actualDate},demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+
+  function validateCanonicalCategoryInput(input={}){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk membuat kategori.");
+    const name=String(input.name||"").trim().replace(/\s+/g," ").slice(0,120),group=String(input.group_kind||input.group||"").trim();
+    if(!name)throw transactionWriteError("INVALID_ARGUMENT","Nama kategori wajib diisi.");
+    if(!["income","expense","transfer","debt","other"].includes(group))throw transactionWriteError("INVALID_ARGUMENT","Jenis kategori tidak valid.");
+    const existing=state.categories.find(c=>String(c.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"));
+    return{name,group,existing:existing||null};
+  }
+  async function createCanonicalCategory(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return{...prior,duplicate:true};}
+    const task=(async()=>{
+      const v=validateCanonicalCategoryInput(input);
+      if(v.existing)return{category:{id:v.existing.id,name:v.existing.name,group_kind:v.existing.group_kind,active:v.existing.active!==false},existing:true,demo:state.demoMode,duplicate:false};
+      const payload={id:uid(),user_id:canonicalWriteUserId(),name:v.name,group_kind:v.group,sort_order:(state.categories.length+1)*10,active:true};
+      const inserted=await state.api.insert("acms_categories",[payload]),saved=inserted?.[0];
+      if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Kategori tidak menghasilkan baris tersimpan.");
+      state.categories.push(saved);renderAll();
+      return{category:{id:saved.id,name:saved.name,group_kind:saved.group_kind,active:saved.active!==false},existing:false,demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+  function validateCanonicalRecurringInput(input={}){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk membuat transfer rutin.");
+    const name=String(input.name||"").trim().replace(/\s+/g," ").slice(0,160),from=String(input.from_account_id||"").trim(),to=String(input.to_account_id||"").trim();
+    const amount=Number(input.amount),dueDay=Math.trunc(Number(input.due_day));
+    if(!name)throw transactionWriteError("INVALID_ARGUMENT","Nama transfer rutin wajib diisi.");
+    if(!from||!to||from===to)throw transactionWriteError("INVALID_ARGUMENT","Treasury asal dan tujuan wajib berbeda.");
+    if(!state.accounts.some(a=>a.id===from)||!state.accounts.some(a=>a.id===to))throw transactionWriteError("NOT_FOUND","Treasury transfer rutin tidak ditemukan.");
+    if(!Number.isFinite(amount)||amount<=0)throw transactionWriteError("INVALID_ARGUMENT","Nominal transfer rutin wajib lebih dari nol.");
+    if(!Number.isInteger(dueDay)||dueDay<1||dueDay>31)throw transactionWriteError("INVALID_ARGUMENT","Tanggal rutin harus 1 sampai 31.");
+    return{name,from,to,amount,dueDay};
+  }
+  async function createCanonicalRecurring(input={}){
+    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return{...prior,duplicate:true};}
+    const task=(async()=>{
+      const v=validateCanonicalRecurringInput(input),payload={id:uid(),user_id:canonicalWriteUserId(),name:v.name,from_account_id:v.from,to_account_id:v.to,amount:v.amount,due_day:v.dueDay,active:true};
+      const inserted=await state.api.insert("acms_recurring_transfers",[payload]),saved=inserted?.[0];
+      if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transfer rutin tidak menghasilkan baris tersimpan.");
+      state.recurring.push(saved);renderAll();
+      return{recurring:{id:saved.id,name:saved.name,from_account_id:saved.from_account_id,to_account_id:saved.to_account_id,amount:num(saved.amount),due_day:num(saved.due_day),active:saved.active!==false},demo:state.demoMode,duplicate:false};
+    })();
+    if(mutationId){companionMutationReceipts.set(mutationId,task);trimCompanionMutationReceipts();}
+    try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
+  }
+  function cloneCanonicalRow(row){return row&&typeof row==="object"?JSON.parse(JSON.stringify(row)):row;}
+  function requireCanonicalRow(list,id,label){const row=(list||[]).find(x=>String(x.id)===String(id));if(!row)throw transactionWriteError("NOT_FOUND",`${label} tidak ditemukan.`);return row;}
+  function companionReceiptKey(scope,input={}){const id=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);return id?`${scope}:${id}`:"";}
+  async function runCompanionMutation(scope,input,taskFactory){const key=companionReceiptKey(scope,input);if(key&&companionMutationReceipts.has(key)){const prior=await companionMutationReceipts.get(key);return{...prior,duplicate:true};}const task=Promise.resolve().then(taskFactory);if(key){companionMutationReceipts.set(key,task);trimCompanionMutationReceipts();}try{const result=await task;if(key)companionMutationReceipts.set(key,Promise.resolve(result));return result;}catch(error){if(key)companionMutationReceipts.delete(key);throw error;}}
+
+  async function updateCanonicalTransaction(input={}){
+    return runCompanionMutation("transaction.update",input,async()=>{
+      if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah transaksi.");
+      const id=String(input.transaction_id||input.id||"").trim(),before=requireCanonicalRow(state.transactions,id,"Transaksi");
+      if(before.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Perubahan nilai investasi harus dikelola melalui owner valuasi khusus.");
+      const merged={...before,...(input.patch||{}),...input,transaction_type:input.transaction_type||input.patch?.transaction_type||before.transaction_type,transaction_date:input.transaction_date||input.patch?.transaction_date||before.transaction_date,amount:input.amount??input.patch?.amount??before.amount,from_account_id:input.from_account_id??input.patch?.from_account_id??before.from_account_id,to_account_id:input.to_account_id??input.patch?.to_account_id??before.to_account_id,category_id:input.category_id??input.patch?.category_id??before.category_id,purpose:input.purpose??input.patch?.purpose??before.purpose,evaluation:input.evaluation??input.patch?.evaluation??before.evaluation,reconciliation_plan:input.reconciliation_plan??input.patch?.reconciliation_plan??before.reconciliation_plan,notes:input.notes??input.patch?.notes??before.notes};
+      const payload=validateCanonicalTransactionInput(merged);const saved=await state.api.update("acms_transactions",id,payload);
+      if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transaksi gagal diperbarui melalui canonical owner.");
+      state.transactions=state.transactions.map(x=>x.id===id?saved:x);state.transactionCache.clear();invalidateReportDeletionStatus();
+      try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){reportError("classification.transaction.update",error);}
+      renderAll();return{transaction:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};
+    });
+  }
+  async function deleteCanonicalTransaction(input={}){
+    return runCompanionMutation("transaction.delete",input,async()=>{
+      if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk menghapus transaksi.");
+      const id=String(input.transaction_id||input.id||"").trim(),before=requireCanonicalRow(state.transactions,id,"Transaksi");
+      if(before.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Penghapusan perubahan nilai investasi belum diaktifkan lewat chat.");
+      await state.api.delete("acms_transactions",id);state.transactions=state.transactions.filter(x=>x.id!==id);state.transactionCache.clear();invalidateReportDeletionStatus();
+      if(state.editingTransactionId===id)clearTransactionForm();await window.ACMS_V13?.refreshForCurrentPeriod?.();renderAll();
+      return{deleted:true,transaction_id:id,before:cloneCanonicalRow(before),demo:state.demoMode,duplicate:false};
+    });
+  }
+  async function restoreCanonicalTransaction(input={}){
+    const snap=cloneCanonicalRow(input.snapshot||input.before||{});if(!snap?.id)throw transactionWriteError("INVALID_ARGUMENT","Snapshot transaksi untuk Undo tidak valid.");
+    if(state.transactions.some(x=>x.id===snap.id))return{restored:false,existing:true,transaction:cloneCanonicalRow(state.transactions.find(x=>x.id===snap.id)),demo:state.demoMode};
+    if(snap.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Undo valuasi belum didukung oleh restore transaksi umum.");
+    const payload=validateCanonicalTransactionInput(snap);payload.id=snap.id;payload.user_id=canonicalWriteUserId();
+    const inserted=await state.api.insert("acms_transactions",[payload]),saved=inserted?.[0];if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Undo transaksi gagal memulihkan baris.");
+    state.transactions.push(saved);state.transactionCache.clear();invalidateReportDeletionStatus();try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){reportError("classification.transaction.restore",error);}renderAll();return{restored:true,transaction:cloneCanonicalRow(saved),demo:state.demoMode};
+  }
+  async function updateCanonicalTreasury(input={}){
+    return runCompanionMutation("treasury.update",input,async()=>{
+      if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah Treasury.");const id=String(input.account_id||input.id||"").trim(),before=requireCanonicalRow(state.accounts,id,"Treasury");
+      const patch={};if(input.name!==undefined){const name=String(input.name||"").trim().replace(/\s+/g," ").slice(0,120);if(!name)throw transactionWriteError("INVALID_ARGUMENT","Nama Treasury wajib diisi.");const dup=state.accounts.find(a=>a.id!==id&&String(a.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"));if(dup)throw transactionWriteError("INVALID_ARGUMENT","Nama Treasury sudah digunakan.");patch.name=name;}if(input.kind!==undefined){const kind=String(input.kind||"").trim();if(!["cash","investment"].includes(kind))throw transactionWriteError("INVALID_ARGUMENT","Jenis Treasury tidak valid.");patch.kind=kind;}if(!Object.keys(patch).length)throw transactionWriteError("INVALID_ARGUMENT","Tidak ada perubahan Treasury yang diberikan.");
+      const saved=await state.api.update("acms_accounts",id,patch);if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Treasury gagal diperbarui.");state.accounts=state.accounts.map(x=>x.id===id?saved:x);renderAll();return{treasury:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};
+    });
+  }
+  async function setCanonicalTreasuryActive(input={}){
+    return runCompanionMutation("treasury.active",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah status Treasury.");const id=String(input.account_id||input.id||"").trim(),before=requireCanonicalRow(state.accounts,id,"Treasury"),active=Boolean(input.active);const saved=await state.api.update("acms_accounts",id,{active});if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Status Treasury gagal diperbarui.");state.accounts=state.accounts.map(x=>x.id===id?saved:x);renderAll();return{treasury:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};});
+  }
+  async function updateCanonicalCategory(input={}){
+    return runCompanionMutation("category.update",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah kategori.");const id=String(input.category_id||input.id||"").trim(),before=requireCanonicalRow(state.categories,id,"Kategori"),patch={};if(input.name!==undefined){const name=String(input.name||"").trim().replace(/\s+/g," ").slice(0,120);if(!name)throw transactionWriteError("INVALID_ARGUMENT","Nama kategori wajib diisi.");patch.name=name;}if(input.group_kind!==undefined){const group=String(input.group_kind||"");if(!["income","expense","transfer","debt","other"].includes(group))throw transactionWriteError("INVALID_ARGUMENT","Jenis kategori tidak valid.");patch.group_kind=group;}if(!Object.keys(patch).length)throw transactionWriteError("INVALID_ARGUMENT","Tidak ada perubahan kategori yang diberikan.");const saved=await state.api.update("acms_categories",id,patch);if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Kategori gagal diperbarui.");state.categories=state.categories.map(x=>x.id===id?saved:x);renderAll();return{category:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};});
+  }
+  async function setCanonicalCategoryActive(input={}){
+    return runCompanionMutation("category.active",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah status kategori.");const id=String(input.category_id||input.id||"").trim(),before=requireCanonicalRow(state.categories,id,"Kategori"),active=Boolean(input.active);const saved=await state.api.update("acms_categories",id,{active});if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Status kategori gagal diperbarui.");state.categories=state.categories.map(x=>x.id===id?saved:x);renderAll();return{category:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};});
+  }
+  async function deleteCanonicalCategory(input={}){
+    return runCompanionMutation("category.delete",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk menghapus kategori.");const id=String(input.category_id||input.id||"").trim(),before=requireCanonicalRow(state.categories,id,"Kategori");const refs=await state.api.selectAll("acms_transactions",{select:"id,category_id",category_id:`eq.${id}`,limit:1});if(refs.length)throw transactionWriteError("HAS_REFERENCES","Kategori sudah dipakai transaksi. Arsipkan agar riwayat tetap utuh.");const mappings=await state.api.selectAll("acms_category_classifications",{select:"*",category_id:`eq.${id}`});await state.api.restRequest("acms_category_classifications",{method:"DELETE",query:{category_id:`eq.${id}`},headers:{Prefer:"return=minimal"}});await state.api.delete("acms_categories",id);state.categories=state.categories.filter(x=>x.id!==id);renderAll();return{deleted:true,category_id:id,before:cloneCanonicalRow(before),mappings:cloneCanonicalRow(mappings),demo:state.demoMode,duplicate:false};});
+  }
+  async function restoreCanonicalCategory(input={}){
+    const before=cloneCanonicalRow(input.snapshot||input.before||{});if(!before?.id)throw transactionWriteError("INVALID_ARGUMENT","Snapshot kategori untuk Undo tidak valid.");if(!state.categories.some(x=>x.id===before.id)){const row={...before,user_id:canonicalWriteUserId()};const inserted=await state.api.insert("acms_categories",[row]);if(!inserted?.[0]?.id)throw transactionWriteError("WRITE_FAILED","Undo kategori gagal memulihkan kategori.");state.categories.push(inserted[0]);}const mappings=Array.isArray(input.mappings)?input.mappings:[];if(mappings.length)await state.api.upsert("acms_category_classifications",mappings.map(x=>({...x,user_id:canonicalWriteUserId()})),"category_id");renderAll();return{restored:true,category:cloneCanonicalRow(state.categories.find(x=>x.id===before.id)),demo:state.demoMode};
+  }
+  async function updateCanonicalRecurring(input={}){
+    return runCompanionMutation("recurring.update",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah transfer rutin.");const id=String(input.recurring_id||input.id||"").trim(),before=requireCanonicalRow(state.recurring,id,"Transfer rutin");const merged={name:input.name??before.name,from_account_id:input.from_account_id??before.from_account_id,to_account_id:input.to_account_id??before.to_account_id,amount:input.amount??before.amount,due_day:input.due_day??before.due_day};const v=validateCanonicalRecurringInput(merged),patch={name:v.name,from_account_id:v.from,to_account_id:v.to,amount:v.amount,due_day:v.dueDay};if(input.active!==undefined)patch.active=Boolean(input.active);const saved=await state.api.update("acms_recurring_transfers",id,patch);if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transfer rutin gagal diperbarui.");state.recurring=state.recurring.map(x=>x.id===id?saved:x);renderAll();return{recurring:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};});
+  }
+  async function deleteCanonicalRecurring(input={}){
+    return runCompanionMutation("recurring.delete",input,async()=>{if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk menghapus transfer rutin.");const id=String(input.recurring_id||input.id||"").trim(),before=requireCanonicalRow(state.recurring,id,"Transfer rutin");await state.api.delete("acms_recurring_transfers",id);state.recurring=state.recurring.filter(x=>x.id!==id);renderAll();return{deleted:true,recurring_id:id,before:cloneCanonicalRow(before),demo:state.demoMode,duplicate:false};});
+  }
+  async function restoreCanonicalRecurring(input={}){
+    const before=cloneCanonicalRow(input.snapshot||input.before||{});if(!before?.id)throw transactionWriteError("INVALID_ARGUMENT","Snapshot transfer rutin untuk Undo tidak valid.");if(state.recurring.some(x=>x.id===before.id))return{restored:false,existing:true,recurring:cloneCanonicalRow(state.recurring.find(x=>x.id===before.id)),demo:state.demoMode};const row={...before,user_id:canonicalWriteUserId()};const inserted=await state.api.insert("acms_recurring_transfers",[row]),saved=inserted?.[0];if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Undo transfer rutin gagal memulihkan baris.");state.recurring.push(saved);renderAll();return{restored:true,recurring:cloneCanonicalRow(saved),demo:state.demoMode};
+  }
+
+  function getPeriodFinalizeDraftCanonical(input={}){
+    if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk finalisasi periode.");if(state.demoMode)throw transactionWriteError("DEMO_RESTRICTION","Finalisasi periode tidak dijalankan di Mode Demo.");const summary=summarizePeriod();if(!summary?.period)throw transactionWriteError("RUNTIME_DATA_UNAVAILABLE","Periode aktif belum tersedia.");if(summary.finalized)throw transactionWriteError("INVALID_ARGUMENT","Periode aktif sudah ditutup.");if(!summary.metrics.length)throw transactionWriteError("INVALID_ARGUMENT","Tambahkan Treasury sebelum menutup periode.");
+    const invalid=summary.metrics.find(m=>m.row?.actual_closing_balance!==null&&m.row?.actual_closing_balance!==undefined&&m.row?.actual_balance_date!==summary.period.end);if(invalid)throw transactionWriteError("INVALID_ARGUMENT",`Saldo aktual ${invalid.account.name} harus bertanggal akhir periode.`);
+    const balances=summary.metrics.map(m=>({account_id:m.account.id,opening_balance:num(m.opening),theoretical_closing_balance:num(m.theoretical),actual_closing_balance:m.actual===null||m.actual===undefined?null:num(m.actual)}));return{period:{start:summary.period.start,end:summary.period.end,nextStart:summary.period.nextStart},balances};
+  }
+  function getPeriodSnapshotCanonical(){return sortedPeriods().map(p=>({...p}));}
+
+  function exportTransactionsXlsxCanonical(input={}){
+    const kind=String(input.kind||"transactions")==="report"?"report":"transactions";
+    exportTransactionsXlsx(kind);
+    const p=selectedPeriod();return{prepared:true,kind,period_start:p?.start||null,period_end:p?.end||null,demo:state.demoMode};
+  }
+
+  async function saveTransaction(event){
+    event.preventDefault();
+    const button=el("saveTransactionButton"),type=el("transactionType").value,from=el("fromAccount").value||null,to=el("toAccount").value||null;
+    if(type==="valuation"){window.ACMS_V13?.openInvestmentModal?.();return;}
+    if(!state.accounts.length){toast("Tambahkan treasury melalui Pengaturan terlebih dahulu.","warning");return;}
+    if(type==="transfer"&&from===to){toast("Treasury asal dan tujuan transfer tidak boleh sama.","warning");return;}
+    const payload={user_id:state.user.id,transaction_date:el("transactionDate").value,transaction_type:type,amount:num(el("transactionAmount").value),from_account_id:["expense","transfer","debt_payment","loan_given"].includes(type)?from:null,to_account_id:["income","transfer","debt_increase","receivable_payment","dividend_income"].includes(type)?to:null,category_id:el("transactionCategory").value||null,valuation_direction:1,compliance_status:"Patuh",purpose:el("transactionPurpose").value.trim()||null,evaluation:el("transactionEvaluation").value.trim()||null,reconciliation_plan:el("transactionReconciliation").value.trim()||null,notes:el("transactionNotes").value.trim()||null};
+    if(!payload.transaction_date||payload.amount<=0){toast("Tanggal dan jumlah transaksi wajib diisi.","warning");return;}
+    setButtonBusy(button,true,"Menyimpan…");
+    try{
+      let saved,classificationWarning=null;const wasEditing=Boolean(state.editingTransactionId);
+      if(state.editingTransactionId){saved=await state.api.update("acms_transactions",state.editingTransactionId,payload);state.transactions=state.transactions.map(x=>x.id===saved.id?saved:x);}
+      else{payload.id=uid();const inserted=await state.api.insert("acms_transactions",[payload]);saved=inserted[0];state.transactions.push(saved);}
+      state.transactionCache.clear();invalidateReportDeletionStatus();
+      try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(classificationError){classificationWarning=reportError("classification.transaction.save",classificationError,"Transaksi tersimpan, tetapi klasifikasi gagal.");}
+      clearTransactionForm({preserveDate:true});renderAll();
+      if(classificationWarning)toast(formatErrorReport(classificationWarning),"warning",7000);
+      else toast(wasEditing?"Transaksi berhasil diperbarui.":"Transaksi berhasil disimpan.");
+    }catch(error){toast(safeErrorText("transaction.save",error,"Gagal menyimpan transaksi."),"error",7000);}finally{setButtonBusy(button,false);}
+  }
+  function calculatedBalanceAt(accountId,cutoffDate,period=selectedPeriod()){
+    const opening=openingBalanceFor(accountId,period.start);
+    return opening+effectsBetween(accountId,period.start,addDaysISO(cutoffDate,1));
+  }
+  function buildOpeningBalanceCandidates(newStart,oldPeriod=selectedPeriod()){
+    const cutoff=addDaysISO(newStart,-1);
+    return state.accounts.filter(account=>account.active!==false).map(account=>{
+      const row=periodBalanceRow(account.id,oldPeriod.start);
+      const calculated=calculatedBalanceAt(account.id,cutoff,oldPeriod);
+      const actualDate=row?.actual_balance_date||null;
+      const hasActual=row?.actual_closing_balance!==null&&row?.actual_closing_balance!==undefined&&actualDate===cutoff;
+      const actual=hasActual?num(row.actual_closing_balance):null;
+      return {account_id:account.id,account_name:account.name,actual,actualDate,calculated,value:hasActual?actual:calculated,source:hasActual?"actual":"calculated"};
+    });
+  }
+  function segmentHtml(label,segment,active=false){
+    if(!segment)return `<div class="period-change-segment"><strong>${escapeHtml(label)}</strong><span>Tidak terbentuk</span></div>`;
+    return `<div class="period-change-segment ${active?"active":""}"><strong>${escapeHtml(label)}</strong><span>${formatDate(segment.start)}–${formatDate(segment.end)}</span><span>${num(segment.transaction_count)} transaksi</span></div>`;
+  }
+  function renderPeriodChangeModal(draft){
+    el("periodChangeSummary").innerHTML=[segmentHtml("Periode sebelumnya",draft.preview.before_period),segmentHtml("Periode aktif baru",draft.preview.active_period,true),segmentHtml("Periode lanjutan",draft.preview.after_period)].join("");
+    const requiresOpening=draft.newStart!==draft.oldPeriod.start;
+    el("periodChangeOpeningDate").textContent=requiresOpening?`Saldo awal periode baru menggunakan posisi saldo pada akhir ${formatDate(draft.preview.opening_balance_date)}.`:"Awal periode tidak berubah; saldo awal yang sudah tersimpan tetap digunakan.";
+    el("periodChangeBalanceTable")?.classList.toggle("hidden",!requiresOpening);
+    el("periodChangeBalanceHelp")?.classList.toggle("hidden",!requiresOpening);
+    el("periodChangeBalanceRows").innerHTML=requiresOpening?draft.candidates.map(item=>`<tr data-period-opening-row="${item.account_id}" data-actual="${item.actual===null?"":item.actual}" data-calculated="${item.calculated}"><td><strong>${escapeHtml(item.account_name)}</strong><span class="balance-source-note">Posisi otomatis per ${formatDate(draft.preview.opening_balance_date)}${item.actualDate&&item.actual===null?` • saldo aktual tersedia pada ${formatDate(item.actualDate)}, sehingga tidak digunakan`:""}</span></td><td><input aria-label="Saldo awal baru ${escapeHtml(item.account_name)}" data-field="period-opening-value" type="number" step="1" value="${item.value}"/></td><td><select aria-label="Sumber saldo awal ${escapeHtml(item.account_name)}" data-field="period-opening-source"><option value="actual" ${item.source==="actual"?"selected":""} ${item.actual===null?"disabled":""}>Saldo aktual tepat pada tanggal batas${item.actual===null?" (tidak tersedia)":""}</option><option value="calculated" ${item.source==="calculated"?"selected":""}>Saldo terhitung sementara</option><option value="manual">Manual</option></select><span class="balance-source-note">${escapeHtml(sourceLabel(item.source))}</span></td></tr>`).join(""):"";
+    el("periodChangeModal").classList.remove("hidden");
+  }
+  function closePeriodChangeModal(){el("periodChangeModal")?.classList.add("hidden");state.periodChangeDraft=null;}
+  async function beginPeriodChangePreview(newStart,newEnd){
+    const oldPeriod=selectedPeriod();
+    const preview=await state.api.rpc("acms_preview_period_split_v1_4",{p_old_period_start:oldPeriod.start,p_new_start:newStart,p_new_end:newEnd});
+    const draft={oldPeriod,newStart,newEnd,preview,candidates:newStart===oldPeriod.start?[]:buildOpeningBalanceCandidates(newStart,oldPeriod)};
+    state.periodChangeDraft=draft;renderPeriodChangeModal(draft);
+  }
+  async function applyPeriodChange(){
+    const draft=state.periodChangeDraft;if(!draft)return;
+    const button=el("applyPeriodChangeButton");setButtonBusy(button,true,"Menerapkan…");showLoading("Membagi periode dan menyimpan saldo awal…");
+    try{
+      const balances=all("[data-period-opening-row]").map(row=>({account_id:row.dataset.periodOpeningRow,opening_balance:num(row.querySelector('[data-field="period-opening-value"]').value),source:row.querySelector('[data-field="period-opening-source"]').value||"calculated"}));
+      if(draft.newStart!==draft.oldPeriod.start&&balances.length!==state.accounts.filter(account=>account.active!==false).length)throw new Error("Saldo awal seluruh treasury belum lengkap.");
+      await state.api.rpc("acms_split_active_period_v1_4",{p_old_period_start:draft.oldPeriod.start,p_new_start:draft.newStart,p_new_end:draft.newEnd,p_opening_balances:balances});
+      state.currentPeriodStart=draft.newStart;savePeriodOverrideStart(draft.newStart);state.transactionCache.clear();closePeriodChangeModal();await loadAllData({keepPeriod:true});setTab("settings");toast("Periode berhasil dibagi. Saldo awal periode baru telah disimpan sesuai sumber yang dipilih.","success",7000);
+    }catch(error){toast(safeErrorText("period.change",error,"Perubahan periode gagal."),"error",8500);}finally{hideLoading();setButtonBusy(button,false);}
+  }
+  async function saveGeneralSettings(event){event.preventDefault();const button=event.submitter;setButtonBusy(button,true,"Menyimpan…");try{
+      const patch={period_start_day:1,base_date:el("baseDate").value,report_note:el("reportNote").value.trim()};
+      const updated=await state.api.updateBy?await state.api.updateBy("acms_settings","user_id",state.user.id,patch):null;
+      if(!updated){const rows=await state.api.upsert("acms_settings",[{...patch,user_id:state.user.id}],"user_id");state.settings={...state.settings,...rows[0]};}else state.settings={...state.settings,...updated};
+      const newStart=el("customPeriodStart")?.value||"",newEnd=el("customPeriodEnd")?.value||"",oldPeriod=selectedPeriod();
+      if(!newStart||!newEnd)throw new Error("Awal periode dan akhir periode wajib diisi.");
+      if(compareISO(newEnd,newStart)<0)throw new Error("Akhir periode tidak boleh sebelum awal periode.");
+      if(newStart===oldPeriod.start&&newEnd===oldPeriod.end){renderAll();toast("Pengaturan berhasil disimpan.");return;}
+      await beginPeriodChangePreview(newStart,newEnd);
+      toast("Pratinjau perubahan periode siap. Periksa saldo awal sebelum menerapkan.","success",5500);
+    }catch(error){toast(safeErrorText("settings.save",error,"Gagal menyimpan pengaturan."),"error",7000);}finally{setButtonBusy(button,false);}}
+  async function addAccount(event){
+    event.preventDefault();const button=event.submitter;setButtonBusy(button,true,"Menambah…");
+    try{
+      const accountId=uid(),file=el("newAccountLogoFile")?.files?.[0]||null,selectedIcon=el("newAccountIcon")?.value||"generic";if(file)validateLogoFile(file);
+      const inserted=await state.api.insert("acms_accounts",[{id:accountId,user_id:state.user.id,name:el("newAccountName").value.trim(),kind:el("newAccountKind").value,opening_balance:0,icon_key:selectedIcon,custom_logo_path:null,sort_order:(state.accounts.length+1)*10,active:true}]);
+      let account=inserted[0];state.accounts.push(account);
+      if(file){
+        try{account=await uploadLogoForAccount(account,file);}catch(logoError){event.target.reset();updateFileLabel(el("newAccountLogoFile"),"Pilih logo sendiri (opsional)");renderAll();toast(safeErrorText("storage.accountLogo.upload",logoError,"Treasury berhasil ditambahkan, tetapi logo gagal diunggah."),"warning",8000);return;}
+      }
+      event.target.reset();updateFileLabel(el("newAccountLogoFile"),"Pilih logo sendiri (opsional)");renderAll();toast(file?"Treasury dan logo berhasil ditambahkan.":"Treasury/instrumen berhasil ditambahkan.");
+    }catch(error){toast(safeErrorText("account.add",error,"Gagal menambah instrumen."),"error",7000);}finally{setButtonBusy(button,false);}
+  }
+  async function addCategory(event){
+    event.preventDefault();const button=event.submitter;setButtonBusy(button,true,"Menambah…");
+    try{
+      const inserted=await state.api.insert("acms_categories",[{id:uid(),user_id:state.user.id,name:el("newCategoryName").value.trim(),group_kind:el("newCategoryGroup").value,sort_order:(state.categories.length+1)*10,active:true}]);
+      const saved=inserted[0];state.categories.push(saved);
+      let mappingWarning=null;
+      try{await window.ACMS_V13?.saveNewCategoryMapping?.(saved.id);}catch(mappingError){mappingWarning=reportError("classification.categoryMapping.save",mappingError,"Kategori tersimpan, tetapi klasifikasi gagal.");}
+      event.target.reset();renderAll();
+      if(mappingWarning)toast(formatErrorReport(mappingWarning),"warning",7000);
+      else toast("Kategori berhasil ditambahkan.");
+    }catch(error){toast(safeErrorText("category.add",error,"Gagal menambah kategori."),"error",7000);}finally{setButtonBusy(button,false);}
+  }
+  async function addRecurring(event){event.preventDefault();const button=event.submitter,from=el("newRecurringFrom").value,to=el("newRecurringTo").value;if(from===to){toast("Treasury asal dan tujuan tidak boleh sama.","warning");return;}setButtonBusy(button,true,"Menambah…");try{const inserted=await state.api.insert("acms_recurring_transfers",[{id:uid(),user_id:state.user.id,name:el("newRecurringName").value.trim(),from_account_id:from,to_account_id:to,amount:num(el("newRecurringAmount").value),due_day:clamp(num(el("newRecurringDueDay").value),1,31),active:true}]);state.recurring.push(inserted[0]);event.target.reset();el("newRecurringDueDay").value="15";renderAll();toast("Transfer rutin berhasil ditambahkan.");}catch(error){toast(safeErrorText("recurring.add",error,"Gagal menambah transfer rutin."),"error",7000);}finally{setButtonBusy(button,false);}}
+  async function handleSettingsAction(button){
+    const action=button.dataset.action,id=button.dataset.id;
+    if(action==="toggle-account-editor"){
+      const row=button.closest("[data-account-row]");
+      const editor=row?.querySelector(".treasury-settings-editor");
+      if(!row||!editor)return;
+      const open=editor.classList.contains("hidden");
+      if(open){
+        state.openAccountEditorId=String(id||row.dataset.accountRow||"");
+        revealAccountEditor(state.openAccountEditorId);
+      }else{
+        state.openAccountEditorId=null;
+        editor.classList.add("hidden");
+        row.classList.remove("editor-open");
+        button.setAttribute("aria-expanded","false");
+        button.textContent="Kelola";
+      }
+      return;
+    }
+    setButtonBusy(button,true,"Memproses…");
+    try{
+      if(action==="upload-acms-logo"){
+        const file=el("acmsLogoFile")?.files?.[0]; if(!file) throw new Error("Pilih file logo ACMS terlebih dahulu.");
+        await uploadAcmsLogo(file); if(el("acmsLogoFile")){el("acmsLogoFile").value="";updateFileLabel(el("acmsLogoFile"),"Pilih logo ACMS");} toast("Logo ACMS berhasil diperbarui.");
+      }else if(action==="remove-acms-logo"){
+        if(!state.settings?.acms_logo_path) throw new Error("Saat ini ACMS sudah memakai logo bawaan.");
+        await removeAcmsLogo(); toast("Logo ACMS dikembalikan ke logo bawaan.");
+      }else if(action==="save-account"){
+        const row=button.closest("[data-account-row]"),account=accountById(id),iconSelect=row.querySelector('[data-field="icon_key"]'),useBuiltin=Boolean(account?.custom_logo_path&&iconSelect?.dataset.catalogSelected==="true"),patch={name:row.querySelector('[data-field="name"]').value.trim(),kind:row.querySelector('[data-field="kind"]').value,icon_key:iconSelect.value,...(useBuiltin?{custom_logo_path:null}:{})};
+        const oldLogoPath=useBuiltin?account.custom_logo_path:null,updated=await state.api.update("acms_accounts",id,patch);state.accounts=state.accounts.map(x=>x.id===id?updated:x);
+        if(oldLogoPath){forgetAssetUrl("acms-logos",oldLogoPath);state.api.removeLogos([oldLogoPath]).catch(error=>reportError("storage.uploadedLogo.cleanup",error));}
+        toast(useBuiltin?"Logo bawaan dan data treasury berhasil diperbarui.":"Instrumen berhasil diperbarui.");
+      }else if(action==="upload-account-logo"){
+        const row=button.closest("[data-account-row]");
+        const input=row?.querySelector('[data-field="logo_file"]');
+        const file=input?.files?.[0]||null;
+        if(!input) throw new Error("Kolom pemilihan logo tidak ditemukan. Muat ulang halaman lalu coba kembali.");
+        if(!file){
+          input.click();
+          toast("Pilih gambar logo. Setelah dipilih, gambar akan langsung diunggah.","info",5000);
+          return;
+        }
+        await uploadLogoForAccount(accountById(id),file);
+        input.value="";
+        updateFileLabel(input,"Pilih logo");
+        toast("Logo berhasil diunggah ke Supabase.");
+      }else if(action==="remove-account-logo"){
+        const account=accountById(id);if(!account?.custom_logo_path)throw new Error("Treasury ini tidak memiliki logo unggahan.");
+        forgetAssetUrl("acms-logos",account.custom_logo_path);await state.api.removeLogos([account.custom_logo_path]);const updated=await state.api.update("acms_accounts",id,{custom_logo_path:null});state.accounts=state.accounts.map(x=>x.id===id?updated:x);toast("Logo unggahan dihapus. Logo bawaan digunakan kembali.");
+      }else if(action==="delete-account"){
+        const removed=await deleteAccountPermanently(accountById(id));if(removed)toast("Treasury/instrumen berhasil dihapus.");
+      }else if(action==="toggle-account"){
+        const item=accountById(id),updated=await state.api.update("acms_accounts",id,{active:item.active===false});state.accounts=state.accounts.map(x=>x.id===id?updated:x);toast(updated.active?"Instrumen diaktifkan.":"Instrumen diarsipkan.");
+      }else if(action==="save-category"){
+        const row=button.closest("[data-category-row]"),patch={name:row.querySelector('[data-field="name"]').value.trim(),group_kind:row.querySelector('[data-field="group_kind"]').value},updated=await state.api.update("acms_categories",id,patch);state.categories=state.categories.map(x=>x.id===id?updated:x);await window.ACMS_V13?.saveCategoryMappingFromRow?.(id,row);toast("Kategori berhasil diperbarui.");
+      }else if(action==="toggle-category"){
+        const item=categoryById(id),updated=await state.api.update("acms_categories",id,{active:item.active===false});state.categories=state.categories.map(x=>x.id===id?updated:x);toast(updated.active?"Kategori diaktifkan.":"Kategori diarsipkan.");
+      }else if(action==="delete-category"){
+        const removed=await window.ACMS_V13?.deleteCategory?.(id);if(removed)toast("Kategori berhasil dihapus.");
+      }else if(action==="save-recurring"){
+        const row=button.closest("[data-recurring-row]"),from=row.querySelector('[data-field="from_account_id"]').value,to=row.querySelector('[data-field="to_account_id"]').value;if(from===to)throw new Error("Treasury asal dan tujuan tidak boleh sama.");
+        const updated=await state.api.update("acms_recurring_transfers",id,{name:row.querySelector('[data-field="name"]').value.trim(),from_account_id:from,to_account_id:to,amount:num(row.querySelector('[data-field="amount"]').value),due_day:clamp(num(row.querySelector('[data-field="due_day"]').value),1,31)});state.recurring=state.recurring.map(x=>x.id===id?updated:x);toast("Transfer rutin berhasil diperbarui.");
+      }else if(action==="delete-recurring"){
+        if(!confirm("Hapus transfer rutin ini?"))return;await state.api.delete("acms_recurring_transfers",id);state.recurring=state.recurring.filter(x=>x.id!==id);toast("Transfer rutin berhasil dihapus.");
+      }
+      renderAll();
+    }catch(error){toast(safeErrorText("settings.operation",error,"Operasi gagal."),"error",7000);}finally{setButtonBusy(button,false);}
+  }
+
+
+  function applySmartFitLogos(root=document){
+    const selectors=["img.account-logo","img.settings-icon","img.balance-logo","img.legend-logo",".catalog-logo-preview img",".logo-asset-preview img"];
+    all(selectors.join(","),root).forEach((img)=>{
+      img.style.objectFit="contain";
+      img.style.objectPosition="center";
+      if(img.dataset.smartFitBound) return;
+      img.dataset.smartFitBound="1";
+      const process=()=>{
+        const run=()=>smartFitImageElement(img).catch(()=>{});
+        if("requestIdleCallback" in window)window.requestIdleCallback(run,{timeout:900});else setTimeout(run,0);
+      };
+      if(img.complete && img.naturalWidth) process();
+      else img.addEventListener("load", process, {once:true});
+    });
+  }
+  async function smartFitImageElement(img){
+    if(img.dataset.smartFitApplied==="1" || img.dataset.smartFitSource===(img.currentSrc||img.src)) return;
+    const src=img.currentSrc||img.src;if(!src||src.startsWith("data:"))return;
+    const test=new Image();test.crossOrigin="anonymous";
+    await new Promise((resolve,reject)=>{test.onload=resolve;test.onerror=reject;test.src=src;});
+    const w=test.naturalWidth,h=test.naturalHeight;if(!w||!h)return;
+    const detectScale=Math.min(1,900/Math.max(w,h)),dw=Math.max(1,Math.round(w*detectScale)),dh=Math.max(1,Math.round(h*detectScale));
+    const canvas=document.createElement("canvas");canvas.width=dw;canvas.height=dh;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(test,0,0,dw,dh);
+    const data=ctx.getImageData(0,0,dw,dh).data;
+    const border=[];const step=Math.max(1,Math.floor(Math.min(dw,dh)/80));
+    for(let x=0;x<dw;x+=step){border.push(x*4,((dh-1)*dw+x)*4);}
+    for(let y=0;y<dh;y+=step){border.push((y*dw)*4,(y*dw+dw-1)*4);}
+    let transparent=0,br=0,bg=0,bb=0,opaque=0;
+    for(const i of border){const a=data[i+3];if(a<24){transparent++;continue;}br+=data[i];bg+=data[i+1];bb+=data[i+2];opaque++;}
+    const transparentBackground=transparent>border.length*.45;
+    if(opaque){br/=opaque;bg/=opaque;bb/=opaque;}
+    let minX=dw,minY=dh,maxX=-1,maxY=-1;
+    for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
+      const i=(y*dw+x)*4,a=data[i+3];if(a<18)continue;
+      const distance=Math.hypot(data[i]-br,data[i+1]-bg,data[i+2]-bb);
+      const foreground=transparentBackground?a>=18:(a>=18&&distance>26);
+      if(!foreground)continue;
+      if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;
+    }
+    if(maxX<0||maxY<0)return;
+    const contentW=maxX-minX+1,contentH=maxY-minY+1;
+    if(contentW/dw>.92&&contentH/dh>.92){img.dataset.smartFitSource=src;return;}
+    const pad=Math.max(3,Math.round(Math.max(contentW,contentH)*.08));
+    minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(dw-1,maxX+pad);maxY=Math.min(dh-1,maxY+pad);
+    const sx=Math.max(0,Math.floor(minX/detectScale)),sy=Math.max(0,Math.floor(minY/detectScale));
+    const sw=Math.min(w-sx,Math.ceil((maxX-minX+1)/detectScale)),sh=Math.min(h-sy,Math.ceil((maxY-minY+1)/detectScale));
+    const outputScale=Math.min(1,768/Math.max(sw,sh)),tw=Math.max(1,Math.round(sw*outputScale)),th=Math.max(1,Math.round(sh*outputScale));
+    const out=document.createElement("canvas");out.width=tw;out.height=th;
+    out.getContext("2d").drawImage(test,sx,sy,sw,sh,0,0,tw,th);
+    img.dataset.smartFitSource=src;img.dataset.smartFitApplied="1";img.src=out.toDataURL("image/png");
+  }
+
+  async function ensureAndChangePeriod(dateISO,{userOverride=true}={}){
+    showLoading("Menyiapkan periode…");
+    try{const result=await state.api.rpc("acms_ensure_period_for_date_v1_4",{p_date:dateISO});state.currentPeriodStart=result?.period_start||result?.start||calendarPeriodForDate(dateISO).start;if(userOverride)savePeriodOverrideStart(state.currentPeriodStart);await loadAllData({keepPeriod:true});window.dispatchEvent(new CustomEvent("acms:period-change",{detail:{periodStart:selectedPeriod().start}}));}catch(error){toast(safeErrorText("period.ensure",error,"Periode gagal disiapkan."),"error",7500);}finally{hideLoading();}
+  }
+  async function changePeriodByDirection(direction){
+    const periods=sortedPeriods(),current=selectedPeriod(),index=periods.findIndex(period=>period.start===current.start),target=periods[index+direction];
+    if(target){await changePeriod(target.start);return;}
+    if(state.demoMode){toast("Mode Demo menyediakan dua periode contoh: bulan berjalan dan bulan sebelumnya.","info",5000);return;}
+    await ensureAndChangePeriod(direction<0?addDaysISO(current.start,-1):addDaysISO(current.end,1));
+  }
+  async function changePeriod(nextStart){
+    state.currentPeriodStart=nextStart;savePeriodOverrideStart(nextStart);
+    state.transactionVisibleCount=50;
+    renderPeriodLabel();
+    showLoading("Memuat periode…");
+    try{
+      await loadTransactionsForCurrentPeriod();
+      renderAll();
+      window.dispatchEvent(new CustomEvent("acms:period-change",{detail:{periodStart:selectedPeriod().start}}));
+    }catch(error){toast(safeErrorText("period.load",error,"Periode gagal dimuat."),"error",7000);}finally{hideLoading();}
+  }
+
+  let loginAttemptPromise=null;
+  let registrationAttemptPromise=null;
+  let registrationResumeEmail="";
+  let pendingAuthVerification=null;
+  let pendingAuthVerificationPromise=null;
+  let pendingAuthVerificationRetryTimer=null;
+  let pendingAuthVerificationRetryIndex=0;
+
+  function authRuntimeOnline(){return typeof navigator==="undefined"||navigator.onLine!==false;}
+  function pendingAuthNoticeNode(source=pendingAuthVerification?.source||"login"){return el(source==="registration"?"registrationNotice":"loginNotice");}
+  function writePendingAuthNotice(message,source=pendingAuthVerification?.source||"login"){const node=pendingAuthNoticeNode(source);if(!node)return;node.textContent=String(message||"");node.classList.remove("hidden");}
+  function clearPendingAuthVerificationRetry({resetIndex=true}={}){if(pendingAuthVerificationRetryTimer){clearTimeout(pendingAuthVerificationRetryTimer);pendingAuthVerificationRetryTimer=null;}if(resetIndex)pendingAuthVerificationRetryIndex=0;}
+  function schedulePendingAuthVerificationRetry({immediate=false,reset=false}={}){
+    if(reset)clearPendingAuthVerificationRetry({resetIndex:true});
+    if(!pendingAuthVerification||!state.session?.access_token||!state.api)return false;
+    if(!authRuntimeOnline()){writePendingAuthNotice("Sesi sudah tersimpan. Arbor Vitae menunggu koneksi kembali untuk menyelesaikan verifikasi tanpa mengirim ulang kata sandi.");return false;}
+    if(pendingAuthVerificationPromise||pendingAuthVerificationRetryTimer)return true;
+    if(pendingAuthVerificationRetryIndex>=AUTH_VERIFY_RETRY_DELAYS_MS.length){writePendingAuthNotice("Sesi tetap tersimpan, tetapi verifikasi belum stabil. Coba lagi saat koneksi membaik; akun atau kata sandi tidak akan dikirim ulang.");return false;}
+    const delay=immediate?0:AUTH_VERIFY_RETRY_DELAYS_MS[pendingAuthVerificationRetryIndex];
+    pendingAuthVerificationRetryIndex+=1;
+    pendingAuthVerificationRetryTimer=setTimeout(()=>{
+      pendingAuthVerificationRetryTimer=null;
+      retryPendingAuthVerification().catch(error=>{if(classifyLoginAttemptError(error)!=="transient")reportError("auth.session.pending-verification",error);});
+    },delay);
+    return true;
+  }
+
+  function syncRegistrationPostCreateUi(){
+    const pendingSession=Boolean(pendingAuthVerification&&state.session?.access_token),resumeSession=Boolean(!pendingSession&&registrationResumeEmail);
+    const form=el("registrationForm"),button=el("registrationButton");
+    form?.setAttribute("data-registration-state",pendingSession?"VERIFYING_CREATED_ACCOUNT":resumeSession?"RESUMING_CREATED_ACCOUNT":"READY");
+    const emailInput=el("registrationEmail"),referralInput=el("registrationReferralCode"),passwordInput=el("registrationPassword"),confirmInput=el("registrationPasswordConfirm");
+    if(emailInput)emailInput.disabled=pendingSession||resumeSession;
+    if(referralInput)referralInput.disabled=pendingSession||resumeSession;
+    if(passwordInput)passwordInput.disabled=pendingSession;
+    if(confirmInput)confirmInput.disabled=pendingSession;
+    if(button){
+      const label=pendingSession?"Verifikasi Sesi":resumeSession?"Lanjutkan Pendaftaran":"Buat Akun Arbor Vitae";
+      button.dataset.originalText=label;
+      if(!button.disabled)button.textContent=label;
+    }
+  }
+
+  function classifyLoginAttemptError(error){
+    const status=Number(error?.status||0);
+    const code=String(error?.details?.error_code||error?.details?.code||error?.code||"").trim().toLowerCase();
+    const name=String(error?.name||"");
+    const message=String(error?.message||"").toLowerCase();
+    if(code==="invalid_credentials"||/invalid login credentials|invalid credentials/.test(message))return "invalid_credentials";
+    if(code==="email_not_confirmed"||/email.*not.*confirmed/.test(message))return "email_not_confirmed";
+    if(code==="acms_auth_identity_mismatch")return "identity_mismatch";
+    if(status===429)return "rate_limited";
+    if(isExplicitSessionRejection(error))return "session_rejected";
+    if([408,500,502,503,504].includes(status))return "transient";
+    if(code==="acms_auth_network_timeout"||name==="AbortError")return "transient";
+    if(name==="TypeError"&&/(?:failed to fetch|networkerror|network request failed|load failed|fetch failed|connection)/.test(message))return "transient";
+    return "other";
+  }
+
+  async function withOneTransientLoginRetry(operation){
+    let lastError=null;
+    for(let attempt=0;attempt<2;attempt+=1){
+      try{return await operation(attempt);}
+      catch(error){
+        lastError=error;
+        if(attempt>0||classifyLoginAttemptError(error)!=="transient")throw error;
+        await new Promise(resolve=>setTimeout(resolve,350));
+      }
+    }
+    throw lastError;
+  }
+
+  function assertCompleteLoginSession(session){
+    if(!session?.access_token||!session?.refresh_token||!session?.user?.id){
+      throw Object.assign(new Error("Sesi login dari layanan autentikasi tidak lengkap."),{code:"ACMS_AUTH_LOGIN_INCOMPLETE"});
+    }
+    return session;
+  }
+
+  function stagePendingAuthVerification({expectedUserId,onVerified,source="login"}={}){
+    const expected=String(expectedUserId||state.session?.user?.id||"").trim();
+    if(!state.session?.access_token||!expected)return false;
+    clearPendingAuthVerificationRetry({resetIndex:true});
+    pendingAuthVerification={expectedUserId:expected,onVerified:typeof onVerified==="function"?onVerified:null,source};
+    schedulePendingAuthVerificationRetry();
+    return true;
+  }
+
+  async function retryPendingAuthVerification(){
+    if(!pendingAuthVerification||!state.session?.access_token||!state.api)return false;
+    if(pendingAuthVerificationPromise)return pendingAuthVerificationPromise;
+    pendingAuthVerificationPromise=(async()=>{
+      const pending=pendingAuthVerification;
+      try{
+        const verified=await withOneTransientLoginRetry(()=>state.api.getUser(state.session.access_token));
+        if(!verified?.id||verified.id!==pending.expectedUserId)throw Object.assign(new Error("Identitas sesi login tidak dapat diverifikasi."),{code:"ACMS_AUTH_IDENTITY_MISMATCH"});
+        state.user=verified;state.session={...state.session,user:verified};saveSession(state.session);pendingAuthVerification=null;clearPendingAuthVerificationRetry({resetIndex:true});
+        if(pending.onVerified)await pending.onVerified();
+        return true;
+      }catch(error){
+        const kind=classifyLoginAttemptError(error);
+        if(["invalid_credentials","email_not_confirmed","identity_mismatch","session_rejected"].includes(kind)){pendingAuthVerification=null;clearPendingAuthVerificationRetry({resetIndex:true});clearSession();}
+        throw error;
+      }
+    })().finally(()=>{pendingAuthVerificationPromise=null;if(pendingAuthVerification)schedulePendingAuthVerificationRetry();});
+    return pendingAuthVerificationPromise;
+  }
+
+  async function authenticateExistingAccount(email,password){
+    const session=assertCompleteLoginSession(await withOneTransientLoginRetry(()=>state.api.signIn(email,password)));
+    state.session=session;
+    state.user=null;
+    // Password grant has succeeded, but app identity remains locked until /auth/v1/user verifies it. Persist the provisional session before the secondary
+    // identity check so a temporary /auth/v1/user outage is not mislabelled as bad credentials.
+    saveSession(state.session);
+    try{
+      const verified=await withOneTransientLoginRetry(()=>state.api.getUser(state.session?.access_token||session.access_token));
+      const activeSession=state.session?.access_token?state.session:session;
+      if(!verified?.id||verified.id!==session.user.id||activeSession?.user?.id&&activeSession.user.id!==session.user.id){
+        throw Object.assign(new Error("Identitas sesi login tidak dapat diverifikasi."),{code:"ACMS_AUTH_IDENTITY_MISMATCH"});
+      }
+      state.user=verified;
+      state.session={...activeSession,user:verified};
+      saveSession(state.session);
+      return state.session;
+    }catch(error){
+      try{error.acmsPasswordGrantAccepted=true;}catch{}
+      throw error;
+    }
+  }
+
+  function loginFailureText(kind,error){
+    if(kind==="invalid_credentials")return "Email atau kata sandi tidak cocok. Periksa kembali tanpa membuat ulang akun.";
+    if(kind==="email_not_confirmed")return "Email akun belum dikonfirmasi. Selesaikan konfirmasi email sebelum masuk.";
+    if(kind==="rate_limited")return "Terlalu banyak percobaan login. Tunggu sebentar lalu coba kembali.";
+    if(kind==="transient")return "Koneksi ke layanan login sedang tidak stabil. Coba lagi.";
+    if(kind==="identity_mismatch"||kind==="session_rejected")return "Sesi login tidak dapat diverifikasi. Silakan masuk kembali.";
+    return safeErrorText("auth.login",error,"Autentikasi gagal.");
+  }
+
+  function bindEvents(){
+    el("recoveryPasswordForm")?.addEventListener("submit",submitRecoveryPassword);
+    window.addEventListener("acms:forgot-password-visibility",event=>{if(event.detail?.open){prepareRecoveryPasswordForm();requestAnimationFrame(()=>el("recoveryPasswordEmail")?.focus());}else clearRecoveryPasswordSensitiveFields();});
+    el("openRegistrationButton")?.addEventListener("click",()=>{const email=String(el("loginEmail")?.value||"").trim();if(el("registrationEmail")&&email)el("registrationEmail").value=email;el("registrationError")?.classList.add("hidden");el("registrationNotice")?.classList.add("hidden");showRegistration();requestAnimationFrame(()=>el("registrationEmail")?.focus());});
+    el("registrationBackToLoginButton")?.addEventListener("click",()=>{const email=String(el("registrationEmail")?.value||"").trim();if(el("loginEmail")&&email)el("loginEmail").value=email;["registrationPassword","registrationPasswordConfirm"].forEach(id=>{if(el(id))el(id).value="";});showLogin();});
+    el("registrationForm")?.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(registrationAttemptPromise)return;
+      const button=el("registrationButton"),box=el("registrationError"),notice=el("registrationNotice");box?.classList.add("hidden");notice?.classList.add("hidden");
+      if(!authRuntimeOnline()){if(notice){notice.textContent=pendingAuthVerification&&state.session?.access_token?"Akun Arbor Vitae sudah dibuat dan sesi tersimpan. Arbor Vitae menunggu koneksi kembali untuk memverifikasi sesi tanpa membuat akun ulang.":"Perangkat sedang offline. Pendaftaran belum dikirim; data formulir tetap dapat dilanjutkan saat koneksi kembali.";notice.classList.remove("hidden");}return;}
+      if(pendingAuthVerification&&state.session?.access_token){
+        clearPendingAuthVerificationRetry({resetIndex:true});
+        setButtonBusy(button,true,"Memverifikasi…");
+        try{await retryPendingAuthVerification();}
+        catch(error){if(!pendingAuthVerification)registrationResumeEmail="";if(notice){notice.textContent=classifyLoginAttemptError(error)==="transient"?"Akun tetap sudah dibuat dan sesi sementara aman. Verifikasi akan dicoba lagi saat perangkat kembali online atau saat Anda menekan tombol ini.":loginFailureText(classifyLoginAttemptError(error),error);notice.classList.remove("hidden");}}
+        finally{setButtonBusy(button,false);syncRegistrationPostCreateUi();}
+        return;
+      }
+      const email=String(el("registrationEmail")?.value||"").trim().toLowerCase(),password=String(el("registrationPassword")?.value||""),confirm=String(el("registrationPasswordConfirm")?.value||""),referralInput=String(el("registrationReferralCode")?.value||"").trim().toUpperCase();
+      if(password.length<8){if(box){box.textContent="Kata sandi minimal 8 karakter.";box.classList.remove("hidden");}return;}
+      if(password!==confirm){if(box){box.textContent="Konfirmasi kata sandi tidak sama.";box.classList.remove("hidden");}return;}
+      setButtonBusy(button,true,"Mendaftarkan…");
+      registrationAttemptPromise=(async()=>{try{
+        const result=await secureSelfRegistrationRequest({email,password,confirmation:confirm,referral_code:referralInput,resume_session:registrationResumeEmail===email});
+        const sessionSource=result?.session&&typeof result.session==="object"?result.session:null;
+        if(result?.session_ready!==false&&sessionSource&&result?.auto_confirmed!==true)throw Object.assign(new Error("Akun belum memperoleh status auto-confirm yang valid."),{code:"REGISTRATION_SESSION_NOT_READY"});
+        const finishRegistration=async()=>{
+          registrationResumeEmail="";
+          ["registrationPassword","registrationPasswordConfirm"].forEach(id=>{if(el(id))el(id).value="";});
+          if(el("registrationReferralCode"))el("registrationReferralCode").value="";
+          syncRegistrationPostCreateUi();
+          await completeArborRegistrationToLogin({email,notice});
+        };
+        if(sessionSource?.access_token&&sessionSource?.refresh_token&&sessionSource?.user?.id){
+          const session=assertCompleteLoginSession(state.api.normalizeSession(sessionSource));state.session=session;saveSession(state.session);
+          if(result?.session_ready===false||sessionSource?.verified===false){
+            state.user=null;
+            stagePendingAuthVerification({expectedUserId:session.user.id,onVerified:finishRegistration,source:"registration"});
+            syncRegistrationPostCreateUi();
+            if(notice){notice.textContent="Akun Arbor Vitae berhasil dibuat. Arbor Vitae sedang menyelesaikan verifikasi sesi; akun tidak akan dibuat ulang. Tekan Verifikasi Sesi jika koneksi sudah stabil.";notice.classList.remove("hidden");}
+            return;
+          }
+          state.user=session.user;saveSession(state.session);
+        }else if(result?.account_created===true){
+          registrationResumeEmail=email;
+          syncRegistrationPostCreateUi();
+          if(notice){notice.textContent="Akun Arbor Vitae sudah berhasil dibuat. Lanjutkan pendaftaran untuk memulihkan sesi yang sama; Arbor Vitae tidak akan membuat akun kedua.";notice.classList.remove("hidden");}
+          return;
+        }else if(result?.recovery_pending){
+          registrationResumeEmail="";
+          if(notice){notice.textContent=String(result?.message||"Status pembuatan akun Arbor Vitae belum dapat dikonfirmasi. Coba lagi saat koneksi stabil; Arbor Vitae akan memulihkan akun yang sudah ada dengan aman.");notice.classList.remove("hidden");}
+          return;
+        }else throw Object.assign(new Error("Akun belum memperoleh sesi auto-confirm yang valid."),{code:"REGISTRATION_SESSION_NOT_READY"});
+        if(result?.referral?.status==="PENDING_RETRY")toast("Akun berhasil dibuat. Referral akan dikunci ulang secara idempoten saat layanan kembali stabil.","warning",7500);
+        if(result?.referral?.status==="INVALID")toast("Akun berhasil dibuat, tetapi kode referral tidak dapat diterapkan.","warning",7000);
+        await finishRegistration();
+      }catch(error){
+        const code=String(error?.code||"").toUpperCase(),accountCreated=error?.details?.account_created===true,retryAfter=Number(error?.details?.retry_after||0);
+        if(accountCreated)registrationResumeEmail=email;
+        if(!pendingAuthVerification&&classifyLoginAttemptError(error)!=="transient"&&!accountCreated&&code!=="REGISTRATION_TIMEOUT"&&code!=="REGISTRATION_UNREACHABLE")registrationResumeEmail="";
+        syncRegistrationPostCreateUi();
+        if(box){box.textContent=accountCreated?"Akun Arbor Vitae sudah berhasil dibuat. Lanjutkan untuk menyelesaikan sesi yang sama; Arbor Vitae tidak akan membuat akun kedua.":code==="REFERRAL_CODE_INVALID"||code==="REFERRAL_CODE_NOT_FOUND"?"Kode referral tidak valid atau tidak ditemukan. Periksa kode atau kosongkan kolom referral.":code==="PASSWORD_POLICY_REJECTED"?"Kata sandi belum memenuhi kebijakan keamanan. Gunakan kombinasi huruf besar, huruf kecil, angka, dan simbol.":code==="RATE_LIMITED"?`Terlalu banyak percobaan. Coba kembali${retryAfter?` dalam ${retryAfter} detik`:" beberapa saat lagi"}.`:code==="REGISTRATION_CONFLICT"?"Akun tidak dapat dipulihkan dengan kredensial ini. Gunakan halaman Masuk atau pemulihan sandi.":code==="REGISTRATION_TIMEOUT"||code==="REGISTRATION_UNREACHABLE"||code==="REGISTRATION_OFFLINE"?"Koneksi pendaftaran belum stabil. Coba kembali saat online; bila akun sudah terbentuk, Arbor Vitae akan memulihkannya tanpa duplikasi.":safeErrorText("auth.signup",error,"Pendaftaran belum berhasil.");box.classList.remove("hidden");}
+      }})().finally(()=>{registrationAttemptPromise=null;setButtonBusy(button,false);syncRegistrationPostCreateUi();});
+      await registrationAttemptPromise;
+    });
+    el("loginForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(loginAttemptPromise)return;
+      window.ACMSBootExperience?.requestPreferredFullscreen?.();
+      const button=el("loginButton"),box=el("loginError"),notice=el("loginNotice");
+      captureLauncherAppearanceFromAuth();
+      box.classList.add("hidden");notice?.classList.add("hidden");
+      if(!authRuntimeOnline()){if(notice){notice.textContent=pendingAuthVerification&&state.session?.access_token?"Login Arbor Vitae sudah diterima dan sesi tersimpan. Arbor Vitae menunggu koneksi kembali untuk verifikasi tanpa mengirim ulang kata sandi.":"Perangkat sedang offline. Login belum dikirim; sambungkan kembali lalu tekan Masuk.";notice.classList.remove("hidden");}return;}
+      setButtonBusy(button,true,"Memeriksa…");
+      if(pendingAuthVerification&&state.session?.access_token){
+        clearPendingAuthVerificationRetry({resetIndex:true});
+        loginAttemptPromise=retryPendingAuthVerification().catch(error=>{
+          const kind=classifyLoginAttemptError(error);
+          if(notice){notice.textContent=kind==="transient"?"Login sudah diterima. Verifikasi sesi tetap tersimpan dan akan dicoba lagi saat online/fokus, tanpa mengirim ulang kata sandi.":loginFailureText(kind,error);notice.classList.remove("hidden");}
+        });
+        try{await loginAttemptPromise;}finally{loginAttemptPromise=null;setButtonBusy(button,false);}
+        return;
+      }
+      loginAttemptPromise=(async()=>{
+        let authenticated=false;
+        try{
+          const email=el("loginEmail").value.trim(),password=el("loginPassword").value;
+          await authenticateExistingAccount(email,password);
+          authenticated=true;
+          state.demoMode=loadDemoModeFlag();
+          el("loginPassword").value="";
+          await enterAuthenticatedLauncher({silent:false});
+        }catch(error){
+          const kind=classifyLoginAttemptError(error),passwordGrantAccepted=Boolean(error?.acmsPasswordGrantAccepted);
+          if(passwordGrantAccepted&&kind==="transient"){
+            if(state.session?.access_token){saveSession(state.session);state.user=null;}
+            const finishAcceptedLogin=async()=>{
+              state.demoMode=loadDemoModeFlag();el("loginPassword").value="";
+              await enterAuthenticatedLauncher({silent:false});
+            };
+            stagePendingAuthVerification({expectedUserId:state.session?.user?.id,onVerified:finishAcceptedLogin,source:"login"});
+            if(notice){notice.textContent="Login diterima, tetapi verifikasi sesi sedang terganggu. ACMS akan mencoba lagi saat perangkat online/fokus, atau tekan Masuk lagi—kata sandi tidak dikirim ulang.";notice.classList.remove("hidden");}
+            else{box.textContent="Login diterima; verifikasi sesi akan dicoba ulang tanpa mengirim kata sandi.";box.classList.remove("hidden");}
+            return;
+          }
+          if(!authenticated&&["invalid_credentials","email_not_confirmed","identity_mismatch","session_rejected"].includes(kind))clearSession();
+          box.textContent=loginFailureText(kind,error);
+          box.classList.remove("hidden");
+        }
+      })();
+      try{await loginAttemptPromise;}finally{loginAttemptPromise=null;setButtonBusy(button,false);}
+    });
+    async function performTrueLogout(options={}){
+      const fromHistory=options?.fromHistory===true;
+      const token=state.session?.access_token||null;
+      let remoteSignOutFailed=false;
+      try{if(token)await window.ACMSReminder?.disableBackgroundPush?.({reason:"logout",unsubscribeBrowser:false});}
+      catch(error){reportError("background-reminder.logout",error);}
+      try{if(token&&maintainerUnlockToken)await lockSystemMaintainer({notifyServer:true});}
+      catch(error){reportError("system-maintainer.lock",error);}
+      try{if(token)await state.api.signOut(token);}
+      catch(error){remoteSignOutFailed=true;reportError("auth.logout.remote",error);}
+      finally{clearSession();showLogin();if(!fromHistory)backToLoginHistory();}
+      if(remoteSignOutFailed){
+        console.warn("ACMS logout server tidak dapat dikonfirmasi; akses lokal telah dihapus.");
+        toast("Sesi lokal sudah dihapus, tetapi logout server tidak dapat dikonfirmasi. Silakan coba masuk kembali saat koneksi stabil.","warning",7500);
+      }
+    }
+    el("paymentProofForm")?.addEventListener("submit",async event=>{
+      event.preventDefault();const button=el("paymentProofSubmitButton"),box=el("paymentGateError");box?.classList.add("hidden");
+      const file=el("paymentProofFile")?.files?.[0];if(!file){if(box){box.textContent="Pilih bukti pembayaran terlebih dahulu.";box.classList.remove("hidden");}return;}
+      if(file.size>3*1024*1024){if(box){box.textContent="Ukuran bukti pembayaran maksimal 3 MB.";box.classList.remove("hidden");}return;}
+      const form=new FormData();form.set("display_name",String(el("paymentProofName")?.value||"").trim());form.set("phone",String(el("paymentProofPhone")?.value||"").trim());form.set("note",String(el("paymentProofNote")?.value||"").trim());form.set("proof",file,file.name||"proof");
+      setButtonBusy(button,true,"Mengirim…");
+      try{const data=await paymentGateRequest("/api/payment/proof",{method:"POST",body:form});renderPaymentSubmission(data?.submission||null,{canUpload:false});if(el("paymentProofFile"))el("paymentProofFile").value="";toast("Bukti pembayaran berhasil dikirim.","success",5000);}
+      catch(error){if(box){box.textContent=safeErrorText("payment.proof",error,"Bukti pembayaran belum dapat dikirim.");box.classList.remove("hidden");}}
+      finally{setButtonBusy(button,false);}
+    });
+    el("paymentGateLogoutButton")?.addEventListener("click",()=>showLauncher(state.access));
+    el("paymentGateRefreshButton")?.addEventListener("click",()=>void refreshPaymentGateAccess());
+    function performTrustedExit(){
+      const userId=state.user?.id||null;
+      const trusted=Boolean(userId&&window.ACMS_PRIVACY?.isTrustedDeviceEnabledForUser?.(userId));
+      if(!trusted){toast("Tutup ACMS dengan Simpan login memerlukan perangkat tepercaya. Aktifkan Simpan login terlebih dahulu.","warning",6500);return;}
+      if(!setTrustedSessionPersistence(true)){toast("Sesi tepercaya tidak dapat dipertahankan. Silakan periksa penyimpanan browser.","warning",7000);return;}
+      clearRuntimeForTrustedExit();
+      attemptCloseApplication({trusted:true});
+    }
+    async function performFullReload(){
+      showLoading("Memuat ulang ACMS secara menyeluruh…");
+      document.body.classList.add("acms-reload-pending");
+      try{
+        await fetch("/api/app-hard-refresh",{
+          method:"POST",
+          cache:"no-store",
+          credentials:"same-origin",
+          headers:{"Accept":"application/json","X-ACMS-Refresh":"hard"}
+        });
+      }catch(error){
+        reportError("app.hardReload.cache",error);
+      }
+      try{
+        if("caches" in window){
+          const keys=await caches.keys();
+          await Promise.all(keys.filter(key=>/^acms[-_:]/i.test(String(key))).map(key=>caches.delete(key)));
+        }
+      }catch(error){
+        reportError("app.hardReload.cacheStorage",error);
+      }
+      try{
+        if("serviceWorker" in navigator){
+          const registrations=await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map(registration=>registration.update().catch(()=>null)));
+        }
+      }catch(error){
+        reportError("app.hardReload.serviceWorker",error);
+      }
+      requestAnimationFrame(()=>window.setTimeout(()=>window.location.reload(),120));
+    }
+    async function syncCurrentData(){
+      const buttons=[el("sidebarSyncDataButton"),el("settingsSyncDataButton")].filter(Boolean);
+      buttons.forEach(button=>setButtonBusy(button,true,"Sinkronisasi…"));
+      try{await loadAllData({keepPeriod:true});toast("Data ACMS berhasil disinkronkan.","success",3500);}
+      catch(error){toast(safeErrorText("data.sync",error,"Data ACMS gagal disinkronkan."),"error",7000);}
+      finally{buttons.forEach(button=>setButtonBusy(button,false));}
+    }
+    async function clearAcmsWorkspaceForServiceExit(){
+      const token=state.session?.access_token||null;
+      try{if(token&&maintainerUnlockToken)await lockSystemMaintainer({notifyServer:true});}
+      catch(error){reportError("system-maintainer.service-exit",error);}
+      if(state.demoMode)saveDemoModeFlag(false);
+      if(state.realApi)state.api=state.realApi;
+      state.demoMode=false;state.demoDataset=null;state.demoReturnPeriodStart=null;state.realApi=null;
+      window.ACMS_PRIVACY?.lock?.();
+      maintainerUnlockToken="";
+      state.settings=null;
+      state.accounts=[];state.categories=[];state.recurring=[];state.transactions=[];state.periodBalances=[];state.periods=[];state.periodChangeDraft=null;state.periodDeleteDraft=null;
+      state.editingTransactionId=null;state.transactionVisibleCount=50;clearAssetUrls();state.transactionCache.clear();companionMutationReceipts.clear();
+      ["summaryCards","accountCards","balancePieChart","expenseBarChart","dailyLineChart","recurringCompliance","recentTransactions","transactionTable","monthlyBalanceTable","reportContent","accountSettingsList","categorySettingsList","recurringSettingsList","personalizationWelcomeBanner","periodStatusBanner","planningStatusNotice","debtSummaryCard"].forEach(id=>el(id)?.replaceChildren());
+      el("transactionForm")?.reset();el("generalSettingsForm")?.reset();
+      if(el("transactionId"))el("transactionId").value="";
+    }
+    async function performServiceExit(options={}){
+      const fromHistory=options?.fromHistory===true;
+      if(!state.user||!state.session){showLogin();return;}
+      await clearAcmsWorkspaceForServiceExit();
+      showLauncher(state.access);
+      if(!fromHistory)backToLauncherHistory();
+    }
+    const appControlHandlers=Object.freeze({
+      logout:performTrueLogout,
+      serviceExit:performServiceExit,
+      trustedExit:performTrustedExit,
+      reload:performFullReload,
+      sync:syncCurrentData
+    });
+    window.ACMS_APP_CONTROL=appControlHandlers;
+    const bindAppControl=(id,handler)=>el(id)?.addEventListener("click",handler);
+    el("openAcmsWorkspaceButton")?.addEventListener("click",()=>{void openAcmsWorkspace();});
+    el("openLearningWorkspaceButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
+    el("openPublicLearningButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
+    all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
+    el("openLearningActivationButton")?.addEventListener("click",()=>{if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();});
+    el("learningActivationBackButton")?.addEventListener("click",returnLearningActivationToWorkspace);
+    el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)showLauncher(state.access);else showLogin();}});
+    el("learningActivationToken")?.addEventListener("input",event=>{event.target.value=normalizeLearningToken(event.target.value);});
+    el("learningActivationForm")?.addEventListener("submit",event=>{void activateLearningAccess(event);});
+    el("launcherLogoutButton")?.addEventListener("click",appControlHandlers.logout);
+    window.addEventListener("popstate",event=>{
+      const target=readArborNavigation(event.state);
+      if(!target)return;
+      if(target.screen==="login"){
+        if(state.user||state.session)void performTrueLogout({fromHistory:true});
+        else showLogin();
+        return;
+      }
+      if(target.screen==="learning"){const section=state.learningReturnSection||target.section||"home";state.learningReturnSection=null;void openLearningWorkspace({historyMode:"none",section});return;}
+      if(!state.user||!state.session){showLogin();writeArborNavigation("login",{mode:"replace"});return;}
+      if(target.screen==="launcher"){
+        if(!el("appView")?.classList.contains("hidden"))void performServiceExit({fromHistory:true});
+        else showLauncher(state.access);
+        return;
+      }
+      if(target.screen==="acms"){void openAcmsWorkspace({historyMode:"none"});return;}
+      if(target.screen==="learningActivation"){showLearningActivation({historyMode:"none"});return;}
+    });
+    window.addEventListener("acms:login-appearance-change",syncLauncherAppearanceFromLoginEvent);
+    ["logoutButton","sidebarLogoutButton","settingsLogoutButton"].forEach(id=>bindAppControl(id,appControlHandlers.serviceExit));
+    ["sidebarTrustedExitButton","settingsTrustedExitButton"].forEach(id=>bindAppControl(id,appControlHandlers.trustedExit));
+    ["sidebarRefreshButton","settingsRefreshButton"].forEach(id=>bindAppControl(id,appControlHandlers.reload));
+    ["sidebarSyncDataButton","settingsSyncDataButton"].forEach(id=>bindAppControl(id,appControlHandlers.sync));
+    el("prevPeriodButton").addEventListener("click",()=>changePeriodByDirection(-1));el("nextPeriodButton").addEventListener("click",()=>changePeriodByDirection(1));el("currentPeriodButton").addEventListener("click",async()=>{clearPeriodOverride();await refreshNetworkTodayISO();await ensureAndChangePeriod(currentNetworkDateISO(),{userOverride:false});});
+    el("enterDemoModeButton")?.addEventListener("click",()=>enterDemoMode());el("exitDemoModeButton")?.addEventListener("click",()=>exitDemoMode());
+    el("sidebarCollapseButton")?.addEventListener("click",()=>setSidebarCollapsed(true));
+    el("sidebarExpandButton")?.addEventListener("click",()=>setSidebarCollapsed(false));
+    all(".tab-button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));all("[data-open-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.openTab)));
+    el("accountCards")?.addEventListener("click",event=>{const button=event.target.closest("[data-dashboard-edit-account]");if(!button)return;event.preventDefault();event.stopPropagation();openTreasuryQuickActions(button.dataset.dashboardEditAccount);});
+    el("closeTreasuryQuickActionsButton")?.addEventListener("click",closeTreasuryQuickActions);
+    el("cancelTreasuryQuickActionsButton")?.addEventListener("click",closeTreasuryQuickActions);
+    el("treasuryQuickActionsModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeTreasuryQuickActions();});
+    el("treasuryQuickEditBalanceButton")?.addEventListener("click",()=>openDashboardTreasuryBalanceEditor(dashboardTreasuryActionId));
+    el("treasuryQuickArchiveButton")?.addEventListener("click",async()=>{try{await archiveDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.archive",error,"Treasury gagal diarsipkan."),"error",7000);}});
+    el("treasuryQuickDeleteButton")?.addEventListener("click",async()=>{try{await deleteDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.delete",error,"Treasury tidak dapat dihapus."),"error",7000);}});
+    el("transactionType").addEventListener("change",updateTransactionFormVisibility);el("transactionDate")?.addEventListener("change",event=>{const period=selectedPeriod();saveTransactionDateOverride(event.target.value,period?.start);});el("transactionForm").addEventListener("submit",saveTransaction);el("clearTransactionButton").addEventListener("click",()=>clearTransactionForm());el("cancelEditButton").addEventListener("click",()=>clearTransactionForm({preserveDate:true}));el("transactionSearch").addEventListener("input",()=>{state.transactionVisibleCount=50;renderTransactionTable();});el("transactionTypeFilter").addEventListener("change",()=>{state.transactionVisibleCount=50;renderTransactionTable();});el("transactionTable").addEventListener("click",event=>{const b=event.target.closest("[data-action]");if(!b)return;if(b.dataset.action==="edit-transaction")editTransaction(b.dataset.id);if(b.dataset.action==="delete-transaction")deleteTransaction(b.dataset.id);if(b.dataset.action==="load-more-transactions"){state.transactionVisibleCount+=50;renderTransactionTable();}});
+    el("saveOpeningBalancesButton").addEventListener("click",saveOpeningBalances);el("saveActualBalancesButton").addEventListener("click",saveActualBalances);el("finalizePeriodButton").addEventListener("click",finalizePeriod);
+    el("exportPeriodXlsxButton")?.addEventListener("click",()=>exportTransactionsXlsx("period"));el("exportPeriodCsvButton").addEventListener("click",()=>{const p=selectedPeriod();downloadFile(`ACMS_Transaksi_${p.start}_${p.end}.csv`,transactionsToCsv(transactionsForPeriod()),"text/csv;charset=utf-8");});el("exportReportXlsxButton")?.addEventListener("click",()=>exportTransactionsXlsx("report"));el("exportReportCsvButton").addEventListener("click",()=>{const p=selectedPeriod();downloadFile(`ACMS_Laporan_Transaksi_${p.start}_${p.end}.csv`,transactionsToCsv(transactionsForPeriod()),"text/csv;charset=utf-8");});
+    el("deleteReportPeriodButton")?.addEventListener("click",deleteSelectedReportPeriod);
+    el("closePeriodDeleteModalButton")?.addEventListener("click",closePeriodDeleteModal);el("cancelPeriodDeleteButton")?.addEventListener("click",closePeriodDeleteModal);el("previewPeriodDeleteButton")?.addEventListener("click",previewPeriodDeletion);el("confirmPeriodDeleteButton")?.addEventListener("click",applyPeriodDeletion);
+    all('input[name="periodDeleteMode"]').forEach(input=>input.addEventListener("change",updatePeriodDeleteModeUi));el("periodDeleteFrom")?.addEventListener("change",updatePeriodDeleteModeUi);el("periodDeleteTo")?.addEventListener("change",updatePeriodDeleteModeUi);el("periodDeleteModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closePeriodDeleteModal();});
+    el("monthlyBalanceTable")?.addEventListener("input",event=>{if(!event.target.matches('[data-field="actual"]'))return;const row=event.target.closest("[data-balance-row]"),date=row?.querySelector('[data-field="actual-date"]');if(date&&!date.value&&event.target.value.trim()!=="")date.value=selectedPeriod().end;if(date&&event.target.value.trim()==="")date.value="";});
+    el("generalSettingsForm").addEventListener("submit",saveGeneralSettings);el("addAccountForm").addEventListener("submit",addAccount);el("addCategoryForm").addEventListener("submit",addCategory);el("addRecurringForm").addEventListener("submit",addRecurring);
+    el("closePeriodChangeModalButton")?.addEventListener("click",closePeriodChangeModal);el("cancelPeriodChangeButton")?.addEventListener("click",closePeriodChangeModal);el("applyPeriodChangeButton")?.addEventListener("click",applyPeriodChange);
+    el("periodChangeModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closePeriodChangeModal();});
+    el("periodChangeBalanceRows")?.addEventListener("change",event=>{const row=event.target.closest("[data-period-opening-row]");if(!row)return;const source=row.querySelector('[data-field="period-opening-source"]'),input=row.querySelector('[data-field="period-opening-value"]');if(event.target===source){if(source.value==="actual"&&row.dataset.actual!=="")input.value=row.dataset.actual;else if(source.value==="calculated")input.value=row.dataset.calculated;row.querySelector(".balance-source-note:last-child").textContent=sourceLabel(source.value);}});
+    el("periodChangeBalanceRows")?.addEventListener("input",event=>{if(!event.target.matches('[data-field="period-opening-value"]'))return;const row=event.target.closest("[data-period-opening-row]"),source=row?.querySelector('[data-field="period-opening-source"]');if(source){source.value="manual";row.querySelector(".balance-source-note:last-child").textContent=sourceLabel("manual");}});
+    el("newAccountIcon")?.addEventListener("change",updateNewAccountIconPreview);
+    el("newAccountLogoFile")?.addEventListener("change",event=>{try{validateLogoFile(event.target.files?.[0]);updateFileLabel(event.target,"Pilih logo sendiri (opsional)");}catch(error){event.target.value="";updateFileLabel(event.target,"Pilih logo sendiri (opsional)");toast(safeErrorText("ui.validation",error),"warning",6000);}});
+    el("acmsLogoFile")?.addEventListener("change",event=>{try{validateLogoFile(event.target.files?.[0]);updateFileLabel(event.target,"Pilih logo ACMS");}catch(error){event.target.value="";updateFileLabel(event.target,"Pilih logo ACMS");toast(safeErrorText("ui.validation",error),"warning",6000);}});
+    el("tab-settings").addEventListener("change",async event=>{
+      const iconSelect=event.target.closest('select[data-field="icon_key"]');
+      if(iconSelect){
+        iconSelect.dataset.catalogSelected="true";
+        const row=iconSelect.closest("[data-account-row]"),image=row?.querySelector('[data-role="account-logo-preview"]'),source=row?.querySelector('[data-role="account-logo-source"]'),key=iconSelect.value||"generic";
+        if(image){image.src=LOCAL_ICON_PATH(key);image.dataset.fallback=LOCAL_ICON_PATH("generic");}
+        if(source)source.textContent=`Logo bawaan dipilih: ${iconLabel(key)} — klik Simpan`;
+        return;
+      }
+      const input=event.target.closest('input[data-field="logo_file"]');
+      if(!input)return;
+      const row=input.closest("[data-account-row]");
+      const button=row?.querySelector('[data-action="upload-account-logo"]');
+      try{
+        const file=input.files?.[0]||null;
+        validateLogoFile(file);
+        updateFileLabel(input,"Pilih logo");
+        if(!file)return;
+        if(!button)throw new Error("Tombol unggah logo tidak ditemukan.");
+        await handleSettingsAction(button);
+      }catch(error){
+        input.value="";
+        updateFileLabel(input,"Pilih logo");
+        toast(safeErrorText("ui.validation",error),"warning",6000);
+      }
+    });
+    el("tab-settings").addEventListener("click",event=>{const b=event.target.closest("[data-action]");if(b)handleSettingsAction(b);});
+    window.addEventListener("acms:tab-change",()=>setTimeout(applyDemoReadOnlyUi,0));
+    window.addEventListener("acms:demo-mode-change",()=>setTimeout(applyDemoReadOnlyUi,0));
+  }
+
+  function buildCompanionFinanceSnapshot(){
+    const summary=summarizePeriod();
+    const period=summary.period;
+    const loadedRange=transactionRangeForPeriod(period);
+    const cloneRows=(rows)=>Array.isArray(rows)?rows.map(row=>({...row})):[];
+    return Object.freeze({
+      captured_at:new Date().toISOString(),
+      source:"acms-runtime",
+      network_refetch:false,
+      accounts:Object.freeze(cloneRows(state.accounts)),
+      categories:Object.freeze(cloneRows(state.categories)),
+      transactions:Object.freeze(cloneRows(state.transactions)),
+      period:Object.freeze({...period}),
+      periods:Object.freeze(sortedPeriods().map(item=>({...item}))),
+      loaded_transaction_range:Object.freeze({...loadedRange}),
+      summary:Object.freeze({
+        period:Object.freeze({...period}),
+        transactions:Object.freeze(cloneRows(summary.transactions)),
+        inflow:summary.inflow,
+        outflow:summary.outflow,
+        net:summary.net,
+        valuation:summary.valuation,
+        opening:summary.opening,
+        theoreticalClosing:summary.theoreticalClosing,
+        actualClosing:summary.actualClosing,
+        actualComplete:summary.actualComplete,
+        reportedClosing:summary.reportedClosing,
+        investment:summary.investment,
+        metrics:Object.freeze(summary.metrics.map(metric=>Object.freeze({
+          account:Object.freeze({id:metric.account.id,name:metric.account.name,kind:metric.account.kind,active:metric.account.active!==false}),
+          opening:metric.opening,externalIn:metric.externalIn,externalOut:metric.externalOut,transferIn:metric.transferIn,transferOut:metric.transferOut,
+          valuation:metric.valuation,theoretical:metric.theoretical,actual:metric.actual,actualDate:metric.actualDate,difference:metric.difference
+        })))
+      })
+    });
+  }
+
+  async function requestAIMaintainer(path,{method="GET",body=null,signal,unlockToken=maintainerUnlockToken}={}){
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const session=await state.api.ensureFreshSession();
+    const token=session?.access_token||"";
+    if(!token)throw new Error("Token sesi System Maintainer tidak tersedia.");
+    const headers={"Authorization":`Bearer ${token}`,"Accept":"application/json"};
+    if(unlockToken)headers["X-ACMS-Maintainer-Unlock"]=String(unlockToken);
+    const init={method:String(method||"GET").toUpperCase(),credentials:"same-origin",headers,signal};
+    if(body instanceof FormData)init.body=body;
+    else if(body!==null&&body!==undefined){headers["Content-Type"]="application/json";init.body=JSON.stringify(body);}
+    return fetch(String(path||"/api/maintainer-status"),init);
+  }
+
+  async function requestAdminChat(path="/api/admin-chat",{method="GET",body=null,signal}={}){
+    return requestAIMaintainer(path,{method,body,signal});
+  }
+
+  async function requestAmiChatVault(path="/api/ami-chat-vault",{method="GET",body=null,signal}={}){
+    return requestAIMaintainer(path,{method,body,signal,unlockToken:""});
+  }
+
+  async function requestCompanionMedia(formData,{signal}={}){
+    if(!(formData instanceof FormData))throw new Error("Payload media Companion tidak valid.");
+    return requestAIMaintainer("/api/companion-media",{method:"POST",body:formData,signal,unlockToken:""});
+  }
+
+
+  async function stepUpSystemMaintainer(password){
+    if(!state.user?.id||!state.user?.email||!state.api)throw new Error("Sesi Administrator tidak tersedia.");
+    const currentUserId=String(state.user.id),secret=String(password||"");
+    if(!secret)throw new Error("Sandi administrator wajib diisi.");
+    const fresh=await state.api.signIn(state.user.email,secret);
+    if(!fresh?.access_token||String(fresh?.user?.id||"")!==currentUserId)throw new Error("Step-up authentication tidak cocok dengan akun Administrator aktif.");
+    state.session=fresh;state.user=fresh.user;saveSession(fresh);
+    return Object.freeze({ok:true,user_id:currentUserId,verified_at:new Date().toISOString()});
+  }
+
+  async function unlockSystemMaintainer(password){
+    maintainerUnlockToken="";
+    await stepUpSystemMaintainer(password);
+    const response=await requestAIMaintainer("/api/maintainer-unlock",{method:"POST",unlockToken:""});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data?.ok||!/^[0-9a-f]{64}$/.test(String(data.unlock_token||"")))throw Object.assign(new Error(data?.error?.message||"System Maintainer belum dapat dibuka."),{status:response.status});
+    maintainerUnlockToken=String(data.unlock_token);
+    window.dispatchEvent(new CustomEvent("acms:system-maintainer-unlock-change",{detail:{unlocked:true}}));
+    return Object.freeze({ok:true,unlocked:true,verified_at:data.verified_at||new Date().toISOString()});
+  }
+
+  async function lockSystemMaintainer({notifyServer=false}={}){
+    const token=maintainerUnlockToken;maintainerUnlockToken="";
+    window.dispatchEvent(new CustomEvent("acms:system-maintainer-unlock-change",{detail:{unlocked:false}}));
+    if(notifyServer&&token){const response=await requestAIMaintainer("/api/maintainer-unlock",{method:"DELETE",unlockToken:token});if(!response.ok)throw new Error("Unlock System Maintainer belum dapat dicabut di server.");}
+    return Object.freeze({ok:true,locked:true});
+  }
+
+  async function requestCompanionChat(body,{contractVersion,signal}={}){
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const session=await state.api.ensureFreshSession();
+    const token=session?.access_token||"";
+    if(!token)throw new Error("Token sesi Companion tidak tersedia.");
+    return fetch("/api/companion-chat",{
+      method:"POST",
+      credentials:"same-origin",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":`Bearer ${token}`,
+        "X-ACMS-Companion-Contract":String(contractVersion||"")
+      },
+      body:JSON.stringify(body||{}),
+      signal
+    });
+  }
+
+  async function requestAccountFeaturePolicy({signal}={}){
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const session=await state.api.ensureFreshSession();
+    const token=session?.access_token||"";
+    if(!token)throw new Error("Token sesi kebijakan fitur tidak tersedia.");
+    const response=await fetch("/api/account-feature-policy",{method:"GET",credentials:"same-origin",signal,headers:{"Accept":"application/json","Authorization":`Bearer ${token}`}});
+    let data=null;try{data=await response.json();}catch{}
+    if(!response.ok){const error=new Error(data?.error?.message||`Kebijakan fitur HTTP ${response.status}`);error.status=response.status;error.details=data;throw error;}
+    return data||{ok:true};
+  }
+
+  async function requestLoginAppearancePreference({method="GET",body=null,signal}={}){
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const session=await state.api.ensureFreshSession();
+    const token=session?.access_token||"";
+    if(!token)throw new Error("Token sesi preferensi tampilan tidak tersedia.");
+    const verb=String(method||"GET").toUpperCase();
+    const headers={"Accept":"application/json","Authorization":`Bearer ${token}`};
+    const init={method:verb,credentials:"same-origin",cache:"no-store",signal,headers};
+    if(body!==null&&body!==undefined){headers["Content-Type"]="application/json";init.body=JSON.stringify(body);}
+    const response=await fetch("/api/account-login-appearance",init);
+    let data=null;try{data=await response.json();}catch{}
+    if(!response.ok){const error=new Error(data?.error?.message||`Preferensi tampilan HTTP ${response.status}`);error.status=response.status;error.details=data;throw error;}
+    return data||{ok:true};
+  }
+
+  async function requestBackgroundReminder(path,{body=null,signal}={}){
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async(session)=>{
+      const token=session?.access_token||"";if(!token)throw new Error("Token sesi background reminder tidak tersedia.");
+      const response=await fetch(String(path||"/api/background-reminder/status"),{
+        method:body===null||body===undefined?"GET":"POST",credentials:"same-origin",signal,
+        headers:{"Accept":"application/json","Authorization":`Bearer ${token}`,...(body===null||body===undefined?{}:{"Content-Type":"application/json"})},
+        body:body===null||body===undefined?undefined:JSON.stringify(body)
+      });
+      let data=null;try{data=await response.json();}catch{}
+      if(!response.ok){const error=new Error(data?.error?.message||`Background reminder HTTP ${response.status}`);error.status=response.status;error.details=data;throw error;}
+      return data||{ok:true};
+    });
+  }
+
+  window.ACMS_APP_BRIDGE=Object.freeze({
+    getCurrentUser:()=>demoBridgeUser(),
+    isDemoMode:()=>state.demoMode,
+    getDemoSandboxStats:()=>state.api?.__sandboxStats?{...state.api.__sandboxStats}:null,
+    restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},
+    notify:(message,type="success",duration=3500)=>toast(message,type,duration),
+    getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
+    getCategorySnapshot:()=>state.categories.map(c=>({...c})),
+    getRecurringSnapshot:()=>state.recurring.map(r=>({...r})),
+    getPeriodSnapshotCanonical,
+    getPeriodFinalizeDraftCanonical,
+    getCompanionFinanceSnapshot:()=>buildCompanionFinanceSnapshot(),
+    getActiveTab:()=>state.activeTab,
+    requestCompanionChat,
+    requestBackgroundReminder,
+    requestAccountFeaturePolicy,
+    requestLoginAppearancePreference,
+    requestAIMaintainer,
+    requestAmiChatVault,
+    requestCompanionMedia,
+    requestAdminChat,
+    stepUpSystemMaintainer,
+    unlockSystemMaintainer,
+    lockSystemMaintainer,
+    isSystemMaintainerUnlocked:()=>Boolean(maintainerUnlockToken),
+    removeAssets:(bucket,paths)=>{if(!state.api)throw new Error("Koneksi aset ACMS belum siap.");return state.api.removeAssets(bucket,paths);},
+    formatMoney:money,
+    getNetworkDateISO:()=>currentNetworkDateISO(),
+    createTransactionCanonical:(input={})=>createCanonicalTransaction(input),
+    createTreasuryCanonical:(input={})=>createCanonicalTreasury(input),
+    createCategoryCanonical:(input={})=>createCanonicalCategory(input),
+    createRecurringCanonical:(input={})=>createCanonicalRecurring(input),
+    updateTransactionCanonical:(input={})=>updateCanonicalTransaction(input),
+    deleteTransactionCanonical:(input={})=>deleteCanonicalTransaction(input),
+    restoreTransactionCanonical:(input={})=>restoreCanonicalTransaction(input),
+    updateTreasuryCanonical:(input={})=>updateCanonicalTreasury(input),
+    setTreasuryActiveCanonical:(input={})=>setCanonicalTreasuryActive(input),
+    updateCategoryCanonical:(input={})=>updateCanonicalCategory(input),
+    setCategoryActiveCanonical:(input={})=>setCanonicalCategoryActive(input),
+    deleteCategoryCanonical:(input={})=>deleteCanonicalCategory(input),
+    restoreCategoryCanonical:(input={})=>restoreCanonicalCategory(input),
+    updateRecurringCanonical:(input={})=>updateCanonicalRecurring(input),
+    deleteRecurringCanonical:(input={})=>deleteCanonicalRecurring(input),
+    restoreRecurringCanonical:(input={})=>restoreCanonicalRecurring(input),
+    setOpeningBalanceCanonical:(input={})=>setCanonicalOpeningBalance(input),
+    setActualBalanceCanonical:(input={})=>setCanonicalActualBalance(input),
+    exportTransactionsXlsxCanonical:(input={})=>exportTransactionsXlsxCanonical(input),
+    investmentValueBefore,
+    reloadData:(options={})=>loadAllData(options),
+    renderCurrentTab:()=>{renderCurrentTab();applySmartFitLogos();emitAppRender();},
+    invalidateReportDeletionStatus,
+    setTrustedSessionPersistence,
+    setTab
+  });
+
+  async function init(){bindEvents();initializeArborNavigationBase();
+    const authConfigError=validateAuthConfig();if(authConfigError){el("configErrorText").textContent=authConfigError;el("configErrorView").classList.remove("hidden");return;}
+    const dataConfigError=validateDataConfig();if(dataConfigError){el("configErrorText").textContent=dataConfigError;el("configErrorView").classList.remove("hidden");return;}
+    state.api=new AcmsHybridDataClient(CONFIG.supabaseUrl,CONFIG.supabasePublishableKey,CONFIG.neonDataApiUrl);
+    // helper omitted in class for backward compatibility
+    state.api.updateBy=async(table,column,value,patch)=>{const {data}=await state.api.restRequest(table,{method:"PATCH",query:{[column]:`eq.${value}`},body:patch,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data[0]:null;};
+    document.documentElement.dataset.acmsAuthRuntime="ready";
+    window.dispatchEvent(new CustomEvent("acms:auth-ready",{detail:{version:"LAUNCH-FINALIZATION-008-STAGE3",handlers_bound:true,auth_config_ready:true}}));
+    if(window.ACMSTrustedDevice?.shouldOfferStartup?.()){
+      await runTrustedPowerStartup();
+    }else{
+      showLoading("Memeriksa sesi login…");try{if(await restoreSession()){state.demoMode=loadDemoModeFlag();await enterAuthenticatedLauncher({silent:true});}else showLogin();}catch(error){
+        if(isExplicitSessionRejection(error)){clearSession();showLogin();toast(safeErrorText("session.restore",error,"Sesi belum dapat dipulihkan."),"error",8000);}
+        else if(state.session?.access_token&&state.session?.user?.id){
+          const expectedUserId=state.session.user.id;state.user=null;showLogin();
+          const finishRestoredVerification=async()=>{state.demoMode=loadDemoModeFlag();await enterAuthenticatedLauncher({silent:true});};
+          stagePendingAuthVerification({expectedUserId,onVerified:finishRestoredVerification,source:"login"});
+          const notice=el("loginNotice");if(notice){notice.textContent="Sesi tersimpan ditemukan, tetapi verifikasi jaringan belum selesai. ACMS akan melanjutkan saat online/fokus tanpa meminta atau mengirim ulang kata sandi.";notice.classList.remove("hidden");}
+        }else{showLogin();toast(safeErrorText("session.restore",error,"Sesi belum dapat dipulihkan."),"error",8000);}
+      }finally{hideLoading();}
+    }
+    const maintainAuthSession=()=>{if(!state.user||!state.session?.refresh_token||!state.api?.ensureFreshSession)return;state.api.ensureFreshSession().catch(error=>reportError("auth.session.maintenance",error));};
+    const resumePendingAuthVerification=({reset=false}={})=>{if(!pendingAuthVerification||!authRuntimeOnline())return false;return schedulePendingAuthVerificationRetry({immediate:true,reset});};
+    const announceAuthOffline=()=>{clearPendingAuthVerificationRetry({resetIndex:false});if(pendingAuthVerification)writePendingAuthNotice("Sesi tetap tersimpan. Arbor Vitae menunggu koneksi kembali untuk menyelesaikan verifikasi tanpa mengirim ulang kata sandi.");else{const registrationVisible=!el("registrationView")?.classList.contains("hidden"),loginVisible=!el("loginView")?.classList.contains("hidden"),node=registrationVisible?el("registrationNotice"):loginVisible?el("loginNotice"):null;if(node){node.textContent="Perangkat sedang offline. Tidak ada permintaan Auth baru yang akan dikirim sampai koneksi kembali.";node.classList.remove("hidden");}}};
+    const announceAuthOnline=()=>{if(pendingAuthVerification){writePendingAuthNotice("Koneksi kembali. Arbor Vitae sedang melanjutkan verifikasi sesi tanpa mengirim ulang kata sandi.");resumePendingAuthVerification({reset:true});return;}if(registrationResumeEmail&&!el("registrationView")?.classList.contains("hidden")){const notice=el("registrationNotice");if(notice){notice.textContent="Koneksi kembali tersedia. Tekan Lanjutkan Pendaftaran untuk memulihkan sesi akun yang sudah dibuat.";notice.classList.remove("hidden");}}};
+    setInterval(maintainAuthSession,4*60*1000);
+    window.addEventListener("offline",announceAuthOffline);
+    window.addEventListener("online",announceAuthOnline);
+    window.addEventListener("focus",()=>{maintainAuthSession();resumePendingAuthVerification();});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){maintainAuthSession();resumePendingAuthVerification();}});
+    setInterval(()=>{if(!state.user)return;refreshLogoAssetUrls({includeArchived:state.activeTab==="settings"}).then(renderBranding).catch(error=>reportError("storage.privateLogo.refresh",error));},45*60*1000);
+  }
+  window.addEventListener("afterprint",()=>document.body.classList.remove("printing-report"));
+  window.addEventListener("error",event=>{toast(safeErrorText("global.error",event?.error,"Terjadi kesalahan aplikasi."),"error",8000);while(state.loadingCount)hideLoading();});window.addEventListener("unhandledrejection",event=>{toast(safeErrorText("global.unhandledrejection",event?.reason,"Terjadi kesalahan tidak terduga."),"error",8000);while(state.loadingCount)hideLoading();});
+  init();
+})();

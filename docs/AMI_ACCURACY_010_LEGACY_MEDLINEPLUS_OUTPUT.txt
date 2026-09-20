@@ -1,0 +1,33 @@
+PASS MAP-001 extracts Indonesian concept from full sentence without sending full conversation
+PASS MAP-002 extracts only medical concept even if unrelated identifier-like text surrounds it
+PASS MAP-003 maps HbA1c
+PASS MAP-003B prefers compound dengue concept over generic fever
+PASS MAP-004 refuses broad text with no recognized safe concept
+PASS ROUTE-001 general fever education requests MedlinePlus enrichment
+PASS ROUTE-002 personal AKG calculation skips MedlinePlus
+PASS ROUTE-003 source detail request does not re-query MedlinePlus
+PASS ROUTE-004 freshness-sensitive treatment query stays with current-search router
+PASS EVID-001 converts MedlinePlus response to canonical evidence
+PASS EVID-002 preserves local evidence before adding MedlinePlus
+PASS EVID-003 canonical merged context preserves URL and provenance
+PASS CITE-001 Transparent shows local book and MedlinePlus actually used
+PASS CITE-001B Transparent does not hide MedlinePlus behind a truncated source count
+PASS CITE-002 Hybrid hides MedlinePlus and shows books only
+FAIL CITE-003 Generic hides source identities The expression evaluated to a falsy value:
+
+  assert.ok(/(?:Berdasarkan bahan rujukan Ami|📚 Sumber: bahan rujukan Ami)/i.test(generic))
+
+PASS CITE-004 Off hides all identities
+PASS BIB-001 Transparent full list includes 25 local entries plus MedlinePlus and PubMed
+PASS BIB-002 Hybrid bibliography never exposes MedlinePlus
+PASS BIB-003 Off bibliography never exposes MedlinePlus
+[AMI_CHAT_VAULT] persistence unavailable AMI_CHAT_VAULT_BRIDGE_MISSING
+PASS TURN-003 runtime source follow-up reuses Worker-merged MedlinePlus evidence without reranking
+PASS WIRE-001 Companion chat invokes MedlinePlus enrichment before provider request
+PASS WIRE-002 Companion response returns canonical turn evidence and MedlinePlus provenance
+PASS TURN-001 provider preserves Ami evidence envelope returned by Worker
+PASS TURN-002 Ami stores Worker merged evidence for exact source follow-up on next turn
+PASS CACHE-001 provider cache-bust updated
+PASS CACHE-002 Ami chat cache-bust updated
+
+RESULT 26 PASS / 1 FAIL

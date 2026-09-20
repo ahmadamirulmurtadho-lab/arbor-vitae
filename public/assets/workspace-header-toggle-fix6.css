@@ -1,0 +1,89 @@
+/* ACMS R7 FIX6 / FIX9 RC6 — Independent header visibility controls.
+ * Header 1 = topbar identity (logo + app name/subtitle).
+ * Header 2 = workspace period header (active period + previous/next + current period).
+ * Main navigation is never controlled by these preferences.
+ */
+
+body[data-topbar-header-visible="false"] #appView .topbar {
+  display:none !important;
+}
+
+body[data-workspace-header-visible="false"] #appView .workspace-header {
+  display:none !important;
+}
+
+body[data-workspace-header-visible="false"] #appView .tabs,
+body[data-topbar-header-visible="false"] #appView .tabs {
+  margin-top:0 !important;
+}
+
+body[data-workspace-header-visible="false"] #appView .main,
+body[data-topbar-header-visible="false"] #appView .main {
+  row-gap:12px;
+}
+
+.workspace-header-visibility-setting {
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+}
+
+.workspace-header-visibility-setting > strong {
+  display:block;
+  margin-bottom:10px;
+  font-size:.92rem;
+}
+
+.workspace-header-visibility-setting .inline-check {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 6px;
+  font-weight:700;
+}
+
+.workspace-header-visibility-setting .inline-check + .field-help {
+  margin:0 0 12px;
+}
+
+.workspace-header-visibility-setting .inline-check input {
+  width:18px;
+  height:18px;
+  margin:0;
+  flex:0 0 auto;
+}
+
+body[data-anime-theme-active] .workspace-header-visibility-setting,
+body[data-acms-theme="senja"] .workspace-header-visibility-setting,
+body[data-acms-theme="feminina"] .workspace-header-visibility-setting {
+  color:var(--text) !important;
+  border-color:var(--anime-package-border,var(--line)) !important;
+  background:linear-gradient(150deg,var(--anime-package-surface-a,var(--panel)),var(--anime-package-surface-b,var(--panel-strong))) !important;
+}
+
+body[data-anime-theme-active] .workspace-header-visibility-setting .field-help,
+body[data-acms-theme="senja"] .workspace-header-visibility-setting .field-help,
+body[data-acms-theme="feminina"] .workspace-header-visibility-setting .field-help {
+  color:var(--muted) !important;
+}
+
+/* Mobile session controls move out of the topbar and into Pengaturan > Logout. */
+.mobile-session-actions { display:none; }
+
+@media screen and (max-width:980px) {
+  .topbar .user-controls { display:none !important; }
+  .mobile-session-actions {
+    display:block;
+    padding:14px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:color-mix(in srgb,var(--panel) 88%,transparent);
+  }
+  .logout-settings-title {
+    display:block;
+    margin-bottom:6px;
+    font-size:1rem;
+    font-weight:850;
+  }
+}

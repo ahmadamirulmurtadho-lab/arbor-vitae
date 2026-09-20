@@ -1,0 +1,11 @@
+{
+  "qa_id": "AM1-RUNTIME-QA-2026-08-19",
+  "candidate": "ACMS_R12_AM1_AI_MAINTAINER_COMPANION_MAPPER_CANDIDATE_2026-08-19.zip",
+  "status": "RUNTIME_HARNESS_PASS_WITH_CLOUDFLARE_CLI_LIMITATION",
+  "runtime_harness": {"pass":12,"fail":0,"total":12},
+  "regression": {"am1_static":"PASS","bug_comp_004":"7/7 PASS"},
+  "capability_snapshot": {"registered":69,"active":62,"browser_provider_aliases":62,"worker_tools":62,"contract_aligned":true},
+  "security": {"founder_gate_fail_closed":true,"non_founder_denied":true,"cross_origin_denied":true,"missing_token_denied":true,"gemini_payload_has_tools":false,"maintainer_mode":"read_only_companion_mapper"},
+  "persona_availability": {"fifi_local_fallback":true,"fafa_local_fallback":false,"fafa_provider_dependent":true},
+  "limitation": "Wrangler/npm dependency installation timed out in the QA sandbox, so Cloudflare Wrangler dry-run/dev boot was not verified in this environment. Worker and browser runtime paths were executed directly with external Supabase/Gemini calls mocked."
+}

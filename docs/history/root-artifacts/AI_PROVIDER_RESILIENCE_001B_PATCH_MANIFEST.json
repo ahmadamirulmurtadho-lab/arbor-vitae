@@ -1,0 +1,37 @@
+{
+  "work_package": "AI_PROVIDER_RESILIENCE_001B",
+  "date": "2026-08-23",
+  "parent_sha256": "59c4a253cfb74eec7f29645ab569deb83c15fd122ac5f2f44e0bf11c962fa98a",
+  "purpose": "Add a Cloudflare Workers AI adapter and official AI binding in shadow-only synthetic-probe mode without changing the existing Gemini Companion route.",
+  "runtime_changes": [
+    {
+      "file": "worker/ai/providers/cloudflare-workers-ai.js",
+      "change": "new Workers AI canonical adapter; shadow-only; consent fail-closed; tool requests rejected"
+    },
+    {
+      "file": "worker/ai/provider-contract.js",
+      "change": "registry v1.2; Workers AI adapter implemented-shadow metadata; route remains disabled"
+    },
+    {
+      "file": "worker/index.js",
+      "change": "Administrator synthetic Workers AI probe and registry observability; Companion route unchanged"
+    },
+    {
+      "file": "wrangler.jsonc",
+      "change": "add AI binding and non-secret shadow-model variable"
+    }
+  ],
+  "tests_added": [
+    "tests/AI_PROVIDER_RESILIENCE_001B_harness.mjs"
+  ],
+  "database_impact": "none",
+  "auth_rls_impact": "none",
+  "privacy": "no Companion/user traffic to Workers AI; fixed synthetic Administrator probes only; PRIV-AI-001 remains required before real traffic",
+  "routing": {
+    "current_primary": "gemini",
+    "provider_router_enabled": false,
+    "fallback_execution_enabled": false,
+    "workers_ai_route_enabled": false
+  },
+  "rollback": "Restore worker/ai/provider-contract.js, worker/index.js, and wrangler.jsonc from exact parent; delete worker/ai/providers/cloudflare-workers-ai.js and 001B test/docs. No DB rollback."
+}

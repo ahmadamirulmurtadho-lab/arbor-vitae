@@ -1,0 +1,22 @@
+{
+  "id": "TREASURY-SLIDE-HEADER-CLEANUP-001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_TREASURY_SLIDE_HEADING_REMOVE_001_CANDIDATE_2026-08-21.zip",
+  "parent_sha256": "6cda8123ea9a7438d22ade5766464da1c87697ed6ee47d14853f1e0d4f313c1e",
+  "production_changes": [
+    "public/index.html",
+    "public/assets/dashboard-r7-hotfix4.js",
+    "public/assets/dashboard-order-hotfix7j.css"
+  ],
+  "files": {
+    "public/index.html": "fa3a85c6d1a66368d6d4714cf9a80e89bcdf7d76f6d8f0f17fac2ee57c6ae2a3",
+    "public/assets/dashboard-r7-hotfix4.js": "80010d4f39e39081914d54e9b5316aa6b2cf0c51cb9d63b174139af648f57973",
+    "public/assets/dashboard-order-hotfix7j.css": "e14ce88178397b4e87c8a0812d3c9e29797043c73fae5ef666e2ddee6a26f141",
+    "tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs": "ca90525840658fa5ee53ef30856ac186909e407a7549f886ec4d8061e7e53021",
+    "TREASURY_SLIDE_HEADER_CLEANUP_001_QA_2026-08-21.md": "c73deb77aad3a4ab1c0e07f2e21fafe4aef2df06625147e3e1094f0b518d64a4"
+  },
+  "db_change": false,
+  "rls_change": false,
+  "invite_change": false,
+  "runtime_qa": "NOT_RUN"
+}

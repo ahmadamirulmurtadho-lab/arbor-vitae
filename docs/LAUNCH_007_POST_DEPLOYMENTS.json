@@ -1,0 +1,17 @@
+{
+  "id": "fb1771ba-05fc-45ad-8965-85c8d0d48490",
+  "source": "wrangler",
+  "strategy": "percentage",
+  "author_email": "dr.amirul.growth.area@gmail.com",
+  "annotations": {
+    "workers/triggered_by": "deployment"
+  },
+  "versions": [
+    {
+      "version_id": "2602aa24-c0e4-4d48-8903-ed76b7e9dd7f",
+      "percentage": 100
+    }
+  ],
+  "created_on": "2026-08-30T13:50:06.081489Z"
+}
+

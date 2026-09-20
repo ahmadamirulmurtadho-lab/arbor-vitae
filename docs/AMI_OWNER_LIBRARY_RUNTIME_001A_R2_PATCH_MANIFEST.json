@@ -1,0 +1,37 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001A_R2_CITATION_INTENT_CLEAN_UX",
+  "date": "2026-08-24",
+  "parent": "AMI_OWNER_LIBRARY_RUNTIME_001A_R1_CITATION_RELEVANCE",
+  "founder_acc": true,
+  "production_changes": [
+    {
+      "file": "public/assets/companion-ami-chat.js",
+      "parent_sha256": "145b3cf390a35245ec1d480526dc6e158fd3f6fd8975ecedbfae7fa04b4da371",
+      "candidate_sha256": "3544a96cdd5e3d3150ad6c05351e96416b42f56610d2872fbba3043453b90b84",
+      "area": "Ami client",
+      "reason": "knowledge-intent gate for casual vs medical/source turns"
+    },
+    {
+      "file": "worker/index.js",
+      "parent_sha256": "59f572c00782be884e6cbba0cb0ba1bba3ca7f74de2b51d71b0d6e1d714f5897",
+      "candidate_sha256": "496ab471982606467375977fd9ebc7c846acb64eec201aaaaaadf60b99ade9cc",
+      "area": "Ami Worker",
+      "reason": "server intent guard, single grouped citation renderer, citation cleanup, plain-text markdown cleanup"
+    },
+    {
+      "file": "public/index.html",
+      "parent_sha256": "1a0d1dfbecc1d03083afdc0f5d7c75d8c4a422f7b7f7fe7f9c0d077487495e9c",
+      "candidate_sha256": "38cc801d4954215e4220d79ec1772ddd68f2cef290b759a25d8ba6ed81a190f1",
+      "area": "asset cache",
+      "reason": "R2 cache-bust only"
+    }
+  ],
+  "canonical_owner_library": {
+    "changed": false,
+    "tree_sha256": "6ea80209a64589acae334148afd727390ee325596df87e6345c32b5decc338a6",
+    "files": 1592,
+    "bytes": 46195728
+  },
+  "rollback_live_version_id": "22c1a2ab-c2a7-4d25-a9b9-cd9c0860aad1",
+  "deployment_status": "NOT_DEPLOYED"
+}

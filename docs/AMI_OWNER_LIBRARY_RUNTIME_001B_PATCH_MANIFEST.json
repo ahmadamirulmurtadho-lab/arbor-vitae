@@ -1,0 +1,45 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001B",
+  "date": "2026-08-25",
+  "baseline_sha256": "15dbbf450366801e4d60d6c7d9860d027e0a3d41b704cc459f18c073258b6aeb",
+  "production_changes": [
+    {
+      "path": "public/assets/ami-owner-library-v1/manifest.json",
+      "change": "expanded source registry JSON_001–010 and transparent locator policy"
+    },
+    {
+      "path": "public/assets/ami-owner-library-v1/integrity.json",
+      "change": "expanded integrity/provenance metadata"
+    },
+    {
+      "path": "public/assets/ami-owner-library-v1/terms/*.json",
+      "change": "64 retrieval buckets recalculated for expanded corpus"
+    },
+    {
+      "path": "public/assets/ami-owner-library-v1/shards/s136..s372/**",
+      "change": "3,721 new derived text/unit shards"
+    },
+    {
+      "path": "public/assets/companion-ami-knowledge.js",
+      "change": "runtime 008–010 loading, non-PDF locators, printed-page-first transparent citations, date-sensitive safety"
+    },
+    {
+      "path": "worker/index.js",
+      "change": "preserve locator metadata, transparent source decoration, source catalog capacity 450, JSON 001–010 prompt contract"
+    },
+    {
+      "path": "public/index.html",
+      "change": "cache-bust companion-ami-knowledge runtime marker"
+    }
+  ],
+  "preserved": {
+    "old_owner_shards": "1526/1526 byte-identical",
+    "database": true,
+    "rls": true,
+    "auth": true,
+    "treasury": true,
+    "payment_subscription": true,
+    "owner_library_json_001_007_content": true
+  },
+  "rollback": "restore exact COMP-UX-004 baseline package"
+}

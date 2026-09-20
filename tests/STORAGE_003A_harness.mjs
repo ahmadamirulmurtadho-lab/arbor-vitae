@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
+const html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+const worker=fs.readFileSync(path.join(root,'worker/index.js'),'utf8');
+const js=fs.readFileSync(path.join(root,'public/assets/system-maintainer-storage-health.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'public/assets/styles.css'),'utf8');
+const wrangler=fs.readFileSync(path.join(root,'wrangler.jsonc'),'utf8');
+const checks=[];const ok=(name,cond)=>{assert.ok(cond,name);checks.push(name);console.log(`PASS — ${name}`);};
+
+ok('corrective build marker advanced to A10S1R1',html.includes('data-acms-build="A10S1R1"'));
+ok('System Maintainer navigation exposes Infrastructure Capacity',html.includes('data-system-maintainer-card-target="systemMaintainerCardStorageHealth"')&&html.includes('Kapasitas Infrastruktur'));
+ok('Storage Health card exists and is read-only in copy',html.includes('id="systemMaintainerCardStorageHealth"')&&html.includes('Observability read-only kapasitas cloud'));
+ok('Neon, R2, Supabase provider surfaces exist',/storageHealthNeonValue/.test(html)&&/storageHealthR2Value/.test(html)&&/storageHealthSupabaseValue/.test(html));
+ok('customer headroom surface exists',html.includes('id="storageHealthHeadroom"'));
+ok('frontend module is loaded with STORAGE-003A-R1 cache marker',html.includes('./assets/system-maintainer-storage-health.js?v=storage-003a-r1'));
+ok('frontend calls only Administrator storage endpoint',js.includes('PATH="/api/maintainer-storage-health"')&&js.includes('requestAIMaintainer(PATH,{method:"GET"})'));
+ok('R1 uses canonical app bridge exported by app.js',js.includes('window.ACMS_APP_BRIDGE')&&!js.includes('window.ACMSAIMaintainerBridge'));
+ok('R1 exposes HTTP status on telemetry failure',js.includes('(HTTP ${response.status})'));
+ok('frontend contains no Neon management secret name',!js.includes('ACMS_NEON_MANAGEMENT_API_KEY'));
+ok('frontend contains no provider secret values',!/(service_role|private key|database password)/i.test(js));
+ok('worker defines STORAGE-003A',worker.includes('const STORAGE_HEALTH_WORK_PACKAGE = "STORAGE-003A"'));
+ok('worker route exists',worker.includes('url.pathname === "/api/maintainer-storage-health"'));
+ok('handler requires Administrator authorization',/async function handleMaintainerStorageHealth[\s\S]*?authorizedMaintainerUser\(request,env\)/.test(worker));
+ok('handler explicitly declares read-only and no auto deletion',worker.includes('read_only:true,automatic_cleanup:false,automatic_deletion:false'));
+ok('threshold policy matches blueprint',worker.includes('observe:70, warning:85, critical:95'));
+ok('R2 usage is measured through bucket list metadata',worker.includes('source:"live_r2_bucket_scan"')&&worker.includes('env.ACMS_USER_ASSETS.list(args)'));
+ok('R2 scan is bounded',worker.includes('while(pages<25)'));
+ok('Neon live adapter is optional and server-side',worker.includes('env.ACMS_NEON_MANAGEMENT_API_KEY')&&worker.includes('live_neon_management_api'));
+ok('Neon fallback is explicitly an audited snapshot',worker.includes('source:"audited_snapshot"')&&worker.includes('live_requirement:"ACMS_NEON_MANAGEMENT_API_KEY"'));
+ok('Supabase usage snapshot and live auth reachability are distinguished',worker.includes('auth_users_source:"audited_snapshot"')&&worker.includes('auth_reachability_source'));
+ok('headroom is explicitly preliminary and capped to 70 percent target',worker.includes('status:"PRELIMINARY"')&&worker.includes('STORAGE_HEALTH_SAFE_TARGET_PERCENT = 70'));
+ok('privacy contract says aggregated metadata only',worker.includes('aggregated_metadata_only:true')&&worker.includes('transaction_contents_read:false')&&worker.includes('health_profile_contents_read:false'));
+ok('storage health segment does not delete R2 objects',!worker.slice(worker.indexOf('function storageHealthStatus'),worker.indexOf('async function handleMaintainerStatus')).includes('.delete('));
+ok('Neon project ID is server config, not secret',wrangler.includes('"ACMS_NEON_PROJECT_ID": "small-term-68708547"'));
+ok('CSS includes responsive storage grid',css.includes('.storage-health-grid')&&css.includes('@media(max-width:960px){.storage-health-grid{grid-template-columns:1fr}}'));
+
+console.log(`STORAGE-003A targeted static contract: ${checks.length}/${checks.length} PASS`);

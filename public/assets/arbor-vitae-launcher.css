@@ -1,0 +1,497 @@
+/* ARBOR-VITAE-BETA-VISUAL-CONTINUITY-006
+   Founder scope: Arbor Vitae auth identity + Senja launcher + service-return navigation. */
+
+#launcherView,
+#learningActivationView,
+#learningWorkspaceView{
+  box-sizing:border-box;
+  min-height:100dvh;
+  position:relative;
+  z-index:1;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:#21170f!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+
+#launcherView[data-login-background="masculina"],
+#learningActivationView[data-login-background="masculina"],
+#learningWorkspaceView[data-login-background="masculina"]{
+  background-image:url("./anime/masculina/experience-background-approved.png")!important;
+}
+
+#launcherView[data-login-background="feminina"],
+#learningActivationView[data-login-background="feminina"],
+#learningWorkspaceView[data-login-background="feminina"]{
+  background-image:url("./anime/feminina/experience-background-approved.png")!important;
+}
+
+#launcherView[data-login-background="museum"],
+#learningActivationView[data-login-background="museum"],
+#learningWorkspaceView[data-login-background="museum"]{
+  background-image:var(--acms-custom-background,url("./acms-background.jpg"))!important;
+}
+
+.arbor-launcher-screen::before{
+  content:none;
+  display:none;
+  background:none!important;
+  opacity:0!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+.arbor-launcher-screen::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  opacity:0!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+
+.arbor-launcher-screen{
+  align-items:center;
+  justify-content:center;
+  padding:clamp(18px,3vw,42px);
+  color:#fff;
+}
+
+.arbor-launcher-shell{
+  width:min(100%,1040px);
+  min-height:min(76dvh,700px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  position:relative;
+  z-index:3;
+  padding:clamp(18px,3vw,36px);
+}
+
+.arbor-launcher-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:clamp(22px,4vw,44px);
+  text-shadow:0 2px 18px rgba(0,0,0,.45);
+}
+
+.arbor-launcher-heading{max-width:590px;}
+.arbor-launcher-kicker{
+  margin:0 0 6px;
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#e9f8f3;
+}
+.arbor-launcher-header h1,
+.arbor-learning-header h1{
+  margin:0;
+  font-size:clamp(2rem,4.5vw,3.65rem);
+  letter-spacing:-.045em;
+  line-height:1;
+}
+.arbor-launcher-welcome{
+  margin:10px 0 0;
+  color:rgba(255,255,255,.88);
+  line-height:1.55;
+}
+.arbor-logout-button{
+  flex:0 0 auto;
+  width:50px;
+  height:50px;
+  min-width:50px;
+  padding:0!important;
+  display:grid!important;
+  place-items:center;
+  border-radius:999px!important;
+  background:rgba(10,14,18,.44)!important;
+  color:#fff!important;
+  border-color:rgba(255,255,255,.32)!important;
+  backdrop-filter:blur(12px);
+}
+.arbor-logout-button:hover,.arbor-logout-button:focus-visible{transform:translateY(-2px);background:rgba(10,14,18,.58)!important;}
+.arbor-power-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+
+.arbor-service-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(18px,3vw,34px);
+  width:min(100%,760px);
+  margin-inline:auto;
+}
+
+.arbor-service-logo-button{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:#fff;
+  cursor:pointer;
+  min-width:0;
+  padding:8px;
+  display:grid;
+  justify-items:center;
+  gap:10px;
+  text-align:center;
+  font:inherit;
+  border-radius:24px;
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.arbor-service-logo-button:hover,
+.arbor-service-logo-button:focus-visible{
+  transform:translateY(-4px);
+  background:rgba(255,255,255,.10);
+  box-shadow:0 18px 44px rgba(0,0,0,.16);
+  outline:2px solid rgba(255,255,255,.72);
+  outline-offset:3px;
+}
+.arbor-service-logo-frame{
+  width:min(100%,250px);
+  min-height:250px;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+  border-radius:24px;
+  background:transparent;
+  box-shadow:none;
+  transition:box-shadow .18s ease;
+}
+.arbor-service-logo-frame img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+.arbor-service-logo-frame-learning img{
+  width:min(100%,230px);
+  border-radius:20px;
+  box-shadow:0 18px 46px rgba(0,0,0,.24);
+}
+.arbor-service-logo-frame-acms img{
+  width:min(100%,230px);
+  border-radius:20px;
+  box-shadow:0 18px 46px rgba(0,0,0,.24);
+}
+.arbor-service-name{
+  font-size:clamp(1.05rem,2vw,1.3rem);
+  font-weight:800;
+  text-shadow:0 2px 12px rgba(0,0,0,.58);
+}
+.arbor-service-status{
+  min-height:2.7em;
+  max-width:280px;
+  font-size:.84rem;
+  line-height:1.35;
+  color:rgba(255,255,255,.84);
+  text-shadow:0 2px 10px rgba(0,0,0,.58);
+}
+.arbor-service-logo-button-locked .arbor-service-logo-frame-learning{
+  filter:saturate(.82) brightness(.94);
+}
+.arbor-service-logo-button-locked .arbor-service-logo-frame-acms{
+  filter:saturate(.82) brightness(.94);
+}
+.arbor-launcher-footnote{
+  width:min(100%,720px);
+  margin:clamp(24px,4vw,38px) auto 0;
+  text-align:center;
+  font-size:.82rem;
+  line-height:1.5;
+  color:rgba(255,255,255,.74);
+  text-shadow:0 2px 12px rgba(0,0,0,.62);
+}
+
+/* Launcher Anime uses the same built-in Anime package as the login surface.
+   It is intentionally independent from the ACMS app rail so leaving a service
+   does not create an app-level foreground dependency. */
+.arbor-launcher-anime-stage{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+}
+.arbor-launcher-anime-stage[hidden],
+.arbor-launcher-anime-stage.hidden{display:none!important;}
+.arbor-launcher-anime-character{
+  --arbor-anime-x:0px;
+  --arbor-anime-y:0px;
+  position:absolute;
+  left:clamp(18px,6vw,90px);
+  bottom:0;
+  width:clamp(150px,18vw,290px);
+  height:min(78dvh,660px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  transform:translate3d(var(--arbor-anime-x),var(--arbor-anime-y),0);
+  pointer-events:auto;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  filter:drop-shadow(0 16px 28px rgba(0,0,0,.28));
+  transition:filter .16s ease;
+}
+.arbor-launcher-anime-character.is-dragging{
+  cursor:grabbing;
+  filter:drop-shadow(0 18px 32px rgba(0,0,0,.4));
+}
+.arbor-launcher-anime-image{
+  display:block;
+  width:auto;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  user-select:none;
+}
+
+/* Learning activation/workspace keeps a focused small surface while sharing
+   the same Senja background; the large dark launcher panel is intentionally gone. */
+.arbor-launcher-card.arbor-learning-card{
+  width:min(100%,680px);
+  position:relative;
+  z-index:3;
+  padding:clamp(22px,4vw,34px);
+  border:1px solid rgba(255,255,255,.32);
+  border-radius:22px;
+  background:rgba(249,246,239,.92);
+  box-shadow:0 24px 70px rgba(0,0,0,.26);
+  color:#132333;
+  backdrop-filter:blur(12px);
+}
+.arbor-learning-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:22px;
+}
+.arbor-learning-header .arbor-launcher-kicker{color:#2d6d67;text-shadow:none;}
+.arbor-learning-header .arbor-launcher-welcome{color:#4e5f67;text-shadow:none;}
+.arbor-learning-mark{
+  flex:0 0 auto;
+  width:clamp(92px,20vw,145px);
+  height:auto;
+  border-radius:18px;
+  background:#fff;
+}
+.arbor-learning-form{display:grid;gap:16px;}
+.arbor-learning-form label{display:grid;gap:7px;font-weight:700;color:#1d2c36;}
+.arbor-learning-form input{
+  width:100%;
+  box-sizing:border-box;
+  background:#fff;
+  border:1px solid #b8c8c4;
+  border-radius:10px;
+  color:#132820;
+  font:inherit;
+  padding:12px;
+}
+
+/* Auth branding is global Arbor Vitae; account-personalized ACMS branding
+   remains inside the ACMS service after launch. */
+#loginView .login-brand-mark.arbor-auth-brand-mark,
+#registrationView .login-brand-mark.arbor-auth-brand-mark{
+  width:92px!important;
+  height:92px!important;
+  flex:0 0 92px!important;
+  background:#fff!important;
+  border-radius:18px!important;
+  overflow:hidden;
+}
+#loginView .login-brand-mark.arbor-auth-brand-mark img,
+#registrationView .login-brand-mark.arbor-auth-brand-mark img{
+  width:92px!important;
+  height:92px!important;
+  max-width:none!important;
+  max-height:none!important;
+  padding:4px!important;
+  object-fit:contain!important;
+}
+
+@media (max-width:899px){
+  .arbor-launcher-shell{justify-content:flex-start;padding-top:clamp(72px,10vh,110px);}
+  .arbor-launcher-anime-character{
+    left:-10px;
+    width:clamp(118px,31vw,190px);
+    height:min(50dvh,430px);
+    opacity:.98;
+  }
+  .arbor-service-grid{width:min(100%,630px);gap:16px;}
+  .arbor-service-logo-frame{width:min(100%,220px);min-height:220px;}
+}
+
+@media (max-width:640px){
+  #loginView .login-brand-mark.arbor-auth-brand-mark,
+  #registrationView .login-brand-mark.arbor-auth-brand-mark{
+    width:72px!important;
+    height:72px!important;
+    flex-basis:72px!important;
+  }
+  #loginView .login-brand-mark.arbor-auth-brand-mark img,
+  #registrationView .login-brand-mark.arbor-auth-brand-mark img{
+    width:72px!important;
+    height:72px!important;
+  }
+  .arbor-launcher-screen{padding:14px;overflow:auto;}
+  .arbor-launcher-shell{min-height:100dvh;padding:68px 8px 28px;}
+  .arbor-launcher-header{align-items:flex-start;gap:14px;margin-bottom:20px;}
+  .arbor-launcher-header h1{font-size:2.25rem;}
+  .arbor-launcher-welcome{font-size:.9rem;}
+  .arbor-logout-button{font-size:.86rem;padding:9px 12px;}
+  .arbor-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .arbor-service-logo-button{padding:6px;gap:8px;}
+  .arbor-service-logo-frame{width:100%;min-height:150px;border-radius:18px;}
+  .arbor-service-logo-frame-learning img{width:min(100%,145px);border-radius:15px;}
+  .arbor-service-logo-frame-acms img{width:min(100%,145px);border-radius:15px;}
+  .arbor-service-name{font-size:.95rem;}
+  .arbor-service-status{font-size:.73rem;min-height:3.2em;}
+  .arbor-launcher-footnote{font-size:.74rem;margin-top:22px;}
+  .arbor-launcher-anime-character{
+    left:-26px;
+    width:clamp(98px,30vw,145px);
+    height:min(39dvh,330px);
+    opacity:.94;
+  }
+  .arbor-launcher-card.arbor-learning-card{margin-block:20px;padding:20px;border-radius:18px;}
+  .arbor-learning-header{gap:8px;}
+  .arbor-learning-header h1{font-size:2rem;}
+  .arbor-learning-mark{width:88px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .arbor-service-logo-button{transition:none;}
+  .arbor-launcher-anime-character{transition:none;}
+}
+
+/* Learning Experience 011: opaque, standalone surface; launcher styling stays above. */
+.arbor-public-learning-entry{margin-top:8px;}
+.arbor-public-learning-note{margin:8px 0 2px;text-align:center;font-size:.78rem;}
+#learningWorkspaceView,#learningActivationView{
+  background:#087cc1!important;
+  color:#123047;
+  padding:0;
+  align-items:start;
+  align-content:start;
+  min-height:100dvh;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+#learningWorkspaceView[data-login-background],#learningActivationView[data-login-background]{background-image:none!important;}
+#learningWorkspaceView *,#learningActivationView *{box-sizing:border-box;}
+.arbor-learning-public-shell{
+  width:min(100%,1160px);
+  min-width:0;
+  min-height:100dvh;
+  margin:auto;
+  padding:24px 36px 20px;
+  position:relative;
+  z-index:3;
+}
+.arbor-learning-public-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid #ffffff40;}
+.arbor-learning-brand{display:flex;align-items:center;gap:12px;min-width:0;}
+.arbor-learning-public-header .arbor-learning-mark{width:48px;height:48px;object-fit:contain;border-radius:12px;background:white;flex:none;}
+.arbor-learning-public-header .arbor-launcher-kicker{color:#def4ff;font-size:.65rem;margin:0 0 4px;text-shadow:none;letter-spacing:.15em;}
+.arbor-learning-public-header h1{font-size:1.2rem;letter-spacing:-.025em;line-height:1.25;color:white;margin:0;}
+.arbor-learning-back,.arbor-learning-home{appearance:none;font:inherit;font-weight:650;cursor:pointer;min-height:44px;border:1px solid #ffffff70;border-radius:12px;color:white;background:transparent;padding:10px 15px;flex:none;}
+.arbor-learning-back:hover,.arbor-learning-home:hover{background:#ffffff18;}
+.arbor-learning-welcome{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:230px;padding:28px 0 20px;color:white;}
+.arbor-learning-welcome h2{font-size:clamp(1.9rem,3.4vw,2.8rem);line-height:1.16;letter-spacing:-.045em;margin:10px 0 14px;color:white;}
+.arbor-learning-welcome p{max-width:450px;margin:0;font-size:.94rem;line-height:1.65;color:#e5f5ff;}
+.arbor-learning-welcome .arbor-learning-eyebrow{color:#e0f4ff!important;}
+.arbor-learning-character{width:190px;height:210px;flex:none;position:relative;overflow:hidden;}
+.arbor-learning-character img{height:100%;width:100%;object-fit:contain;object-position:bottom;display:block;}
+.arbor-learning-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;}
+.arbor-learning-section-heading h2{color:white;font-size:1.1rem;margin:0;letter-spacing:-.02em;}
+.arbor-learning-home{min-height:44px;padding:8px 13px;font-size:.82rem;border-color:transparent;}
+.arbor-learning-primary-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px;}
+.arbor-learning-nav-card{appearance:none;min-width:0;border:2px solid transparent;border-radius:20px;background:#fff;color:#14364d;padding:22px;display:grid;gap:7px;text-align:left;cursor:pointer;font:inherit;box-shadow:0 5px 0 #075d9720;transition:transform .15s ease,border-color .15s ease;}
+.arbor-learning-nav-card:hover{transform:translateY(-3px);}
+.arbor-learning-nav-card.is-active{border-color:#ffda72;}
+.arbor-learning-nav-card strong{font-size:1.2rem;letter-spacing:-.025em;}
+.arbor-learning-nav-card small{font-size:.8rem;color:#536d7e;line-height:1.4;}
+.arbor-learning-module-icon{display:grid;place-items:center;width:52px;height:52px;background:#e7f5fe;border-radius:15px;color:#087cc1;margin-bottom:5px;}
+.arbor-learning-module-icon svg,.arbor-learning-empty-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+#learningMenuArea17 .arbor-learning-module-icon{background:#e3f6f0;color:#177461;}
+#learningMenuSinaps .arbor-learning-module-icon{background:#fff2d6;color:#94611a;}
+.arbor-learning-access-badge{justify-self:start;margin-top:3px;padding:4px 8px;border-radius:6px;font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+.arbor-learning-access-badge.is-public{background:#eaf4fc;color:#1b628b;}
+.arbor-learning-access-badge.is-exclusive{background:#fff1d6;color:#7c561b;}
+.arbor-learning-card-action{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:15px;margin-top:10px;border-top:1px solid #e6edf2;font-size:.8rem;font-weight:750;color:#076aa9;}
+.arbor-learning-card-action span{font-size:1.2rem;}
+.arbor-learning-content{min-width:0;}
+.arbor-learning-panel{border:1px solid #dbeaf3;border-radius:20px;background:#fff;padding:28px;}
+.arbor-learning-panel h2{margin:0 0 8px;font-size:1.6rem;letter-spacing:-.03em;color:#16384d;}
+.arbor-learning-panel p{margin:0 0 16px;line-height:1.65;color:#536b7b;font-size:.9rem;}
+.arbor-learning-eyebrow{margin:0 0 6px!important;font-size:.65rem!important;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#267090!important;}
+#learningHomePanel{display:flex;gap:20px;align-items:center;background:#f0f9ff;}
+#learningHomePanel h2{font-size:1.05rem;}
+#learningHomePanel p:last-child{margin:0;}
+.arbor-learning-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 12px 18px;gap:12px;}
+.arbor-learning-empty p{max-width:420px;margin:0 0 8px;}
+.arbor-learning-empty-icon{width:68px;height:68px;flex:none;border-radius:20px;display:grid;place-items:center;background:#eaf5fc;color:#1373aa;font-size:2rem;}
+.arbor-learning-state-label{font-size:.72rem;font-weight:750;color:#566d7d;}
+.arbor-learning-submenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px;}
+.arbor-learning-submenu-button{appearance:none;min-width:0;border:1px solid #cddfe9;border-radius:14px;background:#f1f8fc;color:#173b52;padding:22px;display:grid;gap:7px;text-align:left;cursor:pointer;font:inherit;min-height:100px;}
+.arbor-learning-submenu-button small{color:#526c7e;}
+.arbor-learning-submenu-button:hover{border-color:#087cc1;background:#e5f4fc;}
+.arbor-learning-footer-actions{padding:24px 0 4px;text-align:center;font-size:.68rem;letter-spacing:.02em;color:#e1f3fc;}
+#learningWorkspaceView .button,#learningActivationView .button{min-height:44px;background:#edf6fc;color:#12557e;border:1px solid #c6dde9;border-radius:12px;box-shadow:none;text-shadow:none;font-weight:700;}
+#learningWorkspaceView .button.primary,#learningActivationView .button.primary{background:#0878b9;color:white;border-color:#0878b9;}
+#learningWorkspaceView :focus-visible,#learningActivationView :focus-visible{outline:3px solid #f8c651;outline-offset:4px;}
+#learningWorkspaceView h2:focus{outline:none;}
+#learningWorkspaceView[data-learning-section]:not([data-learning-section="home"]) .arbor-learning-welcome{display:none;}
+#learningWorkspaceView[data-learning-section]:not([data-learning-section="home"]) .arbor-learning-section-heading{margin-top:24px;}
+#learningActivationView{place-items:center;align-content:center;padding:24px;}
+#learningActivationView .arbor-learning-card{width:min(100%,600px);background:#fff;border:0;box-shadow:none;}
+#learningActivationView .arbor-learning-header h1{color:#16384d;}
+#learningActivationView .arbor-learning-form input{background:#fff;color:#16384d;border:1px solid #b7cfdf;}
+#learningActivationView .field-help{color:#536b7b;}
+@media (max-width:720px){
+  .arbor-learning-public-shell{padding:16px 16px max(18px,env(safe-area-inset-bottom));}
+  .arbor-learning-public-header{gap:8px;padding-bottom:16px;}
+  .arbor-learning-public-header h1{font-size:.95rem;}
+  .arbor-learning-public-header .arbor-learning-mark{width:38px;height:38px;border-radius:9px;}
+  .arbor-learning-brand{gap:8px;}
+  .arbor-learning-back{padding:8px 10px;font-size:.75rem;}
+  .arbor-learning-public-header .arbor-launcher-kicker{font-size:.54rem;}
+  .arbor-learning-welcome{min-height:180px;gap:6px;padding:22px 0 12px;}
+  .arbor-learning-welcome h2{font-size:1.8rem;}
+  .arbor-learning-welcome p{font-size:.78rem;max-width:220px;}
+  .arbor-learning-welcome .arbor-learning-eyebrow{font-size:.55rem!important;}
+  .arbor-learning-character{width:92px;height:165px;}
+  .arbor-learning-primary-nav{grid-template-columns:1fr;gap:10px;margin-bottom:18px;}
+  .arbor-learning-nav-card{grid-template-columns:48px 1fr auto;column-gap:12px;row-gap:4px;padding:14px;border-radius:16px;align-items:center;}
+  .arbor-learning-module-icon{grid-column:1;grid-row:1 / 4;width:44px;height:44px;border-radius:12px;margin:0;}
+  .arbor-learning-module-icon svg{width:27px;height:27px;}
+  .arbor-learning-nav-card strong{grid-column:2;grid-row:1;font-size:1rem;}
+  .arbor-learning-nav-card small{grid-column:2;grid-row:2;font-size:.72rem;}
+  .arbor-learning-access-badge{grid-column:3;grid-row:1 / 3;font-size:.54rem;padding:4px 6px;margin:0;}
+  .arbor-learning-card-action{grid-column:2 / 4;padding:7px 0 0;margin:3px 0 0;font-size:.7rem;}
+  .arbor-learning-card-action span{font-size:1rem;}
+  .arbor-learning-panel{padding:20px;border-radius:16px;}
+  .arbor-learning-panel h2{font-size:1.4rem;}
+  .arbor-learning-panel p{font-size:.82rem;}
+  #learningHomePanel{align-items:flex-start;gap:12px;padding:18px;}
+  #learningHomePanel .arbor-learning-empty-icon{width:40px;height:40px;font-size:1.4rem;border-radius:12px;}
+  #learningHomePanel h2{font-size:.95rem;}
+  .arbor-learning-empty{padding:24px 0 10px;}
+  .arbor-learning-submenu{grid-template-columns:1fr;}
+  .arbor-learning-submenu-button{padding:18px;min-height:84px;}
+  .arbor-learning-section-heading h2{font-size:.95rem;}
+  #learningActivationView{padding:16px;}
+  #learningActivationView .arbor-learning-card{margin:0;}
+}
+@media (prefers-reduced-motion:reduce){
+  .arbor-learning-nav-card{transition:none;}
+  .arbor-learning-nav-card:hover{transform:none;}
+}

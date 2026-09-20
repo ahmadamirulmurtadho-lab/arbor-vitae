@@ -1,0 +1,13 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const base='public/assets/ami-clinic-kb/';const src=fs.readFileSync('public/assets/companion-ami-knowledge.js','utf8');
+const ctx={window:{},fetch:async(url)=>{const name=String(url).split('/').pop().split('?')[0];return {ok:true,json:async()=>JSON.parse(fs.readFileSync(base+name,'utf8'))};}};vm.createContext(ctx);vm.runInContext(src,ctx);const kb=ctx.window.ACMSCompanionAmiKnowledge;await kb.ensureLoaded();
+let p=0;const t=(n,c)=>{assert.ok(c,n);console.log('PASS',n);p++;};
+t('entry count stage D',kb.getState().entry_count===290);
+const shock=await kb.search('jelaskan patofisiologi gagal jantung kongesti dan kompensasi',{maxEvidence:6});t('pathophys retrieval',shock.evidence.some(e=>['SILBERNAGL_LANG_PATHOPHYS','PRICE_WILSON_6_V1'].includes(e.source_id)));
+const uti=await kb.search('beda sistitis dan pielonefritis infeksi saluran kemih',{maxEvidence:6});t('UTI clinical retrieval',uti.evidence.some(e=>['HARRISON_INFECTIOUS_2010','PRICE_WILSON_6_V2'].includes(e.source_id)));
+const malaria=await kb.search('malaria plasmodium anopheles perjalanan',{maxEvidence:6});t('infectious travel retrieval',malaria.evidence.some(e=>['HARRISON_INFECTIOUS_2010','CDC_YELLOW_BOOK_2018'].includes(e.source_id)));
+const anemia=await kb.search('anemia mikrositik mcv retikulosit defisiensi besi',{maxEvidence:6});t('hematology retrieval',anemia.evidence.some(e=>e.source_id==='WILLIAMS_HEMATOLOGY_9_2017'));
+const ipd=await kb.search('bagaimana pendekatan penyakit dalam anamnesis pemeriksaan fisik',{maxEvidence:6});t('IPD retrieval',ipd.evidence.some(e=>e.source_id==='IPD_FKUI_ED6_2014'));
+const prog=JSON.parse(fs.readFileSync(base+'install-progress.json','utf8'));t('all required sources active',prog.all_required_sources_active===true&&prog.pending_count===0);t('deployment gate is controlled by consolidation QA', ['FINAL_QA_RECHECK_REQUIRED_NO_DEPLOY','READY_FOR_FOUNDER_DRY_RUN_NO_DEPLOY_EXECUTED'].includes(prog.deployment_gate));
+for(const id of ['SILBERNAGL_LANG_PATHOPHYS','PRICE_WILSON_6_V1','PRICE_WILSON_6_V2','IPD_FKUI_ED6_2014','HARRISON_INFECTIOUS_2010','CDC_YELLOW_BOOK_2018','WILLIAMS_HEMATOLOGY_9_2017'])t(`${id} active D`,prog.sources.find(s=>s.source_id===id)?.status==='ACTIVE_STAGE_D');
+console.log(`RESULT ${p}/${p} PASS`);

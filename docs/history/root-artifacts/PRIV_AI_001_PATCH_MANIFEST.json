@@ -1,0 +1,73 @@
+{
+  "work_package": "PRIV-AI-001",
+  "date": "2026-08-23",
+  "parent_candidate": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_AMI_MEDLINEPLUS_001A_R1_AMI_MEDLINEPLUS_001B_AI_PROVIDER_RESILIENCE_001A_R1_AI_PROVIDER_RESILIENCE_001B_CANDIDATE_2026-08-23.zip",
+  "parent_sha256": "3fe36561d9abc112540597052051a8922d917168de59f15bffb5a106df900553",
+  "purpose": "Provider-neutral external AI consent and disclosure without enabling new user routing or failover.",
+  "runtime_changed_files": [
+    {
+      "path": "public/assets/companion-chat-consent.js",
+      "sha256": "b5574ea0c1f834a9fa94076ad0cd4f167969e02f14758afdb48863f1b6690206"
+    },
+    {
+      "path": "public/assets/companion-chat-provider-gemini.js",
+      "sha256": "d56279d2184e62bada7c4f09f994658db1f47b951e6d8354f634da4ab3a3acf2"
+    },
+    {
+      "path": "public/assets/companion-chat.js",
+      "sha256": "a2afe775a270922c164c4c7903f7eea983bd44998fefdf2c276764cefd2e3571"
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "sha256": "5b1c5b876e16234c1ff36dd865232b1469f3bbd98497b70e2b3984977995b4f4"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "1be75b081fbe14a711fc790a18d5c7c0a0d69773e533e41d34854df16f54705c"
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "c9357e9a7547060af76a5b762923f28623038621c99d686ee749092e6739ecfe"
+    }
+  ],
+  "test_added_files": [
+    {
+      "path": "tests/PRIV_AI_001_harness.mjs",
+      "sha256": "8ba3d9f16b477c47a73ae456427d409bb560c810d20a108da9423010d0a4d7c3"
+    }
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "auth_impact": "none; existing authenticated Companion request remains required",
+  "routing_impact": "none; user traffic remains Gemini direct, Workers AI remains shadow-only",
+  "consent_contract": {
+    "version": "2026-08-23.v3-provider-neutral",
+    "scope": "external_ai_provider_neutral_v1",
+    "provider_ids": [
+      "gemini",
+      "gemini_premium",
+      "cloudflare_workers_ai",
+      "mistral",
+      "openai_premium"
+    ],
+    "local_deterministic_external": false,
+    "legacy_gemini_consent_auto_migrated": false,
+    "new_provider_requires_new_consent_version": true
+  },
+  "qa": {
+    "PRIV_AI_001": "72/72 PASS",
+    "AI_PROVIDER_RESILIENCE_001B": "59/59 PASS",
+    "AMI_MEDLINEPLUS_001B": "27/27 PASS",
+    "AMI_SOURCE_CONTEXT_001": "26/26 PASS",
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2": "22/22 PASS",
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1": "16/16 PASS",
+    "COMP_MULTI_001": "53/53 PASS",
+    "FIN_EQ_001_R2": "PASS",
+    "javascript_syntax": "142/142 PASS",
+    "duplicate_dom_ids": 0,
+    "missing_local_assets": 0,
+    "full_suite_file_level_comparison": "parent 27/50 pass, candidate 28/51 pass; same 23 inherited failing test files, no new failing file",
+    "wrangler_dry_run": "NOT RUN in artifact environment; npm ci timed out"
+  },
+  "rollback": "Restore the six runtime files from the parent candidate; old Gemini-only consent becomes valid again only if both client and worker consent version are rolled back together."
+}

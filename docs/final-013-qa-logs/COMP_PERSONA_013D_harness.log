@@ -1,0 +1,20 @@
+PASS 01 013D version markers exist
+PASS 02 Fifi native identity answers as Fifi without default technical label
+PASS 03 Fafa native identity answers as Fafa without default technical label
+PASS 04 explicit ontology question remains truthful for Fifi
+PASS 05 explicit ontology question remains truthful for Fafa
+PASS 06 broad capability phrase is not misclassified as identity
+PASS 07 Fifi and Fafa have distinct native self models
+PASS 08 native identity never claims source-person identity
+PASS 09 Fifi canonical worldview remains available
+PASS 10 Fifi identity is provider-preferred when provider context can preserve an active scene
+PASS 11 worker instructs seamless in-scene continuity without meta announcement
+PASS 12 worker does not instruct Fifi or Fafa to introduce as AI companion
+PASS 13 truthfulness boundary is explicit: never claim real human/source identity
+PASS 14 013C imported-conversation precedence remains intact in provider contract
+PASS 15 protected identity boundary remains intact
+PASS 16 Fafa gets deterministic native identity only when provider is unavailable
+PASS 17 cache-busting for all changed browser persona modules is present
+PASS 18 013A gallery and 013B voice preference remain present
+PASS 19 013C Fifi/Fafa import UI remains present
+COMP-PERSONA-013D harness: 19/19 PASS

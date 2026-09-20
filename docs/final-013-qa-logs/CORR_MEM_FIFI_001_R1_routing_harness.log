@@ -1,0 +1,21 @@
+PASS 01 ingat ndak routes to recall before persona
+PASS 02 ingat nggak kemarin is recall intent
+PASS 03 recall spelling variants are recognized
+PASS 04 today recall returns a bounded historical summary
+PASS 05 topic-free yesterday recall retrieves yesterday only
+PASS 06 READ/HISTORY zero draft: transaksi apa saja yang kamu catat hari ini
+PASS 07 READ/HISTORY zero draft: tadi aku catat transaksi apa
+PASS 08 READ/HISTORY zero draft: pengeluaran apa saja hari ini
+PASS 09 READ/HISTORY zero draft: apa yang sudah kamu catat
+PASS 10 READ/HISTORY zero draft: sebutkan transaksi terakhir
+PASS 11 history read cancels an unrelated pending write draft
+PASS 12 canonical transaction data wins over conversation memory
+PASS 13 today expense read binds canonical filters
+PASS 14 one local request produces one response and one search
+PASS 15 WRITE remains owned by transaction writer: catat pengeluaran 3000 beli siomay
+PASS 16 WRITE remains owned by transaction writer: buat transaksi pemasukan 50000
+PASS 17 WRITE remains owned by transaction writer: transfer 20000 dari BCA ke cash
+PASS 18 WRITE remains owned by transaction writer: catat lagi pengeluaran 5000
+PASS 19 routing guard exists at arbitration, pending, and local writer seams
+PASS 20 chat still renders the single authoritative reply path
+CORR-MEM-FIFI-001-R1 deterministic harness: 20/20 PASS

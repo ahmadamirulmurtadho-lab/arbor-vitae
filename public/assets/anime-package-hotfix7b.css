@@ -1,0 +1,169 @@
+/*
+ * ACMS v1.6.0-alpha5 — HOTFIX7-B Anime Experience State Separation
+ * Anime Experience owns its visual render while active. Conventional Theme/Background
+ * preferences remain stored but do not form the active rendering basis.
+ */
+
+@media screen {
+  html[data-anime-theme-active="masculina"],
+  body[data-anime-theme-active="masculina"] {
+    --bg: #140e0c;
+    --panel: rgba(30,20,17,.78);
+    --panel-strong: rgba(24,16,14,.92);
+    --text: #fffaf4;
+    --muted: #d8c7b8;
+    --line: rgba(225,183,132,.28);
+    --primary: #b87434;
+    --primary-dark: #7e481f;
+    --primary-soft: rgba(225,167,101,.16);
+    --theme-glow: rgba(240,159,77,.28);
+    --anime-package-surface-a: rgba(43,25,18,.86);
+    --anime-package-surface-b: rgba(21,15,17,.83);
+    --anime-package-border: rgba(230,187,137,.29);
+  }
+
+  html[data-anime-theme-active="feminina"],
+  body[data-anime-theme-active="feminina"] {
+    --bg: #1a1019;
+    --panel: rgba(54,26,46,.78);
+    --panel-strong: rgba(39,20,35,.92);
+    --text: #fff8fb;
+    --muted: #e4c4d3;
+    --line: rgba(236,173,201,.30);
+    --primary: #b35f82;
+    --primary-dark: #7c405d;
+    --primary-soft: rgba(238,169,201,.17);
+    --theme-glow: rgba(229,143,186,.29);
+    --anime-package-surface-a: rgba(78,35,64,.86);
+    --anime-package-surface-b: rgba(35,23,40,.84);
+    --anime-package-border: rgba(238,176,204,.30);
+  }
+
+  /* Approved login background becomes the same app background. */
+  body[data-anime-background-active="masculina"] {
+    background-color: #140e0c !important;
+    background-image:
+      linear-gradient(90deg, rgba(20,10,7,.54), rgba(59,29,16,.18) 48%, rgba(15,10,12,.48)),
+      linear-gradient(180deg, rgba(255,205,143,.025), rgba(14,8,10,.30)),
+      var(--anime-package-background) !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+  }
+
+  body[data-anime-background-active="feminina"] {
+    background-color: #1a1019 !important;
+    background-image:
+      linear-gradient(90deg, rgba(49,18,44,.52), rgba(92,38,75,.18) 48%, rgba(46,18,43,.46)),
+      linear-gradient(180deg, rgba(255,219,238,.025), rgba(33,10,31,.28)),
+      var(--anime-package-background) !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+  }
+
+  body[data-anime-background-active] .app::before {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--bg) 60%, transparent), color-mix(in srgb, var(--bg) 14%, transparent) 47%, color-mix(in srgb, var(--bg) 54%, transparent)),
+      linear-gradient(180deg, rgba(255,255,255,.015), color-mix(in srgb, var(--bg) 34%, transparent)),
+      var(--anime-package-background) center/cover no-repeat fixed !important;
+  }
+
+  @media screen and (max-width: 899px) {
+    body[data-anime-background-active="feminina"],
+    body[data-anime-background-active="masculina"] {
+      background-attachment: scroll !important;
+    }
+
+    body[data-anime-background-active] .app::before {
+      background-attachment: scroll !important;
+    }
+  }
+
+  /* Package surfaces override any stored Neon/Senja/Feminina theme selectors. */
+  body[data-anime-theme-active] :is(
+    .desktop-sidebar,
+    .workspace-header,
+    .panel,
+    .summary-card,
+    .account-card,
+    .table-shell,
+    .report-table,
+    .focus-toolbar,
+    .modal-card,
+    .sidebar-brand-card,
+    .sidebar-footer,
+    .print-settings-summary-card
+  ) {
+    color: var(--text) !important;
+    border-color: var(--anime-package-border) !important;
+    background: linear-gradient(150deg, var(--anime-package-surface-a), var(--anime-package-surface-b)) !important;
+    backdrop-filter: blur(15px) saturate(112%);
+    -webkit-backdrop-filter: blur(15px) saturate(112%);
+  }
+
+  body[data-anime-theme-active="masculina"] .desktop-sidebar {
+    background: linear-gradient(180deg, rgba(38,21,14,.95), rgba(19,13,16,.96)) !important;
+    box-shadow: 18px 0 54px rgba(18,7,3,.26) !important;
+  }
+
+  body[data-anime-theme-active="feminina"] .desktop-sidebar {
+    background: linear-gradient(180deg, rgba(67,31,54,.95), rgba(27,20,34,.96)) !important;
+    box-shadow: 18px 0 54px rgba(38,10,29,.25) !important;
+  }
+
+  body[data-anime-theme-active] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active) {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 8px 22px var(--theme-glow) !important;
+  }
+
+  body[data-anime-theme-active] :is(input,select,textarea) {
+    color: var(--text) !important;
+    background: color-mix(in srgb, var(--panel-strong) 92%, transparent) !important;
+    border-color: var(--anime-package-border) !important;
+  }
+
+  body[data-anime-theme-active] :is(.muted,.summary-label,.summary-meta,.account-sub,.field-help,.panel-heading p) {
+    color: var(--muted) !important;
+  }
+
+  body[data-anime-theme-active] .notice {
+    color: var(--text) !important;
+    border-color: var(--anime-package-border) !important;
+    border-left-color: var(--primary) !important;
+    background: color-mix(in srgb, var(--panel) 86%, var(--primary-soft) 14%) !important;
+  }
+
+  /* Focus Board belongs to the package too; do not fall through to legacy theme styling. */
+  body[data-anime-theme-active] .focus-board {
+    color: var(--text) !important;
+    border-color: var(--anime-package-border) !important;
+    background: linear-gradient(155deg, var(--anime-package-surface-a), var(--anime-package-surface-b)) !important;
+    box-shadow: 0 26px 70px color-mix(in srgb, var(--bg) 58%, transparent) !important;
+  }
+
+  body[data-anime-theme-active] .focus-board-scrim {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--bg) 43%, transparent) 40%, color-mix(in srgb, var(--bg) 86%, transparent)) !important;
+  }
+
+  body[data-anime-theme-active] .focus-note-card {
+    color: var(--text) !important;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--anime-package-surface-a) 94%, transparent), color-mix(in srgb, var(--anime-package-surface-b) 96%, transparent)) !important;
+    border-color: var(--anime-package-border) !important;
+  }
+
+  /* Existing foreground controller remains independent from the package background. */
+  body[data-anime-package-active] #appAnimeRail,
+  body[data-anime-package-active] #focusAnimeDock {
+    background: transparent !important;
+  }
+}
+
+@media print {
+  body[data-anime-package-active] {
+    background: #fff !important;
+  }
+}

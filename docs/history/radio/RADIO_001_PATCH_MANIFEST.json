@@ -1,0 +1,84 @@
+{
+  "package": "RADIO-001",
+  "date": "2026-08-21",
+  "parent_candidate": "ACMS_HCMS_BG_ALARM_PUSH_001_CANDIDATE_2026-08-21.zip",
+  "parent_sha256": "481f0ab86f97f6f2bee05bcbb604738342479b90e51bd77937ee977611fd1443",
+  "retained_setup_corrective": "BG_ALARM_PUSH_001_SETUP_CORR_R1_PATCH.zip",
+  "retained_setup_corrective_sha256": "cc154947789af2607db31d2ff909573427381fe7a566051a28b04a5e905c0ea1",
+  "db_rls_impact": "NONE",
+  "deployment": "NOT RUN",
+  "runtime_qa": "NOT RUN",
+  "invite_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "changed_files": [
+    {
+      "file": "public/assets/companion-capability-registry.js",
+      "before_sha256": "6cf19bbf43f2e49f16dbea89818306a242eaea369684a793f259600fcc89ab0a",
+      "after_sha256": "daaa0655c171a2bbc3b147e3a00c89b3b2694203eb85f2fd255c0b121dc1251b"
+    },
+    {
+      "file": "public/assets/companion-chat-actions.js",
+      "before_sha256": "15bb5093f615d848d1cb6aebb8be32188cb488654c7e4c894ec11ffdcbfc00e7",
+      "after_sha256": "2ac5301ab5ab7eb18d55dddb406b6183fd07a4e3972a61d56b72a3142ca7c23d"
+    },
+    {
+      "file": "public/assets/companion-fifi-generic-engine.js",
+      "before_sha256": "198bbcc131b0aec5b20f17c19cf3a68aea7ce324fb543165bf926912120eca7f",
+      "after_sha256": "03869aac0af9bd5c028fee6c434fb9410c4ce76e5dbd0a6630a1bbc116823aab"
+    },
+    {
+      "file": "public/assets/companion-language-engine.js",
+      "before_sha256": "995e8fa020eff70e6b43e5da92c55a7dd05690d3c93a570396506d35bbf7641e",
+      "after_sha256": "76f76c82429623d960b52c42f1a97e51e296d1c25d39bb1cf2f4d539ed05fe51"
+    },
+    {
+      "file": "public/assets/companion-radio.css",
+      "before_sha256": null,
+      "after_sha256": "331d8d96beb35d7a5c0782ce12a2a02c2bd7fe5b94031fc5dc5c856c579b5c3b"
+    },
+    {
+      "file": "public/assets/companion-radio.js",
+      "before_sha256": null,
+      "after_sha256": "6e916ab54a699eb45891035df22338f6147baac710409ff12a26b06377c5f0c7"
+    },
+    {
+      "file": "public/assets/focus-companion-phone.js",
+      "before_sha256": "411925445e2d7c471a5b9fb9027cebbb36f2fc47b375e7681bae6fb34d202246",
+      "after_sha256": "31598ad35feba40d9bf6c661a63964656e3c5e64b058bb7641f5a8a9852f23fe"
+    },
+    {
+      "file": "public/assets/settings-music.js",
+      "before_sha256": "297ec0a73fdd89225601a37065749680edb171cf77ab8a8880e7b3f4627c0942",
+      "after_sha256": "216d716eeb483b96a5a74d490db4d9eab7b895ea7c7658a7215b26ce82cbcf8b"
+    },
+    {
+      "file": "public/index.html",
+      "before_sha256": "ef13c4fc635ae62bafde224241ae6af3b36c1c79a4c6ea3d2e995e570f86c0f9",
+      "after_sha256": "06014c3858dfc6495d32835e9ceb444aa366c75ee7c7c837584d3e78ee0e8405"
+    },
+    {
+      "file": "tests/RADIO_001_harness.mjs",
+      "before_sha256": null,
+      "after_sha256": "a04db4417d7249fda68c545159f39ecfe923a1536822495d582c9397f5427b60"
+    },
+    {
+      "file": "worker/index.js",
+      "before_sha256": "6bc11cd5e25ed3585e109170b0b339a98a550d39c8fc21d8af5173158dbd04bc",
+      "after_sha256": "18bb6848949affba42461224c2411f2c7d595a329b3463baf2535e3fa24db7e6"
+    },
+    {
+      "file": "worker/radio-directory.js",
+      "before_sha256": null,
+      "after_sha256": "d0addfdfb4fafab6bedd464c953c0e1de7fad37a23daa19c86fb68af26cf4dad"
+    }
+  ],
+  "new_contracts": [
+    "GET /api/radio/stations",
+    "GET /api/radio/resolve?stationuuid=...",
+    "window.ACMS_RADIO",
+    "radio.get_state",
+    "radio.list_stations",
+    "radio.play",
+    "radio.stop",
+    "radio.next"
+  ]
+}

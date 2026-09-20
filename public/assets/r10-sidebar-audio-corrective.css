@@ -1,0 +1,30 @@
+/* ACMS Companion R10 — sidebar theme residue + arrival voice UI corrective.
+   Founder runtime corrective: remove legacy fixed Neon styling from the
+   Sidebar Kontrol Aplikasi card while preserving the active ACMS theme. */
+
+/* UI-SIDEBAR-013 — Kontrol Aplikasi must inherit the current theme, not RC35NR fixed Neon navy. */
+.sidebar-app-control.app-control-card {
+  background: var(--panel-strong, var(--panel)) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+.sidebar-app-control-summary {
+  color: var(--text) !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+.sidebar-app-control[open] .sidebar-app-control-summary {
+  border-bottom-color: var(--line) !important;
+}
+.sidebar-app-control-scroll {
+  background: transparent !important;
+  scrollbar-color: color-mix(in srgb, var(--primary) 42%, transparent) transparent;
+}
+.sidebar-app-control-scroll::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.sidebar-app-control-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--primary) 42%, transparent) !important;
+  border-color: transparent !important;
+}

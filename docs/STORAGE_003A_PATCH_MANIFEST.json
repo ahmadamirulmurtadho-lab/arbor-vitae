@@ -1,0 +1,26 @@
+{
+  "change_id": "STORAGE-003A",
+  "date": "2026-08-26",
+  "build_marker": "A10S1",
+  "parent_sha256": "bb40229215b887035b0d6a228ed23c335efe56460857fdd35f9a1f517cd3770d",
+  "live_worker_version_id_recorded": "2ff2263f-cd72-48af-a324-a5dd8f56c628",
+  "production_files_changed": [
+    ".dev.vars.example",
+    "public/index.html",
+    "public/assets/styles.css",
+    "public/assets/system-maintainer-storage-health.js",
+    "worker/index.js",
+    "wrangler.jsonc"
+  ],
+  "database_changed": false,
+  "rls_changed": false,
+  "auth_changed": false,
+  "service_role_added": false,
+  "deployment_performed": false,
+  "behavior": {
+    "read_only": true,
+    "automatic_cleanup": false,
+    "automatic_deletion": false,
+    "branch_mutation": false
+  }
+}

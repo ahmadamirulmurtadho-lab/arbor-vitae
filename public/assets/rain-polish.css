@@ -1,0 +1,241 @@
+/* ACMS FIX9 RC25 — neutral Day Rain + Focus Full Background parity.
+   One local pre-rendered video layer is retained. Crystal Glass remains removed.
+   Day mode preserves the selected ACMS theme/background exactly; Night may add its dedicated atmosphere overlay. */
+
+.rain-polish-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s ease, visibility 0s linear .28s;
+}
+
+.rain-polish-video,
+.rain-polish-static-fallback,
+.rain-atmosphere-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.rain-polish-video,
+.rain-polish-static-fallback {
+  mix-blend-mode: screen;
+}
+
+.rain-polish-video {
+  z-index: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .34s ease;
+}
+
+.rain-polish-static-fallback {
+  z-index: 1;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 2px 4px at 7% 16%, rgba(255,255,255,.24) 0 45%, transparent 72%),
+    radial-gradient(ellipse 1.5px 3px at 18% 66%, rgba(255,255,255,.18) 0 46%, transparent 72%),
+    radial-gradient(ellipse 2px 5px at 31% 31%, rgba(255,255,255,.22) 0 44%, transparent 72%),
+    radial-gradient(ellipse 1.5px 3px at 47% 78%, rgba(255,255,255,.16) 0 46%, transparent 72%),
+    radial-gradient(ellipse 2px 4px at 61% 13%, rgba(255,255,255,.21) 0 44%, transparent 72%),
+    radial-gradient(ellipse 2px 5px at 74% 53%, rgba(255,255,255,.21) 0 44%, transparent 72%),
+    radial-gradient(ellipse 1.5px 3px at 87% 27%, rgba(255,255,255,.18) 0 46%, transparent 72%),
+    radial-gradient(ellipse 2px 4px at 94% 75%, rgba(255,255,255,.17) 0 45%, transparent 72%);
+  transition: opacity .26s ease;
+}
+
+.rain-atmosphere-overlay {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity .30s ease, background .30s ease;
+}
+
+#appView > .main {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-acms-rain-polish="on"] .rain-polish-layer {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .28s ease;
+}
+
+body[data-acms-rain-polish="on"][data-acms-rain-renderer="video"] .rain-polish-video {
+  opacity: .78;
+}
+
+body[data-acms-rain-polish="on"][data-acms-rain-renderer="loading"] .rain-polish-static-fallback {
+  opacity: .42;
+}
+
+body[data-acms-rain-polish="on"][data-acms-rain-renderer="static"] .rain-polish-static-fallback {
+  opacity: .55;
+}
+
+/* Day is visually neutral: only the rain particles are added.
+   No tint, brightness layer, colour wash, or atmosphere overlay may alter the selected theme/background. */
+body[data-acms-rain-polish="on"][data-acms-rain-mode="day"] .rain-atmosphere-overlay {
+  opacity: 0;
+  background: none;
+}
+
+body[data-acms-rain-polish="on"][data-acms-rain-mode="night"] .rain-polish-video {
+  opacity: .90;
+}
+
+body[data-acms-rain-polish="on"][data-acms-rain-mode="night"] .rain-atmosphere-overlay {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 54% 8%, rgba(115,153,205,.08), transparent 34%),
+    linear-gradient(180deg, rgba(3,12,31,.22), rgba(1,6,20,.42));
+}
+
+body.printing-report .rain-polish-layer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Rain setting owns its visual language now that Crystal Glass has been removed. */
+.rain-polish-setting {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--line, #8ba6cc) 72%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel, #071631) 88%, transparent);
+}
+
+.rain-atmosphere-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.rain-atmosphere-heading > div { min-width: 0; }
+.rain-atmosphere-heading .field-help { margin: 5px 0 0; }
+
+.rain-atmosphere-toggle {
+  width: fit-content;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--line, #8ba6cc) 64%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel, #071631) 84%, transparent);
+}
+
+.rain-atmosphere-status,
+.rain-audio-status {
+  color: var(--muted, #aebfd8);
+  font-size: .82rem;
+  line-height: 1.48;
+}
+
+.rain-audio-status {
+  padding: 9px 11px;
+  border-left: 3px solid color-mix(in srgb, var(--primary, #168cff) 82%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--primary, #168cff) 8%, transparent);
+}
+
+.rain-atmosphere-mode {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--line, #8ba6cc) 56%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel, #071631) 68%, transparent);
+}
+
+.rain-atmosphere-mode legend {
+  padding: 0 5px;
+  color: var(--muted, #aebfd8);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.rain-mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rain-mode-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--line, #8ba6cc) 52%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel, #071631) 76%, transparent);
+  cursor: pointer;
+}
+
+.rain-mode-option:has(input:checked) {
+  border-color: color-mix(in srgb, var(--primary, #168cff) 72%, white 8%);
+  background: color-mix(in srgb, var(--primary, #168cff) 13%, var(--panel, #071631));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary, #168cff) 18%, transparent);
+}
+
+.rain-mode-option input { margin: 0; }
+.rain-mode-copy { display: grid; gap: 2px; min-width: 0; }
+.rain-mode-copy strong { color: var(--text, #f4f7ff); font-size: .86rem; }
+.rain-mode-copy span { color: var(--muted, #aebfd8); font-size: .73rem; line-height: 1.35; }
+
+.rain-atmosphere-audio {
+  display: none;
+}
+
+@media (max-width: 920px), (hover: none), (pointer: coarse) {
+  body[data-acms-rain-polish="on"][data-acms-rain-renderer="video"] .rain-polish-video {
+    opacity: .60;
+  }
+
+  body[data-acms-rain-polish="on"][data-acms-rain-mode="night"][data-acms-rain-renderer="video"] .rain-polish-video {
+    opacity: .72;
+  }
+
+  body[data-acms-rain-polish="on"][data-acms-rain-renderer="loading"] .rain-polish-static-fallback {
+    opacity: .34;
+  }
+
+  body[data-acms-rain-polish="on"][data-acms-rain-renderer="static"] .rain-polish-static-fallback {
+    opacity: .44;
+  }
+
+  .rain-atmosphere-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .rain-atmosphere-heading .status-badge { align-self: flex-start; }
+  .rain-atmosphere-toggle { width: 100%; }
+}
+
+@media (max-width: 520px) {
+  .rain-mode-options { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain-polish-layer,
+  .rain-polish-video,
+  .rain-polish-static-fallback,
+  .rain-atmosphere-overlay {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .rain-polish-layer,
+  .rain-polish-setting,
+  .rain-atmosphere-audio { display: none !important; }
+}

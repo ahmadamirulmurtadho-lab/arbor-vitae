@@ -1,0 +1,60 @@
+{
+  "work_package": "COMP-UX-007 + PAY-UX-002",
+  "date": "2026-08-25",
+  "technical_parent": {
+    "name": "COMP-UX-006B + SYS-MAINT-003",
+    "sha256": "440cc0893f6bf4d660672c21faa1835fbe84f41f105d19f4fbe863ad2da41c59"
+  },
+  "status": "LOCAL_STATIC_TARGETED_QA_PASS_NOT_DEPLOYED_LIVE_VISUAL_PAYMENT_QA_REQUIRED",
+  "production_changes": [
+    {
+      "file": "public/index.html",
+      "change": "Register COMP-UX-007/PAY-UX-002 assets, add Registration anime stage, split payment activation UI into two steps while preserving existing backend-bound IDs."
+    },
+    {
+      "file": "public/assets/comp-ux-007-pay-ux-002.css",
+      "change": "New scoped desktop auth parity, character positioning, whole-Companion Paper continuity, and payment two-step presentation."
+    },
+    {
+      "file": "public/assets/comp-ux-007-auth-character.js",
+      "change": "New presentation-only Registration anime mirror using existing canonical Anime choice/assets."
+    },
+    {
+      "file": "public/assets/pay-ux-002.js",
+      "change": "New UI-only Step 1/Step 2 activation navigator."
+    }
+  ],
+  "removed_production_files": [],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "auth_logic_impact": "none",
+  "payment_backend_impact": "none",
+  "provider_impact": "none",
+  "owner_library_impact": "none; 5313/5313 owner-library files byte-identical",
+  "qa": {
+    "comp_ux_007_pay_ux_002": "59/59 PASS",
+    "comp_ux_006b_sys_maint_003": "27/27 PASS",
+    "comp_ux_006a": "21/21 PASS",
+    "comp_ux_006_auth_cleanup_002": "35/35 PASS",
+    "comp_guard_001": "42/42 PASS",
+    "ami_lib_runtime_001c": "26/26 PASS",
+    "pay_retention_001d": "47/47 PASS",
+    "provider_router_001d": "82/82 PASS",
+    "provider_observability_001e": "76/76 PASS",
+    "js_mjs_syntax": "100 files PASS",
+    "duplicate_dom_ids": 0,
+    "missing_html_assets": 0,
+    "owner_library_byte_identical": "5313/5313",
+    "historical_stale_pay_proof": "26/28 candidate = 26/28 parent",
+    "historical_stale_subscription": "47/48 candidate = 47/48 parent"
+  },
+  "tooling": {
+    "npm_ci": "TIMEOUT",
+    "wrangler_dry_run": "NOT_RUN",
+    "deployment": "NOT_RUN"
+  },
+  "rollback": {
+    "restore_parent_sha256": "440cc0893f6bf4d660672c21faa1835fbe84f41f105d19f4fbe863ad2da41c59",
+    "database_rollback_required": false
+  }
+}

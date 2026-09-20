@@ -1,0 +1,342 @@
+/*
+ * ACMS v1.6.0-alpha5 — HOTFIX7-D
+ * Login character parity for desktop + mobile.
+ * Loaded only when Anime Experience is active.
+ */
+
+/* Login Anime is a viewport foreground overlay, not a layout column/row. */
+#loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 110 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  contain: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+#loginView:not([data-login-anime="off"]) #loginAnimeStage::after,
+#loginView:not([data-login-anime="off"]) #loginAnimeStage :is(
+  .auth-anime-vignette,
+  .auth-anime-shield,
+  .auth-anime-ekg,
+  .auth-anime-caption,
+  .auth-anime-success-accent,
+  .auth-anime-state-mark
+) {
+  display: none !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+  position: absolute !important;
+  left: clamp(16px, 5vw, 76px) !important;
+  bottom: clamp(8px, 2.2dvh, 26px) !important;
+  width: clamp(240px, 29vw, 390px) !important;
+  height: min(84dvh, 740px) !important;
+  display: grid !important;
+  place-items: end center !important;
+  overflow: visible !important;
+  animation: none !important;
+  pointer-events: none !important;
+  transform: translate3d(var(--login-character-x, 0px), var(--login-character-y, 0px), 0) !important;
+  transform-origin: 50% 100% !important;
+  will-change: transform !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime-context="login"] .auth-anime-character-image {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  display: block !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  animation: none !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  cursor: grab !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  filter: drop-shadow(0 14px 26px rgba(17,9,10,.24)) !important;
+  transition: filter 150ms ease, opacity 100ms ease !important;
+  will-change: filter, opacity !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime-context="login"].anime-dragging {
+  z-index: 150 !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime-context="login"].anime-dragging .auth-anime-character-image {
+  cursor: grabbing !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime="feminina"].anime-interaction-glow .auth-anime-character-image,
+#loginAnimeStage .auth-anime-character[data-anime="feminina"].anime-email-focus-glow .auth-anime-character-image {
+  filter:
+    drop-shadow(0 0 10px rgba(255,174,211,.98))
+    drop-shadow(0 0 29px rgba(239,108,173,.58))
+    drop-shadow(0 14px 26px rgba(17,9,10,.22)) !important;
+}
+
+#loginAnimeStage .auth-anime-character[data-anime="masculina"].anime-interaction-glow .auth-anime-character-image,
+#loginAnimeStage .auth-anime-character[data-anime="masculina"].anime-email-focus-glow .auth-anime-character-image {
+  filter:
+    drop-shadow(0 0 10px rgba(255,203,136,.98))
+    drop-shadow(0 0 29px rgba(225,131,62,.56))
+    drop-shadow(0 14px 26px rgba(17,9,10,.22)) !important;
+}
+
+#loginAnimeStage .auth-anime-character.anime-privacy-transition .auth-anime-character-image {
+  cursor: default !important;
+}
+
+/* Character may cross the form/card and remains visually in front. */
+#loginExperience .auth-form-stage {
+  z-index: 20 !important;
+}
+
+/* Bubble side hint; actual coordinates are set by JS. */
+#loginIdentityGreeting[data-bubble-side="left"] {
+  text-align: right;
+}
+
+#loginIdentityGreeting[data-bubble-side="right"] {
+  text-align: left;
+}
+
+/* Mobile gets a larger full-body character, same asset as desktop/login runtime. */
+@media screen and (max-width: 919px) {
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    left: max(2px, env(safe-area-inset-left)) !important;
+    top: max(4px, env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    width: clamp(150px, 43vw, 205px) !important;
+    height: clamp(255px, 47dvh, 410px) !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] .auth-anime-character-image {
+    object-position: left top !important;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    width: clamp(148px, 45vw, 190px) !important;
+    height: clamp(245px, 44dvh, 365px) !important;
+  }
+}
+
+@media screen and (max-width: 919px) and (max-height: 650px) {
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    width: clamp(126px, 35vw, 160px) !important;
+    height: clamp(205px, 39dvh, 285px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"],
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] .auth-anime-character-image {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* =========================================================
+ * Corrective1 — Mobile Login parity with approved layout.
+ * Character is ABOVE the form at rest, not a fixed overlay across inputs.
+ * ========================================================= */
+@media screen and (max-width: 899px) {
+  #loginView:not(.hidden) {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    place-items: start center !important;
+  }
+
+  #loginView #loginExperience,
+  #loginView #loginExperience[data-anime-effective="off"] {
+    width: min(100%, 390px) !important;
+    height: auto !important;
+    min-height: calc(100dvh - 12px) !important;
+    max-height: none !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-content: center !important;
+    justify-items: center !important;
+    gap: 6px !important;
+  }
+
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: min(92vw, 360px) !important;
+    height: clamp(145px, 24dvh, 215px) !important;
+    min-height: 145px !important;
+    max-height: 215px !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+    contain: none !important;
+    z-index: 15 !important;
+  }
+
+  #loginView #loginExperience .auth-form-stage {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    width: min(91vw, 365px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: none !important;
+    align-self: start !important;
+    justify-self: center !important;
+    margin: 0 !important;
+    z-index: 20 !important;
+  }
+
+  #loginView .auth-form-stage > .auth-card {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    left: 50% !important;
+    top: 0 !important;
+    bottom: auto !important;
+    width: clamp(130px, 38vw, 178px) !important;
+    height: 100% !important;
+    transform:
+      translate3d(
+        calc(-50% + var(--login-character-x, 0px)),
+        var(--login-character-y, 0px),
+        0
+      ) !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] .auth-anime-character-image {
+    object-position: center bottom !important;
+  }
+
+  /* At rest the character may not cover the form/help/error/selector. */
+  #loginView #loginForm,
+  #loginView .login-anime-selector-popover,
+  #loginView #loginError {
+    position: relative;
+    z-index: 20;
+  }
+}
+
+@media screen and (max-width: 899px) and (max-height: 690px) {
+  #loginView #loginExperience {
+    align-content: start !important;
+    padding-top: max(4px, env(safe-area-inset-top)) !important;
+    padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+  }
+
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+    height: 132px !important;
+    min-height: 132px !important;
+    max-height: 132px !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    width: clamp(112px, 31vw, 145px) !important;
+  }
+
+  /* Keyboard/input focus on short phones prioritizes the form completely. */
+  #loginExperience.auth-input-active #loginAnimeStage.auth-anime-stage,
+  #loginExperience.auth-input-active #loginIdentityGreeting {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+    width: min(94vw, 350px) !important;
+    height: clamp(132px, 21dvh, 180px) !important;
+    min-height: 132px !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    width: clamp(112px, 36vw, 154px) !important;
+  }
+}
+
+/* =========================================================
+ * RC7 — Mobile Login Anime Visibility Lock
+ * Character stays in its own stable row and above the card. Keyboard focus may
+ * scroll the document but must not collapse/hide the Anime or its speech bubble.
+ * ========================================================= */
+@media screen and (max-width: 899px) {
+  #loginView:not(.hidden) {
+    min-height: var(--acms-login-locked-height, 100svh) !important;
+    height: var(--acms-login-locked-height, 100svh) !important;
+    max-height: none !important;
+  }
+
+  #loginView #loginExperience,
+  #loginView #loginExperience[data-anime-effective="off"] {
+    min-height: var(--acms-login-locked-height, 100svh) !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+    width: min(92vw, 360px) !important;
+    height: clamp(145px, 39vw, 205px) !important;
+    min-height: 145px !important;
+    max-height: 205px !important;
+    overflow: visible !important;
+    contain: none !important;
+    z-index: 24 !important;
+  }
+
+  #loginAnimeStage .auth-anime-character[data-anime-context="login"] {
+    z-index: 25 !important;
+  }
+
+  #loginView #loginExperience .auth-form-stage {
+    z-index: 20 !important;
+  }
+
+  #loginIdentityGreeting.login-identity-greeting {
+    z-index: 140 !important;
+  }
+
+  #loginExperience.auth-input-active #loginAnimeStage.auth-anime-stage,
+  #loginExperience.auth-input-active #loginIdentityGreeting {
+    display: block !important;
+  }
+
+  #loginExperience.auth-input-active #loginAnimeStage.auth-anime-stage {
+    opacity: 1 !important;
+    max-height: 205px !important;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  #loginView:not([data-login-anime="off"]) #loginAnimeStage.auth-anime-stage {
+    width: min(94vw, 350px) !important;
+    height: clamp(140px, 40vw, 178px) !important;
+    min-height: 140px !important;
+    max-height: 178px !important;
+  }
+}

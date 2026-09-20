@@ -1,0 +1,61 @@
+/* ACMS R7 HOTFIX3 — approved runtime assets, head-aligned login bubble, two-column Focus Board. */
+
+/* Settings/login selector previews use full-body runtime artwork without cropping. */
+.settings-anime-thumb,
+#loginView .login-anime-choice-thumb:not(.login-anime-choice-thumb-off) {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  background: rgba(255,255,255,.08) !important;
+}
+
+/* Login greeting: close to the right ear/head instead of floating near the form. */
+@media screen and (min-width: 920px) {
+  #loginExperience .login-identity-greeting {
+    left: clamp(330px, calc(50% - 170px), 430px) !important;
+    top: clamp(78px, 16.5%, 124px) !important;
+    width: min(245px, 22vw) !important;
+    padding: .68rem .82rem !important;
+    border-radius: 13px !important;
+    text-align: left !important;
+  }
+}
+
+@media screen and (max-width: 919px) {
+  #loginExperience {
+    position: relative !important;
+  }
+  #loginExperience .login-identity-greeting {
+    position: absolute !important;
+    left: 43% !important;
+    right: 4% !important;
+    top: max(8px, env(safe-area-inset-top)) !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: .54rem .66rem !important;
+    border-radius: 11px !important;
+    text-align: left !important;
+    z-index: 18 !important;
+  }
+}
+
+/* Papan Fokus: maximum two note columns on desktop. */
+.focus-notes-grid {
+  grid-template-columns: repeat(2, minmax(220px, 1fr)) !important;
+}
+
+/* When the Anime foreground is visible, reserve a calm lane on the right by default. */
+@media screen and (min-width: 981px) {
+  body[data-anime-package-active] .app.sidebar-collapsed.anime-rail-active #tab-focus .focus-notes-grid {
+    width: calc(100% - clamp(210px, 18vw, 285px));
+    max-width: 1040px;
+    box-sizing: border-box;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .focus-notes-grid {
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}

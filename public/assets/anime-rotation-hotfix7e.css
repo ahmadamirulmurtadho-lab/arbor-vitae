@@ -1,0 +1,59 @@
+/*
+ * HOTFIX7-E — slow, user-controlled Anime rotation.
+ * Canonical 0/90/180/270 images stay authoritative; a small rotateY residual
+ * visually bridges the four frames without inventing a new face asset.
+ */
+
+:is(
+  #loginAnimeStage .auth-anime-character-image,
+  #appAnimeRail .app-anime-character-image,
+  #focusAnimeDock .focus-anime-character-image
+) {
+  transform:
+    perspective(980px)
+    rotateY(var(--anime-rotation-residual, 0deg)) !important;
+  transform-origin: 50% 55% !important;
+  transition:
+    transform 86ms linear,
+    filter 150ms ease,
+    opacity 100ms ease !important;
+  will-change: transform, filter !important;
+}
+
+:is(
+  #loginAnimeStage .auth-anime-character,
+  #appAnimeRail .app-anime-character,
+  #focusAnimeDock .focus-anime-character
+).anime-rotating
+:is(
+  .auth-anime-character-image,
+  .app-anime-character-image,
+  .focus-anime-character-image
+) {
+  cursor: ew-resize !important;
+}
+
+:is(
+  #loginAnimeStage .auth-anime-character,
+  #appAnimeRail .app-anime-character,
+  #focusAnimeDock .focus-anime-character
+).anime-rotation-armed
+:is(
+  .auth-anime-character-image,
+  .app-anime-character-image,
+  .focus-anime-character-image
+) {
+  filter:
+    drop-shadow(0 0 8px rgba(255,255,255,.62))
+    drop-shadow(0 0 23px rgba(255,177,216,.38)) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    #loginAnimeStage .auth-anime-character-image,
+    #appAnimeRail .app-anime-character-image,
+    #focusAnimeDock .focus-anime-character-image
+  ) {
+    transition: none !important;
+  }
+}

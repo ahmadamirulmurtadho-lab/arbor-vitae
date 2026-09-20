@@ -1,0 +1,93 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001B",
+  "date": "2026-08-25",
+  "parent_baseline": {
+    "id": "COMP-UX-004",
+    "sha256": "15dbbf450366801e4d60d6c7d9860d027e0a3d41b704cc459f18c073258b6aeb"
+  },
+  "inherited_canonical_libraries": [
+    "AMI_OWNER_LIBRARY_JSON_001",
+    "AMI_OWNER_LIBRARY_JSON_002",
+    "AMI_OWNER_LIBRARY_JSON_003",
+    "AMI_OWNER_LIBRARY_JSON_004",
+    "AMI_OWNER_LIBRARY_JSON_005",
+    "AMI_OWNER_LIBRARY_JSON_006",
+    "AMI_OWNER_LIBRARY_JSON_007"
+  ],
+  "new_canonical_inputs": [
+    {
+      "id": "AMI_OWNER_LIBRARY_JSON_008",
+      "zip_sha256": "b626b1ac9a94b59356a75fc2d0028fc578a072f295f9a75a81f0e2992761732c",
+      "runtime_sources_after_cross_library_dedup": 4,
+      "runtime_units": 5280,
+      "runtime_text_chars": 16302129,
+      "runtime_visual_pending_units": 66
+    },
+    {
+      "id": "AMI_OWNER_LIBRARY_JSON_009",
+      "zip_sha256": "d004107a99648d2e134fc15ef3543cfcf3e161fc4691dcaff0131090bcb05b43",
+      "runtime_sources_after_cross_library_dedup": 110,
+      "runtime_units": 21575,
+      "runtime_text_chars": 49290094,
+      "runtime_visual_pending_units": 1423
+    },
+    {
+      "id": "AMI_OWNER_LIBRARY_JSON_010",
+      "zip_sha256": "9b533feb17b0a5641fca6e31e97a8e465e4dcb24bb7c972adb0a868053dc55d7",
+      "runtime_sources_after_cross_library_dedup": 123,
+      "runtime_units": 16369,
+      "runtime_text_chars": 15445457,
+      "runtime_visual_pending_units": 1100
+    }
+  ],
+  "cross_library_exact_byte_duplicates_skipped": [
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_009",
+      "source_id": "ADAM1_OTHERS_PPK_PRIMER_EF31D04F",
+      "original_sha256": "ef31d04f3ffeae54ff052b58b9731293ff75af6feed9c0603e3a15b43d0b196c"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_130B3F6910A4D010",
+      "original_sha256": "130b3f6910a4d0107c8a20666a175adaa63ce4dd908358c788a41860ee333105"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_A30312B9953E2254",
+      "original_sha256": "a30312b9953e2254def635a2187adadc9302734ee81375063b8f9e0afb246cba"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_2BC242AC463E54AF",
+      "original_sha256": "2bc242ac463e54af63c9a702ca2deab1a3c9cfe6b35860554548b58d1358854b"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_7D0D3F8537918674",
+      "original_sha256": "7d0d3f85379186744ce7fe2f342d07ee1b2cfb2723f3f81de017ce70b0673dd1"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_9CBB36053FDA4964",
+      "original_sha256": "9cbb36053fda49649e43603347a02d461428ec6befec63772a4c15b128239c92"
+    }
+  ],
+  "runtime": {
+    "version": "ami-owner-library-runtime-001b-transparent-locator",
+    "sources": 373,
+    "units": 60785,
+    "text_chars": 109059482,
+    "visual_pending_units": 6411,
+    "term_buckets": 64,
+    "text_shards": 5247,
+    "old_001_007_shards_byte_identical": "1526/1526 PASS"
+  },
+  "citation_locator_policy": {
+    "verified_printed_page": "primary human citation locator; technical PDF page retained in parentheses",
+    "unverified_printed_page": "never fabricated; use explicit PDF page locator",
+    "ppt_pptx": "slide number",
+    "doc_docx": "paragraph/table locator",
+    "xlsx": "worksheet locator",
+    "visual_only": "no textual claim is fabricated"
+  }
+}

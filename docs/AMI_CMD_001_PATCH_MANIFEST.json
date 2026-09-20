@@ -1,0 +1,60 @@
+{
+  "change_id": "AMI-CMD-001",
+  "date": "2026-08-25",
+  "baseline_package": "HCMS_PAY_RETENTION_001D_EPHEMERAL_PAYMENT_EVIDENCE_ADMIN_CLEANUP_CANDIDATE_2026-08-25.zip",
+  "baseline_sha256": "22b03283e9aefab5c99f8d6c9cfbf97677f036111f282d358dddd7e08dbde572",
+  "production_files_modified": [
+    {"file":"worker/index.js","baseline_sha256":"1d78520f66cf8028fca427e723fec702da31b9d8238aece2c2e953c21340834d","candidate_sha256":"241675c750e382b619398bf9a7787f14680f118a4178a22d2240d59cb381af92"},
+    {"file":"public/index.html","baseline_sha256":"731757f409426971ebcf6791f7e5aaad600d40e769b4cc2253daf1c0eec114a4","candidate_sha256":"e967b2dfd6b13420d8e17b0f7d49cc87aa1250214c9de55b62ae9a9b3404d61e"},
+    {"file":"public/assets/companion-ami.css","baseline_sha256":"2fbfabb912607d9cf7f9f21a8a448ac1c6a26fc49a25531dca2a49b0daed01ad","candidate_sha256":"e82bae1dc73dd1b0acbec2db3aae9371e04b1928f8fe9bb8bc2ab96ad91d74d2"},
+    {"file":"public/assets/companion-ami-chat.js","baseline_sha256":"3544a96cdd5e3d3150ad6c05351e96416b42f56610d2872fbba3043453b90b84","candidate_sha256":"55e4f524768186f5196b640a61a5f8076e739a0e809b6ca683c8a677e5ca4cd8"},
+    {"file":"public/assets/companion-ami-knowledge.js","baseline_sha256":"875a24f6d39ea3a51a32410d7925e595b2a0c57ee557e37c124b94d2c1ed9044","candidate_sha256":"2153b185e5eb10e8df7064a0444368aa7743fa0de8688f9f148ec06e20e1d054"}
+  ],
+  "production_files_added": [],
+  "test_files_added": [
+    "tests/AMI_CMD_001_harness.mjs",
+    "tests/AMI_CMD_001_retrieval_smoke.mjs"
+  ],
+  "documentation_added": [
+    "docs/AMI_CMD_001_RELEASE_2026-08-25.md",
+    "docs/AMI_CMD_001_QA_2026-08-25.md",
+    "docs/AMI_CMD_001_PATCH_MANIFEST.json"
+  ],
+  "documentation_modified": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "DEPLOY_MANIFEST.json"
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "auth_impact": "none",
+  "r2_impact": "none",
+  "owner_library_raw_impact": "none",
+  "rollback": "Exact PAY-RETENTION-001D baseline package/hash; no data migration to undo.",
+  "qa": {
+    "AMI_CMD_001": "48/48 PASS",
+    "AMI_CMD_001_RETRIEVAL": "4/4 PASS",
+    "DEFAULT_SYSTEM_PROMPT_PARITY": "BYTE_IDENTICAL PASS",
+    "DEFAULT_KB_PARITY": "20/20 PASS",
+    "PAY_RETENTION_001D": "47/47 PASS",
+    "UX_MAINT_002": "93/93 PASS",
+    "UX_COMP_003": "17/17 PASS",
+    "AI_PROVIDER_ROUTER_001D": "82/82 PASS",
+    "JS_MJS_SYNTAX": "172/172 PASS",
+    "DUPLICATE_DOM_ID": 0,
+    "MISSING_LOCAL_ASSET": 0
+  },
+  "historical_stale": [
+    "PRIV_AI_001 71/72: old Ami script version regex",
+    "AMI_SOURCE_CONTEXT_001 24/26: old Ami chat/knowledge cache versions",
+    "AMI_MEDLINEPLUS_001B 25/27: old Ami systemInstruction signature + cache version",
+    "AMI_OWNER_LIBRARY_RUNTIME_001A_R2 19/22: old runtime/client version markers"
+  ],
+  "not_run": [
+    "browser runtime",
+    "real Gemini/Mistral/Workers AI command responses",
+    "live external search/reference-standard verification",
+    "Wrangler dry-run",
+    "deployment"
+  ]
+}

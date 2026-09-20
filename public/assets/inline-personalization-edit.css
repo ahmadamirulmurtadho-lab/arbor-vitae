@@ -1,0 +1,34 @@
+/* INLINE-PERSONALIZATION-EDIT-001
+   Inline editing must be visually neutral until the text is actively focused. */
+[data-inline-edit] {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+[data-inline-edit][data-inline-editing="true"] {
+  outline: 1px dashed currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  caret-color: currentColor;
+}
+
+[data-inline-edit][data-inline-saving="true"] {
+  opacity: .72;
+}
+
+@media screen and (max-width: 899px) {
+  [data-inline-edit][data-inline-editing="true"] {
+    outline-offset: 3px;
+  }
+}
+
+@media print {
+  [data-inline-edit] {
+    cursor: default !important;
+    outline: 0 !important;
+    background: transparent !important;
+    opacity: 1 !important;
+  }
+}

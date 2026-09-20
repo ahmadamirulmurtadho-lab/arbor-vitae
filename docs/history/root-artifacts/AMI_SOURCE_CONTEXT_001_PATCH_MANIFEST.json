@@ -1,0 +1,34 @@
+{
+  "id": "AMI_SOURCE_CONTEXT_001",
+  "date": "2026-08-22",
+  "parent": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "6a5b7264c0db115762ccdb1bf61616c7d53c90f9141f991f7d5a98d0fdd8aa41",
+  "purpose": "Dokter Ami bibliography mode contract and turn-scoped source isolation",
+  "runtime_files_changed": [
+    "public/assets/companion-ami-chat.js",
+    "public/assets/companion-ami-knowledge.js",
+    "worker/index.js",
+    "public/index.html"
+  ],
+  "database_change": false,
+  "deployment_performed": false,
+  "browser_runtime_qa": "NOT_RUN",
+  "qa": {
+    "targeted_harness": "26/26 PASS",
+    "source_coverage": "1172/1172 PASS",
+    "personal_health": "14/14 PASS",
+    "fin_eq_001_r2": "PASS",
+    "js_syntax": "88/88 PASS",
+    "duplicate_dom_ids": 0,
+    "missing_local_assets": 0
+  },
+  "files": {
+    "public/assets/companion-ami-chat.js": "86463a417ab50e973823f4eca73f86bc9a0483b7792b8dca681e309aefa78228",
+    "public/assets/companion-ami-knowledge.js": "e3710febc3643d9071b04ed6693341eca33ffcee654a27205987bc2614e2f623",
+    "worker/index.js": "12dda43b8c8cc4b4423c6d9fe1cf0530477e73433e5ff109a546f85747109d24",
+    "public/index.html": "c7fa3ca3d35a6b00f0a702853638c470686959c30c76d6de8d80c6c1a9afecb4",
+    "tests/AMI_SOURCE_CONTEXT_001_harness.mjs": "b1ae6ee39d81c30242f096348508ef6de4e3fdcd42c62558a6854b3376b08f0c",
+    "AMI_SOURCE_CONTEXT_001_QA_2026-08-22.md": "4524ad35cde5c33e9ae5a5aefda3a0aa8c15e8e5346104200ac7e93cb2731121",
+    "AMI_SOURCE_CONTEXT_001_RELEASE_2026-08-22.md": "e31d62d8b4845753af2bb37a4245ba1196da36d8874a581641269c236a190aae"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "work_package": "AMI-LIB-RUNTIME-001C",
+  "title": "Scoped Source Context & Payload Budget Corrective",
+  "date": "2026-08-25",
+  "baseline": {
+    "file": "HCMS_AMI_OWNER_LIBRARY_RUNTIME_001B_JSON_008_010_EXPANSION_TRANSPARENT_LOCATOR_CANDIDATE_2026-08-25.zip",
+    "sha256": "6ae3d5d4e2e58a9df94e2172cb8241836415263dcf9788e15b9bd7c211e995b6"
+  },
+  "verified_bug_ids": [
+    "BUG-AMI-PAYLOAD-001",
+    "BUG-AMI-ERR-002"
+  ],
+  "production_files_changed": [
+    {
+      "file": "public/index.html",
+      "baseline_sha256": "36cc542d55eeb2b90002798900df3699d81e9332a5a2cdac40cd5ded7a6f37e6",
+      "candidate_sha256": "8d0aa3945cf859dab40945cc2f64d7b82c67fd38c0843a5fc528f3429c3dded4",
+      "changed": true
+    },
+    {
+      "file": "public/assets/companion-ami-chat.js",
+      "baseline_sha256": "889fe9c45e0f0f768651268784784ee652feafe15213e58858a4c6f2cf2d8aa6",
+      "candidate_sha256": "9134ad5d9d3309266bb3dbb40fa9b2a40ef80dee4b6db3d0db70fc845cd79700",
+      "changed": true
+    },
+    {
+      "file": "public/assets/system-maintainer-provider-observability.js",
+      "baseline_sha256": "61f314bafc19ecabcde8cf49bcc5dfcd5ef95af2740f27a79209afc08a02846f",
+      "candidate_sha256": "967a43bef4dae13c9e06416d21b2ced7c3ddbbbe7a9d68e4760977de42957faf",
+      "changed": true
+    },
+    {
+      "file": "worker/index.js",
+      "baseline_sha256": "f48dbb620e26d71b0ba8a7070e0590a79e3d39c29516a10de97ea5d7669d1026",
+      "candidate_sha256": "e68756286802bb2b6ab584ae2511cd77cf67caab548400f80a217a008bed152c",
+      "changed": true
+    },
+    {
+      "file": "worker/ai/provider-observability.js",
+      "baseline_sha256": "d970c5ffa7a2d22530a061c940d11729e206459ebe79e1766e84888994dade2d",
+      "candidate_sha256": "cf8424b451bddb3b5a325bb36861007e1349c95cda4e23d4cd1361b51739f456",
+      "changed": true
+    }
+  ],
+  "owner_library_runtime": {
+    "files_compared": 5313,
+    "byte_identical": 5313,
+    "changed": 0
+  },
+  "behavior_contract": {
+    "ordinary_ami_source_catalog_transport": "local_only",
+    "scoped_evidence_max": 8,
+    "ami_history_step_limit": 24,
+    "ami_history_char_budget": 30000,
+    "worker_compat_ingress_limit_chars": 180000,
+    "pre_router_rejections_separate_from_provider_execution_rate": true,
+    "database_migration": false,
+    "deployment_performed": false
+  },
+  "qa": {
+    "AMI_LIB_RUNTIME_001C": "26/26 PASS",
+    "AMI_OWNER_LIBRARY_RUNTIME_001B": "51/51 PASS",
+    "AMI_OWNER_LIBRARY_RUNTIME_001B_WORKER": "8/8 PASS",
+    "AI_PROVIDER_OBSERVABILITY_001E": "76/76 PASS",
+    "AI_PROVIDER_ROUTER_001D": "82/82 PASS",
+    "COMP_UX_004": "32/32 PASS",
+    "PAY_RETENTION_001D": "47/47 PASS",
+    "UX_MAINT_002": "93/93 PASS",
+    "production_js_mjs_syntax": "99/99 PASS",
+    "AMI_CMD_001_historical": "46/48 PASS; 2 stale cache-marker assertions"
+  },
+  "rollback": "Restore exact 001B baseline ZIP/SHA; no database rollback required."
+}

@@ -1,0 +1,12 @@
+PASS 01 final RC identity synchronized across HTML Worker and service worker
+PASS 02 version endpoint reports Marathon 013
+PASS 03 manifest identifies Final RC1 and exact Stage D parent
+PASS 04 dependency override is explicitly absent
+PASS 05 package.json remains exact Stage D dependency definition
+PASS 06 package-lock.json remains exact Stage D dependency graph
+PASS 07 013A Camera/Gallery marker remains
+PASS 08 013B Voice preference marker remains
+PASS 09 013C Persona Import marker remains
+PASS 10 013D Native Persona marker remains
+PASS 11 no deployment is claimed
+MEDIA-VOICE-IMPORT-013 FINAL RC harness: 11/11 PASS

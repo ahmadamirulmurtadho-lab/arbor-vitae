@@ -1,0 +1,44 @@
+/* RC34 — unified ACMS boot + deterministic trusted-device power icon */
+.acms-trusted-boot-view{
+  position:fixed;inset:0;z-index:30000;background:#02040a;color:#f7fbff;
+  display:grid;place-items:center;overflow:hidden;isolation:isolate;
+}
+.acms-trusted-boot-view.hidden{display:none!important}
+.acms-trusted-power-surface,.acms-trusted-sequence{
+  position:absolute;inset:0;display:grid;place-items:center;background:#02040a;
+}
+.acms-trusted-power-surface[hidden],.acms-trusted-sequence[hidden]{display:none!important}
+.acms-trusted-power-content{display:grid;justify-items:center;gap:18px;text-align:center;padding:28px}
+.acms-trusted-power-button{
+  width:86px;height:86px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+  background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.14),rgba(255,255,255,.035) 46%,rgba(0,0,0,.22));
+  color:#fff;box-shadow:0 20px 48px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
+  cursor:pointer;display:grid;place-items:center;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.acms-trusted-power-button:hover{transform:scale(1.035);border-color:rgba(255,255,255,.32);box-shadow:0 22px 58px rgba(0,0,0,.5),0 0 34px rgba(128,188,255,.12),inset 0 1px 0 rgba(255,255,255,.22)}
+.acms-trusted-power-button:active{transform:scale(.975)}
+.acms-trusted-power-icon{width:32px;height:32px;display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.acms-trusted-power-copy strong{display:block;font-size:1rem;letter-spacing:.02em}
+.acms-trusted-power-copy span{display:block;margin-top:5px;color:rgba(235,244,255,.62);font-size:.82rem}
+.acms-trusted-sequence{opacity:1}
+.acms-main-boot-halo{position:absolute;width:min(46vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(169,216,255,.24),rgba(85,151,255,.08) 42%,transparent 70%);filter:blur(17px);pointer-events:none}
+.acms-main-boot-stack{position:relative;z-index:2;display:grid;justify-items:center;gap:25px}
+.acms-main-boot-logo{width:88px;height:88px;object-fit:contain;opacity:0}
+.acms-main-boot-progress-track{width:124px;height:2px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.acms-main-boot-progress{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(180,222,255,.72),#fff)}
+.acms-main-boot-status{margin:0;min-height:1.25em;color:rgba(232,242,255,.6);font-size:.76rem;letter-spacing:.035em;text-align:center}
+.trusted-device-setting{border:1px solid var(--line);border-radius:18px;padding:18px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.trusted-device-prominent{position:relative;overflow:hidden;padding:22px;border-color:color-mix(in srgb,var(--primary) 56%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 88%,var(--primary-soft) 12%),color-mix(in srgb,var(--panel) 96%,transparent));box-shadow:0 14px 34px color-mix(in srgb,var(--primary) 10%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)}
+.trusted-device-prominent::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--primary),transparent);opacity:.9;pointer-events:none}
+.trusted-device-eyebrow{margin-bottom:8px;color:var(--primary);font-size:.72rem;font-weight:800;letter-spacing:.14em}
+.trusted-device-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.trusted-device-heading .field-help{margin:5px 0 0;max-width:70ch}
+.trusted-device-title{font-size:1.12rem;letter-spacing:.01em}
+.trusted-device-native-toggle{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.trusted-device-status{margin:12px 0 0;color:var(--muted);font-size:.88rem}
+.trusted-device-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.trusted-device-action{min-width:220px;font-weight:800}
+.trusted-device-setting[data-trusted="true"] .trusted-device-action{background:color-mix(in srgb,var(--primary) 16%,var(--panel));color:var(--text);border-color:color-mix(in srgb,var(--primary) 54%,var(--line))}
+.trusted-device-warning{margin:12px 0 0;font-size:.78rem;color:var(--muted)}
+@media(max-width:640px){.acms-main-boot-logo{width:78px;height:78px}.acms-trusted-power-button{width:78px;height:78px}.trusted-device-prominent{padding:18px}.trusted-device-heading{align-items:flex-start;flex-direction:column}.trusted-device-actions{align-items:stretch}.trusted-device-action{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.acms-trusted-power-button{transition:none}}

@@ -1,0 +1,2505 @@
+{
+  "version": "clinic-kb-004-pathophys-clinical",
+  "generated_at": "2026-08-22",
+  "scope": "Pathophysiology, internal medicine, infectious disease, travel medicine, hematology",
+  "source_bound": true,
+  "entries": [
+    {
+      "id": "silbernagl-001",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Kerangka patofisiologi",
+      "claim": "Patofisiologi menghubungkan penyebab gangguan fungsi dengan perubahan mekanisme, gambaran klinis, dan komplikasi yang dapat timbul.",
+      "keywords": [
+        "patofisiologi",
+        "mekanisme penyakit",
+        "gejala",
+        "komplikasi"
+      ],
+      "tags": [
+        "pathophysiology"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-002",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Cedera dan kematian sel",
+      "claim": "Gangguan sel dapat berujung pada adaptasi, cedera reversibel, atau kematian sel bila kerusakan melampaui kemampuan kompensasi.",
+      "keywords": [
+        "cedera sel",
+        "kematian sel",
+        "adaptasi",
+        "nekrosis",
+        "apoptosis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cell"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-003",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pertumbuhan tumor",
+      "claim": "Pertumbuhan tumor berkaitan dengan hilangnya kontrol proliferasi sel serta perubahan regulasi kematian, diferensiasi, dan interaksi jaringan.",
+      "keywords": [
+        "tumor",
+        "proliferasi",
+        "kanker",
+        "apoptosis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "oncology"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-004",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Demam",
+      "claim": "Demam terjadi ketika set-point termoregulasi meningkat sehingga tubuh mengaktifkan respons untuk menaikkan suhu menuju set-point baru.",
+      "keywords": [
+        "demam",
+        "fever",
+        "set point",
+        "termoregulasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "fever"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-005",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Inflamasi",
+      "claim": "Inflamasi melibatkan mediator dan perubahan vaskular serta seluler yang bertujuan membatasi penyebab cedera tetapi juga dapat menimbulkan kerusakan jaringan.",
+      "keywords": [
+        "inflamasi",
+        "mediator",
+        "edema",
+        "leukosit"
+      ],
+      "tags": [
+        "pathophysiology",
+        "immune"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-006",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Anemia",
+      "claim": "Anemia mengurangi kapasitas darah membawa oksigen dan dapat timbul akibat gangguan produksi eritrosit, kehilangan darah, atau peningkatan destruksi eritrosit.",
+      "keywords": [
+        "anemia",
+        "eritrosit",
+        "hemolisis",
+        "produksi eritrosit"
+      ],
+      "tags": [
+        "pathophysiology",
+        "blood"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-007",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan hemostasis",
+      "claim": "Gangguan trombosit, faktor koagulasi, atau dinding pembuluh dapat menimbulkan kecenderungan perdarahan, sedangkan aktivasi berlebihan dapat mendorong trombosis.",
+      "keywords": [
+        "hemostasis",
+        "koagulasi",
+        "trombosit",
+        "perdarahan",
+        "trombosis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "blood"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-008",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gagal napas",
+      "claim": "Gangguan ventilasi, difusi, perfusi, atau ketidaksesuaian ventilasi-perfusi dapat menurunkan oksigenasi dan/atau mengganggu eliminasi karbon dioksida.",
+      "keywords": [
+        "gagal napas",
+        "ventilasi perfusi",
+        "hipoksemia",
+        "hiperkapnia"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-009",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Edema paru",
+      "claim": "Edema paru muncul ketika perpindahan cairan ke interstisium dan alveolus melebihi kemampuan pembuangan, sehingga pertukaran gas dapat terganggu.",
+      "keywords": [
+        "edema paru",
+        "alveolus",
+        "cairan",
+        "pertukaran gas"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-010",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gagal ginjal",
+      "claim": "Gangguan fungsi ginjal dapat menyebabkan retensi zat sisa, gangguan cairan dan elektrolit, serta perubahan keseimbangan asam-basa.",
+      "keywords": [
+        "gagal ginjal",
+        "uremia",
+        "elektrolit",
+        "asam basa"
+      ],
+      "tags": [
+        "pathophysiology",
+        "renal"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-011",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Edema sistemik",
+      "claim": "Edema dapat muncul akibat perubahan tekanan hidrostatik, tekanan onkotik, permeabilitas kapiler, atau drainase limfatik.",
+      "keywords": [
+        "edema",
+        "tekanan hidrostatik",
+        "onkotik",
+        "limfatik"
+      ],
+      "tags": [
+        "pathophysiology",
+        "fluid"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-012",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diare",
+      "claim": "Diare dapat terjadi ketika sekresi cairan meningkat, absorpsi menurun, atau motilitas berubah sehingga kehilangan air dan elektrolit meningkat.",
+      "keywords": [
+        "diare",
+        "sekresi",
+        "absorpsi",
+        "dehidrasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "gastrointestinal"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-013",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gagal jantung",
+      "claim": "Gagal jantung terjadi ketika kemampuan pompa tidak memenuhi kebutuhan sirkulasi, memicu mekanisme kompensasi yang pada jangka panjang dapat memperburuk kongesti dan beban jantung.",
+      "keywords": [
+        "gagal jantung",
+        "kompensasi",
+        "kongesti",
+        "cardiac output"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cardiovascular"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-014",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hipertensi",
+      "claim": "Hipertensi mencerminkan peningkatan tekanan arteri yang menetap dan melibatkan interaksi curah jantung, resistensi vaskular, volume, serta regulasi neurohormonal.",
+      "keywords": [
+        "hipertensi",
+        "tekanan darah",
+        "resistensi vaskular",
+        "volume"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cardiovascular"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-015",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diabetes mellitus",
+      "claim": "Diabetes mellitus melibatkan gangguan aksi dan/atau sekresi insulin yang menyebabkan hiperglikemia dan perubahan metabolisme karbohidrat, lemak, serta protein.",
+      "keywords": [
+        "diabetes mellitus",
+        "insulin",
+        "hiperglikemia",
+        "metabolisme"
+      ],
+      "tags": [
+        "pathophysiology",
+        "endocrine"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-016",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan tiroid",
+      "claim": "Kelebihan atau kekurangan hormon tiroid mengubah laju metabolisme dan memengaruhi fungsi banyak sistem organ.",
+      "keywords": [
+        "hipertiroid",
+        "hipotiroid",
+        "hormon tiroid",
+        "metabolisme"
+      ],
+      "tags": [
+        "pathophysiology",
+        "endocrine"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "silbernagl-017",
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Nyeri",
+      "claim": "Nyeri timbul dari aktivasi dan pemrosesan jalur nosiseptif, dan dapat dipengaruhi oleh inflamasi, kerusakan jaringan, serta modulasi sistem saraf.",
+      "keywords": [
+        "nyeri",
+        "nosiseptif",
+        "nociception",
+        "inflamasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "neuro"
+      ],
+      "public_citation": "Silbernagl & Lang, Teks & Atlas Berwarna Patofisiologi",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-001",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Konsep penyakit",
+      "claim": "Penyakit dapat dipahami melalui etiologi, patogenesis, perubahan struktur/fungsi, manifestasi klinis, perjalanan penyakit, dan komplikasinya.",
+      "keywords": [
+        "etiologi",
+        "patogenesis",
+        "manifestasi klinis",
+        "komplikasi"
+      ],
+      "tags": [
+        "pathophysiology"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-002",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Tanda dan gejala",
+      "claim": "Gejala adalah pengalaman subjektif pasien, sedangkan tanda merupakan temuan objektif yang dapat diamati atau diukur.",
+      "keywords": [
+        "tanda",
+        "gejala",
+        "symptom",
+        "sign"
+      ],
+      "tags": [
+        "clinical reasoning"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-003",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Cedera sel",
+      "claim": "Sel merespons stres melalui adaptasi; bila stres berat atau menetap, cedera dapat berkembang menjadi kerusakan irreversibel dan kematian sel.",
+      "keywords": [
+        "cedera sel",
+        "adaptasi",
+        "kematian sel"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cell"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-004",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Inflamasi akut",
+      "claim": "Inflamasi akut ditandai perubahan vaskular dan rekrutmen leukosit sebagai respons terhadap cedera atau infeksi.",
+      "keywords": [
+        "inflamasi akut",
+        "leukosit",
+        "vaskular"
+      ],
+      "tags": [
+        "pathophysiology",
+        "immune"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-005",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Inflamasi kronik",
+      "claim": "Inflamasi kronik berlangsung lebih lama dan melibatkan interaksi sel imun, kerusakan jaringan, serta proses perbaikan/fibrosis.",
+      "keywords": [
+        "inflamasi kronik",
+        "fibrosis",
+        "makrofag",
+        "limfosit"
+      ],
+      "tags": [
+        "pathophysiology",
+        "immune"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-006",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Imunitas",
+      "claim": "Respons imun spesifik bergantung pada pengenalan antigen dan aktivasi limfosit, sedangkan pertahanan bawaan bekerja lebih cepat dan tidak spesifik.",
+      "keywords": [
+        "imunitas",
+        "antigen",
+        "limfosit",
+        "innate",
+        "adaptive"
+      ],
+      "tags": [
+        "pathophysiology",
+        "immune"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-007",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Neoplasia",
+      "claim": "Neoplasia melibatkan proliferasi sel yang tidak terkontrol dengan kemampuan invasi atau metastasis pada keganasan.",
+      "keywords": [
+        "neoplasia",
+        "kanker",
+        "metastasis",
+        "proliferasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "oncology"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-008",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan cairan",
+      "claim": "Perubahan volume cairan dan distribusi natrium/air dapat menyebabkan dehidrasi, hipervolemia, atau edema.",
+      "keywords": [
+        "cairan",
+        "natrium",
+        "dehidrasi",
+        "hipervolemia",
+        "edema"
+      ],
+      "tags": [
+        "pathophysiology",
+        "fluid"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-009",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan elektrolit",
+      "claim": "Kelainan natrium, kalium, kalsium, atau elektrolit lain dapat mengubah fungsi saraf, otot, jantung, dan keseimbangan cairan.",
+      "keywords": [
+        "natrium",
+        "kalium",
+        "kalsium",
+        "elektrolit"
+      ],
+      "tags": [
+        "pathophysiology",
+        "fluid"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-010",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Asam-basa",
+      "claim": "Gangguan asam-basa dibagi menjadi proses respiratorik atau metabolik dan tubuh dapat melakukan kompensasi melalui paru atau ginjal.",
+      "keywords": [
+        "asam basa",
+        "asidosis",
+        "alkalosis",
+        "kompensasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "acid-base"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-011",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Anemia",
+      "claim": "Anemia merupakan penurunan kapasitas pembawa oksigen darah dan dapat diklasifikasikan berdasarkan ukuran eritrosit maupun mekanisme penyebab.",
+      "keywords": [
+        "anemia",
+        "mcv",
+        "eritrosit",
+        "hemoglobin"
+      ],
+      "tags": [
+        "pathophysiology",
+        "blood"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-012",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Leukosit",
+      "claim": "Perubahan jumlah atau fungsi leukosit dapat mencerminkan infeksi, inflamasi, gangguan sumsum tulang, atau neoplasma hematologik.",
+      "keywords": [
+        "leukosit",
+        "neutrofil",
+        "limfosit",
+        "leukemia"
+      ],
+      "tags": [
+        "pathophysiology",
+        "blood"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-013",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hemostasis",
+      "claim": "Hemostasis normal memerlukan pembuluh, trombosit, dan faktor koagulasi; gangguan salah satu komponen dapat menyebabkan perdarahan abnormal.",
+      "keywords": [
+        "hemostasis",
+        "trombosit",
+        "koagulasi",
+        "perdarahan"
+      ],
+      "tags": [
+        "pathophysiology",
+        "blood"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-014",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Aterosklerosis",
+      "claim": "Aterosklerosis adalah proses kronik pada dinding arteri yang melibatkan lipid, inflamasi, dan pembentukan plak sehingga lumen dan fungsi vaskular dapat terganggu.",
+      "keywords": [
+        "aterosklerosis",
+        "plak",
+        "lipid",
+        "inflamasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cardiovascular"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-015",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Iskemia miokard",
+      "claim": "Iskemia miokard terjadi ketika suplai oksigen koroner tidak memenuhi kebutuhan miokard; iskemia berat atau berkepanjangan dapat menyebabkan nekrosis.",
+      "keywords": [
+        "iskemia miokard",
+        "koroner",
+        "infark",
+        "nekrosis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cardiovascular"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price1-016",
+      "source_id": "PRICE_WILSON_6_V1",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gagal jantung",
+      "claim": "Gagal jantung menurunkan kemampuan jantung mempertahankan curah yang memadai dan dapat memicu retensi cairan serta kongesti.",
+      "keywords": [
+        "gagal jantung",
+        "curah jantung",
+        "retensi cairan",
+        "kongesti"
+      ],
+      "tags": [
+        "pathophysiology",
+        "cardiovascular"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 1",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-001",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan ventilasi",
+      "claim": "Gangguan ventilasi dapat berasal dari obstruksi jalan napas, perubahan compliance paru/dinding dada, atau kelemahan pompa ventilasi.",
+      "keywords": [
+        "ventilasi",
+        "obstruksi",
+        "compliance",
+        "respirasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-002",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Asma",
+      "claim": "Asma melibatkan hiperresponsivitas dan inflamasi jalan napas dengan penyempitan aliran udara yang umumnya bersifat variabel dan reversibel.",
+      "keywords": [
+        "asma",
+        "hiperresponsivitas",
+        "bronkokonstriksi",
+        "inflamasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-003",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "PPOK",
+      "claim": "PPOK ditandai keterbatasan aliran udara persisten yang berkaitan dengan perubahan jalan napas dan/atau parenkim paru.",
+      "keywords": [
+        "ppok",
+        "copd",
+        "emfisema",
+        "bronkitis kronik"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-004",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pneumonia",
+      "claim": "Pneumonia mengganggu pertukaran gas melalui inflamasi dan pengisian alveolus oleh cairan serta sel inflamasi.",
+      "keywords": [
+        "pneumonia",
+        "alveolus",
+        "inflamasi",
+        "hipoksemia"
+      ],
+      "tags": [
+        "pathophysiology",
+        "respiratory"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-005",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gagal ginjal akut",
+      "claim": "Cedera ginjal akut menyebabkan penurunan fungsi filtrasi dalam waktu relatif cepat dan dapat disertai gangguan volume, elektrolit, serta asam-basa.",
+      "keywords": [
+        "aki",
+        "cedera ginjal akut",
+        "gagal ginjal akut",
+        "gfr"
+      ],
+      "tags": [
+        "pathophysiology",
+        "renal"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-006",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit ginjal kronik",
+      "claim": "Penyakit ginjal kronik adalah kehilangan fungsi ginjal yang menetap dan progresif, dengan konsekuensi sistemik termasuk anemia dan gangguan mineral-tulang.",
+      "keywords": [
+        "ckd",
+        "penyakit ginjal kronik",
+        "anemia",
+        "mineral tulang"
+      ],
+      "tags": [
+        "pathophysiology",
+        "renal"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-007",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Infeksi saluran kemih",
+      "claim": "Infeksi saluran kemih dapat mengenai traktus bawah atau atas; keterlibatan ginjal menimbulkan gambaran yang berbeda dari sistitis sederhana.",
+      "keywords": [
+        "isk",
+        "uti",
+        "sistitis",
+        "pielonefritis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "renal",
+        "infectious"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-008",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Stroke iskemik",
+      "claim": "Stroke iskemik terjadi akibat gangguan aliran darah otak yang menimbulkan iskemia jaringan dan defisit neurologis sesuai lokasi lesi.",
+      "keywords": [
+        "stroke iskemik",
+        "iskemia otak",
+        "defisit neurologis"
+      ],
+      "tags": [
+        "pathophysiology",
+        "neuro"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-009",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Stroke hemoragik",
+      "claim": "Perdarahan intrakranial dapat merusak jaringan langsung dan meningkatkan tekanan intrakranial.",
+      "keywords": [
+        "stroke hemoragik",
+        "perdarahan otak",
+        "tekanan intrakranial"
+      ],
+      "tags": [
+        "pathophysiology",
+        "neuro"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-010",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Meningitis",
+      "claim": "Inflamasi meninges dapat menimbulkan demam, nyeri kepala, kaku kuduk, dan perubahan status mental tergantung penyebab dan beratnya proses.",
+      "keywords": [
+        "meningitis",
+        "meninges",
+        "kaku kuduk",
+        "demam"
+      ],
+      "tags": [
+        "pathophysiology",
+        "neuro",
+        "infectious"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-011",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Kejang",
+      "claim": "Kejang mencerminkan aktivitas listrik neuron yang abnormal dan sinkron; manifestasi klinis bergantung pada jaringan otak yang terlibat.",
+      "keywords": [
+        "kejang",
+        "seizure",
+        "aktivitas listrik",
+        "neuron"
+      ],
+      "tags": [
+        "pathophysiology",
+        "neuro"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-012",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diabetes mellitus",
+      "claim": "Hiperglikemia kronik pada diabetes dapat menimbulkan komplikasi mikrovaskular dan makrovaskular melalui mekanisme metabolik dan vaskular.",
+      "keywords": [
+        "diabetes",
+        "mikrovaskular",
+        "makrovaskular",
+        "hiperglikemia"
+      ],
+      "tags": [
+        "pathophysiology",
+        "endocrine"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-013",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan tiroid",
+      "claim": "Hipertiroidisme meningkatkan efek hormon tiroid pada jaringan, sedangkan hipotiroidisme menurunkan stimulasi metabolik oleh hormon tiroid.",
+      "keywords": [
+        "hipertiroid",
+        "hipotiroid",
+        "tiroid"
+      ],
+      "tags": [
+        "pathophysiology",
+        "endocrine"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-014",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan adrenal",
+      "claim": "Kelebihan atau kekurangan hormon korteks adrenal dapat mengganggu metabolisme, tekanan darah, elektrolit, dan respons terhadap stres.",
+      "keywords": [
+        "adrenal",
+        "kortisol",
+        "aldosteron",
+        "cushing",
+        "addison"
+      ],
+      "tags": [
+        "pathophysiology",
+        "endocrine"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-015",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit tulang",
+      "claim": "Keseimbangan remodeling tulang dipengaruhi aktivitas osteoblas dan osteoklas serta regulasi kalsium-fosfat dan hormon.",
+      "keywords": [
+        "tulang",
+        "osteoblas",
+        "osteoklas",
+        "kalsium",
+        "fosfat"
+      ],
+      "tags": [
+        "pathophysiology",
+        "musculoskeletal"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "price2-016",
+      "source_id": "PRICE_WILSON_6_V2",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Gangguan kulit",
+      "claim": "Kelainan kulit dapat muncul dari gangguan barrier, inflamasi, infeksi, imun, atau proliferasi sel dan menghasilkan pola lesi yang berbeda.",
+      "keywords": [
+        "kulit",
+        "dermatologi",
+        "lesi",
+        "inflamasi"
+      ],
+      "tags": [
+        "pathophysiology",
+        "dermatology"
+      ],
+      "public_citation": "Price & Wilson, Patofisiologi edisi ke-6, Vol. 2",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-001",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pendekatan penyakit dalam",
+      "claim": "Ilmu Penyakit Dalam menggunakan pendekatan holistik yang mengintegrasikan anamnesis, pemeriksaan fisik, pemeriksaan penunjang, dan penilaian berbagai sistem organ.",
+      "keywords": [
+        "penyakit dalam",
+        "anamnesis",
+        "pemeriksaan fisik",
+        "diagnosis"
+      ],
+      "tags": [
+        "internal medicine"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-002",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diagnostik fisis",
+      "claim": "Pemeriksaan fisik membantu mengidentifikasi tanda objektif melalui inspeksi, palpasi, perkusi, dan auskultasi sesuai sistem organ.",
+      "keywords": [
+        "pemeriksaan fisik",
+        "inspeksi",
+        "palpasi",
+        "perkusi",
+        "auskultasi"
+      ],
+      "tags": [
+        "clinical reasoning"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-003",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Kardiologi",
+      "claim": "Evaluasi penyakit kardiovaskular mencakup gejala, tanda fisik, elektrokardiografi, dan pemeriksaan penunjang lain sesuai indikasi.",
+      "keywords": [
+        "kardiologi",
+        "ekg",
+        "nyeri dada",
+        "gagal jantung"
+      ],
+      "tags": [
+        "internal medicine",
+        "cardiovascular"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-004",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hipertensi",
+      "claim": "Hipertensi merupakan faktor risiko penting penyakit kardiovaskular dan memerlukan penilaian tekanan darah serta risiko organ target secara menyeluruh.",
+      "keywords": [
+        "hipertensi",
+        "organ target",
+        "tekanan darah"
+      ],
+      "tags": [
+        "internal medicine",
+        "cardiovascular"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-005",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diabetes mellitus",
+      "claim": "Diabetes mellitus adalah gangguan metabolik dengan hiperglikemia yang membutuhkan penilaian komplikasi akut maupun kronik serta faktor risiko terkait.",
+      "keywords": [
+        "diabetes mellitus",
+        "hiperglikemia",
+        "komplikasi"
+      ],
+      "tags": [
+        "internal medicine",
+        "endocrine"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-006",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Dislipidemia",
+      "claim": "Kelainan lipid berperan pada risiko aterosklerotik dan dinilai melalui profil lipid serta konteks risiko kardiovaskular keseluruhan.",
+      "keywords": [
+        "dislipidemia",
+        "ldl",
+        "hdl",
+        "trigliserida",
+        "aterosklerosis"
+      ],
+      "tags": [
+        "internal medicine",
+        "metabolism"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-007",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit ginjal",
+      "claim": "Evaluasi penyakit ginjal mempertimbangkan fungsi filtrasi, urinalisis, keseimbangan cairan-elektrolit, dan kemungkinan penyebab sistemik.",
+      "keywords": [
+        "ginjal",
+        "gfr",
+        "urinalisis",
+        "elektrolit"
+      ],
+      "tags": [
+        "internal medicine",
+        "renal"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-008",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit gastrointestinal",
+      "claim": "Keluhan gastrointestinal dinilai berdasarkan lokasi, pola gejala, hubungan dengan makanan, perdarahan, perubahan BAB, dan temuan pemeriksaan fisik.",
+      "keywords": [
+        "gastrointestinal",
+        "nyeri perut",
+        "bab",
+        "perdarahan saluran cerna"
+      ],
+      "tags": [
+        "internal medicine",
+        "gastrointestinal"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-009",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit hati",
+      "claim": "Kelainan hati dapat memengaruhi fungsi sintesis, metabolisme, dan ekskresi serta menimbulkan ikterus, asites, atau gangguan koagulasi.",
+      "keywords": [
+        "hati",
+        "hepatologi",
+        "ikterus",
+        "asites",
+        "koagulasi"
+      ],
+      "tags": [
+        "internal medicine",
+        "hepatology"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-010",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit tropik infeksi",
+      "claim": "Penyakit tropik dan infeksi perlu dinilai dari sindrom klinis, paparan, epidemiologi, dan pemeriksaan penunjang yang relevan.",
+      "keywords": [
+        "infeksi",
+        "tropik",
+        "epidemiologi",
+        "paparan"
+      ],
+      "tags": [
+        "internal medicine",
+        "infectious"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-011",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Demam",
+      "claim": "Demam adalah gejala lintas penyakit yang memerlukan penilaian pola, durasi, fokus infeksi, tanda sistemik, serta penyebab noninfeksi.",
+      "keywords": [
+        "demam",
+        "fever",
+        "infeksi",
+        "noninfeksi"
+      ],
+      "tags": [
+        "internal medicine",
+        "fever"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-012",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Anemia",
+      "claim": "Anemia perlu dievaluasi berdasarkan derajat, morfologi eritrosit, respons sumsum, kehilangan darah, hemolisis, dan penyebab defisiensi atau penyakit kronik.",
+      "keywords": [
+        "anemia",
+        "mcv",
+        "retikulosit",
+        "hemolisis"
+      ],
+      "tags": [
+        "internal medicine",
+        "hematology"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-013",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Trombositopenia",
+      "claim": "Trombositopenia dapat meningkatkan risiko perdarahan dan perlu dinilai menurut mekanisme penurunan produksi, peningkatan destruksi/konsumsi, atau sekuestrasi.",
+      "keywords": [
+        "trombositopenia",
+        "trombosit",
+        "perdarahan"
+      ],
+      "tags": [
+        "internal medicine",
+        "hematology"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-014",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Geriatri",
+      "claim": "Pasien geriatri memerlukan pendekatan multidimensi karena penyakit, fungsi fisik, kognisi, nutrisi, obat, dan dukungan sosial dapat saling memengaruhi.",
+      "keywords": [
+        "geriatri",
+        "lansia",
+        "fungsi",
+        "polifarmasi"
+      ],
+      "tags": [
+        "internal medicine",
+        "geriatrics"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-015",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Reumatologi",
+      "claim": "Keluhan sendi dan jaringan ikat dinilai melalui pola sendi, inflamasi, manifestasi sistemik, serta pemeriksaan laboratorium/imaging sesuai dugaan klinis.",
+      "keywords": [
+        "reumatologi",
+        "sendi",
+        "inflamasi",
+        "autoimun"
+      ],
+      "tags": [
+        "internal medicine",
+        "rheumatology"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "ipd-fkui-016",
+      "source_id": "IPD_FKUI_ED6_2014",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Psikosomatik",
+      "claim": "Faktor psikologis dan sosial dapat berinteraksi dengan gejala fisik; penilaian tetap memerlukan eksklusi penyebab organik yang relevan.",
+      "keywords": [
+        "psikosomatik",
+        "stres",
+        "gejala fisik"
+      ],
+      "tags": [
+        "internal medicine",
+        "psychosomatic"
+      ],
+      "public_citation": "Buku Ajar Ilmu Penyakit Dalam FKUI, edisi VI (2014)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-001",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pendekatan demam dan infeksi",
+      "claim": "Penilaian penyakit infeksi dimulai dari sindrom klinis, lokasi infeksi, riwayat paparan, status imun, epidemiologi, dan pemeriksaan diagnostik yang sesuai.",
+      "keywords": [
+        "infeksi",
+        "demam",
+        "paparan",
+        "epidemiologi",
+        "status imun"
+      ],
+      "tags": [
+        "infectious",
+        "clinical reasoning"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-002",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pneumonia",
+      "claim": "Pneumonia merupakan infeksi parenkim paru yang dapat menimbulkan demam, batuk, sputum, nyeri pleuritik, atau sesak dengan tingkat keparahan bervariasi.",
+      "keywords": [
+        "pneumonia",
+        "batuk",
+        "demam",
+        "sesak"
+      ],
+      "tags": [
+        "infectious",
+        "respiratory"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-003",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Endokarditis infektif",
+      "claim": "Endokarditis infektif melibatkan infeksi permukaan endokard atau katup dan dapat menghasilkan bakteremia persisten serta komplikasi embolik atau valvular.",
+      "keywords": [
+        "endokarditis",
+        "katup",
+        "bakteremia",
+        "embolus"
+      ],
+      "tags": [
+        "infectious",
+        "cardiovascular"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-004",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Infeksi kulit dan jaringan lunak",
+      "claim": "Infeksi kulit dan jaringan lunak berkisar dari proses superfisial hingga infeksi dalam yang cepat progresif dan memerlukan penilaian derajat sistemik.",
+      "keywords": [
+        "selulitis",
+        "jaringan lunak",
+        "infeksi kulit"
+      ],
+      "tags": [
+        "infectious",
+        "dermatology"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-005",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Diare infeksi",
+      "claim": "Diare infeksi dapat berasal dari toksin, invasi mukosa, atau mekanisme lain dan dinilai berdasarkan karakter feses, demam, darah, dehidrasi, serta paparan.",
+      "keywords": [
+        "diare",
+        "gastroenteritis",
+        "dehidrasi",
+        "darah pada feses"
+      ],
+      "tags": [
+        "infectious",
+        "gastrointestinal"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-006",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Infeksi saluran kemih",
+      "claim": "Infeksi saluran kemih mencakup sistitis dan pielonefritis; gejala traktus bawah berbeda dari tanda keterlibatan ginjal seperti demam atau nyeri pinggang.",
+      "keywords": [
+        "uti",
+        "isk",
+        "sistitis",
+        "pielonefritis"
+      ],
+      "tags": [
+        "infectious",
+        "renal"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-007",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Meningitis",
+      "claim": "Meningitis adalah inflamasi meninges akibat infeksi atau penyebab lain; etiologi infeksi akut dapat berkembang cepat dan membutuhkan evaluasi segera.",
+      "keywords": [
+        "meningitis",
+        "meninges",
+        "demam",
+        "kaku kuduk"
+      ],
+      "tags": [
+        "infectious",
+        "neuro"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-008",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Ensefalitis",
+      "claim": "Ensefalitis terutama melibatkan parenkim otak dan dapat menimbulkan perubahan kesadaran, kejang, atau defisit neurologis.",
+      "keywords": [
+        "ensefalitis",
+        "kesadaran",
+        "kejang",
+        "defisit neurologis"
+      ],
+      "tags": [
+        "infectious",
+        "neuro"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-009",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Sepsis",
+      "claim": "Sepsis adalah respons tubuh yang tidak teratur terhadap infeksi yang menyebabkan disfungsi organ dan dapat berkembang menjadi syok.",
+      "keywords": [
+        "sepsis",
+        "infeksi",
+        "disfungsi organ",
+        "syok"
+      ],
+      "tags": [
+        "infectious",
+        "critical care"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-010",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Tuberkulosis",
+      "claim": "Tuberkulosis disebabkan Mycobacterium tuberculosis dan dapat mengenai paru maupun organ lain, dengan perjalanan yang dipengaruhi respons imun host.",
+      "keywords": [
+        "tuberkulosis",
+        "tb",
+        "mycobacterium tuberculosis"
+      ],
+      "tags": [
+        "infectious",
+        "respiratory"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-011",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Demam tifoid",
+      "claim": "Demam tifoid merupakan infeksi sistemik oleh Salmonella Typhi/Paratyphi yang berhubungan dengan paparan fekal-oral dan dapat menimbulkan komplikasi sistemik.",
+      "keywords": [
+        "tifoid",
+        "salmonella typhi",
+        "demam tifoid"
+      ],
+      "tags": [
+        "infectious"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-012",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Leptospirosis",
+      "claim": "Leptospirosis adalah zoonosis spiroketa yang terkait paparan lingkungan atau urine hewan dan dapat bervariasi dari penyakit ringan hingga keterlibatan multiorgan.",
+      "keywords": [
+        "leptospirosis",
+        "leptospira",
+        "zoonosis",
+        "urine hewan"
+      ],
+      "tags": [
+        "infectious"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-013",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Dengue",
+      "claim": "Dengue adalah infeksi virus yang ditularkan nyamuk dan dapat berkisar dari demam tanpa komplikasi hingga kebocoran plasma, perdarahan, atau syok pada penyakit berat.",
+      "keywords": [
+        "dengue",
+        "dbd",
+        "nyamuk",
+        "kebocoran plasma",
+        "syok"
+      ],
+      "tags": [
+        "infectious"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-014",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "HIV",
+      "claim": "Infeksi HIV menyerang sistem imun terutama melalui limfosit CD4 dan tanpa terapi dapat menyebabkan imunodefisiensi progresif serta infeksi oportunistik.",
+      "keywords": [
+        "hiv",
+        "cd4",
+        "aids",
+        "imunodefisiensi"
+      ],
+      "tags": [
+        "infectious",
+        "immune"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-015",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hepatitis virus",
+      "claim": "Virus hepatitis dapat menyebabkan inflamasi hati akut atau kronik dengan pola transmisi dan risiko komplikasi yang berbeda antarvirus.",
+      "keywords": [
+        "hepatitis",
+        "virus hepatitis",
+        "hati"
+      ],
+      "tags": [
+        "infectious",
+        "hepatology"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-016",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Rabies",
+      "claim": "Rabies adalah ensefalitis virus yang ditularkan melalui paparan saliva hewan terinfeksi dan bersifat sangat fatal setelah gejala klinis muncul.",
+      "keywords": [
+        "rabies",
+        "gigitan hewan",
+        "ensefalitis"
+      ],
+      "tags": [
+        "infectious",
+        "neuro"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-017",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Malaria",
+      "claim": "Malaria disebabkan Plasmodium yang ditularkan nyamuk Anopheles; parasit menginfeksi hati dan eritrosit, dan spesies tertentu dapat menyebabkan penyakit berat.",
+      "keywords": [
+        "malaria",
+        "plasmodium",
+        "anopheles",
+        "eritrosit"
+      ],
+      "tags": [
+        "infectious",
+        "parasitology"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "harrison-id-018",
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Infeksi jamur",
+      "claim": "Infeksi jamur dapat bersifat superfisial atau invasif, dan risiko penyakit invasif meningkat pada pasien dengan gangguan imunitas tertentu.",
+      "keywords": [
+        "jamur",
+        "fungal",
+        "imunokompromais"
+      ],
+      "tags": [
+        "infectious",
+        "mycology"
+      ],
+      "public_citation": "Harrison's Infectious Diseases (2010)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-001",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Penilaian pra-perjalanan",
+      "claim": "Konsultasi pra-perjalanan menilai tujuan, durasi, aktivitas, kondisi kesehatan, vaksinasi, obat, dan risiko khusus untuk menyusun pencegahan individual.",
+      "keywords": [
+        "travel medicine",
+        "pra perjalanan",
+        "pretravel",
+        "vaksinasi"
+      ],
+      "tags": [
+        "travel",
+        "prevention"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-002",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Diare pelancong",
+      "claim": "Diare pelancong merupakan masalah umum perjalanan dan pencegahan berfokus pada makanan, minuman, kebersihan, serta penanganan dehidrasi bila terjadi.",
+      "keywords": [
+        "traveler diarrhea",
+        "diare pelancong",
+        "makanan",
+        "air"
+      ],
+      "tags": [
+        "travel",
+        "gastrointestinal"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-003",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Malaria perjalanan",
+      "claim": "Risiko malaria bergantung wilayah, musim, dan aktivitas; pencegahan mencakup menghindari gigitan nyamuk dan profilaksis sesuai destinasi bila diindikasikan.",
+      "keywords": [
+        "malaria",
+        "travel",
+        "profilaksis",
+        "nyamuk"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-004",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Dengue perjalanan",
+      "claim": "Dengue ditularkan Aedes dan pencegahan perjalanan terutama berfokus pada perlindungan dari gigitan nyamuk di daerah risiko.",
+      "keywords": [
+        "dengue",
+        "aedes",
+        "travel",
+        "nyamuk"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-005",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Demam tifoid perjalanan",
+      "claim": "Risiko tifoid meningkat pada daerah dengan sanitasi buruk; pencegahan mencakup kehati-hatian makanan/air dan vaksinasi sesuai profil risiko.",
+      "keywords": [
+        "tifoid",
+        "travel",
+        "vaksin",
+        "sanitasi"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-006",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Hepatitis A perjalanan",
+      "claim": "Hepatitis A berkaitan transmisi fekal-oral dan dapat dicegah melalui vaksinasi serta praktik makanan dan air yang aman.",
+      "keywords": [
+        "hepatitis a",
+        "fekal oral",
+        "vaksin"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-007",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Hepatitis B perjalanan",
+      "claim": "Hepatitis B ditularkan melalui darah dan cairan tubuh; vaksinasi menjadi pencegahan penting bagi pelancong yang berisiko.",
+      "keywords": [
+        "hepatitis b",
+        "darah",
+        "vaksin"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-008",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Rabies perjalanan",
+      "claim": "Penilaian risiko rabies mempertimbangkan destinasi, paparan hewan, akses ke profilaksis pascapajanan, dan aktivitas yang meningkatkan kontak dengan hewan.",
+      "keywords": [
+        "rabies",
+        "travel",
+        "hewan",
+        "profilaksis"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-009",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Tuberkulosis perjalanan",
+      "claim": "Risiko TB selama perjalanan meningkat dengan paparan berkepanjangan atau intensif di lingkungan dengan transmisi tinggi.",
+      "keywords": [
+        "tuberkulosis",
+        "travel",
+        "paparan"
+      ],
+      "tags": [
+        "travel",
+        "infectious"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-010",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Penyakit ketinggian",
+      "claim": "Paparan ketinggian dapat menimbulkan penyakit ketinggian akut dan bentuk berat; aklimatisasi bertahap membantu menurunkan risiko.",
+      "keywords": [
+        "altitude sickness",
+        "ketinggian",
+        "aklimatisasi"
+      ],
+      "tags": [
+        "travel",
+        "environmental"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-011",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Panas dan dingin",
+      "claim": "Paparan panas atau dingin ekstrem dapat menyebabkan gangguan termoregulasi; pencegahan memerlukan hidrasi, pakaian, dan adaptasi aktivitas terhadap lingkungan.",
+      "keywords": [
+        "heat illness",
+        "cold injury",
+        "termoregulasi",
+        "travel"
+      ],
+      "tags": [
+        "travel",
+        "environmental"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-012",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Trombosis perjalanan",
+      "claim": "Imobilitas berkepanjangan selama perjalanan dapat meningkatkan risiko tromboemboli vena pada individu yang memiliki faktor risiko.",
+      "keywords": [
+        "dvt",
+        "pulmonary embolism",
+        "travel",
+        "imobilitas"
+      ],
+      "tags": [
+        "travel",
+        "cardiovascular"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-013",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Kesehatan mental perjalanan",
+      "claim": "Perjalanan dapat memengaruhi kesehatan mental melalui perubahan rutinitas, stres, jet lag, dan akses terhadap dukungan atau obat rutin.",
+      "keywords": [
+        "mental health",
+        "travel",
+        "jet lag",
+        "stres"
+      ],
+      "tags": [
+        "travel",
+        "mental health"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-014",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Kit kesehatan perjalanan",
+      "claim": "Kit kesehatan perjalanan disesuaikan dengan destinasi dan kondisi pengguna serta dapat memuat obat rutin, perlengkapan pertolongan pertama, dan alat pencegahan paparan.",
+      "keywords": [
+        "travel health kit",
+        "obat rutin",
+        "first aid"
+      ],
+      "tags": [
+        "travel",
+        "prevention"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-015",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Wisata medis",
+      "claim": "Wisata medis memerlukan pertimbangan mutu fasilitas, risiko infeksi, tindak lanjut, komplikasi, dan kesinambungan rekam medis.",
+      "keywords": [
+        "medical tourism",
+        "wisata medis",
+        "infeksi",
+        "follow up"
+      ],
+      "tags": [
+        "travel",
+        "healthcare"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "cdc-yb-016",
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "source_type": "public_health_reference",
+      "page": null,
+      "title": "Perawatan di luar negeri",
+      "claim": "Pelancong perlu mengetahui akses layanan kesehatan, asuransi, dan rencana evakuasi medis bila berada di lokasi dengan sumber daya terbatas.",
+      "keywords": [
+        "health care abroad",
+        "asuransi perjalanan",
+        "evakuasi medis"
+      ],
+      "tags": [
+        "travel",
+        "healthcare"
+      ],
+      "public_citation": "CDC Yellow Book 2018",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-001",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": 15,
+      "title": "Pendekatan pasien hematologi",
+      "claim": "Evaluasi hematologi dimulai dengan anamnesis, pemeriksaan fisik, hitung darah, dan penilaian morfologi sel darah sesuai kelainan yang ditemukan.",
+      "keywords": [
+        "hematologi",
+        "anamnesis",
+        "pemeriksaan fisik",
+        "cbc",
+        "apusan darah"
+      ],
+      "tags": [
+        "hematology",
+        "clinical reasoning"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-002",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": 18,
+      "title": "Anemia dan polisitemia",
+      "claim": "Kadar hemoglobin rendah menunjukkan anemia, sedangkan peningkatan massa eritrosit atau hemoglobin dapat mengarah ke polisitemia; interpretasi perlu mempertimbangkan volume plasma.",
+      "keywords": [
+        "anemia",
+        "polisitemia",
+        "hemoglobin",
+        "hematokrit"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-003",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": 18,
+      "title": "MCV",
+      "claim": "Mean cell volume membantu mengelompokkan anemia menjadi mikrositik, normositik, atau makrositik sebagai langkah awal diagnosis banding.",
+      "keywords": [
+        "mcv",
+        "mikrositik",
+        "normositik",
+        "makrositik",
+        "anemia"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-004",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": 18,
+      "title": "RDW",
+      "claim": "RDW menggambarkan variasi ukuran eritrosit dan meningkat bila anisitosis lebih besar.",
+      "keywords": [
+        "rdw",
+        "anisitosis",
+        "eritrosit"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-005",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": 19,
+      "title": "Retikulosit",
+      "claim": "Indeks retikulosit membantu menilai respons sumsum tulang terhadap anemia dan membedakan produksi yang tidak adekuat dari kehilangan atau destruksi eritrosit yang meningkat.",
+      "keywords": [
+        "retikulosit",
+        "reticulocyte index",
+        "sumsum tulang",
+        "hemolisis"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-006",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Anemia defisiensi besi",
+      "claim": "Defisiensi besi dapat menyebabkan anemia mikrositik hipokrom dan evaluasi mencakup status besi serta penyebab kehilangan atau kebutuhan meningkat.",
+      "keywords": [
+        "defisiensi besi",
+        "anemia mikrositik",
+        "ferritin"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-007",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Anemia megaloblastik",
+      "claim": "Defisiensi kobalamin atau folat dapat menyebabkan makrositosis dan perubahan maturasi sel hematopoietik.",
+      "keywords": [
+        "b12",
+        "folat",
+        "megaloblastik",
+        "makrositosis"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-008",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hemolisis",
+      "claim": "Anemia hemolitik terjadi ketika umur eritrosit memendek akibat destruksi yang meningkat dan biasanya mendorong respons retikulosit bila sumsum mampu merespons.",
+      "keywords": [
+        "hemolisis",
+        "anemia hemolitik",
+        "retikulosit"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-009",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Talasemia",
+      "claim": "Talasemia merupakan kelompok kelainan sintesis rantai globin yang dapat menghasilkan mikrositosis dengan derajat anemia yang bervariasi.",
+      "keywords": [
+        "talasemia",
+        "globin",
+        "mikrositosis"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-010",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit sel sabit",
+      "claim": "Penyakit sel sabit berasal dari hemoglobin abnormal yang dapat menyebabkan sickling, hemolisis, dan oklusi mikrovaskular.",
+      "keywords": [
+        "sickle cell",
+        "sel sabit",
+        "hemolisis",
+        "vasooklusi"
+      ],
+      "tags": [
+        "hematology",
+        "red cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-011",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Neutropenia dan neutrofilia",
+      "claim": "Jumlah neutrofil dapat menurun atau meningkat akibat berbagai kondisi infeksi, obat, gangguan sumsum, inflamasi, atau respons stres.",
+      "keywords": [
+        "neutropenia",
+        "neutrofilia",
+        "neutrofil"
+      ],
+      "tags": [
+        "hematology",
+        "white cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-012",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Eosinofilia",
+      "claim": "Peningkatan eosinofil dapat berkaitan dengan alergi, parasit, obat, atau beberapa gangguan hematologik.",
+      "keywords": [
+        "eosinofilia",
+        "eosinofil",
+        "alergi",
+        "parasit"
+      ],
+      "tags": [
+        "hematology",
+        "white cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-013",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Limfositosis",
+      "claim": "Limfositosis dapat bersifat reaktif pada infeksi atau berasal dari proliferasi klonal limfoid.",
+      "keywords": [
+        "limfositosis",
+        "limfosit",
+        "reaktif",
+        "klonal"
+      ],
+      "tags": [
+        "hematology",
+        "white cell"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-014",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Leukemia akut",
+      "claim": "Leukemia akut ditandai proliferasi prekursor hematopoietik abnormal yang dapat mengganggu hematopoiesis normal dan menyebabkan sitopenia.",
+      "keywords": [
+        "leukemia akut",
+        "blast",
+        "sitopenia"
+      ],
+      "tags": [
+        "hematology",
+        "malignancy"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-015",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Leukemia mieloid kronik",
+      "claim": "Leukemia mieloid kronik merupakan neoplasma mieloproliferatif klonal dengan proliferasi seri mieloid dan karakteristik molekuler tertentu.",
+      "keywords": [
+        "cml",
+        "leukemia mieloid kronik",
+        "mieloproliferatif"
+      ],
+      "tags": [
+        "hematology",
+        "malignancy"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-016",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Limfoma",
+      "claim": "Limfoma merupakan keganasan jaringan limfoid dengan berbagai subtipe yang berbeda dalam biologi, manifestasi, dan perjalanan penyakit.",
+      "keywords": [
+        "limfoma",
+        "hodgkin",
+        "non hodgkin"
+      ],
+      "tags": [
+        "hematology",
+        "malignancy"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-017",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Trombositopenia",
+      "claim": "Trombositopenia dapat timbul karena produksi menurun, destruksi/konsumsi meningkat, atau sekuestrasi dan dapat meningkatkan risiko perdarahan.",
+      "keywords": [
+        "trombositopenia",
+        "trombosit",
+        "perdarahan"
+      ],
+      "tags": [
+        "hematology",
+        "platelet"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-018",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Hemofilia",
+      "claim": "Hemofilia A dan B merupakan kelainan faktor koagulasi herediter yang menyebabkan kecenderungan perdarahan, terutama perdarahan dalam jaringan dan sendi.",
+      "keywords": [
+        "hemofilia a",
+        "hemofilia b",
+        "faktor viii",
+        "faktor ix"
+      ],
+      "tags": [
+        "hematology",
+        "coagulation"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-019",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Penyakit von Willebrand",
+      "claim": "Penyakit von Willebrand memengaruhi fungsi von Willebrand factor dan dapat mengganggu adhesi trombosit serta stabilitas faktor VIII.",
+      "keywords": [
+        "von willebrand",
+        "vwf",
+        "adhesi trombosit",
+        "faktor viii"
+      ],
+      "tags": [
+        "hematology",
+        "coagulation"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-020",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "DIC",
+      "claim": "Disseminated intravascular coagulation melibatkan aktivasi koagulasi sistemik dengan konsumsi trombosit/faktor dan dapat menimbulkan trombosis serta perdarahan bersamaan.",
+      "keywords": [
+        "dic",
+        "koagulasi intravaskular diseminata",
+        "trombosis",
+        "perdarahan"
+      ],
+      "tags": [
+        "hematology",
+        "coagulation"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    },
+    {
+      "id": "williams9-021",
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "source_type": "textbook",
+      "page": null,
+      "title": "VTE",
+      "claim": "Tromboemboli vena mencakup trombosis vena dalam dan emboli paru serta dipengaruhi oleh faktor risiko stasis, cedera vaskular, dan hiperkoagulabilitas.",
+      "keywords": [
+        "vte",
+        "dvt",
+        "emboli paru",
+        "trombosis"
+      ],
+      "tags": [
+        "hematology",
+        "thrombosis"
+      ],
+      "public_citation": "Williams Manual of Hematology, edisi ke-9 (2017)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_clinical"
+    }
+  ]
+}

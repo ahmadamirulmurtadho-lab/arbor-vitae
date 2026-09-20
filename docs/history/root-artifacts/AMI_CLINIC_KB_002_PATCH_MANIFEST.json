@@ -1,0 +1,89 @@
+{
+  "package_id": "AMI_CLINIC_KB_002_ALL_SOURCES_PERSONAL_HEALTH",
+  "date": "2026-08-22",
+  "parent": "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1",
+  "deployment_status": "NOT_DEPLOYED",
+  "wrangler_dry_run_status": "NOT_RUN_IN_SANDBOX_NPM_CI_TIMEOUT",
+  "founder_supplied_sources": 24,
+  "external_verified_references": 1,
+  "registered_runtime_sources": 25,
+  "static_knowledge_entries": 290,
+  "structured_akg_rows": 21,
+  "original_pdf_sources_bundled": false,
+  "database_changed": false,
+  "changed_deploy_files": [
+    {
+      "path": "public/assets/companion-ami-knowledge.js",
+      "sha256": "a4400ef63fab2ad12b82eac26581e196435402cf49fe7167c1045455e99d5176",
+      "bytes": 7652
+    },
+    {
+      "path": "public/assets/companion-ami-wellness-engine.js",
+      "sha256": "55effb26412c82b553cff2ce7f13ecdd23ab9e491fd4f5bc93eacbcd1e4ddb2e",
+      "bytes": 10856
+    },
+    {
+      "path": "public/assets/companion-ami-ui.js",
+      "sha256": "99ed1f621e7a5167309090ce50c7a0369395add8afd9768838cc2c2cc82cdffa",
+      "bytes": 5834
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "sha256": "a16672043f1b4290ade7900aac14476270d99b63ab906d34e279340f2f09004f",
+      "bytes": 13679
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "0d70c887daa5ea35639dd7ed97bed355e1c83b079d2d22b34f244dce98825aa0",
+      "bytes": 160530
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "09316a2e6196929b704811dda618f25e3de144ffc2b1065ab9e21c2493b4a832",
+      "bytes": 82516
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/install-progress.json",
+      "sha256": "114c81c0fd788def3be5c7c6b899ae57a8a0eca5f40631e6e46f8b88e3d095ea",
+      "bytes": 9688
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/knowledge-physiology-core-002.json",
+      "sha256": "983eee7a2865b2c94c5f3f49151f65c8c25d94f3ee567b7b1692778fb8c3eee8",
+      "bytes": 46304
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/knowledge-anatomy-neuro-nutrition-003.json",
+      "sha256": "15995ad998f028b7b3c7b73a4c404812133b5bb31287f2215a57baea4fc54ee9",
+      "bytes": 41491
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/knowledge-pathophys-clinical-004.json",
+      "sha256": "27ebc9c1788396620f8876ca45087f34cdc027188245fb3e84bd40f3901a50bc",
+      "bytes": 80616
+    },
+    {
+      "path": "public/assets/ami-clinic-kb/sources.json",
+      "sha256": "7a08dd2299876f1b6f79ba7899bddfd8fb7173389b319d8ea1f54b2d9f11f9e6",
+      "bytes": 10659
+    }
+  ],
+  "immutable_checks": {
+    "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+    "database_aggregate_sha256": "07a0f5fa3f9b43b452cd8b97d68a0ef9dbe15aa218cde1f049ab9a62bea9f88d"
+  },
+  "qa": {
+    "status": "PASS",
+    "date": "2026-08-22",
+    "final_harness": "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs",
+    "final_result": "63/63 PASS",
+    "source_coverage_harness": "AMI_CLINIC_KB_002_SOURCE_COVERAGE_harness.mjs",
+    "source_coverage_result": "1172/1172 PASS",
+    "stage_a_personal_health": "14/14 PASS",
+    "stage_a_contract": "16/16 PASS",
+    "stage_b_physiology": "13/13 PASS",
+    "stage_c_anatomy_nutrition": "9/9 PASS",
+    "stage_d_clinical": "15/15 PASS",
+    "quota_local_fallback": "16/16 PASS"
+  }
+}

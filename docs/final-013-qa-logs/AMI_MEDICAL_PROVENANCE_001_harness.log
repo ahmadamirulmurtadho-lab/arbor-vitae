@@ -1,0 +1,60 @@
+PASS QUERY-001 formatting instructions removed
+PASS PMID-001 explicit form detected
+PASS PMID-002 explicit form detected
+PASS PMID-003 explicit form detected
+PASS PMID-004 explicit form detected
+PASS PMID-005 explicit form detected
+PASS PMID-006 malformed identifier fails closed
+PASS PMID-007 zero identifier fails closed
+PASS ROUTE-001 explicit PMID always routes exact
+PASS ROUTE-002 article follow-up requires source verification
+PASS ATOM-001 exact fixture metadata is atomic
+PASS ATOM-002 mismatched result UID fails closed
+PASS ATOM-003 mismatched article PMID fails closed
+PASS ATOM-004 mismatched summary UID set fails closed
+PASS ATOM-005 invalid DOI fails closed
+PASS ATOM-006 PMID zero never creates a record
+PASS EXACT-001 lookup calls ESummary directly
+PASS EXACT-002 exact mismatch never trusts requested identity
+PASS EXACT-003 not-found exact PMID is honest
+PASS CONTENT-001 abstract XML maps content by exact PMID
+PASS CONTENT-002 foreign PMID content is rejected
+PASS CONTENT-003 unavailable abstract preserves metadata only
+PASS CONTENT-004 available abstract is attached atomically
+PASS CONTENT-005 metadata-only route discards model claims
+PASS CONTENT-006 verified-content route rejects another PMID
+PASS CONTENT-007 verified-content route may cite same PMID
+PASS CONTENT-008 unbound follow-up fails before network
+PASS INCIDENT-001 three PubMed records remain internally consistent
+PASS INCIDENT-002 deterministic renderer owns literature output
+PASS MERGE-001 verified external evidence cannot be starved
+PASS MERGE-002 verified external duplicate wins stale local
+PASS EVIDENCE-001 PubMed evidence marks metadata-only scope
+PASS LINK-001 valid PMID produces exact HTTPS URL
+PASS LINK-002 malformed PMID produces no URL
+PASS LINK-003 valid RxCUI produces exact official record URL
+PASS LINK-004 malformed RxCUI produces no URL
+PASS LINK-005 OpenMedCalc only exposes audited source
+PASS LINK-006 openFDA record URL binds dataset and identifier
+PASS LINK-007 javascript URL rejected
+PASS LINK-008 data URL rejected
+PASS LINK-009 malicious official-looking URL rejected
+PASS LINK-010 LLM cannot overwrite canonical URL
+PASS LINK-011 verified source list is generated from canonical record
+PASS OMC-001 null score is not coerced to zero
+PASS OMC-002 false score is not coerced to zero
+PASS OMC-003 numeric result retains verified official source
+PASS RX-001 ambiguous RxCUI fails closed
+PASS RX-002 canonical RxCUI and properties stay atomic
+PASS FDA-001 missing upstream label identifier is not fabricated
+PASS FDA-002 valid record source is bound to same identifier
+PASS FDA-003 zero total remains zero
+PASS UI-001 response bridge carries only structured verified sources
+PASS UI-002 message body remains textContent-sanitized
+PASS UI-003 verified links use DOM anchor and new-tab isolation
+PASS UI-004 client rejects non-HTTPS structured link
+PASS INDEX-001 server returns combined verified medical link contract
+PASS INDEX-002 sanitized final replaces medical raw history steps
+PASS INDEX-003 medical request blocks generic search fallback
+PASS INDEX-004 exact PMID provider input excludes prior model history
+AMI-MEDICAL-PROVENANCE-001: 59/59 PASS

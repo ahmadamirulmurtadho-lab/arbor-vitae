@@ -1,0 +1,1290 @@
+{
+  "product": "ACMS Personalized Treasury",
+  "candidate": "M4A-COMPANION-R7-PERSISTENT-ORB",
+  "date": "2026-08-18",
+  "status": "RAPID DEPLOY CANDIDATE / FOUNDER RUNTIME QA REQUIRED / NOT BASELINE",
+  "parent": "R6 Canonical Personality + Guide Direct Send",
+  "runtime_qa": "NOT RUN",
+  "files": [
+    {
+      "path": ".dev.vars.example",
+      "sha256": "56fa8af0248339f08e42d6148fd87817a219b75f397439e83299f96c5998f3c2",
+      "size": 503
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "7a400dc9cd70061566ab2922147c7ea551ca53dcb199cf531172fe6dd6e21b27",
+      "size": 40
+    },
+    {
+      "path": "A06B_GENERIC_INVITATION_ADOPTION_QA.md",
+      "sha256": "568797edadce153cce2cd86fd10a9d7bc38e7387b55c05a701ed5fa6b53c3078",
+      "size": 4507
+    },
+    {
+      "path": "BUG_COMP_004_FIFI_FOLLOWUP_QA.md",
+      "sha256": "20140aaf93d1efc4fa7b9f0cc91ed607874360173f769ff5dae501af08c9c177",
+      "size": 3404
+    },
+    {
+      "path": "CURRENT_RELEASE.md",
+      "sha256": "6cd3341305f8016bce0c6e5e67e8897f4ae32f09af421c16ce3845848a29b9a8",
+      "size": 1017
+    },
+    {
+      "path": "DEPLOY_MANIFEST.json",
+      "sha256": "f2dee69a4dc329f33bbcfb51c24e9b4ad253a7385222fa1796594a004966a292",
+      "size": 43634
+    },
+    {
+      "path": "DEPLOY_READY_MANIFEST.json",
+      "sha256": "be96aef3529fa35cccc3725ea0a07ac958dafbe7a916addfc222f300b08f0054",
+      "size": 43610
+    },
+    {
+      "path": "FIFI_FAFA_GEMINI_FIRST_R3_NOTES.md",
+      "sha256": "6f971025b81d3cac3c47f673f1413dfc95cdd1466f1d53ee52073d195b2f9e21",
+      "size": 1148
+    },
+    {
+      "path": "FIFI_RAPID_R2_NOTES.md",
+      "sha256": "de8ac34d584f640d30d96bde9330b7440de0c4d843c56cbc1e4d31525ad1bc46",
+      "size": 763
+    },
+    {
+      "path": "M4A_INTEGRATED_RECOVERY_AUTH_BRIDGE_QA.md",
+      "sha256": "ec0b6d690632d3047a3442942dff1bbecc885ef1f868126555392512caee81e3",
+      "size": 3349
+    },
+    {
+      "path": "PANDUAN_SETUP_DAN_DEPLOY_RC35NR_A1.md",
+      "sha256": "65b39965157a89bca27d35ae50800451110522f6e85420d25ae062c0931b250c",
+      "size": 7087
+    },
+    {
+      "path": "R3_DEPLOY_MANIFEST.json",
+      "sha256": "6dc45b6851ff7df4e1a3a4e8030d0b13645d96350b9519fa4c98f49a5e2217ff",
+      "size": 42959
+    },
+    {
+      "path": "R4_DEPLOY_MANIFEST.json",
+      "sha256": "be96aef3529fa35cccc3725ea0a07ac958dafbe7a916addfc222f300b08f0054",
+      "size": 43610
+    },
+    {
+      "path": "R4_FINANCIAL_INTERPRETATION_NOTES.md",
+      "sha256": "bac28852b92b8578b6ec303417474e3a56b1d4606286e89e933d2f11c9db0c6e",
+      "size": 953
+    },
+    {
+      "path": "R5_COMPANION_REFINEMENT_NOTES.md",
+      "sha256": "ecdc7066928e3fd124d7652aa58679a6756ada2febe5dd5981703a94ec92b1cd",
+      "size": 1951
+    },
+    {
+      "path": "R5_DEPLOY_MANIFEST.json",
+      "sha256": "880ebc94a30d250ffa42f60924f4908e208b57f1de6178dbd00b9e40812172c0",
+      "size": 689
+    },
+    {
+      "path": "R6_COMPANION_PERSONALITY_GUIDE_NOTES.md",
+      "sha256": "544f31ca1de2529bb76011f4fd84c76b44d28232210a65b374ec22a138ba2f3f",
+      "size": 1092
+    },
+    {
+      "path": "R6_DEPLOY_MANIFEST.json",
+      "sha256": "c319582599a90f3640653789a014ba2fe2353d3e5aeec27d909718582d117bce",
+      "size": 44304
+    },
+    {
+      "path": "R7_COMPANION_PERSISTENT_ORB_CHARACTER_NOTES.md",
+      "sha256": "b6f7b8cc466d6b3e7fc35a1e27096459d2d40e1c4a23901ee992ba07b912f5bd",
+      "size": 1757
+    },
+    {
+      "path": "R7_MINIMUM_SAFETY_QA.json",
+      "sha256": "1137837681b7abe6775823109cd6892ffbbc66bba721c8c11798986d2c7c4d67",
+      "size": 318
+    },
+    {
+      "path": "RC35NR_A1_1_R2_PRODUCTION_BINDING_QA.md",
+      "sha256": "d1bcf95d00dbc74667a5031c648a0bdab2a5644a9a79acfe744e0811e5802294",
+      "size": 2769
+    },
+    {
+      "path": "RC35NR_A1_2_PRODUCTION_CONFIG_BOOTSTRAP_QA.md",
+      "sha256": "cb40dd944f69d72e662e785670e45cb63c47dd17e674280d3f45c12b3cdc1726",
+      "size": 2247
+    },
+    {
+      "path": "RC35NR_A1_3_SESSION_CONTROL_CORRECTIVE_QA.md",
+      "sha256": "f1b0fb3af02dbc7570632dabb56801558166a7beb537e1947348a3cf532c5f55",
+      "size": 3381
+    },
+    {
+      "path": "RC35NR_A1_4_APP_CONTROL_ROUTING_QA.md",
+      "sha256": "27172417cb0aefc044e196080ffd9141be246029eea86acf0271776bd316ec6c",
+      "size": 4113
+    },
+    {
+      "path": "RC35NR_A1_5_DASHBOARD_APP_CONTROL_CARD_QA.md",
+      "sha256": "d4c7cd15adc0256b53cac85ac405a076435a3d23cbe4faa2b649329a7b28b3b6",
+      "size": 3658
+    },
+    {
+      "path": "RC35NR_A1_6_SIDEBAR_APP_CONTROL_SCROLL_QA.md",
+      "sha256": "3d3b3ee93f5eb4bd1771d50a2e4d61d83c3922fca1632cce463ffd4065b465b3",
+      "size": 3429
+    },
+    {
+      "path": "RC35NR_A1_7_INVITATION_HANDOFF_ERROR_CLASSIFICATION_QA.md",
+      "sha256": "312825930b58257cda3d2963a012c4a478f8e1d700bf3aba39effc68e8d8e2c0",
+      "size": 5583
+    },
+    {
+      "path": "RC35NR_A1_8_PRIVATE_ASSET_CACHE_ISOLATION_QA.md",
+      "sha256": "9503a9875f57b1f57af8b7d3f8079f8319e16335c07920174ae96a5d5bdc38f0",
+      "size": 6076
+    },
+    {
+      "path": "START_HERE_FIFI_FOLLOWUP_FIX.md",
+      "sha256": "12da53117450df12fca6490f58a7e391abf115ed7f0303e500158259c539e139",
+      "size": 1202
+    },
+    {
+      "path": "START_HERE_M4A_DEPLOY.md",
+      "sha256": "2180a71ed4f3d58bcb0c8d0a45c72317fc545b6015f209910726518d21eb12f7",
+      "size": 3219
+    },
+    {
+      "path": "START_HERE_R3_DEPLOY.md",
+      "sha256": "0b4909256a7c85fef94d6ba2589fa40533460304eb0af70fde36288a0961e40b",
+      "size": 599
+    },
+    {
+      "path": "database/ACMS_M4A_RECOVERY_BRIDGE_LEAST_PRIVILEGE_SETUP_APPROVED.sql",
+      "sha256": "0ec2d746a25f4df35862f524d8d452b136a0358ad094a4992fecfe05f784a741",
+      "size": 4008
+    },
+    {
+      "path": "database/ACMS_M4A_RECOVERY_BRIDGE_POST_APPLY_VERIFY.sql",
+      "sha256": "8278eb13a6d546459086fe3943ff88b24d97ef7b8b7eb9590a85160231942496",
+      "size": 1423
+    },
+    {
+      "path": "database/ACMS_M4A_RECOVERY_BRIDGE_ROLLBACK_OPTIONAL.sql",
+      "sha256": "532c9e51f3a49fd171ce5803420ccf0ce8f11a12c7596ffc7acc25009d1b4068",
+      "size": 414
+    },
+    {
+      "path": "database/ACMS_NEON_GREENFIELD_SCHEMA_RC35NR_A1.sql",
+      "sha256": "03c0c0a9e844cccf5c861d61d8cd89934864700aa17ff7b5fdca83cd47076327",
+      "size": 147697
+    },
+    {
+      "path": "docs/ACMS_STATE.md",
+      "sha256": "167d2bb8744a84e75f27948dc18319c0075efd1ed93c24c2327d2329e6e958ae",
+      "size": 4652
+    },
+    {
+      "path": "docs/ARCH_NR2_001_DECISION_RECORD.md",
+      "sha256": "6124053545fa57fa73f5685067383b12aeb7a0b5791197616669ad2d2a9456dc",
+      "size": 384
+    },
+    {
+      "path": "docs/BUG_COMP_004_FIFI_BARE_ENTITY_FOLLOWUP_CORRECTIVE_2026-08-18.md",
+      "sha256": "45443ec9674c3d6c7ce78b546af64a6a1fb26f362a1395936bb51ece3a3a52cf",
+      "size": 1850
+    },
+    {
+      "path": "docs/M4A_DEPLOY_READY_PACKAGE_RECORD_2026-08-18.md",
+      "sha256": "5414e2ab93bb7a8a22a29d4f652764a132a39c0184b140937213183dfd00331a",
+      "size": 1715
+    },
+    {
+      "path": "docs/M4A_RECOVERY_AUTH_BRIDGE_RUNTIME_SETUP.md",
+      "sha256": "f780a3e94860396667545372b63b2ff4c9e3f3bdc53474cd3f4ec28dcbb2567c",
+      "size": 4527
+    },
+    {
+      "path": "docs/MIG_A06B_GENERIC_INVITATION_ADOPTION_2026-08-18.md",
+      "sha256": "9487bf87981f57219c46e7b697a742f049f539bf38297966fab43145fe07a2ca",
+      "size": 2971
+    },
+    {
+      "path": "docs/MIG_M1_INTEGRATED_RECONCILIATION_FOUNDATION_2026-08-18.md",
+      "sha256": "eff6dab80805fa5bb99390f3045c87abf85b65606aef76e5049d9c95f8dac4a8",
+      "size": 2525
+    },
+    {
+      "path": "docs/MIG_M2_CORE_RUNTIME_API_BRIDGE_PARITY_2026-08-18.md",
+      "sha256": "1a953b6f6f3cea5039779c13b82ae840397382e534f9ab131ea899a674eb3c3e",
+      "size": 3063
+    },
+    {
+      "path": "docs/MIG_M3A_PORT_COMPANION_CAPABILITY_MODULES_2026-08-18.md",
+      "sha256": "b18e5af9df1c5116e52f525f1db77b905f8180f5515f0717c6e72ec8a2013591",
+      "size": 3498
+    },
+    {
+      "path": "docs/MIG_M3B_CONVERSATION_MEMORY_TXT_LIFECYCLE_2026-08-18.md",
+      "sha256": "5d4a0dcd41f0e38431d35008802570c2e7d78379a01f2bd0c36e9c3ef2e9e914",
+      "size": 4458
+    },
+    {
+      "path": "docs/MIG_M3C_TEACH_FIFI_PERSONAL_ECHO_PERSONA_CORE_2026-08-18.md",
+      "sha256": "38a9670badbf77732b72351c63b05ca4e389673d53c9258aa453cd491788fbdb",
+      "size": 6420
+    },
+    {
+      "path": "docs/MIG_M3D_PANDUAN_FIFI_VISUAL_DISCOVERABILITY_2026-08-18.md",
+      "sha256": "2b26017556ece757891be129f4c0d3187562c2c2d63725d96cd97016ffff0dae",
+      "size": 4358
+    },
+    {
+      "path": "docs/MIG_M4A_INTEGRATED_RECOVERY_AUTH_BRIDGE_2026-08-18.md",
+      "sha256": "e1f4d0a7aa45ca7a25c7d2f7ff189a8b2bca6a225261ac6edff464f58314bf78",
+      "size": 3445
+    },
+    {
+      "path": "docs/PARENT_00_PRE_DEPLOY_CHECK.txt",
+      "sha256": "3988b2a1470e0a7f574ed55ac50ca6874fb44dc07bd095b502da7e2f9ab50eef",
+      "size": 3898
+    },
+    {
+      "path": "docs/PARENT_ACMS_FILE_MAP.md",
+      "sha256": "ee2720c8e1158b7e0c51357fdda0b9417b84318f312c34c576d1a72e1cce3969",
+      "size": 46313
+    },
+    {
+      "path": "docs/PARENT_CURRENT_RELEASE.md",
+      "sha256": "0caa7d7c293790da1016db4abf53ce72be79049b71b51da70b0d9a1d9899838a",
+      "size": 9576
+    },
+    {
+      "path": "docs/PARENT_DEPLOY_MANIFEST.json",
+      "sha256": "cb7e0dcc82b75f4af5768769ed273d642413711dc1c05e39b31107ff053ef876",
+      "size": 34117
+    },
+    {
+      "path": "docs/RC35NR_A1_LOCAL_STATIC_QA.md",
+      "sha256": "05c4930c11d0108176eaa4b74dcea8f227a280f423585514e98041cdfe00d01d",
+      "size": 855
+    },
+    {
+      "path": "package.json",
+      "sha256": "6510a75f7a610a855dcccd91c686492b3a30d3151896ebf79e788e951120f906",
+      "size": 384
+    },
+    {
+      "path": "public/.assetsignore",
+      "sha256": "8c67d2a1ba16ce7f42343508a74fe00c0de9f26d52b45ed4a3c39da229065457",
+      "size": 65
+    },
+    {
+      "path": "public/_headers",
+      "sha256": "aa7cb8c63b2bde4ce05ca94c11a44d8a3d711131ff92db956a254339f4ccc3f7",
+      "size": 1183
+    },
+    {
+      "path": "public/assets/acms-background.jpg",
+      "sha256": "234e75f71f1ab867c1ab7739b6c8a4a12223fb011dac1eb02270d58309853b51",
+      "size": 246145
+    },
+    {
+      "path": "public/assets/acms-boot-experience.css",
+      "sha256": "34ac24f357a804e2bb2959ca7be6d9b8055c87fc6e53f69f2a282fc3bda34838",
+      "size": 4717
+    },
+    {
+      "path": "public/assets/acms-boot-experience.js",
+      "sha256": "a5cb2e34bec86ad42f1698eb7b72487bdd8025d7cebecf4435bc6bee2f386584",
+      "size": 5235
+    },
+    {
+      "path": "public/assets/acms-reminder.js",
+      "sha256": "069f4d3d08c4a9d75bd7286ec2e3325145fc5fcf1bbd55a1c57744d30ad7caf6",
+      "size": 8571
+    },
+    {
+      "path": "public/assets/anime/common/acms-shield.svg",
+      "sha256": "c605738fe67b08219bc90019acfd7cb1c1c83f00ff6169b91b80b92dcafe18ff",
+      "size": 362
+    },
+    {
+      "path": "public/assets/anime/common/ekg-path.svg",
+      "sha256": "b783c7dcef6a961e8ca31dcfe4e3d6302584fd85b321b37fa1113cf457741abf",
+      "size": 262
+    },
+    {
+      "path": "public/assets/anime/common/success-accent.svg",
+      "sha256": "0405c7852061bec0d54767e78ad0c3b9981f55857d4f5cccedd382abc56b8827",
+      "size": 304
+    },
+    {
+      "path": "public/assets/anime/feminina/experience-background-approved.png",
+      "sha256": "98e9f6f758e988557e58fb95b6becc468c705e43e12cd02e8a83fa09950ad26e",
+      "size": 2086337
+    },
+    {
+      "path": "public/assets/anime/feminina/experience-background-founder-20260810.png",
+      "sha256": "b0ff8dba6b703bb7b9c64dd01fd32aad6b4f842780a9522862024926e9685069",
+      "size": 3045338
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/SOURCE.txt",
+      "sha256": "2ad6e8f3981605afa5ab0e7b1c100e32900d773581db4d1a5a93cf5bc2e4a0a6",
+      "size": 957
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/feminina_back.png",
+      "sha256": "67d703ff47e8f86108268e9db324b3fb87d18fcd9a2575be83b3c73e169d576a",
+      "size": 798114
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/feminina_front.png",
+      "sha256": "63b2e32e49e124197fb1b410f8d2d3c159d9ebe868bc6e29922b6cd7f994e97b",
+      "size": 830091
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/feminina_left.png",
+      "sha256": "b1a0fb12b24aff83a900e6f8c58f90b488befae756dc815e5a9963fc4c7395f5",
+      "size": 713405
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/feminina_preview.webp",
+      "sha256": "62af902bad76ea7574a459566a19fc42af8411147ad45dbb4fa7f0b782b67f12",
+      "size": 41750
+    },
+    {
+      "path": "public/assets/anime/feminina/founder-rc30-canonical/feminina_right.png",
+      "sha256": "3eb3c8c377ef8a615c5ad8cbad19e9aae513440402980383674dc041d5a0da09",
+      "size": 691778
+    },
+    {
+      "path": "public/assets/anime/feminina/login-preview.webp",
+      "sha256": "dfd40e000bf983a9120812d9263cd428493d2d20e2a230ca925a6aec432fe8fc",
+      "size": 26776
+    },
+    {
+      "path": "public/assets/anime/feminina/turnaround/feminina_turn_0000_front_neutral.png",
+      "sha256": "63b2e32e49e124197fb1b410f8d2d3c159d9ebe868bc6e29922b6cd7f994e97b",
+      "size": 830091
+    },
+    {
+      "path": "public/assets/anime/feminina/turnaround/feminina_turn_0900_side_right.png",
+      "sha256": "3eb3c8c377ef8a615c5ad8cbad19e9aae513440402980383674dc041d5a0da09",
+      "size": 691778
+    },
+    {
+      "path": "public/assets/anime/feminina/turnaround/feminina_turn_1800_back.png",
+      "sha256": "67d703ff47e8f86108268e9db324b3fb87d18fcd9a2575be83b3c73e169d576a",
+      "size": 798114
+    },
+    {
+      "path": "public/assets/anime/feminina/turnaround/feminina_turn_2700_side_left.png",
+      "sha256": "b1a0fb12b24aff83a900e6f8c58f90b488befae756dc815e5a9963fc4c7395f5",
+      "size": 713405
+    },
+    {
+      "path": "public/assets/anime/masculina/experience-background-approved.png",
+      "sha256": "27e10c5596aa1d6f2fe468ed78777cbec061a6b176843bbe6d4f5c8170cf8ef9",
+      "size": 1911814
+    },
+    {
+      "path": "public/assets/anime/masculina/experience-background-founder-20260810.png",
+      "sha256": "420c7283a9c80a9a42ebc34d27b1593c1ef7b9756856a3006cd49e99acc3b61b",
+      "size": 2904485
+    },
+    {
+      "path": "public/assets/anime/masculina/login-preview.webp",
+      "sha256": "496f49ce7fd4730fa7d090734464362f20cf65ca85aae7568a58e5206c2e21f5",
+      "size": 25258
+    },
+    {
+      "path": "public/assets/anime/masculina/turnaround/masculina_turn_0000_front_neutral.png",
+      "sha256": "84923eef2604e9f97a486aa55000392185fb639a75243325d983e329838b2fd6",
+      "size": 850225
+    },
+    {
+      "path": "public/assets/anime/masculina/turnaround/masculina_turn_0900_side_right.png",
+      "sha256": "619e64c1ee01f004086d2d666c86b103206ff30b89674065d380e7662ada3b3a",
+      "size": 723413
+    },
+    {
+      "path": "public/assets/anime/masculina/turnaround/masculina_turn_1800_back.png",
+      "sha256": "96e10f7a9fbff3c6f45d3df6e687db70c2d2ae6a1d3c949befed433681c97eab",
+      "size": 808586
+    },
+    {
+      "path": "public/assets/anime/masculina/turnaround/masculina_turn_2700_side_left.png",
+      "sha256": "95ec1b8f1ab145e4520017acfc4a5552008327d8beda6e729abd459a3b91350d",
+      "size": 687192
+    },
+    {
+      "path": "public/assets/anime-companion-interaction-hotfix7ef.js",
+      "sha256": "6aaea42bf325fe69b91f2960cd0ee4db519cd2f876ae51430ce8c773d5174c01",
+      "size": 20589
+    },
+    {
+      "path": "public/assets/anime-controller-hotfix7f.js",
+      "sha256": "674970bdb6ca45e095d32e348bfc9f5306bdaeca0767a53c498b2a0a9356a961",
+      "size": 34796
+    },
+    {
+      "path": "public/assets/anime-experience-login.css",
+      "sha256": "661437458bdf258c9ce54df48bc4a38031bf8ee26b9e8c238f6b2800349e15df",
+      "size": 11296
+    },
+    {
+      "path": "public/assets/anime-foreground-hotfix7f.css",
+      "sha256": "38a039053a105781dbb8c7415effa81ece7eaf1746c90aa4647f42e91807f02f",
+      "size": 11038
+    },
+    {
+      "path": "public/assets/anime-neon-residue-fix8.css",
+      "sha256": "c31ef4145540b06a54cfc57bd67bbe4d541015d99931e3ad207886ae4cf5daa7",
+      "size": 7745
+    },
+    {
+      "path": "public/assets/anime-package-hotfix7b.css",
+      "sha256": "90657d73d7c3c70ea42c919b91f749a8f32121579776335703aadc2ac64658a1",
+      "size": 6610
+    },
+    {
+      "path": "public/assets/anime-package-r7b-hotfix7b.js",
+      "sha256": "e3a008c0d3f91616602fd40914bebb7a9d8f4da42c41326e425b625268f5d166",
+      "size": 6391
+    },
+    {
+      "path": "public/assets/anime-rotation-core-hotfix7e.js",
+      "sha256": "1022b09b4a63e3b0dceb0136267fd99c3d481cd058cd0a542e3103f231e51d9d",
+      "size": 4294
+    },
+    {
+      "path": "public/assets/anime-rotation-hotfix7e.css",
+      "sha256": "c391797d35e677e4a192b3cbf3ecdedc48db32b26f595d50489009b130bd36a7",
+      "size": 1534
+    },
+    {
+      "path": "public/assets/anime-runtime-loader-hotfix7b.js",
+      "sha256": "346f0a9b22cb682cdead44d89d31b5bb4a68bc989235f0052c9f0d0ca7ec8219",
+      "size": 8372
+    },
+    {
+      "path": "public/assets/anime-settings-hotfix7b.js",
+      "sha256": "66c637b8d6a77eab81177c161e82fd1bda81adceedd9a37ee884132714369f3c",
+      "size": 5168
+    },
+    {
+      "path": "public/assets/anime-sidebar-behavior-hotfix7f.css",
+      "sha256": "21a8412f2dae04cd8d44f9ab85a434eae2b59529c0703bcc17b7e962425424c3",
+      "size": 1018
+    },
+    {
+      "path": "public/assets/anime-sidebar-behavior-hotfix7f.js",
+      "sha256": "fdf5fc423881ed41dbd5c8d8096a200c2b73f26993cc6a1e7bfde99597e86496",
+      "size": 4405
+    },
+    {
+      "path": "public/assets/anime-theme-isolation-corrective3.css",
+      "sha256": "1362b0ea1f7de9cf2a48fb32630a1c8f2b6f766297bd45bedb62cdf57df03b22",
+      "size": 8679
+    },
+    {
+      "path": "public/assets/anime-theme-isolation-fix6.css",
+      "sha256": "6ff84a8d3dbc6bef70d832e75d10ce02625a1f419f1d325813bf31a7a9eaf8f0",
+      "size": 16862
+    },
+    {
+      "path": "public/assets/anime.css",
+      "sha256": "ae6ac357dfa0fc4248571005eb553e1ab8e026174f17c62c730721992ac59670",
+      "size": 25356
+    },
+    {
+      "path": "public/assets/app-display-mode.css",
+      "sha256": "1607215a284e9820cdcab74a8e24b9b09b8137f61f4bb4d36125bdc926008aad",
+      "size": 2231
+    },
+    {
+      "path": "public/assets/app-display-mode.js",
+      "sha256": "870cf58cd59643f136f35ce22b22554fa258da0c3b9991506500b3beb871f63e",
+      "size": 6644
+    },
+    {
+      "path": "public/assets/app-reset-r7-hotfix5.css",
+      "sha256": "5e60b908186605a986ad23bac950b85913092850373d3631b02dd55b6dcfaf94",
+      "size": 1343
+    },
+    {
+      "path": "public/assets/app-reset-r7-hotfix9.js",
+      "sha256": "60895423cc64d7cfef81db48803ac259c10567156b731de1d814337afeaacf1c",
+      "size": 16601
+    },
+    {
+      "path": "public/assets/app.js",
+      "sha256": "6718b2e4004ea241ccfc7b21186589714fd35d1a35f29e87e47756a389d50c13",
+      "size": 178672
+    },
+    {
+      "path": "public/assets/audio/COMPANION_AUDIO_SOURCE.txt",
+      "sha256": "3598516aa908ba2bcd63b4ebee936230d2b4835e3791b7f2781d3a000577e3c3",
+      "size": 1064
+    },
+    {
+      "path": "public/assets/audio/REMINDER_AUDIO_SOURCE.txt",
+      "sha256": "d74baabb9110682fd6dc5f4bbed95e9bf4d2d3a29beb52682ad262ed21fff8ca",
+      "size": 410
+    },
+    {
+      "path": "public/assets/audio/acms-reminder-alarm.wav",
+      "sha256": "5601a438491f5d0264e2f57003f38fc86c439fced502957a8d2d1035901cc25a",
+      "size": 198494
+    },
+    {
+      "path": "public/assets/audio/companion-arrival-male.wav",
+      "sha256": "551307d4c0a6a0bb1f013204e40ecd9ade65ab9c27ce44ab6ba7572d1f12d5e7",
+      "size": 138436
+    },
+    {
+      "path": "public/assets/audio/companion-boot.wav",
+      "sha256": "43a707df1a965aa3ecc39c23c715749e6605f07dcc6dc7971cd513eba716b99e",
+      "size": 245804
+    },
+    {
+      "path": "public/assets/audio/companion-click.wav",
+      "sha256": "7465568ff30867b73f1b5ce1777ecd8afa365c4997c19127996b7077514e2c8c",
+      "size": 18284
+    },
+    {
+      "path": "public/assets/auth-early-startup.js",
+      "sha256": "db466f43a007dbddf4e8fe63e03184d985b68d8b107f1743e3936cad66b190bd",
+      "size": 3218
+    },
+    {
+      "path": "public/assets/auth-experience.css",
+      "sha256": "473429940e5b2c2d529bf698e97b88a4fd99b02f2ad98a32465b419dddd24d4f",
+      "size": 10708
+    },
+    {
+      "path": "public/assets/branding-identity-r7i-hotfix1.js",
+      "sha256": "9df5dbacfc16789c14d80622e76f90f2a3c10339da8ec2dcd06f46269e8378f2",
+      "size": 3872
+    },
+    {
+      "path": "public/assets/character-message-r7-hotfix4.js",
+      "sha256": "6707edd5caa447b3e044fcb0ec3f791a478e9d34a7212d4a9e8cfdb4a963ac77",
+      "size": 8265
+    },
+    {
+      "path": "public/assets/character-message-r7e.css",
+      "sha256": "ae71f954db25229600f3418093ad93b4b3154ca528a11d81375a0a8c1c1df8f4",
+      "size": 2135
+    },
+    {
+      "path": "public/assets/classification-r7-hotfix4.js",
+      "sha256": "ab15abe124516a37b64a840caa3289288637233380b6279ca731bbc3306611c1",
+      "size": 58146
+    },
+    {
+      "path": "public/assets/classification.css",
+      "sha256": "16b0b443dd31d87137e351a9af970778e7cfe7c71f6f47294b982e9ab82eaa6c",
+      "size": 8124
+    },
+    {
+      "path": "public/assets/companion-calendar-write.js",
+      "sha256": "3037c91f31233a000b68b7f2f63164e680abc4e82f82c019cb54e59288165163",
+      "size": 16242
+    },
+    {
+      "path": "public/assets/companion-capability-registry.js",
+      "sha256": "8df0a0c365921226e97b3c3112932d0be62278df5edb78b3dd67ccf34ac114e0",
+      "size": 15878
+    },
+    {
+      "path": "public/assets/companion-chat-actions.js",
+      "sha256": "5f7fc72e37832e580571185163dd90d586d9e346bdf4e54241a1fc03652abdb9",
+      "size": 54604
+    },
+    {
+      "path": "public/assets/companion-chat-consent.js",
+      "sha256": "3c9594403cac96997db7c4d6b7afc83b444deae88f60da23c3ba8754f21de33a",
+      "size": 1759
+    },
+    {
+      "path": "public/assets/companion-chat-context.js",
+      "sha256": "9b507800314f2a911e53fc011ddfa43823e1b4aa32fe6472ff6a75fd322c7e27",
+      "size": 11758
+    },
+    {
+      "path": "public/assets/companion-chat-personas.js",
+      "sha256": "a2410f1be4492d7fbc928d47b5a1188f3612b097d1d0b20ec3b99e1065a79ca6",
+      "size": 9620
+    },
+    {
+      "path": "public/assets/companion-chat-provider-gemini.js",
+      "sha256": "777740ad4405b443ed7170744234ca5608182468d596e1307e055a1af0851fdb",
+      "size": 4704
+    },
+    {
+      "path": "public/assets/companion-chat-store.js",
+      "sha256": "f696478d525255aefdabe915ee8d5309ff09c12ee2cc1fc606b0ee661c4c5940",
+      "size": 32665
+    },
+    {
+      "path": "public/assets/companion-chat.css",
+      "sha256": "136e200d09a981ba42361c8e1f5e455cb606c4772d9338610fee98aa8e39f9e4",
+      "size": 17300
+    },
+    {
+      "path": "public/assets/companion-chat.js",
+      "sha256": "b32ae24612471b0798f3249da6437f80e39308d5a4af793abe24de24f6713bf3",
+      "size": 31411
+    },
+    {
+      "path": "public/assets/companion-conversation-transfer.js",
+      "sha256": "415a08fa74c228727fee3c6b978c9f8f1e896658a724b62b8338bcb1e83f4105",
+      "size": 4243
+    },
+    {
+      "path": "public/assets/companion-core-financial-write.js",
+      "sha256": "4e8d098f2d181c81ccbe6f337f4b34f9728f7c01b4ba14619475ccda20f1af15",
+      "size": 12452
+    },
+    {
+      "path": "public/assets/companion-fifi-generic-engine.js",
+      "sha256": "f4dec9a3e4a92d1a5ab41aef1b7c30fb4170d817ebdb4850b1e7dcb164d77332",
+      "size": 58827
+    },
+    {
+      "path": "public/assets/companion-finance-query.js",
+      "sha256": "27591c874e8509f42e7ec41f34bd9b4a74d843597189e3ba23993b9a5aa40b86",
+      "size": 27132
+    },
+    {
+      "path": "public/assets/companion-general-conversation.js",
+      "sha256": "8c392ab98b477bb476fe58fb1e5f72665c629896f46e60e31dbb949253bf1099",
+      "size": 40801
+    },
+    {
+      "path": "public/assets/companion-high-risk-actions.js",
+      "sha256": "bfbcb644ed6c41a4859b9bd5488ba91f9c6fb72d28b736ce688021d32b238640",
+      "size": 20832
+    },
+    {
+      "path": "public/assets/companion-language-engine.js",
+      "sha256": "3ec9003eb6ff9266e384d8ef2f40024c92b0a9e2863ad2aab1880f54d8ebeafe",
+      "size": 15563
+    },
+    {
+      "path": "public/assets/companion-life-stage-corpus.js",
+      "sha256": "1b6321a8bc11c21f730616c1847d6294a13cabb3f90c6c0352960d72034f043d",
+      "size": 193783
+    },
+    {
+      "path": "public/assets/companion-memory-importer.js",
+      "sha256": "28f34803f74cb5612a00c5efabec0288ecd274c450518f645b6982a034ecb295",
+      "size": 4374
+    },
+    {
+      "path": "public/assets/companion-memory-index.js",
+      "sha256": "0a5fba9f2c580f95d0f95dfbfb8ba9f3e551ee14bcb4a73b268464155d976955",
+      "size": 4911
+    },
+    {
+      "path": "public/assets/companion-memory-retriever.js",
+      "sha256": "e9e194c92a6b2efcdf6b950fad419c0134a8cb84e3fcfdf4a3f06b588206b7f4",
+      "size": 8406
+    },
+    {
+      "path": "public/assets/companion-memory-store.js",
+      "sha256": "167ebd304d832dbd211b880aa8915fc7b77368b64f59f12fe54a3de6d47a1f3a",
+      "size": 6232
+    },
+    {
+      "path": "public/assets/companion-page-context.js",
+      "sha256": "ca8218fa9ab0851e141455b88ed7a6b9d7407f998d4c12fc746aefbe92263332",
+      "size": 15869
+    },
+    {
+      "path": "public/assets/companion-premium-presence-r7.css",
+      "sha256": "cf2b4a426a6f639800932c8ce1d17d8f01ec9270f49cdbe752934170aada5680",
+      "size": 7836
+    },
+    {
+      "path": "public/assets/companion-premium-presence-r7.js",
+      "sha256": "36e9ff1d18b6601443290f7ef7a343d1d8a9a59886a538d94cd935d5b87b54f1",
+      "size": 13571
+    },
+    {
+      "path": "public/assets/companion-safety-router.js",
+      "sha256": "011d7ace223b717a55cfa6fda1ffa27c159f8202fdd8060f374a47f120ea933d",
+      "size": 5418
+    },
+    {
+      "path": "public/assets/companion-transaction-write.js",
+      "sha256": "348a143080af2eaad99cd444a22656a4f8551dab02a14face75353dd422d3077",
+      "size": 25790
+    },
+    {
+      "path": "public/assets/companion-undo-journal.js",
+      "sha256": "a8658e3098a8502cb8ad840ce0a99da1c71f63bae620c348c5499f4969e24238",
+      "size": 2518
+    },
+    {
+      "path": "public/assets/companion-universal-capabilities.js",
+      "sha256": "1331b1b42ddf3b7c029ef54953335979606502d6d49a471817c08740517073d2",
+      "size": 14393
+    },
+    {
+      "path": "public/assets/companion-warmth-corpus.js",
+      "sha256": "7c94b966a275b3c07d61d8eba6a818afe98b6926f81066e230df397582aa111b",
+      "size": 23228
+    },
+    {
+      "path": "public/assets/dashboard-cashflow-hotfix7h.css",
+      "sha256": "02dbe4ec8486ebd55df4dae97d5c9ec0278b84db6b70a12ce7afb139370ecbd9",
+      "size": 9259
+    },
+    {
+      "path": "public/assets/dashboard-equity-hotfix7i.css",
+      "sha256": "8e01ac1f143de61df5e12cce158150d7536314e99275bbac6948945daba7e14a",
+      "size": 2329
+    },
+    {
+      "path": "public/assets/dashboard-equity-hotfix7i.js",
+      "sha256": "25959b2a0e494853037335a17e471e9408c14be2868aa9375b43ce8a279946c3",
+      "size": 37990
+    },
+    {
+      "path": "public/assets/dashboard-hotfix7h.js",
+      "sha256": "4557a84aeb421fe25e6fa58d8beee57773c02bc64e3f47cdc32da159c5aa0384",
+      "size": 47328
+    },
+    {
+      "path": "public/assets/dashboard-order-hotfix7j.css",
+      "sha256": "4473a84fb4ba39c363d9de8c3c57804f5921e0b49c40bc155e174b5585149acc",
+      "size": 3852
+    },
+    {
+      "path": "public/assets/dashboard-r7-hotfix4.js",
+      "sha256": "02a4abce7119009519ba1b74561d5af79f7f80cef8bb8afbf9a30e9fd4200237",
+      "size": 25841
+    },
+    {
+      "path": "public/assets/demo-mode.js",
+      "sha256": "a9c958dc6f50d6b0484ce1b861049de601df9a4803ecadc466839ffff4ee6e78",
+      "size": 22689
+    },
+    {
+      "path": "public/assets/desktop-header-spacing-corrective1.css",
+      "sha256": "48e2d1a30d74df85b6773ff025df727ebaf18f675d9844dc5ddeffc404f6cfd1",
+      "size": 2469
+    },
+    {
+      "path": "public/assets/dismissible-help-r7-hotfix4.js",
+      "sha256": "02b8fce0c31c231220bb945651380a90a248cdbcf283067a6a4afdd1c6144a37",
+      "size": 6786
+    },
+    {
+      "path": "public/assets/dismissible-help.css",
+      "sha256": "fecb7d27254b3fa3cf536c36d22a0d54acb9e393d7dce21299b18aaaf8c511b1",
+      "size": 1411
+    },
+    {
+      "path": "public/assets/favicon-192.png",
+      "sha256": "a22473942e0a96c4a1cf37319d0a614a29dffa5ab243a822e0e542b671797ab7",
+      "size": 12167
+    },
+    {
+      "path": "public/assets/favicon-32.png",
+      "sha256": "6f43e111ec3150f9a9d10511fb2f63224cc15a85403388d5e947967cc5e96eb7",
+      "size": 1529
+    },
+    {
+      "path": "public/assets/favicon-512.png",
+      "sha256": "357fb6cff729c51e1098a070587c57ac6bbf49d9245390e3f193e2695e0594d6",
+      "size": 17728
+    },
+    {
+      "path": "public/assets/favicon.svg",
+      "sha256": "678c157b2eb76af0f4a503c3152b3cda59228ca087a6a94125a83a03be5b8726",
+      "size": 352
+    },
+    {
+      "path": "public/assets/focus-board-transparent-fix7.css",
+      "sha256": "09b63613a636c5d4435339b34f95bcc64a0eadcfc9fdf6fd6cae65c1b8af7ad9",
+      "size": 4490
+    },
+    {
+      "path": "public/assets/focus-board.css",
+      "sha256": "265a9b36bec4c7d659c2a53b3c0f6047a5072577af132f0ac0cc62742d1e8157",
+      "size": 7476
+    },
+    {
+      "path": "public/assets/focus-board.js",
+      "sha256": "63e3d7f3a1137ca502d6c257de60c996cebd220c205b2e7f6b728d52ece09afd",
+      "size": 19404
+    },
+    {
+      "path": "public/assets/focus-calendar.css",
+      "sha256": "d90013c0eb9eebfe6e5e127696c4f908c551eb9957e219d1b599df28973c2db0",
+      "size": 5797
+    },
+    {
+      "path": "public/assets/focus-calendar.js",
+      "sha256": "448e38577f02df44d04da56ea77e25d56006b7f3c5e373bec7d424bff31704bf",
+      "size": 20432
+    },
+    {
+      "path": "public/assets/focus-companion-phone.css",
+      "sha256": "89931d2d5ab5e05a0e6d66cba1232f732f8be2927bf3e9ad690346e51a38d191",
+      "size": 24882
+    },
+    {
+      "path": "public/assets/focus-companion-phone.js",
+      "sha256": "d00729fe565678499827012052eb6590e100daa58715dd7604b53472066376e4",
+      "size": 49554
+    },
+    {
+      "path": "public/assets/focus-mobile-anime-hotfix7f.css",
+      "sha256": "ec769f9e455a371a7f2029139a47b3053a6718d3550652e767b11df6d189e50a",
+      "size": 6871
+    },
+    {
+      "path": "public/assets/focus-pomodoro.css",
+      "sha256": "e6273306e8cfaa84769f156921b7111d708ea04e2d2e3a27fc3afd03d9adf9ca",
+      "size": 4040
+    },
+    {
+      "path": "public/assets/focus-pomodoro.js",
+      "sha256": "5cb15d986d61dae575c7afe20984705678290f219c5392681acb86caf89cef78",
+      "size": 11714
+    },
+    {
+      "path": "public/assets/invite-password.js",
+      "sha256": "642c65a5634304d8bea6698a662bf00c284221f5c5c764066f244acc16b866c8",
+      "size": 18362
+    },
+    {
+      "path": "public/assets/layout-theme-fixes.css",
+      "sha256": "e5e79cc59dde95327faedcc22ae571ada5cedba153bc3fb5cf36f1f7af6b25ca",
+      "size": 8226
+    },
+    {
+      "path": "public/assets/login-anime-selector-hotfix7b.js",
+      "sha256": "058a3317b4bfa9ac1175701cccfa6d1d2aa03c4c512b2824dbeab48ceb57c23d",
+      "size": 4612
+    },
+    {
+      "path": "public/assets/login-appearance-hotfix7b.js",
+      "sha256": "acfc9236d003ac4d04db3e0bdc05b0b8f75cc0deed13815a8f19b946744efcdc",
+      "size": 26132
+    },
+    {
+      "path": "public/assets/login-background-viewport-r4.css",
+      "sha256": "c2ef1df6ed8d0ff8a4cd08ea0aae7b2fed5150e18a017d64e66c7eb9c5864fe1",
+      "size": 5718
+    },
+    {
+      "path": "public/assets/login-branding-hotfix7c.js",
+      "sha256": "44d0cdfa575d7f1fb8e4247e68b192c3e9ede9e5920f8645dfbdfe1f964d2ebf",
+      "size": 1640
+    },
+    {
+      "path": "public/assets/login-character-interaction-hotfix7d.css",
+      "sha256": "16bdaa03e8cabc1f235d7bf780081b9545a528eeb5023dbdae72cc98f3892c90",
+      "size": 11378
+    },
+    {
+      "path": "public/assets/login-character-interaction-hotfix7e.js",
+      "sha256": "1d77c025d4abd7f022862c1fb53a034671448539a7dcb74ba3f2a7b7acf745c5",
+      "size": 20834
+    },
+    {
+      "path": "public/assets/login-geometry-r7a.css",
+      "sha256": "7ad213db537497713055ca45b021deb499d6c40c23f68ad4363962f329661fd7",
+      "size": 8663
+    },
+    {
+      "path": "public/assets/login-identity-cache.js",
+      "sha256": "abc1a24247c288bea834c50af31caa8910f6843e5057d682b903f860baa13af5",
+      "size": 8520
+    },
+    {
+      "path": "public/assets/login-identity-r6b.css",
+      "sha256": "9828ffd03b74eb3f0ee50214e4857daddd680239818ac3131445f464c1f827cf",
+      "size": 2161
+    },
+    {
+      "path": "public/assets/login-logo-cache.js",
+      "sha256": "7dd73b70d7ef58bfef686c8bd10b7d6a3e975bebdbc1d334f9533536b115a1cd",
+      "size": 11089
+    },
+    {
+      "path": "public/assets/login-premium-r6a.css",
+      "sha256": "55e9414e9df2c092b2a448ed71c7aca15cc914495dea95af788b212e867b2f7c",
+      "size": 5032
+    },
+    {
+      "path": "public/assets/login-rebuild-hotfix7c.css",
+      "sha256": "e9efb7be376a56c93e47dd7c366e40bc2d3fc13064fe9fa0d08969ae3bfefb75",
+      "size": 15583
+    },
+    {
+      "path": "public/assets/logos/acms-shield-ekg.svg",
+      "sha256": "678c157b2eb76af0f4a503c3152b3cda59228ca087a6a94125a83a03be5b8726",
+      "size": 352
+    },
+    {
+      "path": "public/assets/logos/catalog/ajaib.webp",
+      "sha256": "5a3a9ff055c835bd9d28b7eca4c95736629a6f00e9037a086b80aa39b7e204fc",
+      "size": 24468
+    },
+    {
+      "path": "public/assets/logos/catalog/anies.webp",
+      "sha256": "b30384e5f55c6298db66c51263855ea99fd092399ab6738c03ef1e22811cb6c5",
+      "size": 13416
+    },
+    {
+      "path": "public/assets/logos/catalog/bca.png",
+      "sha256": "09207666b545cd7a8a21d1dd1e8ae182e983496118a29f819610e7a64048126e",
+      "size": 3815
+    },
+    {
+      "path": "public/assets/logos/catalog/bibit.webp",
+      "sha256": "7ae45988acb565e1052ee6be2a9ff1f4d56c495443c2e36b2b5656adae662c2d",
+      "size": 21138
+    },
+    {
+      "path": "public/assets/logos/catalog/brimo-alt.png",
+      "sha256": "a5436ea418da56f84525aafe62dadb2d23fd10aa96c4ea3b6b0559d671645f2b",
+      "size": 7636
+    },
+    {
+      "path": "public/assets/logos/catalog/brimo.webp",
+      "sha256": "6d641921fa62e0427d2191d9983cf812eafe5b10a288e102bc756ceb6efc7fab",
+      "size": 5380
+    },
+    {
+      "path": "public/assets/logos/catalog/bsi.png",
+      "sha256": "820602748c74421eb3d8a091264efeea4b0fb9148daca595c515543cef0f2466",
+      "size": 5850
+    },
+    {
+      "path": "public/assets/logos/catalog/cash.webp",
+      "sha256": "012d1bbd130406a0542ca56bc8733677f77941eff505259726db087496851060",
+      "size": 109876
+    },
+    {
+      "path": "public/assets/logos/catalog/dana.webp",
+      "sha256": "2813e32cf4ab306e1d2706f028065220c025a9f5b96567027e8f0b2ddf7f36ac",
+      "size": 22632
+    },
+    {
+      "path": "public/assets/logos/catalog/generic-treasury.svg",
+      "sha256": "4e11451d82d8475749309d0cff24622aef76bf09c616c4e2e8f3c13513d135de",
+      "size": 784
+    },
+    {
+      "path": "public/assets/logos/catalog/gerindra.webp",
+      "sha256": "f29c36c896690429dc29085d856d4970e0d0b25db109b68d7e8bcd54200b7bf6",
+      "size": 97114
+    },
+    {
+      "path": "public/assets/logos/catalog/gopay.webp",
+      "sha256": "dec3af4a6f625f9e6d568ba954f714e61eadee81073f301bc2f1495a1d5f190e",
+      "size": 23340
+    },
+    {
+      "path": "public/assets/logos/catalog/jago.png",
+      "sha256": "d362857c0a3d57b65c17463b2987ea460c0d81ddda9e922c1aa2fae4880da790",
+      "size": 3443
+    },
+    {
+      "path": "public/assets/logos/catalog/jokowi.png",
+      "sha256": "5772b6d2e515875f7664e62a985aea18006be1fa733047878eae55ebdd850894",
+      "size": 24879
+    },
+    {
+      "path": "public/assets/logos/catalog/keluarga.png",
+      "sha256": "0eb3c2cd41916457a212a2d38fb9304148f972c9dae9dc9ddd50923479a70cbe",
+      "size": 15191
+    },
+    {
+      "path": "public/assets/logos/catalog/ketahanan-pangan.webp",
+      "sha256": "0fc025de215d65487de69350fcd42cca387c9625faf428bd122549eb1903604d",
+      "size": 149378
+    },
+    {
+      "path": "public/assets/logos/catalog/mandiri.webp",
+      "sha256": "e9bc37397022d30fcb85845ceb484cfedeac340e078967da96e855e87ac0dcb3",
+      "size": 11092
+    },
+    {
+      "path": "public/assets/logos/catalog/ovo.webp",
+      "sha256": "302e9dea2a9f3cc2a2e98aacec0795d456be19ce98845167a6424fb3f85d3484",
+      "size": 23060
+    },
+    {
+      "path": "public/assets/logos/catalog/pan.webp",
+      "sha256": "e1415bc8c772aebb700d9ba103637234cd4f7f5341f317cb7f4f956647abc2e9",
+      "size": 23402
+    },
+    {
+      "path": "public/assets/logos/catalog/pdip.webp",
+      "sha256": "ce6d3387347e45bae1539d192a8edc748e06bc6be14ba07a48174e31e640cc29",
+      "size": 43766
+    },
+    {
+      "path": "public/assets/logos/catalog/prabowo.webp",
+      "sha256": "8732474a3ab8a689d9918682ad4e849d8d54e92afd4e92f2fdfe2a02cd4ac95e",
+      "size": 48032
+    },
+    {
+      "path": "public/assets/logos/catalog/qris.png",
+      "sha256": "a0e99251982e686cc0a8c1f5b84214b588c9f2d44a7fe9c413ff440a04f12605",
+      "size": 25384
+    },
+    {
+      "path": "public/assets/logos/catalog/shopeepay.webp",
+      "sha256": "25ed25f69ff1915a5d5d3ea06165a5414dec3ad03ae5d27d47d9a7dee255ed8e",
+      "size": 7784
+    },
+    {
+      "path": "public/assets/logos/catalog/stockbit.webp",
+      "sha256": "794652534fea3e5d761c6fcecc7840c9ecbac46f26de4bafe1539dff4a3ed7b4",
+      "size": 23890
+    },
+    {
+      "path": "public/assets/logos/catalog/wondr.webp",
+      "sha256": "54a653a3aa4a0054af63f7b3bc30a68ee92f030fb1f320c157b2d6a745265fdf",
+      "size": 30300
+    },
+    {
+      "path": "public/assets/password-visibility-hotfix8.js",
+      "sha256": "89401650da7b87047a7ce9370bc9f165259525f5bf78a7d0219755876a660fd0",
+      "size": 2432
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "sha256": "09e0e0a9ad8bf5a4b2843b9df3733f9713d35ac7c317c201291f720feb946013",
+      "size": 74553
+    },
+    {
+      "path": "public/assets/personalization.css",
+      "sha256": "c298f6df3de5a87c7e9145ee8c7919384d7f817f3da2cd5945509e6da270e31e",
+      "size": 42164
+    },
+    {
+      "path": "public/assets/print-report.css",
+      "sha256": "f8643333d54b4129e6936198964b38d27f00dcb7ea9aacb3b9d4c1e6322f46e6",
+      "size": 9593
+    },
+    {
+      "path": "public/assets/privacy-status.js",
+      "sha256": "dd8d033de345dd8d2af3380f85503755b9b866f0f4f848faee58e9d67fd9a8d1",
+      "size": 1367
+    },
+    {
+      "path": "public/assets/privacy-vault.css",
+      "sha256": "f443a5938bc7df42c0936842121cf532c8e26aae40bb1115e895ebd408088171",
+      "size": 2543
+    },
+    {
+      "path": "public/assets/privacy-vault.js",
+      "sha256": "0ab1cc5ddebe2664b5c559f0b36f38f82c803bd8d05d93e03e92949587a368b6",
+      "size": 33690
+    },
+    {
+      "path": "public/assets/r7-hotfix2-ui.css",
+      "sha256": "656ee6c04982f7bb7658e9389af3ea67ad76f822bbb590d8bec8b7f759d4d52b",
+      "size": 9450
+    },
+    {
+      "path": "public/assets/r7-hotfix3-refinement.css",
+      "sha256": "6693f9c8b42c7e0dc512960497cc61b059362e8d72649adc869bd9b4e7181f41",
+      "size": 1994
+    },
+    {
+      "path": "public/assets/r7-hotfix7b-visual-polish.css",
+      "sha256": "e63ae109a8c404f1f69ab3d85fd9c8e9fad7727d1ce1375b3910316727a12a8d",
+      "size": 5511
+    },
+    {
+      "path": "public/assets/rain/AUDIO_SOURCE.txt",
+      "sha256": "ca849670076edcbda00ddaa295b3c61435f397256624df41ea534d4098d35b4f",
+      "size": 1058
+    },
+    {
+      "path": "public/assets/rain/rain-loop.webm",
+      "sha256": "d0332dab488c242abf2dfdc54cc371c5edc98522fc46e3e10c2ac3d7ca5189de",
+      "size": 86936
+    },
+    {
+      "path": "public/assets/rain/rain-thunder-ambience.mp3",
+      "sha256": "881e0e6d812af543846e38e17ff02d2caa8a4c05c8ac40e78baac1749901b4cb",
+      "size": 360402
+    },
+    {
+      "path": "public/assets/rain-polish.css",
+      "sha256": "2a269a2ce24c56950e4758b2581ea86d3e57087edeae761746b1e6673b20dddc",
+      "size": 6856
+    },
+    {
+      "path": "public/assets/rain-polish.js",
+      "sha256": "614733ef204ae0e03b5f289e041cea4537177180caf5ff942c42a7b9b1137c9f",
+      "size": 13315
+    },
+    {
+      "path": "public/assets/responsive-layout-hotfix7f.css",
+      "sha256": "dc5ba17f14d4fa4034719f9fa488cf059ff346cf5f8faad040a3ec12db18daf4",
+      "size": 8005
+    },
+    {
+      "path": "public/assets/session-view-guard-corrective1.js",
+      "sha256": "621f76092ec424f2a731dec17faea9bd0cef940d77baf6666f1fcc7734bd90d4",
+      "size": 1736
+    },
+    {
+      "path": "public/assets/settings-accordion.js",
+      "sha256": "b35a4e193ef6f05ce22f71712781587fb1843260ef6e8782120ad11290d87e78",
+      "size": 4862
+    },
+    {
+      "path": "public/assets/spreadsheet-export.js",
+      "sha256": "9eeae21c7a1e843f1ff1938f332b627e0d67d769ff40c13c1ab9cc5591b8f2ba",
+      "size": 16970
+    },
+    {
+      "path": "public/assets/stamps/agree.png",
+      "sha256": "88d057baa89bad69564fd662179ea5cfee4c27f2bd95b85123f7cc3309adceeb",
+      "size": 11888
+    },
+    {
+      "path": "public/assets/stamps/approved.png",
+      "sha256": "2c75c765677134b45576183ebd9b8235b1ecc5ae095e04897a7f3861fd2582a0",
+      "size": 12634
+    },
+    {
+      "path": "public/assets/stamps/bee.png",
+      "sha256": "2d42ce29c81c0b03bff131a6a871de67a66071ef916e5d1c24ccfc4a4ff62522",
+      "size": 7802
+    },
+    {
+      "path": "public/assets/stamps/butterfly.png",
+      "sha256": "d2244448ccb25bfafb1e7b14e2bcd46ca23117995c84b193851222a7dea95463",
+      "size": 10103
+    },
+    {
+      "path": "public/assets/stamps/cat.png",
+      "sha256": "f18ed7e4a04f31909a034dacd604725f52699efa24e13f5284abfb071c416356",
+      "size": 8227
+    },
+    {
+      "path": "public/assets/stamps/flower.png",
+      "sha256": "a78950358b3d606ac25aa480e1cde020974ddf12a34ceaf2418619121ef8d9a8",
+      "size": 11569
+    },
+    {
+      "path": "public/assets/stamps/paid.png",
+      "sha256": "808d69255551ec5e2d6fb3d2907b60b034863d8fcb1b049b58114832041a3a02",
+      "size": 11005
+    },
+    {
+      "path": "public/assets/stamps/panda.png",
+      "sha256": "b79e67922d8695d832ddf992ade4e68233ab33f0e428ad87872a0dd8127b574a",
+      "size": 8449
+    },
+    {
+      "path": "public/assets/stamps/reviewed.png",
+      "sha256": "e6edc75a4f3a0a3c97544182ae92069311490fe420a797fa9818fed15a9aa8de",
+      "size": 12095
+    },
+    {
+      "path": "public/assets/stamps/verified.png",
+      "sha256": "fc42d65cacba5d79422e8306a7d66bf286789bba52516c69963b3678f0496fde",
+      "size": 11222
+    },
+    {
+      "path": "public/assets/styles.css",
+      "sha256": "d7dd4cd2817b3abd170ecbc9eef1c4ababe061c29312725f938d04d4b0d7ecf0",
+      "size": 78665
+    },
+    {
+      "path": "public/assets/trusted-device-login.js",
+      "sha256": "ab76a5290800b48d36cdc3a9d8ddcb3b9d753f29fa955293ce2839bc430ba781",
+      "size": 10321
+    },
+    {
+      "path": "public/assets/ui-optimization.js",
+      "sha256": "5b051cba4be3e986c7f33028dc914388682e63953e65b3dec7a677c7e5fdc27a",
+      "size": 7709
+    },
+    {
+      "path": "public/assets/workspace-header-toggle-fix6.css",
+      "sha256": "823c0f09415cbd519fb201153ed0cab6a63e8f8423ef20baa1d2d30fb92fd815",
+      "size": 2661
+    },
+    {
+      "path": "public/config.js",
+      "sha256": "5444e67e0cd0aee77a4c641b4789c46e20ef3c18cdb4a4d72bcebf7b4848ced0",
+      "size": 571
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "88f728ff1488174c8a39564c6f5f7eff38ce8cff87f76d7e6401809f95c36f38",
+      "size": 135456
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha256": "1f707055343255202f2e6a512efbf520f60a851fea0a5dd2a19012095131cd89",
+      "size": 809
+    },
+    {
+      "path": "public/service-worker.js",
+      "sha256": "24cdf61fde1543afd874c97e3e892fa4049b36a765383e145cba287b25d1a103",
+      "size": 687
+    },
+    {
+      "path": "scripts/01_PREDEPLOY_CHECK.ps1",
+      "sha256": "01d092f9a2eeb94edd9b31192918554168d5bd562a8bc9d1737ac6e4120f2101",
+      "size": 1054
+    },
+    {
+      "path": "scripts/02_SET_M4A_WORKER_SECRETS.ps1",
+      "sha256": "8b32c6c27929b9747fa4f6c9a3018bf89523ca73035b33951edd60c7d05bcc87",
+      "size": 1161
+    },
+    {
+      "path": "scripts/03_WRANGLER_DRY_RUN.ps1",
+      "sha256": "217edbb9ab509b002e25ff0d8dc599ad4580b24747ade7da602a7dddfc6278b1",
+      "size": 132
+    },
+    {
+      "path": "scripts/04_WRANGLER_DEPLOY.ps1",
+      "sha256": "7536355af0aba6a3eee7b99303ea462be5f5d09eefd537d834850915c15b2e1a",
+      "size": 226
+    },
+    {
+      "path": "tests/BUG_COMP_004_followup_harness.mjs",
+      "sha256": "6d354ac388973a5994baa1dc4e289f113cf7c8fe61928e4a67522ea527f9949b",
+      "size": 4364
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "37ad9b08fad9581fbc901764e550022f77d5ffa30fc3ee6893fa6ebe5dbfe912",
+      "size": 36113
+    },
+    {
+      "path": "worker/recovery-auth.js",
+      "sha256": "d68611322900f7e66daaa65f4299ae241ff2988a88b9b1626f1e9d4fbb860472",
+      "size": 14330
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha256": "0bd31c9e015392d1301597595b8901d1dcf1e470f2741827544e0ad0873d8572",
+      "size": 462
+    }
+  ]
+}

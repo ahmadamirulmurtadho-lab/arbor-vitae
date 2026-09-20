@@ -1,0 +1,57 @@
+{
+  "work_package": [
+    "COMP-UX-006B",
+    "SYS-MAINT-003"
+  ],
+  "date": "2026-08-25",
+  "parent": {
+    "name": "COMP-UX-006A",
+    "sha256": "26e80f989a8b043e6c7eeda51a10f7c989e0f62ddb5952503906a14a513ec8d3",
+    "founder_status": "ACCEPTED_BASELINE"
+  },
+  "candidate_package": "HCMS_COMP_UX_006B_SYS_MAINT_003_BRIGHT_ENTRY_GLOBAL_FEATURE_HARD_PAUSE_CANDIDATE_2026-08-25.zip",
+  "candidate_sha256": "SEE_SIBLING_SHA256_FILE_AFTER_PACKAGING",
+  "changed_files": [
+    "public/index.html",
+    "public/assets/system-maintainer-defaults.js",
+    "public/assets/system-maintainer-account-policy.js",
+    "worker/index.js"
+  ],
+  "added_files": [
+    "public/assets/comp-ux-006b-bright-entry.css",
+    "worker/account-feature-policy.js",
+    "tests/COMP_UX_006B_SYS_MAINT_003_harness.mjs"
+  ],
+  "removed_files": [],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "auth_impact": "none",
+  "owner_blind_impact": "none",
+  "owner_library": {
+    "files": 5313,
+    "byte_identical_to_parent": 5313
+  },
+  "behavior": {
+    "global_feature_ceiling": "Any global state other than active overrides per-user activation for the same feature.",
+    "override_retention": "Per-user override stays stored and resumes when global returns active.",
+    "entry_background": "Anime app backdrop uses raw approved background image with no app-level theme veil/blur."
+  },
+  "qa": {
+    "comp_ux_006b_sys_maint_003": "27/27 PASS",
+    "comp_ux_006a": "21/21 PASS",
+    "comp_ux_006_auth_cleanup_002": "35/35 PASS",
+    "comp_guard_001": "42/42 PASS",
+    "ami_lib_runtime_001c": "26/26 PASS",
+    "provider_router_001d": "82/82 PASS",
+    "provider_observability_001e": "76/76 PASS",
+    "js_mjs_syntax": "100/100 PASS",
+    "dom_duplicate_ids": 0,
+    "html_missing_assets": 0
+  },
+  "deployment_performed": false,
+  "browser_live_qa": "REQUIRED",
+  "rollback": {
+    "parent_sha256": "26e80f989a8b043e6c7eeda51a10f7c989e0f62ddb5952503906a14a513ec8d3",
+    "db_rollback_required": false
+  }
+}

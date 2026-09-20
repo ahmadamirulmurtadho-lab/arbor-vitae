@@ -1,0 +1,54 @@
+{
+  "work_package": "ARCH-CLEANUP-001",
+  "date": "2026-08-24",
+  "technical_parent": "ARCH-INVENTORY-001 + UX-COMP-001 — No Companion Boot",
+  "parent_live_worker_version_id": "d4f64213-550d-4aea-9ec4-397672e893cb",
+  "public_deleted_or_relocated": [
+    "assets/audio/COMPANION_AUDIO_SOURCE.txt",
+    "assets/audio/REMINDER_AUDIO_SOURCE.txt",
+    "assets/audio/acms-reminder-alarm.wav",
+    "assets/companion-premium-presence-r7.css",
+    "assets/companion-premium-presence-r7.js",
+    "assets/rain/AUDIO_SOURCE.txt"
+  ],
+  "public_added": [],
+  "public_changed": [
+    "assets/companion-capability-registry.js",
+    "assets/companion-chat-actions.js",
+    "assets/companion-fifi-generic-engine.js",
+    "assets/focus-companion-phone.css",
+    "assets/settings-music.js",
+    "index.html"
+  ],
+  "root_historical_relocated_count": 171,
+  "root_history_general_count": 160,
+  "root_history_radio_count": 11,
+  "audio_provenance_relocated": [
+    "COMPANION_AUDIO_SOURCE_RC31.txt",
+    "RAIN_AUDIO_SOURCE_RC24_1.txt",
+    "REMINDER_AUDIO_SOURCE_RC32A.txt"
+  ],
+  "owner_library_parent": {
+    "files": 1592,
+    "bytes": 46195728,
+    "sha256": "cc4fb62b7a4e810060df7aa6d197d0c85bb75005b792b8039e50e2a56edb2b1b"
+  },
+  "owner_library_candidate": {
+    "files": 1592,
+    "bytes": 46195728,
+    "sha256": "cc4fb62b7a4e810060df7aa6d197d0c85bb75005b792b8039e50e2a56edb2b1b"
+  },
+  "owner_library_byte_identical": true,
+  "public_parent": {
+    "files": 1818,
+    "bytes": 72820365,
+    "sha256": "e28324499079a93f850f8daba70195a1886784b69bcb9aab121977e5cf834f8f"
+  },
+  "public_candidate": {
+    "files": 1812,
+    "bytes": 72595772,
+    "sha256": "edcfe0beaeac809e21122d9e33b3064d9a0e12a50bb7c8d3f3f1dd1b4475b5e4"
+  },
+  "public_file_reduction": 6,
+  "public_byte_reduction": 224593
+}

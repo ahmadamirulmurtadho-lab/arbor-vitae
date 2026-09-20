@@ -1,0 +1,32 @@
+# COPY to .dev.vars ONLY for local testing. Never commit real values.
+GEMINI_API_KEY=REPLACE_LOCALLY
+ACMS_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+ACMS_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+ACMS_FOUNDER_USER_ID=YOUR_SUPABASE_AUTH_USER_UUID
+
+# M4A server-only recovery bridge secrets. NEVER expose these in public/config.js or frontend assets.
+ACMS_SUPABASE_SECRET_KEY=REPLACE_WITH_SERVER_ONLY_SUPABASE_SECRET_KEY
+ACMS_NEON_RECOVERY_DATABASE_URL=postgresql://acms_recovery_bridge_login:REPLACE_PASSWORD@YOUR_NEON_HOST/neondb?sslmode=require
+
+# Optional: enables live Neon project/branch telemetry in Storage Health Controller. Keep server-side only.
+ACMS_NEON_MANAGEMENT_API_KEY=REPLACE_WITH_NEON_API_KEY
+
+# AMI-CHAT-VAULT-001 — server-side only. Never expose in public config.
+ACMS_AMI_CHAT_VAULT_KEY=REPLACE_WITH_LONG_RANDOM_SERVER_SECRET
+# Optional metadata-only Neon index. Use a dedicated least-privilege role after applying database/ACMS_AMI_CHAT_INDEX_001.sql.
+ACMS_AMI_CHAT_DATABASE_URL=postgresql://acms_ami_chat_index:REPLACE_PASSWORD@YOUR_NEON_HOST/neondb?sslmode=require
+
+# MEDIA MULTIMODAL / PROVIDER CREDENTIAL VAULT — server-side only.
+# One bootstrap secret protects API keys entered later through System Maintainer.
+ACMS_PROVIDER_VAULT_KEY=REPLACE_WITH_LONG_RANDOM_SERVER_SECRET_AT_LEAST_32_CHARS
+
+# Optional provider environment-secret fallbacks. API keys may instead be entered later via System Maintainer.
+GROQ_API_KEY=REPLACE_ONLY_IF_USING_ENV_SECRET
+MISTRAL_API_KEY=REPLACE_ONLY_IF_USING_ENV_SECRET
+OPENROUTER_API_KEY=REPLACE_ONLY_IF_USING_ENV_SECRET
+OPENAI_API_KEY=REPLACE_ONLY_IF_USING_ENV_SECRET
+
+# Groq is allowed in Strict Ephemeral only after Zero Data Retention is actually enabled.
+# Prefer confirming this through System Maintainer when the Groq key is stored in the managed vault.
+# For an environment-secret Groq key only, set this to true after enabling Groq ZDR in the Groq console.
+GROQ_ZDR_CONFIRMED=false

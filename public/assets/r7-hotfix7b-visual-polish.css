@@ -1,0 +1,186 @@
+/* ACMS R7 HOTFIX7-B — visual polish requested from deployed screenshots. */
+
+/* 1) Login character greeting: every line remains readable over Anime scenes. */
+#loginExperience .login-identity-greeting,
+#loginExperience .login-identity-greeting strong,
+#loginExperience .login-identity-greeting span,
+#loginExperience #loginIdentityGreetingTitle,
+#loginExperience #loginIdentityGreetingMessage {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.52) !important;
+}
+
+#loginExperience .login-identity-greeting {
+  background: linear-gradient(145deg, rgba(32,25,29,.82), rgba(48,35,40,.72)) !important;
+  border-color: rgba(255,255,255,.30) !important;
+}
+
+/* 2) Collapsed sidebar: give both the outer main lane and the header's inner text breathing room. */
+@media screen and (min-width: 981px) {
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed .main {
+    padding-left: clamp(70px, 5.4vw, 92px) !important;
+    padding-right: clamp(26px, 2.6vw, 42px) !important;
+  }
+
+  body[data-anime-package-active]:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .main {
+    padding-left: clamp(190px, 12.4vw, 236px) !important;
+    padding-right: clamp(30px, 3vw, 48px) !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed .workspace-header {
+    padding-left: clamp(28px, 2.5vw, 40px) !important;
+    padding-right: clamp(28px, 2.5vw, 40px) !important;
+  }
+
+  body[data-anime-package-active]:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed.anime-rail-active .workspace-header {
+    margin-left: 0 !important;
+  }
+}
+
+/* 3) Login Anime popover: fix the accidental visible accessibility legend. */
+#loginView .login-anime-selector > legend.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Compact typography so all three choices stay inside their cards. */
+#loginView .login-anime-selector {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+#loginView .login-anime-choice {
+  min-width: 0 !important;
+  grid-template-columns: 30px minmax(0, 1fr) !important;
+  gap: 6px !important;
+  padding: 8px 6px !important;
+  overflow: hidden !important;
+}
+
+#loginView .login-anime-choice-thumb {
+  width: 30px !important;
+  height: 39px !important;
+  min-width: 30px !important;
+}
+
+#loginView .login-anime-choice > span:last-child {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+#loginView .login-anime-choice strong {
+  display: block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  color: #171513 !important;
+  font-size: .68rem !important;
+  line-height: 1.12 !important;
+  font-weight: 800 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+#loginView .login-anime-choice small {
+  display: block !important;
+  max-width: 100% !important;
+  color: #746b62 !important;
+  font-size: .54rem !important;
+  line-height: 1.18 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+#loginView .login-anime-selector-heading strong {
+  font-size: .86rem !important;
+}
+
+#loginView .login-anime-selector-heading span {
+  max-width: 52% !important;
+  font-size: .62rem !important;
+  line-height: 1.2 !important;
+}
+
+/* Mobile selector: three compact cards; never overflow the login card. */
+@media screen and (max-width: 919px) {
+  #loginView .login-anime-selector-popover {
+    left: 8px !important;
+    right: 8px !important;
+    padding: 10px !important;
+    max-width: calc(100% - 16px) !important;
+  }
+
+  #loginView .login-anime-choice {
+    grid-template-columns: 25px minmax(0, 1fr) !important;
+    gap: 4px !important;
+    padding: 6px 4px !important;
+  }
+
+  #loginView .login-anime-choice-thumb {
+    width: 25px !important;
+    min-width: 25px !important;
+    height: 33px !important;
+  }
+
+  #loginView .login-anime-choice strong {
+    font-size: .60rem !important;
+  }
+
+  #loginView .login-anime-choice small {
+    display: none !important;
+  }
+
+  #loginView .login-anime-selector-heading strong {
+    font-size: .78rem !important;
+  }
+
+  #loginView .login-anime-selector-heading span {
+    font-size: .56rem !important;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  #loginView .login-anime-selector {
+    gap: 4px !important;
+  }
+
+  #loginView .login-anime-choice {
+    grid-template-columns: 1fr !important;
+    justify-items: center !important;
+    text-align: center !important;
+    padding: 5px 3px !important;
+  }
+
+  #loginView .login-anime-choice-thumb {
+    width: 24px !important;
+    height: 31px !important;
+  }
+
+  #loginView .login-anime-choice strong {
+    font-size: .57rem !important;
+  }
+}
+
+
+/* HOTFIX7-B: only the built-in Anime background may suppress conventional background. */
+html[data-anime-background-active],
+body[data-anime-background-active] {
+  --acms-custom-background: none !important;
+}
+
+/* Character may stay active while conventional Theme/Background is restored. */
+body[data-anime-package-active]:not([data-anime-theme-active]) :is(.panel,.summary-card,.account-card,.workspace-header,.desktop-sidebar) {
+  /* Intentionally no package palette override. Conventional theme owns these surfaces. */
+}

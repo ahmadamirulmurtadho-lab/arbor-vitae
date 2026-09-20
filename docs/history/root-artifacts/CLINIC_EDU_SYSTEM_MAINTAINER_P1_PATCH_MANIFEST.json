@@ -1,0 +1,114 @@
+{
+  "schema": "acms.patch-manifest.v1",
+  "date": "2026-08-22",
+  "candidate": "CLINIC_EDU_212_RESEARCH_213_CITE_214_SYSTEM_MAINTAINER_P1",
+  "parent": "CORR_AMI_CLINIC_KB_001_R1_NATURAL_SOURCE_LEAD",
+  "parent_candidate_sha256": "b900417f54ee4258943eabc0d12976d8dc84356fc6046d351e79737cf19ad8e9",
+  "founder_acc": true,
+  "deployment_performed": false,
+  "database_changed": false,
+  "rls_changed": false,
+  "wrangler_dry_run_verified": false,
+  "wrangler_dry_run_note": "Sandbox dependency bootstrap incomplete; npm run dry-run returned wrangler: not found. Run npm.cmd ci locally first.",
+  "invitation_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "files": [
+    {
+      "path": "CLINIC_EDU_SYSTEM_MAINTAINER_P1_NOTES_2026-08-22.md",
+      "status": "new",
+      "sha256": "59641d1ea6fc8930d9c52d8939dfa7ed4b1248799462791aea6cc3db2813c63f",
+      "bytes": 4174,
+      "parent_sha256": null
+    },
+    {
+      "path": "CLINIC_EDU_SYSTEM_MAINTAINER_P1_QA_2026-08-22.md",
+      "status": "new",
+      "sha256": "0194a52106fe8a17b74994e588791d41fbb7fa436bccbf87add8474bd1a5e38e",
+      "bytes": 6104,
+      "parent_sha256": null
+    },
+    {
+      "path": "CLINIC_EDU_SYSTEM_MAINTAINER_P1_RELEASE_2026-08-22.md",
+      "status": "new",
+      "sha256": "689ae5a12cb65989dc9d91ffb16162c3ed2782a33bbd451707f70267cccf8d22",
+      "bytes": 3303,
+      "parent_sha256": null
+    },
+    {
+      "path": "public/assets/account-feature-policy.js",
+      "status": "new",
+      "sha256": "61209c2f4349d3984b665304311209325ef42b5b0e5c656dccc2e9e232f2e56f",
+      "bytes": 4383,
+      "parent_sha256": null
+    },
+    {
+      "path": "public/assets/app.js",
+      "status": "modified",
+      "sha256": "8371beae2616a9af456ed44458c0cb03269deefe25e6014fb286054c17a67575",
+      "bytes": 197129,
+      "parent_sha256": "90ab85cb8e1326207e048641f58cfc2515b4e32e97e37e89f123c358ebee8e09"
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "status": "modified",
+      "sha256": "eeda2e53e9d99cc2a5b196f08ddf8c513bad43e9bf2c114bcce78a443995871f",
+      "bytes": 9924,
+      "parent_sha256": "367b3af30748fc2dcd7f5ec05735386bc08c23ae0aaf120bf6eb499b6316c392"
+    },
+    {
+      "path": "public/assets/companion-ami-ui.js",
+      "status": "modified",
+      "sha256": "e6b0ef946da4539c8702f420c3ebdad8ab392637be07d38ddb0f943301a0940b",
+      "bytes": 5180,
+      "parent_sha256": "3c612e9b5471b0abd7ddf814410f06552077a9625d53a53707e5dc361cbe2f17"
+    },
+    {
+      "path": "public/assets/companion-chat.js",
+      "status": "modified",
+      "sha256": "bd16c150608c2f2f6b1cd1b557e47b56d6833f5d69f96f970c5d613e7c0b223a",
+      "bytes": 38138,
+      "parent_sha256": "afeb2888c212a8eb3e10b2210f4448c63582087c3e1bb4ecdd37383dfe764d31"
+    },
+    {
+      "path": "public/assets/focus-companion-phone.js",
+      "status": "modified",
+      "sha256": "a770bbe315f55fb5ee3a9616e6eea3952b92f2884c5e09ea9d1d59d1a99c0453",
+      "bytes": 51098,
+      "parent_sha256": "f0cc23d26434b67c226b1ce39d4be8f52497c27f07fdc6f816a2213650013e79"
+    },
+    {
+      "path": "public/assets/settings-music.js",
+      "status": "modified",
+      "sha256": "77f82cbc49a0e1221a6f8ed406004ba7acb7d843502797f413cd7693e48cff0d",
+      "bytes": 14309,
+      "parent_sha256": "216d716eeb483b96a5a74d490db4d9eab7b895ea7c7658a7215b26ce82cbcf8b"
+    },
+    {
+      "path": "public/assets/system-maintainer-account-policy.js",
+      "status": "new",
+      "sha256": "983b4ddba6ae7753d92c26ae1082b87c57ecd9748821cf2b7d100ed728f6c459",
+      "bytes": 5833,
+      "parent_sha256": null
+    },
+    {
+      "path": "public/index.html",
+      "status": "modified",
+      "sha256": "f76f1fb6141745270d0252e5b69b1b783ab1a6a07fbbd03844a90ae1b15d59c1",
+      "bytes": 160017,
+      "parent_sha256": "11292fb1e2fcc9af35c0e080b655637819c2e73cae2fdbcf928044565b33d163"
+    },
+    {
+      "path": "tests/CLINIC_EDU_MAINTAINER_P1_harness.mjs",
+      "status": "new",
+      "sha256": "32d11626edbcc86a72645c48b7f685118b06de6dba3742fb3641a68290605bc2",
+      "bytes": 6347,
+      "parent_sha256": null
+    },
+    {
+      "path": "worker/index.js",
+      "status": "modified",
+      "sha256": "eb54209e81f4e0ccb591102499d7bf2836cf28ecbc50aa3810d20539e3a26d4d",
+      "bytes": 80291,
+      "parent_sha256": "c1672d8a26f3d302be96dc8f89a18d6710cf387e4170180416b9ecb6e4f31c9c"
+    }
+  ]
+}

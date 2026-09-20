@@ -1,0 +1,25 @@
+{
+  "change_id": "PAY-PROOF-001B",
+  "date": "2026-08-24",
+  "baseline": "HCMS_ACCESS_SUB_001A_REGISTRATION_ACCESS_GATE_CANDIDATE_2026-08-24.zip",
+  "baseline_sha256": "32c11c4b79083cea1663176725e2f44b0abc14078427d915fa1fcbccfc8c1c16",
+  "production_files_changed": [
+    "public/index.html",
+    "public/assets/app.js",
+    "public/assets/access-subscription.css",
+    "public/assets/system-maintainer-payment.js",
+    "worker/index.js"
+  ],
+  "database_schema_changed": false,
+  "rls_changed": false,
+  "auth_architecture_changed": false,
+  "new_private_r2_namespaces": [
+    "__payment/config/",
+    "__payment/submission/",
+    "__payment/proof/",
+    "__payment/latest/",
+    "__system_maintainer/audit/payment-config/"
+  ],
+  "subscription_activation_in_scope": false,
+  "deployment": "NOT_RUN"
+}

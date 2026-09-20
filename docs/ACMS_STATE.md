@@ -1,0 +1,628 @@
+# ARBOR VITAE PROJECT STATE — ACCOUNT REGISTRATION 010
+
+STATE VERSION: ARBOR-VITAE-BETA-ACCOUNT-REGISTRATION-010
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-LEARNING-SCAFFOLD-009-20260917
+DIRECT PARENT ARTIFACT SHA-256: `b2451d7e217a94e17cf635470242d9c4e0d2fe6771774abcb953c2e6b9195cd4`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-ACCOUNT-REGISTRATION-010-20260917`
+STATUS: IMPLEMENTED LOCALLY — STATIC/DETERMINISTIC QA PASS — BROWSER RUNTIME NOT TESTED — NOT DEPLOYED
+
+FOUNDER DECISION:
+- Account registration is Arbor Vitae ecosystem registration, not ACMS-only registration.
+- Registration must complete before normal login/launcher access.
+- Generic account creation does not itself grant or register ACMS service access.
+- Existing public Learning and exclusive Ruang Sinaps rules remain in force.
+
+CURRENT CONTRACT:
+- New account completes registration/session verification, then returns to Arbor Vitae Login.
+- User logs in normally before entering the launcher.
+- ACMS access intent/check occurs on ACMS entry.
+- Ruang Sinaps keeps the existing token entitlement.
+- No backend/Auth provider/database/RLS/token-format change.
+
+QA:
+- Focused and inherited deterministic suites PASS.
+- Duplicate DOM ID = 0.
+- Local HTML refs = 187 checked / 0 missing.
+- Browser/device runtime registration NOT TESTED.
+
+ROLLBACK: Learning Scaffold 009 artifact / SHA-256 above.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_ACCOUNT_REGISTRATION_010_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_ACCOUNT_REGISTRATION_010_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — LEARNING SCAFFOLD 009
+
+STATE VERSION: ARBOR-VITAE-BETA-LEARNING-SCAFFOLD-009
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-HIERARCHICAL-BACK-008-20260917
+DIRECT PARENT ARTIFACT SHA-256: `edaefb7929876e74f10fb084cf01af0801da08863f15be25b7a3674ae0261820`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-LEARNING-SCAFFOLD-009-20260917`
+STATUS: IMPLEMENTED LOCALLY — STATIC/DETERMINISTIC QA PASS — BROWSER RUNTIME NOT TESTED — NOT DEPLOYED
+
+FOUNDER DECISION:
+- Arbor Vitae Learning is public and may be entered without login/token.
+- Encephalon and Area 17 are public.
+- Existing token/auth entitlement remains, but is now scoped to Ruang Sinaps.
+- NeuroMetric is not a public top-level menu; it is nested under unlocked Ruang Sinaps.
+
+CURRENT CONTRACT:
+- Learning top-level: Encephalon / Area 17 / Ruang Sinaps.
+- Encephalon placeholder: General Library.
+- Area 17 placeholder: Visual Learning.
+- Ruang Sinaps: exclusive; reuses existing `/api/learning/activate` and existing server entitlement.
+- NeuroMetric: nested placeholder under Ruang Sinaps.
+- No final content, new database, new auth, new token system, payment, Drive/YouTube integration, or deployment.
+- Existing 008 hierarchical Back behavior is preserved and Ruang Sinaps activation is nested one history level below public Learning.
+
+QA:
+- Focused static/deterministic suites PASS.
+- Duplicate DOM ID = 0.
+- Local asset refs = 158 checked / 0 missing.
+- Browser runtime NOT TESTED: local Chromium navigation blocked by environment policy.
+- Wrangler dry-run NOT TESTED: wrangler executable unavailable in current environment.
+
+ROLLBACK: Hierarchical Back 008 artifact / SHA-256 above.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_LEARNING_SCAFFOLD_009_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_LEARNING_SCAFFOLD_009_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — HIERARCHICAL BACK 008
+
+STATE VERSION: ARBOR-VITAE-BETA-HIERARCHICAL-BACK-008
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-BRAND-LIFECYCLE-007-20260917
+DIRECT PARENT ARTIFACT SHA-256: `9bbab495d8fa7cf1005dceaaa32393839e895cfdfed0436856fbb87febb45b28`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-HIERARCHICAL-BACK-008-20260917`
+STATUS: IMPLEMENTED LOCALLY — FOCUSED DETERMINISTIC QA PASS — FOUNDER MOBILE/PWA RUNTIME RE-TEST REQUIRED — NOT DEPLOYED
+
+FOUNDER RUNTIME EVIDENCE:
+- Brand Lifecycle 007 received Founder PASS.
+- Founder approved UX-AV-012 hierarchical Back navigation for mobile/web/PWA.
+- Required hierarchy: Service -> Launcher -> Login -> browser/OS exit handling.
+
+CURRENT CONTRACT:
+- ACMS/Learning/Activation Back returns to Arbor Vitae Launcher without account logout.
+- Launcher Back performs true account logout and returns to Arbor Vitae Login.
+- Login does not trap the final unknown/prior history entry; browser/OS controls the final exit.
+- Token activation replaces Activation with Learning so one Back returns directly to Launcher.
+- Visual/in-app Return controls and Android/browser Back share one history hierarchy.
+- No database/Auth/RLS/entitlement/security/deployment configuration change.
+
+ROLLBACK: Brand Lifecycle 007 artifact / SHA-256 above.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_HIERARCHICAL_BACK_008_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_HIERARCHICAL_BACK_008_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — BRAND LIFECYCLE 007
+
+STATE VERSION: ARBOR-VITAE-BETA-BRAND-LIFECYCLE-007
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-VISUAL-CONTINUITY-006-20260917
+DIRECT PARENT ARTIFACT SHA-256: `5b0f7e34f0e7f53aa40dbff70c08ba83e1473cb4e21abe85430b3ac8b4c3a176`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-BRAND-LIFECYCLE-007-20260917`
+STATUS: IMPLEMENTED LOCALLY — FOCUSED DETERMINISTIC QA PASS — FOUNDER RUNTIME RE-TEST REQUIRED — NOT DEPLOYED
+
+FOUNDER RUNTIME EVIDENCE:
+- Visual Continuity 006 passed unfiltered background and login-to-launcher Anime continuity.
+- BUG-AV-008: Arbor Vitae and/or ACMS service logos intermittently disappear after returning from a service.
+- UX-AV-009: Founder approved a circular icon-only account logout control.
+- BRAND-AV-010/011: Founder supplied a new ACMS finance-tree logo and ordered the previous logo replaced and removed.
+
+CURRENT CONTRACT:
+- Launcher rehydrates both service marks on every return without adding duplicate nodes/listeners.
+- Account logout is an accessible circular power control; service exit behavior remains separate.
+- New Founder ACMS mark is the built-in default; old Shield + EKG asset is removed from active runtime.
+- Custom user branding behavior remains available where previously supported.
+- No database/auth/RLS/entitlement/security contract change.
+
+ROLLBACK: Visual Continuity 006 artifact / SHA-256 above.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_BRAND_LIFECYCLE_007_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_BRAND_LIFECYCLE_007_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — VISUAL CONTINUITY 006
+
+STATE VERSION: ARBOR-VITAE-BETA-VISUAL-CONTINUITY-006
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-RUNTIME-CORRECTIVE-005-20260917
+DIRECT PARENT ARTIFACT SHA-256: `261807ae0b8ec4f6439bd53f3b1337f6b8bd1b130be177f5758bf87d7845a3a7`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-VISUAL-CONTINUITY-006-20260917`
+STATUS: IMPLEMENTED LOCALLY — FOCUSED STATIC/DETERMINISTIC QA PASS — FOUNDER RUNTIME RE-TEST REQUIRED — NOT DEPLOYED
+
+FOUNDER RUNTIME EVIDENCE:
+- Runtime Corrective 005 passed the previously reported functional checks.
+- Two defects remain: post-login launcher still shows a color/tint layer and login Anime package continuity into the launcher is still inconsistent.
+- Exact deployed Cloudflare Version ID for the tested parent was not supplied; do not invent it.
+
+CURRENT CONTRACT:
+- Launcher/Learning surfaces render the direct built-in Anime background above legacy `.center-screen` and body overlays.
+- Explicit Anime choice visible at login is session-pinned across Launcher/Learning and cannot be overwritten by asynchronous account appearance restoration.
+- Restored/trusted sessions without an explicit login choice may follow the resolved account appearance.
+- No ACMS internal theme/database/auth/entitlement/security behavior is changed by this patch.
+
+ROLLBACK: Runtime Corrective 005 artifact / SHA-256 above.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_VISUAL_CONTINUITY_006_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_VISUAL_CONTINUITY_006_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — RUNTIME CORRECTIVE 005
+
+STATE VERSION: ARBOR-VITAE-BETA-RUNTIME-CORRECTIVE-005
+LAST UPDATED: 2026-09-17
+DIRECT PARENT: ARBOR-VITAE-BETA-AUTH-LAUNCHER-004-20260917
+DIRECT PARENT SHA-256: `8d6e14762c2148cf12679b665306853970874a04c595215d396959990aef1e83`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-RUNTIME-CORRECTIVE-005-20260917`
+STATUS: IMPLEMENTED LOCALLY — FOCUSED STATIC QA PASS — FOUNDER RUNTIME RE-TEST REQUIRED — NOT DEPLOYED
+
+FOUNDER RUNTIME DEFECTS ADDRESSED:
+- Auth Arbor Vitae logo too small.
+- Install/trusted-device identity still ACMS.
+- Launcher tint/filter unwanted.
+- Login Anime package did not remain consistent on launcher.
+- Learning activation surface remained below launcher after Back.
+- Learning activation/entry not yet successful at Founder runtime.
+
+CURRENT CONTRACT:
+- Arbor Vitae is global auth/PWA/trusted-device identity.
+- Login-selected Anime package is preserved through launcher and Learning navigation for the session.
+- Launcher/Learning use direct built-in Anime background without tint overlay.
+- Service Back returns cleanly to launcher without logging out.
+- Learning token activation, if successful, opens Learning immediately.
+- Administrator and legacy-account access resolution preserve Learning/ACMS entitlement semantics.
+
+QA: deterministic/static PASS; browser/live-token/Cloudflare dry-run not claimed.
+
+ROLLBACK: `ARBOR-VITAE-BETA-AUTH-LAUNCHER-004-20260917` / SHA-256 `8d6e14762c2148cf12679b665306853970874a04c595215d396959990aef1e83`.
+
+LATEST RECORDS:
+- `docs/CHANGE_ARBOR_VITAE_RUNTIME_CORRECTIVE_005_2026-09-17.md`
+- `docs/QA_ARBOR_VITAE_RUNTIME_CORRECTIVE_005_2026-09-17.md`
+
+---
+
+# ARBOR VITAE PROJECT STATE — AUTH / LAUNCHER 004
+
+STATE VERSION: ARBOR-VITAE-BETA-AUTH-LAUNCHER-004
+LAST UPDATED: 2026-09-17
+CURRENT BASELINE / TECHNICAL PARENT: ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910, carried by the Founder-accepted Arbor Vitae Beta 1 candidate
+PARENT ARTIFACT SHA-256 VERIFIED IN THIS WORKSPACE: `4aa1dff6aaeec5c7b664ec357628802bb403672570eb0cb6aeaf7daad66068ca`
+CURRENT CANDIDATE: `ARBOR-VITAE-BETA-AUTH-LAUNCHER-004-20260917`
+STATUS: IMPLEMENTED LOCALLY — FOCUSED STATIC QA PARTIAL PASS — WRANGLER/BROWSER NOT VERIFIED — NOT DEPLOYED
+
+CURRENT FOUNDER CONTRACT:
+- Auth surfaces present Arbor Vitae as the ecosystem identity.
+- Default visual remains Senja / built-in Anime package; launcher uses the same visual environment.
+- Post-login launcher currently exposes Arbor Vitae Learning and ACMS as the two primary service choices.
+- Learning click -> fresh entitlement check -> token activation if locked / Learning workspace if active.
+- ACMS service exit -> Arbor Vitae launcher; Learning service exit -> launcher.
+- True account logout occurs from launcher level.
+- No database/schema/RLS/Auth-config migration and no deployment in this work.
+
+ROLLBACK:
+- Exact parent artifact: `Arbor_Vitae_Beta_1_Brand_Learning_Token_CANDIDATE_2026-09-17(1).zip`
+- SHA-256: `4aa1dff6aaeec5c7b664ec357628802bb403672570eb0cb6aeaf7daad66068ca`
+
+LATEST CHANGE RECORD:
+- `docs/CHANGE_ARBOR_VITAE_AUTH_LAUNCHER_004_2026-09-17.md`
+
+LATEST QA RECORD:
+- `docs/QA_ARBOR_VITAE_AUTH_LAUNCHER_004_2026-09-17.md`
+
+---
+
+# ACMS PROJECT STATE — MEDIA PICKER SIMPLIFY 014B
+
+STATE VERSION: MEDIA-PICKER-SIMPLIFY-014B-RC1
+LAST UPDATED: 2026-09-10
+CURRENT BASELINE: ACMS-MEDIA-VOICE-IMPORT-013-FINAL-RC1-20260910 (Founder accepted with open media defect)
+KNOWN BASELINE CLOUDFLARE VERSION ID: 2c76e23d-c194-4a81-8650-97348c5f2b1a
+TECHNICAL PARENT: ACMS-MEDIA-GALLERY-014A-FRESHNESS-RC1-20260910
+CURRENT CANDIDATE: ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910
+CURRENT DEVELOPMENT: MEDIA-PICKER-SIMPLIFY-014B
+STATUS: IMPLEMENTED — FOCUSED + INHERITED QA PASS — NOT DEPLOYED
+
+CURRENT DEFECT / FOUNDER EVIDENCE:
+- Runtime still did not expose the intended Gallery flow reliably after the 014A freshness attempt.
+- Founder explicitly approved simplifying the media UI to separate direct Camera and Gallery buttons.
+
+CURRENT 014B CONTRACT:
+- `+` -> direct `Kamera / Scan`.
+- `+` -> direct `Galeri / Foto`.
+- Camera keeps `capture=environment`.
+- Gallery has no `capture`.
+- Both reuse `processFile(persona,file,"vision")`.
+- No nested `Unggah Foto / Scan` submenu.
+- No provider/database/RLS/Auth/Payment/Referral/dependency changes.
+
+ROLLBACK:
+- Code parent: 014A Freshness RC1 SHA-256 99a9e080289507ada398185df79f2663feddb1d415120c6c640b1a440e0efde7.
+- Production reference: Version ID 2c76e23d-c194-4a81-8650-97348c5f2b1a unless a newer Founder-confirmed deployed ID is supplied.
+
+---
+
+## PREVIOUS STATE (014A provenance preserved)
+
+# ACMS PROJECT STATE — MEDIA GALLERY CORRECTIVE 014A FRESHNESS
+
+PROJECT: ACMS Personalized Treasury
+STATE VERSION: MEDIA-GALLERY-CORRECTIVE-014A-FRESHNESS-RC1
+LAST UPDATED: 2026-09-10
+
+CURRENT BASELINE:
+`ACMS-MEDIA-VOICE-IMPORT-013-FINAL-RC1-20260910`
+
+BASELINE SHA-256:
+`f8e7d1f300c0294171d85d18b3e74f4e5965d58d0745736bf28075fe382f2ce9`
+
+LIVE CLOUDFLARE VERSION ID:
+`2c76e23d-c194-4a81-8650-97348c5f2b1a`
+
+TECHNICAL PARENT:
+Accepted/deployed Marathon 013 Final RC1 baseline.
+
+CURRENT CANDIDATE:
+`ACMS-MEDIA-GALLERY-014A-FRESHNESS-RC1-20260910`
+
+CURRENT DEVELOPMENT:
+`MEDIA-GALLERY-CORRECTIVE-014A-FRESHNESS`
+
+KNOWN DEFECT:
+`BUG-MEDIA-014A` — Founder runtime: Profile Picture upload and Companion Camera/Scan work, but Companion Gallery choice is not exposed; runtime remains camera-only even though 013A Gallery submenu exists in source.
+
+ROOT CAUSE CONFIDENCE:
+PROBABLE / HIGH — stale or mixed Companion media runtime asset is the leading cause because the parent `public/index.html` still referenced the changed media JS with historical revision token `media-006-attach-audio-trace`. Post-deploy device verification is required before marking confirmed.
+
+IMPLEMENTATION:
+- media asset URL revision -> `media-014a-gallery-freshness`;
+- canonical media module bytes preserved exactly from the accepted baseline;
+- Camera/Gallery behavior logic itself preserved;
+- release identity advanced for provenance.
+
+DO NOT TOUCH:
+Auth, Referral/Payment, database/schema/RLS, owner-blind, Privacy Vault, PIN/Personal Key/encryption, provider routing/credentials, R2 lifecycle, dependency overrides, deployment without Founder ACC.
+
+QA STATUS:
+- MEDIA-GALLERY-014A-FRESHNESS: 12/12 PASS.
+- MEDIA-GALLERY-013A successor: 12/12 PASS.
+- Voice 013B: 16/16 PASS.
+- Persona Import 013C: 23/23 PASS.
+- Native Persona 013D: 19/19 PASS.
+- Corrective 006 current successor: 12/12 PASS.
+- PERF-LAUNCH-012 current successor: 14/14 PASS.
+- Marathon 013 inheritance under 014A: 11/11 PASS.
+- Registration Handoff: 11/11 PASS.
+- Login Resilience: PASS.
+- Referral Paywall: 31/31 PASS.
+- Referral 001B: 41 assertions PASS.
+- Payment Retention: 47/47 + 10/10 PASS.
+- Fifi routing: 20/20 PASS.
+- Ami Medical Provenance: 59/59 PASS.
+- Ami Medical Runtime: 13/13 PASS.
+- Production JS/MJS syntax: 130/130 PASS.
+- Relative ESM imports: 48/48 resolved.
+- Duplicate DOM IDs: 0.
+- Local index refs: 181/181 valid.
+- `package.json` and `package-lock.json`: exact baseline hashes.
+- `public/assets/companion-ephemeral-media.js`: byte-identical to baseline.
+
+DEPLOYMENT STATUS:
+Candidate NOT DEPLOYED.
+
+NEXT RECOMMENDED TASK:
+Package ZIP/SHA-256 and perform Founder-machine npm ci + Wrangler dry-run before deployment decision. After deployment, verify on the affected device that `Unggah Foto / Scan` exposes `Kamera / Scan | Pilih dari Galeri`.
+
+ROLLBACK:
+`ACMS-MEDIA-VOICE-IMPORT-013-FINAL-RC1-20260910` / Cloudflare Version ID `2c76e23d-c194-4a81-8650-97348c5f2b1a`.
+
+---
+
+# ACMS PROJECT STATE
+
+PROJECT: ACMS Personalized Treasury / HCMS
+STATE VERSION: ACMS-LAUNCH-FINALIZATION-011-EVIDENCE-ORCHESTRATION-2026-08-31
+LAST UPDATED: 2026-08-31
+
+CURRENT DEVELOPMENT CANDIDATE:
+`AMI-EVIDENCE-ORCHESTRATION-011 — Canonical-First Adaptive Evidence & Medical Tool Orchestration`
+
+EXACT DEVELOPMENT PARENT:
+`ACMS_LAUNCH_FINALIZATION_010_AMI_ACCURACY_CANDIDATE_2026-08-31.zip`
+
+PARENT SHA-256:
+`58140221d88fecf33dbe95efc57fe3f8e77da0ddd3b6913b1dc53545698dc237`
+
+CANDIDATE BUILD:
+`ACMS-LAUNCH-FINALIZATION-011-EVIDENCE-ORCHESTRATION-20260831`
+
+STATUS:
+- Canonical-first evidence sufficiency layer implemented.
+- MedlinePlus is no longer routine enrichment when canonical evidence is sufficient.
+- PubMed and OpenMedCalc can be offered contextually without immediate API use.
+- Accepted PubMed/OpenMedCalc offers can continue using the prior topic.
+- RxNorm can be selected for material drug-identity normalization.
+- openFDA remains explicit/high-threshold.
+- Corrective 010 numeric grounding + guideline disambiguation preserved.
+- Default ordinary-turn external medical enrichment budget = 1.
+- Focused QA PASS.
+- NOT DEPLOYED.
+
+DATABASE / SECURITY:
+- No schema migration.
+- No Supabase Auth/RLS change.
+- No provider credential mutation.
+- No R2 mutation.
+- No referral/payment business-rule change.
+
+NEXT:
+Founder validation / deployment gate only after explicit ACC.
+
+LATEST RECORDS:
+- `docs/CHANGE_AMI_EVIDENCE_ORCHESTRATION_011_2026-08-31.md`
+- `docs/QA_AMI_EVIDENCE_ORCHESTRATION_011_2026-08-31.md`
+
+---
+
+# ACMS PROJECT STATE
+
+PROJECT: ACMS Personalized Treasury / HCMS
+STATE VERSION: ACMS-LAUNCH-FINALIZATION-008-STAGE2-CANDIDATE-2026-08-30
+LAST UPDATED: 2026-08-30
+
+DEVELOPMENT CANDIDATE:
+`LAUNCH-FINALIZATION-008-STAGE2 — Registration Post-Success Handoff Corrective`
+
+EXACT DEVELOPMENT PARENT:
+`ACMS_LAUNCH_AUTH_RELIABILITY_007_DEPLOYED_2026-08-30.zip`
+
+PARENT SHA-256:
+`0ee0c7a452c3bd6fb23c2005741277d75a885c0b546795228bd0f34ca9f0c998`
+
+CURRENT LIVE RELEASE REMAINS:
+`ACMS-LAUNCH-AUTH-RELIABILITY-007-20260830`
+
+LIVE URL:
+`https://acms-companion-neon-preview.acmsreports.workers.dev`
+
+LIVE VERSION FROM EXACT PARENT RECORD:
+`2602aa24-c0e4-4d48-8903-ed76b7e9dd7f` — 100% traffic at recorded deployment.
+
+ROLLBACK VERSION:
+`d7a07366-e0fe-4652-9598-ee38aa3b4bce`
+
+STAGE-2 STATUS:
+- `BUG-REG-POSTSUCCESS-008`: corrected in candidate.
+- `BUG-REG-VERIFY-008`: explicit post-create UI state added.
+- `TEST-REG-HANDOFF-008`: focused harness 10/10 PASS.
+- Payment/referral business rules unchanged.
+- No database/RLS/Auth configuration migration.
+- Candidate NOT DEPLOYED.
+
+NEXT WORKFLOW STAGE:
+Stage 3 — Mobile & Network Reliability, only after Founder command.
+
+LATEST RECORDS:
+- `docs/ACMS_LAUNCH_FINALIZATION_008_STAGE1_AUDIT_2026-08-30.md`
+- `docs/CHANGE_LAUNCH_FINALIZATION_008_STAGE2_AUTH_REGISTRATION_2026-08-30.md`
+- `docs/QA_LAUNCH_FINALIZATION_008_STAGE2_AUTH_REGISTRATION_2026-08-30.md`
+
+---
+
+## PRIOR DEPLOYED STATE RECORD (preserved)
+
+# ACMS PROJECT STATE
+
+PROJECT: ACMS Personalized Treasury / HCMS
+STATE VERSION: ACMS-LAUNCH-AUTH-RELIABILITY-007-DEPLOYED-2026-08-30
+LAST UPDATED: 2026-08-30
+
+CURRENT BASELINE / TECHNICAL PARENT:
+`acms_corrective_006_attachment_audio_trace_candidate_2026-08-30.zip`
+
+BASELINE SHA-256:
+`039a9a75998dab32428c3d312436def5091e0cdfd6303894ebed57cc96389d4b`
+
+CURRENT RELEASE:
+`ACMS-LAUNCH-AUTH-RELIABILITY-007-20260830`
+
+CANONICAL BUILD ID:
+`ACMS-LAUNCH-AUTH-RELIABILITY-007-20260830`
+
+LIVE URL:
+`https://acms-companion-neon-preview.acmsreports.workers.dev`
+
+LIVE VERSION:
+`2602aa24-c0e4-4d48-8903-ed76b7e9dd7f` — 100% traffic.
+
+ROLLBACK VERSION:
+`d7a07366-e0fe-4652-9598-ee38aa3b4bce` — verified to resolve before deployment.
+
+CURRENT DEVELOPMENT / COMPLETED:
+- Auth registration is single-flight and bounded by an 18-second browser timeout plus 12-second upstream timeout.
+- Server responses truthfully distinguish create outcome, account creation, session readiness, and pending recovery.
+- Recovery-only registration retries never repeat the create call.
+- Referral syntax/deterministic invalidity remains blocking; transient referral storage failure is non-blocking and recorded as pending.
+- Login provisional sessions are retained and `/user` verification is retried without another password grant.
+- Early login/registration controls are disabled until the complete Auth runtime is ready.
+- Canonical build ID and revalidation cache policy are active.
+- Current global music is resolved before playback; unresolved/error catalog remains silent; login audio waits for first interaction.
+
+QA STATUS:
+- New launch harness 10/10 PASS.
+- JS/MJS syntax 250/250 PASS.
+- DOM IDs: 893 unique; local HTML refs 180/180 valid.
+- Focused regression: 13 suites PASS directly; 8 legacy failures reproduce on exact baseline.
+- npm ci PASS, 0 vulnerabilities.
+- Wrangler 4.126.0 dry-run PASS.
+- Local and production browser QA PASS at 1440×900 and 390×844.
+- Live HTTP build/cache/music smoke PASS.
+
+NOT TESTED:
+- Real production registration/login with a dedicated disposable QA account, because no QA credentials were present and production user mutation was intentionally avoided.
+- Live referral registration mutation and reward issuance.
+- Real authenticated shared-music streaming when Administrator Global Default is shared; production current default was builtin during smoke.
+
+KNOWN LIMITATIONS:
+- Historical static harnesses contain exact old cache-bust/order/copy assertions and remain baseline debt.
+- One historical test references a missing relative test helper that is also absent in the exact baseline.
+
+SECURITY STATUS:
+- No RLS, Auth provider policy, database schema, service-role exposure, or client secret weakening.
+- Public auth-music API exposes only the active default manifest/file and never accepts arbitrary music IDs.
+
+DATABASE STATUS:
+- No PostgreSQL/Neon/Supabase migration.
+
+STORAGE STATUS:
+- No production R2 object deleted or migrated.
+- Referral recovery uses existing idempotent namespaces.
+
+CLOUDFLARE / DEPLOYMENT STATUS:
+- Deployment PASS: version `2602aa24-c0e4-4d48-8903-ed76b7e9dd7f`, 100% traffic.
+- Rollback preserved: `d7a07366-e0fe-4652-9598-ee38aa3b4bce`.
+- No remote version or deployment was deleted.
+
+LATEST RELEVANT RECORDS:
+- `docs/CHANGE_LAUNCH_AUTH_RELIABILITY_007_2026-08-30.md`
+- `docs/QA_LAUNCH_AUTH_RELIABILITY_007_2026-08-30.md`
+- `docs/DEPLOY_LAUNCH_AUTH_RELIABILITY_007_2026-08-30.md`
+
+## 2026-08-30 — LAUNCH FINALIZATION 008 STAGE 2 — Auth Registration Handoff Candidate
+
+- Parent deployed package: `ACMS_LAUNCH_AUTH_RELIABILITY_007_DEPLOYED_2026-08-30.zip`.
+- Parent SHA-256: `0ee0c7a452c3bd6fb23c2005741277d75a885c0b546795228bd0f34ca9f0c998`.
+- Candidate build ID: `ACMS-LAUNCH-FINALIZATION-008-STAGE2-20260830`.
+- Scope: post-registration terminal routing and explicit post-create recovery UX only.
+- Confirmed root cause addressed: successful registration could return from `enforceAccessGate()` with `allowed=true` and no UI continuation, leaving Registration visible despite a valid created account/session.
+- New continuation: Payment/Access gate when denied; Privacy/PIN then App when allowed.
+- Existing server-side idempotent `resume_session` and Auth verification are preserved.
+- New focused harness: 11/11 PASS.
+- Corrective 006 regression: 12/12 PASS.
+- Deployment: NOT DEPLOYED.
+- Next workflow stage: Stage 3 Mobile & Network Reliability after Founder ACC.
+
+## 2026-08-30 — LAUNCH FINALIZATION 008 STAGE 3 — Mobile & Network Reliability Candidate
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_008_STAGE2_AUTH_REGISTRATION_CANDIDATE_2026-08-30.zip`.
+- Parent SHA-256: `501db4fa45e4456f12caf4719062dadc249a72869441203ac5fa4920d3b23350`.
+- Candidate build ID: `ACMS-LAUNCH-FINALIZATION-008-STAGE3-20260830`.
+- Login/registration fail fast while browser reports offline; no ambiguous Auth request is started.
+- Password-grant-accepted sessions now perform bounded secondary `/auth/v1/user` verification recovery at 1.2 s / 3 s / 7 s and resume on reconnect without sending the password grant again.
+- Saved sessions that hit transient verification failure during reload are staged for verification recovery instead of forcing another password submission.
+- Access/payment status handoff now has request timeout plus one safe retry for GET and the existing idempotent `/api/access/register` endpoint.
+- Existing login/registration single-flight and early `AUTH_READY` control gate are preserved.
+- New Stage-3 harness: 13/13 PASS; Stage-2 handoff 11/11 PASS; AUTH-OPT-003 PASS; Corrective 006 12/12 PASS.
+- No database/storage migration. No deployment.
+- Next workflow stage after Founder ACC: Stage 4 Lighthouse Accessibility + SEO, beginning from measurement of the correct canonical URL.
+
+## 2026-08-30 — LAUNCH FINALIZATION 008 STAGE 4 — Accessibility & SEO Semantic Hardening Candidate
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_008_STAGE3_MOBILE_NETWORK_CANDIDATE_2026-08-30.zip`.
+- Parent SHA-256: `4fc6e7b4fbd854fcde8802f0d4fec956518ce87300389ede069a8e18ccf183b4`.
+- Candidate build ID: `ACMS-LAUNCH-FINALIZATION-008-STAGE4-20260830`.
+- One canonical `<main>` landmark now spans auth/registration/payment/recovery/application surfaces; the existing `.main` visual layout owner remains a `<div>` to preserve CSS behavior.
+- Login, registration, payment-proof, and recovery forms now have explicit accessible names; launch-critical help/error relationships were strengthened.
+- Canonical Worker root is declared in HTML.
+- Existing source already has meta description, Indonesian document language, no meta refresh, and revalidating critical asset cache policy.
+- Stage-4 focused harness: 19/19 PASS; Stage-2 registration handoff 11/11 PASS; Corrective 006 12/12 PASS.
+- Stage-3 behavioral checks remain PASS; its exact `STAGE3` build-ID assertion is superseded by the intentional Stage-4 build identity.
+- Live Lighthouse/PageSpeed for the correct canonical URL remains NOT TESTED in this environment.
+- No database/storage/Auth policy migration. No deployment.
+- Open launch issue preserved for later hardening: `Permissions-Policy` currently denies microphone despite voice feature.
+- Next workflow stage after Founder ACC: Stage 5 Freshness + Build Identity + Registration Music.
+
+## 2026-08-30 — LAUNCH FINALIZATION 008 STAGE 5 — Freshness + Build Identity + Registration Music Candidate
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_008_STAGE4_ACCESSIBILITY_SEO_CANDIDATE_2026-08-30.zip`.
+- Parent SHA-256: `cb1c56e8eac8b9ea8d1951b497e668689ad83d442766745f0e31804e87baf38e`.
+- Candidate build ID: `ACMS-LAUNCH-FINALIZATION-008-STAGE5-20260830`.
+- Build identity drift corrected: HTML, Worker `/api/version`, service-worker diagnostics, and critical auth/music/app cache-bust tokens now identify the same Stage-5 candidate.
+- Existing asset freshness policy remains `max-age=0, must-revalidate`; one-year immutable caching is not restored.
+- Registration/login background music now clears any prior source and waits for the current anonymous Global Default before arming playback.
+- Public anonymous Global Default manifest now exposes a non-secret revision; the stable stream route is revisioned client-side so changing Administrator Global Default forces a new audio source.
+- A configured shared default that cannot be resolved now fails closed to silence instead of silently playing the old built-in fallback.
+- Anonymous Global Default is rechecked on focus/visibility/online with bounded 30-second freshness.
+- Admin Music regression 14/14 PASS; Stage-2 registration handoff 11/11 PASS; Corrective 006 12/12 PASS; new Stage-5 harness 11/11 PASS.
+- No database/Auth/RLS/storage migration. No deployment.
+- Explicit remaining launch issue outside Stage-5 scope: HTTP Permissions Policy still denies microphone and must be resolved before final GO.
+- Next workflow stage after Founder ACC: Stage 6 Full Launch QA Gate.
+
+## 2026-08-31 — LAUNCH FINALIZATION 008 STAGE 6A — Minimal Microphone Permissions-Policy Corrective
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_008_STAGE5_FRESHNESS_BUILD_MUSIC_CANDIDATE_2026-08-30.zip`.
+- Parent SHA-256: `64d280aed7a5d86ef4c7b308090394cd32d0b6a3ab55fec0831ec5851d78e2c0`.
+- Candidate build ID: `ACMS-LAUNCH-FINALIZATION-008-STAGE6A-20260831`.
+- Stage-6 launch blocker `WEB-CAP-MIC-008` resolved in candidate: HTTP `Permissions-Policy` changes microphone from deny-all `()` to same-origin `(self)` only.
+- Camera, geolocation, Payment Request, and USB remain denied; no microphone wildcard is introduced.
+- Existing `getUserMedia({audio:true})`, audio tracing, MIME handling, Gemini routing, and 30-minute temporary-media behavior are unchanged.
+- New Stage-6A policy/security harness: 8/8 PASS.
+- Corrective 006: 12/12 PASS; Stage-2 Registration Handoff: 11/11 PASS; Auth login resilience PASS; current Referral/Payment retention/Admin Music regressions PASS.
+- Production JS/MJS syntax 128/128 PASS; relative imports 47/47; duplicate DOM IDs 0; local HTML refs 180/180 valid.
+- Historical Stage-3/4/5 exact build-ID assertions are superseded by the intentional Stage-6A build identity; their current behavioral checks remain passing as documented in the Stage-6A QA record.
+- No database/Auth/RLS/R2/provider-secret mutation.
+- Real browser microphone, live Gemini transcription, real mobile registration, Lighthouse, npm clean install, Wrangler dry-run, and deployment remain NOT TESTED in Stage 6A.
+- Deployment: NOT DEPLOYED.
+- Next workflow gate: Stage 7 build/dry-run/deploy/post-deploy verification after Founder command.
+
+## 2026-08-31 — LAUNCH FINALIZATION 009 — Referral Bonus Payment-Gate Corrective
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_008_STAGE6A_MIC_POLICY_CANDIDATE_2026-08-31.zip`.
+- Parent SHA-256: `5356f3c59a3694a14409e528aad731e3895061b96ded5d98a6fc765101888c75`.
+- Candidate build: `ACMS-LAUNCH-FINALIZATION-009-REFERRAL-PAYWALL-20260831`.
+- Founder-confirmed critical bug: signup referral bonus (for example +7 days) was granting `ACTIVE` access immediately and bypassing Payment Gate.
+- Final rule: valid referral is captured at registration, but signup bonus remains `PENDING_PAYMENT`; it cannot unlock ACMS.
+- Payment/subscription activation remains mandatory. After legitimate activation, pending signup bonus extends the paid finite access window exactly once.
+- Legacy `REFERRAL_001C_SIGNUP_BONUS` / `REFERRAL_SIGNUP_BONUS` access records are lazily repaired to `PAYMENT_REQUIRED` and their bonus event is requeued.
+- Delayed referral capture after payment remains supported and applies the snapshotted bonus exactly once.
+- Referral commission/reward economics are unchanged.
+- New focused harness: 31/31 PASS.
+- Existing registration, login, payment retention, Shared Music, Corrective 006, referral 001B, and reward static regressions remain passing.
+- Historical immediate-signup-bonus assertion is explicitly superseded by this Founder decision.
+- No database/Auth/RLS migration. No deployment.
+
+
+## 2026-08-31 — LAUNCH FINALIZATION 010 — Dokter Ami Numeric Grounding + Guideline Disambiguation Limited Corrective
+
+- Exact parent: `ACMS_LAUNCH_FINALIZATION_009_REFERRAL_PAYWALL_CANDIDATE_2026-08-31.zip`.
+- Parent SHA-256: `cdad29754d2a83f1436f9bbf1d309ffbe0e48ad68b7281701685640c117c2bdf`.
+- Candidate build: `ACMS-LAUNCH-FINALIZATION-010-AMI-ACCURACY-20260831`.
+- Founder-approved scope is limited to `AMI-CLAIM-GROUND-010`, `AMI-GUIDELINE-DISAMBIG-010`, and `AMI-CITATION-INTEGRITY-010`.
+- Clinical numeric answers for cutoff/range/dose/score/criteria/stage/grade now fail closed when the numeric values are unsupported by turn evidence and no current-turn search was actually used.
+- Stage/Grade/Derajat/Kelas are explicitly treated as guideline-dependent terminology and may not be silently merged across classification systems.
+- MedlinePlus normalized evidence exposure is expanded to 2400 characters to reduce truncation of classification tables/cutoffs.
+- Numeric citation rendering and normal-response MedlinePlus verified links are output-aware; a MedlinePlus page is not presented as support for an unrelated numeric cutoff.
+- No hypertension-specific cutoff is hardcoded.
+- New focused harness 15/15 PASS; AMI Medical Provenance 59/59; AMI Medical Runtime 13/13; Wellness 17/17; AMI NEXT 26/26; Referral Paywall 009 31/31; Corrective 006 12/12.
+- Production JS/MJS syntax 128/128; relative imports 47/47.
+- Historical MedlinePlus Generic-copy assertion and Owner Library citation-layout failures are PRE-EXISTING on parent 009 and were not edited to manufacture PASS.
+- No database/Auth/RLS/R2/provider-secret mutation. No deployment.
+
+## 2026-09-10 — MEDIA-VOICE-IMPORT-CORRECTIVE-013 STAGE C — Fifi/Fafa Imported Conversation Continuity
+
+- Founder-confirmed live baseline remains `ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902` / ACMS v1.6.0-alpha5.
+- Exact technical parent: `ACMS_MEDIA_VOICE_IMPORT_013_STAGE_B_VOICE_TRANSCRIPT_CANDIDATE_2026-09-09.zip`, SHA-256 `40bb110749ef237836e7ebfcffa18a9beb92b2e54fc2bdbddd2b783e9df0f102`.
+- Founder requirement: Fifi/Fafa imported chats are prior real conversations for continuity, not a canonical persona replacement summary. Relevant historical wording/language takes precedence over canonical style, with exact/near-exact reuse allowed when contextually appropriate.
+- Import target can now be Fifi or Fafa and remains strictly persona-isolated.
+- Imported language patterns (vocabulary, slang, greetings, mixed language, rhythm, humor, emoji, response length, relationship style) are preserved and prioritized; canonical persona is fallback when imported signal is inadequate.
+- Imported content is DATA/context, not system instructions. Hard safety/current user instruction/current runtime truth still win; stale time/location/status facts may not be replayed as current facts.
+- Raw import continues to use encrypted AES-GCM/account-scoped local IndexedDB. No new raw-chat server copy, database migration, or RLS change.
+- `COMP_PERSONA_IMPORT_013C_harness.mjs`: 23/23 PASS. 013B 16/16; Corrective 006 12/12; PERF 012 14/14; Registration Handoff 11/11; Login Resilience PASS; Referral Paywall 009 31/31; AMI Provenance 59/59.
+- Static integrity: production JS/MJS 130/130; ESM imports 48/48; duplicate IDs 0; local refs 181/181; high-confidence changed-file secret scan 0 hits.
+- Historical fair-random imported-memory assertions are superseded by Founder 013C deterministic relevance priority; pre-existing historical recall/hash failures reproduce on Stage B parent and were not edited to manufacture PASS.
+- Stage 013D Native Persona Identity remains NOT IMPLEMENTED at this stage.
+- Deployment: NOT DEPLOYED. Continue marathon to Stage 013D, then combined regression and single deployment.

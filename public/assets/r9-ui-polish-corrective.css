@@ -1,0 +1,85 @@
+/* ACMS Companion R9 — Founder runtime visual polish corrective.
+   Visual-only overrides: settings separator cleanup, non-Neon display-mode surfaces,
+   equal mobile settings toggles, and uniform period date surface. */
+
+/* UI-SET-009 — collapsed/accordion settings cards must not show decorative separator lines. */
+#tab-settings .settings-grid > article.panel > .panel-heading {
+  border-bottom: 0 !important;
+}
+#tab-settings .settings-grid > article.panel.settings-panel-collapsed > .panel-heading {
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+#tab-settings .settings-grid > article.panel.settings-subsection-panel::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* UI-THEME-010 — remove legacy Neon-blue surfaces when Senja/Feminina/Anime package is active. */
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active])
+  :is(.app-display-mode-setting, .app-display-mode-status-grid > div, .app-install-instructions) {
+  background: var(--panel-strong, var(--panel)) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active])
+  .app-install-instructions {
+  border-left-color: var(--line) !important;
+}
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active])
+  .app-display-mode-status-grid :is(span, strong) {
+  color: inherit !important;
+}
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active])
+  .app-display-mode-status-grid span {
+  color: var(--muted) !important;
+}
+
+/* UI-MOBILE-011 — settings helper controls use equal full-width rhythm on phones. */
+@media screen and (max-width: 760px) {
+  #tab-settings .settings-intro-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 12px !important;
+  }
+  #tab-settings .settings-intro-row > .notice,
+  #tab-settings .settings-intro-row > #restoreHelpPanelsButton,
+  #tab-settings .settings-intro-row > #toggleInterfaceNotesButton,
+  #tab-settings .settings-intro-row > #openAppResetButton {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #tab-settings .settings-intro-row > #restoreHelpPanelsButton,
+  #tab-settings .settings-intro-row > #toggleInterfaceNotesButton,
+  #tab-settings .settings-intro-row > #openAppResetButton {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 52px !important;
+    padding-inline: 16px !important;
+    text-align: center !important;
+    line-height: 1.25 !important;
+  }
+  #tab-settings .settings-intro-row > .version-badge {
+    justify-self: start;
+    max-width: 100%;
+  }
+}
+
+/* UI-PERIOD-012 — the active-period date must be one uniform, stronger material surface. */
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active]) .period-display {
+  background: var(--panel-strong, var(--panel)) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+:is(body[data-acms-theme="senja"], body[data-acms-theme="feminina"], body[data-anime-theme-active])
+  .period-display :is(span, .period-label) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

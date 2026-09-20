@@ -1,0 +1,17 @@
+{
+  "id": "TREASURY-QUICK-ACTIONS-001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_DASHBOARD_SLIDE_ORDER_001_TREASURY_THIRD_CANDIDATE_2026-08-21.zip",
+  "scope": "Existing Treasury card arrow opens contextual actions: Edit saldo, Arsipkan, Hapus Treasury. Dashboard front/carousel unchanged.",
+  "changed_files": [
+    "public/assets/app.js",
+    "public/assets/styles.css",
+    "public/index.html"
+  ],
+  "database_change": "NONE",
+  "rls_change": "NONE",
+  "invite_parent_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "invite_current_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "invite_byte_identical": true,
+  "rollback": "Redeploy exact parent candidate."
+}

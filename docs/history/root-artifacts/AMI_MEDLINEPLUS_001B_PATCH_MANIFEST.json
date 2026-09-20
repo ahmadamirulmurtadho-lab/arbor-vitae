@@ -1,0 +1,104 @@
+{
+  "work_package": "AMI_MEDLINEPLUS_001B",
+  "date": "2026-08-23",
+  "parent": {
+    "filename": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_AMI_MEDLINEPLUS_001A_R1_CANDIDATE_2026-08-23.zip",
+    "sha256": "bf428389a003e14dfaf0446faac73663498ec3e13f5b9455c4466366794726e2",
+    "live_parent_evidence": "Founder runtime probe showed AMI_MEDLINEPLUS_001A_R1, HTTP 200, query demam -> fever, result_count 3, clean plain-text fields."
+  },
+  "purpose": "Merge privacy-sanitized MedlinePlus evidence into Dokter Ami current-turn evidence pipeline while preserving local PPT/book priority, source-mode parity, and turn isolation.",
+  "runtime_files_changed": [
+    {
+      "path": "worker/ami-medlineplus.js",
+      "sha256": "d7ec7ca9dda5dd29089ac10f18a8be084674cf7a692c2d39bf949b8432aa0f3a"
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "604c9d0deaf38df83da5e21e172ff967559cc3fd575dcf43be97f660cfa46fd9"
+    },
+    {
+      "path": "public/assets/companion-chat-provider-gemini.js",
+      "sha256": "f210cc07b88c4f9fc6718f2d03717a97d43342478129306a892248ad81f74f53"
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "sha256": "ff6ca4423293a4ef546e3bd993a200a02b0f9ceb8ea301e41abc38d118a1e39f"
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "eec1e931e5491868952fbe802ef4b864ca778504127bcf252d526dbca35fb3ab"
+    }
+  ],
+  "qa_files_changed": [
+    {
+      "path": "tests/AMI_MEDLINEPLUS_001A_harness.mjs",
+      "sha256": "cce2f05e01035a8d1b14dcb58f8fda7728eda15e71442234ea924c0cffdc3511"
+    },
+    {
+      "path": "tests/AMI_SOURCE_CONTEXT_001_harness.mjs",
+      "sha256": "6cc8482525952d26f000b927ef61921c6731793cc4f7762b1fa97a12dcfd450a"
+    },
+    {
+      "path": "tests/CORR_AMI_GEMINI_SEARCH_ROUTER_R2_harness.mjs",
+      "sha256": "e6a502f3391d91845f6a6df31ce2a072179f6ac6fb8f1aa219d6bcbb3cd4e8dd"
+    },
+    {
+      "path": "tests/CORR_AMI_QUOTA_LOCAL_FALLBACK_R1_harness.mjs",
+      "sha256": "46be14a1fddc1d61943e6282d477cd171188092c7c92eab9a1aeab32590c3e41"
+    },
+    {
+      "path": "tests/AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs",
+      "sha256": "80e87009ee99bcffac105f7b28a04c6bf20c21e66fe7da6365cac9ce2bfee1a1"
+    },
+    {
+      "path": "tests/AMI_MEDLINEPLUS_001B_harness.mjs",
+      "sha256": "ddbbe70f77dc68cf80ff2c394ad23c2ef095f77e78bd601f6c1300c67dd1262b"
+    }
+  ],
+  "database_impact": "none",
+  "supabase_impact": "none",
+  "rls_impact": "none",
+  "finance_impact": "none",
+  "fifi_fafa_impact": "none",
+  "auth_impact": "none",
+  "new_external_secret": "none",
+  "medlineplus_behavior": {
+    "concept_only_external_query": true,
+    "full_user_message_sent_to_medlineplus": false,
+    "local_evidence_preserved_first": true,
+    "max_external_evidence_when_local_exists": 1,
+    "max_external_evidence_when_local_absent": 2,
+    "chat_enrichment_timeout_ms": 2500,
+    "cache_ttl_seconds": 64800,
+    "citation_modes": {
+      "transparent": "show all actually used evidence identities including MedlinePlus; full bibliography also lists MedlinePlus external enrichment",
+      "hybrid": "show books/atlas only; MedlinePlus hidden",
+      "generic": "generic attribution only; identities hidden",
+      "off": "all public source attribution hidden"
+    },
+    "skip_conditions": [
+      "casual/empty",
+      "source-detail follow-up",
+      "bibliography request",
+      "personal wellness/local calculation",
+      "freshness-sensitive volatile/current treatment query",
+      "no safely mapped medical concept"
+    ]
+  },
+  "qa_summary": {
+    "AMI_MEDLINEPLUS_001A_R1": "22/22 PASS",
+    "AMI_MEDLINEPLUS_001B": "27/27 PASS",
+    "AMI_SOURCE_CONTEXT_001": "26/26 PASS",
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2": "22/22 PASS",
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1": "16/16 PASS",
+    "FIN_EQ_001_R2": "6/6 PASS",
+    "AMI_CLINIC_KB_002_SOURCE_COVERAGE": "1172/1172 PASS",
+    "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION": "63/63 PASS",
+    "javascript_syntax": "89/89 PASS",
+    "duplicate_dom_ids": "0",
+    "missing_local_assets": "0",
+    "npm_ci": "TIMEOUT in artifact environment; Cloudflare dry-run not run here"
+  },
+  "deployment_status": "NOT DEPLOYED",
+  "rollback": "Restore the five runtime files from the exact 001A-R1 parent ZIP; no database rollback is required."
+}

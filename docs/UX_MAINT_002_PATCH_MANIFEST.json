@@ -1,0 +1,79 @@
+{
+  "change_id": "UX-MAINT-002",
+  "title": "On-Demand System Maintainer Cards + Global Default Inheritance",
+  "date": "2026-08-25",
+  "baseline": {
+    "filename": "HCMS_UX_MAINT_001_SYSTEM_MAINTAINER_CARD_NAVIGATION_CANDIDATE_2026-08-24.zip",
+    "sha256": "65d83ae9213fc9a9db20e34248419e92668b3b8e171c2ffc5a172c3dd8837605"
+  },
+  "production_modified": [
+    {
+      "path": "public/index.html",
+      "sha256": "8eb48a1973f76d053e98a82a5fa82f132701aa01a77e43e24bb1b92b469955a2",
+      "bytes": 182149
+    },
+    {
+      "path": "public/assets/styles.css",
+      "sha256": "80f0421619d73b7291776b7e79704b9a3b58f1891fd2d4aeb1c4f5e8c6757e1c",
+      "bytes": 84606
+    },
+    {
+      "path": "public/assets/system-maintainer-account-policy.js",
+      "sha256": "ebb510c5bc6c9381bba689b30fab4429120c5a3192fb0861d3c8ec4b6aaca0c2",
+      "bytes": 8324
+    },
+    {
+      "path": "public/assets/system-maintainer-provider-policy.js",
+      "sha256": "677c5974d6c628feade7cf3b686d06cd7f856a7062e689d720902af8ce191cf2",
+      "bytes": 15486
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "d8e6be8c8c9ba151c98ec5332b0f62a70b70a295456c7fae85cc21c1c44eeb92",
+      "bytes": 210623
+    }
+  ],
+  "production_added": [
+    {
+      "path": "public/assets/system-maintainer-navigation.js",
+      "sha256": "13a6527a7533279881ae6ac8ae98c131c1837d091732a3f8743c258f24d8e098",
+      "bytes": 2101
+    },
+    {
+      "path": "public/assets/system-maintainer-defaults.js",
+      "sha256": "e182f6995749a22ef2ecbda871d480302bf2662f5972dd7a8d8aa218dd32ab35",
+      "bytes": 13446
+    }
+  ],
+  "production_deleted": [],
+  "test_added": [
+    {
+      "path": "tests/UX_MAINT_002_harness.mjs",
+      "sha256": "d06425da2bcde387b355995b3ee8e469a2ac726cc36c5e6aa07361126f441ac6",
+      "bytes": 8081
+    }
+  ],
+  "storage_added": [
+    "__system_maintainer/defaults/account-policy.json",
+    "__system_maintainer/defaults/provider-policy.json",
+    "__system_maintainer/audit/global-defaults/..."
+  ],
+  "database_change": "none",
+  "rls_change": "none",
+  "auth_model_change": "none",
+  "deployment": "not run",
+  "qa": {
+    "UX_MAINT_002": "93/93 PASS",
+    "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A": "38/38 PASS",
+    "AI_PROVIDER_OBSERVABILITY_001E_R1": "76/76 PASS",
+    "AI_PROVIDER_ROUTER_001D": "82/82 PASS",
+    "SUBSCRIPTION_001C": "48/48 PASS",
+    "PRIV_AI_001": "72/72 PASS",
+    "UX_COMP_003": "17/17 PASS",
+    "js_mjs_syntax": "168/168 PASS",
+    "duplicate_dom_id": "0",
+    "missing_index_assets": "0",
+    "browser_runtime": "NOT RUN",
+    "wrangler_dry_run": "NOT RUN"
+  }
+}

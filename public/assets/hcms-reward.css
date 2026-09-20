@@ -1,0 +1,32 @@
+/* REFERRAL-001A — Referral Identity & Registration Capture */
+.hcms-reward-panel{overflow:hidden}
+.hcms-reward-kicker{display:block;font-size:.75rem;letter-spacing:.12em;font-weight:700;opacity:.72;margin-bottom:4px}
+.hcms-reward-code-card{display:grid;gap:10px;padding:16px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:16px;background:rgba(255,255,255,.035)}
+.hcms-reward-code-card>span{font-size:.86rem;opacity:.76}
+.hcms-reward-code-card>strong{font-size:clamp(1.2rem,3vw,1.55rem);letter-spacing:.08em;overflow-wrap:anywhere}
+.hcms-reward-code-card>small{line-height:1.5;opacity:.78}
+@media(max-width:520px){.hcms-reward-code-card .settings-actions{display:grid}.hcms-reward-code-card .button{width:100%}}
+#registrationReferralCode{text-transform:uppercase;letter-spacing:.04em}
+/* REFERRAL-001C + REWARD-PAYOUT-001A */
+.hcms-reward-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.hcms-reward-summary>div{display:grid;gap:5px;padding:13px 14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px;background:rgba(255,255,255,.035)}
+.hcms-reward-summary span{font-size:.8rem;opacity:.76}.hcms-reward-summary strong{font-size:1.15rem;overflow-wrap:anywhere}
+.hcms-reward-payout-form{display:grid;gap:12px;margin-top:14px;padding:16px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:16px;background:rgba(255,255,255,.035)}
+.hcms-reward-payout-form h3,.hcms-reward-payout-form p{margin:.2rem 0}
+.hcms-reward-payout-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hcms-reward-payout-grid label{display:grid;gap:6px;font-size:.86rem}
+.hcms-reward-payout-history{display:grid;gap:10px;margin-top:12px}
+.hcms-reward-payout-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px}
+.hcms-reward-payout-item>span,.hcms-reward-payout-item>small{grid-column:1/2;overflow-wrap:anywhere;opacity:.8}
+.hcms-reward-payout-item>.button{grid-column:2;grid-row:1/4}
+.hcms-reward-subscription{display:grid;gap:12px;margin-top:16px;padding:16px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:16px;background:rgba(255,255,255,.035)}
+.hcms-reward-subscription h3,.hcms-reward-subscription p{margin:.2rem 0}.hcms-reward-subscription-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hcms-reward-subscription-grid>div{display:grid;gap:5px;padding:13px 14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px}.hcms-reward-subscription-grid span{font-size:.8rem;opacity:.76}.hcms-reward-subscription-grid strong{overflow-wrap:anywhere}
+.hcms-reward-conversion-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px) auto;gap:12px;align-items:end;padding:14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px}.hcms-reward-conversion-form label{display:grid;gap:6px;font-size:.86rem}
+.hcms-reward-admin-chat-shell{display:grid;gap:12px;margin-top:16px}.hcms-reward-admin-chat-shell h3,.hcms-reward-admin-chat-shell p{margin:.2rem 0}
+.hcms-reward-admin-chat{padding:0;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:16px;background:rgba(255,255,255,.035);overflow:hidden}.hcms-reward-admin-chat>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:16px;cursor:pointer;list-style:none}.hcms-reward-admin-chat>summary::-webkit-details-marker{display:none}.hcms-reward-admin-chat>summary::after{content:"Buka";font-size:.82rem;opacity:.76}.hcms-reward-admin-chat[open]>summary::after{content:"Tutup"}.hcms-reward-admin-chat>summary span{font-size:.82rem;opacity:.76}.hcms-reward-admin-chat-body{display:grid;gap:12px;padding:0 16px 16px;border-top:1px solid var(--line,rgba(128,128,128,.24))}.hcms-reward-admin-chat-body>.hcms-reward-admin-chat-messages{margin-top:16px}
+.hcms-reward-admin-chat form{display:grid;gap:12px}.hcms-reward-admin-chat form>label{display:grid;gap:6px;font-size:.86rem}.hcms-reward-admin-chat textarea{width:100%;resize:vertical}
+.hcms-reward-admin-chat-messages{display:grid;gap:8px;max-height:360px;overflow:auto}
+.hcms-reward-admin-chat-message{display:grid;gap:4px;max-width:88%;padding:10px 12px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px;background:var(--panel,rgba(255,255,255,.06));white-space:pre-wrap;overflow-wrap:anywhere}
+.hcms-reward-admin-chat-message.is-user{justify-self:end}.hcms-reward-admin-chat-message small{opacity:.72}.hcms-reward-admin-chat-message strong{font-size:.78rem}
+@media(max-width:680px){.hcms-reward-summary,.hcms-reward-subscription-grid{grid-template-columns:1fr}.hcms-reward-conversion-form{grid-template-columns:1fr}}
+@media(max-width:680px){.hcms-reward-payout-grid{grid-template-columns:1fr}.hcms-reward-payout-item{grid-template-columns:1fr}.hcms-reward-payout-item>.button{grid-column:1;grid-row:auto}}

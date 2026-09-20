@@ -1,0 +1,66 @@
+{
+  "package_id": "LANG_TITLE_BAKU_R2",
+  "version": "1.6.0-alpha5+lang-title-baku-r2",
+  "date": "2026-08-22",
+  "parent_candidate": "ACMS_HCMS_UI_CONSISTENCY_DEFAULTS_R1_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "71d9beb1fa6d52c462b316d152d0133a2f867345fed03bb0470dda699ca109a4",
+  "visible_release_badge_unchanged": "v1.6.0-alpha5 R7 FIX9 RC35AB-R1",
+  "scope": [
+    "Indonesian title-style capitalization for UI titles/subtitles",
+    "terpercaya -> tepercaya enforcement in active public runtime",
+    "antar periode / antar-periode -> antarperiode",
+    "core antar-rekening labels -> antarrekening",
+    "cache-bust changed runtime JS with langbaku=r2"
+  ],
+  "changed_files": [
+    {
+      "path": "public/index.html",
+      "status": "modified",
+      "parent_sha256": "16313f4f369a7b70f0093661e586e8cc28fb14e0b81ef606475a2c7bc502439b",
+      "sha256": "fe12dc5d8806b3fedc7877809c7f0cdfc89d84dc356607b76d9fa6eaa5ae5fcb"
+    },
+    {
+      "path": "public/assets/app.js",
+      "status": "modified",
+      "parent_sha256": "8371beae2616a9af456ed44458c0cb03269deefe25e6014fb286054c17a67575",
+      "sha256": "690149ed956183cd47eafeaa743ea4ee779d2dc0dce501074ef4d7265fc7ede8"
+    },
+    {
+      "path": "public/assets/classification-r7-hotfix4.js",
+      "status": "modified",
+      "parent_sha256": "c588d9490583e73c1ea55b196c53f042839e030d11e91470873e19ee3c21cea8",
+      "sha256": "25507cee529b498d32541e344dd9f66b0cc1b24b3ba89feb74e46c0af5dcf7a0"
+    },
+    {
+      "path": "public/assets/companion-page-context.js",
+      "status": "modified",
+      "parent_sha256": "4bb6ed107d1754512c1264e3294bda77a87f75ec685ef5fcc6d07b91dad5ecec",
+      "sha256": "fa56d79a9b33e31eca9d157ae8fa3e0a1d55762534a002057f4f229bf2a8c53f"
+    },
+    {
+      "path": "public/assets/dashboard-r7-hotfix4.js",
+      "status": "modified",
+      "parent_sha256": "3e03e18c848518b95704b8ec615731e57e3e6af0804d9ac65c74f679566d6445",
+      "sha256": "4bdd9208a1418122b8184b30932fe754f43cf70a26ba5980ee3c01a51a4edf2a"
+    },
+    {
+      "path": "public/assets/demo-mode.js",
+      "status": "modified",
+      "parent_sha256": "a9c958dc6f50d6b0484ce1b861049de601df9a4803ecadc466839ffff4ee6e78",
+      "sha256": "27123a97890d1b80f24254833af39a20d3894de32b9d18b8aeb28f73950cb6f8"
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "status": "modified",
+      "parent_sha256": "289b9e1ace42e498d3c35181778e50f7626cb4b0ba0d54baf74444c6c43664f1",
+      "sha256": "648485434d82c54ff74b2d9823c380ae9b65356bec092f3bcc421b76a23fd73f"
+    }
+  ],
+  "database_changed": false,
+  "rls_changed": false,
+  "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "worker_index_sha256": "31e0bfb04e6fc955e9d5380e506e46f4f45e885beb549e31d1749c6287a6e189",
+  "dry_run": "NOT RUN - local Founder dry-run required",
+  "deployment": "NOT PERFORMED",
+  "qa": "20/20 targeted static PASS; 6/6 changed JS syntax PASS; 671 HTML IDs preserved"
+}

@@ -1,0 +1,12 @@
+PASS post-registration continuation has an explicit payment/access-recovery terminal branch
+PASS access-allowed registration continues through Privacy/PIN and into the app
+PASS finishRegistration no longer ends at access check without a visible terminal transition
+PASS post-create recovery has an explicit non-ordinary registration UI state
+PASS provisional verification truthfully states that account creation already succeeded
+PASS post-create session recovery remains idempotent and visibly distinct from fresh signup
+PASS recovery locks identity/referral fields so retry cannot silently become a second signup
+PASS registration view re-synchronizes recovery state whenever it is reopened
+PASS Privacy/PIN failure routes to a visible login recovery notice rather than hidden registration text
+PASS server-side truthful partial-success registration contract is preserved
+PASS registration recovery notice remains exposed as a status region
+RESULT 11/11 PASS

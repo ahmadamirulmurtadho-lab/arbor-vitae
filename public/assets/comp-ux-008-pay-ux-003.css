@@ -1,0 +1,249 @@
+/* COMP-UX-008 + PAY-UX-003
+ * Recovery surface theme decontamination, config-first payment gate,
+ * fixed two-step payment geometry, and equal navigation controls.
+ * Presentation only; auth/payment/subscription/provider/data contracts are unchanged.
+ */
+
+/* --------------------------------------------------------------------------
+   1. Recovery page must not inherit ACMS theme tint, veil, blur, or button colors.
+      The selected Anime Experience may still define the backdrop image only.
+   -------------------------------------------------------------------------- */
+#forgotPasswordView {
+  --auth-accent: #156fc5 !important;
+  --auth-accent-strong: #0b4f97 !important;
+  --auth-accent-soft: rgba(21,111,197,.12) !important;
+  --auth-card-text: #2c2430 !important;
+  --auth-card-muted: #6f626f !important;
+  --auth-card-border: rgba(38,83,135,.22) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+  background-color: #08162a !important;
+  background-image: url("./acms-background.jpg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+  color: #2c2430 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+html[data-login-background="masculina"] #forgotPasswordView {
+  background-image: url("./anime/masculina/experience-background-approved.png") !important;
+}
+
+html[data-login-background="feminina"] #forgotPasswordView {
+  background-image: url("./anime/feminina/experience-background-approved.png") !important;
+}
+
+#forgotPasswordView::before,
+#forgotPasswordView::after,
+#forgotPasswordView .forgot-password-card::before,
+#forgotPasswordView .forgot-password-card::after {
+  content: none !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+#forgotPasswordView .forgot-password-card {
+  color: #2c2430 !important;
+  background: rgba(255,255,255,.975) !important;
+  border: 1px solid rgba(38,83,135,.22) !important;
+  box-shadow: 0 20px 54px rgba(4,18,39,.24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+#forgotPasswordView :is(.forgot-password-kicker, .forgot-password-card h1, .forgot-password-card h2, .forgot-password-card p, .forgot-password-recovery label) {
+  color: #2c2430 !important;
+}
+
+#forgotPasswordView :is(.forgot-password-recovery, .forgot-password-contact) {
+  color: #2c2430 !important;
+  background: #fbf8fb !important;
+  border-color: rgba(63,77,96,.20) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#forgotPasswordView .forgot-password-security {
+  color: #2c2430 !important;
+  background: #f5f8fc !important;
+  border-left-color: #156fc5 !important;
+}
+
+#forgotPasswordView :is(input, textarea, select) {
+  color: #2c2430 !important;
+  background: #fff !important;
+  border-color: rgba(63,77,96,.28) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#forgotPasswordView :is(input, textarea, select):focus {
+  border-color: #156fc5 !important;
+  box-shadow: 0 0 0 3px rgba(21,111,197,.16) !important;
+}
+
+#forgotPasswordView #recoverPasswordButton {
+  color: #fff !important;
+  background: linear-gradient(180deg, #1977cf, #0e5eae) !important;
+  border-color: #0d5ba9 !important;
+}
+
+#forgotPasswordView #forgotPasswordBackButton {
+  color: #fff !important;
+  background: #263f6a !important;
+  border-color: #263f6a !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. PAY-UX-003 config-first Step 1.
+      Keep backend-bound nodes in the DOM for compatibility, but remove the
+      redundant non-configurable marketing/status/account block from the normal
+      PAYMENT_REQUIRED presentation. Configurable Maintainer content is primary.
+   -------------------------------------------------------------------------- */
+#paymentGateView .access-payment-brand,
+#paymentGateView .access-account-summary {
+  display: none !important;
+}
+
+#paymentGateView .access-status-badge,
+#paymentGateView .access-payment-lead {
+  display: none !important;
+}
+
+/* Exceptional access states remain visible because they carry operational meaning. */
+#paymentGateView .access-payment-card:not([data-payment-access-status="PAYMENT_REQUIRED"]) .access-status-badge {
+  display: inline-flex !important;
+}
+
+#paymentGateView .access-payment-card:not([data-payment-access-status="PAYMENT_REQUIRED"]) .access-payment-lead {
+  display: block !important;
+}
+
+#paymentGateView .access-payment-config {
+  margin-top: 0 !important;
+}
+
+#paymentGateView .access-payment-step:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Fixed desktop frame: Step 1 and Step 2 occupy exactly the same card box.
+      The step itself scrolls internally when content is taller than the frame.
+   -------------------------------------------------------------------------- */
+@media screen and (min-width: 561px) {
+  #paymentGateView .access-payment-card {
+    box-sizing: border-box !important;
+    width: 520px !important;
+    max-width: calc(100vw - 28px) !important;
+    height: min(800px, calc(100dvh - 32px)) !important;
+    min-height: min(680px, calc(100dvh - 32px)) !important;
+    max-height: calc(100dvh - 32px) !important;
+    overflow: hidden !important;
+    display: block !important;
+  }
+
+  #paymentGateView .access-payment-step {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-right: 4px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Stable navigation footer + exact equal button geometry.
+      Theme colors are not allowed to recolor these gate controls.
+   -------------------------------------------------------------------------- */
+#paymentGateView :is(.access-payment-step-actions, .access-payment-actions) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-top: 12px !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 4 !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.97) 28%, rgba(255,255,255,.99) 100%) !important;
+}
+
+#paymentGateView :is(.access-payment-step-actions, .access-payment-actions) .button {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1.15 !important;
+  border-radius: 10px !important;
+}
+
+#paymentGateView #paymentGateNextButton {
+  color: #fff !important;
+  background: linear-gradient(180deg, #1977cf, #0e5eae) !important;
+  border-color: #0d5ba9 !important;
+}
+
+#paymentGateView :is(#paymentGateLogoutButton, #paymentGateBackButton, #paymentGateRefreshButton) {
+  color: #fff !important;
+  background: #263f6a !important;
+  border-color: #263f6a !important;
+}
+
+#paymentGateView #paymentProofSubmitButton {
+  min-height: 48px !important;
+  color: #fff !important;
+  background: linear-gradient(180deg, #1977cf, #0e5eae) !important;
+  border-color: #0d5ba9 !important;
+}
+
+@media (max-width: 560px) {
+  #paymentGateView .access-payment-card {
+    width: min(100%, calc(100vw - 24px)) !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #paymentGateView .access-payment-step {
+    min-height: 0 !important;
+  }
+
+  #paymentGateView :is(.access-payment-step-actions, .access-payment-actions) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #paymentGateView :is(.access-payment-step-actions, .access-payment-actions) .button {
+    height: 52px !important;
+    min-height: 52px !important;
+    padding-inline: 8px !important;
+    font-size: .82rem !important;
+  }
+}
+
+@media (max-width: 340px) {
+  #paymentGateView :is(.access-payment-step-actions, .access-payment-actions) {
+    grid-template-columns: 1fr !important;
+  }
+}

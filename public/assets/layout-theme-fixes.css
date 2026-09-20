@@ -1,0 +1,150 @@
+/* ACMS v1.5.10 — transaction containment and theme-complete Papan Fokus */
+
+/* Keep the cash-book panel inside the available desktop workspace.
+   Its wide table scrolls inside the panel instead of enlarging the grid item. */
+.transaction-layout{
+  width:100%;
+  max-width:100%;
+  grid-template-columns:minmax(330px,.76fr) minmax(0,1.24fr);
+  align-items:start;
+}
+.transaction-layout > .panel{
+  min-width:0;
+  max-width:100%;
+}
+.transaction-table-panel{
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
+.transaction-table-panel .panel-heading,
+.transaction-table-panel .table-toolbar,
+.transaction-table-panel .table-shell{
+  min-width:0;
+  max-width:100%;
+}
+.transaction-table-panel .table-shell{
+  width:100%;
+  overflow-x:auto;
+  overflow-y:auto;
+  overscroll-behavior-inline:contain;
+}
+.transaction-table-panel .table-toolbar > *{
+  min-width:0;
+  max-width:100%;
+}
+@media(max-width:1150px){
+  .transaction-layout{grid-template-columns:1fr}
+}
+
+/* Special Feminina: remove inherited Neon blue from every Papan Fokus layer. */
+body[data-acms-theme="feminina"] .focus-board{
+  border-color:rgba(235,174,199,.46)!important;
+  background:linear-gradient(155deg,#32172d,#1d101f)!important;
+  box-shadow:0 26px 70px rgba(39,8,28,.40)!important;
+}
+body[data-acms-theme="feminina"] .focus-board::before{
+  filter:blur(20px) saturate(.82) sepia(.08)!important;
+  opacity:.56!important;
+}
+body[data-acms-theme="feminina"] .focus-board-scrim{
+  background:
+    linear-gradient(180deg,rgba(45,17,38,.84) 0%,rgba(73,25,54,.48) 32%,rgba(53,18,43,.58) 70%,rgba(34,13,31,.88) 100%),
+    linear-gradient(90deg,rgba(56,18,43,.76),rgba(114,42,76,.24),rgba(48,16,39,.78))!important;
+}
+body[data-acms-theme="feminina"] .focus-toolbar{
+  border-color:rgba(235,174,199,.38)!important;
+  background:rgba(48,20,42,.82)!important;
+  box-shadow:0 16px 38px rgba(37,8,27,.28)!important;
+}
+body[data-acms-theme="feminina"] .focus-toolbar h1,
+body[data-acms-theme="feminina"] .focus-empty-state strong,
+body[data-acms-theme="feminina"] .focus-note-card{color:#fff7fb!important}
+body[data-acms-theme="feminina"] .focus-toolbar p,
+body[data-acms-theme="feminina"] .focus-empty-state span,
+body[data-acms-theme="feminina"] .focus-note-content{color:#e4c3d2!important}
+body[data-acms-theme="feminina"] .focus-load-state{
+  border-color:rgba(235,174,199,.38)!important;
+  background:rgba(58,23,48,.86)!important;
+  color:#fff0f6!important;
+}
+body[data-acms-theme="feminina"] .focus-empty-state{
+  border-color:rgba(235,174,199,.48)!important;
+  background:rgba(47,19,41,.80)!important;
+}
+body[data-acms-theme="feminina"] .focus-note-card{
+  --note-accent:#d982aa;
+  background:linear-gradient(145deg,rgba(89,37,67,.92),rgba(43,20,40,.88))!important;
+  box-shadow:0 16px 32px rgba(38,8,27,.30)!important;
+}
+body[data-acms-theme="feminina"] .focus-note-card[data-color="cyan"]{--note-accent:#c285ad}
+body[data-acms-theme="feminina"] .focus-note-card[data-color="green"]{--note-accent:#9ea884}
+body[data-acms-theme="feminina"] .focus-note-card[data-color="amber"]{--note-accent:#d9aa72}
+body[data-acms-theme="feminina"] .focus-note-card[data-color="rose"]{--note-accent:#e181a7}
+body[data-acms-theme="feminina"] .focus-note-card[data-color="violet"]{--note-accent:#b78bb8}
+body[data-acms-theme="feminina"] .focus-note-meta{color:#d0a8bc!important}
+body[data-acms-theme="feminina"] .focus-note-actions{border-top-color:rgba(235,174,199,.22)!important}
+
+/* Senja receives the same complete treatment so its Focus Board cannot fall back to Neon. */
+body[data-acms-theme="senja"] .focus-board{
+  border-color:rgba(236,179,114,.46)!important;
+  background:linear-gradient(155deg,#3c2419,#1e1718)!important;
+  box-shadow:0 26px 70px rgba(45,20,7,.40)!important;
+}
+body[data-acms-theme="senja"] .focus-board::before{
+  filter:blur(20px) saturate(.82) sepia(.16)!important;
+  opacity:.56!important;
+}
+body[data-acms-theme="senja"] .focus-board-scrim{
+  background:
+    linear-gradient(180deg,rgba(49,27,17,.84) 0%,rgba(105,55,25,.46) 32%,rgba(68,35,22,.58) 70%,rgba(34,21,19,.88) 100%),
+    linear-gradient(90deg,rgba(58,30,18,.76),rgba(151,84,37,.22),rgba(42,25,22,.80))!important;
+}
+body[data-acms-theme="senja"] .focus-toolbar{
+  border-color:rgba(236,179,114,.38)!important;
+  background:rgba(53,30,22,.82)!important;
+  box-shadow:0 16px 38px rgba(43,18,7,.28)!important;
+}
+body[data-acms-theme="senja"] .focus-toolbar h1,
+body[data-acms-theme="senja"] .focus-empty-state strong,
+body[data-acms-theme="senja"] .focus-note-card{color:#fff8f0!important}
+body[data-acms-theme="senja"] .focus-toolbar p,
+body[data-acms-theme="senja"] .focus-empty-state span,
+body[data-acms-theme="senja"] .focus-note-content{color:#ead0b9!important}
+body[data-acms-theme="senja"] .focus-load-state{
+  border-color:rgba(236,179,114,.38)!important;
+  background:rgba(61,34,23,.86)!important;
+  color:#fff2e6!important;
+}
+body[data-acms-theme="senja"] .focus-empty-state{
+  border-color:rgba(236,179,114,.48)!important;
+  background:rgba(51,29,22,.80)!important;
+}
+body[data-acms-theme="senja"] .focus-note-card{
+  --note-accent:#d69a5c;
+  background:linear-gradient(145deg,rgba(101,55,29,.92),rgba(47,28,25,.88))!important;
+  box-shadow:0 16px 32px rgba(43,18,7,.30)!important;
+}
+body[data-acms-theme="senja"] .focus-note-card[data-color="cyan"]{--note-accent:#b68a67}
+body[data-acms-theme="senja"] .focus-note-card[data-color="green"]{--note-accent:#9ba16c}
+body[data-acms-theme="senja"] .focus-note-card[data-color="amber"]{--note-accent:#dfa259}
+body[data-acms-theme="senja"] .focus-note-card[data-color="rose"]{--note-accent:#c77b67}
+body[data-acms-theme="senja"] .focus-note-card[data-color="violet"]{--note-accent:#a88683}
+body[data-acms-theme="senja"] .focus-note-meta{color:#d4b08f!important}
+body[data-acms-theme="senja"] .focus-note-actions{border-top-color:rgba(236,179,114,.22)!important}
+
+
+/* ACMS v1.5.10 — image-free background mode driven by active theme */
+.background-mode-status{margin:10px 0 2px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--panel) 82%,var(--primary-soft) 18%);color:var(--muted);font-size:.8rem;font-weight:750}
+.background-mode-actions .button.active{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important;box-shadow:0 8px 20px var(--theme-glow)!important}
+.background-asset-preview:has(.theme-only-preview){background:linear-gradient(145deg,var(--primary-dark),var(--panel-strong))!important;border-color:var(--line)!important}
+.background-asset-preview .theme-only-preview{opacity:0!important}
+html.acms-theme-background-only,body.acms-theme-background-only{background-image:none!important}
+body.acms-theme-background-only::before,.acms-theme-background-only .app::before,.acms-theme-background-only .center-screen{background-image:none!important}
+body[data-acms-theme="neon"].acms-theme-background-only{background:linear-gradient(135deg,#020818 0%,#071b42 48%,#06122d 100%)!important}
+body[data-acms-theme="neon"].acms-theme-background-only::before,.acms-theme-background-only[data-acms-theme="neon"] .app::before,.acms-theme-background-only[data-acms-theme="neon"] .center-screen{background:linear-gradient(135deg,rgba(2,8,24,.98),rgba(6,31,74,.96) 52%,rgba(3,15,40,.98))!important}
+body[data-acms-theme="senja"].acms-theme-background-only{background:linear-gradient(135deg,#21130d 0%,#6b3519 48%,#271723 100%)!important}
+body[data-acms-theme="senja"].acms-theme-background-only::before,.acms-theme-background-only[data-acms-theme="senja"] .app::before,.acms-theme-background-only[data-acms-theme="senja"] .center-screen{background:linear-gradient(135deg,rgba(36,18,11,.98),rgba(105,54,25,.96) 52%,rgba(35,20,31,.98))!important}
+body[data-acms-theme="feminina"].acms-theme-background-only{background:linear-gradient(135deg,#1b101d 0%,#6d2f54 48%,#251428 100%)!important}
+body[data-acms-theme="feminina"].acms-theme-background-only::before,.acms-theme-background-only[data-acms-theme="feminina"] .app::before,.acms-theme-background-only[data-acms-theme="feminina"] .center-screen{background:linear-gradient(135deg,rgba(31,15,28,.98),rgba(108,46,82,.96) 52%,rgba(35,18,38,.98))!important}
+body.acms-theme-background-only::after{opacity:.62}

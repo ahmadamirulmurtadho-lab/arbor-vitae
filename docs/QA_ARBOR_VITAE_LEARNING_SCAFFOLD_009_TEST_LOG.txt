@@ -1,0 +1,99 @@
+=== tests/ARBOR_VITAE_LEARNING_SCAFFOLD_009_harness.mjs ===
+PASS 1: Candidate identity advances to Learning Scaffold 009
+PASS 2: Arbor Vitae Learning has a public entry from the login surface
+PASS 3: Canonical primary navigation is Encephalon, Area 17, and Ruang Sinaps
+PASS 4: Encephalon and Area 17 contain only approved placeholder content
+PASS 5: Ruang Sinaps reuses existing token entitlement instead of creating a new auth/backend path
+PASS 6: NeuroMetric is nested under unlocked Ruang Sinaps and uses the exact placeholder
+PASS 7: System Maintainer language now scopes existing token controls to Ruang Sinaps
+PASS 8: Responsive Learning shell has three-column desktop and single-column mobile navigation
+PASS 9: No database, RLS, auth provider, or new external library is introduced by the scaffold files
+
+ARBOR-VITAE-LEARNING-SCAFFOLD-009: 9/9 PASS
+=== tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs ===
+PASS 1: Successor candidate preserves Hierarchical Back contract and advances app cache
+PASS 2: History model defines login, launcher, ACMS, public Learning, and nested activation depth
+PASS 3: Authenticated entry pushes launcher above login
+PASS 4: ACMS and Learning create service history while Ruang Sinaps activation nests one level deeper
+PASS 5: Successful Ruang Sinaps activation unwinds activation and returns to the Learning Sinaps section
+PASS 6: ACMS service exit and Learning Back unwind rather than performing account logout
+PASS 7: Launcher Back performs true logout and lands on login history
+PASS 8: Popstate restores public Learning and other Arbor Vitae surfaces while unknown history stays browser-controlled
+
+ARBOR-VITAE-HIERARCHICAL-BACK-008 SUCCESSOR CONTRACT: 8/8 PASS
+=== tests/ARBOR_VITAE_BRAND_LIFECYCLE_007_harness.mjs ===
+PASS 1: Founder-approved ACMS logo assets are packaged and legacy shield asset is removed
+PASS 2: Active default ACMS branding points to the new mark
+PASS 3: Launcher exposes stable service-mark hooks and current logo sources
+PASS 4: Launcher restores service logos every time it is shown
+PASS 5: Launcher image CSS cannot leave service marks invisible after service return
+PASS 6: Account logout is an accessible circular power icon control
+PASS 7: Candidate identity and cache revision advance to 007
+
+ARBOR-VITAE-BRAND-LIFECYCLE-007: 7/7 PASS
+=== tests/ARBOR_VITAE_VISUAL_CONTINUITY_006_harness.mjs ===
+PASS 1: Launcher direct Anime backgrounds win legacy center-screen cascade without tint
+PASS 2: Explicit auth appearance is tagged as launcher source and retained across async account appearance restoration
+PASS 3: Launcher appearance source resets with logout and trusted-device live-session exit
+PASS 4: Visual continuity 006 contract remains inherited by this successor candidate
+
+ARBOR-VITAE-VISUAL-CONTINUITY-006: 4/4 PASS
+=== tests/ARBOR_VITAE_RUNTIME_CORRECTIVE_005_harness.mjs ===
+PASS 1: Launcher and Learning surfaces use direct built-in Anime background without tint overlay
+PASS 2: Login-selected Anime appearance is pinned through launcher and Learning navigation
+PASS 3: Returning from Ruang Sinaps activation restores the Learning workspace cleanly
+PASS 4: Successful token activation unlocks Ruang Sinaps inside the already-public Learning workspace
+PASS 5: Administrator access resolution preserves stored Learning entitlement
+PASS 6: Legacy ACMS accounts do not lose their legacy ACMS status when Learning grant creates first access record
+PASS 7: Installable app identity and icons are Arbor Vitae
+PASS 8: Trusted-device boot is branded Arbor Vitae without changing trusted-session mechanism
+
+ARBOR-VITAE-RUNTIME-CORRECTIVE-005: 8/8 PASS
+=== tests/ARBOR_VITAE_AUTH_IDENTITY_003_harness.mjs ===
+PASS 1: Login presents Arbor Vitae as the global identity
+PASS 2: Registration presents Arbor Vitae while preserving service-specific referral contract
+PASS 3: Forgot-password surface presents Arbor Vitae identity
+PASS 4: Personalization no longer overwrites the global login identity with ACMS branding
+PASS 5: Legacy login-logo cache remains packaged but has no auth brand target
+PASS 6: Optimized Arbor Vitae auth asset is packaged
+
+ARBOR-VITAE-AUTH-IDENTITY-003: 6/6 PASS
+=== tests/ARBOR_VITAE_LAUNCHER_001_harness.mjs ===
+PASS 1: Arbor Vitae launcher exposes only the two current primary service entries
+PASS 2: Arbor Vitae Learning entry is public while Ruang Sinaps retains the existing exclusive gate
+PASS 3: Authenticated entry opens the launcher independently from ACMS payment and Privacy Vault
+PASS 4: Only the ACMS choice checks ACMS entitlement, unlocks Privacy Vault, and loads Treasury data
+PASS 5: ACMS service exit returns to launcher while launcher logout remains a true account logout
+PASS 6: Launcher separates public Learning availability from Ruang Sinaps entitlement
+PASS 7: Launcher uses the same Senja/Anime appearance contract and draggable character
+PASS 8: Existing Learning entitlement remains server-issued and is consumed only by Ruang Sinaps UI
+PASS 9: Launcher remains two-column compact on mobile instead of a cut-off panel
+
+ARBOR-VITAE-LAUNCHER-001 UPDATED CONTRACT: 9/9 PASS
+=== tests/ARBOR_VITAE_LEARNING_TOKEN_001_harness.mjs ===
+PASS 1: Founder logo is packaged and used on Arbor Vitae Learning surfaces
+PASS 2: Existing activation contract requires participant name and single-use token for Ruang Sinaps
+PASS 3: Ruang Sinaps is independently gated with the existing bounded Learning entitlement
+PASS 4: Maintainer controls reuse existing unlock and delegated permission while labeling access Ruang Sinaps
+PASS 5: Arbor Vitae Learning opens publicly; authenticated users only recheck status to reveal Ruang Sinaps
+
+ARBOR-VITAE-LEARNING-TOKEN-001 UPDATED FOR RUANG SINAPS: 5/5 PASS
+=== tests/MEDIA_PICKER_SIMPLIFY_014B_harness.mjs ===
+PASS 1: 014B canonical media owner declares the new package
+PASS 2: Plus menu exposes Camera directly at first level
+PASS 3: Plus menu exposes Gallery directly at first level
+PASS 4: Intermediate Upload Photo Scan action is removed
+PASS 5: Nested vision back action is removed
+PASS 6: Camera input preserves rear-camera capture intent
+PASS 7: Gallery input remains separate without capture mode
+PASS 8: Direct Camera action immediately invokes camera input
+PASS 9: Direct Gallery action immediately invokes gallery input
+PASS 10: Camera and Gallery still share the same canonical vision processor
+PASS 11: Document and voice actions remain first-level actions
+PASS 12: Voice transcript preference remains available
+PASS 13: All three personas still attach the same media owner
+PASS 14: HTML requests 014B media revision token
+PASS 15: Build identity is synchronized across HTML service worker Worker and manifest
+PASS 16: 014B does not add video getUserMedia capture
+
+MEDIA-PICKER-SIMPLIFY-014B: 16/16 PASS

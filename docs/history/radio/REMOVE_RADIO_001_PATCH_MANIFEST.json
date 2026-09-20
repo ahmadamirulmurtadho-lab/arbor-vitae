@@ -1,0 +1,37 @@
+{
+  "id": "REMOVE-RADIO-001",
+  "date": "2026-08-21",
+  "decision": "Founder ACC: hapus saja fitur radio",
+  "parent": {
+    "file": "ACMS_HCMS_CAPABILITY_UNBLOCK_001_READY_PROBE_FOCUS_BRIDGE_CANDIDATE_2026-08-21.zip",
+    "sha256": "e12a7be65e3163c4c0e94f9584bdc16f15748d61a1ec4073d1950065d19001f2"
+  },
+  "changed_files": [
+    "public/index.html",
+    "public/assets/companion-language-engine.js",
+    "public/assets/companion-capability-registry.js",
+    "public/assets/focus-companion-phone.js",
+    "public/assets/companion-fifi-generic-engine.js",
+    "public/assets/companion-chat-actions.js",
+    "worker/index.js"
+  ],
+  "deleted_files": [
+    "public/assets/companion-radio.js",
+    "public/assets/companion-radio.css",
+    "worker/radio-directory.js",
+    "tests/RADIO_001_harness.mjs",
+    "tests/CORR_RADIO_001_R1_harness.mjs",
+    "tests/CORR_RADIO_001_R2_runtime_resilience_harness.mjs",
+    "tests/CORR_RADIO_001_R3_tool_error_harness.mjs"
+  ],
+  "added_files": [
+    "tests/REMOVE_RADIO_001_harness.mjs",
+    "REMOVE_RADIO_001_QA_2026-08-21.md",
+    "REMOVE_RADIO_001_PATCH_MANIFEST.json"
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "auth_change": false,
+  "invite_change": false,
+  "deployment_performed": false
+}

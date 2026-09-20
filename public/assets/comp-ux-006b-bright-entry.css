@@ -1,0 +1,11 @@
+/* COMP-UX-006B — Bright Entry Background Corrective */
+@media screen {
+  body[data-anime-background-active="masculina"],body[data-anime-package-active="masculina"],body[data-anime-background-active="feminina"],body[data-anime-package-active="feminina"]{
+    background-image:var(--anime-package-background)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+  }
+  body[data-anime-background-active] #appView,body[data-anime-package-active] #appView{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;}
+  body[data-anime-background-active] #appView::before,body[data-anime-package-active] #appView::before{background:var(--anime-package-background) center/cover no-repeat fixed!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;}
+  body[data-anime-background-active] #appView::after,body[data-anime-package-active] #appView::after{background:none!important;opacity:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;}
+  body[data-anime-theme-active] :is(.desktop-sidebar,.workspace-header,.panel,.focus-toolbar,.focus-empty-state){-webkit-backdrop-filter:blur(8px) saturate(106%);backdrop-filter:blur(8px) saturate(106%);}
+  @media(max-width:899px){body[data-anime-background-active="feminina"],body[data-anime-background-active="masculina"],body[data-anime-package-active="feminina"],body[data-anime-package-active="masculina"],body[data-anime-background-active] #appView::before,body[data-anime-package-active] #appView::before{background-attachment:scroll!important;}}
+}

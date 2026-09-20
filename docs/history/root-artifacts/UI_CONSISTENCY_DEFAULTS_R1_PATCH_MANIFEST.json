@@ -1,0 +1,50 @@
+{
+  "package_id": "UI_CONSISTENCY_DEFAULTS_R1",
+  "version": "1.6.0-alpha5+ui-consistency-r1",
+  "date": "2026-08-22",
+  "parent_candidate": "ACMS_HCMS_AMI_CLINIC_KB_002_CORR_GEMINI_SEARCH_ROUTER_R2_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "8370df967386269f184085d9b02f99ae0a11c3fecd5d9eac974fca4137221083",
+  "scope": [
+    "sentence-case UI titles",
+    "mobile fit-content status badges",
+    "interface notes hidden by default",
+    "active-theme guidance/settings surfaces",
+    "remove numeric-summary heading/description"
+  ],
+  "changed_files": [
+    {
+      "path": "public/index.html",
+      "sha256": "16313f4f369a7b70f0093661e586e8cc28fb14e0b81ef606475a2c7bc502439b",
+      "status": "modified",
+      "parent_sha256": "095489fac23f032f9cd571a09fceb87f142fe148ee6134f2b64e00c5c08da389"
+    },
+    {
+      "path": "public/assets/dashboard-r7-hotfix4.js",
+      "sha256": "3e03e18c848518b95704b8ec615731e57e3e6af0804d9ac65c74f679566d6445",
+      "status": "modified",
+      "parent_sha256": "9e218cddcba82bb5d116bcb7e8b43b80685a178d65c55c60bf7040c24ad3655d"
+    },
+    {
+      "path": "public/assets/classification-r7-hotfix4.js",
+      "sha256": "c588d9490583e73c1ea55b196c53f042839e030d11e91470873e19ee3c21cea8",
+      "status": "modified",
+      "parent_sha256": "25507cee529b498d32541e344dd9f66b0cc1b24b3ba89feb74e46c0af5dcf7a0"
+    },
+    {
+      "path": "public/assets/dismissible-help-r7-hotfix4.js",
+      "sha256": "d8ba65454961eebcb2f97727a219eb57d0a42d90cf498110dac48c41bfa38697",
+      "status": "modified",
+      "parent_sha256": "02b8fce0c31c231220bb945651380a90a248cdbcf283067a6a4afdd1c6144a37"
+    },
+    {
+      "path": "public/assets/ui-consistency-corrective-r1.css",
+      "sha256": "cdf9b9dc856712404048efe59ab63f61d6f8faa3c496af5906342b0ae228f5fe",
+      "status": "added"
+    }
+  ],
+  "database_changed": false,
+  "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "database_aggregate_sha256": "f8a88f7d6dc3379f1f69bab663a654e529c121ceeb236e5f7b8a818ed3ee5069",
+  "dry_run": "NOT RUN - npm ci timed out in sandbox",
+  "deployment": "NOT PERFORMED"
+}

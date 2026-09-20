@@ -1,0 +1,42 @@
+{
+  "package_id": "UX_INLINE_EDIT_001",
+  "date": "2026-08-22",
+  "parent_zip": "ACMS_HCMS_UX_CLASSIC_PERSONA_001_CANDIDATE_2026-08-21.zip",
+  "parent_sha256": "252ca8bac4444a619acd116dd719020cd48ade467f69b330a08606f734dfb31f",
+  "database_migration": false,
+  "rls_change": false,
+  "deployment_performed": false,
+  "runtime_qa": "NOT_RUN",
+  "files": [
+    {
+      "path": "public/index.html",
+      "sha256": "22118202cf3eded6edd94e5b46b0a7d4198d25de2f6e0630e19dcccbe46ecca0",
+      "size": 155745
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "sha256": "119d9b91020ca61f32221dd51f7805e3e67b23f952629907f4613785a62b0c3c",
+      "size": 79236
+    },
+    {
+      "path": "public/assets/inline-personalization-edit.js",
+      "sha256": "7fca813330640c015b1ee9194fc610be52d0b68ae6d675d1f9031eafbf640961",
+      "size": 9127
+    },
+    {
+      "path": "public/assets/inline-personalization-edit.css",
+      "sha256": "69403d1194a416840f9babae87762c8d41fed75fde642549af0cad3b2a31d3f0",
+      "size": 792
+    },
+    {
+      "path": "tests/INLINE_PERSONALIZATION_EDIT_001_harness.mjs",
+      "sha256": "c69f88f1c7d027756d646218aa6b4ba3ec61ec0313acb927dde91a27144ff7c1",
+      "size": 4226
+    },
+    {
+      "path": "UX_INLINE_EDIT_001_QA_2026-08-22.md",
+      "sha256": "89946ebab3220b884cb82ac29091891c2fad57331a8fbeb9e1f76284ec506f39",
+      "size": 4662
+    }
+  ]
+}

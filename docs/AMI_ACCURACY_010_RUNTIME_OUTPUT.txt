@@ -1,0 +1,14 @@
+PASS NCBI-003-001 presentation PMID is not exact lookup
+PASS NCBI-003-002 table PMID header is not exact lookup
+PASS NCBI-003-003 exact numeric PMID still works
+PASS NCBI-003-004 direct malformed PMID still fails closed
+PASS NCBI-003-005 fever literature prompt minimizes to topic
+PASS NCBI-003-006 table prompt minimizes to dengue
+PASS OMC-003-001 Wells Score DVT classifier is recognized
+PASS OMC-003-002 natural Wells values are fully deterministic
+PASS OMC-003-003 canonical upstream score remains authoritative
+PASS FDA-003-001 causality question routes to deterministic safety intent
+PASS FDA-003-002 causality question performs no upstream fetch
+PASS MEDLINE-003-001 explicit MedlinePlus deterministic path exists
+PASS MEDLINE-003-002 explicit path requires verified MedlinePlus evidence
+AMI-MEDICAL-RUNTIME-003: 13/13 PASS

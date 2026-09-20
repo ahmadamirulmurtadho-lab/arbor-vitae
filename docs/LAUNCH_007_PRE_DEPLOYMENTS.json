@@ -1,0 +1,162 @@
+[
+  {
+    "id": "a32622f3-5177-4c17-ae79-59e6b0bab432",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "ab3ee55b-4280-41ea-9aac-8fd94cd574b7",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-29T16:47:36.015985Z"
+  },
+  {
+    "id": "1d9af420-bfe1-445b-b579-d3c57314c0ed",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "7005dd49-c75b-46af-a257-87309a779958",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T01:08:29.674277Z"
+  },
+  {
+    "id": "ca18a46d-26c1-45a9-af36-356103467b15",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "0d3ca4b0-38f9-441c-b5ea-ccdc5b3b6ae7",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T01:48:44.133803Z"
+  },
+  {
+    "id": "edbf82eb-9409-4637-ba67-8339b35ef96d",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "bc631b64-368c-40e2-b926-fb9a793437ed",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T03:08:00.096868Z"
+  },
+  {
+    "id": "fb1f8135-aa58-4358-9f6a-225dfecdaf70",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "bdecbc6a-792a-4f19-af51-a7aac88f4a0c",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T05:35:45.039158Z"
+  },
+  {
+    "id": "8dba69e1-8528-46d1-b258-ded91d88717d",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "e32c81b8-fde3-405b-a80b-91823427164e",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T06:29:04.519154Z"
+  },
+  {
+    "id": "648ba29e-023e-4a59-821a-eef1f4798dfd",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "bc18e5c1-989a-45c8-8e34-b0d31fd42d1b",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T07:40:44.388047Z"
+  },
+  {
+    "id": "b6820344-81b4-4b9f-bcba-6da6b32c7998",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "6e4b0e4c-8526-4d4a-8600-13523366fa70",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T08:37:32.935499Z"
+  },
+  {
+    "id": "2910746d-5746-441a-990a-bb7aa4ea2667",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "43e45d04-3122-4d41-9877-8dcc7fab00c9",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T09:19:13.277328Z"
+  },
+  {
+    "id": "1c5bfd2f-acce-488f-b4cf-141a10d6646c",
+    "source": "wrangler",
+    "strategy": "percentage",
+    "author_email": "dr.amirul.growth.area@gmail.com",
+    "annotations": {
+      "workers/triggered_by": "deployment"
+    },
+    "versions": [
+      {
+        "version_id": "d7a07366-e0fe-4652-9598-ee38aa3b4bce",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-08-30T10:07:31.744386Z"
+  }
+]

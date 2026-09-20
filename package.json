@@ -1,0 +1,17 @@
+{
+  "name": "hcms-acms-runtime",
+  "private": true,
+  "version": "1.6.0-alpha5-ux-comp-fullscreen-001",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dry-run": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.1.0"
+  },
+  "type": "module"
+}

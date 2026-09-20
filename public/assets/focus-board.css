@@ -1,0 +1,132 @@
+/* ACMS Personalized Treasury v1.2 — Papan Fokus */
+.focus-tab-panel{padding:0!important}
+.focus-board{
+  position:relative;isolation:isolate;min-height:72vh;overflow:hidden;
+  border:1px solid rgba(73,134,240,.42);border-radius:20px;background:#020817;
+  box-shadow:0 26px 70px rgba(0,0,0,.38)
+}
+.focus-board::before,.focus-board::after{
+  content:"";position:absolute;pointer-events:none
+}
+.focus-board::before{
+  z-index:-3;inset:-26px;background:var(--acms-custom-background) center/cover no-repeat;
+  filter:blur(20px) saturate(1.06);opacity:.66;transform:scale(1.06)
+}
+.focus-board::after{
+  z-index:-2;inset:0;background:var(--acms-custom-background) center/contain no-repeat
+}
+.focus-board-scrim{
+  position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(1,7,26,.75) 0%,rgba(1,7,26,.29) 30%,rgba(1,7,26,.40) 70%,rgba(1,7,26,.76) 100%),
+    linear-gradient(90deg,rgba(2,10,35,.55),rgba(2,10,35,.16),rgba(2,10,35,.55))
+}
+.focus-toolbar{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:16px;
+  padding:16px 18px;border:1px solid rgba(101,160,255,.32);border-radius:16px;
+  background:rgba(2,14,46,.72);box-shadow:0 16px 38px rgba(0,0,0,.24);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.focus-toolbar h1{margin:2px 0 5px;color:#f7fbff}
+.focus-toolbar p{margin:0;color:#b8c9e8;font-size:.9rem}
+.focus-kicker{color:#63c7ff;font-size:.76rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.focus-toolbar-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.focus-load-state{
+  margin:0 16px 14px;padding:11px 13px;border:1px solid rgba(92,155,255,.38);
+  border-radius:12px;background:rgba(3,18,54,.84);color:#e7f0ff
+}
+.focus-load-state.error{border-color:rgba(255,94,121,.62);background:rgba(91,16,41,.76);color:#ffe2e8}
+.focus-notes-grid{
+  position:relative;display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));
+  align-items:start;gap:15px;padding:4px 16px 26px
+}
+.focus-note-card{
+  --note-accent:#58a6ff;position:relative;min-width:0;padding:16px;border:1px solid color-mix(in srgb,var(--note-accent) 55%,transparent);
+  border-radius:16px;background:linear-gradient(145deg,rgba(5,24,66,.89),rgba(2,14,43,.79));
+  color:#f6f9ff;box-shadow:0 16px 32px rgba(0,0,0,.27);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.focus-note-card::before{
+  content:"";position:absolute;top:8px;left:50%;width:42px;height:8px;border-radius:99px;
+  transform:translateX(-50%);background:color-mix(in srgb,var(--note-accent) 72%,white 12%);
+  box-shadow:0 0 18px color-mix(in srgb,var(--note-accent) 45%,transparent)
+}
+.focus-note-card[data-color="cyan"]{--note-accent:#25d0e6}
+.focus-note-card[data-color="green"]{--note-accent:#36d38a}
+.focus-note-card[data-color="amber"]{--note-accent:#ffc34b}
+.focus-note-card[data-color="rose"]{--note-accent:#ff7195}
+.focus-note-card[data-color="violet"]{--note-accent:#b58aff}
+.focus-note-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:5px 0 10px}
+.focus-note-heading h2{min-width:0;margin:0;font-size:1.02rem;overflow-wrap:anywhere}
+.focus-note-pin{flex:0 0 auto;color:var(--note-accent);font-size:.75rem;font-weight:850;text-transform:uppercase}
+.focus-note-content{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:#e7efff}
+.focus-note-meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;color:#9db1d4;font-size:.72rem}
+.focus-note-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid rgba(119,159,225,.19)}
+.focus-note-actions .button{min-height:34px;padding:6px 10px;font-size:.76rem}
+.focus-empty-state{
+  position:relative;display:grid;justify-items:center;gap:6px;width:min(440px,calc(100% - 32px));
+  margin:72px auto;padding:24px;border:1px dashed rgba(126,171,244,.48);border-radius:16px;
+  background:rgba(2,15,48,.72);color:#f3f7ff;text-align:center;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+.focus-empty-state span{color:#adc0df}
+.focus-board.notes-hidden .focus-notes-grid,.focus-board.notes-hidden .focus-empty-state{display:none!important}
+.focus-fullscreen-exit{position:fixed;z-index:2003;right:18px;top:18px}
+.focus-note-modal-card{width:min(620px,100%)}
+.focus-note-modal-card textarea{min-height:180px;resize:vertical}
+.focus-note-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.focus-pin-check{margin-top:14px}
+
+body.focus-background-mode{overflow:hidden!important}
+body.focus-background-mode .topbar,
+body.focus-background-mode .workspace-header,
+body.focus-background-mode .tabs{display:none!important}
+body.focus-background-mode .main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body.focus-background-mode .tab-panel:not(#tab-focus){display:none!important}
+body.focus-background-mode #tab-focus{display:block!important;padding:0!important}
+body.focus-background-mode .focus-board{
+  position:fixed;z-index:2000;inset:0;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  border:0;border-radius:0;box-shadow:none
+}
+body.focus-background-mode .focus-board::before{inset:-34px;opacity:.73}
+body.focus-background-mode .focus-board::after{inset:0}
+body.focus-background-mode .focus-fullscreen-exit{display:inline-flex!important;z-index:2300!important}
+
+/* RC27R1 — immersive full background: no Focus First/header/notes chrome remains.
+   The toolbar node stays structurally alive because mobile Anime runtime may mount #focusAnimeDock inside it. */
+body.focus-background-mode #focusBoard>.focus-toolbar{
+  position:static!important;display:block!important;min-height:0!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  pointer-events:none!important;overflow:visible!important
+}
+body.focus-background-mode #focusBoard>.focus-toolbar>.focus-toolbar-heading,
+body.focus-background-mode #focusBoard>.focus-toolbar>.focus-toolbar-actions,
+body.focus-background-mode .focus-load-state,
+body.focus-background-mode .focus-content-main{display:none!important}
+body.focus-background-mode .focus-content-layout{
+  position:static!important;display:block!important;min-height:100vh!important;min-height:100dvh!important;
+  margin:0!important;padding:0!important
+}
+body.focus-background-mode #focusBoard>.focus-toolbar>#focusAnimeDock{pointer-events:auto!important}
+
+@media(max-width:1050px){
+  .focus-notes-grid{grid-template-columns:repeat(2,minmax(210px,1fr))}
+  .focus-toolbar{flex-direction:column}
+  .focus-toolbar-actions{justify-content:flex-start}
+}
+@media(max-width:650px){
+  .focus-board{min-height:76vh;border-radius:15px}
+  .focus-toolbar{margin:10px;padding:13px}
+  .focus-toolbar-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .focus-toolbar-actions .button{width:100%}
+  .focus-notes-grid{grid-template-columns:1fr;padding:3px 10px 20px;gap:11px}
+  .focus-load-state{margin:0 10px 11px}
+  .focus-note-form-grid{grid-template-columns:1fr}
+  .focus-fullscreen-exit{top:10px;right:10px;max-width:calc(100vw - 20px)}
+}
+
+@media print{
+  #tab-focus,#focusNoteModal,.focus-fullscreen-exit{display:none!important}
+}

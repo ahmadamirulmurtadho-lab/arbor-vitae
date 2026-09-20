@@ -1,0 +1,19 @@
+{
+  "work_package": "AI_PROVIDER_OBSERVABILITY_001E_R1",
+  "date": "2026-08-23",
+  "parent": "AI_PROVIDER_OBSERVABILITY_001E",
+  "verified_bug_id": "BUG-OBS-001",
+  "problem": "fire-and-forget telemetry promise not attached to Cloudflare Worker lifecycle",
+  "changed_files": [
+    "worker/index.js",
+    "worker/ai/provider-observability.js",
+    "public/assets/system-maintainer-provider-observability.js",
+    "public/index.html",
+    "tests/AI_PROVIDER_OBSERVABILITY_001E_harness.mjs"
+  ],
+  "storage_schema_change": false,
+  "privacy_scope_change": false,
+  "deployment_required": true,
+  "baseline_status": "NOT_BASELINE",
+  "rollback_version_id": "eaf32a76-e9c7-4f21-a8f1-0399495121ed"
+}

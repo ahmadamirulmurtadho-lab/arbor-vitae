@@ -1,0 +1,75 @@
+{
+  "work_package": "ADMIN-CHAT-001",
+  "date": "2026-08-26",
+  "founder_decision": "ACC lanjut ADMIN-CHAT-001",
+  "technical_parent": {
+    "package": "HCMS_AUTH_PREF_001_ACCESS_AUTO_001_MASCULINA_ACCOUNT_SYNC_AUTO_ACTIVE_ACCESS_CANDIDATE_2026-08-26.zip",
+    "sha256": "d5c1135f9d81bbca40578966dd771e266f307b17f6e69f8bb30fc81a94b2a092"
+  },
+  "status": "LOCAL_STATIC_AND_ISOLATED_RUNTIME_LOGIC_PASS_LIVE_CLOUDFLARE_BROWSER_QA_REQUIRED_NOT_DEPLOYED",
+  "build_marker": "A10C1",
+  "production_changes": [
+    {"file":"public/index.html","change":"Add separate Chat Ami user shell/button, seventh System Maintainer Chat Ami card, new scripts, scoped cache revisions, and build marker A10C1."},
+    {"file":"public/assets/app.js","change":"Expose authenticated requestAdminChat bridge wrapper using the current refreshed session."},
+    {"file":"public/assets/companion-ami-ui.js","change":"Wire Chat Ami button and mutually exclusive Ami local/Dokter Ami/Admin Chat surfaces."},
+    {"file":"public/assets/companion-ami-chat.js","change":"Hide direct Administrator Chat Ami shell when Dokter Ami opens."},
+    {"file":"public/assets/companion-ami.css","change":"Add scoped direct Administrator chat styling without changing Dokter Ami provider logic."},
+    {"file":"public/assets/styles.css","change":"Add scoped responsive System Maintainer Chat Ami inbox/thread/reply styling."},
+    {"file":"worker/index.js","change":"Add authenticated user/admin support endpoints and private R2 message/thread persistence with strict authorization boundaries."},
+    {"file":"public/assets/companion-admin-chat.js","change":"New user-side direct Administrator chat controller."},
+    {"file":"public/assets/system-maintainer-admin-chat.js","change":"New Administrator thread list/read/reply controller."}
+  ],
+  "test_changes": [
+    {"file":"tests/ADMIN_CHAT_001_harness.mjs","change":"Static integration/security/privacy/UI contract regression."},
+    {"file":"tests/ADMIN_CHAT_001_runtime_logic_harness.mjs","change":"Isolated handler logic with fake private R2 and account/Admin authorization separation."}
+  ],
+  "documentation_changes": [
+    "CURRENT_RELEASE.md",
+    "DEPLOY_MANIFEST.json",
+    "docs/ACMS_STATE.md",
+    "docs/PARENT_ACMS_FILE_MAP.md",
+    "docs/ADMIN_CHAT_001_RELEASE_2026-08-26.md",
+    "docs/ADMIN_CHAT_001_QA_2026-08-26.md",
+    "docs/ADMIN_CHAT_001_PATCH_MANIFEST.json"
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "supabase_auth_contract_impact": "none; existing authenticated bearer verification reused",
+  "storage_impact": "new private R2 __admin_chat/messages/<user_id>/ and __admin_chat/thread-index/<user_id>.json objects",
+  "privacy_impact": "message content is intentionally Administrator-readable; no automatic finance/health/secret attachment; no AI/provider processing",
+  "owner_library_impact": "none; 5313/5313 byte-identical",
+  "qa": {
+    "admin_chat_001_static": "39/39 PASS",
+    "admin_chat_001_runtime_logic": "13/13 PASS",
+    "comp_ux_006b_sys_maint_003": "27/27 PASS",
+    "ami_lib_runtime_001c": "26/26 PASS",
+    "provider_router_001d": "82/82 PASS",
+    "production_js_mjs_syntax": "102 files PASS",
+    "dom_duplicate_ids": 0,
+    "html_missing_local_refs": 0,
+    "database_byte_identical": "4/4",
+    "owner_library_byte_identical": "5313/5313",
+    "legacy_harness_notes": "COMP-UX-007/008 exact build-marker assertions and UX-MAINT-002 exact six-card assertion are stale by intentional release-shape change; not claimed PASS"
+  },
+  "maintainability": {
+    "status": "GREEN",
+    "score": "19/21",
+    "canonical_owner_confidence": "HIGH",
+    "readability_blocker": false,
+    "refactor_required": false,
+    "change_size_gate": "ACKNOWLEDGED_CROSS_STACK_FEATURE"
+  },
+  "tooling": {
+    "npm_ci": "TIMEOUT_INCOMPLETE_TREE_REMOVED_BEFORE_PACKAGING",
+    "full_worker_runtime_import": "NOT_RUN",
+    "wrangler_dry_run": "NOT_RUN",
+    "browser_qa": "NOT_RUN",
+    "cross_device_qa": "NOT_RUN",
+    "deployment": "NOT_RUN"
+  },
+  "rollback": {
+    "restore_parent_sha256": "d5c1135f9d81bbca40578966dd771e266f307b17f6e69f8bb30fc81a94b2a092",
+    "database_rollback_required": false,
+    "r2_cleanup_required": false
+  }
+}

@@ -1,0 +1,18 @@
+PASS 013B work package and media version are declared
+PASS review-before-send preference defaults ON and is persisted locally
+PASS preview dialog offers explicit Jangan tampilkan lagi option
+PASS preview preference is reversible from the plus menu
+PASS normal review path still shows editable transcript and manual send
+PASS review-off path skips preview and automatically sends transcript
+PASS automatic transcript uses the canonical Ami and Fifi Fafa send functions
+PASS failed automatic send fails safe back to preview instead of losing text
+PASS empty transcript never auto-sends
+PASS consent retry transcription uses the same preference-aware completion path
+PASS direct recorder transcription uses the same preference-aware completion path
+PASS preference API is exposed without exposing transcript content
+PASS preview preference UI has dedicated styling without changing composer geometry
+PASS 013A Camera and Gallery behavior remains present
+PASS voice change applies to all three personas through the shared canonical media owner
+PASS existing microphone capture and 50 MB media contracts remain intact
+
+VOICE-TRANSCRIPT-PREFERENCE-013B: 16/16 PASS

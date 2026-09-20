@@ -1,0 +1,81 @@
+{
+  "package": "BG-ALARM-PUSH-001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_COMP_MUSIC_001_CANDIDATE_2026-08-21",
+  "status": "STATIC_DETERMINISTIC_PASS_READY_FOR_VAPID_SETUP_AND_RUNTIME_QA",
+  "deploy_run": false,
+  "supabase_neon_db_rls_impact": "NONE",
+  "cloudflare_change": "Adds ACMS_BG_REMINDER Durable Object binding/class and one SQLite-backed migration tag.",
+  "privacy_contract": "Server stores push endpoint capability plus opaque trigger SHA-256 and due_at only; no Calendar title/note/message.",
+  "required_secrets": [
+    "ACMS_VAPID_PUBLIC_KEY",
+    "ACMS_VAPID_PRIVATE_KEY",
+    "ACMS_VAPID_SUBJECT"
+  ],
+  "files": [
+    {
+      "path": "public/assets/acms-reminder.js",
+      "before_sha256": "36c1433794183f95c6d9d475501f27e735494ca3d84d0c40cea17ddda2582a7f",
+      "after_sha256": "7086cee9f788f37bf014a7845e41c29b24200141b504a84634c8c72b71762aca"
+    },
+    {
+      "path": "public/assets/app.js",
+      "before_sha256": "7e60c59f363c496700d3dabb3533e6b80d138ebc5f6399179369af70474aa4dc",
+      "after_sha256": "4ba05e8db75ac9ab7bda3e40c6ead88e415e375ec08de736b46edb7d6557fa99"
+    },
+    {
+      "path": "public/assets/focus-companion-phone.js",
+      "before_sha256": "bdceecd3878c1c534935aea4cee04e280aa7be0609a745cc9229182b608de4fe",
+      "after_sha256": "411925445e2d7c471a5b9fb9027cebbb36f2fc47b375e7681bae6fb34d202246"
+    },
+    {
+      "path": "public/index.html",
+      "before_sha256": "2d629073afb6b224674ffb2dc9387597b00e3817e6e870c6a5c8a10578fe3bb0",
+      "after_sha256": "ef13c4fc635ae62bafde224241ae6af3b36c1c79a4c6ea3d2e995e570f86c0f9"
+    },
+    {
+      "path": "public/service-worker.js",
+      "before_sha256": "24cdf61fde1543afd874c97e3e892fa4049b36a765383e145cba287b25d1a103",
+      "after_sha256": "92c26ceb29ee202d800af1d84692279a2c4b5c503f4279a831461c842ea36891"
+    },
+    {
+      "path": "worker/index.js",
+      "before_sha256": "3e37c472cdecfd4de8560e299f060e44a4be15f45bd5af586d6769a5ac89e887",
+      "after_sha256": "6bc11cd5e25ed3585e109170b0b339a98a550d39c8fc21d8af5173158dbd04bc"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "before_sha256": "0bd31c9e015392d1301597595b8901d1dcf1e470f2741827544e0ad0873d8572",
+      "after_sha256": "d302b09f53b695971b71c166aa245b77178c7568c9cf3ea9da4f461a37df3d56"
+    },
+    {
+      "path": "worker/background-reminder.js",
+      "before_sha256": null,
+      "after_sha256": "4ee028f11e0c08cb25c1968e78239754141d41d8d0091b8a55d2df7bf818bd52"
+    },
+    {
+      "path": "scripts/setup-bg-push-vapid.mjs",
+      "before_sha256": null,
+      "after_sha256": "e476fbdfb48c60f32e720b440f4e5ba0099f8b39a3049f050c7da34cfe6aa763"
+    },
+    {
+      "path": "tests/BG_ALARM_PUSH_001_harness.mjs",
+      "before_sha256": null,
+      "after_sha256": "1f9612246fb9fc70a3ee5ddc90652e9aacb9a0dd84247cc91cb4fc1a66181226"
+    },
+    {
+      "path": "BG_ALARM_PUSH_001_QA_2026-08-21.md",
+      "before_sha256": null,
+      "after_sha256": "0d786346371229adbe6eba8a68ea399a575a39b09133121832e850004f6e2309"
+    }
+  ],
+  "no_touch": {
+    "public/assets/invite-password.js": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+    "worker/recovery-auth.js": "3b94b9398c2f028b014f233aa8d3efe601f1dae38e5f796df19a0c30a298b713",
+    "public/assets/focus-calendar.js": "f2b0f29f6edf03a0b11052fda7c56bec1006114f4ee08e2649b07afcc53372db",
+    "public/assets/settings-music.js": "297ec0a73fdd89225601a37065749680edb171cf77ab8a8880e7b3f4627c0942",
+    "public/assets/companion-capability-registry.js": "6cf19bbf43f2e49f16dbea89818306a242eaea369684a793f259600fcc89ab0a",
+    "package.json": "6510a75f7a610a855dcccd91c686492b3a30d3151896ebf79e788e951120f906",
+    "package-lock.json": "e5ea526f64b8ffc9892f609ad33b8606eff6c625543b456387204688e32714a1"
+  }
+}

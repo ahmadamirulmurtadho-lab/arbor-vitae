@@ -1,0 +1,24 @@
+PASS 01 013C versions are present
+PASS 02 UI explicitly lets user target Fifi or Fafa
+PASS 03 UI describes imported file as real prior conversation and canonical fallback
+PASS 04 Fifi TXT import creates Fifi conversation pair
+PASS 05 Fafa TXT import creates Fafa conversation pair
+PASS 06 Fafa label is recognized as assistant
+PASS 07 named human participant is inferred as user side for selected persona
+PASS 08 same file can be imported separately for Fifi and Fafa
+PASS 09 same file reimport for same persona replaces rather than duplicates
+PASS 10 exact imported Fifi prompt returns exact historical reply before canonical
+PASS 11 exact imported Fafa prompt is available independently
+PASS 12 Fifi import never contaminates Fafa
+PASS 13 Fafa import never contaminates Fifi
+PASS 14 contextual imported match carries original language samples and no forced exact reply
+PASS 15 when no topic match exists imported chat still supplies style continuity before canonical
+PASS 16 imported memory instruction explicitly makes canonical fallback
+PASS 17 chat merge does not append default Fifi canonical style over imported context
+PASS 18 worker provider contract prioritizes imported language continuity
+PASS 19 stale factual state is explicitly forbidden from replay
+PASS 20 current runtime intents still bypass imported memory
+PASS 21 hard safety precedence remains documented
+PASS 22 raw import remains encrypted local-store based and no new server import endpoint exists
+PASS 23 013A gallery and 013B voice preference remain present
+COMP-PERSONA-IMPORT-013C harness: 23/23 PASS

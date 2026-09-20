@@ -1,0 +1,29 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001A",
+  "date": "2026-08-23",
+  "parent_baseline": "AI_PROVIDER_OBSERVABILITY_001E_R1",
+  "production_changes": [
+    {
+      "file": "public/assets/companion-ami-knowledge.js",
+      "change": "Adds lazy source-bound owner-library retrieval over JSON_001–007, bilingual query expansion, page-level evidence and merged source registry."
+    },
+    {
+      "file": "public/index.html",
+      "change": "Updates Ami knowledge cache token to clinic-kb-runtime-005-owner-library-001a."
+    },
+    {
+      "file": "worker/index.js",
+      "change": "Expands Ami source catalog cap to 220, preserves longer citations, adds owner-library provenance/safety prompt contract, and current-law search sensitivity."
+    },
+    {
+      "file": "public/assets/ami-owner-library-v1/**",
+      "change": "Derived runtime manifest, lexical buckets, integrity record, and on-demand full-text shards from canonical JSON_001–007."
+    }
+  ],
+  "database_changes": false,
+  "rls_changes": false,
+  "auth_changes": false,
+  "secret_changes": false,
+  "provider_router_changes": false,
+  "deployment_performed": false
+}

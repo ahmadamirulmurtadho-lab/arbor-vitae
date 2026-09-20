@@ -1,0 +1,20 @@
+{
+  "package": "UX_CLASSIC_PERSONA_001",
+  "date": "2026-08-21",
+  "parent_sha256": "627cf887230a65e88721d5ba6eb6bfa8c728480d4106c1a114c8342d75dc657e",
+  "scope": ["BUG-AMI-MOB-001", "UI-TYPE-001", "UX-PERSONA-001"],
+  "changed_production_files": [
+    "public/index.html",
+    "public/assets/acms-classic-typeface.css",
+    "public/assets/companion-ami-chat.js",
+    "public/assets/companion-chat.css",
+    "public/assets/companion-fifi-generic-engine.js",
+    "public/assets/companion-chat.js",
+    "worker/index.js"
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "invite_change": false,
+  "deployment_performed": false,
+  "runtime_mobile_qa": "NOT_RUN"
+}

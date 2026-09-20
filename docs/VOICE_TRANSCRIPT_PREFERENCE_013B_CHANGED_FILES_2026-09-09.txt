@@ -1,0 +1,6 @@
+CURRENT_RELEASE.md
+tests/VOICE_TRANSCRIPT_PREFERENCE_013B_harness.mjs
+docs/CHANGE_VOICE_TRANSCRIPT_PREFERENCE_013B_2026-09-09.md
+docs/QA_VOICE_TRANSCRIPT_PREFERENCE_013B_2026-09-09.md
+public/assets/companion-ephemeral-media.js
+public/assets/styles.css

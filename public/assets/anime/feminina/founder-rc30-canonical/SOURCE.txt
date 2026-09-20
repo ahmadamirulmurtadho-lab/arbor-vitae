@@ -1,0 +1,12 @@
+ACMS Feminina Founder Canonical Reference
+Date: 2026-08-14
+Source ZIP supplied by Founder: UPLOAD_INI_KE_CLOUDFLARE_ACMS_v1.6.0-alpha5_R7_FIX9_RC30_TRUSTED_DEVICE_UNIFIED_BOOT_SETTINGS_UX(1).zip
+
+Canonical runtime frames are byte-identical copies of the Founder-supplied RC30 turnaround assets:
+- feminina_front.png: SHA-256 63b2e32e49e124197fb1b410f8d2d3c159d9ebe868bc6e29922b6cd7f994e97b
+- feminina_right.png: SHA-256 3eb3c8c377ef8a615c5ad8cbad19e9aae513440402980383674dc041d5a0da09
+- feminina_back.png: SHA-256 67d703ff47e8f86108268e9db324b3fb87d18fcd9a2575be83b3c73e169d576a
+- feminina_left.png: SHA-256 b1a0fb12b24aff83a900e6f8c58f90b488befae756dc815e5a9963fc4c7395f5
+
+feminina_preview.webp is a downsampled WebP derivative of feminina_front.png for Login/Settings selector display only.
+The legacy assets/anime/feminina/login-preview.webp depicts an older doctor-coat model and is not used by RC32A-R2 active Feminina selector/runtime fallback paths.

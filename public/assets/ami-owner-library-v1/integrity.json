@@ -1,0 +1,181 @@
+{
+  "version": "ami-owner-library-runtime-001b-transparent-locator-integrity",
+  "source_count": 373,
+  "page_records": 60785,
+  "text_chars": 109059482,
+  "visual_pending_pages": 6411,
+  "manifest_sha256": "d62c7a20460529c03ba801e768bc8523d8dea4a99fbae5768ac5f299ea932ff3",
+  "term_bucket_sha256": {
+    "b00": "a63b312f090a531868aea2239fbfb98e130f8119beb15fcc59ae9dddda0d5e13",
+    "b01": "4707dd2703e046af4de3d4beba8e508475cc10317f537426d2a9574edc1004e9",
+    "b02": "df33654032958c6f67575af0ce711c23d2562a71e7404a8d7e8b21c408276cac",
+    "b03": "4f814092dec3b2bdcc9dad29e9279337a9be1a64934ca09d0513d32565fa3715",
+    "b04": "0d272478f6014558498c050f1101b59fde24829eee882599be84a7def9a751db",
+    "b05": "186c5abbc88dca44d9fbcd1b3305c344e7fb2b9886795c3de38e0b28593007b3",
+    "b06": "e7ce29f0f1b182793fef5db7d5eae4ca02374c3a5a5f49be473efb6d46b1bebd",
+    "b07": "a94150079534e12bb2c5c5001629326efe0542c2438a8d8fe7553e4ee1c688c6",
+    "b08": "eaeded520807e307c6ea33013c5e3c03ea6626571eb8787bf8e72f84db4d55aa",
+    "b09": "301987cb830a9ca2db0937dc4000f8e2b8e219af21d45cd3b03268e990ee3155",
+    "b10": "eccc751daafdd2f93f3a33ee8d6d27a8df3dd3d7eb033a918ffacc12ea01d336",
+    "b11": "28cab20ba4644e5f83775fd1641267164c92061b552430778af758fa730c0d38",
+    "b12": "84605d190eafa183c5ba35050996c6d222e21f5ad0ac53fc822fa5ed6afd3b66",
+    "b13": "957942aa9cb467db747d4bb4117e045cb959191b8798312af6601d01af9bfae3",
+    "b14": "594d7695a1519a141e089e755826165c9169b78ee58ae2f3436f02aa19c5714f",
+    "b15": "17069667e365a6acf4bb0fc6bf15e3f598ddbb45d374dd7dd82176935a403625",
+    "b16": "d7885bcea30f27e98a025868e636be4a17740b40de6da405abd23a722ea2f126",
+    "b17": "1f3d3bfa7f2e7107eecb9393672b084975cf653fde32e984b6f32e59357b7990",
+    "b18": "9671185be7b472a3156b8854b1486dcc55f3e34ded5e76940d19637412de2d20",
+    "b19": "c1c77fd38bd0c2a10f915babaadc23adc5e94bf1d23d2df8c4f4bfcca84c0b7e",
+    "b20": "f7ada3f28089b60b98fb7ad0f3d2577d22fdf622b9c9da51e9081529b3cde67b",
+    "b21": "4920b89e301175abd2a54a43c0e05182d244a51806477265e076dddaf82b2acd",
+    "b22": "f8a026f6803fb334246aa8354371789b987e7d4e6740b9ebaff3b12ddd0155b6",
+    "b23": "c1134af779f7fbeba0e306b2632f859db1f4faa8b5eb4d4c66625571454be870",
+    "b24": "936e01bb41c68e2dbb5e3e9253d0bb9c0b609cb4c8a21f15bd064784656a016a",
+    "b25": "a177d1693d73efc08d39342dfb309e759fa3da5b7615b171f5f5c2c49ff18c60",
+    "b26": "1d423260868fcc9c51f6ee50645e720dd3c77e954c4ac1077427d1f274435ca8",
+    "b27": "50da84844a097aa7212f4f368a8bdec5c76ff20cef4b05f9674d8880933f6e40",
+    "b28": "2d27090d61f592890027b5bec67e827a3eb75f43ffdf6bc40f44452b79eb6f54",
+    "b29": "04bd06a3b8414d91701f758158effd69dab2d24c7cdd961f8273756f6edf7268",
+    "b30": "5dd993b757cb5305bdca720e120cae6f9355c78bca52a445866d11e69c727f40",
+    "b31": "fd240bf2fd28176ced72377ed541f759b07ff7dc714dc56f7f4123a0ad4e25b7",
+    "b32": "32cd31c23848f6a4762598954a1234de91f874a0275326b3e56b1f529dd8cab4",
+    "b33": "19d5336fd07e501ee0a5cd066c7b71f2d5251e1ceeaed2a21c57f8beeeeb0950",
+    "b34": "a5a9c1539d9e23a0bc15f3ecfe5c6e070167212b551ca10466570565317f34bb",
+    "b35": "1955b9e76f52adffedecd60b894bd9fbddde3e3478c335ea81211943807a133b",
+    "b36": "60e5e41cd81b9b42741f4f6e1f472dcd771b80c8c2abac0fb92b610a9c6da326",
+    "b37": "077e458ed52401c69aae0ee6992f686c9a335f1716e3ab22d1f18f754bf2c101",
+    "b38": "116fb7aa59ae93359ab025a0091ea89a5d42802585cade4a9432a8db622b1652",
+    "b39": "360927f225707158811f7649a899cbb99621e96593a3c2c2148a10b3e5452a45",
+    "b40": "8b90f17b318e0db71978db12f7a71e7e4a93814d2ca5c87bdf8bca8446f0ec3f",
+    "b41": "e85450ec928b92224c6b45a71c154251b22eee7e707f3ed0c5858b4b03ab2716",
+    "b42": "153bfb89e04a20758a511f152b7df97831dea6a86df282e0f4bccfa4c3cb3cdc",
+    "b43": "c2f3a59c1be90b0740ab1021921ece692f5956f711d748acae8b8a60e4f3b98d",
+    "b44": "b85cec112138fe907829d36246f0199f00b9a8899e614c7daf3b059f2656faf8",
+    "b45": "b9413603f90a9412c06810357fe6c09ccc4d07649971266d92c02539c2e293d4",
+    "b46": "b6ef4f9726630efc5c546c7ce268998a8190a47bbca97581e717d92bc9830b6e",
+    "b47": "795cda0c5378d9eb74a97b70b5d070d5c952bf9ce32194846b893ea46205e162",
+    "b48": "225c3790636f3de2a6eb9bc4eb65e1cd8242ccf0a674b660d45b82ead017c429",
+    "b49": "9f888e2cb46115f639951343ed7f27982820bd61875c67a6f0404598c0b214cd",
+    "b50": "4f1dcc95e542ad62be5432fb6b7fea8817c2541f9b515b039886b81745e184e7",
+    "b51": "1f055f1dce65c189cf561780223b063a26093cca35dc6b441f1fbe3a5210b29c",
+    "b52": "d4dd949bd61967e9c9ee82c6871ea8c2bdc7f295300b442f775abba73f916904",
+    "b53": "4a1a3f737d6360c4f17f4265a327419d9e2f4e9c45d98d55c20055309487c88e",
+    "b54": "d99924dc83e5455bdeffa9cf43e0d489641a389c9ac57538825754c0fad345d6",
+    "b55": "ad7f208740469b913d63676f44094e085e847e73eb8a8127a03f8b78304cc978",
+    "b56": "a5a40f2a85a46f46a0ebb7a24f6fd45eca9a4830916b91a70086d8d114d0fa8a",
+    "b57": "b6874d92b59c4e702be2cb4683ec9928e4d0d456fcf2f580d136d30134f8dc4e",
+    "b58": "3a3fa0df4ddeac5444b4671ac8a27f3abf9cd29115ad9168a9d68d611b3c5b6c",
+    "b59": "850691646de68485f0096ca1523a655ac91d54a6b8cef31c0562dee215436002",
+    "b60": "75fa0b28520c34a06e6112f8b5857f4b53472abee1085c5d2e1745a2a7f3488c",
+    "b61": "28ef7894c59ef7d99231611928eec944f6593d73226a517fd75bf695d28551d1",
+    "b62": "ffb676ff8b5f0039eafbda64290d823defe1f5600cfe6e73ca8081f38f9fa310",
+    "b63": "91b8a0c37413a14b710d61310287dc08f3a2a592506e6e52f3b4a93f09875704"
+  },
+  "source_libraries": [
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_001",
+      "source_count": 45,
+      "page_records": 4931,
+      "text_chars": 7540671,
+      "zip_sha256": "f9beb848aa7224cea86f25c238a23852d37d8b2d5c8370ce71feb9e04ba7c859"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_002",
+      "source_count": 13,
+      "page_records": 2160,
+      "text_chars": 4734246,
+      "zip_sha256": "023bec821eb47be369c0043c56fe20d38512f086cb9f721d837cc77b96b9c422"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_003",
+      "source_count": 33,
+      "page_records": 1323,
+      "text_chars": 275890,
+      "zip_sha256": "104ce7fd3a31ca019f60cf4793b4a87345f80e2b72469082b9bd95607ac594af"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_004",
+      "source_count": 16,
+      "page_records": 676,
+      "text_chars": 271441,
+      "zip_sha256": "5df04974f0019b5d88e031b85e20c60896fe3e7d9869459ec7c40774a2fd7a1a"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_005",
+      "source_count": 14,
+      "page_records": 3246,
+      "text_chars": 5528700,
+      "zip_sha256": "a51998eab7f056a1600b2671d9ae3d72132aeca012f47792f2210fa8a8d0a5eb"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_006",
+      "source_count": 10,
+      "page_records": 2657,
+      "text_chars": 4942454,
+      "zip_sha256": "5a75e7395a0738edecb2818db272712d4025131d681c5f5583305c5017037c9c"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_007",
+      "source_count": 5,
+      "page_records": 2568,
+      "text_chars": 4728400,
+      "zip_sha256": "b3272e8c92acd8675d650c69bcddc172becda47e0974db8355d483dd5d67916b"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_008",
+      "source_count": 4,
+      "page_records": 5280,
+      "text_chars": 16302129,
+      "visual_pending_pages": 66,
+      "zip_sha256": "b626b1ac9a94b59356a75fc2d0028fc578a072f295f9a75a81f0e2992761732c"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_009",
+      "source_count": 110,
+      "page_records": 21575,
+      "text_chars": 49290094,
+      "visual_pending_pages": 1423,
+      "zip_sha256": "d004107a99648d2e134fc15ef3543cfcf3e161fc4691dcaff0131090bcb05b43"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_count": 123,
+      "page_records": 16369,
+      "text_chars": 15445457,
+      "visual_pending_pages": 1100,
+      "zip_sha256": "9b533feb17b0a5641fca6e31e97a8e465e4dcb24bb7c972adb0a868053dc55d7"
+    }
+  ],
+  "cross_library_duplicates_skipped": [
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_009",
+      "source_id": "ADAM1_OTHERS_PPK_PRIMER_EF31D04F",
+      "original_sha256": "ef31d04f3ffeae54ff052b58b9731293ff75af6feed9c0603e3a15b43d0b196c"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_130B3F6910A4D010",
+      "original_sha256": "130b3f6910a4d0107c8a20666a175adaa63ce4dd908358c788a41860ee333105"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_A30312B9953E2254",
+      "original_sha256": "a30312b9953e2254def635a2187adadc9302734ee81375063b8f9e0afb246cba"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_2BC242AC463E54AF",
+      "original_sha256": "2bc242ac463e54af63c9a702ca2deab1a3c9cfe6b35860554548b58d1358854b"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_7D0D3F8537918674",
+      "original_sha256": "7d0d3f85379186744ce7fe2f342d07ee1b2cfb2723f3f81de017ce70b0673dd1"
+    },
+    {
+      "library_id": "AMI_OWNER_LIBRARY_JSON_010",
+      "source_id": "ADAM2_9CBB36053FDA4964",
+      "original_sha256": "9cbb36053fda49649e43603347a02d461428ec6befec63772a4c15b128239c92"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "version": "clinic-kb-install-progress-002-final-consolidated",
+  "generated_at": "2026-08-22",
+  "deployment_gate": "READY_FOR_FOUNDER_DRY_RUN_NO_DEPLOY_EXECUTED",
+  "sources": [
+    {
+      "source_id": "PERMENKES_28_2019_AKG",
+      "title": "Peraturan Menteri Kesehatan Republik Indonesia Nomor 28 Tahun 2019 tentang Angka Kecukupan Gizi yang Dianjurkan untuk Masyarakat Indonesia",
+      "status": "ACTIVE_COMPLETE_TABLE1",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 0,
+      "structured_dataset": "AKG_2019_LAMPIRAN_I_TABLE_1",
+      "structured_row_count": 21,
+      "pregnancy_addition_count": 3,
+      "lactation_addition_count": 2,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "ISI_PIRINGKU_GUIDE",
+      "title": "Panduan Isi Piringku",
+      "status": "ACTIVE_STAGE_C",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 8,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "GUYTON_HALL_12",
+      "title": "Guyton and Hall Textbook of Medical Physiology",
+      "status": "ACTIVE_STAGE_B",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "HARRISON_INFECTIOUS_2010",
+      "title": "Harrison's Infectious Diseases",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 18,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "CDC_YELLOW_BOOK_2018",
+      "title": "CDC Yellow Book 2018: Health Information for International Travel",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "SILBERNAGL_LANG_PATHOPHYS",
+      "title": "Teks & Atlas Berwarna Patofisiologi — Silbernagl & Lang",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 17,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "PRICE_WILSON_6_V1",
+      "title": "Patofisiologi: Konsep Klinis Proses-Proses Penyakit, Edisi 6 Volume 1 — Price & Wilson",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "PRICE_WILSON_6_V2",
+      "title": "Patofisiologi: Konsep Klinis Proses-Proses Penyakit, Edisi 6 Volume 2 — Price & Wilson",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "IPD_FKUI_ED6_2014",
+      "title": "Buku Ajar Ilmu Penyakit Dalam FKUI Edisi VI",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "SILVERTHORN_5",
+      "title": "Human Physiology: An Integrated Approach, 5th Edition — Silverthorn",
+      "status": "ACTIVE_STAGE_B",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 18,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "GANONG_24",
+      "title": "Ganong's Review of Medical Physiology, 24th Edition",
+      "status": "ACTIVE_STAGE_B",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 18,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "SHERWOOD_7",
+      "title": "Human Physiology: From Cells to Systems, 7th Edition — Sherwood",
+      "status": "ACTIVE_STAGE_B",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 20,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "NETTER_NEURO_2002",
+      "title": "Atlas of Neuroanatomy and Neurophysiology — Netter",
+      "status": "ACTIVE_STAGE_C",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 18,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "MARTINI_NATH_9_2012",
+      "title": "Fundamentals of Anatomy & Physiology, 9th Edition — Martini, Nath & Bartholomew",
+      "status": "ACTIVE_STAGE_C",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 20,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "WILLIAMS_HEMATOLOGY_9_2017",
+      "title": "Williams Manual of Hematology, Ninth Edition",
+      "status": "ACTIVE_STAGE_D",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 21,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_001",
+      "title": "Bahan rujukan Ami 001",
+      "status": "ACTIVE_STAGE_C",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 16,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_002",
+      "title": "Bahan rujukan Ami 002",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 4,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_003",
+      "title": "Bahan rujukan Ami 003",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 7,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_004",
+      "title": "Bahan rujukan Ami 004",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 5,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_005",
+      "title": "Bahan rujukan Ami 005",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 7,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_006",
+      "title": "Bahan rujukan Ami 006",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 2,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_007",
+      "title": "Bahan rujukan Ami 007",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 4,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_008",
+      "title": "Bahan rujukan Ami 008",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 3,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "AMI_REF_LECTURE_009",
+      "title": "Bahan rujukan Ami 009",
+      "status": "ACTIVE_PARTIAL",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 3,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    },
+    {
+      "source_id": "WHO_BMI_ADULT",
+      "title": "World Health Organization — Adult BMI classification",
+      "status": "ACTIVE_EXTERNAL_REFERENCE",
+      "runtime_scope": "derived_paraphrased_knowledge",
+      "static_entry_count": 1,
+      "runtime_original_file_included": false,
+      "install_complete_for_release": true
+    }
+  ],
+  "pending_count": 0,
+  "all_required_sources_active": true,
+  "runtime_installation_mode": "derived_paraphrased_source_grounded",
+  "original_source_files_in_runtime": false,
+  "static_knowledge_entry_count": 290,
+  "structured_akg_row_count": 21,
+  "registered_source_count": 25,
+  "represented_source_count": 25,
+  "all_required_sources_represented_in_runtime": true,
+  "final_consolidation_qa": {
+    "status": "PASS",
+    "date": "2026-08-22",
+    "final_harness": "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs",
+    "final_result": "63/63 PASS",
+    "source_coverage_harness": "AMI_CLINIC_KB_002_SOURCE_COVERAGE_harness.mjs",
+    "source_coverage_result": "1172/1172 PASS",
+    "stage_a_personal_health": "14/14 PASS",
+    "stage_a_contract": "16/16 PASS",
+    "stage_b_physiology": "13/13 PASS",
+    "stage_c_anatomy_nutrition": "9/9 PASS",
+    "stage_d_clinical": "15/15 PASS",
+    "quota_local_fallback": "16/16 PASS"
+  },
+  "founder_supplied_source_count": 24,
+  "external_verified_reference_count": 1
+}

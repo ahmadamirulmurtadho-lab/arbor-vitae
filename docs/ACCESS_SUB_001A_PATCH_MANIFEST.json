@@ -1,0 +1,50 @@
+{
+  "work_package": "ACCESS-SUB-001A",
+  "title": "Registration + Access Gate",
+  "date": "2026-08-24",
+  "baseline_package": "HCMS_UX_COMP_003_CENTER_CONTROL_WAKE_HIERARCHY_CORRECTIVE_CANDIDATE_2026-08-24.zip",
+  "baseline_sha256": "2f0cf634df6cb58254d350fb58c687ea73160cf83e2e54bd4bc36a4ef9d6a17d",
+  "production_files": [
+    {
+      "file": "public/index.html",
+      "baseline_sha256": "7aabf12480ab73f4ddc962f4eb3deb325c63ce7c1eabc9f73708d81fb0292185",
+      "candidate_sha256": "f920b51d4d3adebf219b15aca0ea9d9eaac91ae9c9cb92d2a78e30b971cb5ef6",
+      "status": "modified"
+    },
+    {
+      "file": "public/assets/app.js",
+      "baseline_sha256": "690149ed956183cd47eafeaa743ea4ee779d2dc0dce501074ef4d7265fc7ede8",
+      "candidate_sha256": "10463637a52e185e18c51cd2a4c956ccf594d6c7b5e9b8c72d0245303943664d",
+      "status": "modified"
+    },
+    {
+      "file": "public/assets/access-subscription.css",
+      "baseline_sha256": null,
+      "candidate_sha256": "78efd65a22ad5a6af244b3a86c998482bbfaecba0c9ff8c02cb7ecf40066e019",
+      "status": "new"
+    },
+    {
+      "file": "worker/index.js",
+      "baseline_sha256": "496ab471982606467375977fd9ebc7c846acb64eec201aaaaaadf60b99ade9cc",
+      "candidate_sha256": "c38b999235e6e6fc00aeb9e593326911b7710238b2cb607a97b53cb8a4186cac",
+      "status": "modified"
+    },
+    {
+      "file": "worker/recovery-auth.js",
+      "baseline_sha256": "3b94b9398c2f028b014f233aa8d3efe601f1dae38e5f796df19a0c30a298b713",
+      "candidate_sha256": "b64d6ff5b7ed4d7715955a67e6fe936246f3163617928f38167ac2c3a1fd69ea",
+      "status": "modified"
+    },
+    {
+      "file": "wrangler.jsonc",
+      "baseline_sha256": "d7845b7ca3b1607d4d16a36c886f1a030e0049dc6a6a86445aeb9bc8abfad0fc",
+      "candidate_sha256": "99b0b556b7e9a9d8f3cbd7adf3cfd3e50751b22deeb62feb2ebcd1f917c76f4e",
+      "status": "modified"
+    }
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "storage_impact": "private R2 access entitlement JSON only",
+  "auth_impact": "additive self-registration + access gate",
+  "rollback": "restore exact UX-COMP-003 baseline; do not delete real user entitlement records blindly"
+}

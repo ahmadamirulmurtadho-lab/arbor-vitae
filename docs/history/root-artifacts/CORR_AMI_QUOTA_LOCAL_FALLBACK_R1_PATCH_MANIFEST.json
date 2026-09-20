@@ -1,0 +1,33 @@
+{
+  "id": "CORR-AMI-QUOTA-LOCAL-FALLBACK-R1",
+  "date": "2026-08-22",
+  "parent_candidate": "ACMS_HCMS_CLINIC_EDU_SYSTEM_MAINTAINER_P1_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "96fd430b19f04feacfdde27dca856b3e89f8ccc5d38cdbae9410bc1d12d5976a",
+  "finding_id": "BUG-AMI-215",
+  "priority": "HIGH",
+  "runtime_changes": [
+    {
+      "file": "public/assets/companion-ami-chat.js",
+      "sha256": "a7eb641d47110efb88624439cec5ef6d08ee3a7e2e148ca05bbc7fb2afca8a7e",
+      "purpose": "Local knowledge/casual fallback on Gemini 429 or temporary provider outage."
+    },
+    {
+      "file": "public/index.html",
+      "sha256": "87924116324d25a5a626eb492398e99a722a17051e15021eeba5b467bfff8184",
+      "purpose": "Cache-bust corrected Ami chat asset."
+    }
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "new_provider": false,
+  "deployment_performed": false,
+  "qa": {
+    "corrective": "16/16 PASS",
+    "clinic_edu_maintainer": "30/30 PASS",
+    "ux_classic": "18/18 PASS",
+    "remove_radio": "17/17 PASS",
+    "inline_personalization": "21/21 PASS",
+    "invite": "PASS",
+    "capability_unblock": "PASS"
+  }
+}

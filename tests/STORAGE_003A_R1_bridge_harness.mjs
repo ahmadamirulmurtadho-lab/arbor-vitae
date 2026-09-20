@@ -1,0 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const app=fs.readFileSync(path.join(root,"public/assets/app.js"),"utf8");
+const storage=fs.readFileSync(path.join(root,"public/assets/system-maintainer-storage-health.js"),"utf8");
+const html=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
+let n=0; const check=(c,m)=>{assert.ok(c,m);n++;console.log(`PASS — ${m}`)};
+check(app.includes("window.ACMS_APP_BRIDGE=Object.freeze"),"app exports canonical ACMS_APP_BRIDGE");
+check(app.includes("requestAIMaintainer,"),"canonical app bridge exports requestAIMaintainer");
+check(storage.includes("const bridge=window.ACMS_APP_BRIDGE"),"Storage Health consumes canonical app bridge");
+check(!storage.includes("ACMSAIMaintainerBridge"),"obsolete nonexistent bridge name is absent");
+check(html.indexOf("./assets/app.js?")<html.indexOf("./assets/system-maintainer-storage-health.js?"),"app bridge script loads before Storage Health module");
+check(storage.includes("(HTTP ${response.status})"),"HTTP response status is surfaced for live diagnosis");
+console.log(`STORAGE-003A-R1 bridge regression: ${n}/${n} PASS`);

@@ -1,0 +1,54 @@
+{
+  "work_package": "AI_PROVIDER_RESILIENCE_001C",
+  "date": "2026-08-23",
+  "parent": "PRIV-AI-001",
+  "parent_sha256": "5221dc90e4d56d80b159c56f83ca1024394e49b21dbf6d010aba87be1fa6bf04",
+  "routing_change": false,
+  "database_change": false,
+  "mistral_user_traffic_enabled": false,
+  "mistral_shadow_probe_enabled": true,
+  "required_secret": "MISTRAL_API_KEY",
+  "secret_embedded_in_artifact": false,
+  "files": [
+    {
+      "path": "worker/ai/providers/mistral.js",
+      "sha256": "9a45dea82eb140c9530dd16f4b9d771d56b77e5bb21da8608937a519a9944bd6",
+      "bytes": 9533
+    },
+    {
+      "path": "worker/ai/provider-contract.js",
+      "sha256": "03680f74d196290b00d680b605c895c7326e4792ec8385334691d49f3c1475cb",
+      "bytes": 14261
+    },
+    {
+      "path": "worker/index.js",
+      "sha256": "4098b4f84cda350dd6e27bdbe833a27ac060ef4f4fd586faaf42502de7165b59",
+      "bytes": 114377
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha256": "d7845b7ca3b1607d4d16a36c886f1a030e0049dc6a6a86445aeb9bc8abfad0fc",
+      "bytes": 973
+    },
+    {
+      "path": "tests/AI_PROVIDER_RESILIENCE_001C_harness.mjs",
+      "sha256": "edaca7a943817a70c6e4c0e2796c12cd427ebea429dc36b72e44ef03a8cb5871",
+      "bytes": 12646
+    },
+    {
+      "path": "tests/AI_PROVIDER_RESILIENCE_001B_harness.mjs",
+      "sha256": "78a4b1916cecdd85364e3455a5075fd85b8f09769810a8fb8e379ca27f5de248",
+      "bytes": 11145
+    },
+    {
+      "path": "AI_PROVIDER_RESILIENCE_001C_QA_2026-08-23.md",
+      "sha256": "b3b4208246ed5fa99e240e04459b86dc0f23ec4a65af29045ff7a5eaf2d954eb",
+      "bytes": 5181
+    },
+    {
+      "path": "AI_PROVIDER_RESILIENCE_001C_RELEASE_2026-08-23.md",
+      "sha256": "dd43ba1093faa54cf721b30c7cb96a9f7848b8c36b8a0662cff6a77d5c0f3b8b",
+      "bytes": 2650
+    }
+  ]
+}

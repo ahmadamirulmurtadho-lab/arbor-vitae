@@ -1,0 +1,19 @@
+{
+  "change_id": "UX-MAINT-001",
+  "title": "System Maintainer Card Navigation",
+  "date": "2026-08-24",
+  "baseline_zip": "HCMS_SUBSCRIPTION_001C_ACTIVATION_POLICY_REVIEW_ACCESS_LIFECYCLE_CANDIDATE_2026-08-24.zip",
+  "baseline_sha256": "4a67d52da9b9c606531239f90d2702a1fc6021d889c656c83820ec187f7ac77d",
+  "production_files_modified": [
+    "public/index.html",
+    "public/assets/styles.css"
+  ],
+  "production_runtime_js_modified": false,
+  "worker_modified": false,
+  "database_modified": false,
+  "rls_modified": false,
+  "storage_contract_modified": false,
+  "deployment_performed": false,
+  "targeted_qa": "41/41 PASS",
+  "browser_visual_qa": "NOT RUN / ENVIRONMENT TIMEOUT"
+}

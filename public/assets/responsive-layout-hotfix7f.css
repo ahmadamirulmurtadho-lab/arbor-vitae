@@ -1,0 +1,285 @@
+/*
+ * ACMS R7 HOTFIX7-F — responsive application parity.
+ * Desktop behaviour remains desktop-like from 900px viewport upward,
+ * including coarse-pointer "Desktop site" browser mode.
+ */
+
+/* Desktop settings safe spacing when sidebar is collapsed. */
+@media screen and (min-width: 900px) {
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed .main {
+    box-sizing: border-box !important;
+    padding-left: clamp(82px, 7.2vw, 118px) !important;
+    padding-right: clamp(20px, 2.6vw, 38px) !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed .workspace-header {
+    padding-left: clamp(24px, 2.4vw, 38px) !important;
+    padding-right: clamp(18px, 2vw, 32px) !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed #tab-settings .settings-grid,
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed #tab-settings .settings-intro-row {
+    margin-left: clamp(10px, 1.3vw, 20px) !important;
+    margin-right: clamp(8px, 1vw, 16px) !important;
+    max-width: calc(100% - clamp(18px, 2.3vw, 36px)) !important;
+  }
+
+  body:not(.focus-background-mode):not(.printing-report)
+  .app.sidebar-collapsed #tab-settings .personalization-panel {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  /* Papan Fokus stays maximum 2 columns on desktop. */
+  #focusBoard .focus-notes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/*
+ * Browser mobile "Desktop site" commonly exposes ~900–980 CSS px.
+ * Re-enable the real desktop navigation there, but shrink its geometry.
+ */
+@media screen and (min-width: 900px) and (max-width: 980px) {
+  :root {
+    --sidebar-width: clamp(214px, 23vw, 236px) !important;
+  }
+
+  .topbar,
+  .tabs {
+    display: none !important;
+  }
+
+  .desktop-sidebar {
+    display: block !important;
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    z-index: 80 !important;
+    width: var(--sidebar-width) !important;
+    padding: 9px !important;
+    overflow: hidden !important;
+  }
+
+  .desktop-sidebar-inner {
+    height: 100% !important;
+    display: grid !important;
+    grid-template-rows: auto auto 1fr auto !important;
+    gap: 8px !important;
+  }
+
+  .sidebar-brand-card {
+    grid-template-columns: 42px minmax(0,1fr) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    border-radius: 13px !important;
+  }
+
+  .sidebar-brand-mark-wrap {
+    width: 42px !important;
+    height: 49px !important;
+    border-radius: 11px !important;
+  }
+
+  .sidebar-brand-title { font-size: .86rem !important; }
+  .sidebar-brand-subtitle { font-size: .68rem !important; }
+
+  .sidebar-nav { gap: 5px !important; }
+  .sidebar-tab-button {
+    padding: 7px 9px !important;
+    min-height: 35px !important;
+    font-size: .76rem !important;
+    border-radius: 9px !important;
+  }
+
+  .sidebar-footer {
+    gap: 6px !important;
+    padding: 8px !important;
+    border-radius: 11px !important;
+  }
+
+  .sidebar-user-email { font-size: .68rem !important; }
+  .sidebar-footer-actions { gap: 5px !important; }
+  .sidebar-footer-actions .button { padding: 6px 7px !important; font-size: .70rem !important; }
+
+  body:not(.focus-background-mode) .app:not(.sidebar-collapsed) .main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px 12px 24px calc(var(--sidebar-width) + 12px) !important;
+    box-sizing: border-box !important;
+  }
+
+  body:not(.focus-background-mode) .app.sidebar-collapsed .main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px 14px 24px 72px !important;
+    box-sizing: border-box !important;
+  }
+
+  .workspace-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 45 !important;
+    padding-top: 8px !important;
+    padding-bottom: 9px !important;
+  }
+
+  .app.sidebar-collapsed .desktop-sidebar {
+    display: block !important;
+    width: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .app.sidebar-collapsed .sidebar-flyout-toggle {
+    display: inline-flex !important;
+    z-index: 410 !important;
+    left: 6px !important;
+    top: 8px !important;
+    min-width: 39px !important;
+    padding: 6px 8px !important;
+  }
+
+  .panel {
+    min-width: 0 !important;
+  }
+
+  .settings-grid,
+  .personalization-grid,
+  .personalization-assets-grid,
+  .dashboard-grid,
+  .chart-grid {
+    min-width: 0 !important;
+  }
+
+  html, body, #appView, .app, .main {
+    max-width: 100vw !important;
+  }
+
+  body {
+    overflow-x: hidden !important;
+  }
+}
+
+/* Regular mobile remains mobile behaviour. */
+@media screen and (max-width: 899px) {
+  #focusBoard .focus-notes-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* Corrective1 — regular mobile must inherit HOTFIX6-style single-column flow.
+   New A–K layers may not force desktop geometry or page-level x overflow. */
+@media screen and (max-width: 899px) {
+  html,
+  body,
+  #appView,
+  .app,
+  .main,
+  .workspace-header,
+  .tab-panel,
+  .panel,
+  .dashboard-core-analytics,
+  .dashboard-details {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  html,
+  body {
+    overflow-x: clip !important;
+  }
+
+  #appView .main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  #appAnimeRail {
+    display: none !important;
+  }
+
+  .dashboard-core-analytics .chart-grid,
+  .dashboard-bottom-grid,
+  .dashboard-lower-section,
+  .summary-grid,
+  .account-card-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .dashboard-core-analytics :is(.panel,.chart-box),
+  .dashboard-details :is(.panel,.summary-card,.account-card) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .dashboard-chart-mode-toggle {
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  .dashboard-chart-mode-toggle .button {
+    min-width: 0 !important;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  #appView .main {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .workspace-header,
+  .panel {
+    border-radius: 12px !important;
+  }
+}
+
+/* FIX9 Stage 4 — authenticated mobile spacing only. */
+@media screen and (max-width:760px) {
+  #appView :is(input:not([type="checkbox"]):not([type="radio"]),select) {
+    min-height:44px;
+    padding-left:14px;
+    padding-right:14px;
+  }
+  #appView textarea { min-height:96px; padding:12px 14px; }
+  #appView :is(.form-actions,.table-toolbar,.settings-actions,.account-actions,.report-actions,.modal-actions) .button,
+  #appView :is(.period-arrow,.current-period-button,.period-change-segment),
+  #appView .focus-toolbar .button,
+  #appView .focus-note-actions .button { min-height:44px; }
+}
+@media screen and (max-width:650px) {
+  #focusBoard :is(.focus-toolbar,.focus-load-state,.focus-notes-grid,.focus-empty-state) { margin-left:12px; margin-right:12px; }
+}
+
+
+/* RC33 — Mobile Login primary action parity with desktop premium button.
+ * Short mobile layouts may compress surrounding spacing, never the primary touch target. */
+@media screen and (max-width:919px) {
+  #loginView #loginButton.button.primary.wide {
+    min-height:50px !important;
+    margin-top:8px !important;
+    padding:10px 13px !important;
+    color:#fff !important;
+    background:linear-gradient(180deg,#1a1a1a 0%,#070707 100%) !important;
+    border:1px solid #050505 !important;
+    border-radius:13px !important;
+    box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12) !important;
+    font-weight:800 !important;
+    letter-spacing:.005em !important;
+  }
+  #loginView #loginButton.button.primary.wide:hover,
+  #loginView #loginButton.button.primary.wide:focus-visible {
+    background:linear-gradient(180deg,#292929 0%,#111 100%) !important;
+    border-color:rgba(174,137,68,.70) !important;
+    box-shadow:0 12px 28px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.14) !important;
+  }
+}

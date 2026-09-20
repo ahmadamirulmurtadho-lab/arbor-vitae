@@ -1,0 +1,1494 @@
+{
+  "version": "clinic-kb-002-physiology-core-stage-b",
+  "generated_at": "2026-08-22",
+  "scope": "Physiology foundation: Guyton, Ganong, Silverthorn, Sherwood",
+  "source_bound": true,
+  "entries": [
+    {
+      "id": "guyton12-001",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Homeostasis dan integrasi tubuh",
+      "claim": "Homeostasis mempertahankan kestabilan lingkungan internal melalui koordinasi fungsi sel, jaringan, dan organ; gangguan mekanisme ini berperan dalam keadaan penyakit.",
+      "keywords": [
+        "homeostasis",
+        "lingkungan internal",
+        "feedback",
+        "fisiologi dasar"
+      ],
+      "tags": [
+        "homeostasis",
+        "general"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-002",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Transport membran",
+      "claim": "Perpindahan zat melintasi membran sel melibatkan difusi, osmosis, serta transport yang menggunakan protein membran dan dapat memerlukan energi.",
+      "keywords": [
+        "membran",
+        "difusi",
+        "osmosis",
+        "transport aktif",
+        "transport pasif"
+      ],
+      "tags": [
+        "cell",
+        "membrane"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-003",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Potensial membran dan potensial aksi",
+      "claim": "Perbedaan distribusi ion dan permeabilitas membran membentuk potensial membran; perubahan permeabilitas ion dapat menghasilkan potensial aksi pada jaringan peka rangsang.",
+      "keywords": [
+        "potensial membran",
+        "potensial aksi",
+        "natrium",
+        "kalium",
+        "ion"
+      ],
+      "tags": [
+        "neuro",
+        "cell"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-004",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Kontraksi otot rangka",
+      "claim": "Kontraksi otot rangka bergantung pada interaksi aktin-miosin yang dikendalikan oleh kalsium dan membutuhkan energi dari ATP.",
+      "keywords": [
+        "otot rangka",
+        "aktin",
+        "miosin",
+        "kalsium",
+        "atp",
+        "kontraksi"
+      ],
+      "tags": [
+        "muscle"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-005",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Jantung sebagai pompa",
+      "claim": "Jantung menghasilkan aliran darah melalui siklus pengisian dan pengosongan ventrikel; curah jantung ditentukan oleh frekuensi jantung dan volume sekuncup.",
+      "keywords": [
+        "jantung",
+        "curah jantung",
+        "cardiac output",
+        "stroke volume",
+        "heart rate"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-006",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Sirkulasi dan tekanan darah",
+      "claim": "Aliran darah ditentukan oleh gradien tekanan dan resistensi vaskular, dengan arteriol berperan besar dalam pengaturan resistensi perifer dan distribusi aliran jaringan.",
+      "keywords": [
+        "tekanan darah",
+        "resistensi vaskular",
+        "arteriol",
+        "aliran darah"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-007",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Pertukaran kapiler dan limfe",
+      "claim": "Kapiler merupakan lokasi utama pertukaran cairan dan zat terlarut antara darah dan jaringan, sedangkan sistem limfatik mengembalikan kelebihan cairan interstisial ke sirkulasi.",
+      "keywords": [
+        "kapiler",
+        "limfe",
+        "cairan interstisial",
+        "edema",
+        "pertukaran"
+      ],
+      "tags": [
+        "cardiovascular",
+        "lymphatic"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-008",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Filtrasi ginjal",
+      "claim": "Ginjal membentuk urin melalui filtrasi glomerulus, reabsorpsi tubulus, dan sekresi tubulus sambil mengatur komposisi cairan tubuh.",
+      "keywords": [
+        "ginjal",
+        "gfr",
+        "filtrasi glomerulus",
+        "reabsorpsi",
+        "sekresi"
+      ],
+      "tags": [
+        "renal"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-009",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Konsentrasi urin dan air tubuh",
+      "claim": "Kemampuan ginjal memekatkan atau mengencerkan urin berperan mempertahankan osmolaritas dan keseimbangan air tubuh.",
+      "keywords": [
+        "urin pekat",
+        "urin encer",
+        "osmolaritas",
+        "air tubuh",
+        "adh"
+      ],
+      "tags": [
+        "renal",
+        "fluid"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-010",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Keseimbangan asam basa",
+      "claim": "Keseimbangan asam-basa dipertahankan melalui sistem buffer, pengaturan ventilasi oleh paru, dan pengaturan ion hidrogen serta bikarbonat oleh ginjal.",
+      "keywords": [
+        "asam basa",
+        "ph",
+        "bikarbonat",
+        "buffer",
+        "paru",
+        "ginjal"
+      ],
+      "tags": [
+        "acid-base"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-011",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Ventilasi dan pertukaran gas",
+      "claim": "Ventilasi menggerakkan udara ke dan dari alveolus, sedangkan pertukaran oksigen dan karbon dioksida bergantung pada gradien tekanan parsial dan karakter membran respirasi.",
+      "keywords": [
+        "ventilasi",
+        "alveolus",
+        "oksigen",
+        "karbon dioksida",
+        "pertukaran gas"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-012",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Transport oksigen",
+      "claim": "Sebagian besar oksigen darah diangkut terikat hemoglobin, dan pelepasan oksigen ke jaringan dipengaruhi oleh tekanan parsial serta kondisi lokal jaringan.",
+      "keywords": [
+        "hemoglobin",
+        "oksigen",
+        "kurva disosiasi",
+        "po2"
+      ],
+      "tags": [
+        "respiratory",
+        "blood"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-013",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Motilitas dan absorpsi gastrointestinal",
+      "claim": "Saluran cerna mengoordinasikan motilitas, sekresi, pencernaan, dan absorpsi untuk memindahkan zat gizi dari lumen ke lingkungan internal.",
+      "keywords": [
+        "gastrointestinal",
+        "motilitas",
+        "pencernaan",
+        "absorpsi",
+        "sekresi"
+      ],
+      "tags": [
+        "gastrointestinal"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-014",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Metabolisme dan suhu tubuh",
+      "claim": "Keseimbangan energi mencerminkan hubungan antara asupan, penyimpanan, dan pengeluaran energi; produksi serta kehilangan panas ikut menentukan suhu tubuh.",
+      "keywords": [
+        "metabolisme",
+        "energi",
+        "suhu tubuh",
+        "termoregulasi"
+      ],
+      "tags": [
+        "metabolism"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-015",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Sistem endokrin",
+      "claim": "Hormon mengoordinasikan fungsi organ melalui reseptor spesifik dan mekanisme umpan balik, termasuk pengaturan metabolisme, pertumbuhan, dan reproduksi.",
+      "keywords": [
+        "endokrin",
+        "hormon",
+        "reseptor",
+        "umpan balik",
+        "hipofisis"
+      ],
+      "tags": [
+        "endocrine"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "guyton12-016",
+      "source_id": "GUYTON_HALL_12",
+      "source_type": "textbook",
+      "page": null,
+      "title": "Sistem saraf dan refleks",
+      "claim": "Sistem saraf menerima informasi sensorik, mengintegrasikannya di sistem saraf pusat, lalu menghasilkan keluaran motorik dan otonom untuk mempertahankan fungsi tubuh.",
+      "keywords": [
+        "sistem saraf",
+        "sensorik",
+        "motorik",
+        "refleks",
+        "otonom"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Guyton & Hall, edisi ke-12 (2011)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-001",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 14,
+      "title": "Kompartemen cairan tubuh",
+      "claim": "Cairan tubuh terbagi ke kompartemen intrasel dan ekstrasel dengan distribusi elektrolit yang berbeda; pemisahan ini penting bagi fungsi sel dan organ.",
+      "keywords": [
+        "cairan tubuh",
+        "intrasel",
+        "ekstrasel",
+        "elektrolit"
+      ],
+      "tags": [
+        "cell",
+        "fluid"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-002",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 17,
+      "title": "pH dan buffer fisiologis",
+      "claim": "pH plasma dipertahankan dalam rentang sempit oleh sistem buffer; paru dan ginjal berperan penting dalam pengaturan keseimbangan asam-basa.",
+      "keywords": [
+        "ph",
+        "buffer",
+        "asam basa",
+        "bikarbonat"
+      ],
+      "tags": [
+        "acid-base"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-003",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 67,
+      "title": "Imunitas dan inflamasi",
+      "claim": "Respons imun mencakup komponen bawaan dan didapat, sedangkan inflamasi mengoordinasikan sel serta mediator untuk merespons infeksi atau kerusakan jaringan.",
+      "keywords": [
+        "imunitas",
+        "innate",
+        "adaptive",
+        "inflamasi",
+        "sitokin"
+      ],
+      "tags": [
+        "immune"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-004",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 83,
+      "title": "Eksitabilitas saraf",
+      "claim": "Sinyal listrik saraf berasal dari perubahan permeabilitas ion membran yang menghasilkan potensial lokal dan potensial aksi.",
+      "keywords": [
+        "saraf",
+        "potensial aksi",
+        "kanal ion",
+        "membran"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-005",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 97,
+      "title": "Fisiologi otot",
+      "claim": "Kontraksi otot bergantung pada peningkatan kalsium intrasel dan interaksi protein kontraktil; jenis otot berbeda memiliki mekanisme pengaturan yang khas.",
+      "keywords": [
+        "otot",
+        "kalsium",
+        "aktin",
+        "miosin",
+        "kontraksi"
+      ],
+      "tags": [
+        "muscle"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-006",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 119,
+      "title": "Transmisi sinaptik",
+      "claim": "Pada sinaps kimia, neurotransmiter dilepaskan dari terminal presinaptik dan berikatan dengan reseptor postsinaptik untuk mengubah aktivitas sel target.",
+      "keywords": [
+        "sinaps",
+        "neurotransmiter",
+        "reseptor",
+        "presinaptik",
+        "postsinaptik"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-007",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 255,
+      "title": "Sistem saraf otonom",
+      "claim": "Sistem saraf otonom mengatur organ viseral melalui jalur simpatis dan parasimpatis dengan neurotransmiter serta reseptor yang berbeda.",
+      "keywords": [
+        "otonom",
+        "simpatis",
+        "parasimpatis",
+        "asetilkolin",
+        "norepinefrin"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-008",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 299,
+      "title": "Regulasi endokrin",
+      "claim": "Sekresi hormon dikendalikan oleh umpan balik dan interaksi antara hipotalamus, hipofisis, serta kelenjar endokrin perifer.",
+      "keywords": [
+        "endokrin",
+        "hipotalamus",
+        "hipofisis",
+        "feedback",
+        "hormon"
+      ],
+      "tags": [
+        "endocrine"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-009",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 431,
+      "title": "Insulin dan glukagon",
+      "claim": "Insulin dan glukagon merupakan pengatur utama metabolisme karbohidrat dan membantu mempertahankan konsentrasi glukosa darah.",
+      "keywords": [
+        "insulin",
+        "glukagon",
+        "glukosa",
+        "pankreas"
+      ],
+      "tags": [
+        "endocrine",
+        "metabolism"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-010",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 455,
+      "title": "Regulasi gastrointestinal",
+      "claim": "Fungsi gastrointestinal dikendalikan oleh mekanisme saraf, hormonal, dan lokal yang mengatur sekresi, motilitas, pencernaan, serta absorpsi.",
+      "keywords": [
+        "gastrointestinal",
+        "motilitas",
+        "sekresi",
+        "absorpsi",
+        "enterik"
+      ],
+      "tags": [
+        "gastrointestinal"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-011",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 521,
+      "title": "Aktivitas listrik jantung",
+      "claim": "Denyut jantung normal dimulai oleh sel pacemaker dan menyebar melalui sistem konduksi sehingga kontraksi atrium dan ventrikel terkoordinasi.",
+      "keywords": [
+        "pacemaker",
+        "sa node",
+        "av node",
+        "konduksi jantung",
+        "ekg"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-012",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 539,
+      "title": "Jantung sebagai pompa",
+      "claim": "Curah jantung merupakan hasil frekuensi jantung dan volume sekuncup; pengisian, kontraktilitas, serta beban setelah memengaruhi kinerja pompa.",
+      "keywords": [
+        "curah jantung",
+        "stroke volume",
+        "heart rate",
+        "preload",
+        "afterload"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-013",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 555,
+      "title": "Dinamika aliran darah",
+      "claim": "Aliran darah bergantung pada perbedaan tekanan dan resistensi; diameter pembuluh sangat memengaruhi resistensi vaskular.",
+      "keywords": [
+        "aliran darah",
+        "resistensi",
+        "tekanan",
+        "diameter pembuluh"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-014",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 587,
+      "title": "Pengaturan kardiovaskular",
+      "claim": "Tekanan darah dan aliran jaringan dikendalikan oleh refleks saraf, mekanisme lokal, dan faktor humoral.",
+      "keywords": [
+        "baroreseptor",
+        "tekanan darah",
+        "vasokonstriksi",
+        "vasodilatasi"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-015",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 621,
+      "title": "Mekanika paru",
+      "claim": "Ventilasi terjadi ketika perubahan volume toraks menciptakan gradien tekanan yang menggerakkan udara melalui saluran napas.",
+      "keywords": [
+        "ventilasi",
+        "mekanika paru",
+        "tekanan intrapleura",
+        "compliance"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-016",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 641,
+      "title": "Pertukaran gas dan pH",
+      "claim": "Pertukaran O2 dan CO2 mengikuti gradien tekanan parsial, sedangkan ventilasi juga berperan dalam pengaturan pH melalui perubahan CO2.",
+      "keywords": [
+        "pertukaran gas",
+        "oksigen",
+        "co2",
+        "ph",
+        "ventilasi"
+      ],
+      "tags": [
+        "respiratory",
+        "acid-base"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-017",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 673,
+      "title": "Fungsi ginjal",
+      "claim": "Ginjal mengatur volume dan komposisi cairan ekstrasel melalui filtrasi, reabsorpsi, sekresi, dan ekskresi.",
+      "keywords": [
+        "ginjal",
+        "filtrasi",
+        "reabsorpsi",
+        "sekresi",
+        "ekskresi"
+      ],
+      "tags": [
+        "renal"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "ganong24-018",
+      "source_id": "GANONG_24",
+      "source_type": "textbook",
+      "page": 697,
+      "title": "Komposisi cairan ekstrasel",
+      "claim": "Pengaturan natrium dan air oleh ginjal serta hormon membantu mempertahankan volume dan osmolaritas cairan ekstrasel.",
+      "keywords": [
+        "natrium",
+        "air",
+        "aldosteron",
+        "adh",
+        "osmolaritas"
+      ],
+      "tags": [
+        "renal",
+        "fluid"
+      ],
+      "public_citation": "Ganong, edisi ke-24 (2012)",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-001",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 1,
+      "title": "Fisiologi sebagai ilmu integratif",
+      "claim": "Fisiologi mempelajari fungsi tubuh secara integratif dan menempatkan homeostasis sebagai tema utama pengaturan internal.",
+      "keywords": [
+        "homeostasis",
+        "integrative physiology",
+        "fisiologi integratif"
+      ],
+      "tags": [
+        "general"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-002",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 132,
+      "title": "Membran dan transport",
+      "claim": "Membran sel membentuk batas kompartemen, sementara kanal, carrier, difusi, osmosis, dan transport aktif mengatur perpindahan zat.",
+      "keywords": [
+        "membran",
+        "channel",
+        "carrier",
+        "osmosis",
+        "transport aktif"
+      ],
+      "tags": [
+        "cell"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-003",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 178,
+      "title": "Komunikasi sel",
+      "claim": "Komunikasi sel menggunakan sinyal lokal maupun jarak jauh; reseptor dan jalur transduksi sinyal mengubah pesan menjadi respons seluler.",
+      "keywords": [
+        "komunikasi sel",
+        "reseptor",
+        "signal transduction",
+        "g protein",
+        "second messenger"
+      ],
+      "tags": [
+        "cell",
+        "endocrine"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-004",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 215,
+      "title": "Sistem endokrin",
+      "claim": "Hormon bekerja melalui reseptor dan dikendalikan oleh refleks serta umpan balik untuk mengoordinasikan fungsi berbagai organ.",
+      "keywords": [
+        "hormon",
+        "endokrin",
+        "feedback",
+        "hipofisis"
+      ],
+      "tags": [
+        "endocrine"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-005",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 246,
+      "title": "Neuron dan potensial aksi",
+      "claim": "Neuron menghasilkan sinyal listrik melalui pergerakan ion; potensial aksi merambat tanpa kehilangan kekuatan dan dipercepat oleh mielin.",
+      "keywords": [
+        "neuron",
+        "potensial aksi",
+        "mielin",
+        "kanal ion"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-006",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 296,
+      "title": "Integrasi sistem saraf pusat",
+      "claim": "Otak dan medula spinalis mengintegrasikan informasi sensorik, mengatur gerak, perilaku, kesadaran, pembelajaran, dan memori.",
+      "keywords": [
+        "otak",
+        "medula spinalis",
+        "memori",
+        "motorik",
+        "sensorik"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-007",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 385,
+      "title": "Sistem saraf otonom",
+      "claim": "Cabang simpatis dan parasimpatis mengontrol otot polos, otot jantung, dan kelenjar melalui jalur serta neurotransmiter khas.",
+      "keywords": [
+        "simpatis",
+        "parasimpatis",
+        "otonom",
+        "asetilkolin",
+        "norepinefrin"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-008",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 406,
+      "title": "Kontraksi otot",
+      "claim": "Kalsium memulai kontraksi otot dan ATP menyediakan energi untuk siklus jembatan silang aktin-miosin.",
+      "keywords": [
+        "otot",
+        "kalsium",
+        "atp",
+        "aktin",
+        "miosin"
+      ],
+      "tags": [
+        "muscle"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-009",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 467,
+      "title": "Fisiologi kardiovaskular",
+      "claim": "Jantung, pembuluh darah, dan darah membentuk sistem transport; tekanan, aliran, volume, serta resistensi saling menentukan hemodinamika.",
+      "keywords": [
+        "kardiovaskular",
+        "tekanan",
+        "aliran",
+        "resistensi",
+        "jantung"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-010",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 498,
+      "title": "Curah jantung",
+      "claim": "Curah jantung menggambarkan kinerja pompa dan ditentukan oleh frekuensi jantung serta volume sekuncup.",
+      "keywords": [
+        "cardiac output",
+        "curah jantung",
+        "heart rate",
+        "stroke volume"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-011",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 512,
+      "title": "Pengaturan tekanan darah",
+      "claim": "Tekanan arteri dipengaruhi oleh curah jantung, resistensi perifer, dan volume darah; refleks baroreseptor berperan pada pengaturan cepat.",
+      "keywords": [
+        "tekanan darah",
+        "baroreseptor",
+        "resistensi perifer",
+        "volume darah"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-012",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 546,
+      "title": "Darah dan hemostasis",
+      "claim": "Darah terdiri atas plasma dan elemen seluler; trombosit serta faktor koagulasi bekerja untuk membatasi kehilangan darah setelah cedera pembuluh.",
+      "keywords": [
+        "darah",
+        "plasma",
+        "trombosit",
+        "koagulasi",
+        "hemostasis"
+      ],
+      "tags": [
+        "blood"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-013",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 568,
+      "title": "Ventilasi",
+      "claim": "Udara bergerak karena gradien tekanan yang dibentuk oleh perubahan volume toraks; compliance dan resistensi jalan napas memengaruhi kerja napas.",
+      "keywords": [
+        "ventilasi",
+        "compliance",
+        "resistensi jalan napas",
+        "tekanan alveolar"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-014",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 597,
+      "title": "Pertukaran dan transport gas",
+      "claim": "Oksigen dan karbon dioksida berdifusi mengikuti gradien tekanan parsial, dan hemoglobin membawa sebagian besar oksigen dalam darah.",
+      "keywords": [
+        "oksigen",
+        "co2",
+        "hemoglobin",
+        "difusi gas"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-015",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 622,
+      "title": "Fungsi ginjal",
+      "claim": "Nefron menyaring plasma lalu mengubah volume dan komposisi filtrat melalui reabsorpsi serta sekresi.",
+      "keywords": [
+        "nefron",
+        "gfr",
+        "filtrasi",
+        "reabsorpsi",
+        "sekresi"
+      ],
+      "tags": [
+        "renal"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-016",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 650,
+      "title": "Keseimbangan cairan dan elektrolit",
+      "claim": "Ginjal, hormon, dan mekanisme perilaku bekerja bersama untuk mengatur air, natrium, kalium, osmolaritas, dan keseimbangan asam-basa.",
+      "keywords": [
+        "cairan",
+        "elektrolit",
+        "natrium",
+        "kalium",
+        "asam basa"
+      ],
+      "tags": [
+        "renal",
+        "fluid"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-017",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 686,
+      "title": "Sistem pencernaan",
+      "claim": "Sistem pencernaan menjalankan motilitas, sekresi, pencernaan, dan absorpsi serta diatur oleh saraf enterik, hormon, dan sinyal lokal.",
+      "keywords": [
+        "pencernaan",
+        "motilitas",
+        "sekresi",
+        "absorpsi",
+        "enterik"
+      ],
+      "tags": [
+        "gastrointestinal"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "silver5-018",
+      "source_id": "SILVERTHORN_5",
+      "source_type": "textbook",
+      "page": 724,
+      "title": "Metabolisme dan suhu",
+      "claim": "Keseimbangan energi mencerminkan hubungan antara asupan dan pengeluaran energi; termoregulasi mempertahankan suhu tubuh dengan menyeimbangkan produksi dan kehilangan panas.",
+      "keywords": [
+        "metabolisme",
+        "energi",
+        "termoregulasi",
+        "suhu"
+      ],
+      "tags": [
+        "metabolism"
+      ],
+      "public_citation": "Silverthorn, Human Physiology edisi ke-5",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-001",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 1,
+      "title": "Homeostasis",
+      "claim": "Homeostasis adalah keadaan mantap dinamis lingkungan internal; mekanisme umpan balik negatif merupakan cara utama tubuh menentang perubahan dari kondisi yang diatur.",
+      "keywords": [
+        "homeostasis",
+        "negative feedback",
+        "positive feedback",
+        "feedforward"
+      ],
+      "tags": [
+        "general"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-002",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 53,
+      "title": "Membran plasma",
+      "claim": "Membran plasma berupa bilayer lipid dengan protein yang menjalankan fungsi transport, reseptor, enzim, dan hubungan struktural.",
+      "keywords": [
+        "membran plasma",
+        "bilayer lipid",
+        "protein membran"
+      ],
+      "tags": [
+        "cell"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-003",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 60,
+      "title": "Difusi dan osmosis",
+      "claim": "Zat yang dapat menembus membran bergerak pasif menuruni gradiennya, sedangkan osmosis merupakan perpindahan bersih air mengikuti gradien air.",
+      "keywords": [
+        "difusi",
+        "osmosis",
+        "gradien konsentrasi"
+      ],
+      "tags": [
+        "cell"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-004",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 75,
+      "title": "Potensial membran",
+      "claim": "Potensial membran muncul dari pemisahan muatan serta perbedaan konsentrasi dan permeabilitas ion di kedua sisi membran.",
+      "keywords": [
+        "potensial membran",
+        "permeabilitas ion",
+        "muatan"
+      ],
+      "tags": [
+        "cell",
+        "neuro"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-005",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 91,
+      "title": "Potensial aksi",
+      "claim": "Potensial aksi bersifat all-or-none, merambat sepanjang serat saraf, dan kecepatannya meningkat pada akson bermielin.",
+      "keywords": [
+        "potensial aksi",
+        "all or none",
+        "mielin",
+        "refractory period"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-006",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 104,
+      "title": "Sinaps",
+      "claim": "Neurotransmiter membawa sinyal melintasi sinaps, dan integrasi input postsinaptik menentukan apakah neuron menghasilkan keluaran.",
+      "keywords": [
+        "sinaps",
+        "neurotransmiter",
+        "postsinaptik",
+        "integrasi"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-007",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 133,
+      "title": "Sistem saraf pusat",
+      "claim": "Sistem saraf pusat mengintegrasikan fungsi sensorik, motorik, autonom, perilaku, pembelajaran, dan memori.",
+      "keywords": [
+        "cns",
+        "sistem saraf pusat",
+        "sensorik",
+        "motorik",
+        "memori"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-008",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 237,
+      "title": "Sistem saraf otonom",
+      "claim": "Sistem saraf otonom menggunakan jalur simpatis dan parasimpatis untuk mengatur fungsi viseral.",
+      "keywords": [
+        "autonom",
+        "simpatis",
+        "parasimpatis",
+        "viseral"
+      ],
+      "tags": [
+        "neuro"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-009",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 257,
+      "title": "Otot rangka",
+      "claim": "Kalsium menghubungkan eksitasi dengan kontraksi otot rangka, sedangkan ATP diperlukan untuk kerja jembatan silang.",
+      "keywords": [
+        "otot rangka",
+        "kalsium",
+        "atp",
+        "cross bridge"
+      ],
+      "tags": [
+        "muscle"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-010",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 309,
+      "title": "Aktivitas listrik jantung",
+      "claim": "Sel autoritmik jantung membentuk aktivitas pacemaker, dan nodus sinoatrial normalnya menjadi pacemaker utama jantung.",
+      "keywords": [
+        "sa node",
+        "pacemaker",
+        "autoritmik",
+        "ekg"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-011",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 325,
+      "title": "Curah jantung",
+      "claim": "Curah jantung bergantung pada frekuensi jantung dan volume sekuncup, sementara volume sekuncup dipengaruhi aliran balik vena dan kontraktilitas.",
+      "keywords": [
+        "curah jantung",
+        "heart rate",
+        "stroke volume",
+        "venous return",
+        "contractility"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-012",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 350,
+      "title": "Arteriol dan resistensi",
+      "claim": "Arteriol merupakan pembuluh resistensi utama dan perubahan radiusnya sangat memengaruhi aliran darah jaringan serta tekanan darah.",
+      "keywords": [
+        "arteriol",
+        "resistensi",
+        "aliran darah",
+        "tekanan darah"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-013",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 378,
+      "title": "Refleks baroreseptor",
+      "claim": "Refleks baroreseptor merupakan mekanisme penting untuk pengaturan tekanan darah jangka pendek.",
+      "keywords": [
+        "baroreseptor",
+        "tekanan darah",
+        "refleks"
+      ],
+      "tags": [
+        "cardiovascular"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-014",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 393,
+      "title": "Eritrosit",
+      "claim": "Eritrosit terutama berfungsi mengangkut oksigen melalui hemoglobin dan diproduksi terus-menerus di sumsum tulang.",
+      "keywords": [
+        "eritrosit",
+        "hemoglobin",
+        "eritropoiesis",
+        "oksigen"
+      ],
+      "tags": [
+        "blood"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-015",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 417,
+      "title": "Imunitas bawaan dan adaptif",
+      "claim": "Pertahanan tubuh mencakup respons bawaan yang nonspefisik serta respons adaptif yang spesifik dan membentuk memori imun.",
+      "keywords": [
+        "innate immunity",
+        "adaptive immunity",
+        "imunitas",
+        "memori imun"
+      ],
+      "tags": [
+        "immune"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-016",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 461,
+      "title": "Respirasi",
+      "claim": "Ventilasi memindahkan udara, sedangkan difusi gas dan aliran darah paru memungkinkan pertukaran oksigen serta karbon dioksida.",
+      "keywords": [
+        "respirasi",
+        "ventilasi",
+        "pertukaran gas",
+        "paru"
+      ],
+      "tags": [
+        "respiratory"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-017",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 511,
+      "title": "Ginjal",
+      "claim": "Ginjal mengatur komposisi cairan tubuh melalui filtrasi, reabsorpsi, sekresi, dan ekskresi.",
+      "keywords": [
+        "ginjal",
+        "filtrasi",
+        "reabsorpsi",
+        "sekresi"
+      ],
+      "tags": [
+        "renal"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-018",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 557,
+      "title": "Keseimbangan asam-basa",
+      "claim": "Buffer, paru, dan ginjal bekerja bersama mempertahankan pH cairan tubuh.",
+      "keywords": [
+        "asam basa",
+        "buffer",
+        "paru",
+        "ginjal",
+        "ph"
+      ],
+      "tags": [
+        "acid-base"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-019",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 589,
+      "title": "Pencernaan",
+      "claim": "Sistem pencernaan menjalankan motilitas, sekresi, pencernaan, dan absorpsi untuk menyediakan nutrien bagi tubuh.",
+      "keywords": [
+        "pencernaan",
+        "motilitas",
+        "sekresi",
+        "absorpsi"
+      ],
+      "tags": [
+        "gastrointestinal"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    },
+    {
+      "id": "sherwood7-020",
+      "source_id": "SHERWOOD_7",
+      "source_type": "textbook",
+      "page": 641,
+      "title": "Energi dan termoregulasi",
+      "claim": "Keseimbangan energi ditentukan oleh hubungan asupan dengan pengeluaran energi, sedangkan termoregulasi menjaga suhu melalui produksi dan kehilangan panas.",
+      "keywords": [
+        "energi",
+        "metabolisme",
+        "termoregulasi",
+        "suhu"
+      ],
+      "tags": [
+        "metabolism"
+      ],
+      "public_citation": "Sherwood, Human Physiology edisi ke-7",
+      "public_citation_style": "explicit",
+      "safety_scope": "education_foundation"
+    }
+  ]
+}

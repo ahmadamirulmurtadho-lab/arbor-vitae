@@ -1,0 +1,82 @@
+{
+  "work_package": "AI_PROVIDER_OBSERVABILITY_001E",
+  "title": "Private Provider Runtime Observability + Bounded Telemetry Summary",
+  "date": "2026-08-23",
+  "official_parent_baseline": "AI_PROVIDER_ROUTER_001D",
+  "parent_candidate_sha256": "ee66485945d55d5b9fac0c82e8c9e2ad93a78f16a206930bdc1673ba70e7519e",
+  "parent_live_version_id": "eaf32a76-e9c7-4f21-a8f1-0399495121ed",
+  "status": "CANDIDATE / LOCAL TARGETED QA PASS / EXACT-PARENT REGRESSION CLEAN / FINAL PACKAGING COMPLETE / WRANGLER DRY-RUN PENDING / NOT DEPLOYED / NOT BASELINE",
+  "changed_files": [
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_OBSERVABILITY_001E_FULL_SUITE_COMPARISON.json",
+      "sha256_after": "03ba9e8f36a4a8c299ecdd4fe7e81433a2ee71a00e6da602e78354d0b492ffe4"
+    },
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_OBSERVABILITY_001E_QA_2026-08-23.md",
+      "sha256_after": "e1342596783e37278ce3c83cffc6cbea1b91df8d53f4f5264007eae36297611f"
+    },
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_OBSERVABILITY_001E_RELEASE_2026-08-23.md",
+      "sha256_after": "d3288f9bd26e1954bec8033cf028c9ae558869ab2ddc18fc19dc268579c7b05b"
+    },
+    {
+      "status": "added",
+      "path": "public/assets/system-maintainer-provider-observability.js",
+      "sha256_after": "b2dd2f96e28dab04fac3f42624b22e0162a962bd268721802a9b2001561cb2ee"
+    },
+    {
+      "status": "modified",
+      "path": "public/assets/system-maintainer-provider-policy.js",
+      "sha256_before": "022ef706eff94b5859034d14d76e0f84db7b88d4bac3854aaf4e78bfe2087ac2",
+      "sha256_after": "4915b5862c925f7174bf566043b0ad5c4c1bbbb6f049ebe26867a37ee7c080e9"
+    },
+    {
+      "status": "modified",
+      "path": "public/index.html",
+      "sha256_before": "cbc0aca8b5816c9d27e80d279858088e024a2948b2fd2f2606b63512d731f24f",
+      "sha256_after": "46a9b3bd7f9bc80cfa8fed38096cb8dcd025326a5dfd97e5fc9625a76a95fbc3"
+    },
+    {
+      "status": "added",
+      "path": "tests/AI_PROVIDER_OBSERVABILITY_001E_harness.mjs",
+      "sha256_after": "b20cddce4b35f9efcdf5268a906f149d7f10d9f2f8e67b00edeb7d4bcc638df3"
+    },
+    {
+      "status": "added",
+      "path": "worker/ai/provider-observability.js",
+      "sha256_after": "0ea2e75cbef7088fc15dfc2f77d2b1621d46855302c2c949615e22db05eed0d0"
+    },
+    {
+      "status": "modified",
+      "path": "worker/index.js",
+      "sha256_before": "aa778207c8051f78dc751dee58d1cf9c70f8a1ee12aef0d283094c5e9796793a",
+      "sha256_after": "a19099841385e1e536fde137a037199aa1fd79bc21f7264fd6e0d78e1a7a0c5e"
+    }
+  ],
+  "changed_file_count": 9,
+  "qa": {
+    "AI_PROVIDER_OBSERVABILITY_001E": "74/74 PASS",
+    "AI_PROVIDER_ROUTER_001D": "82/82 PASS",
+    "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A": "38/38 PASS",
+    "AI_PROVIDER_RESILIENCE_001C": "67/67 PASS",
+    "PRIV_AI_001": "72/72 PASS",
+    "runtime_js_syntax": "96/96 PASS",
+    "duplicate_dom_ids": 0,
+    "missing_local_assets": 0,
+    "exact_parent_harnesses": "31/54 PASS, 23 inherited FAIL",
+    "candidate_harnesses": "32/55 PASS, 23 inherited FAIL",
+    "new_failing_harness_files_vs_exact_parent": 0
+  },
+  "known_limitations": [
+    {
+      "id": "OBS-001",
+      "area": "telemetry concurrency",
+      "priority": "medium",
+      "summary": "Per-account/app R2 observability accumulator is best-effort read-modify-write; highly concurrent requests can reduce count precision without affecting routing or user data."
+    }
+  ],
+  "rollback": "Redeploy exact AI_PROVIDER_ROUTER_001D baseline; Current Version ID eaf32a76-e9c7-4f21-a8f1-0399495121ed."
+}

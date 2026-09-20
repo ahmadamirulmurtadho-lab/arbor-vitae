@@ -1,0 +1,37 @@
+{
+  "patch_id": "AMI_MEDLINEPLUS_001A",
+  "date": "2026-08-23",
+  "status": "CANDIDATE_STATIC_PASS_RUNTIME_NOT_RUN",
+  "parent": "ACMS_HCMS_LANG_TITLE_BAKU_R2_FIN_EQ_001_R2_AMI_SOURCE_CONTEXT_001_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "88f1d096c2b108ec898ce10a4d12af83a1f283986e773016937ae71859c3b423",
+  "purpose": "Add a read-only MedlinePlus health-topic adapter with privacy-preserving concept sanitization, normalized authoritative evidence output, and 18-hour cache. Do not connect it to Dokter Ami chat yet.",
+  "runtime_files_changed": [
+    "worker/index.js"
+  ],
+  "runtime_files_added": [
+    "worker/ami-medlineplus.js"
+  ],
+  "test_files_added": [
+    "tests/AMI_MEDLINEPLUS_001A_harness.mjs"
+  ],
+  "database_changes": false,
+  "supabase_changes": false,
+  "rls_changes": false,
+  "auth_changes": false,
+  "privacy_vault_changes": false,
+  "frontend_changes": false,
+  "dokter_ami_chat_behavior_changes": false,
+  "external_secret_required": false,
+  "external_service": {
+    "name": "MedlinePlus Web Service",
+    "base_url": "https://wsearch.nlm.nih.gov/ws/query",
+    "database": "healthTopics",
+    "retrieval_type": "brief",
+    "tool": "HCMSDokterAmi",
+    "cache_ttl_seconds": 64800,
+    "max_results": 6
+  },
+  "runtime_entry_point": "/api/maintainer-medlineplus-search",
+  "entry_point_access": "System Maintainer administrator only; read-only probe",
+  "rollback": "Restore parent worker/index.js and remove worker/ami-medlineplus.js plus AMI_MEDLINEPLUS_001A artifacts. No data rollback is required."
+}

@@ -1,0 +1,646 @@
+(() => {
+  "use strict";
+
+  const DB_NAME = "acms-local-music-v1";
+  const DB_VERSION = 1;
+  const STORE_NAME = "tracks";
+  const MAX_FILE_BYTES = 5 * 1024 * 1024;
+  const DEFAULT_TRACK = Object.freeze({
+    id: "default",
+    name: "A Gloomy Day — Kim Moongo",
+    url: "./assets/audio/a-gloomy-day-default.mp3"
+  });
+  const DEFAULT_PREFS = Object.freeze({ enabled: true, source: "global", selectionExplicit: false, volume: 0.34 });
+
+  const audio = new Audio();
+  audio.loop = true;
+  audio.preload = "metadata";
+
+  let currentUserId = "";
+  let prefs = { ...DEFAULT_PREFS };
+  let localTrack = null;
+  let localObjectUrl = "";
+  let sharedObjectUrl = "";
+  let sharedObjectMusicId = "";
+  let sharedCatalog = Object.freeze({items:Object.freeze([]),global_default:null});
+  let catalogState = "UNRESOLVED";
+  let anonymousCatalogState = "UNRESOLVED";
+  let anonymousDefault = null;
+  let anonymousLoadPromise = null;
+  let anonymousDefaultRevision = "";
+  let anonymousLastLoadedAt = 0;
+  const ANONYMOUS_DEFAULT_REFRESH_MS = 30_000;
+  let currentResolvedSource = "";
+  let gestureHandlersArmed = false;
+  let activationSerial = 0;
+
+  const el = (id) => document.getElementById(id);
+  const featureAllowed=()=>window.ACMSAccountFeaturePolicy?.allows?.("music")!==false;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const userSettingsKey = (userId) => `acms:music:settings:${userId}`;
+
+  function notify(message, type = "info", duration = 4500) {
+    try {
+      window.ACMS_APP_BRIDGE?.notify?.(message, type, duration);
+    } catch {}
+  }
+
+  function loadPrefs(userId) {
+    if (!userId) return { ...DEFAULT_PREFS };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(userSettingsKey(userId)) || "null");
+      const rawSource=String(parsed?.source||""),source=rawSource==="local"?"local":rawSource.startsWith("shared:")?rawSource:rawSource==="builtin:default"?rawSource:"global";
+      return {
+        enabled: parsed?.enabled !== false,
+        source,
+        selectionExplicit:source==="global"?false:parsed?.selectionExplicit!==false,
+        volume: clamp(Number.isFinite(Number(parsed?.volume)) ? Number(parsed.volume) : DEFAULT_PREFS.volume, 0, 1)
+      };
+    } catch {
+      return { ...DEFAULT_PREFS };
+    }
+  }
+
+  function savePrefs() {
+    if (!currentUserId) return;
+    try {
+      localStorage.setItem(userSettingsKey(currentUserId), JSON.stringify({
+        enabled: Boolean(prefs.enabled),
+        source: String(prefs.source||"global"),
+        selectionExplicit:Boolean(prefs.selectionExplicit),
+        volume: clamp(Number(prefs.volume) || 0, 0, 1)
+      }));
+    } catch {}
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: "userId" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("IndexedDB tidak tersedia."));
+    });
+  }
+
+  async function readLocalTrack(userId) {
+    if (!userId) return null;
+    const db = await openDb();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).get(userId);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("Musik lokal tidak dapat dibaca."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function writeLocalTrack(userId, file) {
+    const db = await openDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({
+          userId,
+          blob: file,
+          name: String(file.name || "Musik lokal"),
+          type: String(file.type || "audio/mpeg"),
+          size: Number(file.size || 0),
+          updatedAt: new Date().toISOString()
+        });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("Musik lokal gagal disimpan."));
+        tx.onabort = () => reject(tx.error || new Error("Penyimpanan musik lokal dibatalkan."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function deleteLocalTrack(userId) {
+    if (!userId) return;
+    const db = await openDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(userId);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error("Musik lokal gagal dihapus."));
+        tx.onabort = () => reject(tx.error || new Error("Penghapusan musik lokal dibatalkan."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  function revokeLocalObjectUrl() {
+    if (!localObjectUrl) return;
+    URL.revokeObjectURL(localObjectUrl);
+    localObjectUrl = "";
+  }
+
+  function revokeSharedObjectUrl() {
+    if (!sharedObjectUrl) return;
+    URL.revokeObjectURL(sharedObjectUrl);
+    sharedObjectUrl = "";
+    sharedObjectMusicId = "";
+  }
+
+  function localTrackUrl() {
+    if (!localTrack?.blob) return "";
+    if (!localObjectUrl) localObjectUrl = URL.createObjectURL(localTrack.blob);
+    return localObjectUrl;
+  }
+
+  function sharedItem(musicId) {
+    return (sharedCatalog.items || []).find((item) => item?.active !== false && item.music_id === musicId) || null;
+  }
+
+  function globalDefaultDescriptor() {
+    if (catalogState !== "READY") return null;
+    const selected = sharedCatalog.global_default || {};
+    if (selected.kind === "shared") {
+      const item = sharedItem(selected.music_id);
+      if (item) return { id: `shared:${item.music_id}`, name: item.title, musicId: item.music_id, shared: true };
+    }
+    return DEFAULT_TRACK;
+  }
+
+  function currentTrackDescriptor() {
+    if (!currentUserId) return anonymousCatalogState === "READY" ? anonymousDefault : null;
+    if (prefs.selectionExplicit && prefs.source === "local" && localTrack?.blob) {
+      return { id: "local", name: localTrack.name || "Musik lokal", url: localTrackUrl() };
+    }
+    if (prefs.selectionExplicit && prefs.source.startsWith("shared:")) {
+      const item = sharedItem(prefs.source.slice(7));
+      if (item) return { id: prefs.source, name: item.title, musicId: item.music_id, shared: true };
+    }
+    if (prefs.selectionExplicit && prefs.source === "builtin:default") return DEFAULT_TRACK;
+    return globalDefaultDescriptor();
+  }
+
+  async function loadSharedCatalog() {
+    if (!currentUserId) return false;
+    catalogState = "LOADING";
+    try {
+      const response = await window.ACMS_APP_BRIDGE?.requestAIMaintainer?.("/api/shared-music", { unlockToken: "" });
+      if (!response?.ok) throw new Error("Katalog musik bersama tidak tersedia.");
+      const data = await response.json();
+      sharedCatalog = Object.freeze({
+        items: Object.freeze(Array.isArray(data?.items) ? data.items.filter((item) => item?.active !== false) : []),
+        global_default: Object.freeze(data?.global_default || { kind: "builtin", music_id: "default", title: DEFAULT_TRACK.name })
+      });
+      catalogState = "READY";
+      if (prefs.selectionExplicit && prefs.source.startsWith("shared:") && !sharedItem(prefs.source.slice(7))) {
+        prefs.source = "global";
+        prefs.selectionExplicit = false;
+        savePrefs();
+        notify("Pilihan musik bersama sudah tidak tersedia; preferensi kembali mengikuti default global.", "info", 5500);
+      }
+      return true;
+    } catch {
+      sharedCatalog = Object.freeze({items:Object.freeze([]),global_default:null});
+      catalogState = "ERROR";
+      return false;
+    }
+  }
+
+  function versionedAuthStreamPath(path, revision) {
+    const raw=String(path||"").trim();
+    if(!raw)return "";
+    try{
+      const url=new URL(raw,window.location.origin);
+      url.searchParams.set("acms_default_rev",String(revision||"unknown").slice(0,80));
+      return `${url.pathname}${url.search}`;
+    }catch{return raw;}
+  }
+
+  async function loadAnonymousAuthDefault({ force = false } = {}) {
+    if (anonymousLoadPromise) return anonymousLoadPromise;
+    if (!force && anonymousCatalogState === "READY" && Date.now() - anonymousLastLoadedAt < ANONYMOUS_DEFAULT_REFRESH_MS) return true;
+    anonymousCatalogState = "LOADING";
+    anonymousLoadPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8_000);
+      try {
+        const response = await fetch("/api/auth-music/default", { method:"GET", cache:"no-store", credentials:"same-origin", referrerPolicy:"no-referrer", signal:controller.signal, headers:{Accept:"application/json"} });
+        const data = await response.json().catch(() => null);
+        const selected = data?.global_default;
+        if (!response.ok || !data?.ok || selected?.state !== "READY" || !selected?.stream_path) throw new Error("Default musik auth tidak tersedia.");
+        const revision=String(selected.revision||selected.updated_at||selected.kind||"default").slice(0,80);
+        anonymousDefaultRevision=revision;
+        anonymousDefault = Object.freeze({ id:`auth-global:${revision}`, name:String(selected.title||"Musik default ACMS").slice(0,120), url:versionedAuthStreamPath(selected.stream_path,revision), revision, publicStream:true });
+        anonymousCatalogState = "READY";
+        anonymousLastLoadedAt = Date.now();
+        return true;
+      } catch {
+        anonymousDefault = null;
+        anonymousDefaultRevision = "";
+        anonymousCatalogState = "ERROR";
+        anonymousLastLoadedAt = Date.now();
+        return false;
+      } finally {
+        clearTimeout(timer);
+        anonymousLoadPromise = null;
+      }
+    })();
+    return anonymousLoadPromise;
+  }
+
+  async function sharedTrackUrl(descriptor) {
+    if (sharedObjectUrl && sharedObjectMusicId === descriptor.musicId) return sharedObjectUrl;
+    revokeSharedObjectUrl();
+    const response = await window.ACMS_APP_BRIDGE?.requestAIMaintainer?.(`/api/shared-music/file?music_id=${encodeURIComponent(descriptor.musicId)}`, { unlockToken: "" });
+    if (!response?.ok) throw new Error("File musik bersama tidak tersedia.");
+    sharedObjectUrl = URL.createObjectURL(await response.blob());
+    sharedObjectMusicId = descriptor.musicId;
+    return sharedObjectUrl;
+  }
+
+  function setStatus(message) {
+    const status = el("musicPlaybackStatus");
+    if (status) status.textContent = message;
+  }
+
+  function render() {
+    const badge = el("musicStatusBadge");
+    const toggle = el("musicEnabledToggle");
+    const source = el("musicSourceSelect");
+    const volume = el("musicVolume");
+    const volumeValue = el("musicVolumeValue");
+    const trackName = el("musicCurrentTrack");
+    const remove = el("removeLocalMusicButton");
+
+    if (badge) {
+      badge.textContent = prefs.enabled ? "Aktif" : "Nonaktif";
+      badge.classList.toggle("good", prefs.enabled);
+      badge.classList.toggle("neutral", !prefs.enabled);
+    }
+    if (toggle) toggle.checked = Boolean(prefs.enabled);
+    if (source) {
+      const globalTitle = catalogState === "READY" ? (sharedCatalog.global_default?.title || DEFAULT_TRACK.name) : "menunggu katalog";
+      const options = [
+        new Option(`Ikuti default global — ${globalTitle}`, "global"),
+        new Option(`Bawaan — ${DEFAULT_TRACK.name}`, "builtin:default"),
+        ...(sharedCatalog.items || []).map((item) => new Option(`Bersama — ${item.title}`, `shared:${item.music_id}`)),
+        new Option(localTrack ? `Lokal — ${localTrack.name || "Musik lokal"}` : "Lokal — belum diunggah", "local")
+      ];
+      options.at(-1).disabled = !localTrack;
+      source.replaceChildren(...options);
+      const requested = prefs.selectionExplicit ? prefs.source : "global";
+      source.value = Array.from(source.options).some((option) => option.value === requested) ? requested : "global";
+    }
+    if (volume) volume.value = String(Math.round(clamp(prefs.volume, 0, 1) * 100));
+    if (volumeValue) volumeValue.textContent = `${Math.round(clamp(prefs.volume, 0, 1) * 100)}%`;
+    const descriptor = currentTrackDescriptor();
+    if (trackName) trackName.textContent = descriptor?.name || (catalogState === "ERROR" ? "Default global belum tersedia" : "Menunggu default global");
+    if (remove) remove.disabled = !localTrack;
+  }
+
+  function disarmGestureResume() {
+    if (!gestureHandlersArmed) return;
+    gestureHandlersArmed = false;
+    window.removeEventListener("pointerdown", onFirstGesture, true);
+    window.removeEventListener("keydown", onFirstGesture, true);
+  }
+
+  function armGestureResume() {
+    const enabled = currentUserId ? prefs.enabled : true;
+    if (gestureHandlersArmed || !enabled || !currentTrackDescriptor()) return;
+    gestureHandlersArmed = true;
+    window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onFirstGesture, true);
+  }
+
+  async function onFirstGesture() {
+    const enabled = currentUserId ? prefs.enabled : true;
+    if (!enabled || !currentTrackDescriptor()) {
+      disarmGestureResume();
+      return;
+    }
+    try {
+      await applyPlayback({ userGesture: true });
+      disarmGestureResume();
+      const descriptor=currentTrackDescriptor();
+      if(descriptor)setStatus(`Memutar ${descriptor.name}.`);
+    } catch {
+      setStatus("Musik aktif, tetapi browser masih menunggu interaksi untuk memulai audio.");
+    }
+  }
+
+  async function applyPlayback({ userGesture = false } = {}) {
+    audio.volume = clamp(Number(prefs.volume) || 0, 0, 1);
+    if(!featureAllowed()){audio.pause();disarmGestureResume();setStatus("Musik dinonaktifkan sementara oleh System Maintainer.");render();return;}
+    const enabled = currentUserId ? prefs.enabled : true;
+    if (!enabled) {
+      audio.pause();
+      disarmGestureResume();
+      setStatus("Musik dinonaktifkan.");
+      render();
+      return;
+    }
+
+    let descriptor = currentTrackDescriptor();
+    if (!descriptor) {
+      audio.pause();
+      disarmGestureResume();
+      currentResolvedSource = "";
+      setStatus(currentUserId
+        ? (catalogState === "ERROR" ? "Default global belum dapat dimuat; ACMS tetap hening dan akan mencoba lagi." : "Menunggu default global sebelum memulai musik.")
+        : (anonymousCatalogState === "ERROR" ? "Musik halaman login belum tersedia; ACMS tetap hening." : "Menunggu default musik halaman login."));
+      render();
+      return;
+    }
+    if (descriptor.shared) {
+      try {
+        descriptor = { ...descriptor, url: await sharedTrackUrl(descriptor) };
+      } catch {
+        revokeSharedObjectUrl();
+        audio.pause();currentResolvedSource="";
+        setStatus("Musik bersama belum dapat dibaca; ACMS tetap hening agar tidak memutar default lama.");
+        render();
+        return;
+      }
+    } else if (!descriptor.publicStream) {
+      revokeSharedObjectUrl();
+    }
+    if (currentResolvedSource !== descriptor.url) {
+      const wasPlaying = !audio.paused;
+      audio.pause();
+      audio.src = descriptor.url;
+      audio.load();
+      currentResolvedSource = descriptor.url;
+      if (wasPlaying) setStatus(`Mengganti ke ${descriptor.name}…`);
+    }
+
+    render();
+    try {
+      await audio.play();
+      disarmGestureResume();
+      setStatus(`Memutar ${descriptor.name}.`);
+    } catch (error) {
+      if (error?.name === "NotAllowedError" || !userGesture) {
+        armGestureResume();
+        setStatus("Musik aktif — akan mulai pada sentuhan/interaksi pertama di ACMS.");
+        return;
+      }
+      setStatus("Audio belum dapat diputar. Coba nonaktifkan lalu aktifkan Musik.");
+    }
+  }
+
+  async function activateUser(userId) {
+    const next = String(userId || "").trim();
+    if (!next) return activateAnonymousAuthMusic();
+    if (next === currentUserId) {
+      if (catalogState === "LOADING" || catalogState === "UNRESOLVED") return;
+      if (catalogState === "ERROR") await loadSharedCatalog();
+      await applyPlayback();
+      return;
+    }
+    const serial = ++activationSerial;
+    audio.pause();
+    revokeLocalObjectUrl();
+    revokeSharedObjectUrl();
+    currentResolvedSource = "";
+    currentUserId = next;
+    catalogState = "UNRESOLVED";
+    prefs = loadPrefs(next);
+    let loadedTrack = null;
+    try {
+      loadedTrack = await readLocalTrack(next);
+    } catch {
+      setStatus("IndexedDB musik lokal tidak tersedia pada perangkat ini.");
+    }
+    if (serial !== activationSerial || currentUserId !== next) return;
+    localTrack = loadedTrack;
+    if (prefs.source === "local" && !localTrack) {
+      prefs.source = "global";
+      prefs.selectionExplicit = false;
+      savePrefs();
+    }
+    await loadSharedCatalog();
+    if (serial !== activationSerial || currentUserId !== next) return;
+    render();
+    await applyPlayback();
+  }
+
+  async function activateAnonymousAuthMusic() {
+    const serial=++activationSerial;
+    audio.pause();
+    disarmGestureResume();
+    try{audio.removeAttribute("src");audio.load();}catch{}
+    revokeLocalObjectUrl();
+    revokeSharedObjectUrl();
+    currentResolvedSource = "";
+    currentUserId = "";
+    localTrack = null;
+    sharedCatalog = Object.freeze({items:Object.freeze([]),global_default:null});
+    catalogState = "UNRESOLVED";
+    prefs = { ...DEFAULT_PREFS };
+    anonymousDefault = null;
+    anonymousDefaultRevision = "";
+    anonymousCatalogState = "UNRESOLVED";
+    render();
+    await loadAnonymousAuthDefault({ force:true });
+    if (serial !== activationSerial || currentUserId) return;
+    if (anonymousCatalogState === "READY" && currentTrackDescriptor()) {
+      setStatus("Musik default terbaru siap dan akan dimulai setelah interaksi pertama.");
+      armGestureResume();
+      render();
+      return;
+    }
+    await applyPlayback();
+  }
+
+  function deactivateUser() {
+    void activateAnonymousAuthMusic();
+  }
+
+  async function handleUpload(file) {
+    if (!currentUserId) {
+      notify("Login diperlukan untuk menyimpan musik lokal pada perangkat ini.", "warning");
+      return;
+    }
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      notify("Ukuran musik lokal maksimal 5 MB.", "warning", 5500);
+      return;
+    }
+    const looksAudio = String(file.type || "").startsWith("audio/") || /\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(file.name || "");
+    if (!looksAudio) {
+      notify("Pilih file audio yang didukung browser.", "warning", 5500);
+      return;
+    }
+    try {
+      await writeLocalTrack(currentUserId, file);
+      revokeLocalObjectUrl();
+      localTrack = await readLocalTrack(currentUserId);
+      prefs.source = "local";
+      prefs.selectionExplicit = true;
+      savePrefs();
+      render();
+      await applyPlayback({ userGesture: true });
+      notify("Musik lokal disimpan di perangkat ini dan dipilih sebagai musik aktif.", "success", 5500);
+    } catch {
+      notify("Musik lokal gagal disimpan di IndexedDB perangkat ini.", "error", 6000);
+    }
+  }
+
+  function publicState() {
+    const descriptor=currentTrackDescriptor();
+    return Object.freeze({
+      enabled: Boolean(prefs.enabled),
+      source: prefs.source,
+      selectionExplicit: Boolean(prefs.selectionExplicit),
+      volume: prefs.volume,
+      currentTrack: descriptor?.name || null,
+      hasLocalTrack: Boolean(localTrack),
+      sharedTrackCount: (sharedCatalog.items || []).length,
+      globalDefault: sharedCatalog.global_default,
+      maxUploadBytes: MAX_FILE_BYTES,
+      authenticated: Boolean(currentUserId),
+      playing: Boolean(currentUserId && prefs.enabled && !audio.paused),
+      waitingForGesture: Boolean(gestureHandlersArmed),
+      catalogState,
+      anonymousCatalogState,
+      anonymousDefaultRevision
+    });
+  }
+
+  async function setEnabled(enabled, { userGesture = false } = {}) {
+    if(!featureAllowed()){const error=new Error("Musik sedang dibatasi oleh System Maintainer.");error.code="FEATURE_UNAVAILABLE";throw error;}
+    if (!currentUserId) {
+      const error = new Error("Login diperlukan untuk mengatur musik.");
+      error.code = "AUTH_REQUIRED";
+      throw error;
+    }
+    prefs.enabled = Boolean(enabled);
+    savePrefs();
+    render();
+    await applyPlayback({ userGesture: Boolean(userGesture) });
+    return publicState();
+  }
+
+  function bindUi() {
+    const toggle = el("musicEnabledToggle");
+    const source = el("musicSourceSelect");
+    const volume = el("musicVolume");
+    const fileInput = el("localMusicFile");
+    const remove = el("removeLocalMusicButton");
+
+    toggle?.addEventListener("change", async () => {
+      prefs.enabled = Boolean(toggle.checked);
+      savePrefs();
+      render();
+      await applyPlayback({ userGesture: true });
+    });
+
+    source?.addEventListener("change", async () => {
+      const selected = String(source.value || "global");
+      const validShared = selected.startsWith("shared:") && Boolean(sharedItem(selected.slice(7)));
+      prefs.source = selected === "local" && localTrack
+        ? "local"
+        : validShared || selected === "builtin:default"
+          ? selected
+          : "global";
+      prefs.selectionExplicit = prefs.source !== "global";
+      savePrefs();
+      currentResolvedSource = "";
+      render();
+      await applyPlayback({ userGesture: true });
+    });
+
+    volume?.addEventListener("input", () => {
+      prefs.volume = clamp(Number(volume.value) / 100, 0, 1);
+      audio.volume = prefs.volume;
+      savePrefs();
+      render();
+    });
+
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files?.[0] || null;
+      await handleUpload(file);
+      fileInput.value = "";
+    });
+
+    remove?.addEventListener("click", async () => {
+      if (!currentUserId || !localTrack) return;
+      try {
+        await deleteLocalTrack(currentUserId);
+        revokeLocalObjectUrl();
+        localTrack = null;
+        if (prefs.source === "local") {
+          prefs.source = "global";
+          prefs.selectionExplicit = false;
+        }
+        savePrefs();
+        currentResolvedSource = "";
+        render();
+        await applyPlayback({ userGesture: true });
+        notify("Musik lokal dihapus dari perangkat ini. Musik default digunakan kembali.", "success", 5000);
+      } catch {
+        notify("Musik lokal gagal dihapus dari perangkat ini.", "error", 5500);
+      }
+    });
+
+    render();
+  }
+
+  window.addEventListener("acms:account-feature-policy",()=>{applyPlayback().catch(()=>{});render();});
+
+  window.addEventListener("acms:shared-music-catalog-change", async () => {
+    await loadSharedCatalog();
+    currentResolvedSource = "";
+    render();
+    await applyPlayback();
+  });
+
+  window.addEventListener("acms:session-change", (event) => {
+    if (event?.detail?.authenticated && event.detail.userId) activateUser(event.detail.userId).catch(() => {});
+    else deactivateUser();
+  });
+
+  const refreshAnonymousMusicIfNeeded = async ({ force = false } = {}) => {
+    if(currentUserId)return;
+    if(!force && anonymousCatalogState === "READY" && Date.now() - anonymousLastLoadedAt < ANONYMOUS_DEFAULT_REFRESH_MS)return;
+    const before=anonymousDefaultRevision;
+    await loadAnonymousAuthDefault({ force:true });
+    if(currentUserId)return;
+    if(anonymousCatalogState!=="READY"){audio.pause();currentResolvedSource="";render();return;}
+    if(before!==anonymousDefaultRevision)currentResolvedSource="";
+    render();
+    await applyPlayback();
+  };
+
+  const retryUnresolvedMusic = () => {
+    if (currentUserId && catalogState === "ERROR") activateUser(currentUserId).catch(() => {});
+    else if (!currentUserId) refreshAnonymousMusicIfNeeded({force:anonymousCatalogState === "ERROR"}).catch(() => {});
+  };
+  window.addEventListener("online", retryUnresolvedMusic);
+  window.addEventListener("focus", retryUnresolvedMusic);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!currentUserId)refreshAnonymousMusicIfNeeded().catch(()=>{});});
+
+
+  window.addEventListener("beforeunload", () => {
+    audio.pause();
+    revokeLocalObjectUrl();
+    revokeSharedObjectUrl();
+  });
+
+  bindUi();
+  setTimeout(() => {
+    const userId = window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id || "";
+    if (userId) activateUser(userId).catch(() => {});
+    else activateAnonymousAuthMusic().catch(() => {});
+  }, 0);
+
+  window.ACMS_MUSIC = Object.freeze({
+    getState: publicState,
+    setEnabled
+  });
+})();

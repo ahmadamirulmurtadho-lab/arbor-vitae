@@ -1,0 +1,32 @@
+{
+  "change_id": "UX-COMP-002",
+  "date": "2026-08-24",
+  "title": "Proportional Desktop Immersive + Hierarchical Mobile Center Control",
+  "baseline_package": "HCMS_UX_COMP_FULLSCREEN_001_TRUE_FOCUS_MODE_CANDIDATE_2026-08-24(1).zip",
+  "baseline_sha256": "dede7242f53d4532d7b98a5ea94b9c8c0537fa4a77de9be19a4c4cdf5304d3d8",
+  "founder_acc": "ACC A",
+  "production_changed": [
+    "public/assets/focus-companion-phone.js",
+    "public/assets/focus-companion-phone.css",
+    "public/index.html"
+  ],
+  "test_added": [
+    "tests/UX_COMP_002_harness.mjs"
+  ],
+  "documentation_changed_or_added": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "docs/PARENT_CURRENT_RELEASE.md",
+    "docs/UX_COMP_002_RELEASE_2026-08-24.md",
+    "docs/UX_COMP_002_QA_2026-08-24.md",
+    "docs/UX_COMP_002_PATCH_MANIFEST.json"
+  ],
+  "database_change": false,
+  "rls_change": false,
+  "auth_change": false,
+  "provider_change": false,
+  "owner_library_change": false,
+  "deployment_performed": false,
+  "browser_runtime_status": "NOT_RUN_BUILD_ENVIRONMENT_CHROMIUM_TIMEOUT",
+  "rollback_sha256": "dede7242f53d4532d7b98a5ea94b9c8c0537fa4a77de9be19a4c4cdf5304d3d8"
+}

@@ -1,0 +1,116 @@
+{
+  "baseline_sha256": "18dab1d4b1b42877ff87027de2f3a749a03cf56b3d8ce1cb51e6366be1b05264",
+  "changed_parent_files": [
+    "CURRENT_RELEASE.md",
+    "BETA_RELEASE.md",
+    "tests/ARBOR_VITAE_VISUAL_CONTINUITY_006_harness.mjs",
+    "tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs",
+    "tests/ARBOR_VITAE_LEARNING_SCAFFOLD_009_harness.mjs",
+    "tests/ARBOR_VITAE_BRAND_LIFECYCLE_007_harness.mjs",
+    "public/assets/arbor-vitae-launcher.css",
+    "public/assets/app.js",
+    "public/index.html"
+  ],
+  "unchanged_count": 6208,
+  "unchanged_backend_database": [
+    "database/ACMS_M4A_RECOVERY_BRIDGE_POST_APPLY_VERIFY.sql",
+    "database/ACMS_NEON_GREENFIELD_SCHEMA_RC35NR_A1.sql",
+    "database/ACMS_M4A_RECOVERY_BRIDGE_LEAST_PRIVILEGE_SETUP_APPROVED.sql",
+    "database/ACMS_M4A_RECOVERY_BRIDGE_ROLLBACK_OPTIONAL.sql",
+    "database/ACMS_AMI_CHAT_INDEX_001.sql",
+    "worker/ami-evidence-orchestrator.js",
+    "worker/ami-openfda.js",
+    "worker/administrator.js",
+    "worker/shared-music-library.js",
+    "worker/account-feature-policy.js",
+    "worker/ami-medlineplus.js",
+    "worker/background-reminder.js",
+    "worker/ami-rxnav.js",
+    "worker/ami-medical-source.js",
+    "worker/recovery-auth.js",
+    "worker/ami-openmedcalc.js",
+    "worker/ami-ncbi.js",
+    "worker/ami-chat-index.js",
+    "worker/referral.js",
+    "worker/ami-chat-vault.js",
+    "worker/ai/media-provider-router.js",
+    "worker/ai/provider-contract.js",
+    "worker/ai/provider-router.js",
+    "worker/ai/provider-credential-vault.js",
+    "worker/ai/provider-observability.js",
+    "worker/ai/providers/cloudflare-workers-ai.js",
+    "worker/ai/providers/mistral.js",
+    "worker/ami-medical-tool-router.js",
+    "worker/ephemeral-media-store.js",
+    "worker/reward-payout.js",
+    "worker/index.js",
+    "worker/ami-medical-http.js",
+    "worker/ami-satusehat.js"
+  ],
+  "removed_files": [],
+  "duplicate_ids": {},
+  "baseline_duplicate_ids": {},
+  "missing_refs": [],
+  "baseline_missing_refs": [],
+  "css_missing_refs": [],
+  "protected_functions_identical": [
+    "activateLearningAccess",
+    "normalizeLearningToken",
+    "openAcmsWorkspace",
+    "completeArborRegistrationToLogin",
+    "showLearningActivation",
+    "performTrueLogout"
+  ],
+  "syntax": "PASS",
+  "browser": "NOT TESTED \u2014 Chromium unavailable; download timed out",
+  "suites": [
+    {
+      "suite": "ARBOR_VITAE_LEARNING_EXPERIENCE_011",
+      "exit_code": 0,
+      "passed_checks": 15,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_ACCOUNT_REGISTRATION_010",
+      "exit_code": 0,
+      "passed_checks": 6,
+      "failures": []
+    },
+    {
+      "suite": "MEDIA_PICKER_SIMPLIFY_014B",
+      "exit_code": 0,
+      "passed_checks": 16,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_HIERARCHICAL_BACK_008",
+      "exit_code": 0,
+      "passed_checks": 8,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_LEARNING_SCAFFOLD_009",
+      "exit_code": 0,
+      "passed_checks": 9,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_BRAND_LIFECYCLE_007",
+      "exit_code": 0,
+      "passed_checks": 7,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_VISUAL_CONTINUITY_006",
+      "exit_code": 0,
+      "passed_checks": 4,
+      "failures": []
+    },
+    {
+      "suite": "ARBOR_VITAE_AUTH_IDENTITY_003",
+      "exit_code": 0,
+      "passed_checks": 6,
+      "failures": []
+    }
+  ]
+}

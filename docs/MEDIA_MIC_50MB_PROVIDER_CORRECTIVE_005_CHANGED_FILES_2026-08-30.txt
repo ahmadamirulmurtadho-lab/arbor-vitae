@@ -1,0 +1,12 @@
+public/assets/companion-ephemeral-media.js
+public/assets/styles.css
+public/assets/system-maintainer-media-provider.js
+public/index.html
+worker/ai/media-provider-router.js
+worker/index.js
+tests/MEDIA_MIC_50MB_PROVIDER_CORRECTIVE_005_harness.mjs
+docs/ACMS_STATE.md
+docs/CHANGE_MEDIA_MIC_50MB_PROVIDER_CORRECTIVE_005_2026-08-30.md
+docs/MEDIA_MIC_50MB_PROVIDER_CORRECTIVE_005_QA_2026-08-30.md
+docs/MEDIA_MIC_50MB_PROVIDER_CORRECTIVE_005_CHANGED_FILES_2026-08-30.txt
+CURRENT_RELEASE.md

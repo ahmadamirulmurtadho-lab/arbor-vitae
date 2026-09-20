@@ -1,0 +1,34 @@
+{
+  "package": "CORR-RADIO-001-R2",
+  "date": "2026-08-21",
+  "purpose": "Runtime radio stream resilience with bounded automatic fallback",
+  "parent": "CORR-RADIO-001-R1",
+  "status": "STATIC_DETERMINISTIC_PASS_READY_FOR_RUNTIME_QA",
+  "runtime_files": [
+    {
+      "path": "public/assets/companion-radio.js",
+      "before_sha256": "96a6abce1dd56888ea41dca9bf7ed35849f937a4ae5c13e2990ce36ba91893ff",
+      "after_sha256": "63326e7bb32ec795a5487491f87ab174e21cb81ea2919512f6ec0140da7ff6c6"
+    },
+    {
+      "path": "public/assets/companion-fifi-generic-engine.js",
+      "before_sha256": "03869aac0af9bd5c028fee6c434fb9410c4ce76e5dbd0a6630a1bbc116823aab",
+      "after_sha256": "3ca55ac3993e5159ce17c02fb152eccb82e4ce87900a723cfc6e9e42a6ac552f"
+    },
+    {
+      "path": "public/index.html",
+      "before_sha256": "89ed9202b79f5810289d2e3eba111ca511aac20248c5507188661eadd5c9ff1a",
+      "after_sha256": "00d2b5ad4945658d11789287ed267f0150c6823b11c02f5bfb79e65c7e460a87"
+    }
+  ],
+  "new_files": [
+    "tests/CORR_RADIO_001_R2_runtime_resilience_harness.mjs",
+    "CORR_RADIO_001_R2_QA_2026-08-21.md",
+    "CORR_RADIO_001_R2_PATCH_MANIFEST.json"
+  ],
+  "db_rls_impact": "NONE",
+  "worker_runtime_change": "NONE",
+  "invitation_change": "NONE",
+  "deploy_run": false,
+  "browser_runtime_run": false
+}

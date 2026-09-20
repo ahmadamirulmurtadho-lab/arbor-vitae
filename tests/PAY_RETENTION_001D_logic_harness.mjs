@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const src=fs.readFileSync('worker/index.js','utf8');
+function between(start,end){const a=src.indexOf(start);assert.ok(a>=0,`missing ${start}`);const b=src.indexOf(end,a);assert.ok(b>a,`missing end ${end}`);return src.slice(a,b);}
+const constBlock=between('const PAYMENT_RETENTION_DAYS=30;','const SUBSCRIPTION_ACTIONS=');
+const fnBlock=between('function paymentRetentionResolvedAt','async function paymentLatestPointsTo');
+const factory=new Function(`${constBlock}\n${fnBlock}\nreturn {paymentRetentionResolvedAt,paymentRetentionState,PAYMENT_RETENTION_DAYS};`);
+const {paymentRetentionResolvedAt,paymentRetentionState,PAYMENT_RETENTION_DAYS}=factory();
+let pass=0;const t=(name,fn)=>{fn();pass++;console.log('PASS',name)};
+const day=24*60*60*1000;
+const resolved='2026-08-01T00:00:00.000Z';
+t('retention is fixed at 30 days',()=>assert.equal(PAYMENT_RETENTION_DAYS,30));
+t('pending review has no retention anchor',()=>assert.equal(paymentRetentionResolvedAt({status:'PENDING_REVIEW',reviewed_at:resolved}),null));
+t('hold has no retention anchor',()=>assert.equal(paymentRetentionResolvedAt({status:'ON_HOLD',reviewed_at:resolved}),null));
+t('approved uses reviewed_at',()=>assert.equal(paymentRetentionResolvedAt({status:'APPROVED',reviewed_at:resolved}),resolved));
+t('rejected uses reviewed_at',()=>assert.equal(paymentRetentionResolvedAt({status:'REJECTED',reviewed_at:resolved}),resolved));
+t('auto active uses activated_at',()=>assert.equal(paymentRetentionResolvedAt({status:'AUTO_ACTIVE_UNVERIFIED',activated_at:resolved}),resolved));
+t('resolved proof is not eligible one millisecond before 30d',()=>assert.equal(paymentRetentionState({status:'APPROVED',reviewed_at:resolved},Date.parse(resolved)+30*day-1).eligible,false));
+t('resolved proof becomes eligible at 30d',()=>assert.equal(paymentRetentionState({status:'APPROVED',reviewed_at:resolved},Date.parse(resolved)+30*day).eligible,true));
+t('delete_after is exactly 30d from resolution',()=>assert.equal(Date.parse(paymentRetentionState({status:'REJECTED',reviewed_at:resolved}).delete_after)-Date.parse(resolved),30*day));
+t('pending remains ineligible even long after submission',()=>assert.equal(paymentRetentionState({status:'PENDING_REVIEW',submitted_at:'2025-01-01T00:00:00.000Z'},Date.parse('2026-08-25T00:00:00Z')).eligible,false));
+console.log(`PAY-RETENTION-001D LOGIC: ${pass}/${pass} PASS`);

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "bounded_retry": true,
+  "invalid_credentials_no_retry": true,
+  "rate_limit_no_retry": true,
+  "provisional_session_preserved": true,
+  "verification_retry_without_second_password_grant": true,
+  "identity_mismatch_rejected": true,
+  "rotated_token_preserved": true,
+  "invitation_flow_removed": true
+}

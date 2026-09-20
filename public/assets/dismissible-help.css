@@ -1,0 +1,17 @@
+.dismissible-help-enhanced{position:relative;padding-right:48px}
+.dismissible-help-close{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font-size:1.15rem;line-height:1}
+.dismissible-help-close:hover,.dismissible-help-close:focus-visible{background:rgba(255,255,255,.12);outline:2px solid currentColor;outline-offset:2px}
+.settings-intro-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.settings-intro-row .notice{flex:1 1 520px;margin:0}
+.version-badge{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:6px 10px;border:1px solid rgba(84,146,245,.45);border-radius:999px;background:rgba(7,34,80,.72);color:#cfe2ff;font-size:.78rem;font-weight:850}
+
+@media print{
+  .dismissible-help-close,#restoreHelpPanelsButton,.settings-intro-row{display:none!important}
+}
+
+#restoreHelpPanelsButton[data-help-toggle-state="hide"]{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* R6 Final — global toggle for explanatory UI notes. */
+.acms-interface-note-hidden,.acms-interface-notes-hidden [data-interface-note]{display:none!important}
+#toggleInterfaceNotesButton[data-note-toggle-state="hide"]{background:var(--primary);border-color:var(--primary);color:#fff}
+@media print{#toggleInterfaceNotesButton{display:none!important}}

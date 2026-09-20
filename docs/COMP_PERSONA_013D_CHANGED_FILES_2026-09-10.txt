@@ -1,0 +1,16 @@
+COMP-PERSONA-013D functional files changed vs exact Stage C parent:
+public/assets/companion-chat-personas.js
+public/assets/companion-fifi-generic-engine.js
+public/assets/companion-chat.js
+public/index.html
+worker/index.js
+
+test added:
+tests/COMP_PERSONA_013D_harness.mjs
+
+documentation/state:
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md
+docs/CHANGE_COMP_PERSONA_013D_2026-09-10.md
+docs/QA_COMP_PERSONA_013D_2026-09-10.md
+docs/COMP_PERSONA_013D_CHANGED_FILES_2026-09-10.txt

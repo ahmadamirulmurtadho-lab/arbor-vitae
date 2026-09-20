@@ -1,0 +1,225 @@
+{
+  "change_id": "COMP-UX-006_AUTH-CLEANUP-002",
+  "date": "2026-08-25",
+  "title": "Paper Default + Clean Chat Scroll + Register/Login Visual Parity + Complete Invitation Auth Removal",
+  "parent": {
+    "artifact": "HCMS_COMP_GUARD_001_FIFI_FAFA_PROTECTED_BOUNDARY_ISLAMIC_CANONICAL_12_CANDIDATE_2026-08-25(1).zip",
+    "sha256": "1e63d7b5c1c1b45999ec72d57537e86f95b6d2488131b64a1d1b1dbd1f8dc3f1",
+    "founder_supplied_live_version_id": "fa9a3366-662a-424c-b6af-9c63b43bb4cc"
+  },
+  "candidate_package": "HCMS_COMP_UX_006_AUTH_CLEANUP_002_PAPER_DEFAULT_CLEAN_CHAT_REGISTER_PARITY_INVITATION_REMOVAL_CANDIDATE_2026-08-25.zip",
+  "candidate_sha256": "SEE_SIBLING_SHA256_FILE_AFTER_PACKAGING",
+  "scope": {
+    "companion_default": "Paper on first paint/first-run/reset; explicit saved Classic remains valid",
+    "chat_scroll": "hide visible vertical scroll chrome only; preserve native scrolling",
+    "registration": "visual geometry aligned to Login; no backdrop blur; fields Email -> Password -> Confirm Password",
+    "invitation_auth": "fully removed from production code/page/assets/endpoint/runtime state",
+    "self_registration": "preserved; full_name UI removed; server writes generic metadata full_name=Pengguna for downstream compatibility"
+  },
+  "production_files": {
+    "added": [
+      "public/assets/comp-ux-006-auth-cleanup.css"
+    ],
+    "modified": [
+      "database/ACMS_NEON_GREENFIELD_SCHEMA_RC35NR_A1.sql",
+      "public/assets/anime-controller-hotfix7f.js",
+      "public/assets/anime-runtime-loader-hotfix7b.js",
+      "public/assets/anime.css",
+      "public/assets/app-reset-r7-hotfix9.js",
+      "public/assets/app.js",
+      "public/assets/auth-early-startup.js",
+      "public/assets/auth-experience.css",
+      "public/assets/branding-identity-r7i-hotfix1.js",
+      "public/assets/companion-appearance-mode.js",
+      "public/assets/login-appearance-hotfix7b.js",
+      "public/assets/login-rebuild-hotfix7c.css",
+      "public/assets/personalization-hotfix7g.js",
+      "public/assets/personalization.css",
+      "public/assets/session-view-guard-corrective1.js",
+      "public/index.html",
+      "worker/index.js",
+      "worker/recovery-auth.js"
+    ],
+    "removed": [
+      "public/assets/anime/common/success-accent.svg",
+      "public/assets/invite-password.js"
+    ]
+  },
+  "production_file_hashes": [
+    {
+      "path": "public/assets/comp-ux-006-auth-cleanup.css",
+      "action": "added",
+      "candidate_sha256": "9dca976431999d43c7a4ece597ab2b61169f8cef161beedf4cfe39e4b6dce34b",
+      "candidate_bytes": 3369
+    },
+    {
+      "path": "database/ACMS_NEON_GREENFIELD_SCHEMA_RC35NR_A1.sql",
+      "action": "modified",
+      "parent_sha256": "03c0c0a9e844cccf5c861d61d8cd89934864700aa17ff7b5fdca83cd47076327",
+      "parent_bytes": 147697,
+      "candidate_sha256": "bf9a726faef2f323a5d33a7a87848d40e232d5cc2b892e781c9d66127e44fd99",
+      "candidate_bytes": 147692
+    },
+    {
+      "path": "public/assets/anime-controller-hotfix7f.js",
+      "action": "modified",
+      "parent_sha256": "674970bdb6ca45e095d32e348bfc9f5306bdaeca0767a53c498b2a0a9356a961",
+      "parent_bytes": 34796,
+      "candidate_sha256": "3a333f9ebd7a1b2b72519259080760d298b8fe7364da96f510306725970547a3",
+      "candidate_bytes": 32041
+    },
+    {
+      "path": "public/assets/anime-runtime-loader-hotfix7b.js",
+      "action": "modified",
+      "parent_sha256": "346f0a9b22cb682cdead44d89d31b5bb4a68bc989235f0052c9f0d0ca7ec8219",
+      "parent_bytes": 8372,
+      "candidate_sha256": "1f70ebe54436502bc9656527eabb214deb4968c63f4912880d546556806620e4",
+      "candidate_bytes": 8353
+    },
+    {
+      "path": "public/assets/anime.css",
+      "action": "modified",
+      "parent_sha256": "ae6ac357dfa0fc4248571005eb553e1ab8e026174f17c62c730721992ac59670",
+      "parent_bytes": 25356,
+      "candidate_sha256": "a19ac236127c2d3188c2fe973513518c382a7a8d3a9e934edb8f414c488094f1",
+      "candidate_bytes": 20821
+    },
+    {
+      "path": "public/assets/app-reset-r7-hotfix9.js",
+      "action": "modified",
+      "parent_sha256": "160ccffb0e52e535895d157c8da06ea33e7295da6805f4c1b4d263f1ce8daab8",
+      "parent_bytes": 16601,
+      "candidate_sha256": "7fa653e9b2780fde27e9d4c965ffcb7ed2d3b2412d7cc6857ef85729f2d1e2c9",
+      "candidate_bytes": 16542
+    },
+    {
+      "path": "public/assets/app.js",
+      "action": "modified",
+      "parent_sha256": "c76d941b64eec638c0cefc40204138a2febf0fcd8e452d6609ee5296e2e36487",
+      "parent_bytes": 215697,
+      "candidate_sha256": "7f3ccf8cde5c1458a3a58c14fdd501330258b2a43169e90676252d2a23532a2f",
+      "candidate_bytes": 214913
+    },
+    {
+      "path": "public/assets/auth-early-startup.js",
+      "action": "modified",
+      "parent_sha256": "db466f43a007dbddf4e8fe63e03184d985b68d8b107f1743e3936cad66b190bd",
+      "parent_bytes": 3218,
+      "candidate_sha256": "95d2c7dc5157f92882971a41c439e7589287a65130d2f66095b07bd2d91f11eb",
+      "candidate_bytes": 2417
+    },
+    {
+      "path": "public/assets/auth-experience.css",
+      "action": "modified",
+      "parent_sha256": "473429940e5b2c2d529bf698e97b88a4fd99b02f2ad98a32465b419dddd24d4f",
+      "parent_bytes": 10708,
+      "candidate_sha256": "9dacd249b2325f51a291d8e9297226fad6f97aad7e389181f9cc436f82e877c5",
+      "candidate_bytes": 9437
+    },
+    {
+      "path": "public/assets/branding-identity-r7i-hotfix1.js",
+      "action": "modified",
+      "parent_sha256": "9df5dbacfc16789c14d80622e76f90f2a3c10339da8ec2dcd06f46269e8378f2",
+      "parent_bytes": 3872,
+      "candidate_sha256": "8bee237c66a8d34fbc234bf7dc54afe1c02255322c4464f4d3915d19b5a198c4",
+      "candidate_bytes": 3853
+    },
+    {
+      "path": "public/assets/companion-appearance-mode.js",
+      "action": "modified",
+      "parent_sha256": "6df7d2eae7965f9314a5a322eddfd37be13003f324d06338783b01e94271a5f7",
+      "parent_bytes": 4927,
+      "candidate_sha256": "af0fc13a1159586b6646486e5e8b1cde399cb7632ec39a919012e63654301185",
+      "candidate_bytes": 4943
+    },
+    {
+      "path": "public/assets/login-appearance-hotfix7b.js",
+      "action": "modified",
+      "parent_sha256": "acfc9236d003ac4d04db3e0bdc05b0b8f75cc0deed13815a8f19b946744efcdc",
+      "parent_bytes": 26132,
+      "candidate_sha256": "252289656a347ab17afedaae92ba6e5e4f80b663cf3e32daf48b8ea802817d14",
+      "candidate_bytes": 25409
+    },
+    {
+      "path": "public/assets/login-rebuild-hotfix7c.css",
+      "action": "modified",
+      "parent_sha256": "e9efb7be376a56c93e47dd7c366e40bc2d3fc13064fe9fa0d08969ae3bfefb75",
+      "parent_bytes": 15583,
+      "candidate_sha256": "ab3248fb59cef77a8bab6462633d15cde72e3840055a8b6305da64a180ef3bd0",
+      "candidate_bytes": 15582
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "action": "modified",
+      "parent_sha256": "648485434d82c54ff74b2d9823c380ae9b65356bec092f3bcc421b76a23fd73f",
+      "parent_bytes": 79236,
+      "candidate_sha256": "91807383147b95d192ba0065c5814365b33590ea512a9b90f2dc14b4abc9d9b2",
+      "candidate_bytes": 79122
+    },
+    {
+      "path": "public/assets/personalization.css",
+      "action": "modified",
+      "parent_sha256": "c298f6df3de5a87c7e9145ee8c7919384d7f817f3da2cd5945509e6da270e31e",
+      "parent_bytes": 42164,
+      "candidate_sha256": "a886ef836049469642ab265f2711bc8559995ce819e7322745f157429b805b39",
+      "candidate_bytes": 42015
+    },
+    {
+      "path": "public/assets/session-view-guard-corrective1.js",
+      "action": "modified",
+      "parent_sha256": "621f76092ec424f2a731dec17faea9bd0cef940d77baf6666f1fcc7734bd90d4",
+      "parent_bytes": 1736,
+      "candidate_sha256": "e27be6f48ed62ff0440cb599ef1137dfebc7021eb4ed4846e156f6230347d711",
+      "candidate_bytes": 1735
+    },
+    {
+      "path": "public/index.html",
+      "action": "modified",
+      "parent_sha256": "d4b645501125306cd6f893624db4ab596e5d26b3ae0bf5eb52192ca00d1231f4",
+      "parent_bytes": 186389,
+      "candidate_sha256": "21fe559197d2a7ab096d399653e5cae9fb6aaf10ffe9b4a2906591f9492df525",
+      "candidate_bytes": 183682
+    },
+    {
+      "path": "worker/index.js",
+      "action": "modified",
+      "parent_sha256": "e68756286802bb2b6ab584ae2511cd77cf67caab548400f80a217a008bed152c",
+      "parent_bytes": 228161,
+      "candidate_sha256": "f19ba119898120c77ce56ebac8f72fb06237969926c8460e45ee8ba875b57f47",
+      "candidate_bytes": 227985
+    },
+    {
+      "path": "worker/recovery-auth.js",
+      "action": "modified",
+      "parent_sha256": "b64d6ff5b7ed4d7715955a67e6fe936246f3163617928f38167ac2c3a1fd69ea",
+      "parent_bytes": 23571,
+      "candidate_sha256": "a50a41159cd531c4980fe9ec6205f9c08280c8a9606007654efbacb8fa7742e7",
+      "candidate_bytes": 19484
+    },
+    {
+      "path": "public/assets/anime/common/success-accent.svg",
+      "action": "removed",
+      "parent_sha256": "0405c7852061bec0d54767e78ad0c3b9981f55857d4f5cccedd382abc56b8827",
+      "parent_bytes": 304
+    },
+    {
+      "path": "public/assets/invite-password.js",
+      "action": "removed",
+      "parent_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+      "parent_bytes": 23212
+    }
+  ],
+  "database_impact": "NO_SCHEMA_MIGRATION; greenfield SQL comments updated from invitation wording to self-registration wording only.",
+  "auth_impact": "Invitation Auth removed. Main Supabase login, self-registration, password recovery, trusted-device/login and access/payment gate preserved.",
+  "rls_impact": "NONE",
+  "owner_library_impact": "NONE; 5,313/5,313 runtime files byte-identical to parent.",
+  "provider_impact": "NONE",
+  "treasury_impact": "NONE",
+  "deployment": "NOT_RUN",
+  "rollback": {
+    "method": "Restore and deploy exact parent package.",
+    "parent_sha256": "1e63d7b5c1c1b45999ec72d57537e86f95b6d2488131b64a1d1b1dbd1f8dc3f1",
+    "database_rollback": "Not required; no schema/data migration performed by this candidate.",
+    "note": "Accounts created while this candidate is live may retain generic user_metadata.full_name=Pengguna after code rollback; existing accounts are not rewritten."
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "parent": {
+    "AI_PROVIDER_RESILIENCE_001A_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS - summary keeps Gemini current primary\nPASS - summary keeps failover inactive\n\nAI_PROVIDER_RESILIENCE_001A_R1: 64/74 PASS (10 FAIL)"
+    },
+    "AI_PROVIDER_RESILIENCE_001A_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS - summary declares failover inactive\nPASS - summary keeps current primary as Gemini\n\nAI_PROVIDER_RESILIENCE_001A: 46/57 PASS (11 FAIL)"
+    },
+    "AI_PROVIDER_RESILIENCE_001B_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - provider summary keeps Gemini primary\nPASS - provider summary keeps failover off\n\nAI_PROVIDER_RESILIENCE_001B: 59/59 PASS"
+    },
+    "AI_PROVIDER_RESILIENCE_001C_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - Workers AI shadow path remains enabled\nPASS - provider-neutral consent remains enabled\n\nAI_PROVIDER_RESILIENCE_001C: 67/67 PASS"
+    },
+    "AM2_C1_reload_identity_language_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'doesNotMatch'\n}\n\nNode.js v22.16.0"
+    },
+    "AM2_C1_worker_runtime_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0"
+    },
+    "AM2_C2_fast_execution_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "AMI_CHAT_002_R2_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "FAIL valid local snapshot preserves every canonical number: Cannot read properties of undefined (reading 'tdee_kcal')\nPASS missing profile fabricates no values\nPASS send uses ami persona and shared provider once\nAMI_CHAT_002_R2 19/26 PASS"
+    },
+    "AMI_CLINIC_KB_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "- 'no_match'\n\nPASS runtime casual no citation required\nRESULT 18/23 PASS"
+    },
+    "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS worker personal nutrition contract retained\nPASS worker AKG vs TDEE distinction retained\nPASS invitation implementation hash preserved\nRESULT 63/63 PASS"
+    },
+    "AMI_CLINIC_KB_002_SOURCE_COVERAGE_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS lecture identities remain generic in public registry\nPASS original source files not declared included\nPASS no PDF source bundled in public\nRESULT 1172/1172 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_A_CONTRACT_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: '=='\n}\n\nNode.js v22.16.0"
+    },
+    "AMI_CLINIC_KB_002_STAGE_A_PERSONAL_HEALTH_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS nutrition reference present\nPASS personal TDEE finite\nPASS personal and AKG energy remain distinct\nRESULT 14/14"
+    },
+    "AMI_CLINIC_KB_002_STAGE_B_PHYSIOLOGY_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS SHERWOOD_7 active stage B\nPASS Terminology source remains represented after later stages\nPASS deployment gate is no longer early-source-blocked after consolidation\nRESULT 13/13 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_C_ANATOMY_NUTRITION_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS NETTER_NEURO_2002 active C\nPASS MARTINI_NATH_9_2012 active C\nPASS AMI_REF_LECTURE_001 active C\nRESULT 9/9 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_D_CLINICAL_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS HARRISON_INFECTIOUS_2010 active D\nPASS CDC_YELLOW_BOOK_2018 active D\nPASS WILLIAMS_HEMATOLOGY_9_2017 active D\nRESULT 15/15 PASS"
+    },
+    "AMI_LOCAL_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "      \"error\": \"AssertionError [ERR_ASSERTION]: public/assets/companion-fifi-generic-engine.js\\n+ actual - expected\\n\\n+ 'e8865607a9f5d2d75b0467b4244bd7a6a1d91885b9bd7ea237859a9ce9ad85e8'\\n- 'ab31fdba23598eb3e0eb2032bed19e1905642bd096177022f7525dbff1adb727'\\n\\n    at file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/AMI_LOCAL_001_R1_harness.mjs:153:123\\n    at check (file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/AMI_LOCAL_001_R1_harness.mjs:20:41)\\n    at file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/AMI_LOCAL_001_R1_harness.mjs:153:7\"\n    }\n  ]\n}"
+    },
+    "AMI_MEDLINEPLUS_001A_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS cache avoids duplicate upstream call\nPASS 429 becomes deterministic rate-limit error\nPASS empty upstream response fails closed\nAMI_MEDLINEPLUS_001A_R1_HARNESS_PASS 22 checks"
+    },
+    "AMI_MEDLINEPLUS_001B_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS CACHE-001 provider cache-bust updated\nPASS CACHE-002 Ami chat cache-bust updated\n\nRESULT 27 PASS / 0 FAIL"
+    },
+    "AMI_SOURCE_CONTEXT_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS CACHE-002 Ami chat cache-bust updated\nPASS UI-001 citation mode labels match Founder contract\n\nRESULT 26 PASS / 0 FAIL"
+    },
+    "AUTH_CORR_01_session_provisioning_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "AUTH_CORR_02_invite_finalization_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "  \"client_preserves_verified_session\": true,\n  \"old_double_signout_removed\": true,\n  \"cache_version_bumped\": true\n}"
+    },
+    "AUTH_OPT_003_login_resilience_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "BG_ALARM_PUSH_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 15 wrangler declares isolated Durable Object scheduler\nPASS 16 VAPID setup script never prints generated key values\nPASS 17 invitation owner remains canonical expected hash\nBG-ALARM-PUSH-001 17/17 PASS"
+    },
+    "BUG_COMP_004_followup_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "BUG-COMP-004 deterministic harness: 7/7 PASS"
+    },
+    "CAL_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "      \"status\": \"PASS\"\n    }\n  ]\n}"
+    },
+    "CAL_ALARM_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "FAIL index loads alarm assets \nPASS 34 no voice or wake word added\nPASS 35 overlay closes only through STOP binding\nCAL-ALARM-001/R1 deterministic harness: 35/40 PASS"
+    },
+    "CAPABILITY_UNBLOCK_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "  \"focus_update_delete_restore\": true,\n  \"maintainer_execute_if_complete_classified_ready\": true,\n  \"strong_confirmation_preserved\": true\n}"
+    },
+    "CLINIC_EDU_MAINTAINER_P1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS No service-role credential introduced\nPASS Invitation implementation hash preserved\nPASS Database files remain untouched\nRESULT 29/30 PASS"
+    },
+    "COMP_MULTI_001_compound_planning_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 51 WP01 assessArbitration owner remains present and unchanged in role\nPASS 52 provider batches are normalized and compound continuations remain open\nPASS 53 partial results are rendered deterministically\nCOMP-MULTI-001 deterministic harness: 53/53 PASS"
+    },
+    "COMP_MUSIC_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 24 Fifi arbitration keeps music local\nPASS 25 Fifi turns music off without Gemini\nPASS 26 Fifi reports autoplay wait truthfully\nCOMP-MUSIC-001 deterministic harness: 26/26 PASS"
+    },
+    "CORR_AMI_CLINIC_KB_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  '</div>\\n' +\n  '<div aria-label=\"Pilihan Anime Experience\" cl'... 151703 more characters\n\nRESULT 4/12 PASS"
+    },
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Personal health read remains preserved\nPASS Feature gates remain preserved\nPASS Invitation implementation hash preserved\nRESULT 22/22 PASS"
+    },
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Finance isolation remains preserved\nPASS Account/session epoch guard remains preserved\nPASS Invitation implementation hash preserved\nRESULT 16/16 PASS"
+    },
+    "CORR_CAL_001_R1_runtime_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "      \"status\": \"PASS\"\n    }\n  ]\n}"
+    },
+    "CORR_MEM_FIFI_001_R1_routing_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 18 WRITE remains owned by transaction writer: catat lagi pengeluaran 5000\nPASS 19 routing guard exists at arbitration, pending, and local writer seams\nPASS 20 chat still renders the single authoritative reply path\nCORR-MEM-FIFI-001-R1 deterministic harness: 20/20 PASS"
+    },
+    "DASHBOARD_SLIDE_ORDER_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS  CSS pager UX Previous/Next tetap ada\nPASS  Tidak ada perubahan label kartu treasury\nFAIL  Cache token baru aktif\nRESULT PASS 12 | FAIL 2"
+    },
+    "FIN_EQ_001_equity_actual_snapshot_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS FIN-EQ-001 roll-forward series: 24k -> 20k\nPASS FIN-EQ-001 internal transfer preserves total equity: equity=100000\nPASS FIN-EQ-001-R2 current stock overrides deferred period-end actual date: equity=24000\nFIN_EQ_001_HARNESS_PASS"
+    },
+    "INLINE_PERSONALIZATION_EDIT_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 19 no Settings navigation is used by inline editor\nPASS 20 idle appearance remains visually neutral\nPASS 21 print styling neutralizes edit UI\nINLINE_PERSONALIZATION_EDIT_001 21/21 PASS"
+    },
+    "LANG_CAPITALIZATION_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS 19 protected proper names remain intact\nPASS 20 changed runtime assets carry cache-bust token\nPASS 21 inline editing baseline remains loaded\nLANG_CAPITALIZATION_001 19/21 PASS"
+    },
+    "MEM_CANON_IMPORT_003_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "    at file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:114:86\n    at check (file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:43:41)\n    at file:///mnt/data/system_maintainer_provider_control_001a_parent/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:114:7\nMEM-CANON-IMPORT-003/R1 deterministic harness: 61/63 PASS"
+    },
+    "MEM_FIFI_001_longitudinal_recall_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PERF history=10000 scan_limit=1200 returned=1 elapsed_ms=24.296\nPASS 22 synthetic large history stays bounded with one linear ranking pass\nMEM-FIFI-001 deterministic harness: 22/26 PASS\nMEM-FIFI-001 performance evidence: {\"history_pairs\":10000,\"pairs_scanned_limit\":1200,\"returned\":1,\"elapsed_ms\":24.296}"
+    },
+    "PRIV_AI_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - Wrangler has no Mistral secret\nPASS - Wrangler preserves Workers AI binding\n\nPRIV_AI_001: 72/72 PASS"
+    },
+    "REMOVE_RADIO_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Ami app preserved\nPASS Capability unblock focus bridge preserved\nPASS Invitation remains byte-identical\nREMOVE-RADIO-001 17/17 PASS"
+    },
+    "TREASURY_CARD_EDIT_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS selected editor remains open through settings rerender\nPASS leaving settings clears transient editor selection\nFAIL cache tokens updated for changed assets\nTREASURY-CARD-EDIT-001: 7/10 PASS"
+    },
+    "TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Cache token JS diputar\nPASS Cache token CSS diputar\nPASS Quick action Treasury tetap existing\nTREASURY-SLIDE-HEADER-CLEANUP-001: 13/13 PASS"
+    },
+    "TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Previous tetap existing\nPASS Next tetap existing\nPASS CSS pager tidak disentuh\nTREASURY-SLIDE-HEADING-REMOVE-001: 9/9 PASS"
+    },
+    "UX_CLASSIC_PERSONA_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 16 local Fifi Pomodoro reply is short and expressive\nPASS 17 protected identity contract remains\nPASS 18 strong confirmation contract remains\nUX_CLASSIC_PERSONA_001 18/18 PASS"
+    },
+    "WP_01_hybrid_confidence_arbitration_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 30 chat protected-identity layer preempts provider and local executors\nPASS 31 exact memory selects authoritative local once with one retrieval and no provider call\nPASS 32 Risk-C and Risk-D frozen registry policy text remains present\nWP-01 Hybrid Confidence Arbitration deterministic harness: 32/32 PASS"
+    },
+    "ai_maintainer_am1_static_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'strictEqual'\n}\n\nNode.js v22.16.0"
+    },
+    "system_maintainer_am2_static_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'strictEqual'\n}\n\nNode.js v22.16.0"
+    },
+    "system_maintainer_am2_worker_runtime_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0"
+    }
+  },
+  "candidate": {
+    "AI_PROVIDER_RESILIENCE_001A_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS - summary keeps Gemini current primary\nPASS - summary keeps failover inactive\n\nAI_PROVIDER_RESILIENCE_001A_R1: 64/74 PASS (10 FAIL)"
+    },
+    "AI_PROVIDER_RESILIENCE_001A_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS - summary declares failover inactive\nPASS - summary keeps current primary as Gemini\n\nAI_PROVIDER_RESILIENCE_001A: 46/57 PASS (11 FAIL)"
+    },
+    "AI_PROVIDER_RESILIENCE_001B_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - provider summary keeps Gemini primary\nPASS - provider summary keeps failover off\n\nAI_PROVIDER_RESILIENCE_001B: 59/59 PASS"
+    },
+    "AI_PROVIDER_RESILIENCE_001C_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - Workers AI shadow path remains enabled\nPASS - provider-neutral consent remains enabled\n\nAI_PROVIDER_RESILIENCE_001C: 67/67 PASS"
+    },
+    "AM2_C1_reload_identity_language_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'doesNotMatch'\n}\n\nNode.js v22.16.0"
+    },
+    "AM2_C1_worker_runtime_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0"
+    },
+    "AM2_C2_fast_execution_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "AMI_CHAT_002_R2_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "FAIL valid local snapshot preserves every canonical number: Cannot read properties of undefined (reading 'tdee_kcal')\nPASS missing profile fabricates no values\nPASS send uses ami persona and shared provider once\nAMI_CHAT_002_R2 19/26 PASS"
+    },
+    "AMI_CLINIC_KB_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "- 'no_match'\n\nPASS runtime casual no citation required\nRESULT 18/23 PASS"
+    },
+    "AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS worker personal nutrition contract retained\nPASS worker AKG vs TDEE distinction retained\nPASS invitation implementation hash preserved\nRESULT 63/63 PASS"
+    },
+    "AMI_CLINIC_KB_002_SOURCE_COVERAGE_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS lecture identities remain generic in public registry\nPASS original source files not declared included\nPASS no PDF source bundled in public\nRESULT 1172/1172 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_A_CONTRACT_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: '=='\n}\n\nNode.js v22.16.0"
+    },
+    "AMI_CLINIC_KB_002_STAGE_A_PERSONAL_HEALTH_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS nutrition reference present\nPASS personal TDEE finite\nPASS personal and AKG energy remain distinct\nRESULT 14/14"
+    },
+    "AMI_CLINIC_KB_002_STAGE_B_PHYSIOLOGY_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS SHERWOOD_7 active stage B\nPASS Terminology source remains represented after later stages\nPASS deployment gate is no longer early-source-blocked after consolidation\nRESULT 13/13 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_C_ANATOMY_NUTRITION_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS NETTER_NEURO_2002 active C\nPASS MARTINI_NATH_9_2012 active C\nPASS AMI_REF_LECTURE_001 active C\nRESULT 9/9 PASS"
+    },
+    "AMI_CLINIC_KB_002_STAGE_D_CLINICAL_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS HARRISON_INFECTIOUS_2010 active D\nPASS CDC_YELLOW_BOOK_2018 active D\nPASS WILLIAMS_HEMATOLOGY_9_2017 active D\nRESULT 15/15 PASS"
+    },
+    "AMI_LOCAL_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "      \"error\": \"AssertionError [ERR_ASSERTION]: public/assets/companion-fifi-generic-engine.js\\n+ actual - expected\\n\\n+ 'e8865607a9f5d2d75b0467b4244bd7a6a1d91885b9bd7ea237859a9ce9ad85e8'\\n- 'ab31fdba23598eb3e0eb2032bed19e1905642bd096177022f7525dbff1adb727'\\n\\n    at file:///mnt/data/system_maintainer_provider_control_001a_work/tests/AMI_LOCAL_001_R1_harness.mjs:153:123\\n    at check (file:///mnt/data/system_maintainer_provider_control_001a_work/tests/AMI_LOCAL_001_R1_harness.mjs:20:41)\\n    at file:///mnt/data/system_maintainer_provider_control_001a_work/tests/AMI_LOCAL_001_R1_harness.mjs:153:7\"\n    }\n  ]\n}"
+    },
+    "AMI_MEDLINEPLUS_001A_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS cache avoids duplicate upstream call\nPASS 429 becomes deterministic rate-limit error\nPASS empty upstream response fails closed\nAMI_MEDLINEPLUS_001A_R1_HARNESS_PASS 22 checks"
+    },
+    "AMI_MEDLINEPLUS_001B_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS CACHE-001 provider cache-bust updated\nPASS CACHE-002 Ami chat cache-bust updated\n\nRESULT 27 PASS / 0 FAIL"
+    },
+    "AMI_SOURCE_CONTEXT_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS CACHE-002 Ami chat cache-bust updated\nPASS UI-001 citation mode labels match Founder contract\n\nRESULT 26 PASS / 0 FAIL"
+    },
+    "AUTH_CORR_01_session_provisioning_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "AUTH_CORR_02_invite_finalization_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "  \"client_preserves_verified_session\": true,\n  \"old_double_signout_removed\": true,\n  \"cache_version_bumped\": true\n}"
+    },
+    "AUTH_OPT_003_login_resilience_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'match'\n}\n\nNode.js v22.16.0"
+    },
+    "BG_ALARM_PUSH_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 15 wrangler declares isolated Durable Object scheduler\nPASS 16 VAPID setup script never prints generated key values\nPASS 17 invitation owner remains canonical expected hash\nBG-ALARM-PUSH-001 17/17 PASS"
+    },
+    "BUG_COMP_004_followup_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "BUG-COMP-004 deterministic harness: 7/7 PASS"
+    },
+    "CAL_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "      \"status\": \"PASS\"\n    }\n  ]\n}"
+    },
+    "CAL_ALARM_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "FAIL index loads alarm assets \nPASS 34 no voice or wake word added\nPASS 35 overlay closes only through STOP binding\nCAL-ALARM-001/R1 deterministic harness: 35/40 PASS"
+    },
+    "CAPABILITY_UNBLOCK_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "  \"focus_update_delete_restore\": true,\n  \"maintainer_execute_if_complete_classified_ready\": true,\n  \"strong_confirmation_preserved\": true\n}"
+    },
+    "CLINIC_EDU_MAINTAINER_P1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS No service-role credential introduced\nPASS Invitation implementation hash preserved\nPASS Database files remain untouched\nRESULT 29/30 PASS"
+    },
+    "COMP_MULTI_001_compound_planning_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 51 WP01 assessArbitration owner remains present and unchanged in role\nPASS 52 provider batches are normalized and compound continuations remain open\nPASS 53 partial results are rendered deterministically\nCOMP-MULTI-001 deterministic harness: 53/53 PASS"
+    },
+    "COMP_MUSIC_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 24 Fifi arbitration keeps music local\nPASS 25 Fifi turns music off without Gemini\nPASS 26 Fifi reports autoplay wait truthfully\nCOMP-MUSIC-001 deterministic harness: 26/26 PASS"
+    },
+    "CORR_AMI_CLINIC_KB_001_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  '</div>\\n' +\n  '<div aria-label=\"Pilihan Anime Experience\" cl'... 153888 more characters\n\nRESULT 4/12 PASS"
+    },
+    "CORR_AMI_GEMINI_SEARCH_ROUTER_R2_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Personal health read remains preserved\nPASS Feature gates remain preserved\nPASS Invitation implementation hash preserved\nRESULT 22/22 PASS"
+    },
+    "CORR_AMI_QUOTA_LOCAL_FALLBACK_R1_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Finance isolation remains preserved\nPASS Account/session epoch guard remains preserved\nPASS Invitation implementation hash preserved\nRESULT 16/16 PASS"
+    },
+    "CORR_CAL_001_R1_runtime_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "      \"status\": \"PASS\"\n    }\n  ]\n}"
+    },
+    "CORR_MEM_FIFI_001_R1_routing_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 18 WRITE remains owned by transaction writer: catat lagi pengeluaran 5000\nPASS 19 routing guard exists at arbitration, pending, and local writer seams\nPASS 20 chat still renders the single authoritative reply path\nCORR-MEM-FIFI-001-R1 deterministic harness: 20/20 PASS"
+    },
+    "DASHBOARD_SLIDE_ORDER_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS  CSS pager UX Previous/Next tetap ada\nPASS  Tidak ada perubahan label kartu treasury\nFAIL  Cache token baru aktif\nRESULT PASS 12 | FAIL 2"
+    },
+    "FIN_EQ_001_equity_actual_snapshot_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS FIN-EQ-001 roll-forward series: 24k -> 20k\nPASS FIN-EQ-001 internal transfer preserves total equity: equity=100000\nPASS FIN-EQ-001-R2 current stock overrides deferred period-end actual date: equity=24000\nFIN_EQ_001_HARNESS_PASS"
+    },
+    "INLINE_PERSONALIZATION_EDIT_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 19 no Settings navigation is used by inline editor\nPASS 20 idle appearance remains visually neutral\nPASS 21 print styling neutralizes edit UI\nINLINE_PERSONALIZATION_EDIT_001 21/21 PASS"
+    },
+    "LANG_CAPITALIZATION_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS 19 protected proper names remain intact\nPASS 20 changed runtime assets carry cache-bust token\nPASS 21 inline editing baseline remains loaded\nLANG_CAPITALIZATION_001 19/21 PASS"
+    },
+    "MEM_CANON_IMPORT_003_R1_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "    at file:///mnt/data/system_maintainer_provider_control_001a_work/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:114:86\n    at check (file:///mnt/data/system_maintainer_provider_control_001a_work/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:43:41)\n    at file:///mnt/data/system_maintainer_provider_control_001a_work/tests/MEM_CANON_IMPORT_003_R1_harness.mjs:114:7\nMEM-CANON-IMPORT-003/R1 deterministic harness: 61/63 PASS"
+    },
+    "MEM_FIFI_001_longitudinal_recall_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PERF history=10000 scan_limit=1200 returned=1 elapsed_ms=25.17\nPASS 22 synthetic large history stays bounded with one linear ranking pass\nMEM-FIFI-001 deterministic harness: 22/26 PASS\nMEM-FIFI-001 performance evidence: {\"history_pairs\":10000,\"pairs_scanned_limit\":1200,\"returned\":1,\"elapsed_ms\":25.17}"
+    },
+    "PRIV_AI_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS - Wrangler has no Mistral secret\nPASS - Wrangler preserves Workers AI binding\n\nPRIV_AI_001: 72/72 PASS"
+    },
+    "REMOVE_RADIO_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Ami app preserved\nPASS Capability unblock focus bridge preserved\nPASS Invitation remains byte-identical\nREMOVE-RADIO-001 17/17 PASS"
+    },
+    "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS registry still reports failover inactive at runtime\nPASS Mistral and Workers AI remain adapter-implemented but not route-enabled\n\nSYSTEM_MAINTAINER_PROVIDER_CONTROL_001A: 38/38 PASS"
+    },
+    "TREASURY_CARD_EDIT_001_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "PASS selected editor remains open through settings rerender\nPASS leaving settings clears transient editor selection\nFAIL cache tokens updated for changed assets\nTREASURY-CARD-EDIT-001: 7/10 PASS"
+    },
+    "TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Cache token JS diputar\nPASS Cache token CSS diputar\nPASS Quick action Treasury tetap existing\nTREASURY-SLIDE-HEADER-CLEANUP-001: 13/13 PASS"
+    },
+    "TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS Previous tetap existing\nPASS Next tetap existing\nPASS CSS pager tidak disentuh\nTREASURY-SLIDE-HEADING-REMOVE-001: 9/9 PASS"
+    },
+    "UX_CLASSIC_PERSONA_001_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 16 local Fifi Pomodoro reply is short and expressive\nPASS 17 protected identity contract remains\nPASS 18 strong confirmation contract remains\nUX_CLASSIC_PERSONA_001 18/18 PASS"
+    },
+    "WP_01_hybrid_confidence_arbitration_harness.mjs": {
+      "ok": true,
+      "rc": 0,
+      "tail": "PASS 30 chat protected-identity layer preempts provider and local executors\nPASS 31 exact memory selects authoritative local once with one retrieval and no provider call\nPASS 32 Risk-C and Risk-D frozen registry policy text remains present\nWP-01 Hybrid Confidence Arbitration deterministic harness: 32/32 PASS"
+    },
+    "ai_maintainer_am1_static_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'strictEqual'\n}\n\nNode.js v22.16.0"
+    },
+    "system_maintainer_am2_static_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  operator: 'strictEqual'\n}\n\nNode.js v22.16.0"
+    },
+    "system_maintainer_am2_worker_runtime_harness.mjs": {
+      "ok": false,
+      "rc": 1,
+      "tail": "  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v22.16.0"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+ACMS Rain Atmosphere Audio — RC24.1
+
+Runtime file: rain-thunder-ambience.mp3
+Founder-provided source: 319568__soojay__distant-storm-1.wav
+Source duration inspected: ~178.35 seconds
+Selected segment: first 60 seconds
+Runtime format: MP3, mono, 44.1 kHz, 48 kbps
+Runtime duration: ~60.03 seconds
+Runtime size: ~360 KB
+
+Processing:
+- The Founder-provided WAV is the sole source used for this RC24.1 ambience replacement.
+- The first 60 seconds were selected because the section contains gentle rain with multiple distant-thunder passages distributed through the minute.
+- Downmixed from stereo to mono and resampled to 44.1 kHz for a smaller browser asset.
+- Encoded at 48 kbps MP3.
+- A very short 20 ms edge fade is applied to reduce the chance of a click at the HTML audio loop boundary.
+- No synthetic rain or thunder was added.
+
+Licensing/provenance note:
+This package records the Founder-provided source filename for traceability. The runtime package does not make an independent legal/licensing representation beyond the source provided by the Founder.

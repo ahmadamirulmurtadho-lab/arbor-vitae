@@ -1,0 +1,30 @@
+{
+  "product": "ACMS Reports / ACMS Personalized Treasury",
+  "candidate": "M4A-COMPANION-R11-DASHBOARD-ALERT-UI",
+  "date": "2026-08-18",
+  "status": "MINIMUM_STATIC_SAFETY_PENDING_FOUNDER_RUNTIME_QA_NOT_BASELINE",
+  "parent": "M4A-COMPANION-R10-SIDEBAR-AUDIO-CORRECTIVE",
+  "changed_runtime_files": [
+    "public/index.html",
+    "public/assets/dashboard-r7-hotfix4.js",
+    "public/assets/dashboard-hotfix7h.js",
+    "public/assets/dashboard-cashflow-hotfix7h.css",
+    "public/assets/dashboard-equity-hotfix7i.js",
+    "public/assets/dashboard-equity-hotfix7i.css",
+    "public/assets/acms-reminder.js",
+    "public/assets/app.js",
+    "public/assets/personalization-hotfix7g.js"
+  ],
+  "added_runtime_files": [],
+  "documentation_files": [
+    "CURRENT_RELEASE.md",
+    "docs/ACMS_STATE.md",
+    "R11_DASHBOARD_ALERT_UI_NOTES.md"
+  ],
+  "database_impact": "none",
+  "auth_recovery_impact": "none",
+  "worker_routing_impact": "none",
+  "runtime_qa": "NOT_RUN",
+  "qa_file": "ACMS_R11_MINIMUM_SAFETY_QA_2026-08-18.md",
+  "minimum_static_qa": "PASS"
+}

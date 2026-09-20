@@ -1,0 +1,80 @@
+ACMS RC35AB-R2 + RC35M-R2 — PRE-DEPLOY / FOUNDER QA CHECK
+Date: 2026-08-15
+Status: IMPLEMENTATION CANDIDATE — NOT DEPLOYED
+Parent candidate: RC35AB-R1
+Official rollback baseline: RC34-R1
+RC35C transaction automation: NOT IMPLEMENTED
+
+SCOPE
+[PASS] RC35AB-R2A finance live-read corrective implemented.
+[PASS] RC35AB-R2B Fifi/Fafa separate app surfaces implemented.
+[PASS] RC35AB-R2C canonical Feminina/Masculina in-app character surfaces implemented.
+[PASS] RC35AB-R2D independent internal screen zoom implemented.
+[PASS] RC35M-1 encrypted Canonical Memory importer/store implemented.
+[PASS] RC35M-2 Exact/Contextual/Personality Echo retrieval foundation implemented.
+[PASS] No transaction create/edit/delete tool added.
+
+STATIC / DETERMINISTIC GATES
+[PASS] All active JS syntax checks.
+[PASS] Duplicate DOM ID = 0.
+[PASS] Missing local asset reference = 0.
+[PASS] Functional/runtime source diff: 4 new files / 13 changed / 0 removed vs RC35AB-R1 (documentation/manifest tracked separately).
+[PASS] Private raw WhatsApp/Instagram exports absent from deploy tree.
+[PASS] Canonical Memory package absent from deploy tree; distributed separately.
+[PASS] No service-role/private/secret key introduced.
+[PASS] config.js unchanged.
+[PASS] Supabase schema/RLS unchanged.
+[PASS] Privacy Vault/PIN/Personal Key/Trusted Login unchanged.
+
+FINANCE READ GATE
+[PASS] `finance_list_accounts` reads runtime snapshot.
+[PASS] `finance_get_account_balance` reads runtime summary metrics.
+[PASS] Income/expense/net characterization correct.
+[PASS] Outside-loaded-range returns RUNTIME_DATA_UNAVAILABLE.
+[PASS] Characterization counter: restRequest=0 / reloadData=0.
+[PASS] create_transaction returns TOOL_NOT_ALLOWED.
+[PASS] Worker initial finance intent forces an allowed finance tool.
+
+MEMORY GATE
+[PASS] Canonical package validates six provenance sources.
+[PASS] Fifi mapping = Fida canonical corpus.
+[PASS] Fafa mapping = Abyaz + Khairul + Amirul-side Fida/Abyaz/Khairul patterns.
+[PASS] Better Call Irul, dr Sigma mapped to Khairul.
+[PASS] Exact Echo sample returns canonical reply locally.
+[PASS] Near-match sample enters contextual echo.
+[PASS] saldo/Treasury/current-state prompts bypass memory.
+[PASS] Import validator rejects pair without source provenance.
+[PASS] Encrypted memory record is scoped to current authenticated ACMS user.
+
+COMPANION UI CONTRACT
+[PASS] Fifi and Fafa have separate home icons/surfaces.
+[PASS] Fifi and Fafa histories are separate.
+[PASS] Fifi uses canonical Feminina asset.
+[PASS] Fafa uses canonical Masculina asset.
+[PASS] Existing device `--companion-scale` resize core unchanged by diff.
+[PASS] Internal screen zoom uses independent storage/state.
+
+NOT RUN / DO NOT CLAIM PASS
+[NOT RUN] Real Cloudflare worker runtime.
+[NOT RUN] Real Gemini API call.
+[NOT RUN] Logged-in Founder browser E2E.
+[NOT RUN] Visual desktop/mobile surfaces at all breakpoints.
+[NOT RUN] Real Founder Treasury/saldo comparison.
+[NOT RUN] Full ACMS regression.
+[NOT RUN] Deployment.
+
+FOUNDER CONTROLLED RUNTIME QA BEFORE RC35C
+[ ] Fifi/Fafa separate apps visible and usable.
+[ ] Feminina inside Fifi; Masculina inside Fafa.
+[ ] Import separate Canonical Memory package.
+[ ] Exact/near-exact Echo behaves correctly; false-positive echo absent.
+[ ] Treasury list equals currently loaded website data.
+[ ] Saldo equals currently loaded website data.
+[ ] Cash Flow / Equity answers equal canonical dashboard outputs.
+[ ] Screen zoom works independently from whole-device resize.
+[ ] Podomoro / Calendar / Settings / drag / resize remain functional.
+[ ] Login/logout/transactions/dashboard/Anime smoke remains healthy.
+
+ROLLBACK
+- If candidate fails, restore the previous accepted package. Official stable rollback reference remains RC34-R1 unless Founder has explicitly promoted another candidate.
+- Canonical Memory can be removed locally from Companion Settings without deleting Treasury/transactions.

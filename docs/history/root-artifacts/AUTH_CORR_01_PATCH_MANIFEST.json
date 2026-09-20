@@ -1,0 +1,54 @@
+{
+  "schema": "acms.auth-corrective.manifest.v1",
+  "release": "ACMS R12 AM2-C2 AUTH-CORR-01 — Session Refresh + Provisioning/Invite Integrity",
+  "parent": "ACMS R12 AM2-C2 Fast Execution + Authorization Expansion",
+  "date": "2026-08-20",
+  "database_migration": false,
+  "auth_user_mutation_during_build": false,
+  "changed_files": [
+    {
+      "path": "public/assets/app.js",
+      "sha256": "8a8748ef31361ca27777a5481c7adb1c4ae6b3bce1bc313a37df862fe4e87470",
+      "bytes": 186250
+    },
+    {
+      "path": "public/assets/invite-password.js",
+      "sha256": "f2c18a5bff2d454e1aaf529f828fc0651329fcb0424737cc2e1a2e83df1cc8f0",
+      "bytes": 22604
+    },
+    {
+      "path": "public/index.html",
+      "sha256": "d336be9e76fd7a26e493cbe80c5fa67a6695a60af174280d755455d6bd356eb8",
+      "bytes": 142906
+    },
+    {
+      "path": "tests/AUTH_CORR_01_session_provisioning_harness.mjs",
+      "sha256": "c57e216d0acf578276345e46d3a654e9964e1e87ddf9f67b76b0482cd6ce3814",
+      "bytes": 8271
+    },
+    {
+      "path": "tests/AM2_C1_reload_identity_language_harness.mjs",
+      "sha256": "7b3e62a0ceeb466350a75fa7c9f7a09ed5d9d2ac7c90eb518d1515af4059d0ab",
+      "bytes": 3395
+    },
+    {
+      "path": "AUTH_CORR_01_SESSION_PROVISIONING_INTEGRITY_NOTES.md",
+      "sha256": "cb8abaabd5949012fb2414645c446e8a9eeba1f7094074b287a8bed2576a1ce7",
+      "bytes": 2927
+    },
+    {
+      "path": "AUTH_CORR_01_QA_2026-08-20.md",
+      "sha256": "d44b8f66e83adf36f458d522d6b03be45b323b2b641ac5efc419627ae48151b0",
+      "bytes": 1979
+    }
+  ],
+  "qa": {
+    "auth_corr_01_harness": "PASS",
+    "am2_c2_fast_execution": "PASS",
+    "system_maintainer_static": "PASS 69/62",
+    "bug_comp_004": "PASS 7/7",
+    "am2_c1_reload_identity_language": "PASS",
+    "wrangler_dry_run": "PENDING USER MACHINE",
+    "production_e2e": "PENDING CONTROLLED TEST"
+  }
+}

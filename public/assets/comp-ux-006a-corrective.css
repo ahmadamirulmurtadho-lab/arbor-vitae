@@ -1,0 +1,264 @@
+/* COMP-UX-006A — Paper Default Enforcement + Auth Surface Neon Lock + Activation Visual Cleanup
+ * Scope: presentation only. Keeps Anime Experience as background identity while locking auth/activation surfaces
+ * to the canonical Neon auth treatment. No auth/provider/database behavior changes.
+ */
+
+/* --------------------------------------------------------------------------
+   1. Paper means Paper on the Companion entry/home surfaces, not only inside apps.
+   -------------------------------------------------------------------------- */
+body[data-companion-appearance="paper"] .focus-companion-panel {
+  --companion-screen-surface: var(--companion-reading-bg, #f3eee5) !important;
+  --companion-text: var(--companion-reading-text, #27231e) !important;
+  --companion-muted: var(--companion-reading-muted, #6e665c) !important;
+  --companion-line: var(--companion-reading-line, #d5ccbe) !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-screen {
+  background: var(--companion-reading-bg, #f3eee5) !important;
+  border-color: var(--companion-reading-line, #d5ccbe) !important;
+}
+
+body[data-companion-appearance="paper"] :is(.companion-lock-screen, .companion-home-screen) {
+  color: var(--companion-reading-text, #27231e) !important;
+  background: var(--companion-reading-bg, #f3eee5) !important;
+}
+
+body[data-companion-appearance="paper"] :is(.companion-home-heading strong, .companion-app-icon-button) {
+  color: var(--companion-reading-text, #27231e) !important;
+}
+
+body[data-companion-appearance="paper"] :is(.companion-home-heading small, .companion-app-icon-button small, .companion-home-footer, .companion-lock-brand, .companion-unlock-hint) {
+  color: var(--companion-reading-muted, #6e665c) !important;
+}
+
+body[data-companion-appearance="paper"] .focus-companion-screen::after {
+  opacity: .018 !important;
+  background: linear-gradient(154deg, rgba(255,255,255,.14), transparent 42%) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Auth surface contract: Anime/theme may change only the backdrop.
+      Login and Registration use one fixed Neon auth card system.
+   -------------------------------------------------------------------------- */
+#loginView,
+#registrationView,
+#paymentGateView {
+  --auth-accent: #156fc5 !important;
+  --auth-accent-strong: #0b4f97 !important;
+  --auth-accent-soft: rgba(21,111,197,.12) !important;
+  --auth-card-text: #2c2430 !important;
+  --auth-card-muted: #6f626f !important;
+  --auth-card-border: rgba(38,83,135,.22) !important;
+  --auth-focus: rgba(21,111,197,.22) !important;
+}
+
+/* Background: image may follow Anime Experience; no colored veil/blur layer. */
+#loginView,
+#registrationView,
+#paymentGateView {
+  background-color: #08162a !important;
+  background-image: url("./acms-background.jpg") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+}
+
+#loginView[data-login-background="masculina"],
+#registrationView[data-login-background="masculina"],
+html[data-login-background="masculina"] #paymentGateView {
+  background-image: url("./anime/masculina/experience-background-approved.png") !important;
+}
+
+#loginView[data-login-background="feminina"],
+#registrationView[data-login-background="feminina"],
+html[data-login-background="feminina"] #paymentGateView {
+  background-image: url("./anime/feminina/experience-background-approved.png") !important;
+}
+
+#loginView::before,
+#loginView::after,
+#registrationView::before,
+#registrationView::after,
+#paymentGateView::before,
+#paymentGateView::after {
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+/* Login geometry follows the approved Registration composition. */
+#loginView:not(.hidden),
+#registrationView:not(.hidden) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100svh !important;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left)) !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: auto !important;
+}
+
+#loginExperience {
+  width: 100% !important;
+  max-width: none !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 392px) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+/* The requested auth rule is background-only Anime: no separate character/stage beside the card. */
+#loginExperience .auth-anime-stage,
+#loginView .login-identity-greeting {
+  display: none !important;
+}
+
+#loginView .auth-form-stage,
+#registrationView .auth-form-stage {
+  box-sizing: border-box !important;
+  width: clamp(336px, 30vw, 392px) !important;
+  max-width: calc(100vw - 20px) !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+/* Canonical Neon auth card: fixed regardless of selected Anime/theme. */
+#loginView .auth-form-stage > .auth-card,
+#registrationView .auth-form-stage > .auth-card {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 392px !important;
+  min-height: clamp(520px, 72dvh, 620px) !important;
+  margin: 0 auto !important;
+  padding: clamp(22px, 2.4vw, 28px) !important;
+  color: #2c2430 !important;
+  background: rgba(255,255,255,.965) !important;
+  border: 1px solid rgba(38,83,135,.22) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 54px rgba(4,18,39,.24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+#loginView .auth-form-stage > .auth-card::before,
+#loginView .auth-form-stage > .auth-card::after,
+#registrationView .auth-form-stage > .auth-card::before,
+#registrationView .auth-form-stage > .auth-card::after {
+  content: none !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#loginView .auth-form-stage :is(.login-branding h1, label, legend, .login-intro, .powered-by, .muted),
+#registrationView .auth-form-stage :is(.login-branding h1, label, legend, .login-intro, .powered-by, .muted) {
+  color: inherit !important;
+}
+
+#loginView .auth-form-stage :is(input, select, textarea),
+#registrationView .auth-form-stage :is(input, select, textarea) {
+  min-height: 46px !important;
+  color: #2c2430 !important;
+  background: #fff !important;
+  border: 1px solid rgba(63,77,96,.28) !important;
+  box-shadow: none !important;
+}
+
+#loginView .auth-form-stage :is(input, select, textarea):focus,
+#registrationView .auth-form-stage :is(input, select, textarea):focus {
+  border-color: #156fc5 !important;
+  box-shadow: 0 0 0 3px rgba(21,111,197,.16) !important;
+}
+
+#loginView #loginButton,
+#registrationView #registrationButton {
+  color: #fff !important;
+  background: linear-gradient(180deg, #1977cf, #0e5eae) !important;
+  border-color: #0d5ba9 !important;
+}
+
+#loginView #openRegistrationButton,
+#registrationView #registrationBackToLoginButton {
+  color: #fff !important;
+  background: #263f6a !important;
+  border-color: #263f6a !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Activation: backdrop remains a clean image; card and all form controls stay Neon.
+   -------------------------------------------------------------------------- */
+#paymentGateView:not(.hidden) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left)) !important;
+  display: grid !important;
+  place-items: start center !important;
+  overflow: auto !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+#paymentGateView .access-payment-card {
+  color: #2c2430 !important;
+  background: rgba(255,255,255,.972) !important;
+  border: 1px solid rgba(38,83,135,.22) !important;
+  box-shadow: 0 20px 54px rgba(4,18,39,.24) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+#paymentGateView .access-payment-card :is(h1,h2,label,strong,p,span,small) {
+  color: inherit;
+}
+
+#paymentGateView .access-payment-card :is(input, textarea, select) {
+  color: #2c2430 !important;
+  background: #fff !important;
+  border-color: rgba(63,77,96,.28) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#paymentGateView .access-payment-card :is(input, textarea, select):focus {
+  border-color: #156fc5 !important;
+  box-shadow: 0 0 0 3px rgba(21,111,197,.16) !important;
+}
+
+#paymentGateView .button.primary {
+  color: #fff !important;
+  background: linear-gradient(180deg, #1977cf, #0e5eae) !important;
+  border-color: #0d5ba9 !important;
+}
+
+@media (max-width: 520px) {
+  #loginView .auth-form-stage,
+  #registrationView .auth-form-stage {
+    width: min(392px, calc(100vw - 20px)) !important;
+  }
+  #loginView .auth-form-stage > .auth-card,
+  #registrationView .auth-form-stage > .auth-card {
+    min-height: min(620px, calc(100dvh - 16px)) !important;
+  }
+}

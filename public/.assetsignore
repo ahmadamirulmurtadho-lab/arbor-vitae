@@ -1,0 +1,7 @@
+_worker.js
+wrangler.jsonc
+package.json
+.dev.vars
+.env
+*.sql
+*.md

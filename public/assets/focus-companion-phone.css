@@ -1,0 +1,495 @@
+/* ACMS FIX9 RC31 — Easy Companion Drag + Arrival Voice refinement.
+   Canonical owner for hardware, materialization, power/boot/lock/home shell, drag/resize and shutdown UX. */
+
+#focusBoard[data-focus-companion="anime-exit"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion-charge"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion-materialize"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion-exit"] #focusAnimeDock { pointer-events: none !important; }
+#focusBoard[data-focus-companion="companion-charge"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion-materialize"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion"] #focusAnimeDock,
+#focusBoard[data-focus-companion="companion-exit"] #focusAnimeDock { opacity: 0 !important; visibility: hidden !important; }
+#focusBoard[data-focus-companion="anime-enter"] #focusAnimeDock,
+#focusBoard[data-focus-companion="anime"] #focusAnimeDock { visibility: visible; }
+#focusBoard[data-focus-companion="anime-exit"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message),
+#focusBoard[data-focus-companion="companion-charge"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message),
+#focusBoard[data-focus-companion="companion-materialize"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message),
+#focusBoard[data-focus-companion="companion"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message),
+#focusBoard[data-focus-companion="companion-exit"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message),
+#focusBoard[data-focus-companion="anime-enter"] #focusAnimeDock :is(.focus-anime-character-image,.anime-companion-message) { pointer-events: none !important; }
+
+.focus-companion-panel {
+  --companion-scale: .78;
+  --companion-accent: var(--primary, #176c5a);
+  --companion-accent-strong: var(--primary-dark, #0f4e41);
+  --companion-soft: var(--primary-soft, rgba(23,108,90,.12));
+  --companion-screen-surface: color-mix(in srgb, var(--panel, #fff) 94%, var(--companion-soft) 6%);
+  --companion-frame: color-mix(in srgb, var(--text, #17221f) 54%, var(--panel, #fff) 46%);
+  --companion-frame-edge: color-mix(in srgb, var(--line, #dce5e1) 58%, var(--companion-accent) 42%);
+  --companion-line: color-mix(in srgb, var(--line, #dce5e1) 76%, var(--companion-accent) 24%);
+  --companion-muted: var(--muted, #68756f);
+  --companion-text: var(--text, #17221f);
+  position: fixed; z-index: 1380; width: 212px; height: 460px; margin: 0; padding: 0; border: 0;
+  background: transparent; overflow: visible; opacity: 1; visibility: hidden; pointer-events: none; contain: layout style;
+}
+.focus-companion-panel[hidden] { display: none !important; }
+#focusBoard[data-focus-companion="companion-charge"] .focus-companion-panel,
+#focusBoard[data-focus-companion="companion-materialize"] .focus-companion-panel,
+#focusBoard[data-focus-companion="companion"] .focus-companion-panel,
+#focusBoard[data-focus-companion="companion-exit"] .focus-companion-panel { visibility: visible; }
+#focusBoard[data-focus-companion="companion"] .focus-companion-panel { pointer-events: auto; }
+body.focus-background-mode .focus-companion-panel { z-index: 2220; }
+
+.companion-entry-aura { position: absolute; z-index: 1; inset: -32%; pointer-events: none; opacity: .72; overflow: visible; }
+.companion-entry-core,.companion-entry-bloom { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%,-50%) scale(.4); transform-origin: 50% 50%; opacity: 0; pointer-events: none; }
+.companion-entry-core { width: 82%; aspect-ratio: 1; background: radial-gradient(circle,rgba(255,255,255,.99) 0%,color-mix(in srgb,var(--companion-accent) 80%,white 20%) 13%,color-mix(in srgb,var(--companion-accent) 74%,transparent) 38%,transparent 72%); filter: blur(7px); }
+.companion-entry-bloom { width: 148%; aspect-ratio: 1; background: radial-gradient(circle,color-mix(in srgb,var(--companion-accent) 72%,white 20%) 0%,color-mix(in srgb,var(--companion-accent) 48%,transparent) 27%,color-mix(in srgb,var(--companion-accent) 22%,transparent) 50%,transparent 74%); filter: blur(20px); }
+
+.companion-perimeter-aura {
+  position:absolute; z-index:1; inset:-8px; border-radius:67px; pointer-events:none; opacity:0;
+  border:2px solid color-mix(in srgb,var(--companion-accent) 72%,white 28%);
+  background:transparent;
+  box-shadow:
+    0 0 4px rgba(255,255,255,.92),
+    0 0 10px color-mix(in srgb,var(--companion-accent) 88%,white 12%),
+    0 0 24px color-mix(in srgb,var(--companion-accent) 76%,transparent),
+    0 0 52px color-mix(in srgb,var(--companion-accent) 44%,transparent),
+    inset 0 0 8px rgba(255,255,255,.46),
+    inset 0 0 18px color-mix(in srgb,var(--companion-accent) 30%,transparent);
+  filter:brightness(1.08) saturate(1.15);
+  transform:scale(.985); transform-origin:50% 50%;
+}
+#focusBoard.companion-resizing .companion-perimeter-aura,
+#focusBoard.companion-dragging .companion-perimeter-aura { opacity:.18; box-shadow:0 0 12px color-mix(in srgb,var(--companion-accent) 42%,transparent); }
+
+.focus-companion-device { position: absolute; z-index: 2; top: 0; left: 0; width: 272px; height: 590px; transform: scale(var(--companion-scale)); transform-origin: 0 0; will-change: transform; pointer-events: none; }
+#focusBoard[data-focus-companion="companion-charge"] .focus-companion-chassis { opacity: 0; }
+.focus-companion-chassis {
+  position: relative; width: 272px; height: 590px; padding: 9px; border: 1px solid color-mix(in srgb,var(--companion-frame-edge) 74%,white 26%); border-radius: 59px;
+  background: linear-gradient(100deg,color-mix(in srgb,var(--companion-frame) 58%,white 42%) 0%,color-mix(in srgb,var(--companion-frame) 94%,white 6%) 9%,color-mix(in srgb,var(--companion-frame) 82%,black 18%) 48%,color-mix(in srgb,var(--companion-frame) 96%,black 4%) 82%,color-mix(in srgb,var(--companion-frame-edge) 64%,white 36%) 100%);
+  color: var(--companion-text); box-shadow: 0 34px 72px rgba(0,0,0,.35),0 14px 24px rgba(0,0,0,.17),inset 2px 0 2px rgba(255,255,255,.32),inset -3px 0 5px rgba(0,0,0,.24),inset 0 2px 1px rgba(255,255,255,.25),inset 0 -4px 7px rgba(0,0,0,.29);
+  overflow: visible; pointer-events: auto; transform-style: preserve-3d;
+}
+.focus-companion-chassis::before { content:""; position:absolute; z-index:1; inset:4px; border-radius:55px; border:1px solid rgba(0,0,0,.30); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 3px 0 4px rgba(255,255,255,.08),inset -3px 0 5px rgba(0,0,0,.22); pointer-events:none; }
+.focus-companion-chassis::after { content:""; position:absolute; z-index:7; top:10px; left:24px; right:24px; height:86px; border-radius:38px 38px 48% 48%; background:linear-gradient(168deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,transparent 72%); opacity:.72; pointer-events:none; }
+
+.companion-side-button,.companion-power-button { position:absolute; z-index:24; width:5px; margin:0; padding:0; border:0; border-radius:4px 2px 2px 4px; background:linear-gradient(90deg,color-mix(in srgb,var(--companion-frame-edge) 72%,white 28%),color-mix(in srgb,var(--companion-frame-edge) 74%,black 26%)); box-shadow:1px 0 1px rgba(255,255,255,.13),-1px 1px 3px rgba(0,0,0,.30); }
+.companion-side-button-left-top { left:-5px; top:112px; height:52px; }
+.companion-side-button-left-bottom { left:-5px; top:178px; height:78px; }
+.companion-power-button { right:-7px; top:145px; width:7px; height:96px; border-radius:2px 5px 5px 2px; cursor:pointer; touch-action:none; }
+.companion-power-button:active { transform:translateX(-1px); filter:brightness(1.16); }
+.companion-power-button:focus-visible { outline:2px solid var(--companion-accent); outline-offset:4px; }
+
+.companion-drag-handle { position:absolute; z-index:25; top:8px; left:50%; width:138px; height:52px; transform:translateX(-50%); margin:0; padding:0; border:0; border-radius:26px; background:transparent; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+.companion-drag-handle:focus-visible { outline:2px solid var(--companion-accent); outline-offset:3px; }
+.companion-dynamic-island { position:absolute; top:8px; left:50%; width:112px; height:30px; transform:translateX(-50%); border-radius:999px; background:linear-gradient(180deg,#020204,color-mix(in srgb,#050507 95%,var(--companion-accent) 5%)); box-shadow:inset 0 1px 1px rgba(255,255,255,.055),inset 0 -1px 2px rgba(0,0,0,.88),0 3px 9px rgba(0,0,0,.36); pointer-events:none; }
+#focusBoard.companion-dragging .companion-drag-handle { cursor:grabbing; }
+#focusBoard.companion-dragging .focus-companion-chassis,#focusBoard.companion-resizing .focus-companion-chassis { box-shadow:0 36px 76px rgba(0,0,0,.38),0 0 20px color-mix(in srgb,var(--companion-accent) 40%,transparent),0 0 48px color-mix(in srgb,var(--companion-accent) 20%,transparent),inset 2px 0 2px rgba(255,255,255,.34),inset -3px 0 5px rgba(0,0,0,.24); }
+
+.focus-companion-screen { position:relative; z-index:2; width:100%; height:100%; overflow:hidden; border:1px solid var(--companion-line); border-radius:49px; background:#020305; box-shadow:0 0 0 1px rgba(0,0,0,.42),inset 0 4px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 9px rgba(0,0,0,.18); }
+.focus-companion-screen::after { content:""; position:absolute; z-index:40; inset:0; border-radius:inherit; background:linear-gradient(154deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 25%,transparent 45%); opacity:.38; pointer-events:none; }
+.companion-screen-surface { position:absolute; z-index:2; inset:0; display:none; overflow:hidden; border-radius:inherit; }
+.companion-screen-surface.is-active { display:block; }
+.companion-screen-off { background:radial-gradient(circle at 38% 8%,rgba(255,255,255,.025),transparent 24%),#020304; }
+
+.companion-shutdown-screen { place-items:center; color:#f5f8f7; background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--companion-accent) 10%,transparent),transparent 38%),#020304; }
+.companion-shutdown-screen.is-active { display:grid; }
+
+.companion-lock-screen,.companion-home-screen { color:var(--companion-text); background:radial-gradient(circle at 70% 16%,color-mix(in srgb,var(--companion-accent) 27%,transparent),transparent 33%),linear-gradient(150deg,color-mix(in srgb,var(--panel,#fff) 92%,var(--companion-accent) 8%),color-mix(in srgb,var(--panel,#fff) 82%,var(--companion-soft) 18%)); }
+.companion-unlock-surface { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; background:transparent; color:inherit; text-align:center; cursor:pointer; touch-action:none; }
+.companion-status-strip { position:absolute; z-index:5; top:13px; left:20px; right:20px; display:flex; justify-content:space-between; align-items:center; font-size:.58rem; font-weight:800; letter-spacing:.02em; }
+.companion-lock-clock { position:absolute; top:54px; left:0; right:0; margin:0; font-size:4.1rem; line-height:.9; font-weight:830; letter-spacing:-.055em; font-variant-numeric:tabular-nums; }
+.companion-lock-date { position:absolute; top:124px; left:0; right:0; margin:0; font-size:.78rem; font-weight:720; }
+.companion-lock-brand { position:absolute; left:50%; bottom:108px; display:flex; align-items:center; gap:7px; transform:translateX(-50%); color:var(--companion-muted); font-size:.63rem; font-weight:800; white-space:nowrap; }
+.companion-lock-brand img { width:22px; height:22px; object-fit:contain; }
+.companion-unlock-hint { position:absolute; left:50%; bottom:43px; display:grid; justify-items:center; gap:2px; transform:translateX(-50%); color:var(--companion-muted); }
+.companion-unlock-hint > span { font-size:1.3rem; line-height:.8; animation:companionHintFloat 1.7s ease-in-out infinite; }
+.companion-unlock-hint small { font-size:.58rem; white-space:nowrap; }
+@keyframes companionHintFloat { 0%,100%{transform:translateY(2px);opacity:.56} 50%{transform:translateY(-2px);opacity:1} }
+
+.companion-home-heading { padding:72px 20px 0; }
+.companion-home-eyebrow { display:block; color:var(--companion-accent); font-size:.58rem; font-weight:900; letter-spacing:.14em; }
+.companion-home-heading strong { display:block; margin-top:4px; font-size:1.35rem; line-height:1.05; }
+.companion-home-heading small { display:block; margin-top:5px; color:var(--companion-muted); font-size:.67rem; }
+.companion-app-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:34px 22px; }
+.companion-app-icon-button { display:grid; justify-items:center; gap:7px; min-width:0; padding:0; border:0; background:transparent; color:var(--companion-text); cursor:pointer; }
+.companion-app-icon { display:grid; place-items:center; width:62px; height:62px; border-radius:18px; background:linear-gradient(145deg,color-mix(in srgb,var(--companion-accent) 84%,white 16%),var(--companion-accent-strong)); color:#fff; box-shadow:0 12px 24px color-mix(in srgb,var(--companion-accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.38); }
+.companion-app-icon-podomoro span { font-size:1.22rem; font-weight:950; }
+.companion-app-icon-button strong { font-size:.70rem; }
+.companion-app-icon-button small { min-height:1em; color:var(--companion-muted); font-size:.54rem; }
+.companion-app-icon-button:focus-visible .companion-app-icon { outline:2px solid var(--companion-accent); outline-offset:4px; }
+.companion-home-footer { position:absolute; left:22px; right:22px; bottom:36px; display:flex; justify-content:space-between; color:var(--companion-muted); font-size:.54rem; letter-spacing:.08em; text-transform:uppercase; }
+
+.companion-app { background:var(--companion-screen-surface); }
+.companion-shutdown-logo { display:grid; justify-items:center; gap:11px; color:rgba(255,255,255,.74); font-size:.66rem; letter-spacing:.08em; }
+.companion-shutdown-logo img { width:58px; height:58px; filter:drop-shadow(0 0 16px color-mix(in srgb,var(--companion-accent) 44%,transparent)); }
+
+.companion-power-menu { position:absolute; z-index:35; inset:0; display:grid; place-items:center; padding:20px; border-radius:inherit; background:rgba(0,0,0,.52); }
+.companion-power-menu[hidden] { display:none !important; }
+.companion-power-menu-card { width:100%; padding:18px 15px; border:1px solid color-mix(in srgb,var(--companion-line) 70%,transparent); border-radius:24px; background:color-mix(in srgb,var(--panel,#fff) 91%,transparent); box-shadow:0 20px 52px rgba(0,0,0,.34); color:var(--companion-text); }
+.companion-power-menu-card > strong { display:block; font-size:.84rem; }
+.companion-power-menu-card > p { margin:6px 0 14px; color:var(--companion-muted); font-size:.61rem; line-height:1.45; }
+.companion-shutdown-track { position:relative; height:48px; border:1px solid var(--companion-line); border-radius:999px; background:color-mix(in srgb,var(--panel,#fff) 78%,var(--companion-soft) 22%); overflow:hidden; user-select:none; touch-action:none; }
+.companion-shutdown-label { position:absolute; inset:0; display:grid; place-items:center; padding-left:35px; color:var(--companion-muted); font-size:.61rem; font-weight:800; }
+.companion-shutdown-thumb { position:absolute; z-index:2; left:4px; top:4px; width:38px; height:38px; padding:0; border:0; border-radius:50%; background:var(--companion-accent); color:#fff; font-size:1.3rem; font-weight:900; box-shadow:0 5px 13px color-mix(in srgb,var(--companion-accent) 28%,transparent); cursor:grab; touch-action:none; }
+.companion-shutdown-thumb:active { cursor:grabbing; }
+.companion-power-cancel { width:100%; margin-top:10px; padding-block:7px; font-size:.66rem; }
+
+.companion-home-indicator-button { position:absolute; z-index:26; left:50%; bottom:11px; width:104px; height:22px; transform:translateX(-50%); margin:0; padding:0; border:0; background:transparent; cursor:pointer; }
+.companion-home-indicator-button span { position:absolute; left:50%; bottom:5px; width:92px; height:5px; transform:translateX(-50%); border-radius:999px; background:color-mix(in srgb,var(--companion-text) 58%,transparent); }
+.companion-home-indicator-button:focus-visible { outline:2px solid var(--companion-accent); outline-offset:1px; border-radius:999px; }
+.focus-companion-panel[data-device-state="off"] .companion-home-indicator-button,
+.focus-companion-panel[data-device-state="sleep"] .companion-home-indicator-button,
+.focus-companion-panel[data-device-state="shutting-down"] .companion-home-indicator-button { pointer-events:none; opacity:0; }
+
+.companion-edge-hitbox { position:absolute; z-index:20; display:block; margin:0; padding:0; border:0; background:transparent; opacity:0; touch-action:none; user-select:none; -webkit-user-select:none; }
+.companion-edge-hitbox[data-companion-edge="top"] { top:-11px; left:42px; right:42px; height:23px; cursor:ns-resize; }
+.companion-edge-hitbox[data-companion-edge="right"] { top:48px; right:-12px; bottom:48px; width:24px; cursor:ew-resize; }
+.companion-edge-hitbox[data-companion-edge="bottom"] { right:42px; bottom:-11px; left:42px; height:23px; cursor:ns-resize; }
+.companion-edge-hitbox[data-companion-edge="left"] { top:48px; bottom:48px; left:-12px; width:24px; cursor:ew-resize; }
+body.focus-background-mode #focusBoard[data-focus-companion="companion"] .focus-companion-panel,
+body.focus-background-mode #focusBoard[data-focus-companion="companion-charge"] .focus-companion-panel,
+body.focus-background-mode #focusBoard[data-focus-companion="companion-materialize"] .focus-companion-panel,
+body.focus-background-mode #focusBoard[data-focus-companion="companion-exit"] .focus-companion-panel { z-index:2220; }
+
+@media screen and (max-width:650px) {
+  .companion-edge-hitbox[data-companion-edge="top"],.companion-edge-hitbox[data-companion-edge="bottom"] { height:30px; }
+  .companion-edge-hitbox[data-companion-edge="right"],.companion-edge-hitbox[data-companion-edge="left"] { width:30px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .companion-unlock-hint > span { animation:none !important; }
+}
+@media print {
+  .focus-companion-panel,.focus-companion-trigger { display:none !important; }
+}
+
+/* RC29 lock-screen composition refinement */
+.companion-lock-clock { text-shadow:0 2px 18px rgba(0,0,0,.18); }
+.companion-lock-brand { bottom:78px; }
+@media (prefers-reduced-motion: reduce) { .companion-perimeter-aura { filter:none; } }
+
+/* RC31 — easier Companion movement without adding visible drag/resize chrome. */
+.focus-companion-panel[data-device-state="off"] .companion-screen-off,
+.focus-companion-panel[data-device-state="awake"] .companion-home-screen {
+  touch-action:none;
+}
+#focusBoard.companion-dragging .focus-companion-device { cursor:grabbing; }
+
+/* RC31 body-drag affordance: device body is movable, app/control surfaces keep their own cursor. */
+.focus-companion-device { cursor:grab; }
+.focus-companion-device .companion-app { cursor:grab; }
+.focus-companion-device button,
+.focus-companion-device input,
+.focus-companion-device select,
+.focus-companion-device textarea { cursor:auto; }
+.focus-companion-device .companion-app-icon-button,
+.focus-companion-device .companion-home-indicator-button,
+.focus-companion-device .companion-power-button { cursor:pointer; }
+.focus-companion-device .companion-edge-hitbox[data-companion-edge="top"],
+.focus-companion-device .companion-edge-hitbox[data-companion-edge="bottom"] { cursor:ns-resize; }
+.focus-companion-device .companion-edge-hitbox[data-companion-edge="left"],
+.focus-companion-device .companion-edge-hitbox[data-companion-edge="right"] { cursor:ew-resize; }
+
+/* RC32A-R2 — Companion stays movable while Podomoro/Calendar are open.
+ * Blank app surfaces participate in body drag; actual controls remain interactive. */
+.focus-companion-device .companion-app :is(.focus-pomodoro-phone-header,.focus-pomodoro-clock,.focus-pomodoro-status,.companion-calendar-header,.companion-calendar-title,.companion-calendar-selected-head) {
+  cursor: grab;
+  touch-action: none;
+}
+#focusBoard.companion-dragging .focus-companion-device .companion-app { cursor:grabbing; }
+
+
+/* RC34 — Companion Settings reset/notification/exit + RC33 mobile Full Background parity. */
+.companion-app-icon-settings { background:linear-gradient(145deg,color-mix(in srgb,var(--companion-muted) 40%,var(--companion-accent) 60%),var(--companion-accent-strong)); }
+.companion-app-icon-settings span { font-size:1.45rem; line-height:1; font-weight:800; }
+.companion-settings-app { overflow:auto; color:var(--companion-text); background:var(--companion-screen-surface); }
+.companion-settings-shell { min-height:100%; padding:66px 17px 42px; }
+.companion-settings-header { display:grid; gap:3px; margin-bottom:17px; }
+.companion-settings-header small { color:var(--companion-accent); font-size:.52rem; font-weight:900; letter-spacing:.13em; }
+.companion-settings-header strong { font-size:1.12rem; line-height:1.05; }
+.companion-settings-header span { color:var(--companion-muted); font-size:.58rem; }
+.companion-settings-list { display:grid; gap:10px; }
+.companion-settings-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; border:1px solid var(--companion-line); border-radius:17px; background:color-mix(in srgb,var(--panel,#fff) 88%,var(--companion-soft) 12%); box-shadow:inset 0 1px 0 rgba(255,255,255,.16); }
+.companion-settings-row>div { min-width:0; }
+.companion-settings-row strong { display:block; font-size:.66rem; }
+.companion-settings-row small { display:block; margin-top:3px; color:var(--companion-muted); font-size:.49rem; line-height:1.35; }
+.companion-settings-row-stack { display:grid; align-items:start; justify-content:stretch; }
+.companion-settings-toggle { min-width:64px; padding:7px 9px; border:1px solid var(--companion-line); border-radius:999px; background:color-mix(in srgb,var(--panel,#fff) 80%,var(--companion-soft) 20%); color:var(--companion-muted); font-size:.55rem; font-weight:900; cursor:pointer; }
+.companion-settings-toggle.is-on { border-color:color-mix(in srgb,var(--companion-accent) 55%,var(--companion-line)); background:var(--companion-accent); color:#fff; }
+.companion-settings-status { display:inline-flex; width:max-content; padding:4px 7px; border-radius:999px; background:color-mix(in srgb,var(--panel,#fff) 76%,var(--companion-soft) 24%); color:var(--companion-muted); font-size:.49rem; font-weight:850; }
+.companion-settings-action { width:100%; min-height:32px; margin:0; padding:6px 8px; font-size:.53rem; }
+.companion-settings-note { margin:0!important; font-size:.44rem!important; }
+.companion-settings-danger-zone{border-color:color-mix(in srgb,#d94b4b 34%,var(--companion-line));background:color-mix(in srgb,var(--panel,#fff) 91%,#d94b4b 9%);}
+.companion-settings-row .button.danger{border-color:color-mix(in srgb,#d94b4b 48%,var(--companion-line));}
+@media screen and (max-width:980px) {
+  body.focus-background-mode .focus-companion-panel { max-width:none; max-height:none; }
+}
+
+/* RC35AB-R2 — screen zoom is independent from --companion-scale device resize. */
+.companion-zoomable-surface { transform-origin:0 0; will-change:transform; }
+.companion-screen-zoom-controls { display:grid; grid-template-columns:34px minmax(0,1fr) 34px; gap:7px; width:100%; margin-top:9px; }
+.companion-screen-zoom-button,.companion-screen-zoom-value { min-height:32px; margin:0; padding:5px; border:1px solid var(--companion-line); border-radius:10px; background:color-mix(in srgb,var(--panel,#fff) 87%,var(--companion-soft) 13%); color:var(--companion-text); font-weight:900; cursor:pointer; }
+.companion-screen-zoom-button { font-size:.92rem; }
+.companion-screen-zoom-value { font-size:.58rem; }
+.companion-settings-status[data-state="ready"] { color:var(--companion-accent-strong); background:color-mix(in srgb,var(--companion-accent) 12%,var(--panel,#fff)); }
+
+
+/* UX-COMP-FULLSCREEN-001 — true immersive Companion screen on mobile and desktop.
+ * Full Background + active Companion removes the phone mockup and isolates the Companion UI. */
+body.companion-immersive-mode { overflow:hidden !important; }
+body.companion-immersive-mode #exitFocusBackgroundButton { display:none !important; }
+body.companion-immersive-mode .focus-companion-panel {
+  position:fixed !important; inset:0 !important; left:0 !important; top:0 !important; right:0 !important; bottom:0 !important;
+  width:100vw !important; height:100vh !important; height:100dvh !important; max-width:none !important; max-height:none !important;
+  z-index:2400 !important; overflow:hidden !important; contain:layout style paint;
+}
+body.companion-immersive-mode .focus-companion-device {
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important;
+  transform:none !important; pointer-events:auto !important; cursor:default !important;
+}
+body.companion-immersive-mode .focus-companion-chassis {
+  width:100% !important; height:100% !important; padding:0 !important; border:0 !important; border-radius:0 !important;
+  background:var(--companion-screen-surface) !important; box-shadow:none !important; overflow:hidden !important; transform:none !important;
+}
+body.companion-immersive-mode .focus-companion-chassis::before,
+body.companion-immersive-mode .focus-companion-chassis::after,
+body.companion-immersive-mode .companion-entry-aura,
+body.companion-immersive-mode .companion-perimeter-aura,
+body.companion-immersive-mode .companion-side-button,
+body.companion-immersive-mode .companion-power-button,
+body.companion-immersive-mode .companion-drag-handle,
+body.companion-immersive-mode .companion-dynamic-island,
+body.companion-immersive-mode .companion-edge-hitbox { display:none !important; }
+body.companion-immersive-mode .focus-companion-screen {
+  width:100% !important; height:100% !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+}
+body.companion-immersive-mode .focus-companion-screen::after { border-radius:0 !important; opacity:.10 !important; }
+body.companion-immersive-mode .companion-screen-surface { border-radius:0 !important; }
+body.companion-immersive-mode .companion-zoomable-surface {
+  inset:0 !important; width:100% !important; height:100% !important; transform:none !important; transform-origin:0 0 !important;
+}
+body.companion-immersive-mode .companion-home-indicator-button {
+  position:absolute !important; z-index:80 !important; left:50% !important; bottom:max(8px,env(safe-area-inset-bottom)) !important;
+  width:118px !important; height:30px !important; transform:translateX(-50%) !important; opacity:.94 !important; pointer-events:auto !important;
+}
+body.companion-immersive-mode .companion-home-indicator-button span {
+  width:96px !important; height:5px !important; bottom:9px !important; background:color-mix(in srgb,var(--companion-text) 72%,transparent) !important;
+  box-shadow:0 1px 7px color-mix(in srgb,var(--panel,#fff) 52%,transparent);
+}
+body.companion-immersive-mode .focus-companion-device,
+body.companion-immersive-mode .focus-companion-device .companion-app,
+body.companion-immersive-mode .focus-companion-device :is(.focus-pomodoro-phone-header,.focus-pomodoro-clock,.focus-pomodoro-status,.companion-calendar-header,.companion-calendar-title,.companion-calendar-selected-head),
+body.companion-immersive-mode .focus-companion-device .companion-chat-header,
+body.companion-immersive-mode .focus-companion-device .companion-chat-message-body { cursor:auto !important; }
+@media screen and (max-width:980px) {
+  body.companion-immersive-mode .focus-companion-panel { width:100vw !important; height:100dvh !important; }
+}
+
+
+/* UX-COMP-003 — mockup center control remains actionable while the Companion screen is off/asleep.
+   This intentionally overrides the historical off/sleep pointer lock only for the center indicator. */
+.focus-companion-panel:not([hidden])[data-device-state="off"] .companion-home-indicator-button,
+.focus-companion-panel:not([hidden])[data-device-state="sleep"] .companion-home-indicator-button {
+  pointer-events:auto !important;
+  opacity:.94 !important;
+}
+
+/* UX-COMP-002 — proportional desktop immersive layout + hierarchical mobile center control. */
+.companion-center-launcher { display:none; }
+
+@media screen and (max-width:980px) {
+  body.focus-background-mode:not(.companion-immersive-mode) .companion-center-launcher {
+    position:fixed;
+    z-index:2320;
+    left:50%;
+    bottom:max(8px,env(safe-area-inset-bottom));
+    display:block;
+    width:118px;
+    height:30px;
+    transform:translateX(-50%);
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:999px;
+    background:transparent;
+    cursor:pointer;
+    opacity:.96;
+  }
+  body.focus-background-mode:not(.companion-immersive-mode) .companion-center-launcher span {
+    position:absolute;
+    left:50%;
+    bottom:9px;
+    width:96px;
+    height:5px;
+    transform:translateX(-50%);
+    border-radius:999px;
+    background:rgba(255,255,255,.86);
+    box-shadow:0 1px 8px rgba(0,0,0,.28),0 0 2px rgba(255,255,255,.5);
+  }
+  body.focus-background-mode:not(.companion-immersive-mode) .companion-center-launcher:focus-visible {
+    outline:2px solid rgba(255,255,255,.92);
+    outline-offset:2px;
+  }
+  body.companion-immersive-mode .focus-companion-panel[data-device-state="off"] .companion-home-indicator-button,
+  body.companion-immersive-mode .focus-companion-panel[data-device-state="sleep"] .companion-home-indicator-button {
+    pointer-events:auto !important;
+    opacity:.94 !important;
+  }
+}
+
+@media screen and (min-width:981px) {
+  body.companion-immersive-mode .companion-home-heading,
+  body.companion-immersive-mode .companion-home-footer {
+    width:min(calc(100% - 96px),900px);
+    margin-inline:auto;
+  }
+  body.companion-immersive-mode .companion-app-grid {
+    width:min(calc(100% - 96px),780px);
+    margin-inline:auto;
+  }
+  body.companion-immersive-mode .companion-home-heading {
+    padding:clamp(64px,8vh,96px) 0 0;
+  }
+  body.companion-immersive-mode .companion-home-eyebrow { font-size:clamp(.68rem,.8vw,.82rem); }
+  body.companion-immersive-mode .companion-home-heading strong { margin-top:7px; font-size:clamp(2rem,3vw,3.15rem); }
+  body.companion-immersive-mode .companion-home-heading small { margin-top:8px; font-size:clamp(.82rem,1vw,1rem); }
+  body.companion-immersive-mode .companion-app-grid {
+    grid-template-columns:repeat(2,minmax(220px,1fr));
+    column-gap:clamp(44px,7vw,84px);
+    row-gap:clamp(22px,3vh,34px);
+    padding:clamp(34px,5vh,56px) 0 88px;
+  }
+  body.companion-immersive-mode .companion-app-icon-button { gap:10px; }
+  body.companion-immersive-mode .companion-app-icon { width:clamp(72px,6vw,88px); height:clamp(72px,6vw,88px); border-radius:24px; }
+  body.companion-immersive-mode .companion-app-icon-button strong { font-size:clamp(.82rem,1vw,.98rem); }
+  body.companion-immersive-mode .companion-app-icon-button small { font-size:clamp(.66rem,.8vw,.78rem); }
+  body.companion-immersive-mode .companion-home-footer {
+    left:50%; right:auto; bottom:34px; transform:translateX(-50%); font-size:.66rem;
+  }
+
+  body.companion-immersive-mode .companion-lock-clock { top:clamp(76px,10vh,118px); font-size:clamp(5rem,8vw,7.2rem); }
+  body.companion-immersive-mode .companion-lock-date { top:clamp(164px,22vh,218px); font-size:clamp(.95rem,1.25vw,1.2rem); }
+  body.companion-immersive-mode .companion-lock-brand { bottom:118px; font-size:.82rem; }
+  body.companion-immersive-mode .companion-lock-brand img { width:30px; height:30px; }
+  body.companion-immersive-mode .companion-unlock-hint { bottom:52px; }
+  body.companion-immersive-mode .companion-unlock-hint small { font-size:.72rem; }
+
+  body.companion-immersive-mode .ami-shell {
+    width:min(calc(100% - 72px),1120px);
+    min-height:100%;
+    margin-inline:auto;
+    padding:clamp(54px,7vh,82px) 0 72px;
+    gap:18px;
+  }
+  body.companion-immersive-mode .ami-header { gap:6px; }
+  body.companion-immersive-mode .ami-header small { font-size:.72rem; }
+  body.companion-immersive-mode .ami-header strong { font-size:clamp(1.45rem,2vw,1.9rem); }
+  body.companion-immersive-mode .ami-header span { font-size:.82rem; line-height:1.5; }
+  body.companion-immersive-mode .ami-panel { padding:18px; border-radius:20px; }
+  body.companion-immersive-mode .ami-panel-title { gap:4px; margin-bottom:13px; }
+  body.companion-immersive-mode .ami-panel-title strong { font-size:.94rem; }
+  body.companion-immersive-mode .ami-panel-title small { font-size:.7rem; line-height:1.45; }
+  body.companion-immersive-mode .ami-form-grid { gap:12px; }
+  body.companion-immersive-mode .ami-field { gap:5px; font-size:.7rem; }
+  body.companion-immersive-mode .ami-field input,
+  body.companion-immersive-mode .ami-field select { min-height:42px; padding:8px 10px; border-radius:11px; font-size:.82rem; }
+  body.companion-immersive-mode .ami-optional summary { font-size:.76rem; }
+  body.companion-immersive-mode .ami-submit,
+  body.companion-immersive-mode .ami-chat-button { min-height:42px; font-size:.78rem; }
+  body.companion-immersive-mode .ami-profile-status,
+  body.companion-immersive-mode .ami-akg-status,
+  body.companion-immersive-mode .ami-wellness-note { font-size:.68rem; line-height:1.5; }
+  body.companion-immersive-mode .ami-supporting { gap:10px; }
+  body.companion-immersive-mode .ami-supporting div { padding:11px; border-radius:12px; }
+  body.companion-immersive-mode .ami-supporting small,
+  body.companion-immersive-mode .ami-result-row small { font-size:.66rem; }
+  body.companion-immersive-mode .ami-supporting strong { font-size:.84rem; }
+  body.companion-immersive-mode .ami-results-list { gap:7px; }
+  body.companion-immersive-mode .ami-result-row { padding:9px 10px; }
+  body.companion-immersive-mode .ami-result-row strong { font-size:.78rem; }
+
+  body.companion-immersive-mode .focus-pomodoro-phone-header,
+  body.companion-immersive-mode .focus-pomodoro-body {
+    width:min(calc(100% - 72px),900px);
+    margin-inline:auto;
+  }
+  body.companion-immersive-mode .focus-pomodoro-phone-header { padding:clamp(54px,7vh,82px) 0 15px; }
+  body.companion-immersive-mode .focus-pomodoro-body { padding:18px 0 72px; }
+  body.companion-immersive-mode .focus-pomodoro-kicker { font-size:.8rem; }
+  body.companion-immersive-mode .focus-pomodoro-title { font-size:1.25rem; }
+  body.companion-immersive-mode .focus-pomodoro-phase { padding:10px 8px; font-size:.78rem; }
+  body.companion-immersive-mode .focus-pomodoro-clock { min-height:220px; margin:18px 0 6px; padding:22px; border-radius:26px; }
+  body.companion-immersive-mode .focus-pomodoro-time { font-size:clamp(4.8rem,8vw,7rem); }
+  body.companion-immersive-mode .focus-pomodoro-phase-label { font-size:1rem; }
+  body.companion-immersive-mode .focus-pomodoro-session,
+  body.companion-immersive-mode .focus-pomodoro-status { font-size:.82rem; }
+  body.companion-immersive-mode .focus-pomodoro-controls .button,
+  body.companion-immersive-mode .focus-pomodoro-settings > summary,
+  body.companion-immersive-mode .focus-pomodoro-apply { font-size:.8rem; }
+  body.companion-immersive-mode .focus-pomodoro-field span,
+  body.companion-immersive-mode .focus-pomodoro-help { font-size:.72rem; }
+  body.companion-immersive-mode .focus-pomodoro-field input { min-height:40px; font-size:.82rem; }
+
+  body.companion-immersive-mode .companion-calendar-shell {
+    width:min(calc(100% - 72px),1000px);
+    margin-inline:auto;
+    padding:clamp(54px,7vh,82px) 0 72px;
+    gap:15px;
+  }
+  body.companion-immersive-mode .companion-calendar-title small { font-size:.7rem; }
+  body.companion-immersive-mode .companion-calendar-title strong { font-size:1.2rem; }
+  body.companion-immersive-mode .companion-calendar-nav button,
+  body.companion-immersive-mode .companion-calendar-today { min-width:38px; min-height:38px; font-size:.74rem; }
+  body.companion-immersive-mode .companion-calendar-grid { gap:6px; }
+  body.companion-immersive-mode .companion-calendar-weekday { font-size:.68rem; }
+  body.companion-immersive-mode .companion-calendar-day { border-radius:12px; font-size:.82rem; }
+  body.companion-immersive-mode .companion-calendar-day-marks { font-size:.42rem; line-height:.5rem; min-height:.5rem; }
+  body.companion-immersive-mode .companion-calendar-selected-head strong { font-size:.82rem; }
+  body.companion-immersive-mode .companion-calendar-agenda-list { max-height:160px; }
+  body.companion-immersive-mode .companion-calendar-agenda-item { grid-template-columns:64px 1fr 26px; padding:9px; }
+  body.companion-immersive-mode .companion-calendar-agenda-time,
+  body.companion-immersive-mode .companion-calendar-agenda-copy strong,
+  body.companion-immersive-mode .companion-calendar-agenda-bell { font-size:.74rem; }
+  body.companion-immersive-mode .companion-calendar-agenda-copy small,
+  body.companion-immersive-mode .companion-calendar-empty,
+  body.companion-immersive-mode .companion-calendar-form label,
+  body.companion-immersive-mode .companion-calendar-form-status,
+  body.companion-immersive-mode .companion-calendar-alarm-hint { font-size:.68rem; }
+  body.companion-immersive-mode .companion-calendar-form { gap:10px; }
+  body.companion-immersive-mode .companion-calendar-form-row { gap:10px; }
+  body.companion-immersive-mode .companion-calendar-form input,
+  body.companion-immersive-mode .companion-calendar-form textarea,
+  body.companion-immersive-mode .companion-calendar-form select { min-height:40px; padding:8px; font-size:.78rem; }
+  body.companion-immersive-mode .companion-calendar-actions .button { min-height:38px; font-size:.72rem; }
+
+  body.companion-immersive-mode .companion-settings-shell {
+    width:min(calc(100% - 72px),1000px);
+    margin-inline:auto;
+    padding:clamp(54px,7vh,82px) 0 72px;
+  }
+  body.companion-immersive-mode .companion-settings-header { gap:6px; margin-bottom:22px; }
+  body.companion-immersive-mode .companion-settings-header small { font-size:.72rem; }
+  body.companion-immersive-mode .companion-settings-header strong { font-size:1.55rem; }
+  body.companion-immersive-mode .companion-settings-header span { font-size:.8rem; }
+  body.companion-immersive-mode .companion-settings-list { gap:13px; }
+  body.companion-immersive-mode .companion-settings-row { gap:14px; padding:16px; border-radius:18px; }
+  body.companion-immersive-mode .companion-settings-row strong { font-size:.84rem; }
+  body.companion-immersive-mode .companion-settings-row small { font-size:.68rem; line-height:1.45; }
+  body.companion-immersive-mode .companion-settings-toggle,
+  body.companion-immersive-mode .companion-settings-status,
+  body.companion-immersive-mode .companion-settings-action { font-size:.72rem; }
+  body.companion-immersive-mode .companion-settings-action { min-height:40px; }
+  body.companion-immersive-mode .companion-settings-note { font-size:.64rem!important; }
+  body.companion-immersive-mode .companion-screen-zoom-controls { grid-template-columns:42px minmax(0,1fr) 42px; }
+  body.companion-immersive-mode .companion-screen-zoom-button,
+  body.companion-immersive-mode .companion-screen-zoom-value { min-height:40px; }
+  body.companion-immersive-mode .companion-power-menu-card { width:min(100%,520px); padding:24px; border-radius:26px; }
+  body.companion-immersive-mode .companion-power-menu-card > strong { font-size:1.05rem; }
+  body.companion-immersive-mode .companion-power-menu-card > p { font-size:.78rem; }
+}
+
+@media print {
+  .companion-center-launcher { display:none !important; }
+}
+

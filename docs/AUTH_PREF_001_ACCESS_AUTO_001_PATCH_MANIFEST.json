@@ -1,0 +1,99 @@
+{
+  "work_package": "AUTH-PREF-001 + ACCESS-AUTO-001",
+  "date": "2026-08-26",
+  "founder_decision": "ACC A",
+  "technical_parent": {
+    "package": "HCMS_COMP_UX_008_PAY_UX_003_RECOVERY_THEME_DECONTAMINATION_CONFIG_FIRST_FIXED_PAYMENT_FRAME_CANDIDATE_2026-08-26.zip",
+    "sha256": "6c1cda3989f6750a319abf013b89217da68de5d6715f22a56f0513c774577446"
+  },
+  "status": "LOCAL_STATIC_TARGETED_QA_PASS_LIVE_BROWSER_WORKER_CROSS_DEVICE_REQUIRED_NOT_DEPLOYED",
+  "production_changes": [
+    {
+      "file": "public/assets/login-appearance-hotfix7b.js",
+      "change": "Use approved Masculina appearance as unresolved/new-auth default and add authenticated account preference resolution/sync with local migration and fail-safe behavior."
+    },
+    {
+      "file": "public/assets/app.js",
+      "change": "Add authenticated app bridge for GET/POST account login-appearance preference requests."
+    },
+    {
+      "file": "worker/index.js",
+      "change": "Add authenticated account-scoped R2 GET/POST endpoint /api/account-login-appearance; access/subscription decision logic remains unchanged."
+    },
+    {
+      "file": "public/assets/anime-settings-hotfix7b.js",
+      "change": "Reflect account-synced persistence semantics in existing Anime save path."
+    },
+    {
+      "file": "public/assets/login-anime-selector-hotfix7b.js",
+      "change": "Clarify pre-auth typed-email persistence as local cache pending authenticated account sync."
+    },
+    {
+      "file": "public/assets/personalization-hotfix7g.js",
+      "change": "Request account appearance sync after existing Identity & Appearance save and warn without rolling back identity if sync alone fails."
+    },
+    {
+      "file": "public/index.html",
+      "change": "Advance candidate build marker to A09A1 and cache-bust AUTH-PREF-001 runtime assets."
+    }
+  ],
+  "test_changes": [
+    {
+      "file": "tests/AUTH_PREF_001_ACCESS_AUTO_001_harness.mjs",
+      "change": "Add deterministic default/persistence/privacy/access-preservation regression contract."
+    }
+  ],
+  "documentation_changes": [
+    "CURRENT_RELEASE.md",
+    "DEPLOY_MANIFEST.json",
+    "docs/ACMS_STATE.md",
+    "docs/PARENT_ACMS_FILE_MAP.md",
+    "docs/AUTH_PREF_001_ACCESS_AUTO_001_RELEASE_2026-08-26.md",
+    "docs/AUTH_PREF_001_ACCESS_AUTO_001_QA_2026-08-26.md",
+    "docs/AUTH_PREF_001_ACCESS_AUTO_001_PATCH_MANIFEST.json"
+  ],
+  "database_impact": "none",
+  "rls_impact": "none",
+  "supabase_auth_contract_impact": "none",
+  "storage_impact": "new authenticated account-scoped private R2 preference objects under __preferences/login-appearance/",
+  "access_subscription_logic_impact": "none; existing AUTO_ACTIVE_UNVERIFIED allowed contract verified and preserved",
+  "account_feature_policy_impact": "none; resolver file unchanged",
+  "privacy_impact": "presentation preferences only; remote read after auth; payload excludes raw email/user_id fields",
+  "owner_library_impact": "none; 5313/5313 byte-identical",
+  "qa": {
+    "auth_pref_001_access_auto_001": "22/22 PASS",
+    "comp_ux_008_pay_ux_003_compat": "42/42 PASS",
+    "comp_ux_007_pay_ux_002_compat": "59/59 PASS",
+    "comp_ux_006b_sys_maint_003": "27/27 PASS",
+    "comp_ux_006_auth_cleanup_002": "35/35 PASS",
+    "pay_retention_001d": "47/47 PASS",
+    "comp_guard_001": "42/42 PASS",
+    "ami_lib_runtime_001c": "26/26 PASS",
+    "provider_router_001d": "82/82 PASS",
+    "provider_observability_001e": "76/76 PASS",
+    "production_js_mjs_syntax": "102 files PASS",
+    "dom_duplicate_ids": 0,
+    "html_missing_local_refs": 0,
+    "owner_library_byte_identical": "5313/5313"
+  },
+  "maintainability": {
+    "status": "GREEN",
+    "score": "18/21",
+    "canonical_owner_confidence": "HIGH",
+    "readability_blocker": false,
+    "refactor_required": false
+  },
+  "tooling": {
+    "npm_ci": "TIMEOUT",
+    "full_worker_runtime_import": "NOT_RUN",
+    "wrangler_dry_run": "NOT_RUN",
+    "browser_qa": "NOT_RUN",
+    "cross_device_qa": "NOT_RUN",
+    "deployment": "NOT_RUN"
+  },
+  "rollback": {
+    "restore_parent_sha256": "6c1cda3989f6750a319abf013b89217da68de5d6715f22a56f0513c774577446",
+    "database_rollback_required": false,
+    "r2_cleanup_required": false
+  }
+}

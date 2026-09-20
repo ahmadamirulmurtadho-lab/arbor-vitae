@@ -1,0 +1,33 @@
+/* R7-H / HOTFIX7-F — unified Anime foreground behavior including mobile Desktop Site. */
+@media screen {
+  /* Active companion surfaces stay in front of ordinary app content but below blocking modals. */
+  body[data-anime-package-active] #appAnimeRail:not([hidden]),
+  body[data-anime-package-active] #focusAnimeDock:not([hidden]) {
+    isolation: isolate;
+  }
+
+  body[data-anime-package-active] #appAnimeRail:not([hidden]) {
+    z-index: 420 !important;
+  }
+
+  body[data-anime-package-active] #focusAnimeDock:not([hidden]) {
+    z-index: 420 !important;
+  }
+
+  body[data-anime-package-active] :is(#appAnimeRail,#focusAnimeDock) > .anime-companion-message {
+    z-index: 7 !important;
+    pointer-events: none !important;
+  }
+}
+
+@media screen and (min-width: 900px) {
+  /* Sidebar button remains reachable above the draggable foreground companion. */
+  .sidebar-collapsed .sidebar-flyout-toggle {
+    z-index: 460 !important;
+  }
+}
+
+@media print {
+  #appAnimeRail,
+  #focusAnimeDock { display: none !important; }
+}

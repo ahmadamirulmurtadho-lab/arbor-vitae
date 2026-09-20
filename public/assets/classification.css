@@ -1,0 +1,128 @@
+/* ACMS classification module v1.5.10 - conservative UI and mobile overrides */
+
+.warning-button{color:#ffd27a;border-color:rgba(255,190,74,.58)}
+.panel-heading>.button{flex:0 0 auto}
+.classification-preview{min-height:44px;padding:10px 12px;border:1px solid rgba(82,139,235,.32);border-radius:11px;background:rgba(6,28,68,.56)}
+.classification-preview p{margin:0;color:var(--muted);font-size:.82rem}
+.classification-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.classification-label{font-size:.74rem;color:var(--muted)}
+.taxonomy-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(113,159,240,.28);border-radius:999px;font-size:.76rem;font-weight:800}
+.taxonomy-badge[data-color="blue"]{background:rgba(25,105,225,.22);color:#bdddff}
+.taxonomy-badge[data-color="cyan"]{background:rgba(15,151,183,.22);color:#b9f3ff}
+.taxonomy-badge[data-color="green"]{background:rgba(20,144,101,.22);color:#baf7dc}
+.taxonomy-badge[data-color="amber"]{background:rgba(177,116,7,.24);color:#ffe0a0}
+.taxonomy-badge[data-color="rose"]{background:rgba(181,54,94,.24);color:#ffc2d5}
+.taxonomy-badge[data-color="violet"]{background:rgba(112,72,198,.25);color:#ddcaff}
+.taxonomy-badge.archived{opacity:.62;text-decoration:line-through}
+.planning-warning{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.planning-warning p{margin:3px 0 0}
+
+.dashboard-empty{grid-column:1/-1;min-height:185px;display:grid;place-items:center;text-align:center;padding:28px;border:1px dashed rgba(83,146,247,.48);border-radius:17px;background:rgba(6,25,62,.55)}
+.dashboard-empty>div{max-width:520px}
+.dashboard-empty h2{margin:0 0 8px}
+.dashboard-empty p{margin:0 0 15px;color:var(--muted)}
+
+.debt-summary-card{margin-top:14px;padding:13px 14px;border:1px solid rgba(91,143,232,.34);border-radius:13px;background:rgba(4,24,61,.66)}
+.debt-summary-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.debt-summary-head span{display:block;color:var(--muted);font-size:.78rem}
+.debt-summary-head strong{display:block;margin-top:4px;font-size:1.08rem}
+.debt-summary-card p{margin:8px 0 0;color:var(--muted);font-size:.8rem;white-space:pre-wrap}
+.debt-summary-card .button{padding:7px 10px;font-size:.78rem}
+
+.valuation-base-card{display:grid;gap:3px;margin:14px 0;padding:13px;border:1px solid rgba(76,145,246,.38);border-radius:12px;background:rgba(5,28,72,.68)}
+.valuation-base-card span,.valuation-base-card small{color:var(--muted)}
+.valuation-base-card strong{font-size:1.25rem}
+.valuation-preview{min-height:70px;margin-top:13px;padding:12px;border:1px solid rgba(79,142,238,.34);border-radius:12px;background:rgba(5,25,62,.72)}
+.valuation-preview strong{display:block;font-size:1.08rem}
+.valuation-preview span{display:block;margin-top:4px;color:var(--muted);font-size:.82rem}
+.valuation-preview.error{border-color:rgba(255,91,112,.55);color:#ffafbd}
+.debt-modal-card{width:min(560px,100%)}
+
+.category-add-form{grid-template-columns:minmax(160px,1.3fr) minmax(130px,.8fr) minmax(145px,1fr) minmax(145px,1fr) auto}
+.taxonomy-add-form{grid-template-columns:minmax(180px,1fr) minmax(120px,.55fr) auto}
+.settings-row.category-row{grid-template-columns:minmax(150px,1.3fr) minmax(120px,.7fr) minmax(145px,1fr) minmax(145px,1fr) auto}
+.taxonomy-row{grid-template-columns:minmax(0,1fr) minmax(110px,.55fr)}
+.taxonomy-order-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}
+.taxonomy-order-button{flex:1 1 118px;min-width:0}
+.taxonomy-order-button:disabled{opacity:.42;cursor:not-allowed}
+.taxonomy-row>.settings-actions{grid-column:1/-1}
+.taxonomy-row .protected-note{font-size:.72rem;color:#a9bfdf}
+.settings-empty{padding:16px;border:1px dashed rgba(86,142,236,.34);border-radius:12px;color:var(--muted);text-align:center}
+
+.load-more-row,.table-load-more{display:flex;justify-content:center;padding:12px}
+#v13MigrationNotice{margin:0 0 14px}
+.report-card-meta{display:block;margin-top:5px;color:#64736d;font-size:.72rem;font-weight:500}
+.report-planning-table .taxonomy-badge{color:#17221f;background:#eef4ff;border-color:#bdcde4}
+
+@media(max-width:1280px){
+  .category-add-form{grid-template-columns:1fr 1fr}
+  .category-add-form .button{grid-column:1/-1}
+}
+
+@media(max-width:1150px){
+  .settings-row.category-row,.taxonomy-row{grid-template-columns:1fr}
+  .taxonomy-add-form{grid-template-columns:1fr}
+}
+
+@media(max-width:920px){
+  html{scroll-behavior:auto}
+  body,.app{background-attachment:scroll!important}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  body::before,.app::before,.center-screen{background-attachment:scroll!important}
+  .topbar{position:relative!important;top:auto!important;overflow:visible!important;backdrop-filter:none!important}
+  .topbar-inner{align-items:flex-start!important}
+  .workspace-header{position:relative!important;top:auto!important;z-index:auto!important;margin-bottom:12px!important}
+  .main{padding:12px!important}
+  .tabs{position:relative!important;top:auto!important;left:auto!important;width:100%!important;margin:0 0 14px!important;padding:3px 1px 7px!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;overscroll-behavior-x:contain}
+  .tab-button{flex:0 0 auto!important;width:auto!important;min-height:42px!important;padding:10px 13px!important;text-align:center!important}
+  .panel,.summary-card,.account-card,.auth-card{backdrop-filter:none!important}
+  .panel:hover,.account-card:hover{transform:none!important}
+  .loading-overlay,.modal-overlay{backdrop-filter:none!important}
+  .sticky-actions{position:static!important}
+  .chart-box{min-height:240px}
+  .line-box{min-height:260px}
+  .line-chart-svg{height:260px}
+}
+
+@media(max-width:760px){
+  .brand-subtitle{max-width:210px;line-height:1.25}
+  .period-controls{display:grid!important;grid-template-columns:38px minmax(0,1fr) 38px!important;width:100%!important;gap:7px!important}
+  .period-controls .current-period-button{grid-column:1/-1;width:100%}
+  .period-display{min-width:0}
+  .period-label{display:block;min-width:0!important;font-size:.76rem;white-space:normal}
+  .user-controls{margin-left:auto}
+  .transaction-form-panel .panel-heading{align-items:flex-start;flex-direction:column}
+  #openInvestmentValuationButton{width:100%}
+  .category-add-form,.taxonomy-add-form{grid-template-columns:1fr}
+  .category-add-form .button{grid-column:auto}
+  .planning-warning{display:block}
+  .planning-warning .button{margin-top:9px}
+  .summary-value{font-size:1.22rem}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none}
+}
+
+@media(max-width:480px){
+  .main{padding:9px!important}
+  .panel{padding:12px!important}
+  .topbar-inner{padding:9px!important}
+  .brand-logo{width:38px!important;height:38px!important}
+  .brand-title{font-size:.92rem}
+  .brand-subtitle{font-size:.7rem}
+  .user-controls .button{padding:8px 9px;font-size:.76rem}
+  .tab-button{padding:9px 11px!important;font-size:.78rem}
+  .summary-card{padding:14px}
+  .classification-badges{align-items:flex-start}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+@media print{
+  #tab-focus,#v13MigrationNotice,#planningStatusNotice .button,.debt-summary-card .button,#reopenPeriodButton,#openInvestmentValuationButton,.load-more-row,.table-load-more,.classification-preview{display:none!important}
+  .debt-summary-card{background:#fff!important;color:#111!important;border:1px solid #bbb!important}
+  .debt-summary-card p,.debt-summary-head span{color:#444!important}
+  .taxonomy-badge{background:#fff!important;color:#111!important;border:1px solid #777!important}
+  #printApprovalArea{display:flex!important;visibility:visible!important;opacity:1!important;position:static!important;overflow:visible!important;min-width:1mm!important;min-height:1mm!important}
+  #printApprovalArea img{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;max-width:none!important}
+}

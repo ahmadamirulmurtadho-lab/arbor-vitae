@@ -1,0 +1,120 @@
+
+/*
+ * ACMS R7 FIX7 — Transparent Papan Fokus.
+ * Base: FIX6 Anime Theme + Header Toggle.
+ * Scope: #tab-focus / #focusBoard only.
+ */
+
+/* The Focus tab itself and its shell must reveal the CURRENT app background directly. */
+#tab-focus,
+#focusBoard,
+#focusBoard.focus-board,
+#focusBoard .focus-content-layout,
+#focusBoard .focus-content-main,
+#focusBoard .focus-notes-grid {
+  background: transparent !important;
+}
+
+/* Remove the legacy duplicated background painted inside Focus Board.
+   The real active app/body background remains underneath. */
+#focusBoard.focus-board::before,
+#focusBoard.focus-board::after {
+  background: none !important;
+  background-image: none !important;
+  opacity: 0 !important;
+  filter: none !important;
+}
+
+#focusBoard.focus-board {
+  box-shadow: none !important;
+  border-color: color-mix(in srgb, var(--line, rgba(255,255,255,.20)) 42%, transparent) !important;
+}
+
+/* Keep only a very light scrim; background must remain visually obvious. */
+#focusBoard > .focus-board-scrim {
+  background: rgba(6, 8, 16, .08) !important;
+}
+
+/* Header/actions use a glass surface, not an opaque panel. */
+#focusBoard > .focus-toolbar {
+  background: color-mix(in srgb, var(--panel-strong, #111827) 34%, transparent) !important;
+  border-color: color-mix(in srgb, var(--line, rgba(255,255,255,.20)) 64%, transparent) !important;
+  backdrop-filter: blur(7px) saturate(108%) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(108%) !important;
+  box-shadow: 0 10px 26px rgba(0,0,0,.12) !important;
+}
+
+/* Loading/empty states remain readable without hiding the background. */
+#focusBoard > .focus-load-state,
+#focusBoard .focus-empty-state {
+  background: color-mix(in srgb, var(--panel-strong, #111827) 38%, transparent) !important;
+  border-color: color-mix(in srgb, var(--line, rgba(255,255,255,.20)) 66%, transparent) !important;
+  backdrop-filter: blur(6px) saturate(106%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(106%) !important;
+}
+
+/* Notes are translucent glass: enough contrast to read, while the background is still visible. */
+#focusBoard .focus-note-card {
+  background: color-mix(in srgb, var(--panel-strong, #111827) 38%, transparent) !important;
+  border-color: color-mix(in srgb, var(--note-accent, var(--line)) 68%, transparent) !important;
+  backdrop-filter: blur(6px) saturate(106%) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(106%) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12) !important;
+}
+
+/* Full-background Focus keeps the same visual surfaces; only the Focus canvas expands to the viewport. */
+body.focus-background-mode #tab-focus,
+body.focus-background-mode #focusBoard {
+  background: transparent !important;
+}
+
+/* Ensure older Anime/Feminina/Masculina theme rules cannot restore opaque Focus surfaces. */
+body[data-anime-theme-active] #focusBoard.focus-board,
+body[data-acms-theme="feminina"] #focusBoard.focus-board,
+body[data-acms-theme="senja"] #focusBoard.focus-board {
+  background: transparent !important;
+}
+
+body[data-anime-theme-active] #focusBoard > .focus-board-scrim,
+body[data-acms-theme="feminina"] #focusBoard > .focus-board-scrim,
+body[data-acms-theme="senja"] #focusBoard > .focus-board-scrim {
+  background: rgba(6, 8, 16, .08) !important;
+}
+
+/* Text contrast without adding another solid surface. */
+#focusBoard :is(h1,h2,h3,h4,p,label,.focus-note-content,.focus-note-meta,.field-help) {
+  text-shadow: 0 1px 3px rgba(0,0,0,.34);
+}
+
+/* Anime dock/character stays a true foreground layer. */
+#focusBoard #focusAnimeDock,
+#focusBoard .focus-anime-dock {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Mobile: reduce blur cost, retain transparency. */
+@media screen and (max-width: 899px) {
+  #focusBoard > .focus-toolbar,
+  #focusBoard .focus-note-card,
+  #focusBoard > .focus-load-state,
+  #focusBoard .focus-empty-state {
+    backdrop-filter: blur(4px) saturate(104%) !important;
+    -webkit-backdrop-filter: blur(4px) saturate(104%) !important;
+  }
+
+  #focusBoard .focus-note-card {
+    background: color-mix(in srgb, var(--panel-strong, #111827) 42%, transparent) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #focusBoard > .focus-toolbar,
+  #focusBoard .focus-note-card,
+  #focusBoard > .focus-load-state,
+  #focusBoard .focus-empty-state {
+    background: color-mix(in srgb, var(--panel-strong, #111827) 72%, transparent) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

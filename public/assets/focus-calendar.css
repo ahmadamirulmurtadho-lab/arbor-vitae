@@ -1,0 +1,32 @@
+/* RC32A — Companion Calendar + Local Alarm Foundation */
+.companion-app-icon-calendar{position:relative;background:linear-gradient(145deg,color-mix(in srgb,var(--companion-accent) 58%,#fff 42%),color-mix(in srgb,var(--companion-accent-strong) 78%,#111 22%));overflow:hidden}
+.companion-app-icon-calendar::before{content:"";position:absolute;inset:0 0 auto;height:18px;background:rgba(255,255,255,.92)}
+.companion-app-icon-calendar span{position:relative;margin-top:12px;font-size:1.2rem;font-weight:950}
+.companion-calendar-app{overflow:hidden;background:var(--companion-screen-surface);color:var(--companion-text)}
+.companion-calendar-shell{display:flex;flex-direction:column;height:100%;padding:34px 12px 25px;gap:9px;overflow:auto;scrollbar-width:none}
+.companion-calendar-shell::-webkit-scrollbar{display:none}
+.companion-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.companion-calendar-title{display:grid;gap:1px}.companion-calendar-title small{font-size:.52rem;color:var(--companion-muted);letter-spacing:.12em;text-transform:uppercase}.companion-calendar-title strong{font-size:.86rem;text-transform:capitalize}
+.companion-calendar-nav{display:flex;gap:4px}.companion-calendar-nav button,.companion-calendar-today{min-width:28px;min-height:28px;border:1px solid color-mix(in srgb,var(--companion-line) 80%,transparent);border-radius:10px;background:color-mix(in srgb,var(--companion-screen-surface) 88%,var(--companion-accent) 12%);color:var(--companion-text);font-weight:800;cursor:pointer}
+.companion-calendar-today{padding:0 8px;font-size:.55rem}
+.companion-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;align-items:center}
+.companion-calendar-weekday{text-align:center;font-size:.47rem;font-weight:800;color:var(--companion-muted)}
+.companion-calendar-day{display:grid;place-items:center;align-content:center;min-width:0;aspect-ratio:1;border:0;border-radius:10px;background:transparent;color:var(--companion-text);font-size:.61rem;cursor:pointer;position:relative}
+.companion-calendar-day:hover,.companion-calendar-day:focus-visible{background:color-mix(in srgb,var(--companion-accent) 14%,transparent)}
+.companion-calendar-day.is-selected{background:var(--companion-accent);color:#fff;box-shadow:0 5px 12px color-mix(in srgb,var(--companion-accent) 24%,transparent)}
+.companion-calendar-day.is-today:not(.is-selected){outline:1px solid var(--companion-accent)}
+.companion-calendar-day.is-blank{pointer-events:none}
+.companion-calendar-day-marks{font-style:normal;font-size:.28rem;line-height:.35rem;min-height:.35rem;white-space:nowrap}
+.companion-calendar-daycard{border-top:1px solid color-mix(in srgb,var(--companion-line) 70%,transparent);padding-top:8px;display:grid;gap:6px}
+.companion-calendar-selected-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.companion-calendar-selected-head strong{font-size:.63rem;line-height:1.2}.companion-calendar-selected-head button{flex:0 0 auto}
+.companion-calendar-agenda-list{display:grid;gap:5px;max-height:104px;overflow:auto;scrollbar-width:thin}
+.companion-calendar-agenda-item{display:grid;grid-template-columns:48px 1fr 20px;align-items:center;gap:5px;width:100%;padding:6px;border:1px solid color-mix(in srgb,var(--companion-line) 75%,transparent);border-radius:10px;background:color-mix(in srgb,var(--companion-screen-surface) 92%,var(--companion-accent) 8%);color:var(--companion-text);text-align:left;cursor:pointer}
+.companion-calendar-agenda-time{font-size:.52rem;font-weight:850;color:var(--companion-accent)}.companion-calendar-agenda-copy{display:grid;gap:1px;min-width:0}.companion-calendar-agenda-copy strong{font-size:.58rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.companion-calendar-agenda-copy small{font-size:.46rem;color:var(--companion-muted)}.companion-calendar-agenda-bell{font-size:.58rem;text-align:center}
+.companion-calendar-empty{margin:0;padding:7px;border-radius:10px;background:color-mix(in srgb,var(--companion-screen-surface) 92%,var(--companion-accent) 8%);font-size:.5rem;color:var(--companion-muted);line-height:1.35}
+.companion-calendar-form{display:grid;gap:6px;padding-top:7px;border-top:1px solid color-mix(in srgb,var(--companion-line) 70%,transparent)}
+.companion-calendar-form-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.companion-calendar-form label{display:grid;gap:2px;font-size:.46rem;color:var(--companion-muted)}
+.companion-calendar-form input,.companion-calendar-form textarea,.companion-calendar-form select{width:100%;min-width:0;border:1px solid color-mix(in srgb,var(--companion-line) 80%,transparent);border-radius:8px;background:color-mix(in srgb,var(--companion-screen-surface) 86%,#000 14%);color:var(--companion-text);font:inherit;font-size:.55rem;padding:6px;box-sizing:border-box}
+.companion-calendar-form textarea{min-height:46px;resize:vertical}.companion-calendar-alarm-row{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px}.companion-calendar-alarm-row .inline-check{font-size:.52rem;color:var(--companion-text)}
+.companion-calendar-actions{display:flex;gap:5px;flex-wrap:wrap}.companion-calendar-actions .button{font-size:.5rem;min-height:28px;padding:5px 8px}.companion-calendar-form-status,.companion-calendar-alarm-hint{margin:0;font-size:.45rem;color:var(--companion-muted);line-height:1.35}
+.notification-alarm-setting{border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line));border-radius:16px;padding:14px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 94%,var(--primary) 6%),var(--panel))}.notification-alarm-setting .trusted-device-heading{margin-bottom:8px}
+@media(max-width:980px){.companion-calendar-shell{padding-top:32px}.companion-calendar-agenda-list{max-height:92px}}

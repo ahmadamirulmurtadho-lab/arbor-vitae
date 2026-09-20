@@ -1,0 +1,21 @@
+{
+  "work_package": "AMI_OWNER_LIBRARY_RUNTIME_001A",
+  "canonical_inputs": [
+    {"id":"AMI_OWNER_LIBRARY_JSON_001","sha256":"f9beb848aa7224cea86f25c238a23852d37d8b2d5c8370ce71feb9e04ba7c859"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_002","sha256":"023bec821eb47be369c0043c56fe20d38512f086cb9f721d837cc77b96b9c422"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_003","sha256":"104ce7fd3a31ca019f60cf4793b4a87345f80e2b72469082b9bd95607ac594af"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_004","sha256":"5df04974f0019b5d88e031b85e20c60896fe3e7d9869459ec7c40774a2fd7a1a"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_005","sha256":"a51998eab7f056a1600b2671d9ae3d72132aeca012f47792f2210fa8a8d0a5eb"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_006","sha256":"5a75e7395a0738edecb2818db272712d4025131d681c5f5583305c5017037c9c"},
+    {"id":"AMI_OWNER_LIBRARY_JSON_007","sha256":"b3272e8c92acd8675d650c69bcddc172becda47e0974db8355d483dd5d67916b"}
+  ],
+  "derived_runtime": {
+    "sources": 136,
+    "page_records": 17561,
+    "text_chars": 28021802,
+    "visual_pending_pages": 3822,
+    "term_buckets": 64,
+    "text_shards": 1526,
+    "text_parity": "PASS"
+  }
+}

@@ -1,0 +1,10 @@
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md
+docs/CHANGE_REFERRAL_PAYWALL_BYPASS_009_2026-08-31.md
+docs/QA_REFERRAL_PAYWALL_BYPASS_009_2026-08-31.md
+public/index.html
+public/service-worker.js
+public/assets/system-maintainer-payment.js
+worker/index.js
+worker/referral.js
+tests/REFERRAL_PAYWALL_BYPASS_009_harness.mjs

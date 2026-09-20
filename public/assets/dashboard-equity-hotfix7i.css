@@ -1,0 +1,197 @@
+/*
+ * ACMS R7 HOTFIX7-I — Equity chart.
+ * Equity = Account assets + Receivables - Liabilities.
+ */
+
+.dashboard-equity-heading {
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+
+.dashboard-equity-legend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 2px 0 7px;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.dashboard-equity-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.equity-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--chart-4);
+}
+
+.dashboard-equity-chart {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+  contain: paint;
+}
+
+.equity-chart-svg {
+  display: block;
+  width: auto;
+  min-width: 940px;
+  max-width: none;
+  height: 380px;
+  overflow: hidden;
+}
+
+.equity-grid-line,
+.equity-axis {
+  stroke: color-mix(in srgb, var(--line) 80%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.equity-grid-line {
+  stroke-dasharray: 4 5;
+}
+
+.equity-series {
+  fill: none;
+  stroke: var(--chart-4);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.equity-point {
+  fill: var(--chart-4);
+  stroke: var(--panel);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.equity-zero-line {
+  stroke: color-mix(in srgb, var(--bad) 75%, var(--line));
+  stroke-width: 1.3;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.equity-axis-label {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.equity-empty {
+  min-height: 210px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+}
+
+.dashboard-equity-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.42;
+}
+
+@media screen and (max-width: 640px) {
+  .dashboard-equity-heading {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .equity-series {
+    stroke-width: 2.5;
+  }
+
+  .equity-axis-label {
+    font-size: 11px;
+  }
+}
+
+
+/* RC9 — horizontal, edge-safe date labels */
+#dashboardEquityPanel .equity-date-label {
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+
+/* RC35L-R3B2-R2 — Chart Readability & Axis Integrity Corrective */
+.dashboard-equity-chart {
+  position: relative;
+  overflow: hidden;
+  contain: layout paint;
+}
+.equity-chart-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+.equity-y-axis {
+  position: relative;
+  z-index: 4;
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+}
+.equity-y-axis-svg { display: block; width: auto; height: 380px; overflow: visible; }
+.equity-plot-viewport {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+.equity-chart-svg {
+  min-width: 0 !important;
+  margin: 0;
+}
+#dashboardEquityPanel .chart-scale-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 90%, var(--bg));
+}
+#dashboardEquityPanel .chart-scale-toggle .button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  background: transparent;
+  font-size: .74rem;
+  white-space: nowrap;
+}
+#dashboardEquityPanel .chart-scale-toggle .button.active,
+#dashboardEquityPanel .chart-scale-toggle .button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--primary);
+}
+#dashboardEquityPanel .chart-scale-note {
+  flex: 1 1 220px;
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.35;
+}
+@media screen and (max-width: 640px) {
+  #dashboardEquityPanel .chart-scale-toggle { width: 100%; }
+  #dashboardEquityPanel .chart-scale-toggle .button { flex: 1 1 0; min-height: 42px; }
+  #dashboardEquityPanel .chart-scale-note { flex-basis: 100%; }
+}

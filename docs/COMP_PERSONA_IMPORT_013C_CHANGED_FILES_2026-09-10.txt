@@ -1,0 +1,17 @@
+Functional files modified from exact Stage B parent:
+public/assets/companion-canonical-memory-import-adapters.js
+public/assets/companion-chat.js
+public/assets/companion-memory-importer.js
+public/assets/companion-memory-retriever.js
+public/index.html
+worker/index.js
+
+Added test:
+tests/COMP_PERSONA_IMPORT_013C_harness.mjs
+
+Stage documentation/state added or updated:
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md
+docs/CHANGE_COMP_PERSONA_IMPORT_013C_2026-09-10.md
+docs/QA_COMP_PERSONA_IMPORT_013C_2026-09-10.md
+docs/COMP_PERSONA_IMPORT_013C_CHANGED_FILES_2026-09-10.txt

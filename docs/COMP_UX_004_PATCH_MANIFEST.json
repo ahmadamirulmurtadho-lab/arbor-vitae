@@ -1,0 +1,46 @@
+{
+  "change_id": "COMP-UX-004",
+  "title": "Companion Readability, Theme Modes & Full Chat Simplification",
+  "date": "2026-08-25",
+  "parent_zip": "HCMS_AMI_CMD_001_STRUCTURED_MEDICAL_LEARNING_COMMANDS_CANDIDATE_2026-08-25.zip",
+  "parent_sha256": "8dbd54667cfbc05f34d9b75bb0d1adc8b9b040870f6a9f026da799eb14d01204",
+  "production_files": [
+    {
+      "path": "public/index.html",
+      "status": "modified",
+      "parent_sha256": "e967b2dfd6b13420d8e17b0f7d49cc87aa1250214c9de55b62ae9a9b3404d61e",
+      "candidate_sha256": "344401be0d278bb18f349654e405581506c912921a0d7947a70acaadc9fa16d6"
+    },
+    {
+      "path": "public/assets/companion-chat.js",
+      "status": "modified",
+      "parent_sha256": "e3eae1bbd386ef304d9e18e6f6b2bae593efc7ecd6a8ff4eac23d6067b20606d",
+      "candidate_sha256": "9addc2748bf17499600438c9d82131bded7578af4050da6965268d1e9a8863f0"
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "status": "modified",
+      "parent_sha256": "55e4f524768186f5196b640a61a5f8076e739a0e809b6ca683c8a677e5ca4cd8",
+      "candidate_sha256": "889fe9c45e0f0f768651268784784ee652feafe15213e58858a4c6f2cf2d8aa6"
+    },
+    {
+      "path": "public/assets/companion-appearance-mode.js",
+      "status": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "6df7d2eae7965f9314a5a322eddfd37be13003f324d06338783b01e94271a5f7"
+    },
+    {
+      "path": "public/assets/companion-readable-modes.css",
+      "status": "added",
+      "parent_sha256": null,
+      "candidate_sha256": "878ab0929932f8232e85964441722dd955a4f38c81410e7208163c6884de616d"
+    }
+  ],
+  "database_change": false,
+  "worker_change": false,
+  "auth_change": false,
+  "rls_change": false,
+  "r2_change": false,
+  "local_storage_key_added": "acms_companion_appearance_mode_v1",
+  "rollback": "Restore exact parent ZIP; no data migration required."
+}

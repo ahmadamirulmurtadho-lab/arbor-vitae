@@ -1,0 +1,12 @@
+{
+  "js_syntax_total": 70,
+  "js_syntax_failures": [],
+  "dom_id_count": 563,
+  "duplicate_ids": {},
+  "local_refs_checked": 134,
+  "missing_local_refs": [],
+  "r7_css_link": true,
+  "r7_js_link": true,
+  "privacy_overlay_above_companion": true,
+  "runtime_qa": "NOT RUN \u2014 Founder runtime verification required"
+}

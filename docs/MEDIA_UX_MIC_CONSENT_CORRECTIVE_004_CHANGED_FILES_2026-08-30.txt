@@ -1,0 +1,15 @@
+Modified runtime files:
+public/index.html
+public/assets/ai-maintainer-companion-map.js
+public/assets/companion-ephemeral-media.js
+public/assets/styles.css
+
+Added test/documentation:
+tests/MEDIA_UX_MIC_CONSENT_CORRECTIVE_004_harness.mjs
+docs/MEDIA_UX_MIC_CONSENT_CORRECTIVE_004_QA_2026-08-30.md
+docs/CHANGE_MEDIA_UX_MIC_CONSENT_CORRECTIVE_004_2026-08-30.md
+docs/MEDIA_UX_MIC_CONSENT_CORRECTIVE_004_CHANGED_FILES_2026-08-30.txt
+
+State/release documentation updated:
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md

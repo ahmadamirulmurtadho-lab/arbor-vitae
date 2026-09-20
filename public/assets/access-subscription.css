@@ -1,0 +1,46 @@
+/* ACCESS-SUB-001A — Registration + Access Gate
+ * Scoped auth/access surfaces only. No app/Treasury layout changes.
+ */
+.access-register-entry{margin-top:8px}
+.access-registration-screen,.access-payment-screen{padding:24px 16px}
+.access-registration-screen .auth-form-stage{width:min(100%,460px)}
+.access-registration-card{width:100%;max-width:460px;margin:0 auto}
+.access-registration-card input{width:100%}
+.access-registration-card .button.wide{margin-top:8px}
+.access-payment-card{width:min(100%,520px);padding:28px;margin:0 auto}
+.access-payment-brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.access-payment-brand img{flex:0 0 auto}
+.access-payment-brand h1{margin:2px 0 0;font-size:clamp(1.35rem,4vw,1.8rem)}
+.access-kicker{margin:0;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.72}
+.access-status-badge{display:inline-flex;align-items:center;min-height:30px;padding:5px 10px;border:1px solid currentColor;border-radius:999px;font-size:.78rem;font-weight:700;margin-bottom:14px}
+.access-payment-lead{margin:0 0 16px;line-height:1.55}
+.access-account-summary{display:grid;gap:3px;padding:14px 16px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px;margin-bottom:14px}
+.access-account-summary span,.access-account-summary small{opacity:.72}
+.access-account-summary strong{font-size:1rem;overflow-wrap:anywhere}
+.access-payment-notice{line-height:1.55}
+.access-payment-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.access-payment-actions .button{flex:1 1 180px}
+@media(max-width:520px){.access-registration-screen,.access-payment-screen{padding:16px 12px}.access-payment-card{padding:22px 18px}.access-payment-actions{display:grid}.access-payment-actions .button{width:100%}}
+
+/* PAY-PROOF-001B — payment page + private proof submission */
+.access-payment-config{display:grid;gap:10px;margin-top:14px}
+.access-payment-config h2{margin:0;font-size:1.08rem}
+.access-payment-amount{font-size:1.35rem}
+.access-payment-qr-wrap{display:grid;place-items:center;padding:14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:16px;background:rgba(255,255,255,.04)}
+.access-payment-qr-wrap img{display:block;max-width:min(290px,82vw);max-height:290px;object-fit:contain;border-radius:12px;background:#fff;padding:8px}
+.access-payment-proof-form{display:grid;gap:8px;margin-top:16px}
+.access-payment-proof-form textarea{resize:vertical}
+.access-payment-submission{margin-top:14px}
+.system-maintainer-payment-list{display:grid;gap:10px;margin-top:12px}
+.system-maintainer-payment-item{border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px;padding:12px;display:grid;gap:8px}
+.system-maintainer-payment-meta{display:grid;gap:3px;font-size:.9rem}
+.system-maintainer-payment-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.access-payment-qr-wrap img{max-width:min(260px,76vw)}}
+
+/* SUBSCRIPTION-001C — activation policy + Administrator review decisions */
+.system-maintainer-subscription-policy,.system-maintainer-subscription-action-auth,.system-maintainer-payment-retention{margin-top:16px;padding:14px;border:1px solid var(--line,rgba(128,128,128,.24));border-radius:14px}
+.system-maintainer-subscription-policy h4,.system-maintainer-subscription-action-auth h4,.system-maintainer-payment-retention h4{margin:0 0 10px}
+.system-maintainer-subscription-decision{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(135px,1fr) minmax(135px,1fr);gap:8px;align-items:end}
+.system-maintainer-subscription-decision label{display:grid;gap:5px}
+.system-maintainer-subscription-decision select,.system-maintainer-subscription-decision input{width:100%}
+@media(max-width:760px){.system-maintainer-subscription-decision{grid-template-columns:1fr}.system-maintainer-subscription-decision input{min-height:40px}}

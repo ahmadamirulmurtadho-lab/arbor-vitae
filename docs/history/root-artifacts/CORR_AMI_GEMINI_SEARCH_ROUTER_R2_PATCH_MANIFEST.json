@@ -1,0 +1,44 @@
+{
+  "id": "CORR-AMI-GEMINI-SEARCH-ROUTER-R2",
+  "date": "2026-08-22",
+  "parent_candidate": "ACMS_HCMS_AMI_CLINIC_KB_002_ALL_SOURCES_PERSONAL_HEALTH_CANDIDATE_2026-08-22.zip",
+  "parent_sha256": "10977fc74d06bc8663bbd746d6bdf688b528ca500cc3224e1a8311538a414c95",
+  "scope": [
+    "BUG-AMI-215 conditional Google Search routing",
+    "automatic retry without Search",
+    "local casual greeting",
+    "sanitized Ami provider diagnostic"
+  ],
+  "runtime_changed_files": [
+    {
+      "path": "worker/index.js",
+      "before_sha256": "09316a2e6196929b704811dda618f25e3de144ffc2b1065ab9e21c2493b4a832",
+      "after_sha256": "31e0bfb04e6fc955e9d5380e506e46f4f45e885beb549e31d1749c6287a6e189",
+      "changed": true
+    },
+    {
+      "path": "public/assets/companion-ami-chat.js",
+      "before_sha256": "a16672043f1b4290ade7900aac14476270d99b63ab906d34e279340f2f09004f",
+      "after_sha256": "0415b55c04b1f9b0837607ca221105677c393c7482a6a236a53757725dab786c",
+      "changed": true
+    },
+    {
+      "path": "public/index.html",
+      "before_sha256": "0d70c887daa5ea35639dd7ed97bed355e1c83b079d2d22b34f244dce98825aa0",
+      "after_sha256": "095489fac23f032f9cd571a09fceb87f142fe148ee6134f2b64e00c5c08da389",
+      "changed": true
+    }
+  ],
+  "database_aggregate_before": "d44b1ebdee9642fa344ecac3b2bb4d5182ca4487b71757963c11d02eaf79d745",
+  "database_aggregate_after": "d44b1ebdee9642fa344ecac3b2bb4d5182ca4487b71757963c11d02eaf79d745",
+  "invite_password_sha256": "9cc7a480f4886d3c52334fd32705dfbe3b00a890790f1716227ba1ff96ca89e5",
+  "source_runtime": {
+    "registered_sources": 25,
+    "founder_supplied_sources": 24,
+    "external_verified_references": 1,
+    "knowledge_entries": 290,
+    "pending_sources": 0
+  },
+  "deployment_status": "NOT_DEPLOYED",
+  "wrangler_dry_run": "NOT_RUN_SANDBOX_NPM_CI_TIMEOUT"
+}

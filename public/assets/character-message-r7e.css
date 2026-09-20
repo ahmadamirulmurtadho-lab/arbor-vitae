@@ -1,0 +1,59 @@
+/* R7-E — companion messages. Text stays aligned with the head, on its right side. */
+.anime-companion-message {
+  position: absolute;
+  z-index: 6;
+  left: 66%;
+  top: 9%;
+  width: max-content;
+  max-width: min(270px, 38vw);
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.30);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(19,17,16,.88), rgba(53,39,29,.76));
+  color: #fffaf3;
+  box-shadow: 0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(12px) saturate(112%);
+  backdrop-filter: blur(12px) saturate(112%);
+  font-size: clamp(.76rem, .82vw, .88rem);
+  font-weight: 760;
+  line-height: 1.38;
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: left center;
+}
+.anime-companion-message.message-enter { animation: acms-r7e-message-in 240ms ease-out both; }
+@keyframes acms-r7e-message-in { from { opacity:0; transform:translateX(-5px) scale(.985); } to { opacity:1; transform:none; } }
+@media (max-width: 650px) {
+  .anime-companion-message {
+    left: 62%;
+    top: 7%;
+    max-width: min(190px, 49vw);
+    padding: 7px 9px;
+    border-radius: 11px;
+    font-size: clamp(.67rem, 2.8vw, .78rem);
+    line-height: 1.32;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .anime-companion-message { animation:none !important; transition:none !important; } }
+@media print { .anime-companion-message { display:none !important; } }
+
+
+/* Corrective1 — desktop App bubble uses exact JS head anchor.
+   Percentage-only placement was the source of the "too far / wrong side" regression. */
+@media screen and (min-width: 900px) {
+  #appAnimeRail > .anime-companion-message {
+    left: var(--anime-bubble-left, 58%) !important;
+    right: auto !important;
+    top: var(--anime-bubble-top, 6.5%) !important;
+    max-width: min(var(--anime-bubble-max-width, 220px), 24vw) !important;
+  }
+
+  #appAnimeRail[data-bubble-side="left"] > .anime-companion-message {
+    transform-origin: right center !important;
+  }
+
+  #appAnimeRail[data-bubble-side="right"] > .anime-companion-message {
+    transform-origin: left center !important;
+  }
+}

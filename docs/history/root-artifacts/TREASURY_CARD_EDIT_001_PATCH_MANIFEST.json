@@ -1,0 +1,38 @@
+{
+  "id": "UX-TREASURY-001",
+  "package": "TREASURY_CARD_EDIT_001",
+  "date": "2026-08-21",
+  "parent": "ACMS_HCMS_REMOVE_RADIO_001_CANDIDATE_2026-08-21.zip",
+  "scope": "Make the existing dashboard Treasury arrow clickable and route it to the existing Treasury editor without changing the visible dashboard card design.",
+  "files": [
+    {
+      "file": "public/index.html",
+      "parent_sha256": "e54d94317124c8eb222edf8d20ea7ea4a1ab7f218949b77c89f25e276115a6db",
+      "new_sha256": "1ee42b7a6426cdd6fde1798006cca8c855551ec91cc4fff617bd4cdd375fdf91",
+      "change": "changed"
+    },
+    {
+      "file": "public/assets/app.js",
+      "parent_sha256": "4ba05e8db75ac9ab7bda3e40c6ead88e415e375ec08de736b46edb7d6557fa99",
+      "new_sha256": "91b6b40c656468d6064e3d257a5fc53fec83c58ea44b788d03324fc105869c6a",
+      "change": "changed"
+    },
+    {
+      "file": "public/assets/dashboard-r7-hotfix4.js",
+      "parent_sha256": "2df45bed05f7014a201ea0aee0dd855f9d9ffa8d15c37cf077e6cf2171677a0a",
+      "new_sha256": "9f415f9a33ad153a5513b739112e7a554db6cfc8fcedb0a2ae2acb05dbb0cbd4",
+      "change": "changed"
+    },
+    {
+      "file": "public/assets/styles.css",
+      "parent_sha256": "d7dd4cd2817b3abd170ecbc9eef1c4ababe061c29312725f938d04d4b0d7ecf0",
+      "new_sha256": "5f5bf7a0f2bfd7d2a3693a836093781adadb4a7b761fc1aae867d45fe5457d9c",
+      "change": "changed"
+    }
+  ],
+  "database_change": "none",
+  "rls_change": "none",
+  "invite_change": "none",
+  "rollback": "Restore the four changed files from the parent REMOVE_RADIO_001 candidate.",
+  "runtime_status": "NOT RUN"
+}

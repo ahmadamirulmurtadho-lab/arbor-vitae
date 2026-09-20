@@ -1,0 +1,17 @@
+CURRENT_RELEASE.md
+docs/ACMS_STATE.md
+docs/CHANGE_MEDIA_ADMIN_MUSIC_CORRECTIVE_003_2026-08-30.md
+docs/MEDIA_ADMIN_MUSIC_CORRECTIVE_003_CHANGED_FILES_2026-08-30.txt
+docs/MEDIA_ADMIN_MUSIC_CORRECTIVE_003_QA_2026-08-30.md
+docs/MEDIA_ADMIN_MUSIC_CORRECTIVE_003_RELEASE_2026-08-30.md
+public/assets/companion-ephemeral-media.js
+public/assets/settings-music.js
+public/assets/styles.css
+public/assets/system-maintainer-administrators.js
+public/assets/system-maintainer-music-library.js
+public/index.html
+tests/MEDIA_ADMIN_MUSIC_CORRECTIVE_003_harness.mjs
+worker/administrator.js
+worker/ephemeral-media-store.js
+worker/index.js
+worker/shared-music-library.js

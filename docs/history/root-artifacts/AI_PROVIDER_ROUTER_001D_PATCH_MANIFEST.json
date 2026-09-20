@@ -1,0 +1,142 @@
+{
+  "work_package": "AI_PROVIDER_ROUTER_001D",
+  "title": "Runtime Default + Ordered Failover Execution",
+  "date": "2026-08-23",
+  "technical_parent": "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A",
+  "technical_parent_sha256": "ad471f4047eeeb902eef91db63c28f2fc59767db54927518568fe4233f7a423a",
+  "technical_parent_live_version_id": "749ae5c4-ecc2-4d34-93de-7ad2fc71eebe",
+  "last_explicit_baseline": "AI_PROVIDER_RESILIENCE_001C",
+  "status": "CANDIDATE / LOCAL TARGETED QA PASS / EXACT-PARENT REGRESSION CLEAN / WRANGLER DRY-RUN PENDING / NOT DEPLOYED / NOT BASELINE",
+  "changed_files": [
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_ROUTER_001D_FULL_SUITE_COMPARISON.json",
+      "sha256_after": "235bdba9ee2f9be68fee9387b0c26b685803bc50a99de953e250ca36a4505e05"
+    },
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_ROUTER_001D_QA_2026-08-23.md",
+      "sha256_after": "9dc81f3c3f21616f43b4d3f73c480de70f92dbd02dea1e073d6b54d1ec8a00e0"
+    },
+    {
+      "status": "added",
+      "path": "AI_PROVIDER_ROUTER_001D_RELEASE_2026-08-23.md",
+      "sha256_after": "8d62781d76cea9956cecd15e035ea00cd4b90ef12be1891fcc7c30f01407be12"
+    },
+    {
+      "status": "modified",
+      "path": "public/assets/companion-ami-chat.js",
+      "sha256_before": "5b1c5b876e16234c1ff36dd865232b1469f3bbd98497b70e2b3984977995b4f4",
+      "sha256_after": "145b3cf390a35245ec1d480526dc6e158fd3f6fd8975ecedbfae7fa04b4da371"
+    },
+    {
+      "status": "modified",
+      "path": "public/assets/companion-chat-provider-gemini.js",
+      "sha256_before": "d56279d2184e62bada7c4f09f994658db1f47b951e6d8354f634da4ab3a3acf2",
+      "sha256_after": "0ca1da0fbea6e0a1f710bc1c87da3fcbc893ac22cb46b7c19f4970ac8adea1cf"
+    },
+    {
+      "status": "modified",
+      "path": "public/assets/companion-chat.js",
+      "sha256_before": "a2afe775a270922c164c4c7903f7eea983bd44998fefdf2c276764cefd2e3571",
+      "sha256_after": "e3eae1bbd386ef304d9e18e6f6b2bae593efc7ecd6a8ff4eac23d6067b20606d"
+    },
+    {
+      "status": "modified",
+      "path": "public/assets/system-maintainer-provider-policy.js",
+      "sha256_before": "595b40e7002f241f7b02eb779ffa0f67ed0712f231a540af95b582d4ec06ef33",
+      "sha256_after": "022ef706eff94b5859034d14d76e0f84db7b88d4bac3854aaf4e78bfe2087ac2"
+    },
+    {
+      "status": "modified",
+      "path": "public/index.html",
+      "sha256_before": "e454f7a3af32c9786682bbd83ee6f7cad0362818e232234d9149f4a0fda66c55",
+      "sha256_after": "cbc0aca8b5816c9d27e80d279858088e024a2948b2fd2f2606b63512d731f24f"
+    },
+    {
+      "status": "modified",
+      "path": "tests/AI_PROVIDER_RESILIENCE_001B_harness.mjs",
+      "sha256_before": "78a4b1916cecdd85364e3455a5075fd85b8f09769810a8fb8e379ca27f5de248",
+      "sha256_after": "31850588047023f6c4a845696e94950cd67b57fd586d1fe23934b6a134976669"
+    },
+    {
+      "status": "modified",
+      "path": "tests/AI_PROVIDER_RESILIENCE_001C_harness.mjs",
+      "sha256_before": "edaca7a943817a70c6e4c0e2796c12cd427ebea429dc36b72e44ef03a8cb5871",
+      "sha256_after": "d0c55e2805aef0a282e561eb1cd4152f0fbb3fd940f476f63e65c651717c84cf"
+    },
+    {
+      "status": "added",
+      "path": "tests/AI_PROVIDER_ROUTER_001D_harness.mjs",
+      "sha256_after": "f0616e6c6be1a54c705c0c05db609828dd0ba1321f41f9743536fc812f2dc31a"
+    },
+    {
+      "status": "modified",
+      "path": "tests/AMI_CLINIC_KB_002_FINAL_CONSOLIDATION_harness.mjs",
+      "sha256_before": "80e87009ee99bcffac105f7b28a04c6bf20c21e66fe7da6365cac9ce2bfee1a1",
+      "sha256_after": "6ce6c0de1d95baba754f47ad86427dc67fcb0ebb203ef4a88a136c74503beafd"
+    },
+    {
+      "status": "modified",
+      "path": "tests/CORR_AMI_GEMINI_SEARCH_ROUTER_R2_harness.mjs",
+      "sha256_before": "e6a502f3391d91845f6a6df31ce2a072179f6ac6fb8f1aa219d6bcbb3cd4e8dd",
+      "sha256_after": "650b32dda6c25587dbf8f4eb4a6b117a5d9809357c3c9edaf78f139c37ff8906"
+    },
+    {
+      "status": "modified",
+      "path": "tests/CORR_AMI_QUOTA_LOCAL_FALLBACK_R1_harness.mjs",
+      "sha256_before": "46be14a1fddc1d61943e6282d477cd171188092c7c92eab9a1aeab32590c3e41",
+      "sha256_after": "c30cb3cd5e603fab06060a4f6b5a5a7a6c78db06b2c2e603a6e1277f9f1f93f5"
+    },
+    {
+      "status": "modified",
+      "path": "tests/PRIV_AI_001_harness.mjs",
+      "sha256_before": "8ba3d9f16b477c47a73ae456427d409bb560c810d20a108da9423010d0a4d7c3",
+      "sha256_after": "47fb5d409cfafc02994c3fe96970069664c8430f839f3b77ab21bd212772b44e"
+    },
+    {
+      "status": "modified",
+      "path": "tests/SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A_harness.mjs",
+      "sha256_before": "13be657542d625d63f62e3b09e66dfa00be36832ddf25d822a0c00df6c605934",
+      "sha256_after": "e41b62123db54cb57c6b8f43f9978188da1005023a67dec005bc0ab3b3d8372c"
+    },
+    {
+      "status": "modified",
+      "path": "worker/ai/provider-contract.js",
+      "sha256_before": "03680f74d196290b00d680b605c895c7326e4792ec8385334691d49f3c1475cb",
+      "sha256_after": "48b8f18ae9b78bd66cbe45741e3e31a6dc33c6a7aab024a401529c68bcdef786"
+    },
+    {
+      "status": "added",
+      "path": "worker/ai/provider-router.js",
+      "sha256_after": "97c9e9694b4c71cdc70257f4d1796107596b026bc091564120d3f4ff8dc4b832"
+    },
+    {
+      "status": "modified",
+      "path": "worker/ai/providers/cloudflare-workers-ai.js",
+      "sha256_before": "c8805ee4147ebd960809217aaedbf16571efd8955bd87e84d09f48b6b03ab8ef",
+      "sha256_after": "01d528dd7e74a8f98522480e00283486d4ce878307fabef9331a463cbc3bb4ef"
+    },
+    {
+      "status": "modified",
+      "path": "worker/ai/providers/mistral.js",
+      "sha256_before": "9a45dea82eb140c9530dd16f4b9d771d56b77e5bb21da8608937a519a9944bd6",
+      "sha256_after": "6f4a2219b903f79c52df7b8b6b47de0855184acaf4eedb09f948832c79e4a732"
+    },
+    {
+      "status": "modified",
+      "path": "worker/index.js",
+      "sha256_before": "e57cb1a706c3591a61b6f75836571fff56ebaa2f450156893063972a50ee811a",
+      "sha256_after": "aa778207c8051f78dc751dee58d1cf9c70f8a1ee12aef0d283094c5e9796793a"
+    }
+  ],
+  "changed_file_count": 21,
+  "qa": {
+    "AI_PROVIDER_ROUTER_001D": "82/82 PASS",
+    "SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A": "38/38 PASS",
+    "AI_PROVIDER_RESILIENCE_001C": "67/67 PASS",
+    "PRIV_AI_001": "72/72 PASS",
+    "new_failing_harness_files_vs_exact_parent": 0
+  },
+  "rollback": "Deploy exact SYSTEM_MAINTAINER_PROVIDER_CONTROL_001A parent; Current Version ID 749ae5c4-ecc2-4d34-93de-7ad2fc71eebe."
+}
