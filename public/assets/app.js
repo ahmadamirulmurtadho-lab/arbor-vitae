@@ -969,11 +969,32 @@
     node.textContent=String(message||"");node.classList.toggle("hidden",!message);
     if(message)node.dataset.kind=kind||"";else delete node.dataset.kind;
   }
+  function setCredentialChangeNotice(message="",kind=""){
+    const node=el("credentialChangeNotice");if(!node)return;
+    node.textContent=String(message||"");node.classList.toggle("hidden",!message);
+    if(message)node.dataset.kind=kind||"";else delete node.dataset.kind;
+  }
   function clearRecoveryPasswordSensitiveFields(){["recoveryPasswordKey","recoveryPasswordNew","recoveryPasswordConfirm"].forEach(id=>{const node=el(id);if(node)node.value="";});}
+  function clearCredentialChangeSensitiveFields(){
+    ["credentialChangeOldPassword","credentialChangeNewPassword","credentialChangeConfirm"].forEach(id=>{const node=el(id);if(node)node.value="";});
+    if(el("credentialChangeNewEmail"))el("credentialChangeNewEmail").value="";
+  }
+  function setRecoveryKeyLayer(open=false){
+    const layer=el("recoveryPasswordLayer"),button=el("openRecoveryKeyLayerButton");
+    layer?.classList.toggle("hidden",!open);
+    button?.setAttribute("aria-expanded",String(Boolean(open)));
+    if(open)requestAnimationFrame(()=>el("recoveryPasswordEmail")?.focus?.());
+    else clearRecoveryPasswordSensitiveFields();
+  }
   function prepareRecoveryPasswordForm(){
     const email=String(el("loginEmail")?.value||"").trim();
-    if(el("recoveryPasswordEmail")&&email)el("recoveryPasswordEmail").value=email;
-    clearRecoveryPasswordSensitiveFields();setRecoveryPasswordNotice();
+    if(el("credentialChangeOldEmail"))el("credentialChangeOldEmail").value=email;
+    if(el("recoveryPasswordEmail"))el("recoveryPasswordEmail").value=email;
+    clearCredentialChangeSensitiveFields();
+    clearRecoveryPasswordSensitiveFields();
+    setCredentialChangeNotice();
+    setRecoveryPasswordNotice();
+    setRecoveryKeyLayer(false);
   }
   async function secureRecoveryBridgeRequest(path,body){
     const headers={"Content-Type":"application/json","Accept":"application/json"};
@@ -984,6 +1005,60 @@
     if(!response.ok||!data?.ok){throw Object.assign(new Error(String(data?.message||"Permintaan keamanan belum berhasil.")),{status:response.status,code:String(data?.code||"BRIDGE_ERROR")});}
     return data;
   }
+  async function submitCredentialChange(event){
+    event?.preventDefault?.();
+    const email=String(el("credentialChangeOldEmail")?.value||"").trim().toLowerCase();
+    const currentPassword=String(el("credentialChangeOldPassword")?.value||"");
+    const newEmail=String(el("credentialChangeNewEmail")?.value||"").trim().toLowerCase();
+    const next=String(el("credentialChangeNewPassword")?.value||"");
+    const confirm=String(el("credentialChangeConfirm")?.value||"");
+    if(!email||!email.includes("@")){setCredentialChangeNotice("Masukkan email lama yang valid.","warning");return false;}
+    if(!currentPassword){setCredentialChangeNotice("Masukkan kata sandi lama untuk verifikasi.","warning");return false;}
+    if(newEmail&&!newEmail.includes("@")){setCredentialChangeNotice("Email baru belum valid.","warning");return false;}
+    if(next.length<8){setCredentialChangeNotice("Kata sandi baru minimal 8 karakter.","warning");return false;}
+    if(next!==confirm){setCredentialChangeNotice("Konfirmasi kata sandi baru belum sama.","warning");return false;}
+    const button=el("credentialChangeButton");
+    setButtonBusy(button,true,"Memverifikasi…");
+    setCredentialChangeNotice("Memverifikasi email dan kata sandi lama…","");
+    try{
+      const result=await secureRecoveryBridgeRequest("/api/auth/change-credentials",{
+        email,
+        current_password:currentPassword,
+        new_email:newEmail,
+        new_password:next,
+        confirmation:confirm
+      });
+      clearCredentialChangeSensitiveFields();
+      clearRecoveryPasswordSensitiveFields();
+      clearSession();
+      const targetEmail=String(result?.email||newEmail||email).trim().toLowerCase();
+      if(el("loginEmail"))el("loginEmail").value=targetEmail;
+      if(el("loginPassword"))el("loginPassword").value="";
+      showLogin();
+      writeArborNavigation("login",{mode:"replace"});
+      const notice=el("loginNotice");
+      if(notice){
+        const base=String(result?.message||"Perubahan akun berhasil. Silakan masuk kembali.");
+        notice.textContent=result?.sessions_revoked===false?base+" Sebagian sesi lama mungkin tetap berlaku sampai tokennya kedaluwarsa.":base;
+        notice.classList.remove("hidden");
+      }
+      return true;
+    }catch(error){
+      reportError("auth.change_credentials",error);
+      const message=error?.status===429
+        ?"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi."
+        :error?.status===422
+          ?"Email baru sudah digunakan atau kata sandi baru belum memenuhi kebijakan keamanan."
+          :error?.status===400
+            ?"Email lama atau kata sandi lama tidak dapat diverifikasi."
+            :error?.status===0||error?.status>=500
+              ?"Layanan perubahan akun belum tersedia. Kredensial lama tetap berlaku."
+              :"Perubahan akun belum dapat diproses.";
+      setCredentialChangeNotice(message,"error");
+      return false;
+    }finally{setButtonBusy(button,false);}
+  }
+
   async function submitRecoveryPassword(event){
     event?.preventDefault?.();
     const email=String(el("recoveryPasswordEmail")?.value||"").trim().toLowerCase();
