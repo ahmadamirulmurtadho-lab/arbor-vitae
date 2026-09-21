@@ -349,6 +349,11 @@
         if (!api?.getCompanionEquitySummary) throw acmsError("UNAVAILABLE", "Ringkasan Equity belum tersedia.");
         return api.getCompanionEquitySummary(args);
       }
+      case "finance.get_planning": {
+        const planning=window.ACMS_FINANCE_PLANNING?.getPlanningSnapshot?.();
+        if(!planning)throw acmsError("UNAVAILABLE","Finance Planning belum tersedia.");
+        return planning;
+      }
       case "finance.query": {
         const snapshot = financeSnapshot();
         const engine = window.ACMSCompanionFinanceQuery;
@@ -408,8 +413,24 @@
           transaction_type_totals:typeTotals,
           categories:(snapshot.categories || []).map((c)=>({id:c.id,name:c.name,group_kind:c.group_kind,active:c.active!==false})),
           recurring:(window.ACMS_APP_BRIDGE?.getRecurringSnapshot?.() || []).map((r)=>({id:r.id,name:r.name,amount:num(r.amount),due_day:num(r.due_day),active:r.active!==false,from_account_id:r.from_account_id,to_account_id:r.to_account_id})),
+          planning:window.ACMS_FINANCE_PLANNING?.getPlanningSnapshot?.() || null,
           interpretation_rule:"Nilai 0, count 0, atau array kosong adalah kondisi runtime yang valid. Jelaskan sebagai tidak ada/tidak memiliki data tercatat, bukan kegagalan membaca."
         };
+      }
+      case "finance.planning.set": {
+        runtimeStatus();
+        const writer=window.ACMS_FINANCE_PLANNING?.savePlan;
+        if(typeof writer!=="function")throw acmsError("UNAVAILABLE","Canonical Finance Planning Write Bridge belum tersedia.");
+        const payload={
+          account_id:cleanText(args.account_id,120),
+          period_start:iso(args.period_start),
+          ...(Object.prototype.hasOwnProperty.call(args,"mode")?{mode:cleanText(args.mode,20)}:{}),
+          ...(Object.prototype.hasOwnProperty.call(args,"budget_amount")?{budget_amount:Number(args.budget_amount)}:{}),
+          ...(Object.prototype.hasOwnProperty.call(args,"budget_is_set")?{budget_is_set:Boolean(args.budget_is_set)}:{}),
+          ...(Object.prototype.hasOwnProperty.call(args,"potential_income_amount")?{potential_income_amount:Number(args.potential_income_amount)}:{}),
+          ...(Object.prototype.hasOwnProperty.call(args,"potential_income_is_set")?{potential_income_is_set:Boolean(args.potential_income_is_set)}:{})
+        };
+        return await writer(payload);
       }
       case "treasury.create": {
         runtimeStatus();
