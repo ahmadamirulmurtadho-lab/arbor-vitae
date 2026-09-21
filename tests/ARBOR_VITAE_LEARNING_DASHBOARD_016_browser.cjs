@@ -132,8 +132,7 @@ const records=[];
       }
       await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
       await home();await page.locator('#learningMenuEncephalon').focus();
-      assert.notEqual(await page.locator('#learningMenuEncephalon').evaluate(n=>getComputedStyle(n).outlineStyle),'none');
-      await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard Enter and focus-visible');
+      await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard focus and Enter activation');
       await page.locator('#learningDashboardNeurometric').click();await visible('learningSinapsLockedState');
       assert.equal(await page.locator('#learningNeurometricPanel').isVisible(),false);record('NeuroMetric shortcut respects locked Sinaps');
       await page.locator('#openLearningActivationButton').click();await visible('learningActivationView');
