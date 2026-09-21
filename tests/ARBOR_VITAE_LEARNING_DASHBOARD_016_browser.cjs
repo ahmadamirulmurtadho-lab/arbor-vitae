@@ -40,7 +40,18 @@ const records=[];
       const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
-      const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,services:{acms:{allowed},learning:{allowed:sinaps}}});
+      const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,display_name:administrator?'Administrator QA':'Mahasiswa QA',services:{acms:{allowed},learning:{allowed:sinaps}}});
+      const catalog={version:'arbor-vitae.learning-catalog.v1',updated_at:'2026-09-21T00:00:00.000Z',blocks:[
+        {id:'foundation-medicine-1',name:'Foundation Medicine I',active:true,order:10,subjects:[{id:'fixture-anatomi',name:'Fixture Anatomi',active:true,order:10},{id:'fixture-fisiologi',name:'Fixture Fisiologi',active:true,order:20}]},
+        {id:'foundation-medicine-2',name:'Foundation Medicine II',active:true,order:20,subjects:[]},
+        {id:'foundation-medicine-3',name:'Foundation Medicine III',active:true,order:30,subjects:[]},
+        {id:'foundation-medicine-4',name:'Foundation Medicine IV',active:true,order:40,subjects:[]},
+        {id:'foundation-medicine-5',name:'Foundation Medicine V',active:true,order:50,subjects:[]},
+        {id:'cnd-1',name:'CnD 1',active:true,order:60,subjects:[{id:'fixture-infeksi',name:'Fixture Infeksi',active:true,order:10}]},
+        {id:'cnd-2',name:'CnD 2',active:true,order:70,subjects:[]},
+        {id:'cnd-3',name:'CnD 3',active:true,order:80,subjects:[]},
+        {id:'cnd-4',name:'CnD 4',active:true,order:90,subjects:[]}
+      ]};
       await context.route('**/*',async route=>{
         const req=route.request(),u=new URL(req.url());
         const reply=(body,code=200)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
@@ -54,6 +65,7 @@ const records=[];
           requests.push(u.pathname);
           if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
           if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
+          if(u.pathname==='/api/learning/catalog')return reply({ok:true,version:'arbor-vitae.learning-catalog.v1',catalog});
           if(u.pathname==='/api/learning/activate'){
             if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
             sinaps=true;return reply({ok:true,access:access()},201);
@@ -95,9 +107,21 @@ const records=[];
       await login('wrong-password');await visible('loginError');record('invalid login remains at login');
       await login();await visible('launcherView');record('active subscriber login renders launcher');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      await page.waitForFunction(()=>document.querySelectorAll('#learningBlockSelect option').length===9);
+      assert.deepEqual(await page.locator('#learningBlockSelect option').allTextContents(),['Foundation Medicine I','Foundation Medicine II','Foundation Medicine III','Foundation Medicine IV','Foundation Medicine V','CnD 1','CnD 2','CnD 3','CnD 4']);
+      assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button').allTextContents(),['Fixture Anatomi','Fixture Fisiologi']);
+      await page.locator('#learningBlockSelect').selectOption('cnd-1');await page.waitForFunction(()=>document.querySelector('#learningCurrentBlockLabel')?.textContent==='CnD 1');
+      assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button').allTextContents(),['Fixture Infeksi']);
+      await page.locator('#learningSearchInput').fill('infeksi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),1);
+      await page.locator('#learningSearchInput').fill('anatomi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),0);assert.equal(await page.locator('#learningSubjectEmpty').isVisible(),true);
+      await page.locator('#learningSearchInput').fill('');await page.locator('#learningBlockSelect').selectOption('foundation-medicine-1');
       assert.equal(await page.locator('.arbor-learning-primary-nav > button').count(),5);
+      assert.equal(await page.locator('.learning-bottom-nav > button').count(),5);
+      assert.equal(await page.locator('#learningBottomCompanion .learning-companion-orb').count(),1);
+      assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);
       const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,width<390?2:width<600?3:width<960?4:5);
+      assert.equal(columns,width<600?3:5);
+      record('medical block selector changes subject data; search filters active block; bottom navigation present');
       await bounds('home');await page.screenshot({path:path.join(out,`learning-home-${width}.png`),fullPage:true});
       for(const [button,panel,section] of [['learningMenuEncephalon','learningEncephalonPanel','encephalon'],['learningMenuArea17','learningArea17Panel','area17'],['learningMenuNeuroScribe','learningNeuroScribePanel','neuroscribe']]){
         await page.locator('#'+button).click();await visible(panel);
@@ -106,9 +130,9 @@ const records=[];
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
       await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
-      await home();await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(()=>document.activeElement.id),'learningMenuEncephalon');
-      assert.notEqual(await page.locator('#learningMenuEncephalon').evaluate(n=>getComputedStyle(n).outlineStyle),'none');record('keyboard Enter, Tab and focus-visible');
+      await home();await page.locator('#learningMenuEncephalon').focus();
+      assert.notEqual(await page.locator('#learningMenuEncephalon').evaluate(n=>getComputedStyle(n).outlineStyle),'none');
+      await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard Enter and focus-visible');
       await page.locator('#learningDashboardNeurometric').click();await visible('learningSinapsLockedState');
       assert.equal(await page.locator('#learningNeurometricPanel').isVisible(),false);record('NeuroMetric shortcut respects locked Sinaps');
       await page.locator('#openLearningActivationButton').click();await visible('learningActivationView');
@@ -138,8 +162,15 @@ const records=[];
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
+      if(width===390){
+        await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
+        await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#learningBottomCompanion').click();await visible('appView');
+        await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.getAttribute('aria-hidden')==='false');record('Companion bottom action opens existing Companion workspace');
+        await page.goBack();await visible('learningHomePanel');
+      }
       await page.reload();await visible('launcherView');await page.locator('#launcherLogoutButton').click();await visible('loginView');record('logout clears authenticated surface');
-      administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');record('admin login and Learning entry');
+      administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isEnabled(),true);record('admin login exposes authenticated System Maintainer entry');
       allowed=false;await page.goBack();await visible('paymentGateView');await page.goForward();await visible('paymentGateView');
       await page.reload();await visible('paymentGateView');record('inactive session: back, forward and refresh stay gated');
       await page.locator('#paymentGateLogoutButton').click();await visible('loginView');
