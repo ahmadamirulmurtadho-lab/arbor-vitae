@@ -809,7 +809,7 @@
       });
       bridge()?.notify?.("Perencanaan Treasury tersimpan.","success",3200);
     }catch(error){
-      console.error("[FIN-PLAN-002] save failed",error);
+      console.error("[FIN-PLAN-003] save failed",error);
       if(errorNode){
         errorNode.textContent=unavailable?"Skema Finance Planning belum diterapkan pada database.":String(error?.message||"Perencanaan belum dapat disimpan.");
         errorNode.classList.remove("hidden");
@@ -822,22 +822,69 @@
   async function refresh(){
     if(!bridge()?.getSnapshot)return;
     await loadPlans();
+    await loadAdjustments();
     renderSettings();
     renderDashboard();
     renderEvaluationStrip();
+    renderDeficitNotifications();
+    if(planningEditorAccountId&&document.getElementById("financePlanningEditorModal")&&!document.getElementById("financePlanningEditorModal").classList.contains("hidden")){
+      const account=accountById(planningEditorAccountId);
+      const summary=document.getElementById("financePlanningEditorSummary");
+      if(account&&summary)summary.innerHTML=editorSummaryHtml(metrics(account));
+    }
+    if(reconciliationAccountId&&document.getElementById("financeReconciliationModal")&&!document.getElementById("financeReconciliationModal").classList.contains("hidden"))updateReconciliationPreview();
   }
 
   document.addEventListener("change",(event)=>{
     const select=event.target.closest?.("[data-finplan-mode]");
-    if(!select)return;
-    const panel=select.closest("[data-finplan-panel]");
-    panel?.querySelector("[data-finplan-budget-field]")?.toggleAttribute("hidden",select.value!=="budget");
+    if(select){
+      const panel=select.closest("[data-finplan-panel]");
+      panel?.querySelector("[data-finplan-budget-field]")?.toggleAttribute("hidden",select.value!=="budget");
+      return;
+    }
+    if(event.target?.id==="financePlanningEditorMode"){
+      document.getElementById("financePlanningEditorBudgetField")?.toggleAttribute("hidden",event.target.value!=="budget");
+      return;
+    }
+    if(["financeReconciliationTarget","financeReconciliationDirection"].includes(event.target?.id))updateReconciliationPreview();
+  });
+  document.addEventListener("input",(event)=>{
+    if(["financeReconciliationAmount","financeReconciliationReason"].includes(event.target?.id))updateReconciliationPreview();
   });
 
   document.addEventListener("click",(event)=>{
     const saveButton=event.target.closest?.("[data-finplan-save]");
     if(saveButton){void saveFromButton(saveButton);return;}
-    if(event.target.closest?.("[data-finplan-open-companion]"))void openCompanionForEvaluation();
+    const reconcileButton=event.target.closest?.("[data-finplan-reconcile]");
+    if(reconcileButton){void openReconciliation(reconcileButton.dataset.finplanReconcile);return;}
+    if(event.target.closest?.("[data-finplan-open-companion]")){void openCompanionForEvaluation();return;}
+    if(event.target.closest?.("#closeFinancePlanningEditorButton,#cancelFinancePlanningEditorButton")){closePlanningEditor();return;}
+    if(event.target.closest?.("#saveFinancePlanningEditorButton")){void savePlanningEditor();return;}
+    if(event.target.closest?.("#financePlanningEditorReconcileButton")){const id=planningEditorAccountId;closePlanningEditor();void openReconciliation(id);return;}
+    if(event.target.closest?.("#closeFinanceReconciliationButton,#cancelFinanceReconciliationButton")){closeReconciliation();return;}
+    if(event.target.closest?.("#saveFinanceReconciliationButton")){void saveReconciliationFromModal();return;}
+    if(event.target.closest?.("#financeReconciliationUseDeficitButton")){
+      const account=accountById(reconciliationAccountId),m=account?metrics(account):null;
+      const target=document.getElementById("financeReconciliationTarget");
+      if(target&&period()?.start)target.value=period().start;
+      const direction=document.getElementById("financeReconciliationDirection");
+      if(direction)direction.value="decrease";
+      const amount=document.getElementById("financeReconciliationAmount");
+      if(amount&&m?.fundingGap>0)amount.value=String(Math.round(m.fundingGap*100)/100);
+      updateReconciliationPreview();
+      return;
+    }
+    if(event.target.closest?.("#financeReconciliationMoveNextButton")){
+      const button=event.target.closest("#financeReconciliationMoveNextButton");
+      if(button)button.disabled=true;
+      void moveCurrentDeficitToNextPeriod(reconciliationAccountId)
+        .then(()=>openReconciliation(reconciliationAccountId,{targetPeriodStart:nextPeriodTarget()?.start||""}))
+        .catch((err)=>{
+          const node=document.getElementById("financeReconciliationError");
+          if(node){node.textContent=String(err?.message||"Defisit belum dapat dipindahkan.");node.classList.remove("hidden");}
+        })
+        .finally(()=>{if(button)button.disabled=false;});
+    }
   });
 
   window.addEventListener("acms:app-render",()=>{void refresh();});
@@ -850,6 +897,13 @@
     CALCULATION_POLICY,
     refresh,
     savePlan,
+    saveBudgetAdjustment,
+    openPlanningEditor,
+    openReconciliation,
+    closePlanningEditor,
+    closeReconciliation,
+    moveCurrentDeficitToNextPeriod,
+    getAdjustments:(accountId,targetPeriodStart)=>adjustmentsFor(accountId,targetPeriodStart).map((row)=>({...row})),
     getPlan:(accountId,periodStart)=>getPlan(accountId,periodStart),
     getMetrics:(accountId)=>{
       const account=(snapshot().accounts||[]).find((a)=>String(a.id)===String(accountId));
