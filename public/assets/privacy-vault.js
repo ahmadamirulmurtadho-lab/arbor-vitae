@@ -21,7 +21,8 @@
     acms_accounts: {
       name: ["name_cipher", "••••••"],
       kind: ["kind_cipher", "cash"],
-      opening_balance: ["opening_balance_cipher", 0]
+      opening_balance: ["opening_balance_cipher", 0],
+      planning_mode: ["planning_mode_cipher", "non_budget"]
     },
     acms_categories: {
       name: ["name_cipher", "••••••"],
@@ -45,6 +46,12 @@
       evaluation: ["evaluation_cipher", null],
       reconciliation_plan: ["reconciliation_plan_cipher", null],
       notes: ["notes_cipher", null]
+    },
+    acms_treasury_plans: {
+      budget_amount: ["budget_amount_cipher", 0],
+      budget_is_set: ["budget_is_set_cipher", false],
+      potential_income_amount: ["potential_income_amount_cipher", 0],
+      potential_income_is_set: ["potential_income_is_set_cipher", false]
     },
     acms_period_balances: {
       opening_balance: ["opening_balance_cipher", 0],
