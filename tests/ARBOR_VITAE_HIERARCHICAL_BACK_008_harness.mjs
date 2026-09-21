@@ -11,7 +11,7 @@ let pass=0;
 function test(name,fn){try{fn();pass++;console.log(`PASS ${pass}: ${name}`);}catch(error){console.error(`FAIL ${pass+1}: ${name}: ${error?.message||error}`);process.exitCode=1;}}
 
 test("Successor candidate preserves Hierarchical Back contract and advances app cache",()=>{
-  assert.match(html,/ARBOR-VITAE-BETA-(?:HIERARCHICAL-BACK-008|LEARNING-SCAFFOLD-009|ACCOUNT-REGISTRATION-010|LEARNING-EXPERIENCE-011)-20260917/);
+  assert.match(html,/(?:ARBOR-VITAE-BETA-(?:HIERARCHICAL-BACK-008|LEARNING-SCAFFOLD-009|ACCOUNT-REGISTRATION-010|LEARNING-EXPERIENCE-011)-20260917|ARBOR-VITAE-FINANCE-PLANNING-001-20260921)/);
   assert.match(html,/assets\/app\.js[^\n]+arbor=(?:008|009|010|011)/);
 });
 

@@ -37,8 +37,8 @@ function fixture(allowed=false){
 }
 let count=0;
 function test(name,run){run();console.log('PASS '+(++count)+': '+name);}
-test('Candidate and both edited resource URLs advance to 011',()=>{
-  assert.match(html,/ARBOR-VITAE-BETA-LEARNING-EXPERIENCE-011-20260917/);
+test('Learning Experience 011 resources remain preserved in approved successor candidates',()=>{
+  assert.match(html,/(?:ARBOR-VITAE-BETA-LEARNING-EXPERIENCE-011-20260917|ARBOR-VITAE-FINANCE-PLANNING-001-20260921)/);
   assert.match(html,/arbor=011/);
   assert.match(html,/arbor-vitae-learning-experience-011/);
 });
