@@ -50,13 +50,13 @@
   box-shadow:0 8px 20px rgba(49,88,137,.12);
 }
 #learningWorkspaceView .learning-rg-profile-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-#learningWorkspaceView .learning-rg-profile{display:flex;align-items:center;gap:11px;min-width:0}
+#learningWorkspaceView .learning-rg-profile{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
 #learningWorkspaceView .learning-rg-avatar{
   width:52px;height:52px;object-fit:contain;flex:none;border-radius:50%;background:#fff;
   border:3px solid rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(31,59,94,.18)
 }
 #learningWorkspaceView .learning-rg-profile-copy{min-width:0}
-#learningWorkspaceView .learning-rg-name-row{display:flex;align-items:center;gap:8px;min-width:0}
+#learningWorkspaceView .learning-rg-name-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 #learningWorkspaceView .learning-rg-name-row h1{margin:0;color:#fff;font-size:1.08rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
 #learningWorkspaceView #learningProfileName{margin:5px 0 0;font-size:.92rem;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #learningWorkspaceView #learningProfileMeta{display:block;margin-top:2px;font-size:.72rem;color:rgba(255,255,255,.86)}
