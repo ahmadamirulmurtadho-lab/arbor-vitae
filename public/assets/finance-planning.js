@@ -1,22 +1,31 @@
 (() => {
   "use strict";
 
-  const VERSION = "finance-planning-002";
+  const VERSION = "finance-planning-003";
   const TABLE = "acms_treasury_plans";
+  const ADJUSTMENT_TABLE = "acms_treasury_budget_adjustments";
   const CALCULATION_POLICY = Object.freeze({
     budgetConsumption: "expense_only",
     potentialIncomeAffectsBudget: false,
     potentialIncomeAffectsFundingReconciliation: true,
     fundingGapBasis: "remaining_budget_vs_display_balance_plus_potential_income",
     carryForward: "nearest_prior_plan_virtual_until_saved",
+    originalBudgetImmutableByReconciliation: true,
+    effectiveBudget: "original_plus_target_period_adjustments",
+    deficitNotification: "event_driven_in_app",
     dynamicBudgetPersistence: "derived_only",
     remainingDays: "inclusive_period_days"
   });
 
   const planCache = new Map();
   const modeOverrides = new Map();
+  let adjustmentRows = [];
   let loadingKey = "";
+  let adjustmentLoadingKey = "";
   let unavailable = false;
+  let adjustmentUnavailable = false;
+  let planningEditorAccountId = "";
+  let reconciliationAccountId = "";
 
   const bridge = () => window.ACMS_APP_BRIDGE;
   const privacyReady = () => Boolean(window.ACMS_PRIVACY?.isUnlocked?.());
@@ -27,11 +36,44 @@
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 ? n : null;
   };
+  const cleanSignedNumber = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  };
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g,(ch)=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#039;",'"':"&quot;"}[ch]));
   const hasOwn = (object,key) => Object.prototype.hasOwnProperty.call(object || {},key);
 
   function key(accountId, periodStart){ return `${accountId}|${periodStart}`; }
   function period(){ return snapshot().period || null; }
+  function addDaysISO(iso,days){
+    const d=new Date(`${iso}T00:00:00Z`);
+    if(Number.isNaN(d.getTime()))return "";
+    d.setUTCDate(d.getUTCDate()+Number(days||0));
+    return d.toISOString().slice(0,10);
+  }
+  function formatPeriodLabel(start,end){
+    if(!start)return "Periode";
+    return end?`${start} s.d. ${end}`:start;
+  }
+  function periodByStart(start){
+    return (snapshot().periods||[]).find((item)=>String(item?.start||item?.period_start||"")===String(start||"")) || null;
+  }
+  function nextPeriodTarget(){
+    const p=period();if(!p?.start||!p?.end)return null;
+    const later=(snapshot().periods||[])
+      .map((item)=>({start:String(item?.start||item?.period_start||""),end:String(item?.end||item?.period_end||"")}))
+      .filter((item)=>item.start>p.start)
+      .sort((a,b)=>a.start.localeCompare(b.start))[0];
+    if(later)return later;
+    return {start:addDaysISO(p.end,1),end:"",derived:true};
+  }
+  function targetPeriodOptions(){
+    const p=period(),next=nextPeriodTarget(),rows=[];
+    if(p?.start)rows.push({start:p.start,end:p.end,label:`Periode berjalan · ${formatPeriodLabel(p.start,p.end)}`,current:true});
+    if(next?.start&&next.start!==p?.start)rows.push({start:next.start,end:next.end,label:`Periode berikutnya · ${formatPeriodLabel(next.start,next.end)}`,current:false,derived:Boolean(next.derived)});
+    return rows;
+  }
   function accountMode(account){
     return modeOverrides.get(String(account?.id||"")) || String(account?.planning_mode||"non_budget");
   }
@@ -68,12 +110,29 @@
       return finance?.summary?.metrics?.find?.((item)=>String(item?.account?.id||"")===String(accountId)) || null;
     }catch{return null;}
   }
+  function adjustmentsFor(accountId,targetStart){
+    return adjustmentRows.filter((row)=>String(row?.account_id||"")===String(accountId||"")&&String(row?.target_period_start||"")===String(targetStart||""));
+  }
+  function adjustmentTotalFor(accountId,targetStart){
+    return adjustmentsFor(accountId,targetStart).reduce((sum,row)=>sum+Number(row?.adjustment_amount||0),0);
+  }
+  function baseBudgetFor(accountId,targetStart){
+    const targetPlan=getPlan(accountId,targetStart);
+    if(targetPlan?.budget_is_set)return Number(targetPlan.budget_amount||0);
+    const current=period();
+    if(targetStart===current?.start)return null;
+    const activePlan=getPlan(accountId,current?.start);
+    return activePlan?.budget_is_set?Number(activePlan.budget_amount||0):null;
+  }
   function metrics(account){
     const p=period(),plan=getPlan(account.id,p?.start),mode=accountMode(account);
     const budgetSet=mode==="budget" && Boolean(plan?.budget_is_set);
-    const budget=budgetSet?Number(plan?.budget_amount||0):null;
+    const originalBudget=budgetSet?Number(plan?.budget_amount||0):null;
+    const adjustmentTotal=budgetSet?adjustmentTotalFor(account.id,p?.start):0;
+    const effectiveBudget=budgetSet?Math.max(0,Number(originalBudget||0)+adjustmentTotal):null;
+    const budget=originalBudget;
     const spent=p?spentForAccount(account.id,p):0;
-    const remaining=budgetSet?budget-spent:null;
+    const remaining=budgetSet?effectiveBudget-spent:null;
     const days=p?remainingDays(p):0;
     const daily=budgetSet&&days>0?remaining/days:null;
     const potentialSet=Boolean(plan?.potential_income_is_set);
@@ -87,12 +146,13 @@
     const fundingGap=budgetSet?Math.max(0,-fundingDifference):null;
     const fundingBuffer=budgetSet?Math.max(0,fundingDifference):null;
     return {
-      mode,budgetSet,budget,spent,remaining,days,daily,
+      mode,budgetSet,budget,originalBudget,adjustmentTotal,effectiveBudget,spent,remaining,days,daily,
       potentialSet,potentialIncome,displayBalance,expectedCoverage,
       fundingNeed,fundingDifference,fundingGap,fundingBuffer,
       reconciliationDifference,
       carriedFrom:plan?.__carried_from||null,
-      carried:Boolean(plan?.__carried_from)
+      carried:Boolean(plan?.__carried_from),
+      adjustmentCount:adjustmentsFor(account.id,p?.start).length
     };
   }
 
