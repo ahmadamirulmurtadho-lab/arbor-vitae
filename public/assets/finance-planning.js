@@ -407,6 +407,294 @@
     return true;
   }
 
+  function accountById(accountId){
+    return (snapshot().accounts||[]).find((item)=>String(item.id)===String(accountId||"")) || null;
+  }
+
+  function showModal(id){
+    const node=document.getElementById(id);
+    if(!node)return false;
+    node.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    return true;
+  }
+
+  function hideModal(id){
+    document.getElementById(id)?.classList.add("hidden");
+    if(!document.querySelector(".modal-overlay:not(.hidden)"))document.body.classList.remove("modal-open");
+  }
+
+  function editorSummaryHtml(m){
+    if(!m?.budgetSet)return '<div class="finance-planning-editor-empty">Treasury ini belum memakai Budget.</div>';
+    return [
+      metricHtml("Original Budget",money(m.originalBudget)),
+      metricHtml("Adjustment Periode",money(m.adjustmentTotal)),
+      metricHtml("Effective Budget",money(m.effectiveBudget)),
+      metricHtml("Sisa Budget",money(m.remaining)),
+      metricHtml("Dynamic Budget / Hari",m.days>0?money(m.daily):"Periode selesai"),
+      metricHtml("Defisit Pendanaan",money(m.fundingGap))
+    ].join("");
+  }
+
+  async function openPlanningEditor(accountId){
+    await refresh();
+    const account=accountById(accountId),p=period();
+    if(!account||!p)return false;
+    planningEditorAccountId=String(account.id);
+    const m=metrics(account);
+    const title=document.getElementById("financePlanningEditorTitle");
+    if(title)title.textContent=`Perencanaan ${account.name}`;
+    const periodNode=document.getElementById("financePlanningEditorPeriod");
+    if(periodNode)periodNode.textContent=formatPeriodLabel(p.start,p.end);
+    const mode=document.getElementById("financePlanningEditorMode");
+    const budget=document.getElementById("financePlanningEditorBudget");
+    const potential=document.getElementById("financePlanningEditorPotential");
+    const budgetField=document.getElementById("financePlanningEditorBudgetField");
+    const summary=document.getElementById("financePlanningEditorSummary");
+    const error=document.getElementById("financePlanningEditorError");
+    if(mode)mode.value=m.mode;
+    if(budget)budget.value=m.budgetSet?String(m.originalBudget):"";
+    if(potential)potential.value=m.potentialSet?String(m.potentialIncome):"";
+    budgetField?.toggleAttribute("hidden",m.mode!=="budget");
+    if(summary)summary.innerHTML=editorSummaryHtml(m);
+    if(error){error.textContent="";error.classList.add("hidden");}
+    if(showModal("financePlanningEditorModal"))requestAnimationFrame(()=>mode?.focus?.());
+    return true;
+  }
+
+  function closePlanningEditor(){
+    planningEditorAccountId="";
+    hideModal("financePlanningEditorModal");
+  }
+
+  async function savePlanningEditor(){
+    const account=accountById(planningEditorAccountId),p=period();
+    if(!account||!p)return false;
+    const mode=String(document.getElementById("financePlanningEditorMode")?.value||"non_budget");
+    const budgetRaw=document.getElementById("financePlanningEditorBudget")?.value ?? "";
+    const potentialRaw=document.getElementById("financePlanningEditorPotential")?.value ?? "";
+    const budget=cleanNumber(budgetRaw),potential=cleanNumber(potentialRaw);
+    const error=document.getElementById("financePlanningEditorError");
+    if(mode==="budget"&&budget===null){
+      if(error){error.textContent="Treasury Budget memerlukan Original Budget. Rp0 tetap valid.";error.classList.remove("hidden");}
+      return false;
+    }
+    if(potentialRaw!==""&&potential===null){
+      if(error){error.textContent="Potential Income harus Rp0 atau lebih.";error.classList.remove("hidden");}
+      return false;
+    }
+    const button=document.getElementById("saveFinancePlanningEditorButton");
+    if(button)button.disabled=true;
+    try{
+      await savePlan({
+        account_id:account.id,
+        period_start:p.start,
+        mode,
+        budget_amount:budget===null?0:budget,
+        budget_is_set:mode==="budget",
+        potential_income_amount:potential===null?0:potential,
+        potential_income_is_set:potentialRaw!==""
+      });
+      bridge()?.notify?.("Perencanaan Treasury tersimpan.","success",3200);
+      await openPlanningEditor(account.id);
+      return true;
+    }catch(err){
+      if(error){error.textContent=String(err?.message||"Perencanaan belum dapat disimpan.");error.classList.remove("hidden");}
+      return false;
+    }finally{
+      if(button)button.disabled=false;
+    }
+  }
+
+  function reconciliationState(accountId,targetStart){
+    const account=accountById(accountId),p=period();
+    if(!account||!p||!targetStart)return null;
+    const current=metrics(account);
+    const currentTarget=String(targetStart)===String(p.start);
+    const originalBudget=currentTarget
+      ? (current.budgetSet?Number(current.originalBudget||0):null)
+      : baseBudgetFor(account.id,targetStart);
+    const rows=adjustmentsFor(account.id,targetStart);
+    const existingAdjustment=rows.reduce((sum,row)=>sum+Number(row.adjustment_amount||0),0);
+    const effectiveBefore=originalBudget===null?null:Math.max(0,originalBudget+existingAdjustment);
+    return {account,current,currentTarget,targetStart,originalBudget,rows,existingAdjustment,effectiveBefore};
+  }
+
+  function adjustmentHistoryHtml(rows){
+    if(!rows.length)return '<p class="finance-reconciliation-empty">Belum ada adjustment pada periode target.</p>';
+    return rows.map((row)=>{
+      const amount=Number(row.adjustment_amount||0);
+      const sign=amount>=0?"+":"";
+      const reason=String(row.reason||"").trim();
+      return `<div class="finance-reconciliation-history-row"><span>${escapeHtml(String(row.created_at||"").slice(0,10)||"Tersimpan")}</span><strong>${escapeHtml(sign+money(amount))}</strong><small>${escapeHtml(reason||"Tanpa catatan")}</small></div>`;
+    }).join("");
+  }
+
+  function updateReconciliationPreview(){
+    const targetStart=String(document.getElementById("financeReconciliationTarget")?.value||period()?.start||"");
+    const state=reconciliationState(reconciliationAccountId,targetStart);
+    if(!state)return;
+    const direction=String(document.getElementById("financeReconciliationDirection")?.value||"decrease");
+    const raw=document.getElementById("financeReconciliationAmount")?.value ?? "";
+    const amount=cleanNumber(raw);
+    const signed=amount===null?0:(direction==="increase"?amount:-amount);
+    const effectiveAfter=state.effectiveBefore===null?null:state.effectiveBefore+signed;
+    const summary=document.getElementById("financeReconciliationSummary");
+    if(summary){
+      summary.innerHTML=[
+        metricHtml("Original Budget",state.originalBudget===null?"Belum ditetapkan":money(state.originalBudget)),
+        metricHtml("Adjustment Tersimpan",money(state.existingAdjustment)),
+        metricHtml("Effective Sebelum",state.effectiveBefore===null?"Tidak tersedia":money(state.effectiveBefore)),
+        metricHtml("Adjustment Baru",amount===null?"Belum diisi":`${signed>=0?"+":""}${money(signed)}`),
+        metricHtml("Effective Sesudah",effectiveAfter===null?"Tidak tersedia":money(effectiveAfter)),
+        state.currentTarget?metricHtml("Defisit Saat Ini",money(state.current.fundingGap)):""
+      ].join("");
+    }
+    const history=document.getElementById("financeReconciliationHistory");
+    if(history)history.innerHTML=adjustmentHistoryHtml(state.rows);
+    const error=document.getElementById("financeReconciliationError");
+    if(error){
+      const invalid=effectiveAfter!==null&&effectiveAfter<0;
+      error.textContent=invalid?"Adjustment membuat Effective Budget di bawah Rp0.":"";
+      error.classList.toggle("hidden",!invalid);
+    }
+  }
+
+  async function openReconciliation(accountId,{targetPeriodStart=""}={}){
+    await refresh();
+    const account=accountById(accountId),p=period();
+    if(!account||!p)return false;
+    const m=metrics(account);
+    if(!m.budgetSet){
+      bridge()?.notify?.("Aktifkan Budget dan tetapkan Original Budget terlebih dahulu.","warning",4500);
+      await openPlanningEditor(account.id);
+      return false;
+    }
+    reconciliationAccountId=String(account.id);
+    const title=document.getElementById("financeReconciliationTitle");
+    if(title)title.textContent=`Rekonsiliasi Budget ${account.name}`;
+    const select=document.getElementById("financeReconciliationTarget");
+    const options=targetPeriodOptions();
+    if(select){
+      select.innerHTML=options.map((item)=>`<option value="${escapeHtml(item.start)}">${escapeHtml(item.label)}</option>`).join("");
+      const requested=options.some((item)=>item.start===targetPeriodStart)?targetPeriodStart:p.start;
+      select.value=requested;
+    }
+    const direction=document.getElementById("financeReconciliationDirection");
+    const amount=document.getElementById("financeReconciliationAmount");
+    const reason=document.getElementById("financeReconciliationReason");
+    if(direction)direction.value="decrease";
+    if(amount)amount.value=m.fundingGap>0?String(Math.round(m.fundingGap*100)/100):"";
+    if(reason)reason.value=m.fundingGap>0?"Rekonsiliasi Defisit Pendanaan periode berjalan.":"";
+    document.getElementById("financeReconciliationError")?.classList.add("hidden");
+    if(showModal("financeReconciliationModal")){
+      updateReconciliationPreview();
+      requestAnimationFrame(()=>select?.focus?.());
+    }
+    return true;
+  }
+
+  function closeReconciliation(){
+    reconciliationAccountId="";
+    hideModal("financeReconciliationModal");
+  }
+
+  async function saveBudgetAdjustment(input={}){
+    const b=bridge(),p=period(),account=accountById(input.account_id||input.accountId);
+    if(!b?.restRequest||!p?.start)throw new Error("Finance Planning belum siap.");
+    if(b.isDemoMode?.())throw new Error("Mode Demo bersifat read-only.");
+    if(!privacyReady())throw new Error("Buka Privacy Vault sebelum menyimpan rekonsiliasi.");
+    if(!account)throw new Error("Treasury tidak ditemukan.");
+    const targetStart=String(input.target_period_start||input.targetPeriodStart||p.start);
+    if(!targetPeriodOptions().some((item)=>item.start===targetStart))throw new Error("Target rekonsiliasi harus periode berjalan atau periode berikutnya.");
+    const amount=cleanSignedNumber(input.adjustment_amount);
+    if(amount===null||Math.abs(amount)<0.01)throw new Error("Nominal adjustment tidak boleh Rp0.");
+    const state=reconciliationState(account.id,targetStart);
+    if(state?.originalBudget===null)throw new Error("Original Budget belum tersedia untuk periode target.");
+    if(Number(state.effectiveBefore||0)+amount<0)throw new Error("Adjustment membuat Effective Budget di bawah Rp0.");
+    const user=b.getCurrentUser?.();
+    if(!user?.id)throw new Error("Sesi pengguna tidak tersedia.");
+    const body={
+      user_id:user.id,
+      account_id:account.id,
+      target_period_start:targetStart,
+      source_period_start:p.start,
+      adjustment_amount:amount,
+      reason:String(input.reason||"").trim().slice(0,500)
+    };
+    const {data}=await b.restRequest(ADJUSTMENT_TABLE,{
+      method:"POST",
+      body:[body],
+      headers:{Prefer:"return=representation"}
+    });
+    const saved=Array.isArray(data)?data[0]:null;
+    if(!saved)throw new Error("Rekonsiliasi Budget belum dapat disimpan.");
+    adjustmentRows.push({...saved});
+    window.dispatchEvent(new CustomEvent("acms:finance-budget-adjustment",{detail:{accountId:account.id,targetPeriodStart:targetStart}}));
+    await refresh();
+    return Object.freeze({adjustment:{...saved},metrics:{...metrics(account)}});
+  }
+
+  async function saveReconciliationFromModal(){
+    const targetStart=String(document.getElementById("financeReconciliationTarget")?.value||period()?.start||"");
+    const direction=String(document.getElementById("financeReconciliationDirection")?.value||"decrease");
+    const amount=cleanNumber(document.getElementById("financeReconciliationAmount")?.value);
+    const reason=String(document.getElementById("financeReconciliationReason")?.value||"");
+    const error=document.getElementById("financeReconciliationError");
+    if(amount===null||amount<=0){
+      if(error){error.textContent="Masukkan nominal adjustment lebih dari Rp0.";error.classList.remove("hidden");}
+      return false;
+    }
+    const signed=direction==="increase"?amount:-amount;
+    const button=document.getElementById("saveFinanceReconciliationButton");
+    if(button)button.disabled=true;
+    try{
+      await saveBudgetAdjustment({account_id:reconciliationAccountId,target_period_start:targetStart,adjustment_amount:signed,reason});
+      bridge()?.notify?.("Rekonsiliasi Budget tersimpan tanpa mengubah Original Budget.","success",4200);
+      await openReconciliation(reconciliationAccountId,{targetPeriodStart:targetStart});
+      return true;
+    }catch(err){
+      if(error){error.textContent=adjustmentUnavailable?"Skema Budget Adjustment belum tersedia pada database.":String(err?.message||"Rekonsiliasi belum dapat disimpan.");error.classList.remove("hidden");}
+      return false;
+    }finally{
+      if(button)button.disabled=false;
+    }
+  }
+
+  async function moveCurrentDeficitToNextPeriod(accountId){
+    const account=accountById(accountId),p=period(),next=nextPeriodTarget();
+    if(!account||!p||!next?.start)return false;
+    const m=metrics(account),gap=Number(m.fundingGap||0);
+    if(gap<=0)throw new Error("Tidak ada Defisit Pendanaan untuk dipindahkan.");
+    const currentState=reconciliationState(account.id,p.start),nextState=reconciliationState(account.id,next.start);
+    if(!currentState?.budgetSet&&currentState?.originalBudget===null)throw new Error("Original Budget periode berjalan belum tersedia.");
+    if(nextState?.originalBudget===null)throw new Error("Budget periode berikutnya belum dapat diturunkan dari rencana saat ini.");
+    if(Number(currentState.effectiveBefore||0)-gap<0)throw new Error("Defisit lebih besar daripada Effective Budget periode berjalan.");
+    const reason="Pemindahan Defisit Pendanaan ke periode berikutnya.";
+    await saveBudgetAdjustment({account_id:account.id,target_period_start:p.start,adjustment_amount:-gap,reason});
+    try{
+      await saveBudgetAdjustment({account_id:account.id,target_period_start:next.start,adjustment_amount:gap,reason});
+    }catch(err){
+      await saveBudgetAdjustment({account_id:account.id,target_period_start:p.start,adjustment_amount:gap,reason:"Kompensasi otomatis karena pemindahan ke periode berikutnya gagal."});
+      throw err;
+    }
+    bridge()?.notify?.("Defisit dipindahkan ke periode berikutnya tanpa mengubah Original Budget.","success",4800);
+    return true;
+  }
+
+  function renderDeficitNotifications(){
+    const target=document.getElementById("financeDeficitNotifications");
+    if(!target)return;
+    const rows=getPlanningSnapshot().accounts.filter((row)=>row.budgetSet&&Number(row.fundingGap||0)>0.01);
+    if(!rows.length){target.replaceChildren();target.hidden=true;return;}
+    target.hidden=false;
+    target.innerHTML=rows.map((row)=>`
+      <button class="finance-deficit-notice" data-finplan-reconcile="${escapeHtml(row.account.id)}" type="button">
+        <span><strong>Defisit Pendanaan ${escapeHtml(row.account.name)}</strong><small>${escapeHtml(money(row.fundingGap))} belum tercakup pada periode berjalan.</small></span>
+        <span class="finance-deficit-notice-action">Buka Rekonsiliasi Budget</span>
+      </button>`).join("");
+  }
+
   async function savePlan(input={}){
     const b=bridge(),p=period(),accounts=snapshot().accounts||[];
     if(!b?.restRequest||!p?.start)throw new Error("Finance Planning belum siap.");
