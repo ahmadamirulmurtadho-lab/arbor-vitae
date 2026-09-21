@@ -79,6 +79,11 @@ jobs:
           node --check public/assets/privacy-vault.js
           node --check public/assets/demo-mode.js
           node --check public/assets/finance-planning.js
+          node --check public/assets/companion-finance-query.js
+          node --check public/assets/companion-core-financial-write.js
+          node --check public/assets/companion-chat-actions.js
+          node --check public/assets/companion-capability-registry.js
+          node --check public/assets/companion-fifi-generic-engine.js
           node --check worker/index.js
 
       - name: Core regression gate
@@ -87,6 +92,7 @@ jobs:
           set -euo pipefail
           node tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs
           node tests/FINANCE_PLANNING_001_harness.mjs
+          node tests/FINANCE_PLANNING_002_harness.mjs
           node tests/ARBOR_VITAE_ACCOUNT_REGISTRATION_010_harness.mjs
           node tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs
           node tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs

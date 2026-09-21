@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "r4-financial-interpretation-r1";
+  const VERSION = "r5-finance-planning-002";
   const INFLOW_TYPES = new Set(["income","debt_increase","receivable_payment","dividend_income"]);
   const OUTFLOW_TYPES = new Set(["expense","debt_payment","loan_given"]);
 
@@ -9,6 +9,7 @@
   const clean = (value) => String(value ?? "").trim();
   const norm = (value) => window.ACMSCompanionLanguage?.normalize?.(value) || clean(value).toLocaleLowerCase("id-ID");
   const money = (value) => window.ACMS_APP_BRIDGE?.formatMoney?.(num(value)) || new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(num(value));
+  const planningApi = () => window.ACMS_FINANCE_PLANNING;
 
   function accountMetric(snapshot, accountId){
     return snapshot?.summary?.metrics?.find((item)=>String(item?.account?.id)===String(accountId)) || null;
@@ -85,6 +86,12 @@
     const snapshot=window.ACMSCompanionContext?.getFinanceContext?.();
     const account=resolveNamedItem(snapshot?.accounts,n);
     const category=resolveNamedItem(snapshot?.categories,n);
+
+    const planningTerms=/\b(budget|dynamic budget|budget harian|potential income|potensi pemasukan|defisit pendanaan|defisit rencana|perencanaan treasury|rencana treasury|carry[- ]?forward)\b/;
+    if(planningTerms.test(n)){
+      if(account)return {kind:"planning_account",account_id:account.id};
+      return {kind:"planning_summary"};
+    }
 
     // Small compound finance decomposition stays inside B1; generic multi-intent remains a later stage.
     if(account && /\bsaldo\b/.test(n) && /\bpengeluaran.*\b(terbesar|paling besar)\b/.test(n)){
@@ -163,6 +170,17 @@
       case "compound": {
         const results=(query.queries||[]).map((child)=>execute(child,snapshot));
         return {...base,results};
+      }
+      case "planning_account": {
+        const planning=planningApi()?.getMetrics?.(query.account_id);
+        if(!planning)throw new Error("Perencanaan Treasury belum tersedia pada runtime.");
+        const account=snapshot.accounts?.find((item)=>String(item.id)===String(query.account_id)) || null;
+        return {...base,account:account?{id:account.id,name:account.name,kind:account.kind}:null,planning};
+      }
+      case "planning_summary": {
+        const planning=planningApi()?.getPlanningSnapshot?.();
+        if(!planning)throw new Error("Ringkasan Finance Planning belum tersedia pada runtime.");
+        return {...base,planning};
       }
       case "account_balance": {
         const row=accountRows.find((x)=>String(x.id)===String(query.account_id));
@@ -284,7 +302,8 @@
           debt:{closing_debt:num(debt.closingDebt),closing_receivable:num(debt.closingReceivable),net:num(debt.closingReceivable)-num(debt.closingDebt)},
           largest_expense:largestExpense?txView(snapshot,largestExpense):null,
           largest_expense_category:largestCategory?{name:largestCategory[0],total:largestCategory[1]}:null,
-          transaction_count:txs.length
+          transaction_count:txs.length,
+          planning:planningApi()?.getPlanningSnapshot?.() || null
         };
       }
       default: throw new Error("Finance query belum didukung.");
@@ -295,6 +314,25 @@
     if(!result)return null;
     switch(result.query_kind){
       case "compound": return (result.results||[]).map((item)=>format(item)).filter(Boolean).join("\n");
+      case "planning_account": {
+        const p=result.planning,a=result.account;
+        const parts=[`Perencanaan ${a?.name||"Treasury"}: ${p.mode==="budget"?"Budget":"Non-Budget"}.`];
+        if(p.budgetSet)parts.push(`Budget ${money(p.budget)}, terpakai ${money(p.spent)}, sisa ${money(p.remaining)}, Dynamic Budget ${p.days>0?money(p.daily)+"/hari":"periode selesai"}.`);
+        parts.push(p.potentialSet?`Potential Income ${money(p.potentialIncome)}.`:"Potential Income belum ditetapkan.");
+        if(p.budgetSet)parts.push(`Dana + Potential ${money(p.expectedCoverage)}; Defisit Pendanaan ${money(p.fundingGap)}.`);
+        if(p.reconciliationDifference!==null)parts.push(`Selisih saldo aktual-terhitung ${money(p.reconciliationDifference)}.`);
+        if(p.carriedFrom)parts.push(`Rencana ini dibawa dari periode ${p.carriedFrom}.`);
+        return parts.join(" ");
+      }
+      case "planning_summary": {
+        const t=result.planning?.totals||{};
+        return [
+          `Finance Planning periode aktif: ${t.budget_treasuries||0} Treasury Budget.`,
+          `Sisa Budget agregat ${money(t.remaining_budget||0)}; Potential Income ${money(t.potential_income||0)}.`,
+          `Defisit Pendanaan ${money(t.funding_gap||0)}; rekonsiliasi saldo ${t.reconciliation_treasuries||0} Treasury dengan total selisih absolut ${money(t.reconciliation_absolute||0)}.`,
+          t.carried_plans?`${t.carried_plans} rencana memakai carry-forward periode sebelumnya.`:""
+        ].filter(Boolean).join(" ");
+      }
       case "account_balance": {const a=result.account;return `Saldo ${a.name}: ${money(a.display)} (${a.actual==null?"saldo teoritis runtime":"saldo aktual tercatat"}). Sumber: data Treasury pada runtime ACMS yang sedang termuat.`; }
       case "debt_position": return num(result.position)===0
         ? `Saat ini Anda tidak memiliki utang tercatat pada periode aktif ACMS. Saldo utang ${money(0)}; tidak ada posisi utang berjalan berdasarkan data runtime yang sedang termuat.`
@@ -334,6 +372,11 @@
       case "rich_summary": {
         const t=result.totals,d=result.debt;
         const lines=[`Ringkasan kondisi keuangan periode ${result.period.start} s.d. ${result.period.end}:`,`• Total saldo Treasury: ${money(t.accounts)}`,`• Pemasukan: ${money(t.income)}; pengeluaran: ${money(t.expense)}; kas bersih: ${money(t.net_cash)}`,`• Investasi: ${money(t.investment)}`,`• Utang: ${money(d.closing_debt)}; piutang: ${money(d.closing_receivable)}; neto utang–piutang: ${money(d.net)}`,`• Jumlah transaksi: ${result.transaction_count}`];
+        const planning=result.planning?.totals;
+        if(planning){
+          lines.push(`• Sisa Budget: ${money(planning.remaining_budget||0)}; Potential Income: ${money(planning.potential_income||0)}; Defisit Pendanaan: ${money(planning.funding_gap||0)}`);
+          if(planning.reconciliation_treasuries)lines.push(`• Rekonsiliasi saldo: ${planning.reconciliation_treasuries} Treasury; selisih absolut ${money(planning.reconciliation_absolute||0)}`);
+        }
         if(result.largest_expense)lines.push(`• Pengeluaran terbesar: ${result.largest_expense.purpose||result.largest_expense.category||result.largest_expense.type_label} ${money(result.largest_expense.amount)}`);
         if(result.largest_expense_category)lines.push(`• Kategori pengeluaran terbesar: ${result.largest_expense_category.name} ${money(result.largest_expense_category.total)}`);
         return lines.join("\n");

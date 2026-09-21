@@ -1,11 +1,14 @@
 (() => {
   "use strict";
 
-  const VERSION = "finance-planning-001";
+  const VERSION = "finance-planning-002";
   const TABLE = "acms_treasury_plans";
   const CALCULATION_POLICY = Object.freeze({
     budgetConsumption: "expense_only",
     potentialIncomeAffectsBudget: false,
+    potentialIncomeAffectsFundingReconciliation: true,
+    fundingGapBasis: "remaining_budget_vs_display_balance_plus_potential_income",
+    carryForward: "nearest_prior_plan_virtual_until_saved",
     dynamicBudgetPersistence: "derived_only",
     remainingDays: "inclusive_period_days"
   });
@@ -25,16 +28,16 @@
     return Number.isFinite(n) && n >= 0 ? n : null;
   };
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g,(ch)=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#039;",'"':"&quot;"}[ch]));
+  const hasOwn = (object,key) => Object.prototype.hasOwnProperty.call(object || {},key);
 
   function key(accountId, periodStart){ return `${accountId}|${periodStart}`; }
-  function period(){
-    const s=snapshot();
-    return s.period || null;
-  }
+  function period(){ return snapshot().period || null; }
   function accountMode(account){
     return modeOverrides.get(String(account?.id||"")) || String(account?.planning_mode||"non_budget");
   }
   function getPlan(accountId, periodStart=period()?.start){
+    if(!periodStart)return null;
+    if(!privacyReady()&&!bridge()?.isDemoMode?.())return null;
     return planCache.get(key(accountId,periodStart)) || null;
   }
   function daysInclusive(start,end){
@@ -59,37 +62,79 @@
       return sum+(Number.isFinite(amount)?amount:0);
     },0);
   }
+  function runtimeMetric(accountId){
+    try{
+      const finance=bridge()?.getCompanionFinanceSnapshot?.();
+      return finance?.summary?.metrics?.find?.((item)=>String(item?.account?.id||"")===String(accountId)) || null;
+    }catch{return null;}
+  }
   function metrics(account){
     const p=period(),plan=getPlan(account.id,p?.start),mode=accountMode(account);
-    const budgetSet=Boolean(plan?.budget_is_set);
+    const budgetSet=mode==="budget" && Boolean(plan?.budget_is_set);
     const budget=budgetSet?Number(plan?.budget_amount||0):null;
     const spent=p?spentForAccount(account.id,p):0;
     const remaining=budgetSet?budget-spent:null;
     const days=p?remainingDays(p):0;
     const daily=budgetSet&&days>0?remaining/days:null;
     const potentialSet=Boolean(plan?.potential_income_is_set);
+    const potentialIncome=potentialSet?Number(plan?.potential_income_amount||0):null;
+    const runtime=runtimeMetric(account.id);
+    const displayBalance=runtime?(runtime.actual!==null&&runtime.actual!==undefined?Number(runtime.actual||0):Number(runtime.theoretical||0)):0;
+    const reconciliationDifference=runtime?.difference===null||runtime?.difference===undefined?null:Number(runtime.difference||0);
+    const fundingNeed=budgetSet?Math.max(0,Number(remaining||0)):null;
+    const expectedCoverage=displayBalance+(potentialSet?Number(potentialIncome||0):0);
+    const fundingDifference=budgetSet?expectedCoverage-fundingNeed:null;
+    const fundingGap=budgetSet?Math.max(0,-fundingDifference):null;
+    const fundingBuffer=budgetSet?Math.max(0,fundingDifference):null;
     return {
       mode,budgetSet,budget,spent,remaining,days,daily,
-      potentialSet,potentialIncome:potentialSet?Number(plan?.potential_income_amount||0):null
+      potentialSet,potentialIncome,displayBalance,expectedCoverage,
+      fundingNeed,fundingDifference,fundingGap,fundingBuffer,
+      reconciliationDifference,
+      carriedFrom:plan?.__carried_from||null,
+      carried:Boolean(plan?.__carried_from)
     };
   }
 
   async function loadPlans(){
-    const b=bridge(),p=period();
+    const b=bridge(),p=period(),accounts=snapshot().accounts||[];
     if(!b?.restRequest||!p?.start)return;
-    if(!privacyReady()&&!b.isDemoMode?.())return;
-    const loadId=`${p.start}:${snapshot().accounts?.length||0}`;
+    if(!privacyReady()&&!b.isDemoMode?.()){
+      for(const account of accounts)planCache.delete(key(account.id,p.start));
+      return;
+    }
+    const loadId=`${p.start}:${accounts.length}`;
     if(loadingKey===loadId)return;
     loadingKey=loadId;
     try{
-      const {data}=await b.restRequest(TABLE,{query:{select:"*",period_start:`eq.${p.start}`,order:"created_at.asc"}});
-      for(const row of (Array.isArray(data)?data:[])){
-        planCache.set(key(row.account_id,row.period_start),row);
+      const {data}=await b.restRequest(TABLE,{query:{select:"*",period_start:`lte.${p.start}`,order:"period_start.desc"}});
+      const rows=Array.isArray(data)?data:[];
+      const byAccount=new Map();
+      for(const row of rows){
+        const accountId=String(row?.account_id||"");
+        if(!accountId||byAccount.has(accountId))continue;
+        byAccount.set(accountId,row);
+      }
+      for(const account of accounts){
+        const cacheKey=key(account.id,p.start);
+        const row=byAccount.get(String(account.id));
+        if(!row){planCache.delete(cacheKey);continue;}
+        if(String(row.period_start)===String(p.start)){
+          planCache.set(cacheKey,{...row});
+        }else{
+          planCache.set(cacheKey,{
+            ...row,
+            id:null,
+            period_start:p.start,
+            __carried_from:String(row.period_start||""),
+            __virtual:true
+          });
+        }
       }
       unavailable=false;
     }catch(error){
       unavailable=true;
-      console.warn("[FIN-PLAN-001] planning table unavailable",error);
+      console.warn("[FIN-PLAN-002] planning table unavailable",error);
     }finally{
       loadingKey="";
     }
@@ -100,13 +145,17 @@
   }
 
   function settingsPanel(account){
-    const p=period(),m=metrics(account),demo=Boolean(bridge()?.isDemoMode?.());
+    const p=period(),m=metrics(account),plan=getPlan(account.id,p?.start),demo=Boolean(bridge()?.isDemoMode?.());
     const budgetValue=m.budgetSet?String(m.budget):"";
     const potentialValue=m.potentialSet?String(m.potentialIncome):"";
     const dynamicText=!m.budgetSet?"Belum tersedia":m.days<=0?"Periode selesai":money(m.daily);
     const remainingText=!m.budgetSet?"—":money(m.remaining);
-    const overrun=m.budgetSet&&m.remaining<0?money(Math.abs(m.remaining)):"—";
+    const fundingGapText=!m.budgetSet?"—":money(m.fundingGap);
+    const reconciliationText=m.reconciliationDifference===null?"Belum ada saldo aktual":money(m.reconciliationDifference);
     const disabled=demo?"disabled":"";
+    const carryNote=plan?.__carried_from
+      ? `<p class="finance-planning-carry">Budget/Potential Income dibawa dari periode ${escapeHtml(plan.__carried_from)}. Simpan bila ingin menjadikannya rencana eksplisit periode aktif.</p>`
+      : "";
     return `
       <section class="finance-planning-panel" data-finplan-panel="${escapeHtml(account.id)}">
         <h4>Perencanaan Treasury · ${escapeHtml(p?.start||"—")} — ${escapeHtml(p?.end||"—")}</h4>
@@ -130,9 +179,13 @@
             ${metricHtml("Pengeluaran Budget",money(m.spent))}
             ${metricHtml("Sisa Budget",remainingText)}
             ${metricHtml("Dynamic Budget / Hari",dynamicText)}
-            ${metricHtml("Melebihi Budget",overrun)}
+            ${metricHtml("Potential Income",m.potentialSet?money(m.potentialIncome):"Belum ditetapkan")}
+            ${metricHtml("Dana + Potential",money(m.expectedCoverage))}
+            ${metricHtml("Defisit Pendanaan",fundingGapText)}
+            ${metricHtml("Rekonsiliasi Saldo",reconciliationText)}
           </div>
-          <p class="finance-planning-note">Potential Income disimpan sebagai data perencanaan dan belum memengaruhi saldo, transaksi, Sisa Budget, atau Dynamic Budget pada FIN-PLAN-001.</p>
+          ${carryNote}
+          <p class="finance-planning-note">Potential Income dipakai untuk estimasi cakupan pendanaan dan Defisit Pendanaan. Nilai ini tetap tidak membuat transaksi, tidak mengubah saldo aktual, Sisa Budget, atau Dynamic Budget.</p>
           <div class="finance-planning-actions">
             <button class="button primary" data-finplan-save="${escapeHtml(account.id)}" type="button" ${disabled}>Simpan Perencanaan</button>
             ${demo?'<span class="muted">Mode Demo bersifat read-only.</span>':""}
@@ -166,16 +219,174 @@
       const parts=[m.mode==="budget"?"Budget":"Non-Budget"];
       if(m.mode==="budget"&&m.budgetSet)parts.push(`Sisa ${money(m.remaining)}`);
       if(m.mode==="budget"&&m.budgetSet&&m.days>0)parts.push(`Dynamic ${money(m.daily)}/hari`);
-      if(m.potentialSet)parts.push(`Potential Income ${money(m.potentialIncome)}`);
+      if(m.potentialSet)parts.push(`Potential ${money(m.potentialIncome)}`);
+      if(m.fundingGap!==null&&m.fundingGap>0)parts.push(`Defisit ${money(m.fundingGap)}`);
+      if(m.carried)parts.push("Carry-forward");
       body.insertAdjacentHTML("beforeend",`<div class="finance-planning-dashboard"><span class="finance-planning-chip">${escapeHtml(parts.join(" • "))}</span></div>`);
     }
   }
 
-  async function refresh(){
-    if(!bridge()?.getSnapshot)return;
-    await loadPlans();
-    renderSettings();
-    renderDashboard();
+  function getPlanningSnapshot(){
+    const p=period();
+    const rows=(snapshot().accounts||[]).map((account)=>({account:{id:account.id,name:account.name,kind:account.kind},...metrics(account)}));
+    const budgetRows=rows.filter((row)=>row.budgetSet);
+    const potentialRows=rows.filter((row)=>row.potentialSet);
+    const reconciliationRows=rows.filter((row)=>row.reconciliationDifference!==null&&Math.abs(row.reconciliationDifference)>0.01);
+    return Object.freeze({
+      version:VERSION,
+      period:p?{...p}:null,
+      accounts:rows.map((row)=>Object.freeze({...row,account:Object.freeze({...row.account})})),
+      totals:Object.freeze({
+        budget:budgetRows.reduce((sum,row)=>sum+Number(row.budget||0),0),
+        spent:budgetRows.reduce((sum,row)=>sum+Number(row.spent||0),0),
+        remaining_budget:budgetRows.reduce((sum,row)=>sum+Number(row.remaining||0),0),
+        potential_income:potentialRows.reduce((sum,row)=>sum+Number(row.potentialIncome||0),0),
+        funding_gap:budgetRows.reduce((sum,row)=>sum+Number(row.fundingGap||0),0),
+        funding_buffer:budgetRows.reduce((sum,row)=>sum+Number(row.fundingBuffer||0),0),
+        reconciliation_absolute:reconciliationRows.reduce((sum,row)=>sum+Math.abs(Number(row.reconciliationDifference||0)),0),
+        budget_treasuries:budgetRows.length,
+        potential_income_treasuries:potentialRows.length,
+        reconciliation_treasuries:reconciliationRows.length,
+        carried_plans:rows.filter((row)=>row.carried).length
+      })
+    });
+  }
+
+  function evaluationMessages(){
+    const planning=getPlanningSnapshot(),totals=planning.totals,lines=[];
+    if(totals.budget_treasuries){
+      lines.push(`Budget aktif pada ${totals.budget_treasuries} Treasury; sisa Budget agregat ${money(totals.remaining_budget)}.`);
+    }else{
+      lines.push("Belum ada Treasury Budget pada periode aktif.");
+    }
+    if(totals.potential_income_treasuries){
+      lines.push(`Potential Income tercatat ${money(totals.potential_income)} pada ${totals.potential_income_treasuries} Treasury.`);
+    }
+    if(totals.funding_gap>0){
+      const names=planning.accounts.filter((row)=>Number(row.fundingGap||0)>0).slice(0,3).map((row)=>row.account.name).join(", ");
+      lines.push(`Defisit pendanaan rencana ${money(totals.funding_gap)}${names?` terutama pada ${names}`:""}. Pertimbangkan menurunkan Budget, menambah dana, atau memastikan Potential Income realistis.`);
+    }else if(totals.budget_treasuries){
+      lines.push("Cakupan dana + Potential Income saat ini mencukupi sisa Budget yang direncanakan.");
+    }
+    if(totals.reconciliation_treasuries){
+      lines.push(`Rekonsiliasi saldo diperlukan pada ${totals.reconciliation_treasuries} Treasury; total selisih absolut ${money(totals.reconciliation_absolute)}. Periksa transaksi yang belum tercatat atau saldo aktual terbaru.`);
+    }else{
+      lines.push("Tidak ada selisih saldo aktual-terhitung yang terdeteksi pada data yang tersedia.");
+    }
+    if(totals.carried_plans){
+      lines.push(`${totals.carried_plans} rencana memakai carry-forward dari periode sebelumnya sampai disimpan sebagai rencana periode aktif.`);
+    }
+    return lines;
+  }
+
+  function renderEvaluationStrip(){
+    const target=document.getElementById("financeEvaluationStrip");
+    if(!target)return;
+    const lines=evaluationMessages();
+    const text=lines.join("   •   ");
+    target.innerHTML=`
+      <span class="finance-evaluation-label">Evaluasi Keuangan</span>
+      <div class="finance-evaluation-marquee" aria-label="${escapeHtml(text)}">
+        <div class="finance-evaluation-track"><span>${escapeHtml(text)}</span><span aria-hidden="true">${escapeHtml(text)}</span></div>
+      </div>
+      <button class="button finance-evaluation-companion" data-finplan-open-companion type="button">Bahas dengan Fifi</button>`;
+  }
+
+  async function openCompanionForEvaluation(){
+    const api=window.ACMSFocusCompanion;
+    if(!api?.summon){
+      bridge()?.notify?.("Companion belum tersedia.","warning",4000);
+      return false;
+    }
+    const prompt="Evaluasi kondisi keuangan saya pada periode aktif berdasarkan data ACMS. Bahas Budget, Potential Income, Defisit Pendanaan, carry-forward, dan rekonsiliasi saldo. Beri saran prioritas yang singkat dan konkret.";
+    await api.summon();
+    api.powerOn?.();
+    await new Promise((resolve)=>window.setTimeout(resolve,30));
+    api.openApp?.("fifi");
+    const input=document.getElementById("companionFifiInput");
+    if(input){input.value=prompt;input.focus?.();}
+    const chat=window.ACMSCompanionChat;
+    if(chat?.sendMessage && !chat.getState?.()?.busy?.fifi){
+      const sent=await chat.sendMessage(prompt,"fifi");
+      if(sent&&input)input.value="";
+    }
+    return true;
+  }
+
+  async function savePlan(input={}){
+    const b=bridge(),p=period(),accounts=snapshot().accounts||[];
+    if(!b?.restRequest||!p?.start)throw new Error("Finance Planning belum siap.");
+    if(b.isDemoMode?.())throw new Error("Mode Demo bersifat read-only.");
+    if(!privacyReady())throw new Error("Buka Privacy Vault sebelum menyimpan perencanaan.");
+
+    const accountId=String(input.account_id||input.accountId||"");
+    const account=accounts.find((item)=>String(item.id)===accountId);
+    if(!account)throw new Error("Treasury tidak ditemukan.");
+    const periodStart=String(input.period_start||input.periodStart||p.start);
+    if(periodStart!==String(p.start))throw new Error("Penyimpanan perencanaan hanya untuk periode aktif.");
+
+    const currentPlan=getPlan(accountId,periodStart);
+    const currentMode=accountMode(account);
+    const requestedMode=hasOwn(input,"mode")?String(input.mode||"").toLowerCase():currentMode;
+    const nextMode=requestedMode==="budget"?"budget":"non_budget";
+
+    let budgetAmount=currentPlan?.budget_is_set?Number(currentPlan.budget_amount||0):0;
+    let budgetSet=Boolean(currentPlan?.budget_is_set);
+    if(hasOwn(input,"budget_amount")){
+      const parsed=cleanNumber(input.budget_amount);
+      if(parsed===null)throw new Error("Budget harus Rp0 atau lebih.");
+      budgetAmount=parsed;
+      if(!hasOwn(input,"budget_is_set"))budgetSet=true;
+    }
+    if(hasOwn(input,"budget_is_set"))budgetSet=Boolean(input.budget_is_set);
+    if(nextMode!=="budget")budgetSet=false;
+    if(nextMode==="budget"&&!budgetSet)throw new Error("Treasury Budget memerlukan nominal Budget (Rp0 tetap valid).");
+
+    let potentialAmount=currentPlan?.potential_income_is_set?Number(currentPlan.potential_income_amount||0):0;
+    let potentialSet=Boolean(currentPlan?.potential_income_is_set);
+    if(hasOwn(input,"potential_income_amount")){
+      const parsed=cleanNumber(input.potential_income_amount);
+      if(parsed===null)throw new Error("Potential Income harus Rp0 atau lebih.");
+      potentialAmount=parsed;
+      if(!hasOwn(input,"potential_income_is_set"))potentialSet=true;
+    }
+    if(hasOwn(input,"potential_income_is_set"))potentialSet=Boolean(input.potential_income_is_set);
+    if(!potentialSet)potentialAmount=0;
+
+    await b.restRequest("acms_accounts",{
+      method:"PATCH",
+      query:{id:`eq.${accountId}`},
+      body:{planning_mode:nextMode},
+      headers:{Prefer:"return=representation"}
+    });
+
+    const user=b.getCurrentUser?.();
+    if(!user?.id)throw new Error("Sesi pengguna tidak tersedia.");
+    const body={
+      user_id:user.id,
+      account_id:accountId,
+      period_start:periodStart,
+      budget_amount:budgetAmount,
+      budget_is_set:budgetSet,
+      potential_income_amount:potentialAmount,
+      potential_income_is_set:potentialSet
+    };
+    const {data}=await b.restRequest(TABLE,{
+      method:"POST",
+      query:{on_conflict:"user_id,account_id,period_start"},
+      body:[body],
+      headers:{Prefer:"resolution=merge-duplicates,return=representation"}
+    });
+    const saved=Array.isArray(data)?data[0]:null;
+    if(!saved)throw new Error("Perencanaan belum dapat disimpan.");
+    planCache.set(key(accountId,periodStart),{...saved});
+    modeOverrides.set(accountId,nextMode);
+    window.dispatchEvent(new CustomEvent("acms:finance-planning-change",{detail:{accountId,periodStart}}));
+    await refresh();
+    return Object.freeze({
+      planning:{...saved,planning_mode:nextMode},
+      metrics:{...metrics(account)}
+    });
   }
 
   async function saveFromButton(button){
@@ -205,42 +416,33 @@
     button.disabled=true;
     errorNode?.classList.add("hidden");
     try{
-      const b=bridge(),user=b.getCurrentUser?.();
-      await b.restRequest("acms_accounts",{
-        method:"PATCH",
-        query:{id:`eq.${accountId}`},
-        body:{planning_mode:mode},
-        headers:{Prefer:"return=representation"}
-      });
-      const body={
-        user_id:user?.id,
+      await savePlan({
         account_id:accountId,
         period_start:p.start,
+        mode,
         budget_amount:budget===null?0:budget,
         budget_is_set:mode==="budget",
         potential_income_amount:potential===null?0:potential,
         potential_income_is_set:potentialRaw!==""
-      };
-      const {data}=await b.restRequest(TABLE,{
-        method:"POST",
-        query:{on_conflict:"user_id,account_id,period_start"},
-        body:[body],
-        headers:{Prefer:"resolution=merge-duplicates,return=representation"}
       });
-      const saved=Array.isArray(data)?data[0]:null;
-      if(saved)planCache.set(key(accountId,p.start),saved);
-      modeOverrides.set(accountId,mode);
-      b.notify?.("Perencanaan Treasury tersimpan.","success",3200);
-      await refresh();
+      bridge()?.notify?.("Perencanaan Treasury tersimpan.","success",3200);
     }catch(error){
-      console.error("[FIN-PLAN-001] save failed",error);
+      console.error("[FIN-PLAN-002] save failed",error);
       if(errorNode){
-        errorNode.textContent=unavailable?"Skema Finance Planning belum diterapkan pada database.":"Perencanaan belum dapat disimpan.";
+        errorNode.textContent=unavailable?"Skema Finance Planning belum diterapkan pada database.":String(error?.message||"Perencanaan belum dapat disimpan.");
         errorNode.classList.remove("hidden");
       }
     }finally{
       button.disabled=false;
     }
+  }
+
+  async function refresh(){
+    if(!bridge()?.getSnapshot)return;
+    await loadPlans();
+    renderSettings();
+    renderDashboard();
+    renderEvaluationStrip();
   }
 
   document.addEventListener("change",(event)=>{
@@ -251,8 +453,9 @@
   });
 
   document.addEventListener("click",(event)=>{
-    const button=event.target.closest?.("[data-finplan-save]");
-    if(button)void saveFromButton(button);
+    const saveButton=event.target.closest?.("[data-finplan-save]");
+    if(saveButton){void saveFromButton(saveButton);return;}
+    if(event.target.closest?.("[data-finplan-open-companion]"))void openCompanionForEvaluation();
   });
 
   window.addEventListener("acms:app-render",()=>{void refresh();});
@@ -264,10 +467,14 @@
     VERSION,
     CALCULATION_POLICY,
     refresh,
+    savePlan,
     getPlan:(accountId,periodStart)=>getPlan(accountId,periodStart),
     getMetrics:(accountId)=>{
       const account=(snapshot().accounts||[]).find((a)=>String(a.id)===String(accountId));
       return account?{...metrics(account)}:null;
-    }
+    },
+    getPlanningSnapshot,
+    evaluationMessages:()=>evaluationMessages().slice(),
+    openCompanionForEvaluation
   });
 })();

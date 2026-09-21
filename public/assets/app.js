@@ -1384,6 +1384,24 @@
     document.body.classList.add("modal-open");
     requestAnimationFrame(()=>el("treasuryQuickEditBalanceButton")?.focus?.());
   }
+  function openDashboardTreasurySettings(accountId,{planning=false}={}){
+    const targetId=String(accountId||"").trim();
+    if(!targetId)return;
+    closeTreasuryQuickActions();
+    setTab("settings");
+    const focusTarget=async()=>{
+      await window.ACMS_FINANCE_PLANNING?.refresh?.();
+      const row=el("accountSettingsList")?.querySelector?.(`[data-account-row="${CSS.escape(targetId)}"]`);
+      if(!row)return;
+      revealAccountEditor(targetId,{scroll:!planning});
+      if(planning){
+        const panel=row.querySelector(`[data-finplan-panel="${CSS.escape(targetId)}"]`);
+        panel?.scrollIntoView?.({behavior:"smooth",block:"center",inline:"nearest"});
+        panel?.querySelector?.("[data-finplan-mode]")?.focus?.();
+      }
+    };
+    requestAnimationFrame(()=>{void focusTarget();});
+  }
   function openDashboardTreasuryBalanceEditor(accountId){
     const targetId=String(accountId||"").trim();
     if(!targetId)return;
@@ -2355,6 +2373,8 @@
     el("closeTreasuryQuickActionsButton")?.addEventListener("click",closeTreasuryQuickActions);
     el("cancelTreasuryQuickActionsButton")?.addEventListener("click",closeTreasuryQuickActions);
     el("treasuryQuickActionsModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeTreasuryQuickActions();});
+    el("treasuryQuickManageButton")?.addEventListener("click",()=>openDashboardTreasurySettings(dashboardTreasuryActionId));
+    el("treasuryQuickPlanningButton")?.addEventListener("click",()=>openDashboardTreasurySettings(dashboardTreasuryActionId,{planning:true}));
     el("treasuryQuickEditBalanceButton")?.addEventListener("click",()=>openDashboardTreasuryBalanceEditor(dashboardTreasuryActionId));
     el("treasuryQuickArchiveButton")?.addEventListener("click",async()=>{try{await archiveDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.archive",error,"Treasury gagal diarsipkan."),"error",7000);}});
     el("treasuryQuickDeleteButton")?.addEventListener("click",async()=>{try{await deleteDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.delete",error,"Treasury tidak dapat dihapus."),"error",7000);}});

@@ -1,73 +1,59 @@
-# CURRENT DEVELOPMENT CANDIDATE — FINANCE PLANNING 001
+# CURRENT DEVELOPMENT CANDIDATE — FINANCE PLANNING 002
 
 - Date: 2026-09-21
-- Build: ARBOR-VITAE-FINANCE-PLANNING-001-20260921
-- Parent commit: `8c895adf8d590b7ed8875d8fa9e816dbae9e2c9d`
-- Parent product candidate: ARBOR-VITAE-BETA-LEARNING-EXPERIENCE-011-20260917
-- Branch: `feature/finance-planning-001`
-- Status: CODED / STATIC REGRESSION PASS / NEON TEMP-MIGRATION PASS / PRODUCTION MIGRATION PENDING / NOT YET DEPLOYED.
+- Build: ARBOR-VITAE-FINANCE-PLANNING-002-20260921
+- Production parent commit: `08cdc6d10d1baadd462003e0e1c69b728304edbe`
+- Branch: `feature/finance-planning-002-reconciliation-carry-companion`
+- Status: CODED / QA PENDING ON PR.
+- Database prerequisite: Finance Planning 001 schema is already applied in production. Finance Planning 002 requires no new database migration.
 
 ## Scope
 
-Incremental Arbor Vitae Finance planning layer:
-- Treasury keeps existing asset `kind = cash|investment`.
-- Adds orthogonal planning mode `budget|non_budget`.
-- Adds per-Treasury/per-period Budget and Potential Income records.
-- Budget and Potential Income remain owner-blind encrypted.
-- Blank Potential Income and explicit Rp0 remain distinct.
-- Dynamic Budget is derived and is not persisted.
-- FIN-PLAN-001 counts `expense` transactions only as Budget consumption.
-- Potential Income does not modify actual balance, transactions, Sisa Budget, Dynamic Budget, or deficit/reconciliation in this version.
+- Potential Income participates in **Defisit Pendanaan**, without changing actual balance, transactions, Sisa Budget, or Dynamic Budget.
+- Budget and Potential Income carry forward from the nearest prior plan when the active period has no explicit plan. Carry-forward remains virtual until the user saves it.
+- Companion Finance can read and write Budget/Potential Income through the existing governed capability/tool path.
+- Komposisi Dana gains a theme-aware financial evaluation ticker and an explicit **Bahas dengan Fifi** action.
+- Treasury cards can open the canonical Treasury Settings, Finance Planning, balance editor, archive, and delete flows.
 
-## Files
+## Planning formula
 
-Runtime:
-- `public/index.html`
-- `public/assets/privacy-vault.js`
-- `public/assets/demo-mode.js`
-- `public/assets/finance-planning.js` (new)
-- `public/assets/finance-planning.css` (new)
+For a Budget Treasury in the active period:
 
-Database:
-- `database/ACMS_FINANCE_PLANNING_001.sql` (new; not yet applied to production)
+```
+Sisa Budget = Budget - expense actual
+Expected Coverage = displayed Treasury balance + Potential Income (only when explicitly set)
+Defisit Pendanaan = max(0, Sisa Budget - Expected Coverage)
+Funding Buffer = max(0, Expected Coverage - Sisa Budget)
+```
 
-QA / docs:
-- `tests/FINANCE_PLANNING_001_harness.mjs`
-- `docs/CHANGE_FINANCE_PLANNING_001_2026-09-21.md`
-- `docs/QA_FINANCE_PLANNING_001_2026-09-21.md`
+Potential Income remains planning data. Blank Potential Income contributes nothing and stays semantically different from explicit Rp0.
 
-## QA evidence
+Saldo reconciliation remains a separate fact:
 
-Local exact-source reconstruction:
-- JavaScript syntax: finance-planning.js PASS
-- privacy-vault.js PASS
-- demo-mode.js PASS
-- FINANCE_PLANNING_001 harness: 18/18 PASS
-- Account Registration 010: 6/6 PASS
-- Hierarchical Back 008: 8/8 PASS
-- Learning Experience 011: 15/15 PASS
-- FIN_EQ_001: 6 scenarios PASS
-- Treasury Slide Header Cleanup: 13/13 PASS
-- Treasury Slide Heading Remove: 9/9 PASS
+```
+Selisih Rekonsiliasi = saldo aktual - saldo teoritis
+```
 
-Neon temporary migration branch:
-- Project: `small-term-68708547`
-- Production parent branch: `br-billowing-mud-azfhzrnz`
-- Temporary test branch: `br-little-hat-azjy5j8r`
-- Table `acms_treasury_plans`: created successfully
-- `planning_mode` + `planning_mode_cipher`: created successfully
-- RLS: enabled
-- Own-user SELECT/INSERT/UPDATE/DELETE policies: verified
-- Existing data counts remained available; no production migration has been applied yet.
+The UI must not collapse **Defisit Pendanaan** and **Selisih Rekonsiliasi** into one number.
 
-## Limitations
+## Carry-forward
 
-- Browser/live Finance Planning QA is still pending.
-- Potential Income deficit/reconciliation formula intentionally not implemented.
-- Budget/Potential Income carry-forward intentionally not implemented.
-- Companion Finance read/write is unchanged.
+If no `acms_treasury_plans` row exists for an account in the active period, the nearest prior plan is exposed as a virtual inherited plan. No database row is created automatically. Saving converts the inherited values into an explicit plan for the active period.
+
+## Database / privacy
+
+No schema change. Existing owner-blind encrypted Planning 001 columns and RLS remain unchanged.
+
+## Required QA
+
+- JS syntax for all changed Finance/Companion files.
+- Finance Planning 001 regression.
+- Finance Planning 002 contract.
+- Existing auth/navigation/Learning/Finance regressions.
+- Wrangler dry-run.
+- After merge: automatic Cloudflare deploy + smoke test.
+- Browser confirmation remains required for real visual/interaction fidelity.
 
 ## Rollback
 
-Code: revert this work package to parent commit `8c895adf8d590b7ed8875d8fa9e816dbae9e2c9d`.
-Database after production migration: rollback must be separately reviewed; do not automatically drop user planning data.
+Revert the Finance Planning 002 merge commit. No database rollback is required because this release adds no schema.

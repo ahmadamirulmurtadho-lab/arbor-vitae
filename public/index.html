@@ -67,7 +67,7 @@
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
-<link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-001-theme-002" rel="stylesheet"/>
+<link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-002-reconcile-carry-companion" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/companion-readable-modes.css?v=comp-ux-004" rel="stylesheet"/>
 <link href="./assets/comp-ux-006-auth-cleanup.css?v=comp-ux-006-auth-cleanup-002" rel="stylesheet"/>
 <link href="./assets/comp-ux-006a-corrective.css?v=comp-ux-006a-paper-auth-neon-lock" rel="stylesheet"/>
@@ -481,6 +481,7 @@
 </div>
 <div class="chart-box dashboard-primary-chart" id="balancePieChart"></div>
 <div id="debtSummaryCard"></div>
+<div class="finance-evaluation-strip" id="financeEvaluationStrip"></div>
 </article>
 <section class="dashboard-core-analytics" id="dashboardCoreAnalytics">
 <div class="chart-grid dashboard-secondary-charts">
@@ -2033,7 +2034,9 @@
       <button aria-label="Tutup tindakan Treasury" class="button icon" id="closeTreasuryQuickActionsButton" type="button">×</button>
     </div>
     <div class="treasury-quick-actions-list">
-      <button class="button primary" id="treasuryQuickEditBalanceButton" type="button">Edit saldo</button>
+      <button class="button primary" id="treasuryQuickManageButton" type="button">Kelola Treasury</button>
+      <button class="button" id="treasuryQuickPlanningButton" type="button">Budget &amp; Potential Income</button>
+      <button class="button" id="treasuryQuickEditBalanceButton" type="button">Edit saldo</button>
       <button class="button" id="treasuryQuickArchiveButton" type="button">Arsipkan</button>
       <button class="button danger" id="treasuryQuickDeleteButton" type="button">Hapus Treasury</button>
     </div>
@@ -2238,8 +2241,8 @@
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011"></script>
-<script defer="" src="./assets/finance-planning.js?v=fin-plan-001"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=002"></script>
+<script defer="" src="./assets/finance-planning.js?v=fin-plan-002-reconcile-carry-companion"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>
 <script defer="" src="./assets/privacy-status.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>
@@ -2271,18 +2274,18 @@
 <script defer="" src="./assets/companion-safety-router.js?v=1.6.0-alpha5-r7-fix9-m3a"></script>
 <script defer="" src="./assets/companion-general-conversation.js?v=1.6.0-alpha5-r7-fix9-m3a"></script>
 <script defer="" src="./assets/companion-transaction-write.js?v=1.6.0-alpha5-r7-fix9-fifi-r2&amp;langcaps=001"></script>
-<script defer="" src="./assets/companion-core-financial-write.js?v=1.6.0-alpha5-r7-fix9-m3a&amp;langcaps=001"></script>
+<script defer="" src="./assets/companion-core-financial-write.js?v=1.6.0-alpha5-r7-fix9-m3a&amp;langcaps=001&amp;finplan=002"></script>
 <script defer="" src="./assets/companion-calendar-write.js?v=cal-001-corr-r1"></script>
-<script defer="" src="./assets/companion-finance-query.js?v=companion-r4-financial-interpretation&amp;langcaps=001"></script>
+<script defer="" src="./assets/companion-finance-query.js?v=companion-r5-finance-planning-002&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-page-context.js?v=am2-c1-hard-refresh-identity-language&amp;langbaku=r2"></script>
-<script defer="" src="./assets/companion-capability-registry.js?v=am2-c2-fast-execution-auth-expansion&comp=music-001"></script>
+<script defer="" src="./assets/companion-capability-registry.js?v=am2-c2-fast-execution-auth-expansion&comp=music-001&finplan=002"></script>
 <script defer="" src="./assets/companion-undo-journal.js?v=1.6.0-alpha5-r7-fix9-m3a"></script>
-<script defer="" src="./assets/companion-chat-actions.js?v=am2-c2-fast-execution-auth-expansion&amp;comp=multi-001-r1&amp;cal=001&amp;corr-cal=001-r1&amp;music=001"></script>
+<script defer="" src="./assets/companion-chat-actions.js?v=am2-c2-fast-execution-auth-expansion&amp;comp=multi-001-r1&amp;cal=001&amp;corr-cal=001-r1&amp;music=001&amp;finplan=002"></script>
 <script defer="" src="./assets/companion-compound-planner.js?v=comp-multi-001-r1&amp;cal=001&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-universal-capabilities.js?v=am2-c1-hard-refresh-identity-language"></script>
 <script defer="" src="./assets/companion-high-risk-actions.js?v=am2-c2-fast-execution-auth-expansion&amp;cal=001&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-language-engine.js?v=1.6.0-alpha5-r7-fix9-m3a&amp;corr=mem-fifi-001-r1"></script>
-<script defer="" src="./assets/companion-fifi-generic-engine.js?v=wp-01-hybrid-confidence-arbitration-r1&amp;comp=multi-001-r1&amp;mem=fifi-001-r1&amp;corr=mem-fifi-001-r1&amp;cal=001&amp;corr-cal=001-r1&amp;music=001&amp;style=expressive-001&amp;langcaps=001&amp;guard=001&amp;greeting=006&amp;persona=013d"></script>
+<script defer="" src="./assets/companion-fifi-generic-engine.js?v=wp-01-hybrid-confidence-arbitration-r1&amp;comp=multi-001-r1&amp;mem=fifi-001-r1&amp;corr=mem-fifi-001-r1&amp;cal=001&amp;corr-cal=001-r1&amp;music=001&amp;style=expressive-001&amp;langcaps=001&amp;guard=001&amp;greeting=006&amp;persona=013d&amp;finplan=002"></script>
 <script defer="" src="./assets/companion-chat-provider-gemini.js?v=ami-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;sourceux=001&amp;ami-next=001"></script>
 <script defer="" src="./assets/companion-ami-knowledge.js?v=clinic-kb-runtime-008-owner-library-008-010"></script>
 <script defer="" src="./assets/companion-ami-chat.js?v=ami-chat-015-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;ux=comp-006&amp;payload=001c&amp;adminchat=001&amp;sourceux=001&amp;vault=001&amp;wellness=003"></script>

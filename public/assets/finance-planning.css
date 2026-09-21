@@ -21,7 +21,7 @@
 .finance-planning-summary{
   grid-column:1/-1;
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
   gap:8px;
 }
 .finance-planning-metric{
@@ -33,6 +33,15 @@
 .finance-planning-metric span{display:block;font-size:.72rem;opacity:.72}
 .finance-planning-metric strong{display:block;margin-top:3px;font-size:.9rem;overflow-wrap:anywhere}
 .finance-planning-note{grid-column:1/-1;margin:0;font-size:.78rem;opacity:.72}
+.finance-planning-carry{
+  grid-column:1/-1;
+  margin:0;
+  padding:8px 10px;
+  border:1px dashed color-mix(in srgb,currentColor 20%,transparent);
+  border-radius:10px;
+  font-size:.78rem;
+  opacity:.82;
+}
 .finance-planning-actions{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .finance-planning-dashboard{
   margin-top:6px;
@@ -48,10 +57,53 @@
   background:color-mix(in srgb,currentColor 8%,transparent);
 }
 .finance-planning-error{font-size:.78rem;color:var(--danger,#b42318)}
+.finance-evaluation-strip{
+  margin-top:12px;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:10px;
+  align-items:center;
+  padding:10px 12px;
+  border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);
+  border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);
+  color:inherit;
+  background:color-mix(in srgb,currentColor 4%,transparent);
+  overflow:hidden;
+}
+.finance-evaluation-label{
+  font-weight:700;
+  white-space:nowrap;
+}
+.finance-evaluation-marquee{
+  min-width:0;
+  overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+}
+.finance-evaluation-track{
+  display:flex;
+  width:max-content;
+  gap:48px;
+  white-space:nowrap;
+  animation:finance-evaluation-scroll 32s linear infinite;
+  will-change:transform;
+}
+.finance-evaluation-track span{display:inline-block}
+.finance-evaluation-companion{white-space:nowrap}
+@keyframes finance-evaluation-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(calc(-50% - 24px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .finance-evaluation-marquee{mask-image:none;overflow:auto}
+  .finance-evaluation-track{width:auto;white-space:normal;animation:none}
+  .finance-evaluation-track span[aria-hidden="true"]{display:none}
+}
 @media (max-width:700px){
   .finance-planning-grid{grid-template-columns:1fr}
   .finance-planning-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finance-evaluation-strip{grid-template-columns:1fr;gap:7px}
+  .finance-evaluation-label,.finance-evaluation-companion{justify-self:start}
 }
 @media print{
-  .finance-planning-panel,.finance-planning-dashboard{display:none!important}
+  .finance-planning-panel,.finance-planning-dashboard,.finance-evaluation-strip{display:none!important}
 }

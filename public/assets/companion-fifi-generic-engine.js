@@ -102,7 +102,7 @@
     if(isLongitudinalRecallRequest(text)&&!/\b(sekarang|saat ini|terkini|hari ini|current|terbaru)\b/.test(n))return false;
     if(["ANALYZE","COMPARE","EXPLAIN","HOW_TO","TROUBLESHOOT"].includes(mode))return false;
     if(/\b(kenapa|mengapa|jelaskan|analisis|analisa|menurutmu|menurut kamu|sebaiknya|saran|strategi|rekomendasi)\b/.test(n))return false;
-    const financeObject=/\b(saldo|treasury|transaksi|pengeluaran|pemasukan|cash flow|equity|utang|piutang|investasi|rekonsiliasi|rekening|akun)\b/.test(n)
+    const financeObject=/\b(saldo|treasury|transaksi|pengeluaran|pemasukan|cash flow|equity|utang|piutang|investasi|rekonsiliasi|rekening|akun|budget|potential income|potensi pemasukan|defisit pendanaan|perencanaan treasury|carry[- ]?forward)\b/.test(n)
       || /\bberapa\s+uang\b|\buang\s+(?:saya|aku)\b.*\b(?:berapa|tersisa|sekarang)\b/.test(n);
     const currentDataCue=/\b(berapa|saldo|total|jumlah|daftar|list|tampilkan|lihat|cek|transaksi terakhir|hari ini|bulan ini|periode ini|sekarang)\b/.test(n);
     return financeObject&&currentDataCue;
