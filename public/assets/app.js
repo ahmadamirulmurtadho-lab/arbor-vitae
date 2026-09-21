@@ -130,7 +130,7 @@
   ];
 
   const state = {
-    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null,
+    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null, learningCatalog: null, learningBlockId: "", learningSubject: null,
     accounts: [], categories: [], recurring: [], transactions: [], periodBalances: [], periods: [],
     assetUrls: new Map(), transactionCache: new Map(),
     activeTab: "focus", currentPeriodStart: null, editingTransactionId: null,
@@ -453,7 +453,7 @@
     memorySession=null;maintainerUnlockToken="";pendingAuthVerification=null;pendingAuthVerificationPromise=null;registrationResumeEmail="";
     try{localStorage.removeItem(SESSION_KEY);}catch{}
     try{sessionStorage.removeItem(SESSION_KEY);}catch{}
-    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;
+    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;state.learningCatalog=null;state.learningBlockId="";state.learningSubject=null;
     state.accounts=[];state.categories=[];state.recurring=[];state.transactions=[];state.periodBalances=[];state.periods=[];state.periodChangeDraft=null;state.periodDeleteDraft=null;
     state.editingTransactionId=null;state.transactionVisibleCount=50;clearAssetUrls();state.transactionCache.clear();companionMutationReceipts.clear();
     ["summaryCards","accountCards","balancePieChart","expenseBarChart","dailyLineChart","recurringCompliance","recentTransactions","transactionTable","monthlyBalanceTable","reportContent","accountSettingsList","categorySettingsList","recurringSettingsList","personalizationWelcomeBanner","periodStatusBanner","planningStatusNotice","debtSummaryCard"].forEach(id=>el(id)?.replaceChildren());
@@ -683,7 +683,120 @@
     catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
     finally{setButtonBusy(button,false);}
   }
-  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
+  const LEARNING_CATALOG_CLIENT_VERSION="arbor-vitae.learning-catalog.v1";
+  const LEARNING_CATALOG_FALLBACK=Object.freeze([
+    Object.freeze({id:"foundation-medicine-1",name:"Foundation Medicine I",active:true,order:10,subjects:Object.freeze([])}),
+    Object.freeze({id:"foundation-medicine-2",name:"Foundation Medicine II",active:true,order:20,subjects:Object.freeze([])}),
+    Object.freeze({id:"foundation-medicine-3",name:"Foundation Medicine III",active:true,order:30,subjects:Object.freeze([])}),
+    Object.freeze({id:"foundation-medicine-4",name:"Foundation Medicine IV",active:true,order:40,subjects:Object.freeze([])}),
+    Object.freeze({id:"foundation-medicine-5",name:"Foundation Medicine V",active:true,order:50,subjects:Object.freeze([])}),
+    Object.freeze({id:"cnd-1",name:"CnD 1",active:true,order:60,subjects:Object.freeze([])}),
+    Object.freeze({id:"cnd-2",name:"CnD 2",active:true,order:70,subjects:Object.freeze([])}),
+    Object.freeze({id:"cnd-3",name:"CnD 3",active:true,order:80,subjects:Object.freeze([])}),
+    Object.freeze({id:"cnd-4",name:"CnD 4",active:true,order:90,subjects:Object.freeze([])})
+  ]);
+  function fallbackLearningCatalog(){return {version:LEARNING_CATALOG_CLIENT_VERSION,updated_at:null,blocks:LEARNING_CATALOG_FALLBACK.map(block=>({...block,subjects:[]}))};}
+  function cleanLearningCatalogClient(value){
+    const source=value&&typeof value==="object"&&!Array.isArray(value)?value:{},blocks=[];
+    for(const [index,input] of (Array.isArray(source.blocks)?source.blocks:[]).slice(0,80).entries()){
+      if(!input||typeof input!=="object"||input.active===false)continue;
+      const id=String(input.id||"").trim().slice(0,80),name=String(input.name||"").replace(/\s+/g," ").trim().slice(0,100);if(!id||!name)continue;
+      const subjects=[];
+      for(const [subjectIndex,subject] of (Array.isArray(input.subjects)?input.subjects:[]).slice(0,80).entries()){
+        if(!subject||typeof subject!=="object"||subject.active===false)continue;
+        const subjectId=String(subject.id||"").trim().slice(0,80),subjectName=String(subject.name||"").replace(/\s+/g," ").trim().slice(0,100);if(!subjectId||!subjectName)continue;
+        subjects.push({id:subjectId,name:subjectName,active:true,order:Number.isFinite(Number(subject.order))?Number(subject.order):(subjectIndex+1)*10});
+      }
+      subjects.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
+      blocks.push({id,name,active:true,order:Number.isFinite(Number(input.order))?Number(input.order):(index+1)*10,subjects});
+    }
+    blocks.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
+    return blocks.length?{version:LEARNING_CATALOG_CLIENT_VERSION,updated_at:typeof source.updated_at==="string"?source.updated_at:null,blocks}:fallbackLearningCatalog();
+  }
+  function learningBlockPreferenceKey(){return "arbor-vitae.learning.block.v1:"+(state.user?.id||"guest");}
+  function readLearningBlockPreference(){try{return localStorage.getItem(learningBlockPreferenceKey())||"";}catch{return "";}}
+  function writeLearningBlockPreference(value){try{if(value)localStorage.setItem(learningBlockPreferenceKey(),value);else localStorage.removeItem(learningBlockPreferenceKey());}catch{}}
+  function currentLearningBlock(){
+    const catalog=state.learningCatalog||fallbackLearningCatalog(),blocks=Array.isArray(catalog.blocks)?catalog.blocks:[];
+    return blocks.find(block=>block.id===state.learningBlockId)||blocks[0]||null;
+  }
+  function learningSubjectInitials(name){
+    const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(!parts.length)return "AV";
+    return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
+  }
+  function syncLearningContextLabels(){
+    const block=currentLearningBlock(),subject=state.learningSubject;
+    const context=[block?.name,subject?.name].filter(Boolean).join(" / ");
+    const current=el("learningCurrentBlockLabel");if(current)current.textContent=block?.name||"Blok belum tersedia";
+    const more=el("learningMoreCurrentBlock");if(more)more.textContent=block?"Blok aktif: "+block.name:"Blok aktif belum tersedia";
+    const encephalon=el("learningEncephalonContext");if(encephalon)encephalon.textContent=context?"General Library · "+context:"General Library";
+    const area17=el("learningArea17Context");if(area17)area17.textContent=context?"Visual Learning · "+context:"Visual Learning";
+    const recommendation=el("learningRecommendationEmpty")?.querySelector("p");if(recommendation)recommendation.textContent=block?"Materi visual "+block.name+" akan muncul setelah Administrator menerbitkannya.":"Materi visual akan muncul setelah Administrator menerbitkannya.";
+  }
+  function renderLearningIdentity(){
+    const access=state.access||{},name=String(access.display_name||state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||state.user?.email||"Pengguna Arbor Vitae").slice(0,120);
+    const profile=el("learningProfileName");if(profile)profile.textContent=name;
+    const badge=el("learningAccessBadge");if(badge){badge.textContent=access.administrator===true?"Administrator":access.allowed===true?"Akses aktif":"Akses diperiksa";badge.dataset.kind=access.administrator===true?"administrator":"active";}
+    const meta=el("learningProfileMeta");if(meta)meta.textContent=access?.services?.learning?.allowed===true?"Ruang Sinaps aktif":"Belajar · Memahami · Bertumbuh";
+    const admin=el("learningOpenAdministratorButton"),adminStatus=el("learningAdministratorStatus");
+    if(admin){admin.disabled=access.administrator!==true;admin.dataset.allowed=String(access.administrator===true);}
+    if(adminStatus)adminStatus.textContent=access.administrator===true?"Buka System Maintainer dengan verifikasi sandi Administrator.":"Hanya tersedia untuk Administrator.";
+    const account=el("learningMoreAccount");if(account)account.textContent=access.administrator===true?"Administrator Arbor Vitae":access.allowed===true?"Akun Arbor Vitae aktif":"Status akses sedang diperiksa";
+  }
+  function renderLearningCatalog(){
+    if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();
+    const blocks=state.learningCatalog.blocks||[],select=el("learningBlockSelect");
+    let preferred=state.learningBlockId||readLearningBlockPreference();
+    if(!blocks.some(block=>block.id===preferred))preferred=blocks[0]?.id||"";
+    state.learningBlockId=preferred;
+    if(select){
+      const selected=select.value;select.replaceChildren();
+      for(const block of blocks){const option=document.createElement("option");option.value=block.id;option.textContent=block.name;select.appendChild(option);}
+      select.value=blocks.some(block=>block.id===(selected||preferred))?(selected||preferred):preferred;
+      state.learningBlockId=select.value||preferred;
+    }
+    const block=currentLearningBlock(),query=String(el("learningSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID"),root=el("learningSubjectGrid"),empty=el("learningSubjectEmpty");
+    if(root){root.replaceChildren();const subjects=(block?.subjects||[]).filter(subject=>!query||subject.name.toLocaleLowerCase("id-ID").includes(query));
+      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();setLearningSection("encephalon");});root.appendChild(button);}
+      if(empty){empty.hidden=subjects.length>0;const title=el("learningSubjectEmptyTitle"),copy=el("learningSubjectEmptyText");if(title)title.textContent=query?"Tidak ada hasil di "+(block?.name||"blok ini"):"Materi "+(block?.name||"blok")+" sedang disiapkan";if(copy)copy.textContent=query?"Coba kata kunci lain atau ganti blok pembelajaran.":"Administrator dapat menambahkan mata pelajaran melalui System Maintainer.";}
+    }
+    syncLearningContextLabels();
+  }
+  async function loadLearningCatalog({silent=false}={}){
+    try{
+      const payload=await accessControlRequest("/api/learning/catalog"),catalog=cleanLearningCatalogClient(payload?.catalog);
+      state.learningCatalog=catalog;
+      if(!catalog.blocks.some(block=>block.id===state.learningBlockId))state.learningBlockId=readLearningBlockPreference()||catalog.blocks[0]?.id||"";
+      renderLearningCatalog();
+      return catalog;
+    }catch(error){
+      reportError("arbor.learning.catalog",error);
+      if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();
+      renderLearningCatalog();
+      if(!silent)toast(safeErrorText("arbor.learning.catalog",error,"Katalog Learning belum dapat dimuat. Daftar blok dasar tetap tersedia."),"warning",6000);
+      return state.learningCatalog;
+    }
+  }
+  async function openLearningCompanion(){
+    try{
+      await openAcmsWorkspace({historyMode:"push"});
+      if(el("appView")?.classList.contains("hidden"))throw new Error("Workspace Arbor Vitae belum dapat dibuka.");
+      setTab("focus");
+      const companion=window.ACMSFocusCompanion;if(!companion?.summon)throw new Error("Companion belum tersedia.");
+      await companion.summon();companion.powerOn?.();companion.goHome?.();companion.openApp?.("fifi");
+    }catch(error){reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);}
+  }
+  async function openLearningAdministrator(){
+    if(state.access?.administrator!==true){toast("Menu Administrator hanya tersedia untuk akun Administrator.","warning",5000);return;}
+    try{
+      await openAcmsWorkspace({historyMode:"push"});
+      if(el("appView")?.classList.contains("hidden"))throw new Error("Workspace Arbor Vitae belum dapat dibuka.");
+      setTab("settings");
+      requestAnimationFrame(()=>window.setTimeout(()=>{const panel=el("aiMaintainerPanel");panel?.scrollIntoView({behavior:"smooth",block:"start"});const password=el("systemMaintainerUnlockPassword");if(password&&!password.hidden)password.focus({preventScroll:true});},120));
+    }catch(error){reportError("arbor.learning.administrator",error);toast(safeErrorText("arbor.learning.administrator",error,"System Maintainer belum dapat dibuka."),"warning",6500);}
+  }
+  function openLearningActivationShortcut(){if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();}
+  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel","learningMorePanel"];}
   function syncLearningSinapsState(access=state.access||{}){
     const allowed=access?.services?.learning?.allowed===true,locked=el("learningSinapsLockedState"),unlocked=el("learningSinapsUnlockedState"),status=el("learningSinapsStatus"),welcome=el("learningSinapsWelcome"),entry=el("openLearningActivationButton");
     locked?.classList.toggle("hidden",allowed);unlocked?.classList.toggle("hidden",!allowed);
@@ -714,7 +827,7 @@
     catch(error){reportError("arbor.learning.history",error);}
   }
   function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
-    const allowed=new Set(["home","encephalon","area17","neuroscribe","sinaps","bimbel","neurometric"]);let next=allowed.has(section)?section:"home";
+    const allowed=new Set(["home","encephalon","area17","neuroscribe","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
     const sinapsAllowed=state.access?.services?.learning?.allowed===true;
     if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
     const current=readArborNavigation();
@@ -749,7 +862,7 @@
   function showLearningWorkspace(access=state.access||{},{historyMode="push",section="home"}={}){
     if(access&&typeof access==="object"&&Object.keys(access).length)state.access=access;
     hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");
-    el("learningWorkspaceView")?.classList.remove("hidden");setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
+    el("learningWorkspaceView")?.classList.remove("hidden");renderLearningIdentity();if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();renderLearningCatalog();setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();void loadLearningCatalog({silent:true});try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
   }
   async function openLearningWorkspace({historyMode="push",section="home"}={}){
     if(!state.user||!state.session){
@@ -2507,6 +2620,13 @@
     el("openAcmsWorkspaceButton")?.addEventListener("click",()=>{void openAcmsWorkspace();});
     el("openLearningWorkspaceButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
     all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
+    el("learningBlockSelect")?.addEventListener("change",event=>{state.learningBlockId=String(event.target.value||"");state.learningSubject=null;writeLearningBlockPreference(state.learningBlockId);renderLearningCatalog();});
+    el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
+    el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
+    el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
+    el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);
+    el("learningOpenAdministratorButton")?.addEventListener("click",()=>{void openLearningAdministrator();});
+    el("learningFocusBlockSettingsButton")?.addEventListener("click",()=>{setLearningSection("home");requestAnimationFrame(()=>el("learningBlockSelect")?.focus({preventScroll:false}));});
     el("openLearningActivationButton")?.addEventListener("click",()=>{if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();});
     el("learningActivationBackButton")?.addEventListener("click",returnLearningActivationToWorkspace);
     el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)void enterAuthenticatedLauncher({silent:true});else showLogin();}});
