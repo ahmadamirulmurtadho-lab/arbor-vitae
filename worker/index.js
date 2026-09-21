@@ -1652,7 +1652,7 @@ function subscriptionPolicyKey(){return "__access/config/subscription-policy.jso
 function subscriptionPolicyAuditKey(){return `__system_maintainer/audit/subscription-policy/${Date.now()}-${crypto.randomUUID()}.json`;}
 function subscriptionActionAuditKey(){return `__system_maintainer/audit/subscription-action/${Date.now()}-${crypto.randomUUID()}.json`;}
 function paymentRetentionAuditKey(userId,submissionId){return `__system_maintainer/audit/payment-retention/${Date.now()}-${String(userId)}-${String(submissionId)}-${crypto.randomUUID()}.json`;}
-function defaultPaymentConfig(){return {version:PAYMENT_CONFIG_VERSION,title:"Aktivasi ACMS",amount_text:"",instructions:"Scan QR pembayaran dari Administrator, selesaikan pembayaran, lalu unggah bukti pembayaran di bawah.",additional_message:"",qr_key:null,qr_content_type:null,updated_at:null};}
+function defaultPaymentConfig(){return {version:PAYMENT_CONFIG_VERSION,title:"Aktivasi Arbor Vitae",amount_text:"",instructions:"Scan QR pembayaran dari Administrator, selesaikan pembayaran, lalu unggah bukti pembayaran di bawah.",additional_message:"",qr_key:null,qr_content_type:null,updated_at:null};}
 function parseConfiguredPaymentAmountIdr(value){const raw=String(value||"").trim();if(!raw)return null;const compact=raw.replace(/\b(?:rp|idr)\b/gi,"").replace(/\s+/g,"");if(!/^[0-9.,]+$/.test(compact))return null;const digits=compact.replace(/[^0-9]/g,"");if(!digits)return null;const amount=Number(digits);return Number.isSafeInteger(amount)&&amount>0&&amount<=10000000000?amount:null;}
 function cleanPaymentConfig(value,{preservePrivate=false}={}){
   const src=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
