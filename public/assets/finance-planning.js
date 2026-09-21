@@ -230,11 +230,13 @@
 
   function settingsPanel(account){
     const p=period(),m=metrics(account),plan=getPlan(account.id,p?.start),demo=Boolean(bridge()?.isDemoMode?.());
-    const budgetValue=m.budgetSet?String(m.budget):"";
+    const budgetValue=m.budgetSet?String(m.originalBudget):"";
     const potentialValue=m.potentialSet?String(m.potentialIncome):"";
     const dynamicText=!m.budgetSet?"Belum tersedia":m.days<=0?"Periode selesai":money(m.daily);
-    const remainingText=!m.budgetSet?"—":money(m.remaining);
-    const fundingGapText=!m.budgetSet?"—":money(m.fundingGap);
+    const remainingText=!m.budgetSet?"Tidak tersedia":money(m.remaining);
+    const fundingGapText=!m.budgetSet?"Tidak tersedia":money(m.fundingGap);
+    const adjustmentText=!m.budgetSet?"Tidak tersedia":money(m.adjustmentTotal);
+    const effectiveBudgetText=!m.budgetSet?"Tidak tersedia":money(m.effectiveBudget);
     const reconciliationText=m.reconciliationDifference===null?"Belum ada saldo aktual":money(m.reconciliationDifference);
     const disabled=demo?"disabled":"";
     const carryNote=plan?.__carried_from
@@ -260,6 +262,9 @@
             <input data-finplan-potential type="number" min="0" step="1" inputmode="decimal" value="${escapeHtml(potentialValue)}" placeholder="Kosong = tidak ditetapkan" ${disabled}/>
           </div>
           <div class="finance-planning-summary">
+            ${metricHtml("Original Budget",m.budgetSet?money(m.originalBudget):"Belum ditetapkan")}
+            ${metricHtml("Adjustment Periode",adjustmentText)}
+            ${metricHtml("Effective Budget",effectiveBudgetText)}
             ${metricHtml("Pengeluaran Budget",money(m.spent))}
             ${metricHtml("Sisa Budget",remainingText)}
             ${metricHtml("Dynamic Budget / Hari",dynamicText)}
@@ -272,6 +277,7 @@
           <p class="finance-planning-note">Potential Income dipakai untuk estimasi cakupan pendanaan dan Defisit Pendanaan. Nilai ini tetap tidak membuat transaksi, tidak mengubah saldo aktual, Sisa Budget, atau Dynamic Budget.</p>
           <div class="finance-planning-actions">
             <button class="button primary" data-finplan-save="${escapeHtml(account.id)}" type="button" ${disabled}>Simpan Perencanaan</button>
+            <button class="button" data-finplan-reconcile="${escapeHtml(account.id)}" type="button" ${disabled}>Rekonsiliasi Budget</button>
             ${demo?'<span class="muted">Mode Demo bersifat read-only.</span>':""}
             <span class="finance-planning-error hidden" data-finplan-error></span>
           </div>
@@ -301,6 +307,7 @@
       body.querySelector(".finance-planning-dashboard")?.remove();
       const m=metrics(account);
       const parts=[m.mode==="budget"?"Budget":"Non-Budget"];
+      if(m.mode==="budget"&&m.budgetSet)parts.push(`Efektif ${money(m.effectiveBudget)}`);
       if(m.mode==="budget"&&m.budgetSet)parts.push(`Sisa ${money(m.remaining)}`);
       if(m.mode==="budget"&&m.budgetSet&&m.days>0)parts.push(`Dynamic ${money(m.daily)}/hari`);
       if(m.potentialSet)parts.push(`Potential ${money(m.potentialIncome)}`);
@@ -321,7 +328,10 @@
       period:p?{...p}:null,
       accounts:rows.map((row)=>Object.freeze({...row,account:Object.freeze({...row.account})})),
       totals:Object.freeze({
-        budget:budgetRows.reduce((sum,row)=>sum+Number(row.budget||0),0),
+        budget:budgetRows.reduce((sum,row)=>sum+Number(row.originalBudget||0),0),
+        original_budget:budgetRows.reduce((sum,row)=>sum+Number(row.originalBudget||0),0),
+        adjustment_total:budgetRows.reduce((sum,row)=>sum+Number(row.adjustmentTotal||0),0),
+        effective_budget:budgetRows.reduce((sum,row)=>sum+Number(row.effectiveBudget||0),0),
         spent:budgetRows.reduce((sum,row)=>sum+Number(row.spent||0),0),
         remaining_budget:budgetRows.reduce((sum,row)=>sum+Number(row.remaining||0),0),
         potential_income:potentialRows.reduce((sum,row)=>sum+Number(row.potentialIncome||0),0),
@@ -339,7 +349,7 @@
   function evaluationMessages(){
     const planning=getPlanningSnapshot(),totals=planning.totals,lines=[];
     if(totals.budget_treasuries){
-      lines.push(`Budget aktif pada ${totals.budget_treasuries} Treasury; sisa Budget agregat ${money(totals.remaining_budget)}.`);
+      lines.push(`Budget aktif pada ${totals.budget_treasuries} Treasury. Original Budget ${money(totals.original_budget)}, adjustment ${money(totals.adjustment_total)}, Effective Budget ${money(totals.effective_budget)}, dan sisa Budget ${money(totals.remaining_budget)}.`);
     }else{
       lines.push("Belum ada Treasury Budget pada periode aktif.");
     }
@@ -348,7 +358,7 @@
     }
     if(totals.funding_gap>0){
       const names=planning.accounts.filter((row)=>Number(row.fundingGap||0)>0).slice(0,3).map((row)=>row.account.name).join(", ");
-      lines.push(`Defisit pendanaan rencana ${money(totals.funding_gap)}${names?` terutama pada ${names}`:""}. Pertimbangkan menurunkan Budget, menambah dana, atau memastikan Potential Income realistis.`);
+      lines.push(`Defisit Pendanaan ${money(totals.funding_gap)}${names?` terutama pada ${names}`:""}. Buka Rekonsiliasi Budget untuk menyesuaikan periode berjalan atau periode berikutnya tanpa menimpa Original Budget.`);
     }else if(totals.budget_treasuries){
       lines.push("Cakupan dana + Potential Income saat ini mencukupi sisa Budget yang direncanakan.");
     }
