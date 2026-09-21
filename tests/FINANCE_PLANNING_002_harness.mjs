@@ -18,7 +18,7 @@ const fifi=read("public/assets/companion-fifi-generic-engine.js");
 const checks=[];
 const check=(name,fn)=>{fn();checks.push(name);};
 
-check("Finance Planning version advances to 002",()=>assert.match(planning,/VERSION\s*=\s*"finance-planning-002"/));
+check("Finance Planning 002 contract remains present in successor",()=>assert.match(planning,/VERSION\s*=\s*"finance-planning-(?:002|003)"/));
 check("Potential Income enters funding reconciliation only",()=>{
   assert.match(planning,/potentialIncomeAffectsBudget:\s*false/);
   assert.match(planning,/potentialIncomeAffectsFundingReconciliation:\s*true/);
@@ -90,10 +90,10 @@ check("Fifi local finance arbitration recognizes planning terms",()=>{
   assert.match(fifi,/defisit pendanaan/);
   assert.match(fifi,/carry\[- \]\?forward/);
 });
-check("Finance Planning 002 assets are cache-busted",()=>{
-  assert.match(index,/finance-planning\.css\?v=fin-plan-002-reconcile-carry-companion/);
-  assert.match(index,/finance-planning\.js\?v=fin-plan-002-reconcile-carry-companion/);
-  assert.match(index,/finplan=002/);
+check("Finance Planning 002 assets remain cache-busted in approved successor",()=>{
+  assert.match(index,/finance-planning\.css\?v=fin-plan-(?:002-reconcile-carry-companion|003-budget-reconciliation)/);
+  assert.match(index,/finance-planning\.js\?v=fin-plan-(?:002-reconcile-carry-companion|003-budget-reconciliation)/);
+  assert.match(index,/finplan=00[23]/);
 });
 
 console.log(`FINANCE_PLANNING_002_HARNESS_PASS ${checks.length}/${checks.length}`);

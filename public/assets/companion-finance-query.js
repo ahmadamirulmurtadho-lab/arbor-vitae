@@ -317,7 +317,7 @@
       case "planning_account": {
         const p=result.planning,a=result.account;
         const parts=[`Perencanaan ${a?.name||"Treasury"}: ${p.mode==="budget"?"Budget":"Non-Budget"}.`];
-        if(p.budgetSet)parts.push(`Budget ${money(p.budget)}, terpakai ${money(p.spent)}, sisa ${money(p.remaining)}, Dynamic Budget ${p.days>0?money(p.daily)+"/hari":"periode selesai"}.`);
+        if(p.budgetSet)parts.push(`Original Budget ${money(p.originalBudget)}, adjustment ${money(p.adjustmentTotal)}, Effective Budget ${money(p.effectiveBudget)}, terpakai ${money(p.spent)}, sisa ${money(p.remaining)}, Dynamic Budget ${p.days>0?money(p.daily)+"/hari":"periode selesai"}.`);
         parts.push(p.potentialSet?`Potential Income ${money(p.potentialIncome)}.`:"Potential Income belum ditetapkan.");
         if(p.budgetSet)parts.push(`Dana + Potential ${money(p.expectedCoverage)}; Defisit Pendanaan ${money(p.fundingGap)}.`);
         if(p.reconciliationDifference!==null)parts.push(`Selisih saldo aktual-terhitung ${money(p.reconciliationDifference)}.`);
@@ -328,7 +328,7 @@
         const t=result.planning?.totals||{};
         return [
           `Finance Planning periode aktif: ${t.budget_treasuries||0} Treasury Budget.`,
-          `Sisa Budget agregat ${money(t.remaining_budget||0)}; Potential Income ${money(t.potential_income||0)}.`,
+          `Original Budget ${money(t.original_budget||t.budget||0)}; adjustment ${money(t.adjustment_total||0)}; Effective Budget ${money(t.effective_budget||0)}; sisa ${money(t.remaining_budget||0)}; Potential Income ${money(t.potential_income||0)}.`,
           `Defisit Pendanaan ${money(t.funding_gap||0)}; rekonsiliasi saldo ${t.reconciliation_treasuries||0} Treasury dengan total selisih absolut ${money(t.reconciliation_absolute||0)}.`,
           t.carried_plans?`${t.carried_plans} rencana memakai carry-forward periode sebelumnya.`:""
         ].filter(Boolean).join(" ");
@@ -374,7 +374,7 @@
         const lines=[`Ringkasan kondisi keuangan periode ${result.period.start} s.d. ${result.period.end}:`,`• Total saldo Treasury: ${money(t.accounts)}`,`• Pemasukan: ${money(t.income)}; pengeluaran: ${money(t.expense)}; kas bersih: ${money(t.net_cash)}`,`• Investasi: ${money(t.investment)}`,`• Utang: ${money(d.closing_debt)}; piutang: ${money(d.closing_receivable)}; neto utang–piutang: ${money(d.net)}`,`• Jumlah transaksi: ${result.transaction_count}`];
         const planning=result.planning?.totals;
         if(planning){
-          lines.push(`• Sisa Budget: ${money(planning.remaining_budget||0)}; Potential Income: ${money(planning.potential_income||0)}; Defisit Pendanaan: ${money(planning.funding_gap||0)}`);
+          lines.push(`• Original Budget: ${money(planning.original_budget||planning.budget||0)}; adjustment: ${money(planning.adjustment_total||0)}; Effective Budget: ${money(planning.effective_budget||0)}; sisa: ${money(planning.remaining_budget||0)}; Potential Income: ${money(planning.potential_income||0)}; Defisit Pendanaan: ${money(planning.funding_gap||0)}`);
           if(planning.reconciliation_treasuries)lines.push(`• Rekonsiliasi saldo: ${planning.reconciliation_treasuries} Treasury; selisih absolut ${money(planning.reconciliation_absolute||0)}`);
         }
         if(result.largest_expense)lines.push(`• Pengeluaran terbesar: ${result.largest_expense.purpose||result.largest_expense.category||result.largest_expense.type_label} ${money(result.largest_expense.amount)}`);

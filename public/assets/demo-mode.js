@@ -168,6 +168,10 @@
       { id: id(551), user_id: userId, account_id: accounts[1].id, period_start: current.start, budget_amount: 1200000, budget_is_set: true, potential_income_amount: 0, potential_income_is_set: true, created_at: stamp(current.start), updated_at: stamp(current.start) }
     ];
 
+    const treasuryBudgetAdjustments = [
+      { id: id(560), user_id: userId, account_id: accounts[0].id, target_period_start: current.start, source_period_start: current.start, adjustment_amount: 150000, reason: 'Penyesuaian demo periode berjalan.', created_at: stamp(current.start), updated_at: stamp(current.start) }
+    ];
+
     const txClassifications = txs.filter((tx) => tx.category_id).map((tx, index) => {
       const category = categories.find((row) => row.id === tx.category_id);
       const policy = categoryPolicy[category?.name] || ['Konsumtif', 'Ideal'];
@@ -197,6 +201,7 @@
         acms_period_balances: periodBalances,
         acms_periods: periods,
         acms_treasury_plans: treasuryPlans,
+        acms_treasury_budget_adjustments: treasuryBudgetAdjustments,
         acms_transactions: txs,
         acms_spending_characters: characters,
         acms_planning_statuses: planning,

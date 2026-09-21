@@ -67,7 +67,7 @@
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
-<link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-002-reconcile-carry-companion" rel="stylesheet"/>
+<link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-003-budget-reconciliation" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/companion-readable-modes.css?v=comp-ux-004" rel="stylesheet"/>
 <link href="./assets/comp-ux-006-auth-cleanup.css?v=comp-ux-006-auth-cleanup-002" rel="stylesheet"/>
 <link href="./assets/comp-ux-006a-corrective.css?v=comp-ux-006a-paper-auth-neon-lock" rel="stylesheet"/>
@@ -473,6 +473,7 @@
 <section class="tab-panel" id="tab-dashboard">
 <div id="personalizationWelcomeBanner"></div>
 <div aria-live="polite" id="periodStatusBanner"></div>
+<div class="finance-deficit-notifications" id="financeDeficitNotifications" hidden></div>
 <div id="planningStatusNotice"></div>
 <article class="panel dashboard-primary-panel" id="dashboardPrimaryPanel">
 <div class="panel-heading dashboard-primary-heading">
@@ -2044,6 +2045,93 @@
     <div class="modal-actions"><button class="button" id="cancelTreasuryQuickActionsButton" type="button">Batal</button></div>
   </div>
 </div>
+
+<div aria-labelledby="financePlanningEditorTitle" aria-modal="true" class="modal-overlay hidden" id="financePlanningEditorModal" role="dialog">
+  <div class="modal-card finance-planning-editor-card">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">PERENCANAAN TREASURY</p>
+        <h2 id="financePlanningEditorTitle">Perencanaan Treasury</h2>
+        <p id="financePlanningEditorPeriod"></p>
+      </div>
+      <button aria-label="Tutup Perencanaan Treasury" class="button icon" id="closeFinancePlanningEditorButton" type="button">×</button>
+    </div>
+    <div class="finance-planning-editor-form">
+      <div class="finance-planning-field">
+        <label for="financePlanningEditorMode">Mode Perencanaan</label>
+        <select id="financePlanningEditorMode">
+          <option value="non_budget">Non-Budget</option>
+          <option value="budget">Budget</option>
+        </select>
+      </div>
+      <div class="finance-planning-field" id="financePlanningEditorBudgetField">
+        <label for="financePlanningEditorBudget">Original Budget</label>
+        <input id="financePlanningEditorBudget" min="0" placeholder="0" step="1" type="number"/>
+      </div>
+      <div class="finance-planning-field">
+        <label for="financePlanningEditorPotential">Potential Income</label>
+        <input id="financePlanningEditorPotential" min="0" placeholder="Kosong bila tidak ditetapkan" step="1" type="number"/>
+      </div>
+    </div>
+    <div class="finance-planning-summary finance-planning-modal-summary" id="financePlanningEditorSummary"></div>
+    <p class="field-help">Original Budget hanya berubah ketika Anda menyimpan Perencanaan Treasury. Rekonsiliasi Budget dicatat sebagai adjustment terpisah.</p>
+    <div class="finance-planning-error hidden" id="financePlanningEditorError" role="alert"></div>
+    <div class="modal-actions">
+      <button class="button" id="cancelFinancePlanningEditorButton" type="button">Batal</button>
+      <button class="button" id="financePlanningEditorReconcileButton" type="button">Rekonsiliasi Budget</button>
+      <button class="button primary" id="saveFinancePlanningEditorButton" type="button">Simpan Perencanaan</button>
+    </div>
+  </div>
+</div>
+
+<div aria-labelledby="financeReconciliationTitle" aria-modal="true" class="modal-overlay hidden" id="financeReconciliationModal" role="dialog">
+  <div class="modal-card finance-reconciliation-card">
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">REKONSILIASI BUDGET</p>
+        <h2 id="financeReconciliationTitle">Rekonsiliasi Budget</h2>
+        <p>Adjustment mengubah Effective Budget tanpa menimpa Original Budget.</p>
+      </div>
+      <button aria-label="Tutup Rekonsiliasi Budget" class="button icon" id="closeFinanceReconciliationButton" type="button">×</button>
+    </div>
+    <div class="finance-reconciliation-form">
+      <div class="finance-planning-field">
+        <label for="financeReconciliationTarget">Periode Target</label>
+        <select id="financeReconciliationTarget"></select>
+      </div>
+      <div class="finance-planning-field">
+        <label for="financeReconciliationDirection">Arah Adjustment</label>
+        <select id="financeReconciliationDirection">
+          <option value="decrease">Kurangi Effective Budget</option>
+          <option value="increase">Tambah Effective Budget</option>
+        </select>
+      </div>
+      <div class="finance-planning-field">
+        <label for="financeReconciliationAmount">Nominal Adjustment</label>
+        <input id="financeReconciliationAmount" min="0.01" placeholder="0" step="0.01" type="number"/>
+      </div>
+      <div class="finance-planning-field finance-reconciliation-reason">
+        <label for="financeReconciliationReason">Catatan</label>
+        <textarea id="financeReconciliationReason" maxlength="500" placeholder="Alasan rekonsiliasi"></textarea>
+      </div>
+    </div>
+    <div class="finance-planning-summary finance-reconciliation-summary" id="financeReconciliationSummary"></div>
+    <div class="finance-reconciliation-shortcuts">
+      <button class="button" id="financeReconciliationUseDeficitButton" type="button">Gunakan Nilai Defisit</button>
+      <button class="button" id="financeReconciliationMoveNextButton" type="button">Pindahkan Defisit ke Periode Berikutnya</button>
+    </div>
+    <div class="finance-reconciliation-history">
+      <h3>Riwayat Adjustment Periode Target</h3>
+      <div id="financeReconciliationHistory"></div>
+    </div>
+    <div class="finance-planning-error hidden" id="financeReconciliationError" role="alert"></div>
+    <div class="modal-actions">
+      <button class="button" id="cancelFinanceReconciliationButton" type="button">Batal</button>
+      <button class="button primary" id="saveFinanceReconciliationButton" type="button">Simpan Adjustment</button>
+    </div>
+  </div>
+</div>
+
 <div aria-labelledby="focusNoteModalTitle" aria-modal="true" class="modal-overlay hidden" id="focusNoteModal" role="dialog">
 <form class="modal-card focus-note-modal-card" id="focusNoteForm">
 <div class="modal-header">
@@ -2230,19 +2318,19 @@
 </div>
 </div>
 <script src="./config.js?v=1.6.0-alpha5-r7-fix9-rc35nr-a1-2"></script>
-<script defer="" src="./assets/privacy-vault.js?v=1.6.0-alpha5-r7-fix9-rc31-trusted-mobile&amp;langcaps=001"></script>
+<script defer="" src="./assets/privacy-vault.js?v=1.6.0-alpha5-r7-fix9-rc31-trusted-mobile&amp;langcaps=001&amp;finplan=003"></script>
 <script defer="" src="./assets/classification-r7-hotfix4.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-r7-hotfix4.js?v=treasury-slide-header-cleanup-001&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-hotfix7h.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001"></script>
 <script defer="" src="./assets/dashboard-equity-hotfix7i.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001&amp;fin_eq=001-r2"></script>
 <script defer="" src="./assets/session-view-guard-corrective1.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>
 <script defer="" src="./assets/spreadsheet-export.js?v=1.6.0-alpha5-r7-fix9-rc17-export-cleanup"></script>
-<script defer="" src="./assets/demo-mode.js?v=1.6.0-alpha5-r7-fix9-rc16-demo&amp;langbaku=r2"></script>
+<script defer="" src="./assets/demo-mode.js?v=1.6.0-alpha5-r7-fix9-rc16-demo&amp;langbaku=r2&amp;finplan=003"></script>
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=002"></script>
-<script defer="" src="./assets/finance-planning.js?v=fin-plan-002-reconcile-carry-companion"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003"></script>
+<script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>
 <script defer="" src="./assets/privacy-status.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>
@@ -2276,7 +2364,7 @@
 <script defer="" src="./assets/companion-transaction-write.js?v=1.6.0-alpha5-r7-fix9-fifi-r2&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-core-financial-write.js?v=1.6.0-alpha5-r7-fix9-m3a&amp;langcaps=001&amp;finplan=002"></script>
 <script defer="" src="./assets/companion-calendar-write.js?v=cal-001-corr-r1"></script>
-<script defer="" src="./assets/companion-finance-query.js?v=companion-r5-finance-planning-002&amp;langcaps=001"></script>
+<script defer="" src="./assets/companion-finance-query.js?v=companion-r5-finance-planning-002&amp;langcaps=001&amp;finplan=003"></script>
 <script defer="" src="./assets/companion-page-context.js?v=am2-c1-hard-refresh-identity-language&amp;langbaku=r2"></script>
 <script defer="" src="./assets/companion-capability-registry.js?v=am2-c2-fast-execution-auth-expansion&comp=music-001&finplan=002"></script>
 <script defer="" src="./assets/companion-undo-journal.js?v=1.6.0-alpha5-r7-fix9-m3a"></script>
