@@ -1710,7 +1710,7 @@ async function handleMaintainerLearning(request,env){
     }else return fail("INVALID_ARGUMENT","Aksi Learning tidak didukung.",400);
     await env.ACMS_USER_ASSETS.put(learningAuditKey(action),JSON.stringify({version:LEARNING_ACCESS_VERSION,action,changed_at:now,actor_user_id:String(auth.user.id),target_user_id:target,step_up_method:unlock.record.step_up_method,learning:cleanLearningEntitlement(access.learning)}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
     return json({ok:true,version:LEARNING_ACCESS_VERSION,action,access:publicAccessState(access),audit_logged:true});
-  }catch(error){return fail("LEARNING_ADMIN_UNAVAILABLE","Perubahan Learning belum dapat disimpan.",503);}
+  }catch(error){if(error?.code==="LEARNING_CATALOG_CONFLICT")return fail("LEARNING_CATALOG_CONFLICT","Katalog Learning berubah di server. Muat ulang sebelum menyimpan lagi.",409);return fail("LEARNING_ADMIN_UNAVAILABLE","Perubahan Learning belum dapat disimpan.",503);}
 }
 
 const PAYMENT_CONFIG_VERSION="hcms.payment-config.v1";
