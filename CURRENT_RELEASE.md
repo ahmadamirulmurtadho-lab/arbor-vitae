@@ -1,59 +1,59 @@
-# CURRENT DEVELOPMENT CANDIDATE — FINANCE PLANNING 002
+# CURRENT DEVELOPMENT CANDIDATE: FINANCE PLANNING 003
 
 - Date: 2026-09-21
-- Build: ARBOR-VITAE-FINANCE-PLANNING-002-20260921
-- Production parent commit: `08cdc6d10d1baadd462003e0e1c69b728304edbe`
-- Branch: `feature/finance-planning-002-reconciliation-carry-companion`
-- Status: CODED / QA PENDING ON PR.
-- Database prerequisite: Finance Planning 001 schema is already applied in production. Finance Planning 002 requires no new database migration.
+- Build: ARBOR-VITAE-FINANCE-PLANNING-003-20260921
+- Production parent commit: `8cef852fb34e851ace8a7e6508cafa8f9a227cd8`
+- Branch: `feature/finance-planning-003-budget-reconciliation`
+- Status: CODED, QA AND DATABASE MIGRATION VALIDATION PENDING.
+- Database: requires additive `acms_treasury_budget_adjustments` migration before merge/deploy.
 
-## Scope
+## Founder scope
 
-- Potential Income participates in **Defisit Pendanaan**, without changing actual balance, transactions, Sisa Budget, or Dynamic Budget.
-- Budget and Potential Income carry forward from the nearest prior plan when the active period has no explicit plan. Carry-forward remains virtual until the user saves it.
-- Companion Finance can read and write Budget/Potential Income through the existing governed capability/tool path.
-- Komposisi Dana gains a theme-aware financial evaluation ticker and an explicit **Bahas dengan Fifi** action.
-- Treasury cards can open the canonical Treasury Settings, Finance Planning, balance editor, archive, and delete flows.
+Finance Planning 003 closes the gap between Original Budget and reconciliation.
 
-## Planning formula
+- Treasury Budget action opens a dedicated Finance Planning editor directly.
+- Original Budget stays intact when the user reconciles a deficit.
+- Budget Adjustment is stored separately by target period.
+- Effective Budget equals Original Budget plus target-period adjustments.
+- Rekonsiliasi Budget can target the active period or the next period.
+- A detected Defisit Pendanaan creates an in-app notification. Clicking it opens the relevant Treasury's Rekonsiliasi Budget.
+- Deficit detection refreshes with normal application render events instead of a polling timer.
+- Potential Income remains planning data and does not create transactions or alter actual balances.
+- Saldo reconciliation remains separate from Budget reconciliation.
 
-For a Budget Treasury in the active period:
+## Budget model
 
 ```
-Sisa Budget = Budget - expense actual
-Expected Coverage = displayed Treasury balance + Potential Income (only when explicitly set)
+Original Budget = planned Budget saved for the Treasury
+Adjustment = sum of Budget adjustments for the target period
+Effective Budget = max(0, Original Budget + Adjustment)
+Sisa Budget = Effective Budget - expense actual
+Dynamic Budget = Sisa Budget / remaining inclusive days
+Expected Coverage = displayed balance + explicit Potential Income
 Defisit Pendanaan = max(0, Sisa Budget - Expected Coverage)
-Funding Buffer = max(0, Expected Coverage - Sisa Budget)
 ```
-
-Potential Income remains planning data. Blank Potential Income contributes nothing and stays semantically different from explicit Rp0.
-
-Saldo reconciliation remains a separate fact:
-
-```
-Selisih Rekonsiliasi = saldo aktual - saldo teoritis
-```
-
-The UI must not collapse **Defisit Pendanaan** and **Selisih Rekonsiliasi** into one number.
-
-## Carry-forward
-
-If no `acms_treasury_plans` row exists for an account in the active period, the nearest prior plan is exposed as a virtual inherited plan. No database row is created automatically. Saving converts the inherited values into an explicit plan for the active period.
 
 ## Database / privacy
 
-No schema change. Existing owner-blind encrypted Planning 001 columns and RLS remain unchanged.
+New table: `public.acms_treasury_budget_adjustments`.
 
-## Required QA
+Real adjustment amount and reason are encrypted through Privacy Vault. Plaintext database fields stay at owner-blind masks.
 
-- JS syntax for all changed Finance/Companion files.
-- Finance Planning 001 regression.
-- Finance Planning 002 contract.
-- Existing auth/navigation/Learning/Finance regressions.
+No transaction, balance, Treasury plan, or account row is rewritten by the migration.
+
+## Required release gate
+
+- Neon temporary-branch migration test.
+- RLS and owner-blind constraint verification.
+- JavaScript syntax.
+- Finance Planning 001, 002, and 003 regression contracts.
+- Existing auth, navigation, Learning, Treasury, and equity regressions.
 - Wrangler dry-run.
-- After merge: automatic Cloudflare deploy + smoke test.
-- Browser confirmation remains required for real visual/interaction fidelity.
+- Founder approval to apply the prepared production migration.
+- Merge to main.
+- Automatic Cloudflare deploy and smoke test.
+- Browser validation for direct editor, notification click, current-period reconciliation, and next-period adjustment.
 
 ## Rollback
 
-Revert the Finance Planning 002 merge commit. No database rollback is required because this release adds no schema.
+Revert the Finance Planning 003 code merge. Drop the additive adjustment table only if the code rollback is permanent and after preserving any adjustment history required by the Founder. Existing Finance Planning 001/002 data remains intact.
