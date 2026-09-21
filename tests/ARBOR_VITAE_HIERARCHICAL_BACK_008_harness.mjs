@@ -11,19 +11,24 @@ let pass=0;
 function test(name,fn){try{fn();pass++;console.log(`PASS ${pass}: ${name}`);}catch(error){console.error(`FAIL ${pass+1}: ${name}: ${error?.message||error}`);process.exitCode=1;}}
 
 test("Successor candidate preserves Hierarchical Back contract and advances app cache",()=>{
-  assert.match(html,/(?:ARBOR-VITAE-BETA-(?:HIERARCHICAL-BACK-008|LEARNING-SCAFFOLD-009|ACCOUNT-REGISTRATION-010|LEARNING-EXPERIENCE-011)-20260917|ARBOR-VITAE-FINANCE-PLANNING-001-20260921)/);
-  assert.match(html,/assets\/app\.js[^\n]+arbor=(?:008|009|010|011)/);
+  assert.match(html,/(?:ARBOR-VITAE-BETA-(?:HIERARCHICAL-BACK-008|LEARNING-SCAFFOLD-009|ACCOUNT-REGISTRATION-010|LEARNING-EXPERIENCE-011)-20260917|ARBOR-VITAE-FINANCE-PLANNING-001-20260921|AUTH-ACCESS-LAUNCHER-014-20260921)/);
+  assert.match(html,/assets\/app\.js[^\n]+(?:arbor=(?:008|009|010|011)|authaccess=014)/);
 });
 
-test("History model defines login, launcher, ACMS, public Learning, and nested activation depth",()=>{
+test("History model defines login, launcher, ACMS, authenticated Learning, and nested activation depth",()=>{
   assert.match(app,/const ARBOR_HISTORY_KEY="__arborVitaeNavigation"/);
   assert.match(app,/const ARBOR_HISTORY_DEPTH=Object\.freeze\(\{login:0,launcher:1,acms:2,learning:2,learningActivation:3\}\)/);
   assert.match(app,/function initializeArborNavigationBase\(\)/);
   assert.match(app,/writeArborNavigation\("login",\{mode:"replace"\}\)/);
 });
 
-test("Authenticated entry pushes launcher above login",()=>{
-  assert.match(app,/showLauncher\(access\);\n    recordLauncherNavigation\(\);/);
+test("Authenticated entry gates inactive accounts and pushes launcher only after active access",()=>{
+  const start=app.indexOf("async function enterAuthenticatedLauncher");
+  const end=app.indexOf("async function openAcmsWorkspace",start);
+  const block=app.slice(start,end);
+  assert.match(block,/if\(access\?\.allowed!==true\)\{[\s\S]*showPaymentGate\(access\);[\s\S]*return \{access,error:null,gated:true\};/);
+  assert.match(block,/showLauncher\(access\);\n      recordLauncherNavigation\(\);/);
+  assert.ok(block.indexOf("showPaymentGate(access)")<block.indexOf("showLauncher(access)"));
   assert.match(app,/if\(current\?\.screen==="login"\|\|!current\)return writeArborNavigation\("launcher",\{mode:"push"\}\)/);
 });
 
@@ -38,10 +43,16 @@ test("Successful Ruang Sinaps activation unwinds activation and returns to the L
   assert.match(app,/syncLearningSinapsState\(access\);returnLearningActivationToWorkspace\(\)/);
 });
 
-test("ACMS service exit and Learning Back unwind rather than performing account logout",()=>{
+test("ACMS service exit and Learning Back re-check activation while preserving hierarchical unwind",()=>{
   assert.match(app,/function backToLauncherHistory\(\)[\s\S]*history\.back\(\)/);
-  assert.match(app,/async function performServiceExit\(options=\{\}\)[\s\S]*showLauncher\(state\.access\);\n      if\(!fromHistory\)backToLauncherHistory\(\);/);
+  const start=app.indexOf("async function performServiceExit");
+  const end=app.indexOf("const appControlHandlers",start);
+  const block=app.slice(start,end);
+  assert.match(block,/await clearAcmsWorkspaceForServiceExit\(\)/);
+  assert.match(block,/const result=await enterAuthenticatedLauncher\(\{silent:true\}\)/);
+  assert.match(block,/if\(!fromHistory&&result\?\.gated!==true\)backToLauncherHistory\(\)/);
   assert.match(app,/learningWorkspaceBackButton"\)\?\.addEventListener\("click",\(\)=>\{try\{history\.back\(\)/);
+  assert.match(app,/arbor\.learning\.back"[\s\S]*void enterAuthenticatedLauncher\(\{silent:true\}\)/);
 });
 
 test("Launcher Back performs true logout and lands on login history",()=>{
@@ -49,12 +60,12 @@ test("Launcher Back performs true logout and lands on login history",()=>{
   assert.match(app,/finally\{clearSession\(\);showLogin\(\);if\(!fromHistory\)backToLoginHistory\(\);\}/);
 });
 
-test("Popstate restores public Learning and other Arbor Vitae surfaces while unknown history stays browser-controlled",()=>{
+test("Popstate restores gated Learning and other Arbor Vitae surfaces while unknown history stays browser-controlled",()=>{
   assert.match(app,/window\.addEventListener\("popstate",event=>\{/);
   assert.match(app,/const target=readArborNavigation\(event\.state\);\n      if\(!target\)return;/);
   assert.match(app,/if\(target\.screen==="learning"\)\{const section=state\.learningReturnSection\|\|target\.section\|\|"home";[\s\S]*?openLearningWorkspace\(\{historyMode:"none",section\}\)/);
   assert.match(app,/if\(!state\.user\|\|!state\.session\)\{showLogin\(\);writeArborNavigation\("login",\{mode:"replace"\}\);return;\}/);
-  assert.match(app,/if\(target\.screen==="launcher"\)/);
+  assert.match(app,/if\(target\.screen==="launcher"\)[\s\S]*enterAuthenticatedLauncher\(\{silent:true\}\)/);
   assert.match(app,/if\(target\.screen==="acms"\)\{void openAcmsWorkspace\(\{historyMode:"none"\}\);return;\}/);
 });
 
