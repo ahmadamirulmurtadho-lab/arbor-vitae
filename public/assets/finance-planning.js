@@ -200,6 +200,30 @@
     }
   }
 
+  async function loadAdjustments(){
+    const b=bridge(),p=period();
+    if(!b?.restRequest||!p?.start)return;
+    if(!privacyReady()&&!b.isDemoMode?.()){
+      adjustmentRows=[];
+      return;
+    }
+    const targets=targetPeriodOptions().map((item)=>item.start).filter(Boolean);
+    const loadId=`${p.start}:${targets.join(",")}`;
+    if(adjustmentLoadingKey===loadId)return;
+    adjustmentLoadingKey=loadId;
+    try{
+      const {data}=await b.restRequest(ADJUSTMENT_TABLE,{query:{select:"*",order:"created_at.asc"}});
+      adjustmentRows=(Array.isArray(data)?data:[]).filter((row)=>targets.includes(String(row?.target_period_start||"")));
+      adjustmentUnavailable=false;
+    }catch(error){
+      adjustmentRows=[];
+      adjustmentUnavailable=true;
+      console.warn("[FIN-PLAN-003] adjustment table unavailable",error);
+    }finally{
+      adjustmentLoadingKey="";
+    }
+  }
+
   function metricHtml(label,value){
     return `<div class="finance-planning-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
   }
