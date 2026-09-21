@@ -1,3 +1,17 @@
+# Arbor Vitae Candidate — Learning Dashboard 016
+
+Build: ARBOR-VITAE-LEARNING-DASHBOARD-016-20260921.
+Parent: `44430e6cf1cbc10bb98a026d846033daa818afc5` (AUTH-POSTLOGIN-015).
+Local QA: all 11 current CI core suites, 12 JavaScript syntax checks, 180 fixture browser checks across six widths, and Wrangler dry-run PASS.
+GitHub CI / deployment status must be read from the exact commit's Actions run; pending at authoring.
+
+Five compact module entries, native scoped CSS, NeuroScribe availability panel, and corrected Sinaps activation history. No library/video/editor backend or fabricated learning progress.
+See [release record](docs/LEARNING_DASHBOARD_016_RELEASE.md).
+
+Historical entries below describe older builds. Their public Learning policy and release statuses are superseded by AUTH-ACCESS-LAUNCHER-014, AUTH-POSTLOGIN-015 and the current Founder instructions.
+
+---
+
 # Arbor Vitae Beta Candidate — Finance Planning 001
 
 Current build: ARBOR-VITAE-FINANCE-PLANNING-001-20260921.

@@ -37,6 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=1.1.7-learning-dashboard-016" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -298,25 +299,33 @@
 <section aria-labelledby="learningWorkspaceTitle" class="center-screen arbor-launcher-screen hidden" id="learningWorkspaceView">
 <div class="arbor-learning-public-shell">
 <header class="arbor-learning-public-header">
-<div class="arbor-learning-brand"><img alt="" class="arbor-learning-mark" width="48" height="48" src="./assets/logos/arbor-vitae-founder-20260917-640.webp"/><div><p class="arbor-launcher-kicker">Personal Learning</p><h1 id="learningWorkspaceTitle">Arbor Vitae Learning</h1></div></div>
+<div class="arbor-learning-brand"><img alt="" class="arbor-learning-mark" width="48" height="48" src="./assets/logos/arbor-vitae-founder-20260917-640.webp"/><div><h1 id="learningWorkspaceTitle">Arbor Vitae Learning</h1><p class="arbor-launcher-kicker">Belajar · Memahami · Bertumbuh</p></div></div>
 <button class="arbor-learning-back" id="learningWorkspaceBackButton" type="button"><span aria-hidden="true">←</span> <span id="learningBackLabel">Kembali</span></button>
 </header>
-<div class="arbor-learning-welcome" id="learningWelcomeHero"><div><p class="arbor-learning-eyebrow">Ruang untuk bertumbuh</p><h2>Belajar. Memahami.<br/>Bertumbuh.</h2><p id="learningWorkspaceWelcome">Perpustakaan, pembelajaran visual, dan bimbingan dalam satu ruang.</p></div><div class="arbor-learning-character" id="learningCharacter" aria-hidden="true"></div></div>
-<div class="arbor-learning-section-heading"><h2 id="learningModulesTitle">Ruang Belajarmu</h2><button class="arbor-learning-home" data-learning-section="home" type="button">Beranda</button></div>
+<div class="arbor-learning-welcome" id="learningWelcomeHero"><p id="learningWorkspaceWelcome">Pilih ruang untuk mulai belajar.</p><div class="arbor-learning-character" id="learningCharacter" aria-hidden="true"></div></div>
+<div class="arbor-learning-section-heading"><h2 id="learningModulesTitle">Ruang belajarmu</h2><button class="arbor-learning-home" data-learning-section="home" type="button">Beranda</button></div>
 <nav aria-label="Menu Arbor Vitae Learning" class="arbor-learning-primary-nav">
-<button class="arbor-learning-nav-card" data-learning-section="encephalon" id="learningMenuEncephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small><span class="arbor-learning-access-badge is-public">Included</span><span class="arbor-learning-card-action">Jelajahi Perpustakaan <span aria-hidden="true">→</span></span></button>
-<button class="arbor-learning-nav-card" data-learning-section="area17" id="learningMenuArea17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small><span class="arbor-learning-access-badge is-public">Included</span><span class="arbor-learning-card-action">Buka Ruang Visual <span aria-hidden="true">→</span></span></button>
-<button class="arbor-learning-nav-card" data-learning-section="sinaps" id="learningMenuSinaps" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><circle cx="5" cy="6" r="3"/><circle cx="27" cy="6" r="3"/><circle cx="16" cy="28" r="2"/><path d="m7 8 5 5m13-5-5 5m-4 8v5"/></svg></span><strong>Ruang Sinaps</strong><small>Bimbingan Belajar Eksklusif</small><span class="arbor-learning-access-badge is-exclusive">Exclusive</span><span class="arbor-learning-card-action">Buka Ruang Sinaps <span aria-hidden="true">→</span></span></button>
+<button class="arbor-learning-nav-card" data-learning-section="encephalon" id="learningMenuEncephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small></button>
+<button class="arbor-learning-nav-card" data-learning-section="area17" id="learningMenuArea17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small></button>
+<button class="arbor-learning-nav-card" data-learning-section="neuroscribe" id="learningMenuNeuroScribe" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18 5H6v23h20V16M11 11h4m-4 6h3m-3 5h10M18 17l1-5L26 5l4 4-7 7-5 1Zm6-10 4 4"/></svg></span><strong>NeuroScribe</strong><small>Notes &amp; Ideas</small></button>
+<button class="arbor-learning-nav-card" data-learning-section="sinaps" id="learningMenuSinaps" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><circle cx="5" cy="6" r="3"/><circle cx="27" cy="6" r="3"/><circle cx="16" cy="28" r="2"/><path d="m7 8 5 5m13-5-5 5m-4 8v5"/></svg></span><strong>Ruang Sinaps</strong><small>Bimbingan Belajar Eksklusif</small></button>
+<button class="arbor-learning-nav-card" data-learning-section="neurometric" id="learningDashboardNeurometric" type="button" aria-describedby="learningNeuroMetricAccess"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 4v23h23M10 21v-5m6 5V11m6 10V6"/></svg></span><strong>NeuroMetric</strong><small>Perkembangan Belajar</small></button>
 </nav>
 <main class="arbor-learning-content" id="learningContent">
 <section class="arbor-learning-panel" data-learning-panel="home" id="learningHomePanel">
-<div class="arbor-learning-empty-icon" aria-hidden="true">✦</div><div><p class="arbor-learning-eyebrow">Mulai dari rasa ingin tahu</p><h2>Ruang belajar sedang disiapkan</h2><p>Encephalon dan Area 17 termasuk dalam akses Arbor Vitae aktif. Bimbingan eksklusif tersedia melalui Ruang Sinaps.</p></div>
+<div><h2 tabindex="-1">Tentang ruang belajar</h2><p>Koleksi bacaan, materi visual, dan editor catatan sedang disiapkan. Buka setiap ruang untuk melihat ketersediaannya.</p><p>Area Bimbel dan NeuroMetric berada dalam Ruang Sinaps. <span id="learningNeuroMetricAccess">Akses Ruang Sinaps</span>.</p></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" id="learningEncephalonPanel">
-<p class="arbor-learning-eyebrow">General Library</p><h2 tabindex="-1">Encephalon</h2><div class="arbor-learning-empty"><span class="arbor-learning-empty-icon" aria-hidden="true">▤</span><span class="arbor-learning-state-label">Sedang Disiapkan</span><p>Perpustakaan pembelajaran Arbor Vitae sedang disiapkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
+<header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow">General Library</p><h2 tabindex="-1">Encephalon</h2></div><span class="arbor-learning-state-label">Koleksi sedang disiapkan</span></header>
+<div class="arbor-learning-catalog" aria-label="Koleksi buku dan PDF"><div class="arbor-learning-empty"><h3>Belum ada bacaan tersedia</h3><p>Buku dan PDF akan tampil di sini setelah materi diterbitkan, dengan pencarian menurut mata pelajaran dan kategori.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="area17" id="learningArea17Panel">
-<p class="arbor-learning-eyebrow">Visual Learning</p><h2 tabindex="-1">Area 17</h2><div class="arbor-learning-empty"><span class="arbor-learning-empty-icon" aria-hidden="true">▷</span><span class="arbor-learning-state-label">Sedang Disiapkan</span><p>Ruang pembelajaran visual sedang disiapkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
+<header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
+<div class="arbor-learning-media-grid" aria-label="Koleksi pembelajaran visual"><div class="arbor-learning-empty"><h3>Belum ada materi visual tersedia</h3><p>Video pembelajaran dan materi visual akan tampil di sini setelah diterbitkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div></div>
+</section>
+<section class="arbor-learning-panel hidden" data-learning-panel="neuroscribe" id="learningNeuroScribePanel">
+<header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow">Notes &amp; Ideas</p><h2 tabindex="-1">NeuroScribe</h2></div><span class="arbor-learning-state-label">Editor sedang disiapkan</span></header>
+<div class="arbor-learning-empty"><h3>Ruang untuk catatan dan ide</h3><p>Editor catatan belum tersedia. Anda belum dapat menulis atau menyimpan catatan di ruang ini.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="sinaps" id="learningSinapsPanel">
 <p class="arbor-learning-eyebrow">Bimbingan Belajar Eksklusif</p><h2 tabindex="-1">Ruang Sinaps</h2>
@@ -337,10 +346,10 @@
 <p class="arbor-learning-eyebrow">Ruang Sinaps</p><h2 tabindex="-1">Area Bimbel</h2><div class="arbor-learning-empty"><span class="arbor-learning-state-label">Sedang Disiapkan</span><p>Area bimbingan belajar sedang disiapkan.</p><button class="button" data-learning-section="sinaps" type="button">Kembali ke Ruang Sinaps</button></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="neurometric" id="learningNeurometricPanel">
-<p class="arbor-learning-eyebrow">Perkembangan Belajar</p><h2 tabindex="-1">NeuroMetric</h2><div class="arbor-learning-empty"><span class="arbor-learning-empty-icon" aria-hidden="true">⌁</span><span class="arbor-learning-state-label">Sedang Disiapkan</span><p>Ringkasan perkembangan belajar akan tersedia di sini.</p><button class="button" data-learning-section="sinaps" type="button">Kembali ke Ruang Sinaps</button></div>
+<p class="arbor-learning-eyebrow">Perkembangan Belajar</p><h2 tabindex="-1">NeuroMetric</h2><div class="arbor-learning-empty"><h3>Belum ada data perkembangan</h3><p>Ringkasan belajar belum tersedia. Progres akan tampil setelah pencatatan aktivitas belajar tersedia.</p><button class="button" data-learning-section="sinaps" type="button">Kembali ke Ruang Sinaps</button></div>
 </section>
 </main>
-<footer class="arbor-learning-footer-actions">Arbor Vitae · Personal Intelligence Ecosystem</footer>
+<footer class="arbor-learning-footer-actions">Arbor Vitae · Learning Workspace</footer>
 </div>
 </section>
 <section class="center-screen forgot-password-screen hidden" id="forgotPasswordView">
@@ -2339,7 +2348,7 @@
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>

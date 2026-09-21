@@ -33,3 +33,19 @@ If an anti-slop recommendation conflicts with verified ACMS behavior or a Founde
 
 Installed source: `miqdadbadjuber/anti-slop` release `v3.2.11`, upstream commit `eece033d2727b1357a996d02e3633b5f8cdffdf2`, MIT License.
 <!-- antislop:end -->
+
+<!-- arbor-learning-reference:start -->
+## Arbor Vitae Learning UI reference
+
+For any task that changes the Arbor Vitae Learning dashboard, module navigation, Learning card layout, responsive Learning UI, or adds Learning modules:
+
+1. Read `docs/ARBOR_VITAE_LEARNING_UI_REFERENCE.md` before implementation.
+2. Treat `https://github.com/ruang-belajar/ruang-belajar.github.io` as an approved **layout/interaction reference only**, not as official Ruangguru source code or branding.
+3. Preserve existing Learning IDs, `data-learning-section`, auth/access gates, Ruang Sinaps activation, and history/back behavior unless the Founder explicitly approves a contract change.
+4. Rebuild the approved compact card-grid pattern natively in Arbor Vitae HTML/CSS/JavaScript.
+5. Do not add Tailwind, Flowbite, Font Awesome, or other UI dependencies just to reproduce the reference unless Founder approval explicitly permits it.
+6. Current/planned Learning identities include Encephalon, Area 17, NeuroScribe — Notes & Ideas, Ruang Sinaps, and NeuroMetric.
+
+This reference supplements, and never overrides, the ACMS precedence and safeguards above.
+<!-- arbor-learning-reference:end -->
+

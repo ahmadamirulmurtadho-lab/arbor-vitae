@@ -104,6 +104,24 @@ jobs:
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
 
+      - name: Learning browser regression setup
+        run: |
+          npm install --prefix "$RUNNER_TEMP/learning-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/learning-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Learning dashboard browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
+
+      - name: Preserve Learning browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: learning-dashboard-016-browser
+          path: qa-local/
+          if-no-files-found: ignore
+
       - name: Wrangler production dry-run
         run: npm run dry-run
 
@@ -164,4 +182,11 @@ jobs:
           set -euo pipefail
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "$LIVE_URL" -o /tmp/arbor-vitae-live.html
           grep -qi "Arbor Vitae" /tmp/arbor-vitae-live.html
-          echo "Production endpoint responded and Arbor Vitae marker was found."
+          grep -q 'learningMenuNeuroScribe' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-learning-dashboard.css?v=1.1.7-learning-dashboard-016' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.1.7-learning-dashboard-016" -o /tmp/arbor-learning-live.css
+          grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=016" -o /tmp/arbor-learning-live.js
+          grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
+          node --check /tmp/arbor-learning-live.js
+          echo "Production HTML, Learning dashboard CSS and JavaScript responded with release markers; JavaScript syntax passed."

@@ -1,3 +1,17 @@
+# ARBOR VITAE PROJECT STATE — LEARNING DASHBOARD 016
+
+Updated: 2026-09-21. Parent: `44430e6cf1cbc10bb98a026d846033daa818afc5`.
+
+Current source contract: login -> active Arbor Vitae access -> launcher -> Learning. Learning uses the existing session. Ruang Sinaps keeps its exclusive entitlement; Area Bimbel and NeuroMetric remain its children. NeuroMetric also has a guarded dashboard shortcut. NeuroScribe now has an incremental route and an honest availability panel. Encephalon and Area 17 are prepared workspaces without new content backends.
+
+The compact dashboard preserves independent launcher, payment gate and Learning DOM surfaces established by HOTFIX AUTH-POSTLOGIN-015. The existing Learning/history router remains the canonical owner.
+
+Local regression and browser fixtures PASS. Deployment is not asserted by this source snapshot: use the exact GitHub Actions run and [release record](LEARNING_DASHBOARD_016_RELEASE.md).
+
+Everything below is historical. In particular, the older public Learning policy is superseded by current source and Founder instructions.
+
+---
+
 # ARBOR VITAE PROJECT STATE — ACCOUNT REGISTRATION 010
 
 STATE VERSION: ARBOR-VITAE-BETA-ACCOUNT-REGISTRATION-010

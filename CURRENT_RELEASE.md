@@ -1,4 +1,19 @@
-# CURRENT DEVELOPMENT CANDIDATE: FINANCE PLANNING 003
+# CURRENT DEVELOPMENT CANDIDATE: LEARNING DASHBOARD 016
+
+- Date: 2026-09-21
+- Build: ARBOR-VITAE-LEARNING-DASHBOARD-016-20260921
+- Production parent: `44430e6cf1cbc10bb98a026d846033daa818afc5` (AUTH-POSTLOGIN-015).
+- Branch: `feature/learning-dashboard-016`.
+- Status at authoring: local core regression, browser regression and Wrangler dry-run PASS; GitHub CI, merge and production validation pending.
+- Release evidence and rollback: [Learning Dashboard 016](docs/LEARNING_DASHBOARD_016_RELEASE.md).
+- No database migration, auth provider, RLS, payment or deployment target change.
+- Learning requires an authenticated account with active Arbor Vitae access. Ruang Sinaps, Area Bimbel and NeuroMetric retain the separate Sinaps entitlement.
+
+The entries below are historical snapshots, not current release gates or deployment evidence.
+
+---
+
+# HISTORICAL DEVELOPMENT CANDIDATE: FINANCE PLANNING 003
 
 - Date: 2026-09-21
 - Build: ARBOR-VITAE-FINANCE-PLANNING-003-20260921
