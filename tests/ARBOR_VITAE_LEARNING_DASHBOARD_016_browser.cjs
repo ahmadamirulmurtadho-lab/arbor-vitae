@@ -158,7 +158,7 @@ const records=[];
         assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
       }
       record('Learning surface remains readable under all launcher appearances');
-      await page.locator('#learningMenuNeuroScribe').click();await page.reload();await visible('launcherView');record('refresh restores session through existing launcher gate');
+      await page.locator('#learningMenuNeuroScribe').click();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await visible('launcherView');record('refresh restores session through existing launcher gate');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
