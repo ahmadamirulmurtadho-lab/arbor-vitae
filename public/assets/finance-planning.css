@@ -1,4 +1,4 @@
-/* Arbor Vitae Finance Planning 001 — additive, scoped styles only */
+/* Arbor Vitae Finance Planning 003: scoped planning and reconciliation surfaces. */
 .finance-planning-panel{
   margin-top:12px;
   padding:12px;
@@ -106,4 +106,122 @@
 }
 @media print{
   .finance-planning-panel,.finance-planning-dashboard,.finance-evaluation-strip{display:none!important}
+}
+
+.finance-deficit-notifications{
+  display:grid;
+  gap:8px;
+  margin:0 0 12px;
+}
+.finance-deficit-notifications[hidden]{display:none!important}
+.finance-deficit-notice{
+  width:100%;
+  min-height:48px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  padding:10px 12px;
+  text-align:left;
+  color:inherit;
+  background:color-mix(in srgb,var(--danger,#b42318) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--danger,#b42318) 40%,currentColor 10%);
+  border-radius:10px;
+  cursor:pointer;
+}
+.finance-deficit-notice > span:first-child{display:grid;gap:3px;min-width:0}
+.finance-deficit-notice strong{font-size:.9rem}
+.finance-deficit-notice small{font-size:.78rem;opacity:.8}
+.finance-deficit-notice-action{
+  flex:0 0 auto;
+  font-size:.78rem;
+  font-weight:700;
+}
+.finance-deficit-notice:hover{
+  background:color-mix(in srgb,var(--danger,#b42318) 13%,transparent);
+}
+.finance-deficit-notice:focus-visible,
+.finance-planning-editor-card button:focus-visible,
+.finance-planning-editor-card input:focus-visible,
+.finance-planning-editor-card select:focus-visible,
+.finance-reconciliation-card button:focus-visible,
+.finance-reconciliation-card input:focus-visible,
+.finance-reconciliation-card select:focus-visible,
+.finance-reconciliation-card textarea:focus-visible{
+  outline:3px solid color-mix(in srgb,currentColor 68%,transparent);
+  outline-offset:2px;
+}
+.finance-planning-editor-card,
+.finance-reconciliation-card{
+  width:min(760px,calc(100vw - 28px));
+  max-height:min(88vh,780px);
+  overflow:auto;
+  color:inherit;
+}
+.finance-planning-editor-form,
+.finance-reconciliation-form{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.finance-reconciliation-reason{grid-column:1/-1}
+.finance-reconciliation-reason textarea{
+  width:100%;
+  min-height:88px;
+  resize:vertical;
+}
+.finance-planning-modal-summary,
+.finance-reconciliation-summary{
+  margin-top:14px;
+  grid-column:auto;
+}
+.finance-reconciliation-shortcuts{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.finance-reconciliation-history{
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);
+}
+.finance-reconciliation-history h3{
+  margin:0 0 8px;
+  font-size:.92rem;
+}
+.finance-reconciliation-history-row{
+  display:grid;
+  grid-template-columns:auto auto minmax(0,1fr);
+  gap:10px;
+  align-items:baseline;
+  padding:7px 0;
+  border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent);
+}
+.finance-reconciliation-history-row span,
+.finance-reconciliation-history-row small{font-size:.76rem;opacity:.75}
+.finance-reconciliation-history-row small{overflow-wrap:anywhere}
+.finance-reconciliation-empty,
+.finance-planning-editor-empty{
+  margin:8px 0;
+  font-size:.82rem;
+  opacity:.75;
+}
+@media (max-width:700px){
+  .finance-deficit-notice{align-items:flex-start;flex-direction:column}
+  .finance-deficit-notice-action{white-space:normal}
+  .finance-planning-editor-form,
+  .finance-reconciliation-form{grid-template-columns:1fr}
+  .finance-reconciliation-reason{grid-column:auto}
+  .finance-reconciliation-history-row{grid-template-columns:1fr;gap:2px}
+  .finance-planning-editor-card,
+  .finance-reconciliation-card{width:min(100%,calc(100vw - 16px));max-height:92vh}
+  .finance-reconciliation-shortcuts .button,
+  .finance-planning-editor-card .modal-actions .button,
+  .finance-reconciliation-card .modal-actions .button{min-height:44px}
+}
+@media print{
+  .finance-deficit-notifications,
+  #financePlanningEditorModal,
+  #financeReconciliationModal{display:none!important}
 }
