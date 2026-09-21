@@ -52,13 +52,21 @@ jobs:
             exit 1
           fi
 
-      - name: Oversized-file guard
+      - name: Oversized tracked-file guard
         shell: bash
         run: |
           set -euo pipefail
-          oversized="$(find . -type f -size +95M -not -path './.git/*' -print)"
+          oversized="$(
+            git ls-files -z |
+            while IFS= read -r -d '' file; do
+              size="$(stat -c%s "$file")"
+              if [ "$size" -gt 99614720 ]; then
+                printf '%s (%s bytes)\n' "$file" "$size"
+              fi
+            done
+          )"
           if [ -n "$oversized" ]; then
-            echo "::error::Files larger than 95 MB detected:"
+            echo "::error::Tracked files larger than 95 MB detected:"
             echo "$oversized"
             exit 1
           fi
