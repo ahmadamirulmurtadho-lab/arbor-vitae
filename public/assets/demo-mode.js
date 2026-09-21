@@ -29,8 +29,8 @@
     const userId = DEMO_USER_ID;
 
     const accounts = [
-      { id: id(1), user_id: userId, name: 'Bank Jago', kind: 'cash', opening_balance: 0, icon_key: 'jago', custom_logo_path: null, sort_order: 10, active: true },
-      { id: id(2), user_id: userId, name: 'BCA', kind: 'cash', opening_balance: 0, icon_key: 'bca', custom_logo_path: null, sort_order: 20, active: true },
+      { id: id(1), user_id: userId, name: 'Bank Jago', kind: 'cash', planning_mode: 'budget', opening_balance: 0, icon_key: 'jago', custom_logo_path: null, sort_order: 10, active: true },
+      { id: id(2), user_id: userId, name: 'BCA', kind: 'cash', planning_mode: 'budget', opening_balance: 0, icon_key: 'bca', custom_logo_path: null, sort_order: 20, active: true },
       { id: id(3), user_id: userId, name: 'ShopeePay', kind: 'cash', opening_balance: 0, icon_key: 'shopeepay', custom_logo_path: null, sort_order: 30, active: true },
       { id: id(4), user_id: userId, name: 'Stockbit', kind: 'investment', opening_balance: 0, icon_key: 'stockbit', custom_logo_path: null, sort_order: 40, active: true },
       { id: id(5), user_id: userId, name: 'Uang Tunai', kind: 'cash', opening_balance: 0, icon_key: 'cash', custom_logo_path: null, sort_order: 50, active: true }
@@ -163,6 +163,11 @@
       { id: id(502), user_id: userId, period_start: current.start, period_end: current.end, start: current.start, end: current.end, nextStart: current.nextStart, is_active: true, status: 'draft', created_at: stamp(current.start), updated_at: stamp(current.start) }
     ];
 
+    const treasuryPlans = [
+      { id: id(550), user_id: userId, account_id: accounts[0].id, period_start: current.start, budget_amount: 1800000, budget_is_set: true, potential_income_amount: 650000, potential_income_is_set: true, created_at: stamp(current.start), updated_at: stamp(current.start) },
+      { id: id(551), user_id: userId, account_id: accounts[1].id, period_start: current.start, budget_amount: 1200000, budget_is_set: true, potential_income_amount: 0, potential_income_is_set: true, created_at: stamp(current.start), updated_at: stamp(current.start) }
+    ];
+
     const txClassifications = txs.filter((tx) => tx.category_id).map((tx, index) => {
       const category = categories.find((row) => row.id === tx.category_id);
       const policy = categoryPolicy[category?.name] || ['Konsumtif', 'Ideal'];
@@ -191,6 +196,7 @@
         acms_recurring_transfers: recurring,
         acms_period_balances: periodBalances,
         acms_periods: periods,
+        acms_treasury_plans: treasuryPlans,
         acms_transactions: txs,
         acms_spending_characters: characters,
         acms_planning_statuses: planning,

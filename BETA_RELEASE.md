@@ -1,3 +1,13 @@
+# Arbor Vitae Beta Candidate — Finance Planning 001
+
+Current build: ARBOR-VITAE-FINANCE-PLANNING-001-20260921.
+Parent: Learning Experience 011 at commit `8c895adf8d590b7ed8875d8fa9e816dbae9e2c9d`.
+Status: CODED / STATIC REGRESSION PASS / NEON TEMP-MIGRATION PASS / PRODUCTION MIGRATION PENDING / NOT YET DEPLOYED.
+
+Finance Planning 001 adds an incremental owner-blind Budget / Non-Budget planning layer to existing Treasury objects without creating a nested Kantong entity. Dynamic Budget is derived; Potential Income is planning-only in this version.
+
+---
+
 # Arbor Vitae Beta Candidate — Learning Experience 011
 
 Current build: ARBOR-VITAE-BETA-LEARNING-EXPERIENCE-011-20260917.
