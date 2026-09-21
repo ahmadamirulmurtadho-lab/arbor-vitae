@@ -20,6 +20,7 @@
     ["cashflow.read","CASHFLOW","READ","finance.get_cashflow_summary","finance_get_cashflow_summary","A","none","READ_DEMO_RUNTIME","active","ACMSDashboardHotfix7H"],
     ["equity.read","EQUITY","READ","finance.get_equity_summary","finance_get_equity_summary","A","none","READ_DEMO_RUNTIME","active","ACMSDashboardHotfix7I"],
     ["finance.query","FINANCE","READ","finance.query","finance_query","A","none","READ_DEMO_RUNTIME","active","ACMSCompanionFinanceQuery"],
+    ["finance.planning.read","FINANCE","READ","finance.get_planning","finance_get_planning","A","none","READ_DEMO_RUNTIME","active","ACMS_FINANCE_PLANNING.getPlanningSnapshot"],
     ["page.context","NAVIGATION","READ","page.get_context","page_get_context","A","none","READ_DEMO_RUNTIME","active","ACMSCompanionPageContext"],
     ["chart.current_context","CHART","READ","chart.get_current_context","chart_get_current_context","A","none","READ_DEMO_RUNTIME","active","ACMSCompanionPageContext"],
     ["chart.analyze_current","CHART","ANALYZE","chart.analyze_current","chart_analyze_current","A","none","READ_DEMO_RUNTIME","active","ACMSCompanionPageContext"],
@@ -46,6 +47,7 @@
     ["treasury.create","TREASURY","CREATE","treasury.create","treasury_create","C","execute_if_complete","SANDBOX_WRITE","active","ACMS_APP_BRIDGE.createTreasuryCanonical"],
     ["balance.opening.set","BALANCE","UPDATE","balance.set_opening","balance_set_opening","C","execute_if_complete","SANDBOX_WRITE","active","ACMS_APP_BRIDGE.setOpeningBalanceCanonical"],
     ["balance.actual.set","BALANCE","UPDATE","balance.set_actual","balance_set_actual","C","execute_if_complete","SANDBOX_WRITE","active","ACMS_APP_BRIDGE.setActualBalanceCanonical"],
+    ["finance.planning.set","FINANCE","UPDATE","finance.planning.set","finance_planning_set","C","execute_if_complete","SANDBOX_WRITE","active","ACMS_FINANCE_PLANNING.savePlan"],
     ["calendar.create","CALENDAR","CREATE","calendar.create_event","calendar_create_event","C","execute_if_complete","SANDBOX_WRITE","active","ACMSFocusCalendar.createEventCanonical"],
     ["reminder.create","REMINDER","CREATE","reminder.create","reminder_create","C","execute_if_complete","SANDBOX_WRITE","active","ACMSFocusCalendar.createEventCanonical"],
 
