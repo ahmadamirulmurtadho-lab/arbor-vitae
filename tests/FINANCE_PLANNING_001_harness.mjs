@@ -8,6 +8,7 @@ const read=(p)=>fs.readFileSync(path.join(root,p),"utf8");
 const sql=read("database/ACMS_FINANCE_PLANNING_001.sql");
 const privacy=read("public/assets/privacy-vault.js");
 const moduleJs=read("public/assets/finance-planning.js");
+const style=read("public/assets/finance-planning.css");
 const index=read("public/index.html");
 const demo=read("public/assets/demo-mode.js");
 
@@ -34,7 +35,12 @@ check("finance module is loaded after app.js",()=>{
   const plan=index.indexOf("./assets/finance-planning.js");
   assert.ok(app>=0&&plan>app);
 });
-check("finance planning stylesheet is present",()=>assert.match(index,/\.\/assets\/finance-planning\.css\?v=fin-plan-001/));
+check("finance planning stylesheet is present",()=>assert.match(index,/\.\/assets\/finance-planning\.css\?v=fin-plan-001-theme-002/));
+check("finance planning panel inherits active theme instead of forcing white",()=>{
+  assert.doesNotMatch(style,/--panel-bg\s*,\s*#ffffff/i);
+  assert.doesNotMatch(style,/background:[^;]*#ffffff/i);
+  assert.match(style,/\.finance-planning-panel\{[\s\S]*?color:inherit;[\s\S]*?background:transparent;[\s\S]*?currentColor 4%/);
+});
 check("demo dataset includes planning table",()=>assert.match(demo,/acms_treasury_plans:\s*treasuryPlans/));
 
 console.log(`FINANCE_PLANNING_001_HARNESS_PASS ${checks.length}/${checks.length}`);
