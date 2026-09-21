@@ -164,6 +164,7 @@ const records=[];
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
       if(width===390){
+        await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
         await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
         await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#learningBottomCompanion').click();await visible('appView');
         await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.getAttribute('aria-hidden')==='false');record('Companion bottom action opens existing Companion workspace');
