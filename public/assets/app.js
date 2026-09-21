@@ -543,6 +543,7 @@
     if(mode==="none")return true;
     if(mode==="replace")return writeArborNavigation(screen,{mode:"replace"});
     if(screen==="learningActivation"&&current?.screen==="learning")return writeArborNavigation(screen,{mode:"push"});
+    if(screen==="acms"&&current?.screen==="learning"&&mode==="push")return writeArborNavigation(screen,{mode:"push"});
     if(current?.screen==="launcher"||(screen==="learning"&&current?.screen==="login"))return writeArborNavigation(screen,{mode:"push"});
     return writeArborNavigation(screen,{mode:"replace"});
   }
