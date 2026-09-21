@@ -711,7 +711,8 @@
       blocks.push({id,name,active:true,order:Number.isFinite(Number(input.order))?Number(input.order):(index+1)*10,subjects});
     }
     blocks.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
-    return blocks.length?{version:LEARNING_CATALOG_CLIENT_VERSION,updated_at:typeof source.updated_at==="string"?source.updated_at:null,blocks}:fallbackLearningCatalog();
+    const validServerCatalog=source.version===LEARNING_CATALOG_CLIENT_VERSION&&Array.isArray(source.blocks);
+    return validServerCatalog?{version:LEARNING_CATALOG_CLIENT_VERSION,updated_at:typeof source.updated_at==="string"?source.updated_at:null,blocks}:fallbackLearningCatalog();
   }
   function learningBlockPreferenceKey(){return "arbor-vitae.learning.block.v1:"+(state.user?.id||"guest");}
   function readLearningBlockPreference(){try{return localStorage.getItem(learningBlockPreferenceKey())||"";}catch{return "";}}
