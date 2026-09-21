@@ -1527,6 +1527,80 @@ async function handleAccessRegister(request,env){
 const LEARNING_TOKEN_VERSION="arbor-vitae.learning-token.v1";
 const LEARNING_ACCESS_VERSION="arbor-vitae.learning-access.v1";
 const LEARNING_TOKEN_STATUS=Object.freeze(new Set(["ACTIVE","CLAIMED","USED","REVOKED"]));
+const LEARNING_CATALOG_VERSION="arbor-vitae.learning-catalog.v1";
+const LEARNING_CATALOG_KEY="__learning/catalog/catalog.json";
+const LEARNING_CATALOG_MAX_BLOCKS=80;
+const LEARNING_CATALOG_MAX_SUBJECTS_PER_BLOCK=80;
+const LEARNING_CATALOG_SEED=Object.freeze([
+  ["foundation-medicine-1","Foundation Medicine I",10],
+  ["foundation-medicine-2","Foundation Medicine II",20],
+  ["foundation-medicine-3","Foundation Medicine III",30],
+  ["foundation-medicine-4","Foundation Medicine IV",40],
+  ["foundation-medicine-5","Foundation Medicine V",50],
+  ["cnd-1","CnD 1",60],
+  ["cnd-2","CnD 2",70],
+  ["cnd-3","CnD 3",80],
+  ["cnd-4","CnD 4",90]
+]);
+function learningCatalogId(value,prefix="item"){
+  const raw=String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80);
+  return raw||`${prefix}-${crypto.randomUUID().slice(0,8)}`;
+}
+function defaultLearningCatalog(){
+  return {version:LEARNING_CATALOG_VERSION,updated_at:null,blocks:LEARNING_CATALOG_SEED.map(([id,name,order])=>({id,name,active:true,order,subjects:[]}))};
+}
+function cleanLearningCatalog(value,{includeInactive=true}={}){
+  const source=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+  const seenBlocks=new Set();
+  const blocks=[];
+  for(const [index,input] of (Array.isArray(source.blocks)?source.blocks:[]).slice(0,LEARNING_CATALOG_MAX_BLOCKS).entries()){
+    if(!input||typeof input!=="object"||Array.isArray(input))continue;
+    let id=learningCatalogId(input.id||input.name,"block");
+    if(seenBlocks.has(id))id=`${id}-${index+1}`;
+    seenBlocks.add(id);
+    const name=String(input.name||"").replace(/\s+/g," ").trim().slice(0,100);if(!name)continue;
+    const active=input.active!==false,order=Number.isFinite(Number(input.order))?Math.max(0,Math.min(100000,Math.round(Number(input.order)))):(index+1)*10;
+    const seenSubjects=new Set(),subjects=[];
+    for(const [subjectIndex,subjectInput] of (Array.isArray(input.subjects)?input.subjects:[]).slice(0,LEARNING_CATALOG_MAX_SUBJECTS_PER_BLOCK).entries()){
+      if(!subjectInput||typeof subjectInput!=="object"||Array.isArray(subjectInput))continue;
+      let subjectId=learningCatalogId(subjectInput.id||subjectInput.name,"subject");
+      if(seenSubjects.has(subjectId))subjectId=`${subjectId}-${subjectIndex+1}`;
+      seenSubjects.add(subjectId);
+      const subjectName=String(subjectInput.name||"").replace(/\s+/g," ").trim().slice(0,100);if(!subjectName)continue;
+      const subjectActive=subjectInput.active!==false,subjectOrder=Number.isFinite(Number(subjectInput.order))?Math.max(0,Math.min(100000,Math.round(Number(subjectInput.order)))):(subjectIndex+1)*10;
+      if(includeInactive||subjectActive)subjects.push({id:subjectId,name:subjectName,active:subjectActive,order:subjectOrder});
+    }
+    subjects.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
+    if(includeInactive||active)blocks.push({id,name,active,order,subjects});
+  }
+  blocks.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
+  return {version:LEARNING_CATALOG_VERSION,updated_at:typeof source.updated_at==="string"?source.updated_at.slice(0,40):null,blocks};
+}
+async function readLearningCatalog(env,{includeInactive=true}={}){
+  if(!env.ACMS_USER_ASSETS)throw Object.assign(new Error("LEARNING_STORE_UNAVAILABLE"),{code:"LEARNING_STORE_UNAVAILABLE"});
+  const object=await env.ACMS_USER_ASSETS.get(LEARNING_CATALOG_KEY);
+  if(!object)return cleanLearningCatalog(defaultLearningCatalog(),{includeInactive});
+  try{return cleanLearningCatalog(JSON.parse(await object.text()),{includeInactive});}
+  catch{return cleanLearningCatalog(defaultLearningCatalog(),{includeInactive});}
+}
+async function writeLearningCatalog(env,value,{actorUserId,expectedUpdatedAt=undefined}={}){
+  if(!env.ACMS_USER_ASSETS)throw Object.assign(new Error("LEARNING_STORE_UNAVAILABLE"),{code:"LEARNING_STORE_UNAVAILABLE"});
+  const current=await readLearningCatalog(env,{includeInactive:true});
+  if(expectedUpdatedAt!==undefined&&String(current.updated_at||"")!==String(expectedUpdatedAt||""))throw Object.assign(new Error("LEARNING_CATALOG_CONFLICT"),{code:"LEARNING_CATALOG_CONFLICT"});
+  const next=cleanLearningCatalog(value,{includeInactive:true});next.updated_at=new Date().toISOString();
+  await env.ACMS_USER_ASSETS.put(LEARNING_CATALOG_KEY,JSON.stringify(next,null,2),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{record_type:"learning_catalog",version:LEARNING_CATALOG_VERSION,actor_user_id:String(actorUserId||"")}});
+  return next;
+}
+async function handleLearningCatalog(request,env){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka katalog Learning.",403);
+    return json({ok:true,version:LEARNING_CATALOG_VERSION,catalog:await readLearningCatalog(env,{includeInactive:false})},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return fail("LEARNING_CATALOG_UNAVAILABLE","Katalog Learning belum dapat dimuat.",503);}
+}
+
 function learningTokenKey(tokenHash){return `__learning/tokens/${String(tokenHash||"")}.json`;}
 function learningAuditKey(action){return `__system_maintainer/audit/learning/${Date.now()}-${String(action||"ACTION").toLowerCase()}-${crypto.randomUUID()}.json`;}
 function cleanLearningStudentName(value){return String(value||"").replace(/\s+/g," ").trim().slice(0,120);}
@@ -1608,10 +1682,16 @@ async function handleMaintainerLearning(request,env){
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
   if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan Learning belum tersedia.",503);
   const unlock=await validateMaintainerUnlock(request,env,auth);if(!unlock.ok)return unlock.error;
-  if(request.method==="GET"){try{return json({ok:true,version:LEARNING_ACCESS_VERSION,...await listLearningAccounts(env)});}catch{return fail("LEARNING_STORE_UNAVAILABLE","Daftar Learning belum dapat dimuat.",503);}}
+  if(request.method==="GET"){try{const scope=String(new URL(request.url).searchParams.get("scope")||"").trim().toLowerCase();if(scope==="catalog")return json({ok:true,version:LEARNING_CATALOG_VERSION,catalog:await readLearningCatalog(env,{includeInactive:true})});return json({ok:true,version:LEARNING_ACCESS_VERSION,...await listLearningAccounts(env)});}catch{return fail("LEARNING_STORE_UNAVAILABLE","Data Learning belum dapat dimuat.",503);}}
   let body;try{body=await request.json();}catch{return fail("INVALID_ARGUMENT","Payload Learning tidak valid.",400);}
   const action=String(body?.action||"").trim().toUpperCase(),now=new Date().toISOString();
   try{
+    if(action==="SAVE_CATALOG"){
+      const expectedUpdatedAt=Object.prototype.hasOwnProperty.call(body||{},"expected_updated_at")?body.expected_updated_at:undefined;
+      const catalog=await writeLearningCatalog(env,body?.catalog,{actorUserId:auth.user.id,expectedUpdatedAt});
+      let auditLogged=false;try{await env.ACMS_USER_ASSETS.put(learningAuditKey("SAVE_CATALOG"),JSON.stringify({version:LEARNING_CATALOG_VERSION,action:"SAVE_CATALOG",changed_at:now,actor_user_id:String(auth.user.id),step_up_method:unlock.record.step_up_method,block_count:catalog.blocks.length}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});auditLogged=true;}catch{}
+      return json({ok:true,version:LEARNING_CATALOG_VERSION,action,catalog,audit_logged:auditLogged});
+    }
     if(action==="CREATE_TOKEN"){
       const months=Number(body?.duration_months),label=String(body?.label||"").trim().slice(0,120);if(!Number.isInteger(months)||months<1||months>60)return fail("INVALID_ARGUMENT","Masa token harus 1–60 bulan.",400);
       let rawToken="",record=null;for(let attempt=0;attempt<5;attempt+=1){rawToken=createLearningToken();const hash=await sha256Hex(rawToken);record={version:LEARNING_TOKEN_VERSION,token_id:crypto.randomUUID(),token_hash:hash,status:"ACTIVE",duration_months:months,label,created_at:now,created_by:String(auth.user.id),claimed_by:null,claimed_student_name:"",claimed_at:null,used_by:null,used_at:null,revoked_at:null,revoked_by:null};const written=await putLearningTokenRecord(env,record,{onlyIf:{etagDoesNotMatch:"*"}});if(written)break;record=null;}
@@ -1630,7 +1710,7 @@ async function handleMaintainerLearning(request,env){
     }else return fail("INVALID_ARGUMENT","Aksi Learning tidak didukung.",400);
     await env.ACMS_USER_ASSETS.put(learningAuditKey(action),JSON.stringify({version:LEARNING_ACCESS_VERSION,action,changed_at:now,actor_user_id:String(auth.user.id),target_user_id:target,step_up_method:unlock.record.step_up_method,learning:cleanLearningEntitlement(access.learning)}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
     return json({ok:true,version:LEARNING_ACCESS_VERSION,action,access:publicAccessState(access),audit_logged:true});
-  }catch(error){return fail("LEARNING_ADMIN_UNAVAILABLE","Perubahan Learning belum dapat disimpan.",503);}
+  }catch(error){if(error?.code==="LEARNING_CATALOG_CONFLICT")return fail("LEARNING_CATALOG_CONFLICT","Katalog Learning berubah di server. Muat ulang sebelum menyimpan lagi.",409);return fail("LEARNING_ADMIN_UNAVAILABLE","Perubahan Learning belum dapat disimpan.",503);}
 }
 
 const PAYMENT_CONFIG_VERSION="hcms.payment-config.v1";
@@ -3716,6 +3796,7 @@ export default {
     if (url.pathname === "/api/maintainer-shared-music") return handleMaintainerSharedMusic(request,env);
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
+    if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);
     if (url.pathname === "/api/payment/config") return handlePaymentConfig(request,env);
