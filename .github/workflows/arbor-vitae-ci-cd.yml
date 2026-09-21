@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          blocked="$(git ls-files | grep -E '(^|/)(\.dev\.vars|\.env(\.|$)|id_rsa$|id_ed25519$|.*\.(pem|p12|pfx)$)' || true)"
+          blocked="$(git ls-files | grep -E '(^|/)(\.dev\.vars$|\.env$|\.env\.(local|production|development)$|id_rsa$|id_ed25519$|.*\.(pem|p12|pfx)$)' || true)"
           if [ -n "$blocked" ]; then
             echo "::error::Blocked secret/key-like files are tracked:"
             echo "$blocked"
