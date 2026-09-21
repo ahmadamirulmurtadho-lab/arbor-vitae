@@ -150,8 +150,9 @@ const records=[];
       }
       await home();await page.locator('#learningDashboardNeurometric').click();await visible('learningNeurometricPanel');
       await page.goBack();await visible('learningSinapsPanel');await page.goBack();await visible('learningHomePanel');record('dashboard NeuroMetric preserves nested history');
-      await page.locator('#learningMenuEncephalon').click();await page.locator('#learningDashboardNeurometric').click();await visible('learningNeurometricPanel');
-      await home();record('nested Home unwinds exactly to Learning home');
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
+      await page.locator('#learningBottomSinaps').click();await visible('learningSinapsPanel');await page.locator('#learningMenuNeurometric').click();await visible('learningNeurometricPanel');
+      await home();record('sibling to Ruang Sinaps to NeuroMetric and Home navigation remain coherent');
       for(const appearance of ['feminina','masculina','museum']){
         await page.evaluate(name=>window.__learningQA.appearance(name),appearance);
         assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
