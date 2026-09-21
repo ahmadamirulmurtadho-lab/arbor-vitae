@@ -542,6 +542,7 @@
     if(current?.screen===screen)return true;
     if(mode==="none")return true;
     if(mode==="replace")return writeArborNavigation(screen,{mode:"replace"});
+    if(screen==="learningActivation"&&current?.screen==="learning")return writeArborNavigation(screen,{mode:"push"});
     if(current?.screen==="launcher"||(screen==="learning"&&current?.screen==="login"))return writeArborNavigation(screen,{mode:"push"});
     return writeArborNavigation(screen,{mode:"replace"});
   }
@@ -682,13 +683,15 @@
     catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
     finally{setButtonBusy(button,false);}
   }
-  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
+  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
   function syncLearningSinapsState(access=state.access||{}){
     const allowed=access?.services?.learning?.allowed===true,locked=el("learningSinapsLockedState"),unlocked=el("learningSinapsUnlockedState"),status=el("learningSinapsStatus"),welcome=el("learningSinapsWelcome"),entry=el("openLearningActivationButton");
     locked?.classList.toggle("hidden",allowed);unlocked?.classList.toggle("hidden",!allowed);
     if(status)status.textContent=state.user&&state.session?"Akses Ruang Sinaps belum aktif. Gunakan token yang diberikan Administrator.":"Masuk ke akun Arbor Vitae untuk mengakses Ruang Sinaps.";
     if(entry)entry.textContent=state.user&&state.session?"Aktifkan Ruang Sinaps":"Masuk ke Ruang Sinaps";
     if(welcome)welcome.textContent=`Akses Ruang Sinaps aktif${access?.services?.learning?.student_name?` untuk ${String(access.services.learning.student_name).slice(0,120)}`:""}.`;
+    const metricStatus=el("learningNeuroMetricAccess");
+    if(metricStatus)metricStatus.textContent=allowed?"Ruang Sinaps aktif":"Akses Ruang Sinaps";
     return allowed;
   }
   function renderLearningCharacter(){
@@ -711,12 +714,15 @@
     catch(error){reportError("arbor.learning.history",error);}
   }
   function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
-    const allowed=new Set(["home","encephalon","area17","sinaps","bimbel","neurometric"]);let next=allowed.has(section)?section:"home";
+    const allowed=new Set(["home","encephalon","area17","neuroscribe","sinaps","bimbel","neurometric"]);let next=allowed.has(section)?section:"home";
     const sinapsAllowed=state.access?.services?.learning?.allowed===true;
     if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
     const current=readArborNavigation();
     const nextLevel=next==="home"?0:["bimbel","neurometric"].includes(next)?2:1;
     if(historyMode==="auto"&&current?.screen==="learning"){
+      if(nextLevel===2&&current.learningLevel<2&&current.section!=="sinaps"){
+        writeLearningSectionHistory("sinaps",current.learningLevel===0?"push":"replace");
+      }
       if(nextLevel<current.learningLevel&&(next==="home"||next==="sinaps")){
         try{history.go(nextLevel-current.learningLevel);return state.learningSection;}catch(error){reportError("arbor.learning.parent",error);}
       }
@@ -733,7 +739,7 @@
     });
     const back=el("learningBackLabel");if(back)back.textContent=next==="home"?"Kembali":nextLevel===2?"Ruang Sinaps":"Beranda";
     syncLearningSinapsState();
-    if(focus&&next!=="home"){
+    if(focus){
       const heading=workspace?.querySelector('[data-learning-panel="'+next+'"] h2');
       heading?.focus({preventScroll:true});
     }

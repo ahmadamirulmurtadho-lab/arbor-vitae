@@ -1,0 +1,154 @@
+/* Local-only fixtures intercept every auth/API request; no customer account is used. */
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(__dirname, '..');
+const out = process.env.LEARNING_QA_OUTPUT || path.join(root, 'qa-local');
+const source = fs.readFileSync(path.join(root, 'public/assets/app.js'), 'utf8');
+const hook = `
+  let qaDataCalls=0,qaVaultCalls=0;
+  loadAllData=async()=>{qaDataCalls++;};
+  window.__learningQA={
+    learning:()=>openLearningWorkspace(),
+    section:(name)=>setLearningSection(name),
+    counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
+    mockVault:()=>{window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
+    appearance:(name)=>{state.launcherAppearance={background:name,anime:'off'};applyLauncherAppearance();}
+  };
+`;
+const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const server = http.createServer((req,res)=>{
+  const pathname = new URL(req.url,'http://localhost').pathname;
+  const file = path.join(root,'public',pathname==='/'?'index.html':pathname);
+  if(!file.startsWith(path.join(root,'public')+path.sep)){res.writeHead(403);return res.end();}
+  if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+  res.end(pathname==='/assets/app.js'?source.replace('  init();',hook+'\n  init();'):fs.readFileSync(file));
+});
+const user = {id:'00000000-0000-4000-8000-000000000016',email:'learning-qa@example.test',user_metadata:{}};
+const session = ()=>({access_token:'fixture-access',refresh_token:'fixture-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user});
+const records=[];
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--use-gl=angle','--use-angle=swiftshader']});
+  try{
+    for(const width of [360,390,430,768,1024,1440]){
+      const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+      let allowed=true,sinaps=false,administrator=false,statusFailure=false;
+      const errors=[],requests=[],missing=[];
+      const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,services:{acms:{allowed},learning:{allowed:sinaps}}});
+      await context.route('**/*',async route=>{
+        const req=route.request(),u=new URL(req.url());
+        const reply=(body,code=200)=>route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(body)});
+        if(u.pathname.startsWith('/auth/v1/')){
+          if(u.pathname==='/auth/v1/token')return req.postDataJSON()?.password==='wrong-password'?reply({error_code:'invalid_credentials',message:'Invalid login credentials'},400):reply(session());
+          if(u.pathname==='/auth/v1/logout')return route.fulfill({status:204});
+          return reply(user);
+        }
+        if(u.origin!==base)return route.abort();
+        if(u.pathname.startsWith('/api/')){
+          requests.push(u.pathname);
+          if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
+          if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
+          if(u.pathname==='/api/learning/activate'){
+            if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
+            sinaps=true;return reply({ok:true,access:access()},201);
+          }
+          return reply({ok:true,access:access(),items:[],tracks:[]});
+        }
+        return route.continue();
+      });
+      const page=await context.newPage();
+      page.setDefaultTimeout(10000);
+      page.on('pageerror',e=>errors.push(e.message));
+      page.on('response',r=>{if(r.status()===404)missing.push(new URL(r.url()).pathname);});
+      const visible=id=>page.locator('#'+id).waitFor({state:'visible'});
+      const record=name=>records.push({width,name,status:'PASS'});
+      const login=async(password='Local-fixture-password!')=>{
+        await visible('loginView');await page.locator('#loginEmail').fill(user.email);await page.locator('#loginPassword').fill(password);await page.locator('#loginButton').click();
+      };
+      const bounds=async(name)=>{
+        const problems=await page.locator('#learningWorkspaceView').evaluate(node=>{
+          const bad=[];
+          if(document.documentElement.scrollWidth>innerWidth)bad.push('page overflow');
+          for(const e of node.querySelectorAll('button,strong,small,h1,h2,h3,p')){
+            if(!e.getClientRects().length)continue;
+            const r=e.getBoundingClientRect();
+            if(r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1)bad.push({id:e.id||e.textContent.slice(0,40),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth,children:[...e.children].map(c=>({text:c.textContent,width:c.getBoundingClientRect().width,whiteSpace:getComputedStyle(c).whiteSpace}))});
+            if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))bad.push('small target '+e.id);
+          }
+          return bad;
+        });
+        if(problems.length)await page.screenshot({path:path.join(out,`failure-${width}.png`),fullPage:true});
+        assert.deepEqual(problems,[],name);record(name+' layout and touch targets');
+      };
+      const home=async()=>{await page.locator('.arbor-learning-home').click();await visible('learningHomePanel');};
+      await page.goto(base,{waitUntil:'load'});await visible('loginView');
+      assert.equal(await page.locator('#paymentGateView #launcherView,#paymentGateView #learningWorkspaceView,#launcherView #learningWorkspaceView').count(),0);
+      assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>n.parentElement.id),'acmsMainLandmark');
+      const ids=await page.evaluate(()=>Array.from(document.querySelectorAll('[id]'),n=>n.id));assert.equal(new Set(ids).size,ids.length);
+      await page.evaluate(()=>window.__learningQA.learning());await visible('loginView');record('anonymous Learning denied; independent DOM surfaces; unique IDs');
+      await login('wrong-password');await visible('loginError');record('invalid login remains at login');
+      await login();await visible('launcherView');record('active subscriber login renders launcher');
+      await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      assert.equal(await page.locator('.arbor-learning-primary-nav > button').count(),5);
+      const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
+      assert.equal(columns,width<390?2:width<600?3:width<960?4:5);
+      await bounds('home');await page.screenshot({path:path.join(out,`learning-home-${width}.png`),fullPage:true});
+      for(const [button,panel,section] of [['learningMenuEncephalon','learningEncephalonPanel','encephalon'],['learningMenuArea17','learningArea17Panel','area17'],['learningMenuNeuroScribe','learningNeuroScribePanel','neuroscribe']]){
+        await page.locator('#'+button).click();await visible(panel);
+        assert.equal(await page.locator('#'+button).getAttribute('aria-current'),'page');
+        assert.equal(await page.locator('#'+panel+' h2').evaluate(n=>n===document.activeElement),true);
+        await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
+      }
+      await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
+      await home();await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'learningMenuEncephalon');
+      assert.notEqual(await page.locator('#learningMenuEncephalon').evaluate(n=>getComputedStyle(n).outlineStyle),'none');record('keyboard Enter, Tab and focus-visible');
+      await page.locator('#learningDashboardNeurometric').click();await visible('learningSinapsLockedState');
+      assert.equal(await page.locator('#learningNeurometricPanel').isVisible(),false);record('NeuroMetric shortcut respects locked Sinaps');
+      await page.locator('#openLearningActivationButton').click();await visible('learningActivationView');
+      await page.locator('#learningActivationName').fill('Local QA');await page.locator('#learningActivationToken').fill('AVL-FAIL-FAIL-FAIL');
+      await page.locator('#learningActivationSubmitButton').click();await page.waitForFunction(()=>!document.getElementById('learningActivationSubmitButton').disabled);
+      assert.equal(await page.locator('#learningActivationView').isVisible(),true);record('invalid token stays locked with feedback');
+      await page.locator('#learningActivationBackButton').click();await visible('learningSinapsPanel');await home();
+      await page.locator('#learningMenuSinaps').click();await visible('learningSinapsLockedState');
+      await page.locator('#openLearningActivationButton').click();await visible('learningActivationView');
+      await page.locator('#learningActivationToken').fill('AVL-TEST-TEST-TEST');await page.locator('#learningActivationSubmitButton').click();
+      await visible('learningSinapsUnlockedState');record('valid fixture token uses existing activation endpoint and returns to Sinaps');
+      for(const [button,panel] of [['learningMenuBimbel','learningBimbelPanel'],['learningMenuNeurometric','learningNeurometricPanel']]){
+        await page.locator('#'+button).click();await visible(panel);await bounds(panel);
+        await page.locator('#learningWorkspaceBackButton').click();await visible('learningSinapsPanel');record(button+' opens and back restores Sinaps');
+      }
+      await home();await page.locator('#learningDashboardNeurometric').click();await visible('learningNeurometricPanel');
+      await page.goBack();await visible('learningSinapsPanel');await page.goBack();await visible('learningHomePanel');record('dashboard NeuroMetric preserves nested history');
+      await page.locator('#learningMenuEncephalon').click();await page.locator('#learningDashboardNeurometric').click();await visible('learningNeurometricPanel');
+      await home();record('nested Home unwinds exactly to Learning home');
+      for(const appearance of ['feminina','masculina','museum']){
+        await page.evaluate(name=>window.__learningQA.appearance(name),appearance);
+        assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
+      }
+      record('Learning surface remains readable under all launcher appearances');
+      await page.locator('#learningMenuNeuroScribe').click();await page.reload();await visible('launcherView');record('refresh restores session through existing launcher gate');
+      await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
+      await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
+      assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
+      await page.reload();await visible('launcherView');await page.locator('#launcherLogoutButton').click();await visible('loginView');record('logout clears authenticated surface');
+      administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');record('admin login and Learning entry');
+      allowed=false;await page.goBack();await visible('paymentGateView');await page.goForward();await visible('paymentGateView');
+      await page.reload();await visible('paymentGateView');record('inactive session: back, forward and refresh stay gated');
+      await page.locator('#paymentGateLogoutButton').click();await visible('loginView');
+      await login();await visible('paymentGateView');record('inactive login blocks launcher');
+      allowed=true;statusFailure=true;await page.reload();await visible('paymentGateView');record('access status failure fails closed');
+      assert.deepEqual(errors,[],'uncaught browser exceptions');record('no uncaught browser exceptions');
+      fs.writeFileSync(path.join(out,`missing-assets-${width}.json`),JSON.stringify([...new Set(missing)],null,2));
+      await context.close();console.log('PASS browser '+width+'px');
+    }
+  }finally{await browser.close();server.close();fs.writeFileSync(path.join(out,'learning-browser-results.json'),JSON.stringify(records,null,2));}
+  console.log('LEARNING_DASHBOARD_016_BROWSER_PASS '+records.length+' checks (auth/access/data fixtures)');
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

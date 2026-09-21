@@ -1,0 +1,146 @@
+/* Learning owns these surfaces; launcher and Finance keep their existing styles. */
+#learningWorkspaceView,
+#learningActivationView {
+  --learning-ink: #203d33;
+  --learning-muted: #50645b;
+  --learning-accent: #236449;
+  --learning-line: #7c8f84;
+  background: #f5f7f2 !important;
+  color: var(--learning-ink);
+  color-scheme: light;
+  padding: 0;
+  align-items: start;
+  align-content: start;
+  min-height: 100dvh;
+  overflow: visible;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+#learningWorkspaceView[data-login-background],
+#learningActivationView[data-login-background] { background-image: none !important; }
+#learningWorkspaceView *, #learningActivationView * { box-sizing: border-box; }
+#learningWorkspaceView button, #learningActivationView button { font-family: inherit !important; }
+#learningWorkspaceView .arbor-learning-public-shell {
+  width: min(100%, 1160px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 20px 14px max(20px, env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 3;
+}
+#learningWorkspaceView .arbor-learning-public-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #d3ddd3;
+}
+#learningWorkspaceView .arbor-learning-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#learningWorkspaceView .arbor-learning-mark { width: 38px; height: 38px; object-fit: contain; flex: none; }
+#learningWorkspaceView h1 { color: var(--learning-ink); font-size: clamp(1rem, 2vw, 1.45rem); line-height: 1.3; margin: 0; letter-spacing: -.025em; }
+#learningWorkspaceView .arbor-launcher-kicker { color: var(--learning-muted); font-size: .75rem; font-weight: 400; letter-spacing: normal; text-transform: none; margin: 4px 0 0; text-shadow: none; }
+#learningWorkspaceView .arbor-learning-back,
+#learningWorkspaceView .arbor-learning-home {
+  appearance: none;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  border: 1px solid var(--learning-line);
+  border-radius: 8px;
+  color: var(--learning-ink);
+  background: #fff;
+  padding: 10px 12px;
+  flex: none;
+}
+#learningWorkspaceView .arbor-learning-welcome { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; }
+#learningWorkspaceView .arbor-learning-welcome p { margin: 16px 0; font-size: .875rem; color: var(--learning-muted); }
+#learningWorkspaceView .arbor-learning-character { width: 54px; height: 60px; flex: none; }
+#learningWorkspaceView .arbor-learning-character img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+#learningWorkspaceView .arbor-learning-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0; }
+#learningWorkspaceView .arbor-learning-section-heading h2 { margin: 0; font-size: 1rem; color: var(--learning-ink); }
+#learningWorkspaceView .arbor-learning-primary-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+#learningWorkspaceView .arbor-learning-nav-card {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 148px;
+  aspect-ratio: 1;
+  border: 1px solid var(--learning-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--learning-ink);
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 2px 3px #203d3308;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#learningWorkspaceView .arbor-learning-nav-card strong { max-width: 100%; font-size: .8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+#learningWorkspaceView .arbor-learning-nav-card small { max-width: 100%; font-size: .75rem; line-height: 1.45; color: var(--learning-muted); }
+#learningWorkspaceView .arbor-learning-module-icon { display: grid; place-items: center; width: 36px; height: 36px; color: var(--learning-accent); margin-bottom: 3px; }
+#learningWorkspaceView .arbor-learning-module-icon svg,
+#learningWorkspaceView .arbor-learning-empty-icon svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#learningWorkspaceView .arbor-learning-nav-card.is-active { border: 2px solid var(--learning-accent); background: #eaf2e8; padding: 11px 5px; }
+#learningWorkspaceView .arbor-learning-nav-card:hover,
+#learningWorkspaceView .arbor-learning-nav-card:active { background: #eaf2e8; border-color: var(--learning-accent); }
+#learningWorkspaceView .arbor-learning-content { min-width: 0; }
+#learningWorkspaceView .arbor-learning-panel { padding: 20px; border: 1px solid #d3ddd3; border-radius: 12px; background: #fff; }
+#learningWorkspaceView .arbor-learning-panel h2 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: -.025em; line-height: 1.3; color: var(--learning-ink); }
+#learningWorkspaceView .arbor-learning-panel h3 { font-size: 1rem; line-height: 1.5; color: var(--learning-ink); margin: 0; }
+#learningWorkspaceView .arbor-learning-panel p { font-size: .875rem; line-height: 1.7; color: var(--learning-muted); margin: 0 0 12px; }
+#learningWorkspaceView .arbor-learning-panel-header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #d3ddd3; }
+#learningWorkspaceView .arbor-learning-eyebrow { color: var(--learning-accent); font-size: .8125rem; font-weight: 600; margin: 0 0 4px; }
+#learningWorkspaceView #learningHomePanel { background: transparent; padding: 16px 0; border: 0; border-top: 1px solid #d3ddd3; border-radius: 0; }
+#learningWorkspaceView #learningHomePanel h2 { font-size: .9375rem; }
+#learningWorkspaceView #learningHomePanel p { max-width: 72ch; margin-bottom: 6px; }
+#learningWorkspaceView .arbor-learning-state-label { font-size: .8125rem; color: var(--learning-muted); }
+#learningWorkspaceView .arbor-learning-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 0 8px; gap: 12px; }
+#learningWorkspaceView .arbor-learning-empty p { max-width: 52ch; margin: 0 0 8px; }
+#learningWorkspaceView .arbor-learning-empty-icon { display: grid; place-items: center; width: 44px; height: 44px; color: var(--learning-accent); }
+#learningWorkspaceView .arbor-learning-submenu { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+#learningWorkspaceView .arbor-learning-submenu-button { appearance: none; min-width: 0; min-height: 80px; border: 1px solid var(--learning-line); border-radius: 8px; background: #f5f7f2; color: var(--learning-ink); padding: 16px; display: grid; gap: 6px; text-align: left; cursor: pointer; font: inherit; }
+#learningWorkspaceView .arbor-learning-submenu-button small { color: var(--learning-muted); }
+#learningWorkspaceView .arbor-learning-footer-actions { padding: 22px 0 4px; font-size: .75rem; color: var(--learning-muted); }
+#learningWorkspaceView .button, #learningActivationView .button { min-height: 44px; background: #fff; color: var(--learning-accent); border: 1px solid var(--learning-line); border-radius: 8px; box-shadow: none; text-shadow: none; font: inherit; font-size: .875rem; font-weight: 600; }
+#learningWorkspaceView .button.primary, #learningActivationView .button.primary { background: var(--learning-accent); color: #fff; border-color: var(--learning-accent); }
+#learningWorkspaceView :focus-visible, #learningActivationView :focus-visible { outline: 3px solid #236449; outline-offset: 4px; }
+#learningWorkspaceView[data-learning-section]:not([data-learning-section="home"]) .arbor-learning-welcome { display: none; }
+#learningWorkspaceView[data-learning-section]:not([data-learning-section="home"]) .arbor-learning-section-heading { margin-top: 20px; }
+#learningActivationView { place-items: center; align-content: center; padding: 16px; }
+#learningActivationView .arbor-learning-card { width: min(100%, 600px); background: #fff; border: 1px solid #d3ddd3; box-shadow: none; margin: 0; }
+#learningActivationView .arbor-learning-header h1 { color: var(--learning-ink); }
+#learningActivationView .arbor-launcher-kicker { color: var(--learning-accent); }
+#learningActivationView .arbor-launcher-welcome,
+#learningActivationView .field-help,
+#learningActivationView .arbor-learning-status { color: var(--learning-muted); }
+#learningActivationView .arbor-learning-form label { color: var(--learning-ink); }
+#learningActivationView .arbor-learning-form input { background: #fff; color: var(--learning-ink); border: 1px solid var(--learning-line); }
+@media (min-width: 390px) {
+  #learningWorkspaceView .arbor-learning-primary-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) {
+  #learningWorkspaceView .arbor-learning-public-shell { padding: 28px; }
+  #learningWorkspaceView .arbor-learning-primary-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  #learningWorkspaceView .arbor-learning-submenu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #learningWorkspaceView .arbor-learning-panel { padding: 28px; }
+}
+@media (min-width: 960px) {
+  #learningWorkspaceView .arbor-learning-public-shell { padding: 32px 36px; }
+  #learningWorkspaceView .arbor-learning-primary-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  #learningWorkspaceView .arbor-learning-nav-card strong { font-size: 1rem; }
+  #learningWorkspaceView .arbor-learning-nav-card small { font-size: .8125rem; }
+  #learningWorkspaceView .arbor-learning-module-icon { width: 44px; height: 44px; margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #learningWorkspaceView .arbor-learning-nav-card { transition: none; }
+}
