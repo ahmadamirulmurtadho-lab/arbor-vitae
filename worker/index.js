@@ -1573,7 +1573,6 @@ function cleanLearningCatalog(value,{includeInactive=true}={}){
     subjects.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
     if(includeInactive||active)blocks.push({id,name,active,order,subjects});
   }
-  if(!blocks.length&&source===value)return cleanLearningCatalog(defaultLearningCatalog(),{includeInactive});
   blocks.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name,"id"));
   return {version:LEARNING_CATALOG_VERSION,updated_at:typeof source.updated_at==="string"?source.updated_at.slice(0,40):null,blocks};
 }
