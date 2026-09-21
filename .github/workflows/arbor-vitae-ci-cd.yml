@@ -1,0 +1,148 @@
+name: Arbor Vitae CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arbor-vitae-cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  LIVE_URL: "https://acms-companion-neon-preview.acmsreports.workers.dev/"
+
+jobs:
+  qa:
+    name: QA Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Secret-file guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          blocked="$(git ls-files | grep -E '(^|/)(\.dev\.vars|\.env(\.|$)|id_rsa$|id_ed25519$|.*\.(pem|p12|pfx)$)' || true)"
+          if [ -n "$blocked" ]; then
+            echo "::error::Blocked secret/key-like files are tracked:"
+            echo "$blocked"
+            exit 1
+          fi
+
+      - name: Oversized-file guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          oversized="$(find . -type f -size +95M -not -path './.git/*' -print)"
+          if [ -n "$oversized" ]; then
+            echo "::error::Files larger than 95 MB detected:"
+            echo "$oversized"
+            exit 1
+          fi
+
+      - name: JavaScript syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check public/assets/app.js
+          node --check public/assets/privacy-vault.js
+          node --check public/assets/demo-mode.js
+          node --check public/assets/finance-planning.js
+          node --check worker/index.js
+
+      - name: Core regression gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/FINANCE_PLANNING_001_harness.mjs
+          node tests/ARBOR_VITAE_ACCOUNT_REGISTRATION_010_harness.mjs
+          node tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs
+          node tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs
+          node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
+          node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
+          node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
+
+      - name: Wrangler production dry-run
+        run: npm run dry-run
+
+  deploy-production:
+    name: Deploy Production
+    needs:
+      - qa
+    if: >-
+      ${{
+        needs.qa.result == 'success' &&
+        github.ref == 'refs/heads/main' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Checkout exact main commit
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Validate Cloudflare deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Repository secret CLOUDFLARE_API_TOKEN is not configured."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Repository secret CLOUDFLARE_ACCOUNT_ID is not configured."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Deploy Worker with Wrangler
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Production smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "$LIVE_URL" -o /tmp/arbor-vitae-live.html
+          grep -qi "Arbor Vitae" /tmp/arbor-vitae-live.html
+          echo "Production endpoint responded and Arbor Vitae marker was found."
