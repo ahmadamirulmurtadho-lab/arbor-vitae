@@ -35,7 +35,7 @@ check("finance module is loaded after app.js",()=>{
   const plan=index.indexOf("./assets/finance-planning.js");
   assert.ok(app>=0&&plan>app);
 });
-check("finance planning stylesheet is present",()=>assert.match(index,/\.\/assets\/finance-planning\.css\?v=fin-plan-(?:001-theme-002|002-reconcile-carry-companion)/));
+check("finance planning stylesheet is present",()=>assert.match(index,/\.\/assets\/finance-planning\.css\?v=fin-plan-(?:001-theme-002|002-reconcile-carry-companion|003-budget-reconciliation)/));
 check("finance planning panel inherits active theme instead of forcing white",()=>{
   assert.doesNotMatch(style,/--panel-bg\s*,\s*#ffffff/i);
   assert.doesNotMatch(style,/background:[^;]*#ffffff/i);
