@@ -1583,10 +1583,10 @@ async function readLearningCatalog(env,{includeInactive=true}={}){
   try{return cleanLearningCatalog(JSON.parse(await object.text()),{includeInactive});}
   catch{return cleanLearningCatalog(defaultLearningCatalog(),{includeInactive});}
 }
-async function writeLearningCatalog(env,value,{actorUserId,expectedUpdatedAt=null}={}){
+async function writeLearningCatalog(env,value,{actorUserId,expectedUpdatedAt=undefined}={}){
   if(!env.ACMS_USER_ASSETS)throw Object.assign(new Error("LEARNING_STORE_UNAVAILABLE"),{code:"LEARNING_STORE_UNAVAILABLE"});
   const current=await readLearningCatalog(env,{includeInactive:true});
-  if(expectedUpdatedAt&&String(current.updated_at||"")!==String(expectedUpdatedAt))throw Object.assign(new Error("LEARNING_CATALOG_CONFLICT"),{code:"LEARNING_CATALOG_CONFLICT"});
+  if(expectedUpdatedAt!==undefined&&String(current.updated_at||"")!==String(expectedUpdatedAt||""))throw Object.assign(new Error("LEARNING_CATALOG_CONFLICT"),{code:"LEARNING_CATALOG_CONFLICT"});
   const next=cleanLearningCatalog(value,{includeInactive:true});next.updated_at=new Date().toISOString();
   await env.ACMS_USER_ASSETS.put(LEARNING_CATALOG_KEY,JSON.stringify(next,null,2),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{record_type:"learning_catalog",version:LEARNING_CATALOG_VERSION,actor_user_id:String(actorUserId||"")}});
   return next;
@@ -1687,9 +1687,10 @@ async function handleMaintainerLearning(request,env){
   const action=String(body?.action||"").trim().toUpperCase(),now=new Date().toISOString();
   try{
     if(action==="SAVE_CATALOG"){
-      const catalog=await writeLearningCatalog(env,body?.catalog,{actorUserId:auth.user.id,expectedUpdatedAt:body?.expected_updated_at||null});
-      await env.ACMS_USER_ASSETS.put(learningAuditKey("SAVE_CATALOG"),JSON.stringify({version:LEARNING_CATALOG_VERSION,action:"SAVE_CATALOG",changed_at:now,actor_user_id:String(auth.user.id),step_up_method:unlock.record.step_up_method,block_count:catalog.blocks.length}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
-      return json({ok:true,version:LEARNING_CATALOG_VERSION,action,catalog,audit_logged:true});
+      const expectedUpdatedAt=Object.prototype.hasOwnProperty.call(body||{},"expected_updated_at")?body.expected_updated_at:undefined;
+      const catalog=await writeLearningCatalog(env,body?.catalog,{actorUserId:auth.user.id,expectedUpdatedAt});
+      let auditLogged=false;try{await env.ACMS_USER_ASSETS.put(learningAuditKey("SAVE_CATALOG"),JSON.stringify({version:LEARNING_CATALOG_VERSION,action:"SAVE_CATALOG",changed_at:now,actor_user_id:String(auth.user.id),step_up_method:unlock.record.step_up_method,block_count:catalog.blocks.length}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});auditLogged=true;}catch{}
+      return json({ok:true,version:LEARNING_CATALOG_VERSION,action,catalog,audit_logged:auditLogged});
     }
     if(action==="CREATE_TOKEN"){
       const months=Number(body?.duration_months),label=String(body?.label||"").trim().slice(0,120);if(!Number.isInteger(months)||months<1||months>60)return fail("INVALID_ARGUMENT","Masa token harus 1–60 bulan.",400);
