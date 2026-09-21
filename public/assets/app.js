@@ -926,7 +926,10 @@
     const errorBox=el("paymentGateError");
     try{
       const data=await paymentGateRequest("/api/payment/config");const config=data?.config||{};
-      if(el("paymentGateConfigTitle"))el("paymentGateConfigTitle").textContent=config.title||"Aktivasi ACMS";
+      if(el("paymentGateConfigTitle")){
+        const configuredTitle=String(config.title||"").trim();
+        el("paymentGateConfigTitle").textContent=!configuredTitle||configuredTitle==="Aktivasi ACMS"?"Aktivasi Arbor Vitae":configuredTitle;
+      }
       if(el("paymentGateAmount")){el("paymentGateAmount").textContent=config.amount_text||"";el("paymentGateAmount").classList.toggle("hidden",!config.amount_text);}
       if(el("paymentGateInstructions"))el("paymentGateInstructions").textContent=config.instructions||"Silakan ikuti instruksi pembayaran dari Administrator.";
       if(el("paymentGateAdditionalMessage")){el("paymentGateAdditionalMessage").textContent=config.additional_message||"";el("paymentGateAdditionalMessage").classList.toggle("hidden",!config.additional_message);}
@@ -940,7 +943,7 @@
       }else{if(qr)qr.removeAttribute("src");qrWrap?.classList.add("hidden");}
       if(el("paymentProofName")&&!el("paymentProofName").value)el("paymentProofName").value=String(state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"").slice(0,120);
       if(el("paymentProofEmail"))el("paymentProofEmail").value=String(state.user?.email||"");
-      const policy=data?.policy||{},access=data?.access||{};if(el("paymentGatePolicyNotice")){const base="Data Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.";const auto=policy.auto_activation_enabled?` Jika belum ada keputusan Administrator, auto-aktivasi dijadwalkan ${Number(policy.auto_activation_minutes||10)} menit setelah bukti dikirim.`:" Auto-aktivasi saat ini dinonaktifkan Administrator.";const plan=policy.default_access_mode==="LIFETIME"?" Default akses: Lifetime.":` Default masa aktif: ${Number(policy.default_duration_months||1)} bulan.`;el("paymentGatePolicyNotice").textContent=base+auto+plan;}
+      const policy=data?.policy||{},access=data?.access||{};if(el("paymentGatePolicyNotice")){const base="Learning, Finance, Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.";const auto=policy.auto_activation_enabled?` Jika belum ada keputusan Administrator, auto-aktivasi dijadwalkan ${Number(policy.auto_activation_minutes||10)} menit setelah bukti dikirim.`:" Auto-aktivasi saat ini dinonaktifkan Administrator.";const plan=policy.default_access_mode==="LIFETIME"?" Default akses: Lifetime.":` Default masa aktif: ${Number(policy.default_duration_months||1)} bulan.`;el("paymentGatePolicyNotice").textContent=base+auto+plan;}
       if(access.allowed===true){void refreshPaymentGateAccess({silent:true});return;}
       const canUpload=["PAYMENT_REQUIRED","EXPIRED"].includes(String(access.status||"PAYMENT_REQUIRED").toUpperCase());renderPaymentSubmission(data?.submission||null,{canUpload});errorBox?.classList.add("hidden");
     }catch(error){if(errorBox){errorBox.textContent=safeErrorText("payment.config",error,"Informasi pembayaran belum dapat dimuat.");errorBox.classList.remove("hidden");}}
@@ -2231,8 +2234,23 @@
   }
 
   function bindEvents(){
+    el("credentialChangeForm")?.addEventListener("submit",submitCredentialChange);
     el("recoveryPasswordForm")?.addEventListener("submit",submitRecoveryPassword);
-    window.addEventListener("acms:forgot-password-visibility",event=>{if(event.detail?.open){prepareRecoveryPasswordForm();requestAnimationFrame(()=>el("recoveryPasswordEmail")?.focus());}else clearRecoveryPasswordSensitiveFields();});
+    el("openRecoveryKeyLayerButton")?.addEventListener("click",()=>{
+      const layer=el("recoveryPasswordLayer");
+      const open=Boolean(layer?.classList.contains("hidden"));
+      setRecoveryKeyLayer(open);
+    });
+    window.addEventListener("acms:forgot-password-visibility",event=>{
+      if(event.detail?.open){
+        prepareRecoveryPasswordForm();
+        requestAnimationFrame(()=>el("credentialChangeOldEmail")?.focus());
+      }else{
+        clearCredentialChangeSensitiveFields();
+        clearRecoveryPasswordSensitiveFields();
+        setRecoveryKeyLayer(false);
+      }
+    });
     el("openRegistrationButton")?.addEventListener("click",()=>{const email=String(el("loginEmail")?.value||"").trim();if(el("registrationEmail")&&email)el("registrationEmail").value=email;el("registrationError")?.classList.add("hidden");el("registrationNotice")?.classList.add("hidden");showRegistration();requestAnimationFrame(()=>el("registrationEmail")?.focus());});
     el("registrationBackToLoginButton")?.addEventListener("click",()=>{const email=String(el("registrationEmail")?.value||"").trim();if(el("loginEmail")&&email)el("loginEmail").value=email;["registrationPassword","registrationPasswordConfirm"].forEach(id=>{if(el(id))el(id).value="";});showLogin();});
     el("registrationForm")?.addEventListener("submit",async event=>{
@@ -2368,7 +2386,7 @@
       catch(error){if(box){box.textContent=safeErrorText("payment.proof",error,"Bukti pembayaran belum dapat dikirim.");box.classList.remove("hidden");}}
       finally{setButtonBusy(button,false);}
     });
-    el("paymentGateLogoutButton")?.addEventListener("click",()=>showLauncher(state.access));
+    el("paymentGateLogoutButton")?.addEventListener("click",()=>{void performTrueLogout();});
     el("paymentGateRefreshButton")?.addEventListener("click",()=>void refreshPaymentGateAccess());
     function performTrustedExit(){
       const userId=state.user?.id||null;
@@ -2436,8 +2454,8 @@
       const fromHistory=options?.fromHistory===true;
       if(!state.user||!state.session){showLogin();return;}
       await clearAcmsWorkspaceForServiceExit();
-      showLauncher(state.access);
-      if(!fromHistory)backToLauncherHistory();
+      const result=await enterAuthenticatedLauncher({silent:true});
+      if(!fromHistory&&result?.gated!==true)backToLauncherHistory();
     }
     const appControlHandlers=Object.freeze({
       logout:performTrueLogout,
@@ -2450,7 +2468,6 @@
     const bindAppControl=(id,handler)=>el(id)?.addEventListener("click",handler);
     el("openAcmsWorkspaceButton")?.addEventListener("click",()=>{void openAcmsWorkspace();});
     el("openLearningWorkspaceButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
-    el("openPublicLearningButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
     all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
     el("openLearningActivationButton")?.addEventListener("click",()=>{if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();});
     el("learningActivationBackButton")?.addEventListener("click",returnLearningActivationToWorkspace);
@@ -2470,7 +2487,7 @@
       if(!state.user||!state.session){showLogin();writeArborNavigation("login",{mode:"replace"});return;}
       if(target.screen==="launcher"){
         if(!el("appView")?.classList.contains("hidden"))void performServiceExit({fromHistory:true});
-        else showLauncher(state.access);
+        else void enterAuthenticatedLauncher({silent:true});
         return;
       }
       if(target.screen==="acms"){void openAcmsWorkspace({historyMode:"none"});return;}
