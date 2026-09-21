@@ -776,6 +776,10 @@
   }
   function showLearningActivation({historyMode="push"}={}){
     if(!state.user||!state.session){showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Masuk ke akun Arbor Vitae untuk melanjutkan ke Ruang Sinaps.";notice.classList.remove("hidden");}writeArborNavigation("login",{mode:"push"});return;}
+    if(state.access?.allowed!==true){
+      void enforceAccessGate().then((gate)=>{if(gate.allowed){state.access=gate.access;showLearningActivation({historyMode});}});
+      return;
+    }
     hideLauncher();applyLauncherAppearance();el("learningActivationStatus").textContent="Token Ruang Sinaps hanya dapat dipakai satu kali.";el("learningActivationView")?.classList.remove("hidden");try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning — Ruang Sinaps";recordServiceNavigation("learningActivation",{mode:historyMode});el("learningActivationName")?.focus();emitSessionState();
   }
   function returnLearningActivationToWorkspace(){
