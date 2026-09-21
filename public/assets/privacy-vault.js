@@ -53,6 +53,10 @@
       potential_income_amount: ["potential_income_amount_cipher", 0],
       potential_income_is_set: ["potential_income_is_set_cipher", false]
     },
+    acms_treasury_budget_adjustments: {
+      adjustment_amount: ["adjustment_amount_cipher", 0],
+      reason: ["reason_cipher", ""]
+    },
     acms_period_balances: {
       opening_balance: ["opening_balance_cipher", 0],
       actual_closing_balance: ["actual_closing_balance_cipher", null],
