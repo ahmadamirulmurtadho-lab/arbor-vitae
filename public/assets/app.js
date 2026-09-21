@@ -646,7 +646,7 @@
     }
     if(learningStatus)learningStatus.textContent=!hasAccessState?"Status akses belum terverifikasi.":ecosystemAllowed?(sinapsAllowed?"Akses aktif · Ruang Sinaps aktif.":"Akses aktif · Ruang Sinaps memakai token khusus."):"Aktivasi Arbor Vitae diperlukan.";
   }
-  function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();}
+  function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();guardPostLoginSurface("launcherView","halaman pemilihan layanan");}
   async function enterAuthenticatedLauncher({silent=false}={}){
     let access=state.access||null,error=null;
     try{
@@ -800,6 +800,33 @@
     }catch(error){reportError("arbor.learning.activate",error);el("learningActivationStatus").textContent=safeErrorText("arbor.learning.activate",error,"Token Ruang Sinaps tidak dapat digunakan.");}
     finally{setButtonBusy(button,false);}
   }
+  let postLoginSurfaceGuardToken=0;
+  function authenticatedSurfaceRenderable(surfaceId){
+    const node=el(surfaceId);if(!node||node.hidden||node.classList.contains("hidden"))return false;
+    for(let current=node;current;current=current.parentElement){
+      if(current.hidden||current.classList?.contains("hidden"))return false;
+      if(typeof getComputedStyle==="function"){
+        const style=getComputedStyle(current);
+        if(style.display==="none"||style.visibility==="hidden")return false;
+      }
+    }
+    return true;
+  }
+  function guardPostLoginSurface(surfaceId,label){
+    const token=++postLoginSurfaceGuardToken;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(token!==postLoginSurfaceGuardToken||!state.user||!state.session)return;
+      if(authenticatedSurfaceRenderable(surfaceId))return;
+      const report=reportError("auth.post_login_surface",Object.assign(new Error("Authenticated surface failed to render."),{code:"POST_LOGIN_SURFACE_BLOCKED"}));
+      clearSession();
+      showLogin();
+      const notice=el("loginNotice");
+      if(notice){
+        notice.textContent=`Login berhasil, tetapi ${label} gagal ditampilkan. Sesi lokal diamankan. Muat ulang lalu masuk kembali. Referensi: ${report.referenceId}`;
+        notice.classList.remove("hidden");
+      }
+    }));
+  }
   function showLogin(){clearPaymentAccessRefreshTimer();el("appView").classList.add("hidden");hideLauncher();hideAccessAuthViews();el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView").classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("loginView").classList.remove("hidden");emitSessionState();}
   function showRegistration(){el("appView")?.classList.add("hidden");hideLauncher();el("paymentGateView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("loginView")?.classList.add("hidden");el("registrationView")?.classList.remove("hidden");syncRegistrationPostCreateUi();emitSessionState();}
   function showPaymentGate(access={}){
@@ -816,8 +843,9 @@
     }
     void hydratePaymentGate();
     emitSessionState();
+    guardPostLoginSurface("paymentGateView","halaman aktivasi akun");
   }
-  function showApp(){clearPaymentAccessRefreshTimer();hideLauncher();el("loginView").classList.add("hidden");hideAccessAuthViews();el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView").classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("appView").classList.remove("hidden");el("userEmail").textContent=state.user?.email||"Pengguna"; if(el("sidebarUserEmail")) el("sidebarUserEmail").textContent=state.user?.email||"Pengguna"; applySidebarState(loadSidebarCollapsed()); emitSessionState();}
+  function showApp(){clearPaymentAccessRefreshTimer();hideLauncher();el("loginView").classList.add("hidden");hideAccessAuthViews();el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView").classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");el("appView").classList.remove("hidden");el("userEmail").textContent=state.user?.email||"Pengguna"; if(el("sidebarUserEmail")) el("sidebarUserEmail").textContent=state.user?.email||"Pengguna"; applySidebarState(loadSidebarCollapsed()); emitSessionState();guardPostLoginSurface("appView","Arbor Vitae Finance");}
   function showClosedView({trusted=false}={}){
     el("appView")?.classList.add("hidden"); hideLauncher(); el("loginView")?.classList.add("hidden"); hideAccessAuthViews(); el("configErrorView")?.classList.add("hidden");  el("forgotPasswordView")?.classList.add("hidden");
     const closed=el("appClosedView"),message=el("appClosedMessage");
