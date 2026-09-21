@@ -1,11 +1,9 @@
 -- Arbor Vitae Finance Planning 001
 -- Date: 2026-09-21
 -- Scope: non-destructive planning layer for Treasury Budget / Non-Budget.
--- IMPORTANT: schema only. Do not apply automatically. Founder approval + database QA required.
+-- Production migration candidate. Tested first on Neon temporary migration branch; apply only after explicit Founder approval.
 -- Owner-blind rule: planning amounts and planning mode are encrypted client-side.
 -- Dynamic Budget is DERIVED in the frontend and is intentionally not persisted.
-
-begin;
 
 alter table public.acms_accounts
   add column if not exists planning_mode text not null default 'non_budget'
@@ -97,10 +95,6 @@ using ((select auth.user_id()::uuid) = user_id);
 grant select, insert, update, delete on public.acms_treasury_plans to authenticated;
 revoke all on public.acms_treasury_plans from anonymous;
 
-comment on table public.acms_treasury_plans is
-  'Per-Treasury per-period planning record. Real planning values are owner-blind ciphertext; Dynamic Budget is derived and never stored.';
-
-commit;
 
 -- ROLLBACK NOTES (manual only; do not run automatically):
 -- 1. DROP TABLE public.acms_treasury_plans;
