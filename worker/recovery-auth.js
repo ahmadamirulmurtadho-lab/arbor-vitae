@@ -2,9 +2,11 @@ import { normalizeReferralCode, prepareRegistrationReferral, captureRegistration
 import { neon } from "@neondatabase/serverless";
 
 const RECOVERY_PATH = "/api/auth/recover-password";
+const CREDENTIAL_CHANGE_PATH = "/api/auth/change-credentials";
 const SELF_REGISTER_PATH = "/api/auth/register-self";
 const RECOVERY_DB_ROLE = "acms_recovery_bridge_login";
 const RECOVERY_LIMIT = Object.freeze({ attempts: 5, windowMs: 15 * 60 * 1000 });
+const CREDENTIAL_CHANGE_LIMIT = Object.freeze({ attempts: 6, windowMs: 15 * 60 * 1000 });
 const REGISTER_LIMIT = Object.freeze({ attempts: 5, windowMs: 15 * 60 * 1000 });
 const REGISTER_IP_LIMIT = Object.freeze({ attempts: 20, windowMs: 15 * 60 * 1000 });
 const IP_LIMIT = Object.freeze({ attempts: 30, windowMs: 15 * 60 * 1000 });
@@ -301,6 +303,18 @@ async function updatePasswordAsAdmin(config, userId, password) {
   });
 }
 
+async function updateCredentialsAsAdmin(config, userId, { email, password, emailChanged = false } = {}) {
+  const body = { password };
+  if (emailChanged) {
+    body.email = email;
+    body.email_confirm = true;
+  }
+  return supabaseAdminJson(config, `/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    body
+  });
+}
+
 async function signInWithPassword(config, email, password) {
   const apiKey = config.publishableKey || config.adminKey;
   return authJsonRequest(`${config.supabaseUrl}/auth/v1/token?grant_type=password`, {
@@ -386,6 +400,67 @@ async function handleRecovery(request, env) {
   }
 }
 
+
+async function handleCredentialChange(request, env) {
+  const ip = clientIp(request);
+  const globalLimit = consumeRateLimit(`credential-change:ip:${ip}`, IP_LIMIT);
+  if (!globalLimit.allowed) return jsonResponse(429, { ok:false, code:"RATE_LIMITED", message:"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi." });
+  if (!sameOriginRequest(request) || !isJsonRequest(request)) return jsonResponse(403, { ok:false, code:"REQUEST_REJECTED", message:"Permintaan perubahan akun ditolak." });
+
+  let body;
+  try { body = await readJsonBody(request); }
+  catch (error) { return jsonResponse(error?.status || 400, { ok:false, code:"INVALID_REQUEST", message:"Data perubahan akun tidak valid." }); }
+
+  const email = normalizeEmail(body?.email || body?.old_email);
+  const currentPassword = String(body?.current_password || body?.old_password || "");
+  const requestedEmail = normalizeEmail(body?.new_email || "");
+  const nextEmail = requestedEmail || email;
+  const newPassword = String(body?.new_password || "");
+  const confirmation = String(body?.confirmation || body?.confirm_password || "");
+
+  const emailHash = await sha256Hex(email || "invalid");
+  const rateKey = `credential-change:${ip}:${emailHash.slice(0,24)}`;
+  const scopedLimit = consumeRateLimit(rateKey, CREDENTIAL_CHANGE_LIMIT);
+  if (!scopedLimit.allowed) return jsonResponse(429, { ok:false, code:"RATE_LIMITED", message:"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.", retry_after:scopedLimit.retryAfter }, { "Retry-After": String(scopedLimit.retryAfter) });
+
+  if (!validEmail(email) || !validEmail(nextEmail) || currentPassword.length < 1 || newPassword.length < 8 || newPassword.length > 128 || newPassword !== confirmation) {
+    return jsonResponse(400, { ok:false, code:"CREDENTIAL_CHANGE_INVALID", message:"Periksa email lama, sandi lama, email baru bila diisi, serta sandi baru minimal 8 karakter." });
+  }
+
+  let config;
+  try { config = getSupabaseConfig(env); }
+  catch (_) { return jsonResponse(503, { ok:false, code:"AUTH_SERVICE_UNAVAILABLE", message:"Layanan perubahan akun belum siap." }); }
+
+  try {
+    const session = await signInWithPassword(config, email, currentPassword);
+    const userId = String(session?.user?.id || "").trim();
+    const verifiedEmail = normalizeEmail(session?.user?.email || "");
+    if (!userId || verifiedEmail !== email) {
+      return jsonResponse(400, { ok:false, code:"CURRENT_CREDENTIALS_NOT_VERIFIED", message:"Email lama atau kata sandi lama tidak dapat diverifikasi." });
+    }
+
+    const emailChanged = nextEmail !== email;
+    await updateCredentialsAsAdmin(config, userId, { email: nextEmail, password: newPassword, emailChanged });
+    const sessionsRevoked = await revokeAllSessionsAfterRecovery(config, nextEmail, newPassword);
+    resetRateLimit(rateKey);
+    return jsonResponse(200, {
+      ok:true,
+      credentials_changed:true,
+      email_changed:emailChanged,
+      email:nextEmail,
+      sessions_revoked:sessionsRevoked,
+      message:emailChanged
+        ? "Email dan kata sandi berhasil diubah. Silakan masuk kembali menggunakan email dan sandi baru."
+        : "Kata sandi berhasil diubah. Silakan masuk kembali menggunakan sandi baru."
+    });
+  } catch (error) {
+    const status = Number(error?.status || 0), code = String(error?.code || "").toLowerCase();
+    if (code === "invalid_credentials") return jsonResponse(400, { ok:false, code:"CURRENT_CREDENTIALS_NOT_VERIFIED", message:"Email lama atau kata sandi lama tidak dapat diverifikasi." });
+    if (code === "weak_password" || status === 422) return jsonResponse(422, { ok:false, code:"CREDENTIAL_CHANGE_REJECTED", message:"Email baru sudah digunakan atau sandi baru belum memenuhi kebijakan keamanan." });
+    if (status === 429 || code === "over_request_rate_limit") return jsonResponse(429, { ok:false, code:"RATE_LIMITED", message:"Layanan Auth membatasi percobaan. Tunggu sebentar lalu coba lagi." });
+    return jsonResponse(503, { ok:false, code:"CREDENTIAL_CHANGE_UNAVAILABLE", message:"Perubahan akun belum dapat diproses. Kredensial lama tetap berlaku." });
+  }
+}
 
 async function getUserWithAccessToken(config, accessToken) {
   return authJsonRequest(`${config.supabaseUrl}/auth/v1/user`, {
@@ -612,6 +687,14 @@ async function handleSelfRegistration(request, env) {
   });
 }
 
+async function handleCredentialChangeRequest(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname !== CREDENTIAL_CHANGE_PATH) return null;
+  if (request.method === "OPTIONS") return sameOriginRequest(request) ? new Response(null,{status:204,headers:{"Cache-Control":"no-store"}}) : jsonResponse(403,{ok:false,code:"REQUEST_REJECTED"});
+  if (request.method !== "POST") return jsonResponse(405,{ok:false,code:"METHOD_NOT_ALLOWED",message:"Metode tidak diizinkan."});
+  return handleCredentialChange(request, env);
+}
+
 async function handleSelfRegistrationRequest(request, env) {
   const url = new URL(request.url);
   if (url.pathname !== SELF_REGISTER_PATH) return null;
@@ -640,9 +723,11 @@ async function handleRecoveryRequest(request, env) {
 
 export {
   RECOVERY_PATH,
+  CREDENTIAL_CHANGE_PATH,
   SELF_REGISTER_PATH,
   RECOVERY_DB_ROLE,
   handleRecoveryRequest,
+  handleCredentialChangeRequest,
   handleSelfRegistrationRequest,
   verifyRecoveryKeyProof,
   validateRecoveryDatabaseUrl,
