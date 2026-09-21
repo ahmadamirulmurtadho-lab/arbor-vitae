@@ -99,7 +99,7 @@ const records=[];
         if(problems.length)await page.screenshot({path:path.join(out,`failure-${width}.png`),fullPage:true});
         assert.deepEqual(problems,[],name);record(name+' layout and touch targets');
       };
-      const home=async()=>{await page.locator('.arbor-learning-home').click();await visible('learningHomePanel');};
+      const home=async()=>{await page.locator('#learningBottomHome').click();await visible('learningHomePanel');};
       await page.goto(base,{waitUntil:'load'});await visible('loginView');
       assert.equal(await page.locator('#paymentGateView #launcherView,#paymentGateView #learningWorkspaceView,#launcherView #learningWorkspaceView').count(),0);
       assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>n.parentElement.id),'acmsMainLandmark');
