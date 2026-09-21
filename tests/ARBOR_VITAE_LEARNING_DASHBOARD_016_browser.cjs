@@ -14,6 +14,7 @@ const hook = `
     learning:()=>openLearningWorkspace(),
     section:(name)=>setLearningSection(name),
     counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
+    resetCounters:()=>{qaDataCalls=0;qaVaultCalls=0;},
     mockVault:()=>{window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
     appearance:(name)=>{state.launcherAppearance={background:name,anime:'off'};applyLauncherAppearance();}
   };
@@ -166,7 +167,7 @@ const records=[];
         await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
         await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#learningBottomCompanion').click();await visible('appView');
         await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.getAttribute('aria-hidden')==='false');record('Companion bottom action opens existing Companion workspace');
-        await page.goBack();await visible('learningHomePanel');
+        await page.goBack();await visible('learningHomePanel');await page.evaluate(()=>window.__learningQA.resetCounters());
       }
       await page.reload();await visible('launcherView');await page.locator('#launcherLogoutButton').click();await visible('loginView');record('logout clears authenticated surface');
       administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
