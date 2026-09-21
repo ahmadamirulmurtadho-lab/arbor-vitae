@@ -86,6 +86,7 @@ jobs:
           node --check public/assets/companion-fifi-generic-engine.js
           node --check worker/recovery-auth.js
           node --check public/assets/system-maintainer-payment.js
+          node --check public/assets/system-maintainer-learning.js
           node --check worker/index.js
 
       - name: Core regression gate
@@ -109,7 +110,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/learning-browser" --no-audit --no-fund playwright@1.62.1
           "$RUNNER_TEMP/learning-browser/node_modules/.bin/playwright" install --with-deps chromium
 
-      - name: Learning dashboard browser regression
+      - name: Learning Companion 017 browser regression
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
@@ -118,7 +119,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: learning-dashboard-016-browser
+          name: learning-companion-017-browser
           path: qa-local/
           if-no-files-found: ignore
 
@@ -183,10 +184,16 @@ jobs:
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "$LIVE_URL" -o /tmp/arbor-vitae-live.html
           grep -qi "Arbor Vitae" /tmp/arbor-vitae-live.html
           grep -q 'learningMenuNeuroScribe' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-learning-dashboard.css?v=1.1.7-learning-dashboard-016' /tmp/arbor-vitae-live.html
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.1.7-learning-dashboard-016" -o /tmp/arbor-learning-live.css
+          grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
+          grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
+          grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-learning-dashboard.css?v=1.2.0-learning-companion-017' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.2.0-learning-companion-017" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=016" -o /tmp/arbor-learning-live.js
+          grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=017" -o /tmp/arbor-learning-live.js
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
+          grep -q 'learningBlockPreferenceKey' /tmp/arbor-learning-live.js
+          grep -q 'openLearningCompanion' /tmp/arbor-learning-live.js
           node --check /tmp/arbor-learning-live.js
-          echo "Production HTML, Learning dashboard CSS and JavaScript responded with release markers; JavaScript syntax passed."
+          echo "Production HTML, Learning 017 CSS and JavaScript responded with release markers; JavaScript syntax passed."
