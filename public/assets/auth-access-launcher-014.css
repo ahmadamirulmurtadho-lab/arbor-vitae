@@ -1,0 +1,298 @@
+/* AUTH-ACCESS-LAUNCHER-014
+ * Founder-approved auth/access order and launcher refinement.
+ * Scoped to login credential management, access gate, launcher, and Learning labels.
+ */
+
+#launcherView .arbor-launcher-shell-refresh{
+  width:min(860px,calc(100vw - 40px));
+  min-height:0;
+  margin:auto;
+  padding:clamp(22px,3vw,34px);
+  border:1px solid rgba(255,238,218,.22);
+  border-radius:18px;
+  background:rgba(53,31,20,.86);
+  box-shadow:0 24px 64px rgba(22,12,7,.28);
+  backdrop-filter:blur(5px);
+}
+
+#launcherView .arbor-launcher-shell-refresh .arbor-launcher-header{
+  margin-bottom:24px;
+  padding-bottom:18px;
+  border-bottom:1px solid rgba(255,238,218,.16);
+}
+
+#launcherView .arbor-launcher-shell-refresh .arbor-launcher-heading{
+  max-width:620px;
+}
+
+#launcherView .arbor-launcher-shell-refresh .arbor-launcher-heading h1{
+  font-size:clamp(2rem,4vw,3.1rem);
+}
+
+#launcherView .arbor-service-grid-refresh{
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin:0;
+}
+
+#launcherView .arbor-service-choice{
+  min-height:174px;
+  padding:16px;
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  align-items:center;
+  justify-items:stretch;
+  gap:16px;
+  text-align:left;
+  border:1px solid rgba(255,238,218,.18);
+  border-radius:14px;
+  background:rgba(28,18,13,.50);
+  box-shadow:none;
+}
+
+#launcherView .arbor-service-choice:hover,
+#launcherView .arbor-service-choice:focus-visible{
+  transform:translateY(-2px);
+  background:rgba(35,22,15,.72);
+  border-color:rgba(255,221,177,.54);
+  box-shadow:0 12px 26px rgba(19,10,6,.18);
+  outline:none;
+}
+
+#launcherView .arbor-service-choice:focus-visible{
+  box-shadow:0 0 0 3px rgba(255,230,193,.72),0 12px 26px rgba(19,10,6,.18);
+}
+
+#launcherView .arbor-service-choice .arbor-service-logo-frame{
+  width:96px;
+  min-height:96px;
+  height:96px;
+  border-radius:12px;
+  overflow:hidden;
+  background:#fffdf9;
+  box-shadow:none;
+}
+
+#launcherView .arbor-service-choice .arbor-service-logo-frame img,
+#launcherView .arbor-service-choice .arbor-service-logo-frame-learning img,
+#launcherView .arbor-service-choice .arbor-service-logo-frame-acms img{
+  width:90px;
+  height:90px;
+  max-width:90px;
+  max-height:90px;
+  border-radius:10px;
+  box-shadow:none;
+  object-fit:contain;
+}
+
+#launcherView .arbor-service-copy{
+  min-width:0;
+  display:grid;
+  gap:5px;
+}
+
+#launcherView .arbor-service-eyebrow{
+  font-size:.67rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:rgba(255,223,182,.82);
+}
+
+#launcherView .arbor-service-name{
+  display:block;
+  font-size:clamp(1rem,1.7vw,1.22rem);
+  line-height:1.2;
+  text-shadow:none;
+}
+
+#launcherView .arbor-service-alias{
+  display:inline-block;
+  margin-left:5px;
+  font-size:.72em;
+  font-weight:700;
+  opacity:.7;
+}
+
+#launcherView .arbor-service-status{
+  min-height:0;
+  max-width:none;
+  font-size:.8rem;
+  line-height:1.42;
+  color:rgba(255,246,235,.76);
+  text-shadow:none;
+}
+
+#launcherView .arbor-service-action{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:7px;
+  padding-top:9px;
+  border-top:1px solid rgba(255,238,218,.13);
+  color:#ffe0b5;
+  font-size:.78rem;
+  font-weight:750;
+}
+
+#launcherView .arbor-launcher-access-note{
+  width:100%;
+  margin:16px 0 0;
+  padding-top:14px;
+  display:flex;
+  gap:8px;
+  align-items:baseline;
+  text-align:left;
+  color:rgba(255,246,235,.72);
+  text-shadow:none;
+}
+
+#launcherView .arbor-launcher-access-note strong{
+  flex:0 0 auto;
+  color:#fff1dc;
+}
+
+.credential-center-card{
+  width:min(620px,calc(100vw - 28px));
+  max-height:calc(100dvh - 28px);
+  overflow:auto;
+}
+
+.credential-center-lead{
+  margin:0 0 18px;
+  line-height:1.55;
+}
+
+.credential-change-primary,
+#recoveryPasswordLayer{
+  padding:16px 0;
+  border-top:1px solid #e8e1dc;
+}
+
+.credential-change-primary h2,
+#recoveryPasswordLayer h2{
+  margin:0 0 10px;
+  font-size:1.05rem;
+}
+
+#credentialChangeForm,
+#recoveryPasswordForm{
+  display:grid;
+  gap:8px;
+}
+
+#credentialChangeForm label,
+#recoveryPasswordForm label{
+  margin-top:4px;
+  font-weight:700;
+}
+
+#credentialChangeForm input,
+#recoveryPasswordForm input,
+#recoveryPasswordForm textarea{
+  width:100%;
+  box-sizing:border-box;
+  min-height:44px;
+}
+
+#recoveryPasswordForm textarea{
+  min-height:86px;
+  resize:vertical;
+}
+
+.credential-recovery-divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:15px 0 4px;
+  color:#78695f;
+  font-size:.78rem;
+}
+
+.credential-recovery-divider::before,
+.credential-recovery-divider::after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:#e6ddd6;
+}
+
+.credential-recovery-toggle{
+  width:100%;
+  justify-content:center;
+  text-align:center;
+}
+
+#forgotPasswordView .auth-notice{
+  margin-top:8px;
+}
+
+#forgotPasswordView .auth-notice[data-kind="success"]{
+  color:#1b6b43;
+}
+
+#forgotPasswordView .auth-notice[data-kind="warning"]{
+  color:#8b5a17;
+}
+
+#forgotPasswordView .auth-notice[data-kind="error"]{
+  color:#9f2e2e;
+}
+
+#paymentGateView .access-payment-brand img{
+  width:64px;
+  height:64px;
+  object-fit:contain;
+}
+
+@media (max-width:760px){
+  #launcherView .arbor-launcher-shell-refresh{
+    width:min(100%,calc(100vw - 20px));
+    padding:18px;
+  }
+
+  #launcherView .arbor-service-grid-refresh{
+    grid-template-columns:1fr;
+  }
+
+  #launcherView .arbor-service-choice{
+    min-height:138px;
+    grid-template-columns:78px minmax(0,1fr);
+    padding:14px;
+    gap:14px;
+  }
+
+  #launcherView .arbor-service-choice .arbor-service-logo-frame{
+    width:78px;
+    height:78px;
+    min-height:78px;
+  }
+
+  #launcherView .arbor-service-choice .arbor-service-logo-frame img,
+  #launcherView .arbor-service-choice .arbor-service-logo-frame-learning img,
+  #launcherView .arbor-service-choice .arbor-service-logo-frame-acms img{
+    width:74px;
+    height:74px;
+    max-width:74px;
+    max-height:74px;
+  }
+
+  #launcherView .arbor-launcher-access-note{
+    display:grid;
+    gap:3px;
+  }
+
+  .credential-center-card{
+    width:min(100%,calc(100vw - 16px));
+    max-height:calc(100dvh - 16px);
+    padding:20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  #launcherView .arbor-service-choice{
+    transition:none;
+  }
+}

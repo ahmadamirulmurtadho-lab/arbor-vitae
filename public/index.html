@@ -37,6 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
+<link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
 <link href="./assets/login-premium-r6a.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -75,7 +76,7 @@
 <link href="./assets/comp-ux-007-pay-ux-002.css?v=comp-ux-007-pay-ux-002" rel="stylesheet"/>
 <link href="./assets/comp-ux-008-pay-ux-003.css?v=comp-ux-008-pay-ux-003" rel="stylesheet"/>
 </head>
-<body data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" data-companion-appearance="paper">
+<body data-auth-access-release="AUTH-ACCESS-LAUNCHER-014-20260921" data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" data-companion-appearance="paper">
 <noscript><div class="fatal">Situs web ini membutuhkan JavaScript.</div></noscript>
 <section aria-hidden="true" class="acms-trusted-boot-view hidden" id="trustedBootView" aria-label="Boot Arbor Vitae pada perangkat tepercaya">
 <div class="acms-trusted-power-surface" id="trustedBootPowerSurface">
@@ -140,7 +141,7 @@
 </div>
 <div class="auth-help-row login-auth-actions-row">
 <button aria-controls="loginAnimeSelectorPopover" aria-expanded="false" class="auth-text-button login-anime-experience-button" id="loginAnimeExperienceButton" type="button">Anime Experience</button>
-<button class="auth-text-button" id="forgotPasswordButton" type="button">Lupa sandi?</button>
+<button class="auth-text-button" id="forgotPasswordButton" type="button">Ganti sandi</button>
 </div>
 <div aria-label="Pilihan Anime Experience" class="login-anime-selector-popover hidden" id="loginAnimeSelectorPopover" role="dialog">
 <div class="login-anime-selector-heading">
@@ -167,8 +168,6 @@
 </fieldset>
 </div>
 <button class="button primary wide" id="loginButton" type="submit">Masuk</button>
-<button class="button wide arbor-public-learning-entry" id="openPublicLearningButton" type="button">Buka Arbor Vitae Learning</button>
-<p class="field-help arbor-public-learning-note">Encephalon dan Area 17 dapat dibuka tanpa login.</p>
 <button class="button wide access-register-entry" id="openRegistrationButton" type="button">Daftar Arbor Vitae</button>
 <div aria-live="assertive" class="form-error hidden" id="loginError" role="alert"></div>
 <div class="auth-notice hidden" id="loginNotice" role="status"></div>
@@ -211,20 +210,20 @@
 <section class="center-screen access-payment-screen hidden" id="paymentGateView">
 <div class="auth-card access-payment-card" data-payment-current-step="1">
 <section class="access-payment-step" data-payment-step="1" id="paymentGateStep1" aria-labelledby="paymentGateTitle">
-<div class="access-payment-step-indicator"><span>Aktivasi ACMS</span><span>Langkah 1 dari 2</span></div>
+<div class="access-payment-step-indicator"><span>Aktivasi Arbor Vitae</span><span>Langkah 1 dari 2</span></div>
 <div class="access-payment-brand">
-<img alt="Logo ACMS" height="64" src="./assets/logos/acms-founder-finance-tree-20260917-640.webp" width="56"/>
-<div><p class="access-kicker">Aktivasi ACMS</p><h1 id="paymentGateTitle">Aktivasi Akun Diperlukan</h1></div>
+<img alt="Logo Arbor Vitae" height="64" src="./assets/logos/arbor-vitae-founder-20260917-640.webp" width="64"/>
+<div><p class="access-kicker">Aktivasi Arbor Vitae</p><h1 id="paymentGateTitle">Aktivasi Akun Diperlukan</h1></div>
 </div>
 <span class="access-status-badge" id="paymentGateStatusBadge">Pembayaran diperlukan</span>
-<p class="access-payment-lead" id="paymentGateMessage">Akun Anda sudah terautentikasi, tetapi akses aplikasi belum aktif.</p>
+<p class="access-payment-lead" id="paymentGateMessage">Akun Anda sudah terautentikasi, tetapi akses Arbor Vitae Learning dan Arbor Vitae Finance belum aktif.</p>
 <div class="access-account-summary">
 <span>Akun</span>
 <strong id="paymentGateUserName">Pengguna</strong>
 <small id="paymentGateUserEmail"></small>
 </div>
 <div class="access-payment-config" id="paymentGateConfig">
-<h2 id="paymentGateConfigTitle">Aktivasi ACMS</h2>
+<h2 id="paymentGateConfigTitle">Aktivasi Arbor Vitae</h2>
 <strong class="access-payment-amount" id="paymentGateAmount"></strong>
 <p id="paymentGateInstructions">Memuat instruksi pembayaran…</p>
 <div class="access-payment-qr-wrap hidden" id="paymentGateQrWrap"><img id="paymentGateQrImage" alt="QR pembayaran dari Administrator" decoding="async"/></div>
@@ -232,7 +231,7 @@
 </div>
 <div class="access-payment-step-actions">
 <button class="button primary wide" id="paymentGateNextButton" type="button">Lanjut Bayar</button>
-<button class="button" id="paymentGateLogoutButton" type="button">Kembali ke Arbor Vitae</button>
+<button class="button" id="paymentGateLogoutButton" type="button">Keluar Akun</button>
 </div>
 </section>
 <section class="access-payment-step" data-payment-step="2" id="paymentGateStep2" hidden aria-labelledby="paymentProofStepTitle">
@@ -252,39 +251,34 @@
 <button class="button primary wide" id="paymentProofSubmitButton" type="submit">Kirim Bukti Pembayaran</button>
 </form>
 <div class="notice access-payment-submission hidden" id="paymentSubmissionStatus" role="status"></div>
-<p class="field-help" id="paymentGatePolicyNotice">Data Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.</p>
+<p class="field-help" id="paymentGatePolicyNotice">Data layanan Learning, Finance, Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.</p>
 <div class="access-payment-actions">
 <button class="button" id="paymentGateBackButton" type="button">Kembali</button>
 <button class="button" id="paymentGateRefreshButton" type="button">Periksa Status Akses</button>
 </div>
 </section>
-<div aria-live="assertive" class="form-error hidden" id="paymentGateError" role="alert"></div>
-</div>
-</section>
-<section aria-labelledby="arborLauncherTitle" class="center-screen arbor-launcher-screen hidden" id="launcherView">
+<div aria-live="assertive" class="form-<section aria-labelledby="arborLauncherTitle" class="center-screen arbor-launcher-screen hidden" id="launcherView">
 <div aria-hidden="true" class="arbor-launcher-anime-stage hidden" hidden id="launcherAnimeStage"></div>
-<div class="arbor-launcher-shell">
+<div class="arbor-launcher-shell arbor-launcher-shell-refresh">
 <header class="arbor-launcher-header">
 <div class="arbor-launcher-heading">
 <p class="arbor-launcher-kicker">Arbor Vitae</p>
 <h1 id="arborLauncherTitle">Pilih Layanan</h1>
-<p class="arbor-launcher-welcome">Masuk ke layanan yang ingin Anda gunakan tanpa login ulang.</p>
+<p class="arbor-launcher-welcome">Satu akun, dua ruang utama. Pilih tujuan Anda.</p>
 </div>
 <button aria-label="Keluar Akun" class="button arbor-logout-button" id="launcherLogoutButton" title="Keluar Akun" type="button"><svg aria-hidden="true" class="arbor-power-icon" viewBox="0 0 24 24"><path d="M12 2v9"/><path d="M6.35 5.65a8 8 0 1 0 11.3 0"/></svg></button>
 </header>
-<section aria-label="Layanan Arbor Vitae" class="arbor-service-grid">
-<button class="arbor-service-logo-button" id="openLearningWorkspaceButton" type="button" aria-describedby="launcherLearningStatus">
+<section aria-label="Layanan Arbor Vitae" class="arbor-service-grid arbor-service-grid-refresh">
+<button class="arbor-service-logo-button arbor-service-choice" id="openLearningWorkspaceButton" type="button" aria-describedby="launcherLearningStatus">
 <span class="arbor-service-logo-frame arbor-service-logo-frame-learning"><img alt="Arbor Vitae Learning" data-arbor-service-mark="learning" decoding="async" loading="eager" src="./assets/logos/arbor-vitae-founder-20260917-640.webp?v=av-brand-lifecycle-007"/></span>
-<span class="arbor-service-name">Arbor Vitae Learning</span>
-<small class="arbor-service-status" id="launcherLearningStatus">Terbuka untuk semua • Ruang Sinaps eksklusif.</small>
+<span class="arbor-service-copy"><span class="arbor-service-eyebrow">Belajar</span><strong class="arbor-service-name">Arbor Vitae Learning</strong><small class="arbor-service-status" id="launcherLearningStatus">Memeriksa akses Learning…</small><span class="arbor-service-action">Buka Learning <span aria-hidden="true">→</span></span></span>
 </button>
-<button aria-describedby="launcherAcmsStatus" class="arbor-service-logo-button" id="openAcmsWorkspaceButton" type="button">
-<span class="arbor-service-logo-frame arbor-service-logo-frame-acms"><img alt="Logo ACMS" data-arbor-service-mark="acms" decoding="async" loading="eager" src="./assets/logos/acms-founder-finance-tree-20260917-640.webp?v=av-brand-lifecycle-007"/></span>
-<span class="arbor-service-name">ACMS</span>
-<small class="arbor-service-status" id="launcherAcmsStatus">Memeriksa akses ACMS…</small>
+<button aria-describedby="launcherAcmsStatus" class="arbor-service-logo-button arbor-service-choice" id="openAcmsWorkspaceButton" type="button">
+<span class="arbor-service-logo-frame arbor-service-logo-frame-acms"><img alt="Arbor Vitae Finance ACMS" data-arbor-service-mark="acms" decoding="async" loading="eager" src="./assets/logos/acms-founder-finance-tree-20260917-640.webp?v=av-brand-lifecycle-007"/></span>
+<span class="arbor-service-copy"><span class="arbor-service-eyebrow">Keuangan</span><strong class="arbor-service-name">Arbor Vitae Finance <span class="arbor-service-alias">ACMS</span></strong><small class="arbor-service-status" id="launcherAcmsStatus">Memeriksa akses Finance…</small><span class="arbor-service-action">Buka Finance <span aria-hidden="true">→</span></span></span>
 </button>
 </section>
-<p class="arbor-launcher-footnote">Arbor Vitae Learning dapat dibuka semua pengguna. Token tetap digunakan khusus untuk Ruang Sinaps.</p>
+<div class="arbor-launcher-footnote arbor-launcher-access-note"><strong>Akses aktif.</strong><span>Learning dan Finance tersedia setelah aktivasi Arbor Vitae. Ruang Sinaps tetap memakai token khusus bila diperlukan.</span></div>
 </div>
 </section>
 <section aria-labelledby="learningActivationTitle" class="center-screen arbor-launcher-screen hidden" id="learningActivationView">
@@ -307,13 +301,13 @@
 <div class="arbor-learning-welcome" id="learningWelcomeHero"><div><p class="arbor-learning-eyebrow">Ruang untuk bertumbuh</p><h2>Belajar. Memahami.<br/>Bertumbuh.</h2><p id="learningWorkspaceWelcome">Perpustakaan, pembelajaran visual, dan bimbingan dalam satu ruang.</p></div><div class="arbor-learning-character" id="learningCharacter" aria-hidden="true"></div></div>
 <div class="arbor-learning-section-heading"><h2 id="learningModulesTitle">Ruang Belajarmu</h2><button class="arbor-learning-home" data-learning-section="home" type="button">Beranda</button></div>
 <nav aria-label="Menu Arbor Vitae Learning" class="arbor-learning-primary-nav">
-<button class="arbor-learning-nav-card" data-learning-section="encephalon" id="learningMenuEncephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small><span class="arbor-learning-access-badge is-public">Public</span><span class="arbor-learning-card-action">Jelajahi Perpustakaan <span aria-hidden="true">→</span></span></button>
-<button class="arbor-learning-nav-card" data-learning-section="area17" id="learningMenuArea17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small><span class="arbor-learning-access-badge is-public">Public</span><span class="arbor-learning-card-action">Buka Ruang Visual <span aria-hidden="true">→</span></span></button>
+<button class="arbor-learning-nav-card" data-learning-section="encephalon" id="learningMenuEncephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small><span class="arbor-learning-access-badge is-public">Included</span><span class="arbor-learning-card-action">Jelajahi Perpustakaan <span aria-hidden="true">→</span></span></button>
+<button class="arbor-learning-nav-card" data-learning-section="area17" id="learningMenuArea17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small><span class="arbor-learning-access-badge is-public">Included</span><span class="arbor-learning-card-action">Buka Ruang Visual <span aria-hidden="true">→</span></span></button>
 <button class="arbor-learning-nav-card" data-learning-section="sinaps" id="learningMenuSinaps" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><circle cx="5" cy="6" r="3"/><circle cx="27" cy="6" r="3"/><circle cx="16" cy="28" r="2"/><path d="m7 8 5 5m13-5-5 5m-4 8v5"/></svg></span><strong>Ruang Sinaps</strong><small>Bimbingan Belajar Eksklusif</small><span class="arbor-learning-access-badge is-exclusive">Exclusive</span><span class="arbor-learning-card-action">Buka Ruang Sinaps <span aria-hidden="true">→</span></span></button>
 </nav>
 <main class="arbor-learning-content" id="learningContent">
 <section class="arbor-learning-panel" data-learning-panel="home" id="learningHomePanel">
-<div class="arbor-learning-empty-icon" aria-hidden="true">✦</div><div><p class="arbor-learning-eyebrow">Mulai dari rasa ingin tahu</p><h2>Ruang belajar sedang disiapkan</h2><p>Encephalon dan Area 17 terbuka tanpa login. Bimbingan eksklusif tersedia melalui Ruang Sinaps.</p></div>
+<div class="arbor-learning-empty-icon" aria-hidden="true">✦</div><div><p class="arbor-learning-eyebrow">Mulai dari rasa ingin tahu</p><h2>Ruang belajar sedang disiapkan</h2><p>Encephalon dan Area 17 termasuk dalam akses Arbor Vitae aktif. Bimbingan eksklusif tersedia melalui Ruang Sinaps.</p></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" id="learningEncephalonPanel">
 <p class="arbor-learning-eyebrow">General Library</p><h2 tabindex="-1">Encephalon</h2><div class="arbor-learning-empty"><span class="arbor-learning-empty-icon" aria-hidden="true">▤</span><span class="arbor-learning-state-label">Sedang Disiapkan</span><p>Perpustakaan pembelajaran Arbor Vitae sedang disiapkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
@@ -347,40 +341,53 @@
 </div>
 </section>
 <section class="center-screen forgot-password-screen hidden" id="forgotPasswordView">
-<div class="forgot-password-card">
+<div class="forgot-password-card credential-center-card">
 <div class="forgot-password-brand">
 <img alt="Logo Arbor Vitae" height="64" src="./assets/logos/arbor-vitae-founder-20260917-640.webp" width="64"/>
 <div>
-<p class="forgot-password-kicker">Arbor Vitae</p>
-<h1>Lupa Kata Sandi?</h1>
+<p class="forgot-password-kicker">Keamanan Akun</p>
+<h1>Ganti Sandi</h1>
 </div>
 </div>
-<p>Jika Anda lupa sandi dan sudah tidak dapat login, gunakan <strong>Recovery Key (Personal Key)</strong> yang sama dengan pemulihan PIN Privasi untuk membuat sandi baru.</p>
-<section aria-labelledby="recoveryPasswordTitle" class="forgot-password-recovery">
-<h2 id="recoveryPasswordTitle">Ganti Sandi dengan Recovery Key</h2>
-<p>Recovery Key digunakan hanya untuk verifikasi pemulihan melalui koneksi HTTPS dan tidak disimpan oleh Arbor Vitae. Sandi baru minimal 8 karakter.</p>
+<p class="credential-center-lead">Verifikasi email dan kata sandi lama terlebih dahulu. Setelah terverifikasi, Anda dapat mengganti kata sandi saja atau sekaligus mengganti email akun.</p>
+<section aria-labelledby="credentialChangeTitle" class="credential-change-primary">
+<h2 id="credentialChangeTitle">Verifikasi Akun</h2>
+<form aria-labelledby="credentialChangeTitle" autocomplete="off" id="credentialChangeForm">
+<label for="credentialChangeOldEmail">Email lama</label>
+<input autocomplete="username" id="credentialChangeOldEmail" maxlength="320" required type="email"/>
+<label for="credentialChangeOldPassword">Kata sandi lama</label>
+<input autocomplete="current-password" id="credentialChangeOldPassword" maxlength="128" required type="password"/>
+<label for="credentialChangeNewEmail">Email baru <span class="muted">(opsional)</span></label>
+<input autocomplete="email" id="credentialChangeNewEmail" maxlength="320" type="email" placeholder="Kosongkan bila email tidak diubah"/>
+<label for="credentialChangeNewPassword">Kata sandi baru</label>
+<input autocomplete="new-password" id="credentialChangeNewPassword" minlength="8" maxlength="128" required type="password"/>
+<label for="credentialChangeConfirm">Konfirmasi kata sandi baru</label>
+<input autocomplete="new-password" id="credentialChangeConfirm" minlength="8" maxlength="128" required type="password"/>
+<button class="button primary wide" id="credentialChangeButton" type="submit">Simpan Perubahan Akun</button>
+<div aria-live="polite" class="auth-notice hidden" id="credentialChangeNotice" role="status"></div>
+</form>
+</section>
+<div class="credential-recovery-divider"><span>Lupa kata sandi lama?</span></div>
+<button aria-controls="recoveryPasswordLayer" aria-expanded="false" class="auth-text-button credential-recovery-toggle" id="openRecoveryKeyLayerButton" type="button">Pulihkan dengan Recovery Key</button>
+<section aria-labelledby="recoveryPasswordTitle" class="forgot-password-recovery hidden" id="recoveryPasswordLayer">
+<h2 id="recoveryPasswordTitle">Recovery Key · Layer Terakhir</h2>
+<p>Gunakan Recovery Key hanya jika kata sandi lama benar-benar tidak dapat digunakan. Recovery Key memulihkan kata sandi, bukan email akun.</p>
 <form aria-labelledby="recoveryPasswordTitle" autocomplete="off" id="recoveryPasswordForm">
 <label for="recoveryPasswordEmail">Email akun</label>
 <input autocomplete="username" id="recoveryPasswordEmail" maxlength="320" required type="email"/>
 <label for="recoveryPasswordKey">Recovery Key (Personal Key)</label>
 <textarea autocomplete="off" id="recoveryPasswordKey" required rows="3" spellcheck="false" placeholder="Tempel Recovery Key yang disimpan saat Privacy Vault dibuat"></textarea>
-<label for="recoveryPasswordNew">Sandi baru</label>
+<label for="recoveryPasswordNew">Kata sandi baru</label>
 <input autocomplete="new-password" id="recoveryPasswordNew" minlength="8" maxlength="128" required type="password"/>
-<label for="recoveryPasswordConfirm">Konfirmasi sandi baru</label>
+<label for="recoveryPasswordConfirm">Konfirmasi kata sandi baru</label>
 <input autocomplete="new-password" id="recoveryPasswordConfirm" minlength="8" maxlength="128" required type="password"/>
-<button class="button primary wide" id="recoverPasswordButton" type="submit">Pulihkan dan ganti sandi</button>
+<button class="button primary wide" id="recoverPasswordButton" type="submit">Pulihkan Kata Sandi</button>
 <div aria-live="polite" class="auth-notice hidden" id="recoveryPasswordNotice" role="status"></div>
 </form>
+<p class="field-help">Jika Recovery Key juga hilang, pemulihan mandiri tidak dapat dilakukan karena Recovery Key tidak dapat direkonstruksi oleh administrator.</p>
 </section>
-<p>Jika Recovery Key juga hilang, pemulihan mandiri melalui jalur ini tidak dapat dilakukan karena administrator tidak dapat merekonstruksi Recovery Key atau membuka data terenkripsi Anda.</p>
-<section aria-labelledby="forgotPasswordContactTitle" class="forgot-password-contact">
-<h2 id="forgotPasswordContactTitle">Hubungi Saya Melalui:</h2>
-<p><strong>Email:</strong> dr.amirul.growth.area@gmail.com</p>
-<p><strong>OA Line:</strong> 170845dr</p>
-<p><strong>Instagram:</strong> @ahmadamirulmurtadho</p>
-</section>
-<p class="forgot-password-security"><strong>Security reminder:</strong> Never share your password, login PIN, Personal Key, authentication token, or transaction data with anyone.</p>
-<button class="button wide" id="forgotPasswordBackButton" type="button">Kembali ke halaman login</button>
+<p class="forgot-password-security"><strong>Keamanan:</strong> jangan pernah membagikan kata sandi, PIN, Recovery Key, token autentikasi, atau data transaksi.</p>
+<button class="button wide" id="forgotPasswordBackButton" type="button">Kembali ke Halaman Masuk</button>
 </div>
 </section>
 <div class="app hidden" id="appView">
@@ -1450,7 +1457,7 @@
 <section class="system-maintainer-card" id="systemMaintainerCardPayment" hidden>
 <div class="panel-heading"><div><span class="system-maintainer-card-kicker">AKSES</span><h3>Aktivasi & Pembayaran</h3><p>Kelola QR, antrean bukti, kebijakan auto-aktivasi, masa aktif, dan keputusan akses akun baru.</p></div><span class="status-badge neutral" id="systemMaintainerPaymentBadge">Belum dimuat</span></div>
 <div class="settings-form-grid">
-<label>Judul pembayaran <input id="systemMaintainerPaymentTitle" type="text" maxlength="100" placeholder="Aktivasi ACMS"/></label>
+<label>Judul pembayaran <input id="systemMaintainerPaymentTitle" type="text" maxlength="100" placeholder="Aktivasi Arbor Vitae"/></label>
 <label>Nominal / label harga <input id="systemMaintainerPaymentAmount" type="text" maxlength="80" placeholder="Contoh: Rp75.000"/></label>
 <label class="full-span">Instruksi pembayaran <textarea id="systemMaintainerPaymentInstructions" rows="4" maxlength="1200"></textarea></label>
 <label class="full-span">Pesan tambahan <textarea id="systemMaintainerPaymentMessage" rows="3" maxlength="1200" placeholder="Informasi tambahan yang tampil di halaman pembayaran"></textarea></label>
@@ -2329,7 +2336,7 @@
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>

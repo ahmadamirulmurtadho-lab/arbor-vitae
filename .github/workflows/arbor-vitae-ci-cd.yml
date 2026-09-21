@@ -84,6 +84,8 @@ jobs:
           node --check public/assets/companion-chat-actions.js
           node --check public/assets/companion-capability-registry.js
           node --check public/assets/companion-fifi-generic-engine.js
+          node --check worker/recovery-auth.js
+          node --check public/assets/system-maintainer-payment.js
           node --check worker/index.js
 
       - name: Core regression gate
@@ -91,6 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           node tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs
+          node tests/AUTH_ACCESS_LAUNCHER_014_harness.mjs
           node tests/FINANCE_PLANNING_001_harness.mjs
           node tests/FINANCE_PLANNING_002_harness.mjs
           node tests/FINANCE_PLANNING_003_harness.mjs

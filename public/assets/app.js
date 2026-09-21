@@ -492,7 +492,7 @@
       return true;
     }catch(error){
       if(error?.code==="ACMS_TRUSTED_VAULT_UNAVAILABLE"&&state.session&&state.user){
-        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);showLauncher();toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
+        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);await enterAuthenticatedLauncher({silent:true});toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
         catch(unlockError){reportError("privacy.unlock.trusted",unlockError);showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login masih valid, tetapi brankas privasi belum dapat dibuka. Simpan login tidak dihapus.";notice.classList.remove("hidden");}toast(safeErrorText("privacy.unlock",unlockError,"Brankas privasi gagal dibuka."),"error",8000);return false;}
       }
       if(error?.code==="ACMS_TRUSTED_SESSION_TEMPORARY"){
@@ -630,20 +630,45 @@
     const hasAccessState=Boolean(access&&typeof access==="object"&&Object.keys(access).length);
     const acms=access?.services?.acms||{},learning=access?.services?.learning||{};
     const acmsButton=el("openAcmsWorkspaceButton"),acmsStatus=el("launcherAcmsStatus"),learningButton=el("openLearningWorkspaceButton"),learningStatus=el("launcherLearningStatus");
-    const acmsAllowed=acms.allowed===true||access?.allowed===true,learningAllowed=learning.allowed===true;
-    if(acmsButton){acmsButton.disabled=false;acmsButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!acmsAllowed);acmsButton.dataset.acmsAllowed=String(acmsAllowed);}
-    if(acmsStatus)acmsStatus.textContent=!hasAccessState?"Status belum terverifikasi — klik untuk memeriksa.":acmsAllowed?"Akses aktif — buka ACMS.":"Belum aktif — klik untuk aktivasi ACMS.";
-    if(learningButton){learningButton.disabled=false;learningButton.classList.remove("arbor-service-logo-button-locked");learningButton.dataset.learningAllowed="true";learningButton.dataset.sinapsAllowed=String(learningAllowed);}
-    if(learningStatus)learningStatus.textContent=learningAllowed?"Terbuka untuk semua • Ruang Sinaps aktif.":"Terbuka untuk semua • Ruang Sinaps eksklusif.";
+    const ecosystemAllowed=access?.allowed===true||acms.allowed===true;
+    const sinapsAllowed=learning.allowed===true;
+    if(acmsButton){
+      acmsButton.disabled=hasAccessState&&!ecosystemAllowed;
+      acmsButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!ecosystemAllowed);
+      acmsButton.dataset.acmsAllowed=String(ecosystemAllowed);
+    }
+    if(acmsStatus)acmsStatus.textContent=!hasAccessState?"Status akses belum terverifikasi.":ecosystemAllowed?"Akses Arbor Vitae aktif · Finance siap dibuka.":"Aktivasi Arbor Vitae diperlukan.";
+    if(learningButton){
+      learningButton.disabled=hasAccessState&&!ecosystemAllowed;
+      learningButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!ecosystemAllowed);
+      learningButton.dataset.learningAllowed=String(ecosystemAllowed);
+      learningButton.dataset.sinapsAllowed=String(sinapsAllowed);
+    }
+    if(learningStatus)learningStatus.textContent=!hasAccessState?"Status akses belum terverifikasi.":ecosystemAllowed?(sinapsAllowed?"Akses aktif · Ruang Sinaps aktif.":"Akses aktif · Ruang Sinaps memakai token khusus."):"Aktivasi Arbor Vitae diperlukan.";
   }
   function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();}
   async function enterAuthenticatedLauncher({silent=false}={}){
     let access=state.access||null,error=null;
-    try{const payload=await fetchAccessStatus();access=payload?.access||{};state.access=access;}
-    catch(caught){error=caught;reportError("arbor.launcher.access",caught);if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status layanan belum dapat diperiksa. Anda tetap dapat berada di Arbor Vitae dan mencoba layanan kembali."),"warning",7000);}
-    showLauncher(access);
-    recordLauncherNavigation();
-    return {access,error};
+    try{
+      const payload=await fetchAccessStatus();
+      access=payload?.access||{};
+      state.access=access;
+      if(access?.allowed!==true){
+        showPaymentGate(access);
+        return {access,error:null,gated:true};
+      }
+      showLauncher(access);
+      recordLauncherNavigation();
+      return {access,error:null,gated:false};
+    }catch(caught){
+      error=caught;
+      reportError("arbor.launcher.access",caught);
+      const fallback={status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance tetap terkunci sampai status akses dapat diperiksa."};
+      state.access=fallback;
+      showPaymentGate(fallback);
+      if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status aktivasi Arbor Vitae belum dapat diperiksa."),"warning",7000);
+      return {access:null,error,gated:true};
+    }
   }
   async function openAcmsWorkspace({historyMode="push"}={}){
     const button=el("openAcmsWorkspaceButton");setButtonBusy(button,true,"Memeriksa ACMS…");
@@ -654,7 +679,7 @@
       await window.ACMS_PRIVACY.unlock(state.api,state.user);
       showApp();recordServiceNavigation("acms",{mode:historyMode});await loadAllData({keepPeriod:false});
     }
-    catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();showLauncher(state.access);toast(safeErrorText("arbor.launcher.open-acms",error,"ACMS belum dapat dibuka."),"error",7000);}
+    catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
     finally{setButtonBusy(button,false);}
   }
   function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
@@ -721,10 +746,27 @@
     el("learningWorkspaceView")?.classList.remove("hidden");setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
   }
   async function openLearningWorkspace({historyMode="push",section="home"}={}){
-    showLearningWorkspace(state.access||{},{historyMode,section});
-    if(!state.user||!state.session)return;
-    try{const payload=await fetchAccessStatus(),access=payload?.access||state.access||{};state.access=access;syncLauncherAccess(access);syncLearningSinapsState(access);if(!access?.services?.learning?.allowed&&["bimbel","neurometric"].includes(state.learningSection))setLearningSection("sinaps",{historyMode:"replace"});}
-    catch(error){reportError("arbor.learning.public-status",error);}
+    if(!state.user||!state.session){
+      showLogin();
+      const notice=el("loginNotice");
+      if(notice){notice.textContent="Masuk ke akun Arbor Vitae untuk membuka Learning.";notice.classList.remove("hidden");}
+      writeArborNavigation("login",{mode:"replace"});
+      return false;
+    }
+    try{
+      const gate=await enforceAccessGate();
+      if(!gate.allowed)return false;
+      const access=gate.access||{};
+      state.access=access;
+      syncLauncherAccess(access);
+      showLearningWorkspace(access,{historyMode,section});
+      syncLearningSinapsState(access);
+      if(!access?.services?.learning?.allowed&&["bimbel","neurometric"].includes(state.learningSection))setLearningSection("sinaps",{historyMode:"replace"});
+      return true;
+    }catch(error){
+      reportError("arbor.learning.access",error);
+      return false;
+    }
   }
   async function openRuangSinaps(){
     setLearningSection("sinaps");
@@ -734,6 +776,10 @@
   }
   function showLearningActivation({historyMode="push"}={}){
     if(!state.user||!state.session){showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Masuk ke akun Arbor Vitae untuk melanjutkan ke Ruang Sinaps.";notice.classList.remove("hidden");}writeArborNavigation("login",{mode:"push"});return;}
+    if(state.access?.allowed!==true){
+      void enforceAccessGate().then((gate)=>{if(gate.allowed){state.access=gate.access;showLearningActivation({historyMode});}});
+      return;
+    }
     hideLauncher();applyLauncherAppearance();el("learningActivationStatus").textContent="Token Ruang Sinaps hanya dapat dipakai satu kali.";el("learningActivationView")?.classList.remove("hidden");try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning — Ruang Sinaps";recordServiceNavigation("learningActivation",{mode:historyMode});el("learningActivationName")?.focus();emitSessionState();
   }
   function returnLearningActivationToWorkspace(){
@@ -765,7 +811,7 @@
     if(el("paymentGateUserName"))el("paymentGateUserName").textContent=String(access?.display_name||state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna").slice(0,120);
     if(el("paymentGateUserEmail"))el("paymentGateUserEmail").textContent=String(access?.email||state.user?.email||"");
     if(el("paymentGateMessage")){
-      const message=access?.message||(status==="ACCESS_UNAVAILABLE"?"Status aktivasi belum dapat diverifikasi. Data ACMS tetap tidak dimuat sampai layanan akses kembali tersedia.":status==="ON_HOLD"?"Administrator menahan aktivasi akun ini. Auto-aktivasi tidak akan berjalan sampai keputusan diubah.":status==="SUSPENDED"?"Akses akun sedang ditangguhkan oleh Administrator.":status==="SCHEDULED"?"Akses telah disetujui dan akan aktif pada tanggal mulai yang ditetapkan Administrator.":status==="EXPIRED"?"Masa aktif akun telah berakhir. Silakan kirim bukti pembayaran baru untuk perpanjangan.":"Selesaikan pembayaran dan unggah bukti. Administrator dapat meninjau bukti sebelum kebijakan auto-aktivasi berlaku.");
+      const message=access?.message||(status==="ACCESS_UNAVAILABLE"?"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance tetap terkunci sampai layanan akses kembali tersedia.":status==="ON_HOLD"?"Administrator menahan aktivasi akun ini. Auto-aktivasi tidak akan berjalan sampai keputusan diubah.":status==="SUSPENDED"?"Akses Arbor Vitae sedang ditangguhkan oleh Administrator.":status==="SCHEDULED"?"Akses Arbor Vitae telah disetujui dan akan aktif pada tanggal mulai yang ditetapkan Administrator.":status==="EXPIRED"?"Masa aktif Arbor Vitae telah berakhir. Silakan kirim bukti pembayaran baru untuk perpanjangan.":"Selesaikan aktivasi Arbor Vitae dan unggah bukti pembayaran. Administrator dapat meninjau bukti sebelum kebijakan auto-aktivasi berlaku.");
       el("paymentGateMessage").textContent=String(message).slice(0,900);
     }
     void hydratePaymentGate();
@@ -884,7 +930,10 @@
     const errorBox=el("paymentGateError");
     try{
       const data=await paymentGateRequest("/api/payment/config");const config=data?.config||{};
-      if(el("paymentGateConfigTitle"))el("paymentGateConfigTitle").textContent=config.title||"Aktivasi ACMS";
+      if(el("paymentGateConfigTitle")){
+        const configuredTitle=String(config.title||"").trim();
+        el("paymentGateConfigTitle").textContent=!configuredTitle||configuredTitle==="Aktivasi ACMS"?"Aktivasi Arbor Vitae":configuredTitle;
+      }
       if(el("paymentGateAmount")){el("paymentGateAmount").textContent=config.amount_text||"";el("paymentGateAmount").classList.toggle("hidden",!config.amount_text);}
       if(el("paymentGateInstructions"))el("paymentGateInstructions").textContent=config.instructions||"Silakan ikuti instruksi pembayaran dari Administrator.";
       if(el("paymentGateAdditionalMessage")){el("paymentGateAdditionalMessage").textContent=config.additional_message||"";el("paymentGateAdditionalMessage").classList.toggle("hidden",!config.additional_message);}
@@ -898,7 +947,7 @@
       }else{if(qr)qr.removeAttribute("src");qrWrap?.classList.add("hidden");}
       if(el("paymentProofName")&&!el("paymentProofName").value)el("paymentProofName").value=String(state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"").slice(0,120);
       if(el("paymentProofEmail"))el("paymentProofEmail").value=String(state.user?.email||"");
-      const policy=data?.policy||{},access=data?.access||{};if(el("paymentGatePolicyNotice")){const base="Data Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.";const auto=policy.auto_activation_enabled?` Jika belum ada keputusan Administrator, auto-aktivasi dijadwalkan ${Number(policy.auto_activation_minutes||10)} menit setelah bukti dikirim.`:" Auto-aktivasi saat ini dinonaktifkan Administrator.";const plan=policy.default_access_mode==="LIFETIME"?" Default akses: Lifetime.":` Default masa aktif: ${Number(policy.default_duration_months||1)} bulan.`;el("paymentGatePolicyNotice").textContent=base+auto+plan;}
+      const policy=data?.policy||{},access=data?.access||{};if(el("paymentGatePolicyNotice")){const base="Learning, Finance, Treasury, transaksi, dan Privacy Vault belum dimuat selama akun masih berada pada gerbang aktivasi. Bukti pembayaran disimpan privat untuk proses review Administrator.";const auto=policy.auto_activation_enabled?` Jika belum ada keputusan Administrator, auto-aktivasi dijadwalkan ${Number(policy.auto_activation_minutes||10)} menit setelah bukti dikirim.`:" Auto-aktivasi saat ini dinonaktifkan Administrator.";const plan=policy.default_access_mode==="LIFETIME"?" Default akses: Lifetime.":` Default masa aktif: ${Number(policy.default_duration_months||1)} bulan.`;el("paymentGatePolicyNotice").textContent=base+auto+plan;}
       if(access.allowed===true){void refreshPaymentGateAccess({silent:true});return;}
       const canUpload=["PAYMENT_REQUIRED","EXPIRED"].includes(String(access.status||"PAYMENT_REQUIRED").toUpperCase());renderPaymentSubmission(data?.submission||null,{canUpload});errorBox?.classList.add("hidden");
     }catch(error){if(errorBox){errorBox.textContent=safeErrorText("payment.config",error,"Informasi pembayaran belum dapat dimuat.");errorBox.classList.remove("hidden");}}
@@ -910,7 +959,7 @@
       showPaymentGate(access);return {allowed:false,access};
     }catch(error){
       reportError("access.status",error);
-      showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi belum dapat diverifikasi. Demi keamanan, data ACMS belum dimuat. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
+      showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance belum dapat dibuka. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
       const box=el("paymentGateError");if(box){box.textContent=safeErrorText("access.status",error,"Status akses belum tersedia.");box.classList.remove("hidden");}
       return {allowed:false,access:null,error};
     }
@@ -918,7 +967,7 @@
 
   async function refreshPaymentGateAccess({silent=false}={}){
     const button=el("paymentGateRefreshButton"),box=el("paymentGateError");box?.classList.add("hidden");if(!silent)setButtonBusy(button,true,"Memeriksa…");
-    try{const gate=await enforceAccessGate();if(!gate.allowed)return false;showLauncher(gate.access);if(gate.access?.status==="AUTO_ACTIVE_UNVERIFIED")toast("Akses ACMS aktif otomatis sesuai kebijakan Administrator. Bukti pembayaran tetap berstatus belum terverifikasi sampai ditinjau.","success",7500);return true;}
+    try{const gate=await enforceAccessGate();if(!gate.allowed)return false;showLauncher(gate.access);recordLauncherNavigation();if(gate.access?.status==="AUTO_ACTIVE_UNVERIFIED")toast("Akses Arbor Vitae aktif otomatis sesuai kebijakan Administrator. Bukti pembayaran tetap berstatus belum terverifikasi sampai ditinjau.","success",7500);return true;}
     catch(error){if(box){box.textContent=safeErrorText("access.refresh",error,"Status akses belum dapat diperiksa.");box.classList.remove("hidden");}return false;}finally{if(!silent)setButtonBusy(button,false);}
   }
 
@@ -933,7 +982,7 @@
     showLogin();
     writeArborNavigation("login",{mode:"replace"});
     const loginNotice=el("loginNotice");
-    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk untuk membuka layanan yang tersedia.";loginNotice.classList.remove("hidden");}
+    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk; status aktivasi akan diperiksa sebelum Learning atau Finance dapat dibuka.";loginNotice.classList.remove("hidden");}
     return {completed:true,destination:"LOGIN",email:targetEmail,notice};
   }
 
@@ -969,11 +1018,32 @@
     node.textContent=String(message||"");node.classList.toggle("hidden",!message);
     if(message)node.dataset.kind=kind||"";else delete node.dataset.kind;
   }
+  function setCredentialChangeNotice(message="",kind=""){
+    const node=el("credentialChangeNotice");if(!node)return;
+    node.textContent=String(message||"");node.classList.toggle("hidden",!message);
+    if(message)node.dataset.kind=kind||"";else delete node.dataset.kind;
+  }
   function clearRecoveryPasswordSensitiveFields(){["recoveryPasswordKey","recoveryPasswordNew","recoveryPasswordConfirm"].forEach(id=>{const node=el(id);if(node)node.value="";});}
+  function clearCredentialChangeSensitiveFields(){
+    ["credentialChangeOldPassword","credentialChangeNewPassword","credentialChangeConfirm"].forEach(id=>{const node=el(id);if(node)node.value="";});
+    if(el("credentialChangeNewEmail"))el("credentialChangeNewEmail").value="";
+  }
+  function setRecoveryKeyLayer(open=false){
+    const layer=el("recoveryPasswordLayer"),button=el("openRecoveryKeyLayerButton");
+    layer?.classList.toggle("hidden",!open);
+    button?.setAttribute("aria-expanded",String(Boolean(open)));
+    if(open)requestAnimationFrame(()=>el("recoveryPasswordEmail")?.focus?.());
+    else clearRecoveryPasswordSensitiveFields();
+  }
   function prepareRecoveryPasswordForm(){
     const email=String(el("loginEmail")?.value||"").trim();
-    if(el("recoveryPasswordEmail")&&email)el("recoveryPasswordEmail").value=email;
-    clearRecoveryPasswordSensitiveFields();setRecoveryPasswordNotice();
+    if(el("credentialChangeOldEmail"))el("credentialChangeOldEmail").value=email;
+    if(el("recoveryPasswordEmail"))el("recoveryPasswordEmail").value=email;
+    clearCredentialChangeSensitiveFields();
+    clearRecoveryPasswordSensitiveFields();
+    setCredentialChangeNotice();
+    setRecoveryPasswordNotice();
+    setRecoveryKeyLayer(false);
   }
   async function secureRecoveryBridgeRequest(path,body){
     const headers={"Content-Type":"application/json","Accept":"application/json"};
@@ -984,6 +1054,60 @@
     if(!response.ok||!data?.ok){throw Object.assign(new Error(String(data?.message||"Permintaan keamanan belum berhasil.")),{status:response.status,code:String(data?.code||"BRIDGE_ERROR")});}
     return data;
   }
+  async function submitCredentialChange(event){
+    event?.preventDefault?.();
+    const email=String(el("credentialChangeOldEmail")?.value||"").trim().toLowerCase();
+    const currentPassword=String(el("credentialChangeOldPassword")?.value||"");
+    const newEmail=String(el("credentialChangeNewEmail")?.value||"").trim().toLowerCase();
+    const next=String(el("credentialChangeNewPassword")?.value||"");
+    const confirm=String(el("credentialChangeConfirm")?.value||"");
+    if(!email||!email.includes("@")){setCredentialChangeNotice("Masukkan email lama yang valid.","warning");return false;}
+    if(!currentPassword){setCredentialChangeNotice("Masukkan kata sandi lama untuk verifikasi.","warning");return false;}
+    if(newEmail&&!newEmail.includes("@")){setCredentialChangeNotice("Email baru belum valid.","warning");return false;}
+    if(next.length<8){setCredentialChangeNotice("Kata sandi baru minimal 8 karakter.","warning");return false;}
+    if(next!==confirm){setCredentialChangeNotice("Konfirmasi kata sandi baru belum sama.","warning");return false;}
+    const button=el("credentialChangeButton");
+    setButtonBusy(button,true,"Memverifikasi…");
+    setCredentialChangeNotice("Memverifikasi email dan kata sandi lama…","");
+    try{
+      const result=await secureRecoveryBridgeRequest("/api/auth/change-credentials",{
+        email,
+        current_password:currentPassword,
+        new_email:newEmail,
+        new_password:next,
+        confirmation:confirm
+      });
+      clearCredentialChangeSensitiveFields();
+      clearRecoveryPasswordSensitiveFields();
+      clearSession();
+      const targetEmail=String(result?.email||newEmail||email).trim().toLowerCase();
+      if(el("loginEmail"))el("loginEmail").value=targetEmail;
+      if(el("loginPassword"))el("loginPassword").value="";
+      showLogin();
+      writeArborNavigation("login",{mode:"replace"});
+      const notice=el("loginNotice");
+      if(notice){
+        const base=String(result?.message||"Perubahan akun berhasil. Silakan masuk kembali.");
+        notice.textContent=result?.sessions_revoked===false?base+" Sebagian sesi lama mungkin tetap berlaku sampai tokennya kedaluwarsa.":base;
+        notice.classList.remove("hidden");
+      }
+      return true;
+    }catch(error){
+      reportError("auth.change_credentials",error);
+      const message=error?.status===429
+        ?"Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi."
+        :error?.status===422
+          ?"Email baru sudah digunakan atau kata sandi baru belum memenuhi kebijakan keamanan."
+          :error?.status===400
+            ?"Email lama atau kata sandi lama tidak dapat diverifikasi."
+            :error?.status===0||error?.status>=500
+              ?"Layanan perubahan akun belum tersedia. Kredensial lama tetap berlaku."
+              :"Perubahan akun belum dapat diproses.";
+      setCredentialChangeNotice(message,"error");
+      return false;
+    }finally{setButtonBusy(button,false);}
+  }
+
   async function submitRecoveryPassword(event){
     event?.preventDefault?.();
     const email=String(el("recoveryPasswordEmail")?.value||"").trim().toLowerCase();
@@ -2114,8 +2238,23 @@
   }
 
   function bindEvents(){
+    el("credentialChangeForm")?.addEventListener("submit",submitCredentialChange);
     el("recoveryPasswordForm")?.addEventListener("submit",submitRecoveryPassword);
-    window.addEventListener("acms:forgot-password-visibility",event=>{if(event.detail?.open){prepareRecoveryPasswordForm();requestAnimationFrame(()=>el("recoveryPasswordEmail")?.focus());}else clearRecoveryPasswordSensitiveFields();});
+    el("openRecoveryKeyLayerButton")?.addEventListener("click",()=>{
+      const layer=el("recoveryPasswordLayer");
+      const open=Boolean(layer?.classList.contains("hidden"));
+      setRecoveryKeyLayer(open);
+    });
+    window.addEventListener("acms:forgot-password-visibility",event=>{
+      if(event.detail?.open){
+        prepareRecoveryPasswordForm();
+        requestAnimationFrame(()=>el("credentialChangeOldEmail")?.focus());
+      }else{
+        clearCredentialChangeSensitiveFields();
+        clearRecoveryPasswordSensitiveFields();
+        setRecoveryKeyLayer(false);
+      }
+    });
     el("openRegistrationButton")?.addEventListener("click",()=>{const email=String(el("loginEmail")?.value||"").trim();if(el("registrationEmail")&&email)el("registrationEmail").value=email;el("registrationError")?.classList.add("hidden");el("registrationNotice")?.classList.add("hidden");showRegistration();requestAnimationFrame(()=>el("registrationEmail")?.focus());});
     el("registrationBackToLoginButton")?.addEventListener("click",()=>{const email=String(el("registrationEmail")?.value||"").trim();if(el("loginEmail")&&email)el("loginEmail").value=email;["registrationPassword","registrationPasswordConfirm"].forEach(id=>{if(el(id))el(id).value="";});showLogin();});
     el("registrationForm")?.addEventListener("submit",async event=>{
@@ -2251,7 +2390,7 @@
       catch(error){if(box){box.textContent=safeErrorText("payment.proof",error,"Bukti pembayaran belum dapat dikirim.");box.classList.remove("hidden");}}
       finally{setButtonBusy(button,false);}
     });
-    el("paymentGateLogoutButton")?.addEventListener("click",()=>showLauncher(state.access));
+    el("paymentGateLogoutButton")?.addEventListener("click",()=>{void performTrueLogout();});
     el("paymentGateRefreshButton")?.addEventListener("click",()=>void refreshPaymentGateAccess());
     function performTrustedExit(){
       const userId=state.user?.id||null;
@@ -2319,8 +2458,8 @@
       const fromHistory=options?.fromHistory===true;
       if(!state.user||!state.session){showLogin();return;}
       await clearAcmsWorkspaceForServiceExit();
-      showLauncher(state.access);
-      if(!fromHistory)backToLauncherHistory();
+      const result=await enterAuthenticatedLauncher({silent:true});
+      if(!fromHistory&&result?.gated!==true)backToLauncherHistory();
     }
     const appControlHandlers=Object.freeze({
       logout:performTrueLogout,
@@ -2333,11 +2472,10 @@
     const bindAppControl=(id,handler)=>el(id)?.addEventListener("click",handler);
     el("openAcmsWorkspaceButton")?.addEventListener("click",()=>{void openAcmsWorkspace();});
     el("openLearningWorkspaceButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
-    el("openPublicLearningButton")?.addEventListener("click",()=>{void openLearningWorkspace();});
     all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
     el("openLearningActivationButton")?.addEventListener("click",()=>{if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();});
     el("learningActivationBackButton")?.addEventListener("click",returnLearningActivationToWorkspace);
-    el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)showLauncher(state.access);else showLogin();}});
+    el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)void enterAuthenticatedLauncher({silent:true});else showLogin();}});
     el("learningActivationToken")?.addEventListener("input",event=>{event.target.value=normalizeLearningToken(event.target.value);});
     el("learningActivationForm")?.addEventListener("submit",event=>{void activateLearningAccess(event);});
     el("launcherLogoutButton")?.addEventListener("click",appControlHandlers.logout);
@@ -2353,7 +2491,7 @@
       if(!state.user||!state.session){showLogin();writeArborNavigation("login",{mode:"replace"});return;}
       if(target.screen==="launcher"){
         if(!el("appView")?.classList.contains("hidden"))void performServiceExit({fromHistory:true});
-        else showLauncher(state.access);
+        else void enterAuthenticatedLauncher({silent:true});
         return;
       }
       if(target.screen==="acms"){void openAcmsWorkspace({historyMode:"none"});return;}

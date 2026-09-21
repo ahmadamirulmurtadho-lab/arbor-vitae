@@ -27,7 +27,7 @@ test('Completed registration returns to Arbor Vitae login instead of launcher', 
   assert.match(app, /showLogin\(\);/);
   assert.match(app, /writeArborNavigation\("login",\{mode:"replace"\}\)/);
   assert.match(app, /destination:"LOGIN"/);
-  assert.match(app, /Akun Arbor Vitae berhasil dibuat\. Silakan masuk untuk membuka layanan yang tersedia\./);
+  assert.match(app, /Akun Arbor Vitae berhasil dibuat\. Silakan masuk; status aktivasi akan diperiksa sebelum Learning atau Finance dapat dibuka\./);
   assert.doesNotMatch(app, /async function continuePostRegistrationAccess/);
 });
 

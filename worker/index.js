@@ -16,7 +16,7 @@ import { credentialStatus, deleteProviderCredential, providerVaultReady, storePr
 import { resolveAdministratorActor, administratorHasPermission, publicAdministratorActor, findPendingAdministratorInviteForUser, acceptAdministratorInvite, rejectAdministratorInvite, createAdministratorInvite, cancelAdministratorInvite, resendAdministratorInviteNotification, revokeDelegatedAdministrator, updateAdministratorReferralCommission, listAdministrators, listAdministratorInvites, ADMINISTRATOR_WORK_PACKAGE, ADMINISTRATOR_AUTHZ_WORK_PACKAGE } from "./administrator.js";
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
-import { handleRecoveryRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
+import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1652,7 +1652,7 @@ function subscriptionPolicyKey(){return "__access/config/subscription-policy.jso
 function subscriptionPolicyAuditKey(){return `__system_maintainer/audit/subscription-policy/${Date.now()}-${crypto.randomUUID()}.json`;}
 function subscriptionActionAuditKey(){return `__system_maintainer/audit/subscription-action/${Date.now()}-${crypto.randomUUID()}.json`;}
 function paymentRetentionAuditKey(userId,submissionId){return `__system_maintainer/audit/payment-retention/${Date.now()}-${String(userId)}-${String(submissionId)}-${crypto.randomUUID()}.json`;}
-function defaultPaymentConfig(){return {version:PAYMENT_CONFIG_VERSION,title:"Aktivasi ACMS",amount_text:"",instructions:"Scan QR pembayaran dari Administrator, selesaikan pembayaran, lalu unggah bukti pembayaran di bawah.",additional_message:"",qr_key:null,qr_content_type:null,updated_at:null};}
+function defaultPaymentConfig(){return {version:PAYMENT_CONFIG_VERSION,title:"Aktivasi Arbor Vitae",amount_text:"",instructions:"Scan QR pembayaran dari Administrator, selesaikan pembayaran, lalu unggah bukti pembayaran di bawah.",additional_message:"",qr_key:null,qr_content_type:null,updated_at:null};}
 function parseConfiguredPaymentAmountIdr(value){const raw=String(value||"").trim();if(!raw)return null;const compact=raw.replace(/\b(?:rp|idr)\b/gi,"").replace(/\s+/g,"");if(!/^[0-9.,]+$/.test(compact))return null;const digits=compact.replace(/[^0-9]/g,"");if(!digits)return null;const amount=Number(digits);return Number.isSafeInteger(amount)&&amount>0&&amount<=10000000000?amount:null;}
 function cleanPaymentConfig(value,{preservePrivate=false}={}){
   const src=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
@@ -3690,6 +3690,8 @@ export default {
     const url = new URL(request.url);
     const recoveryResponse = await handleRecoveryRequest(request, env);
     if (recoveryResponse) return recoveryResponse;
+    const credentialChangeResponse = await handleCredentialChangeRequest(request, env);
+    if (credentialChangeResponse) return credentialChangeResponse;
     const selfRegistrationResponse = await handleSelfRegistrationRequest(request, env);
     if (selfRegistrationResponse) return selfRegistrationResponse;
     const referralResponse = await handleReferralRequest(request, env, ()=>authenticatedRequestUser(request,env));
