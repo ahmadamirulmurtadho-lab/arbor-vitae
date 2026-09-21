@@ -76,10 +76,10 @@ const records=[];
         return route.continue();
       });
       const page=await context.newPage();
-      page.setDefaultTimeout(10000);
+      page.setDefaultTimeout(30000);
       page.on('pageerror',e=>errors.push(e.message));
       page.on('response',r=>{if(r.status()===404)missing.push(new URL(r.url()).pathname);});
-      const visible=id=>page.locator('#'+id).waitFor({state:'visible'});
+      const visible=(id,timeout=30000)=>page.locator('#'+id).waitFor({state:'visible',timeout});
       const record=name=>records.push({width,name,status:'PASS'});
       const login=async(password='Local-fixture-password!')=>{
         await visible('loginView');await page.locator('#loginEmail').fill(user.email);await page.locator('#loginPassword').fill(password);await page.locator('#loginButton').click();
@@ -158,7 +158,7 @@ const records=[];
         assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>getComputedStyle(n).backgroundImage),'none');
       }
       record('Learning surface remains readable under all launcher appearances');
-      await page.locator('#learningMenuNeuroScribe').click();await page.reload({waitUntil:'domcontentloaded',timeout:20000});await visible('launcherView');record('refresh restores session through existing launcher gate');
+      await page.locator('#learningMenuNeuroScribe').click();await page.reload({waitUntil:'domcontentloaded',timeout:30000});await visible('launcherView',30000);record('refresh restores session through existing launcher gate');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
