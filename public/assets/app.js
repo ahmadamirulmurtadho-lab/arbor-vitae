@@ -630,20 +630,45 @@
     const hasAccessState=Boolean(access&&typeof access==="object"&&Object.keys(access).length);
     const acms=access?.services?.acms||{},learning=access?.services?.learning||{};
     const acmsButton=el("openAcmsWorkspaceButton"),acmsStatus=el("launcherAcmsStatus"),learningButton=el("openLearningWorkspaceButton"),learningStatus=el("launcherLearningStatus");
-    const acmsAllowed=acms.allowed===true||access?.allowed===true,learningAllowed=learning.allowed===true;
-    if(acmsButton){acmsButton.disabled=false;acmsButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!acmsAllowed);acmsButton.dataset.acmsAllowed=String(acmsAllowed);}
-    if(acmsStatus)acmsStatus.textContent=!hasAccessState?"Status belum terverifikasi — klik untuk memeriksa.":acmsAllowed?"Akses aktif — buka ACMS.":"Belum aktif — klik untuk aktivasi ACMS.";
-    if(learningButton){learningButton.disabled=false;learningButton.classList.remove("arbor-service-logo-button-locked");learningButton.dataset.learningAllowed="true";learningButton.dataset.sinapsAllowed=String(learningAllowed);}
-    if(learningStatus)learningStatus.textContent=learningAllowed?"Terbuka untuk semua • Ruang Sinaps aktif.":"Terbuka untuk semua • Ruang Sinaps eksklusif.";
+    const ecosystemAllowed=access?.allowed===true||acms.allowed===true;
+    const sinapsAllowed=learning.allowed===true;
+    if(acmsButton){
+      acmsButton.disabled=hasAccessState&&!ecosystemAllowed;
+      acmsButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!ecosystemAllowed);
+      acmsButton.dataset.acmsAllowed=String(ecosystemAllowed);
+    }
+    if(acmsStatus)acmsStatus.textContent=!hasAccessState?"Status akses belum terverifikasi.":ecosystemAllowed?"Akses Arbor Vitae aktif · Finance siap dibuka.":"Aktivasi Arbor Vitae diperlukan.";
+    if(learningButton){
+      learningButton.disabled=hasAccessState&&!ecosystemAllowed;
+      learningButton.classList.toggle("arbor-service-logo-button-locked",hasAccessState&&!ecosystemAllowed);
+      learningButton.dataset.learningAllowed=String(ecosystemAllowed);
+      learningButton.dataset.sinapsAllowed=String(sinapsAllowed);
+    }
+    if(learningStatus)learningStatus.textContent=!hasAccessState?"Status akses belum terverifikasi.":ecosystemAllowed?(sinapsAllowed?"Akses aktif · Ruang Sinaps aktif.":"Akses aktif · Ruang Sinaps memakai token khusus."):"Aktivasi Arbor Vitae diperlukan.";
   }
   function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();}
   async function enterAuthenticatedLauncher({silent=false}={}){
     let access=state.access||null,error=null;
-    try{const payload=await fetchAccessStatus();access=payload?.access||{};state.access=access;}
-    catch(caught){error=caught;reportError("arbor.launcher.access",caught);if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status layanan belum dapat diperiksa. Anda tetap dapat berada di Arbor Vitae dan mencoba layanan kembali."),"warning",7000);}
-    showLauncher(access);
-    recordLauncherNavigation();
-    return {access,error};
+    try{
+      const payload=await fetchAccessStatus();
+      access=payload?.access||{};
+      state.access=access;
+      if(access?.allowed!==true){
+        showPaymentGate(access);
+        return {access,error:null,gated:true};
+      }
+      showLauncher(access);
+      recordLauncherNavigation();
+      return {access,error:null,gated:false};
+    }catch(caught){
+      error=caught;
+      reportError("arbor.launcher.access",caught);
+      const fallback={status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance tetap terkunci sampai status akses dapat diperiksa."};
+      state.access=fallback;
+      showPaymentGate(fallback);
+      if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status aktivasi Arbor Vitae belum dapat diperiksa."),"warning",7000);
+      return {access:null,error,gated:true};
+    }
   }
   async function openAcmsWorkspace({historyMode="push"}={}){
     const button=el("openAcmsWorkspaceButton");setButtonBusy(button,true,"Memeriksa ACMS…");
@@ -721,10 +746,27 @@
     el("learningWorkspaceView")?.classList.remove("hidden");setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
   }
   async function openLearningWorkspace({historyMode="push",section="home"}={}){
-    showLearningWorkspace(state.access||{},{historyMode,section});
-    if(!state.user||!state.session)return;
-    try{const payload=await fetchAccessStatus(),access=payload?.access||state.access||{};state.access=access;syncLauncherAccess(access);syncLearningSinapsState(access);if(!access?.services?.learning?.allowed&&["bimbel","neurometric"].includes(state.learningSection))setLearningSection("sinaps",{historyMode:"replace"});}
-    catch(error){reportError("arbor.learning.public-status",error);}
+    if(!state.user||!state.session){
+      showLogin();
+      const notice=el("loginNotice");
+      if(notice){notice.textContent="Masuk ke akun Arbor Vitae untuk membuka Learning.";notice.classList.remove("hidden");}
+      writeArborNavigation("login",{mode:"replace"});
+      return false;
+    }
+    try{
+      const gate=await enforceAccessGate();
+      if(!gate.allowed)return false;
+      const access=gate.access||{};
+      state.access=access;
+      syncLauncherAccess(access);
+      showLearningWorkspace(access,{historyMode,section});
+      syncLearningSinapsState(access);
+      if(!access?.services?.learning?.allowed&&["bimbel","neurometric"].includes(state.learningSection))setLearningSection("sinaps",{historyMode:"replace"});
+      return true;
+    }catch(error){
+      reportError("arbor.learning.access",error);
+      return false;
+    }
   }
   async function openRuangSinaps(){
     setLearningSection("sinaps");
@@ -765,7 +807,7 @@
     if(el("paymentGateUserName"))el("paymentGateUserName").textContent=String(access?.display_name||state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna").slice(0,120);
     if(el("paymentGateUserEmail"))el("paymentGateUserEmail").textContent=String(access?.email||state.user?.email||"");
     if(el("paymentGateMessage")){
-      const message=access?.message||(status==="ACCESS_UNAVAILABLE"?"Status aktivasi belum dapat diverifikasi. Data ACMS tetap tidak dimuat sampai layanan akses kembali tersedia.":status==="ON_HOLD"?"Administrator menahan aktivasi akun ini. Auto-aktivasi tidak akan berjalan sampai keputusan diubah.":status==="SUSPENDED"?"Akses akun sedang ditangguhkan oleh Administrator.":status==="SCHEDULED"?"Akses telah disetujui dan akan aktif pada tanggal mulai yang ditetapkan Administrator.":status==="EXPIRED"?"Masa aktif akun telah berakhir. Silakan kirim bukti pembayaran baru untuk perpanjangan.":"Selesaikan pembayaran dan unggah bukti. Administrator dapat meninjau bukti sebelum kebijakan auto-aktivasi berlaku.");
+      const message=access?.message||(status==="ACCESS_UNAVAILABLE"?"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance tetap terkunci sampai layanan akses kembali tersedia.":status==="ON_HOLD"?"Administrator menahan aktivasi akun ini. Auto-aktivasi tidak akan berjalan sampai keputusan diubah.":status==="SUSPENDED"?"Akses Arbor Vitae sedang ditangguhkan oleh Administrator.":status==="SCHEDULED"?"Akses Arbor Vitae telah disetujui dan akan aktif pada tanggal mulai yang ditetapkan Administrator.":status==="EXPIRED"?"Masa aktif Arbor Vitae telah berakhir. Silakan kirim bukti pembayaran baru untuk perpanjangan.":"Selesaikan aktivasi Arbor Vitae dan unggah bukti pembayaran. Administrator dapat meninjau bukti sebelum kebijakan auto-aktivasi berlaku.");
       el("paymentGateMessage").textContent=String(message).slice(0,900);
     }
     void hydratePaymentGate();
@@ -910,7 +952,7 @@
       showPaymentGate(access);return {allowed:false,access};
     }catch(error){
       reportError("access.status",error);
-      showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi belum dapat diverifikasi. Demi keamanan, data ACMS belum dimuat. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
+      showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance belum dapat dibuka. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
       const box=el("paymentGateError");if(box){box.textContent=safeErrorText("access.status",error,"Status akses belum tersedia.");box.classList.remove("hidden");}
       return {allowed:false,access:null,error};
     }
@@ -918,7 +960,7 @@
 
   async function refreshPaymentGateAccess({silent=false}={}){
     const button=el("paymentGateRefreshButton"),box=el("paymentGateError");box?.classList.add("hidden");if(!silent)setButtonBusy(button,true,"Memeriksa…");
-    try{const gate=await enforceAccessGate();if(!gate.allowed)return false;showLauncher(gate.access);if(gate.access?.status==="AUTO_ACTIVE_UNVERIFIED")toast("Akses ACMS aktif otomatis sesuai kebijakan Administrator. Bukti pembayaran tetap berstatus belum terverifikasi sampai ditinjau.","success",7500);return true;}
+    try{const gate=await enforceAccessGate();if(!gate.allowed)return false;showLauncher(gate.access);recordLauncherNavigation();if(gate.access?.status==="AUTO_ACTIVE_UNVERIFIED")toast("Akses Arbor Vitae aktif otomatis sesuai kebijakan Administrator. Bukti pembayaran tetap berstatus belum terverifikasi sampai ditinjau.","success",7500);return true;}
     catch(error){if(box){box.textContent=safeErrorText("access.refresh",error,"Status akses belum dapat diperiksa.");box.classList.remove("hidden");}return false;}finally{if(!silent)setButtonBusy(button,false);}
   }
 
@@ -933,7 +975,7 @@
     showLogin();
     writeArborNavigation("login",{mode:"replace"});
     const loginNotice=el("loginNotice");
-    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk untuk membuka layanan yang tersedia.";loginNotice.classList.remove("hidden");}
+    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk; status aktivasi akan diperiksa sebelum Learning atau Finance dapat dibuka.";loginNotice.classList.remove("hidden");}
     return {completed:true,destination:"LOGIN",email:targetEmail,notice};
   }
 
