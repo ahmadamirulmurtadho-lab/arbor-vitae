@@ -2374,7 +2374,14 @@
     el("cancelTreasuryQuickActionsButton")?.addEventListener("click",closeTreasuryQuickActions);
     el("treasuryQuickActionsModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closeTreasuryQuickActions();});
     el("treasuryQuickManageButton")?.addEventListener("click",()=>openDashboardTreasurySettings(dashboardTreasuryActionId));
-    el("treasuryQuickPlanningButton")?.addEventListener("click",()=>openDashboardTreasurySettings(dashboardTreasuryActionId,{planning:true}));
+    el("treasuryQuickPlanningButton")?.addEventListener("click",()=>{
+      const targetId=String(dashboardTreasuryActionId||"").trim();
+      if(!targetId)return;
+      closeTreasuryQuickActions();
+      const direct=window.ACMS_FINANCE_PLANNING?.openPlanningEditor;
+      if(typeof direct==="function"){void direct(targetId);return;}
+      openDashboardTreasurySettings(targetId,{planning:true});
+    });
     el("treasuryQuickEditBalanceButton")?.addEventListener("click",()=>openDashboardTreasuryBalanceEditor(dashboardTreasuryActionId));
     el("treasuryQuickArchiveButton")?.addEventListener("click",async()=>{try{await archiveDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.archive",error,"Treasury gagal diarsipkan."),"error",7000);}});
     el("treasuryQuickDeleteButton")?.addEventListener("click",async()=>{try{await deleteDashboardTreasury(dashboardTreasuryActionId);}catch(error){toast(safeErrorText("treasury.delete",error,"Treasury tidak dapat dihapus."),"error",7000);}});
