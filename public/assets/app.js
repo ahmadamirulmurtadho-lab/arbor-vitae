@@ -492,7 +492,7 @@
       return true;
     }catch(error){
       if(error?.code==="ACMS_TRUSTED_VAULT_UNAVAILABLE"&&state.session&&state.user){
-        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);showLauncher();toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
+        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);await enterAuthenticatedLauncher({silent:true});toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
         catch(unlockError){reportError("privacy.unlock.trusted",unlockError);showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login masih valid, tetapi brankas privasi belum dapat dibuka. Simpan login tidak dihapus.";notice.classList.remove("hidden");}toast(safeErrorText("privacy.unlock",unlockError,"Brankas privasi gagal dibuka."),"error",8000);return false;}
       }
       if(error?.code==="ACMS_TRUSTED_SESSION_TEMPORARY"){
@@ -679,7 +679,7 @@
       await window.ACMS_PRIVACY.unlock(state.api,state.user);
       showApp();recordServiceNavigation("acms",{mode:historyMode});await loadAllData({keepPeriod:false});
     }
-    catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();showLauncher(state.access);toast(safeErrorText("arbor.launcher.open-acms",error,"ACMS belum dapat dibuka."),"error",7000);}
+    catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
     finally{setButtonBusy(button,false);}
   }
   function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel"];}
@@ -2471,7 +2471,7 @@
     all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
     el("openLearningActivationButton")?.addEventListener("click",()=>{if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();});
     el("learningActivationBackButton")?.addEventListener("click",returnLearningActivationToWorkspace);
-    el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)showLauncher(state.access);else showLogin();}});
+    el("learningWorkspaceBackButton")?.addEventListener("click",()=>{try{history.back();}catch(error){reportError("arbor.learning.back",error);if(state.user&&state.session)void enterAuthenticatedLauncher({silent:true});else showLogin();}});
     el("learningActivationToken")?.addEventListener("input",event=>{event.target.value=normalizeLearningToken(event.target.value);});
     el("learningActivationForm")?.addEventListener("submit",event=>{void activateLearningAccess(event);});
     el("launcherLogoutButton")?.addEventListener("click",appControlHandlers.logout);
