@@ -1,3 +1,15 @@
+# CURRENT DEVELOPMENT CANDIDATE: COMPANION / AMI / DOCUMENT 018
+
+- Date: 2026-09-23
+- Build: ARBOR-VITAE-COMPANION-AMI-DOCUMENT-018
+- Production parent: `2eeff6188ffec2a073221bfb6e33df8371113168` (HOTFIX LEARNING-017A).
+- Branch: `feature/companion-ami-document-018`.
+- Status: feature implementation complete; PR CI/runtime QA/final OCR benchmark/merge/deployment pending.
+- Release record: [Companion / Ami / Document 018](docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md).
+- No database migration, RLS/auth/payment change, Docling, Qwen3-Embedding, pgvector, or WebLLM.
+
+---
+
 # CURRENT DEVELOPMENT CANDIDATE: LEARNING DASHBOARD 016
 
 - Date: 2026-09-21
