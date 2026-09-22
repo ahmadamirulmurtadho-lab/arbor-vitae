@@ -37,7 +37,8 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=1.2.0-learning-companion-017" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" rel="stylesheet"/>
+<link href="./assets/arbor-document-reader.css?v=document-reader-018" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -356,7 +357,7 @@
 
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" id="learningEncephalonPanel">
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningEncephalonContext">General Library</p><h2 tabindex="-1">Encephalon</h2></div><span class="arbor-learning-state-label">Koleksi sedang disiapkan</span></header>
-<div class="arbor-learning-catalog" aria-label="Koleksi buku dan PDF"><div class="arbor-learning-empty"><h3>Belum ada bacaan tersedia</h3><p>Buku dan PDF akan tampil di sini setelah materi diterbitkan untuk blok dan mata pelajaran yang dipilih.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div></div>
+<div class="arbor-learning-catalog" aria-label="Koleksi buku dan PDF"><div class="arbor-learning-empty"><h3>Belum ada bacaan tersedia</h3><p>Buku dan PDF akan tampil di sini setelah materi diterbitkan untuk blok dan mata pelajaran yang dipilih.</p><div class="arbor-learning-empty-actions"><button class="button primary" id="learningOpenDocumentReaderButton" type="button">Buka PDF Reader</button><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div><small>PDF lokal diproses di perangkat. Google Drive memakai preview tertanam; OCR lokal aktif jika halaman dapat dirender di browser.</small></div></div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="area17" id="learningArea17Panel">
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningArea17Context">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
@@ -407,6 +408,17 @@
 <footer class="arbor-learning-footer-actions">Arbor Vitae · Learning Workspace</footer>
 </div>
 </section>
+<section class="learning-document-reader hidden" id="learningDocumentReader" aria-hidden="true" aria-label="Arbor Vitae PDF Reader">
+  <div class="learning-document-reader-shell" role="dialog" aria-modal="true" aria-labelledby="learningDocumentReaderTitle">
+    <header class="learning-document-reader-header"><div><p class="arbor-learning-eyebrow">Encephalon</p><h2 id="learningDocumentReaderTitle">PDF Reader</h2><small>Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.</small></div><button class="button" id="learningDocumentReaderClose" type="button">Tutup</button></header>
+    <div class="learning-document-source-row"><label class="learning-document-file-button">Pilih PDF lokal<input id="learningDocumentFileInput" type="file" accept="application/pdf,.pdf"/></label><label class="learning-document-url-field"><span>Tautan HTTPS / Google Drive</span><input id="learningDocumentUrlInput" type="url" inputmode="url" placeholder="https://..."/></label><button class="button" id="learningDocumentOpenUrlButton" type="button">Buka tautan</button></div>
+    <div class="learning-document-toolbar" aria-label="Kontrol PDF"><button class="button" id="learningDocumentPrevPage" type="button" aria-label="Halaman sebelumnya">‹</button><label>Halaman <input id="learningDocumentPageInput" type="number" min="1" value="1" inputmode="numeric"/></label><span id="learningDocumentPageCount">/ 0</span><button class="button" id="learningDocumentNextPage" type="button" aria-label="Halaman berikutnya">›</button><button class="button" id="learningDocumentZoomOut" type="button" aria-label="Perkecil">−</button><span id="learningDocumentZoomValue">100%</span><button class="button" id="learningDocumentZoomIn" type="button" aria-label="Perbesar">+</button><button class="button" id="learningDocumentExtractText" type="button">Ekstrak teks</button><button class="button" id="learningDocumentOcrPage" type="button">OCR halaman</button><button class="button" id="learningDocumentDownload" type="button" disabled>Unduh</button></div>
+    <div class="learning-document-status" id="learningDocumentStatus" role="status" aria-live="polite">Pilih PDF lokal atau masukkan tautan HTTPS.</div>
+    <div class="learning-document-stage" id="learningDocumentStage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden title="Preview PDF" referrerpolicy="no-referrer"></iframe><div class="learning-document-placeholder" id="learningDocumentPlaceholder"><strong>Belum ada dokumen terbuka</strong><span>PDF.js dan OCR dimuat hanya ketika diperlukan.</span></div></div>
+    <section class="learning-document-text-panel hidden" id="learningDocumentTextPanel" aria-labelledby="learningDocumentTextTitle"><div><strong id="learningDocumentTextTitle">Teks halaman</strong><button class="button" id="learningDocumentCopyText" type="button">Salin</button></div><pre id="learningDocumentTextOutput"></pre></section>
+  </div>
+</section>
+<section class="learning-companion-portal" id="learningCompanionPortal" hidden aria-hidden="true" aria-label="Arbor Vitae Learning Companion"></section>
 <section class="center-screen forgot-password-screen hidden" id="forgotPasswordView">
 <div class="forgot-password-card credential-center-card">
 <div class="forgot-password-brand">
@@ -2482,6 +2494,7 @@
 <script defer="" src="./assets/system-maintainer-account-policy.js?v=sys-maint-003-global-hard-pause&amp;ami-vault=001"></script>
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-018"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
