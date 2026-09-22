@@ -612,8 +612,13 @@
     if(deviceState==="sleep"){wake();unlock();}
     else if(deviceState==="locked")unlock();
     if(deviceState!=="awake"){lastAwakeView=view;return false;}
-    showView(view);
-    return true;
+    showView(view);return true;
+  }
+  async function summonDirect(name="fifi"){
+    const node=panel(),host=board(),view=String(name||"fifi").toLowerCase();if(!node||!host||!['home','fifi','fafa','podomoro','calendar','ami','settings'].includes(view)||!canOpenView(view))return false;
+    stopArrivalVoice();transitionToken+=1;transitionLocked=false;hidePowerMenu();node.hidden=false;node.setAttribute("aria-hidden","false");host.classList.add("companion-dock-active");el("openCompanionButton")?.setAttribute("aria-expanded","true");
+    setCompanionState("companion");setDeviceState("off");setActiveScreen("off");applyContextLayout(null);if(isFullscreen()){preImmersiveLayout=currentLayout?{...currentLayout}:null;setCompanionImmersive(true);}
+    await boot();lastAwakeView=view;unlock();if(view!=="home")showView(view,{animate:false});return true;
   }
 
   function showPowerMenu() {
@@ -972,5 +977,5 @@
 
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true}); else init();
 
-  window.ACMSFocusCompanion = Object.freeze({ version:VERSION, summon, powerOn:()=>{if(deviceState==="off")boot()}, sleep, wake, goHome, openApp, getState:()=>Object.freeze({ deviceState,currentView,lastAwakeView,powerMenuOpen,soundEnabled:companionSoundEnabled(),screenZoom:readScreenZoom() }), setSoundEnabled:setCompanionSoundEnabled, reset:resetCompanion, getDockLayout:()=>currentLayout?Object.freeze({...currentLayout}):null, emergencyDismiss });
+  window.ACMSFocusCompanion = Object.freeze({ version:VERSION, summon, summonDirect, powerOn:()=>{if(deviceState==="off")boot()}, sleep, wake, goHome, openApp, getState:()=>Object.freeze({ deviceState,currentView,lastAwakeView,powerMenuOpen,soundEnabled:companionSoundEnabled(),screenZoom:readScreenZoom() }), setSoundEnabled:setCompanionSoundEnabled, reset:resetCompanion, getDockLayout:()=>currentLayout?Object.freeze({...currentLayout}):null, emergencyDismiss });
 })();
