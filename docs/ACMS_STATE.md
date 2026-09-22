@@ -1,3 +1,15 @@
+# ARBOR VITAE PROJECT STATE — COMPANION / AMI / DOCUMENT 018
+
+Updated: 2026-09-23. Parent: `2eeff6188ffec2a073221bfb6e33df8371113168`.
+
+Scope: direct Learning Companion portal, Encephalon PDF Reader with lazy PDF.js/OCR, stricter verified-link rendering for Dokter Ami, and permanent Ami accuracy/provenance CI gates. Heavy AI/vector dependencies remain outside production pending benchmark evidence.
+
+STATUS: IMPLEMENTED ON `feature/companion-ami-document-018` — PR CI / RUNTIME QA / FINAL OCR BENCHMARK PENDING — NOT MERGED — NOT DEPLOYED.
+
+See `docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md`.
+
+---
+
 # ARBOR VITAE PROJECT STATE — LEARNING DASHBOARD 016
 
 Updated: 2026-09-21. Parent: `44430e6cf1cbc10bb98a026d846033daa818afc5`.
