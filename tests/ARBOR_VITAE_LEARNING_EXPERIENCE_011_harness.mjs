@@ -81,7 +81,7 @@ test('Repeated selection does not grow history',()=>{
 });
 test('Popstate restoration does not create a new entry',()=>{
   const f=fixture();f.context.setLearningSection('encephalon',{historyMode:'none'});assert.equal(f.entries.length,2);
-  assert.match(source,/state\.learningReturnSection\|\|target\.section\|\|"home"/);
+  assert.match(source,/state\.learningReturnSection\|\|target\.section\|\|(?:learningCompanionReturnSection\|\|)?"home"/);
 });
 test('Revoked access redirects nested UI to Sinaps',()=>{
   const f=fixture(true);f.context.setLearningSection('sinaps');f.context.setLearningSection('neurometric');
