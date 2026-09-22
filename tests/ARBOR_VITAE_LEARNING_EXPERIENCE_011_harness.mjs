@@ -132,9 +132,15 @@ test('Bottom navigation maps Ruang Sinaps and Companion to Founder positions',()
   assert.match(source,/openLearningCompanion/);
   assert.match(source,/window\.ACMSFocusCompanion/);
 });
-test('No embedded third-party video, Drive, fake progress or Ruangguru brand asset is introduced',()=>{
-  const shell=html.slice(html.indexOf('id="learningWorkspaceView"'),html.indexOf('id="forgotPasswordView"'));
+test('Learning dashboard keeps third-party media isolated while the dedicated document reader is explicit',()=>{
+  const readerStart=html.indexOf('id="learningDocumentReader"');
+  const shell=html.slice(html.indexOf('id="learningWorkspaceView"'),readerStart>0?readerStart:html.indexOf('id="forgotPasswordView"'));
   assert.doesNotMatch(shell,/<iframe|<video|youtube\.com|drive\.google\.com|[0-9]+%|ruangguru|roboguru|brain academy/i);
+  if(readerStart>0){
+    const reader=html.slice(readerStart,html.indexOf('id="forgotPasswordView"',readerStart));
+    assert.match(reader,/id="learningDocumentFrame"/);
+    assert.match(reader,/id="learningOpenDocumentReaderButton"|id="learningDocumentReaderTitle"/);
+  }
   assert.match(source,/accessControlRequest\("\/api\/learning\/activate"/);
 });
 test('Accessibility keeps heading focus, aria-current, touch sizing and reduced motion',()=>{
