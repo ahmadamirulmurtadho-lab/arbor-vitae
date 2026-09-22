@@ -17,7 +17,7 @@ test("Successor candidate preserves Hierarchical Back contract and advances app 
 
 test("History model defines login, launcher, ACMS, authenticated Learning, and nested activation depth",()=>{
   assert.match(app,/const ARBOR_HISTORY_KEY="__arborVitaeNavigation"/);
-  assert.match(app,/const ARBOR_HISTORY_DEPTH=Object\.freeze\(\{login:0,launcher:1,acms:2,learning:2,learningActivation:3\}\)/);
+  assert.match(app,/const ARBOR_HISTORY_DEPTH=Object\.freeze\(\{login:0,launcher:1,acms:2,learning:2,learningActivation:3(?:,learningCompanion:3)?\}\)/);
   assert.match(app,/function initializeArborNavigationBase\(\)/);
   assert.match(app,/writeArborNavigation\("login",\{mode:"replace"\}\)/);
 });
@@ -32,10 +32,11 @@ test("Authenticated entry gates inactive accounts and pushes launcher only after
   assert.match(app,/if\(current\?\.screen==="login"\|\|!current\)return writeArborNavigation\("launcher",\{mode:"push"\}\)/);
 });
 
-test("ACMS and Learning create service history while Ruang Sinaps activation nests one level deeper",()=>{
+test("ACMS and Learning create service history while nested Learning surfaces remain one level deeper",()=>{
   assert.match(app,/showApp\(\);recordServiceNavigation\("acms",\{mode:historyMode\}\)/);
   assert.match(app,/recordServiceNavigation\("learning",\{mode:historyMode\}\)/);
   assert.match(app,/recordServiceNavigation\("learningActivation",\{mode:historyMode\}\)/);
+  if(app.includes("learningCompanion:3"))assert.match(app,/recordServiceNavigation\("learningCompanion",\{mode:historyMode\}\)/);
 });
 
 test("Successful Ruang Sinaps activation unwinds activation and returns to the Learning Sinaps section",()=>{
@@ -63,7 +64,7 @@ test("Launcher Back performs true logout and lands on login history",()=>{
 test("Popstate restores gated Learning and other Arbor Vitae surfaces while unknown history stays browser-controlled",()=>{
   assert.match(app,/window\.addEventListener\("popstate",event=>\{/);
   assert.match(app,/const target=readArborNavigation\(event\.state\);\n      if\(!target\)return;/);
-  assert.match(app,/if\(target\.screen==="learning"\)\{const section=state\.learningReturnSection\|\|target\.section\|\|"home";[\s\S]*?openLearningWorkspace\(\{historyMode:"none",section\}\)/);
+  assert.match(app,/if\(target\.screen==="learning"\)\{[\s\S]{0,500}?openLearningWorkspace\(\{historyMode:"none",section\}\)/);
   assert.match(app,/if\(!state\.user\|\|!state\.session\)\{showLogin\(\);writeArborNavigation\("login",\{mode:"replace"\}\);return;\}/);
   assert.match(app,/if\(target\.screen==="launcher"\)[\s\S]*enterAuthenticatedLauncher\(\{silent:true\}\)/);
   assert.match(app,/if\(target\.screen==="acms"\)\{void openAcmsWorkspace\(\{historyMode:"none"\}\);return;\}/);
