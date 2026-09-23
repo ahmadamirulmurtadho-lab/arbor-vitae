@@ -796,7 +796,7 @@
       const portal=el("learningCompanionPortal"),panel=el("focusCompanionPanel"),companion=window.ACMSFocusCompanion;if(!portal||!panel||!companion?.summonDirect)throw new Error("Companion langsung belum tersedia.");
       if(!learningCompanionOriginalParent)learningCompanionOriginalParent=panel.parentElement;learningCompanionReturnSection=state.learningSection||"home";
       portal.appendChild(panel);portal.hidden=false;portal.setAttribute("aria-hidden","false");document.body.classList.add("learning-companion-direct-mode","focus-background-mode");
-      recordServiceNavigation("learningCompanion",{mode:historyMode});await companion.summonDirect("fifi");document.title="Arbor Vitae Learning — Companion";return true;
+      recordServiceNavigation("learningCompanion",{mode:historyMode});await companion.summonDirect("home");document.title="Arbor Vitae Learning — Companion";return true;
     }catch(error){closeLearningCompanionDirect({navigateBack:false});reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);return false;}
   }
   async function openLearningAdministrator(){
