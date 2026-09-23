@@ -2,9 +2,16 @@
 
 Updated: 2026-09-23. Parent: `2eeff6188ffec2a073221bfb6e33df8371113168`.
 
-Scope: direct Learning Companion portal, Encephalon PDF Reader with lazy PDF.js/OCR, stricter verified-link rendering for Dokter Ami, and permanent Ami accuracy/provenance CI gates. Heavy AI/vector dependencies remain outside production pending benchmark evidence.
+Scope: direct Learning Companion portal, Encephalon PDF Reader with lazy PDF.js/OCR, stricter verified-link rendering for Dokter Ami, permanent Ami accuracy/provenance CI gates, sandboxed PDF preview fallback, and local download behavior. Heavy AI/vector dependencies remain outside production.
 
-STATUS: IMPLEMENTED ON `feature/companion-ami-document-018` — PR CI / RUNTIME QA / FINAL OCR BENCHMARK PENDING — NOT MERGED — NOT DEPLOYED.
+QA EVIDENCE:
+- code head `68f2d5da423614eb7b60e4dbb9f9f4e44515c15b`
+- Arbor Vitae CI/CD run `35850219270`: PASS, including 17/17 018 contract, 15/15 Ami Accuracy, 23/23 orchestration, 59/59 medical provenance, 194 Learning browser checks and Wrangler dry-run
+- Document Reader benchmark run `35850219283`: PASS; 253 ms text PDF open, 75 ms native extraction, 167 ms scan PDF open, 1212 ms synthetic OCR
+
+STATUS: **FEATURE QA PASS — REPRESENTATIVE MEDICAL-BOOK OCR + REAL DRIVE VALIDATION PENDING — NOT MERGED — NOT DEPLOYED.**
+
+Docling, Qwen3-Embedding, pgvector and WebLLM remain deferred because the verified 018 requirement is met without them; see `docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md`.
 
 See `docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md`.
 

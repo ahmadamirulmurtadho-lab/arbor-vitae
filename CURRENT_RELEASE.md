@@ -4,8 +4,11 @@
 - Build: ARBOR-VITAE-COMPANION-AMI-DOCUMENT-018
 - Production parent: `2eeff6188ffec2a073221bfb6e33df8371113168` (HOTFIX LEARNING-017A).
 - Branch: `feature/companion-ami-document-018`.
-- Status: feature implementation complete; PR CI/runtime QA/final OCR benchmark/merge/deployment pending.
+- Status: feature implementation and GitHub QA PASS; synthetic PDF/native-text/OCR browser benchmark PASS; representative medical-book OCR and real Google Drive validation remain pending; not merged or deployed.
+- Final code QA head before docs-only update: `68f2d5da423614eb7b60e4dbb9f9f4e44515c15b`.
+- CI evidence: Arbor Vitae CI/CD run `35850219270` PASS; Document Reader 018 Benchmark run `35850219283` PASS.
 - Release record: [Companion / Ami / Document 018](docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md).
+- Dependency decision: [018 Dependency Decision](docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md).
 - No database migration, RLS/auth/payment change, Docling, Qwen3-Embedding, pgvector, or WebLLM.
 
 ---

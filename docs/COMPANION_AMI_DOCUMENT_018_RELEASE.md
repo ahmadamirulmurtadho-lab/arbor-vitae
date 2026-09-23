@@ -3,7 +3,7 @@
 Date: 2026-09-23  
 Branch: `feature/companion-ami-document-018`  
 Parent: `2eeff6188ffec2a073221bfb6e33df8371113168`  
-Status: **IMPLEMENTED ON FEATURE BRANCH — PR CI / RUNTIME QA / FINAL OCR BENCHMARK PENDING — NOT MERGED — NOT DEPLOYED.**
+Status: **FEATURE QA PASS — SYNTHETIC PDF/OCR RUNTIME BENCHMARK PASS — REAL MEDICAL-BOOK / REAL DRIVE VALIDATION PENDING — NOT MERGED — NOT DEPLOYED.**
 
 ## Scope
 
@@ -20,20 +20,50 @@ Docling, Qwen3-Embedding, pgvector, and WebLLM are **not** added to production i
 ## Known limitations before production promotion
 
 - Google Drive preview is cross-origin. Browser-local extraction/OCR is available only when a PDF can be rendered directly by PDF.js.
-- PDF.js/Tesseract are remote lazy runtimes in this candidate. Production promotion requires CI, browser regression, runtime network verification, and dependency/license review.
-- OCR quality still requires a benchmark using representative scanned medical-book pages. Static/synthetic checks do not prove final OCR quality.
+- PDF.js/Tesseract are version-pinned remote lazy runtimes in this candidate. Synthetic browser runtime is verified; production promotion still requires dependency/network/license review and representative real-document validation.
+- Synthetic scan OCR passed, but OCR quality still requires a Founder-approved representative scanned medical-book page. Synthetic fixtures do not prove textbook OCR quality.
 - Direct Learning Companion intentionally avoids Finance hydration. Finance-specific Companion actions should be entered from Arbor Vitae Finance, not assumed available from the Learning portal.
+- Arbitrary HTTPS pages are not allowed to become iframe fallbacks; embedded preview is sandboxed. Local PDF download preserves a sanitized filename.
 
-## Required QA gate
+## QA evidence
 
-1. JavaScript syntax for all changed runtime files.
-2. 018 deterministic contract.
-3. Existing Ami accuracy, orchestration, and medical provenance suites.
-4. Six-width Learning browser regression including direct Companion and reader shell.
-5. Wrangler production dry-run.
-6. Runtime check of one local text PDF, one scanned PDF OCR page, and one Google Drive preview.
-7. No merge/deploy until the Founder explicitly approves promotion.
+Final code head before this documentation-only update: `68f2d5da423614eb7b60e4dbb9f9f4e44515c15b`.
+
+GitHub Actions **Arbor Vitae CI/CD run 35850219270**:
+- JavaScript syntax checks: PASS
+- Secret-file guard: PASS
+- Oversized tracked-file guard: PASS
+- Core regression gate: PASS
+- COMPANION_AMI_DOCUMENT_018: **17/17 PASS**
+- AMI Accuracy 010: **15 PASS / 0 FAIL**
+- AMI Evidence Orchestration 011: **23/23 PASS**
+- AMI Medical Provenance 001: **59/59 PASS**
+- Learning browser regression: **194 checks PASS** across the existing six-width suite
+- Wrangler 4.126.0 production dry-run: PASS; upload estimate 1085.35 KiB / gzip 233.34 KiB
+
+GitHub Actions **Document Reader 018 Benchmark run 35850219283**:
+- synthetic text PDF open: **253 ms**
+- native text extraction: **75 ms**
+- synthetic scan PDF open: **167 ms**
+- OCR: **1212 ms**
+- OCR recovered NEPHROTIC SYNDROME / PROTEINURIA / EDEMA / HYPOALBUMINEMIA
+- external lazy-runtime requests observed: 7
+- result: PASS
+
+The synthetic benchmark is a pipeline/runtime check, **not** evidence that OCR quality is sufficient for representative medical textbooks.
+
+## Remaining promotion gate
+
+1. Test one Founder-approved representative scanned medical-book page and record OCR quality/failure modes.
+2. Verify a real Founder-approved Google Drive PDF preview/download source.
+3. Review the production dependency/network policy for the pinned lazy PDF.js/Tesseract runtimes.
+4. Keep Docling, Qwen3-Embedding, pgvector and WebLLM deferred unless a later benchmark demonstrates a concrete need.
+5. No merge/deploy until explicit Founder approval.
 
 ## Rollback
 
 Revert the 018 commits or reset the feature branch to parent `2eeff6188ffec2a073221bfb6e33df8371113168`. No database rollback is required.
+
+## Dependency decision
+
+See [`COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md`](COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md).
