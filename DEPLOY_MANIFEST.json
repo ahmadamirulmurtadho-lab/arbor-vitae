@@ -5,14 +5,14 @@
     "date": "2026-09-23",
     "parent_commit": "2eeff6188ffec2a073221bfb6e33df8371113168",
     "branch": "feature/companion-ami-document-018",
-    "status_at_authoring": "FEATURE_QA_PASS_SYNTHETIC_DOCUMENT_BENCHMARK_PASS_REAL_DOCUMENT_AND_DRIVE_VALIDATION_PENDING_NOT_MERGED_NOT_DEPLOYED",
+    "status_at_authoring": "PRODUCTION_DEPLOYED_SMOKE_VERIFIED",
     "release_record": "docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md",
     "database_migration_applied": false,
     "rls_changed": false,
     "auth_contract_changed": false,
     "referral_payment_contract_changed": false,
     "runtime_dependency_files_changed": true,
-    "production_evidence": "NOT_DEPLOYED. Production smoke remains unavailable until Founder authorizes merge/deploy.",
+    "production_evidence": "CI/CD run 35855046963: QA Gate PASS, Deploy Worker PASS, Production smoke PASS.",
     "candidate_head_before_docs": "68f2d5da423614eb7b60e4dbb9f9f4e44515c15b",
     "qa_evidence": {
       "ci_run_id": 35850219270,
@@ -30,7 +30,15 @@
       "synthetic_scan_pdf_open_ms": 167,
       "synthetic_ocr_ms": 1212
     },
-    "dependency_decision": "docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md"
+    "dependency_decision": "docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md",
+    "merged": true,
+    "production_deployed": true,
+    "production_smoke": "PASS",
+    "feature_merge_commit": "67ad807cefaf8b0dc730fa0fb8465b2cf584fd2c",
+    "smoke_hotfix_merge_commit": "54f3a178fcaf77f8f6fec2a7b2cdc1d975844f8b",
+    "production_ci_run_id": 35855046963,
+    "cloudflare_runtime_version_id": "84a0c9b0-6098-4dfb-af4e-d4de7b21ea13",
+    "initial_deploy_run_35853959643_note": "Worker deploy succeeded; smoke failed only because CI still asserted obsolete Learning 017 marker. Corrected by HOTFIX 018A."
   },
   "legacy_snapshot_note": "Remaining root fields are historical snapshots, not current production metadata.",
   "product": "ACMS Personalized Treasury",
