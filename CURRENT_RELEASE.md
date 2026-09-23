@@ -1,12 +1,13 @@
-# CURRENT DEVELOPMENT CANDIDATE: COMPANION / AMI / DOCUMENT 018
+# CURRENT PRODUCTION RELEASE: COMPANION / AMI / DOCUMENT 018
 
 - Date: 2026-09-23
 - Build: ARBOR-VITAE-COMPANION-AMI-DOCUMENT-018
 - Production parent: `2eeff6188ffec2a073221bfb6e33df8371113168` (HOTFIX LEARNING-017A).
 - Branch: `feature/companion-ami-document-018`.
-- Status: feature implementation and GitHub QA PASS; synthetic PDF/native-text/OCR browser benchmark PASS; representative medical-book OCR and real Google Drive validation remain pending; not merged or deployed.
+- Status: **MERGED AND PRODUCTION DEPLOYED; production smoke PASS.** Synthetic PDF/native-text/OCR benchmark PASS. Representative medical-book OCR and real Google Drive content validation remain follow-up quality checks.
 - Final code QA head before docs-only update: `68f2d5da423614eb7b60e4dbb9f9f4e44515c15b`.
-- CI evidence: Arbor Vitae CI/CD run `35850219270` PASS; Document Reader 018 Benchmark run `35850219283` PASS.
+- Feature-branch evidence: Arbor Vitae CI/CD run `35850219270` PASS; Document Reader 018 Benchmark run `35850219283` PASS.
+- Production evidence: PR #13 merge `67ad807cefaf8b0dc730fa0fb8465b2cf584fd2c`; smoke-workflow hotfix PR #14 merge `54f3a178fcaf77f8f6fec2a7b2cdc1d975844f8b`; final CI/CD run `35855046963` PASS; Cloudflare Version ID `84a0c9b0-6098-4dfb-af4e-d4de7b21ea13`.
 - Release record: [Companion / Ami / Document 018](docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md).
 - Dependency decision: [018 Dependency Decision](docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md).
 - No database migration, RLS/auth/payment change, Docling, Qwen3-Embedding, pgvector, or WebLLM.

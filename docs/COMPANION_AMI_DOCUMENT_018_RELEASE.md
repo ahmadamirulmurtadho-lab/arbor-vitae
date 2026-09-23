@@ -3,7 +3,7 @@
 Date: 2026-09-23  
 Branch: `feature/companion-ami-document-018`  
 Parent: `2eeff6188ffec2a073221bfb6e33df8371113168`  
-Status: **FEATURE QA PASS — SYNTHETIC PDF/OCR RUNTIME BENCHMARK PASS — REAL MEDICAL-BOOK / REAL DRIVE VALIDATION PENDING — NOT MERGED — NOT DEPLOYED.**
+Status: **MERGED TO MAIN — PRODUCTION DEPLOYED — PRODUCTION SMOKE PASS. Representative medical-book OCR and real Google Drive content validation remain follow-up quality checks, not blockers for the shipped 018 reader shell.**
 
 ## Scope
 
@@ -67,3 +67,16 @@ Revert the 018 commits or reset the feature branch to parent `2eeff6188ffec2a073
 ## Dependency decision
 
 See [`COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md`](COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md).
+
+
+## Production promotion evidence
+
+- PR #13 merged to `main`: merge commit `67ad807cefaf8b0dc730fa0fb8465b2cf584fd2c`.
+- Initial production deploy in CI/CD run `35853959643`: Worker deploy succeeded and produced Cloudflare Version ID `bae4a69a-47d7-4628-8563-c79ea866d585`; the post-deploy smoke step failed because the workflow still asserted the obsolete Learning 017 stylesheet marker.
+- HOTFIX 018A / PR #14 changed only the smoke-test assertions. No application runtime, database, RLS, auth, payment/referral or user-data behavior changed.
+- PR #14 merged to `main`: merge commit `54f3a178fcaf77f8f6fec2a7b2cdc1d975844f8b`.
+- Final production CI/CD run `35855046963`: QA Gate PASS, Worker deployment PASS, Production smoke test PASS.
+- Cloudflare runtime version created by the final verified deployment: `84a0c9b0-6098-4dfb-af4e-d4de7b21ea13`.
+- Production smoke verified current Learning 018 HTML markers, current Learning stylesheet, direct Companion marker, PDF Reader stylesheet/JavaScript, PDF.js version marker, and JavaScript syntax.
+
+The earlier run-50 failure was a **stale smoke-test expectation**, not a failed Worker deployment. The workflow was corrected before declaring production promotion complete.

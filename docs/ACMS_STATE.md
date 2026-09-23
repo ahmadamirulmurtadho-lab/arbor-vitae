@@ -9,9 +9,11 @@ QA EVIDENCE:
 - Arbor Vitae CI/CD run `35850219270`: PASS, including 17/17 018 contract, 15/15 Ami Accuracy, 23/23 orchestration, 59/59 medical provenance, 194 Learning browser checks and Wrangler dry-run
 - Document Reader benchmark run `35850219283`: PASS; 253 ms text PDF open, 75 ms native extraction, 167 ms scan PDF open, 1212 ms synthetic OCR
 
-STATUS: **FEATURE QA PASS — REPRESENTATIVE MEDICAL-BOOK OCR + REAL DRIVE VALIDATION PENDING — NOT MERGED — NOT DEPLOYED.**
+STATUS: **PRODUCTION DEPLOYED AND SMOKE-VERIFIED.** Representative medical-book OCR and real Drive content remain follow-up quality validation.
 
 Docling, Qwen3-Embedding, pgvector and WebLLM remain deferred because the verified 018 requirement is met without them; see `docs/COMPANION_AMI_DOCUMENT_018_DEPENDENCY_DECISION.md`.
+
+PRODUCTION EVIDENCE: PR #13 merge `67ad807cefaf8b0dc730fa0fb8465b2cf584fd2c`; HOTFIX 018A PR #14 merge `54f3a178fcaf77f8f6fec2a7b2cdc1d975844f8b`; final CI/CD run `35855046963` PASS; Cloudflare Version ID `84a0c9b0-6098-4dfb-af4e-d4de7b21ea13`; production smoke PASS.
 
 See `docs/COMPANION_AMI_DOCUMENT_018_RELEASE.md`.
 
