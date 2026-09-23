@@ -1,0 +1,47 @@
+name: Document Reader 018 Benchmark
+
+on:
+  pull_request:
+    paths:
+      - "public/assets/arbor-document-reader.js"
+      - "public/assets/arbor-document-reader.css"
+      - "public/index.html"
+      - "tests/DOCUMENT_READER_018_browser_benchmark.cjs"
+      - ".github/workflows/document-reader-benchmark-018.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-benchmark:
+    name: PDF extraction and OCR synthetic runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Install isolated Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/document-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/document-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run synthetic PDF and OCR benchmark
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/document-browser/node_modules/playwright
+        run: node tests/DOCUMENT_READER_018_browser_benchmark.cjs
+      - name: Preserve benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-reader-018-benchmark
+          path: qa-local/
+          if-no-files-found: ignore
