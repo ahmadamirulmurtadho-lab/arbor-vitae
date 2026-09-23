@@ -111,7 +111,7 @@ function localKnowledge(claim='Fisiologi normal menjelaskan mekanisme regulasi t
   ok(index.includes('orchestrationOfferText(amiEvidencePlan)'),'provider response supports deterministic optional enrichment offer');
   ok(index.includes('externalAlreadyUsed'),'offer is suppressed when an external enrichment already ran');
   ok(index.includes('evidence_orchestration_decision'),'provenance records orchestration decision');
-  ok(index.includes('AMI-EVIDENCE-ORCHESTRATION-011'),'version endpoint reports current work package');
+  ok(index.includes('evidence_orchestrator_version:AMI_EVIDENCE_ORCHESTRATOR_VERSION'),'runtime provenance exposes the deterministic orchestrator version');
 }
 
 ok(AMI_EVIDENCE_ORCHESTRATOR_VERSION==='acms.ami-evidence-orchestrator.v1','orchestrator version is deterministic');

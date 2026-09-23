@@ -267,3 +267,6 @@
   #learningWorkspaceView .learning-more-item,
   #learningWorkspaceView .learning-rg-exit{scroll-behavior:auto}
 }
+
+/* COMPANION-AMI-DOCUMENT-018 */
+.learning-companion-portal[hidden]{display:none!important}.learning-companion-portal{position:fixed;inset:0;z-index:2380;background:#f4f7f5;overflow:hidden}body.learning-companion-direct-mode{overflow:hidden!important}body.learning-companion-direct-mode .learning-companion-portal{display:block}body.learning-companion-direct-mode .learning-companion-portal .focus-companion-panel{visibility:visible;pointer-events:auto;z-index:2400}.arbor-learning-empty-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}@media(max-width:600px){.arbor-learning-empty-actions{display:grid;grid-template-columns:1fr}.arbor-learning-empty-actions .button{width:100%}}

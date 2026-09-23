@@ -130,6 +130,7 @@ const records=[];
         assert.equal(await page.locator('#'+panel+' h2').evaluate(n=>n===document.activeElement),true);
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');await page.locator('#learningOpenDocumentReaderButton').click();await visible('learningDocumentReader');assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);await page.locator('#learningDocumentReaderClose').click();assert.equal(await page.locator('#learningDocumentReader').isHidden(),true);record('Encephalon PDF Reader opens without eager PDF/OCR load');await home();
       await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
       await home();await page.locator('#learningMenuEncephalon').focus();
       await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard focus and Enter activation');
@@ -166,9 +167,9 @@ const records=[];
       if(width===390){
         await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
         await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
-        await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#learningBottomCompanion').click();await visible('appView');
-        await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.getAttribute('aria-hidden')==='false');record('Companion bottom action opens existing Companion workspace');
-        await page.goBack();await visible('learningHomePanel');await page.evaluate(()=>window.__learningQA.resetCounters());
+        await page.evaluate(()=>window.__learningQA.resetCounters());await page.locator('#learningBottomCompanion').click();await page.waitForFunction(()=>document.body.classList.contains('learning-companion-direct-mode'));
+        assert.equal(await page.locator('#appView').isVisible(),false);assert.equal(await page.locator('#learningWorkspaceView').isVisible(),true);assert.equal(await page.locator('#learningCompanionPortal').getAttribute('aria-hidden'),'false');await page.waitForFunction(()=>window.ACMSFocusCompanion?.getState?.().currentView==='fifi'&&window.ACMSFocusCompanion?.getState?.().deviceState==='awake');assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:0,vault:0});record('Learning Companion opens Fifi directly without Finance/Vault hydration');
+        await page.goBack();await visible('learningHomePanel');assert.equal(await page.locator('#learningCompanionPortal').getAttribute('aria-hidden'),'true');
       }
       await page.reload();await visible('launcherView');await page.locator('#launcherLogoutButton').click();await visible('loginView');record('logout clears authenticated surface');
       administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');

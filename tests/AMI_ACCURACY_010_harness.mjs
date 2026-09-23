@@ -112,8 +112,10 @@ try{
     assert.ok(worker.includes('collectAmiVerifiedSourceLinksForOutput(medicalToolState,medlinePlusState,{outputText})'));
     assert.ok(worker.includes('amiEvidenceSupportsOutputNumericClaim'));
   });
-  check('BUILD-001 current build identity is Corrective 010',()=>{
-    assert.ok(worker.includes('ACMS-LAUNCH-FINALIZATION-010-AMI-ACCURACY-20260831'));
+  check('BUILD-001 Accuracy 010 remains a behavior contract rather than a stale release-string gate',()=>{
+    assert.ok(worker.includes('guardAmiGuidelineNumericOutput'));
+    assert.ok(worker.includes('numeric_grounding_guard:"ami-claim-ground-010"'));
+    assert.ok(worker.includes('collectAmiVerifiedSourceLinksForOutput'));
   });
 } finally {
   await fs.rm(instrumented,{force:true});

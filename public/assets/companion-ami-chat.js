@@ -33,14 +33,19 @@
     const node=el("amiChatStatus");if(!node)return;node.textContent=String(text||"");
     if(kind)node.dataset.kind=kind;else delete node.dataset.kind;
   }
+  function verifiedSourceUrl(item){
+    const tool=String(item?.tool||"").trim().toLowerCase(),identifier=String(item?.source_identifier||"").trim();let url;try{url=new URL(String(item?.source_url||""));}catch{return null;}
+    if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)return null;
+    if(tool==="ncbi_pubmed")return /^[1-9]\d{0,11}$/.test(identifier)&&url.toString()==="https://pubmed.ncbi.nlm.nih.gov/"+identifier+"/"?url.toString():null;
+    if(tool==="rxnorm")return /^[1-9]\d{0,11}$/.test(identifier)&&url.toString()==="https://rxnav.nlm.nih.gov/REST/rxcui/"+identifier+"/properties.json"?url.toString():null;
+    if(tool==="openmedcalc")return ["meld","meld_na","wells_dvt"].includes(identifier.toLowerCase())&&url.toString()==="https://api.openmedcalc.org/docs"?url.toString():null;
+    if(tool==="openfda")return url.hostname==="api.fda.gov"&&url.searchParams.has("search")&&url.searchParams.get("search").includes(identifier)?url.toString():null;
+    if(tool==="medlineplus")return url.hostname==="medlineplus.gov"&&!url.search?url.toString():null;
+    if(tool==="satusehat")return ["api-satusehat.kemkes.go.id","api-satusehat-stg.dto.kemkes.go.id","satusehat.kemkes.go.id"].includes(url.hostname)&&!["client_id","client_secret","token"].some((key)=>url.searchParams.has(key))?url.toString():null;
+    return null;
+  }
   function normalizeVerifiedSources(value){
-    const output=[];for(const item of Array.isArray(value)?value:[]){
-      if(item?.verified!==true)continue;let url;try{url=new URL(String(item.source_url||""));}catch{continue;}
-      if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)continue;
-      const title=String(item.source_title||"").trim().slice(0,500),identifier=String(item.source_identifier||"").trim().slice(0,160),tool=String(item.tool||"").trim().slice(0,40);
-      if(!title||!identifier||!tool||output.some((entry)=>entry.source_url===url.toString()))continue;
-      output.push(Object.freeze({tool,source_identifier:identifier,source_title:title,source_url:url.toString(),verified:true}));
-    }return Object.freeze(output);
+    const output=[];for(const item of Array.isArray(value)?value:[]){if(item?.verified!==true)continue;const safeUrl=verifiedSourceUrl(item);if(!safeUrl)continue;const title=String(item.source_title||"").trim().slice(0,500),identifier=String(item.source_identifier||"").trim().slice(0,160),tool=String(item.tool||"").trim().slice(0,40);if(!title||!identifier||!tool||output.some((entry)=>entry.source_url===safeUrl))continue;output.push(Object.freeze({tool,source_identifier:identifier,source_title:title,source_url:safeUrl,verified:true}));}return Object.freeze(output);
   }
   function append(role,text,sources=[],createdAt=null){const created_at=Number.isFinite(Date.parse(String(createdAt||"")))?new Date(Date.parse(createdAt)).toISOString():new Date().toISOString();messages.push(Object.freeze({role,text:String(text||""),sources:normalizeVerifiedSources(sources),created_at}));render();}
   function render(){

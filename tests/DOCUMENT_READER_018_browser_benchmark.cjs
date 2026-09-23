@@ -1,0 +1,122 @@
+/* Synthetic runtime benchmark for COMPANION-AMI-DOCUMENT-018.
+   It uses only generated fixtures: no customer account, no medical-book copyright material. */
+const fs=require("node:fs");
+const path=require("node:path");
+const http=require("node:http");
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+
+const root=path.resolve(__dirname,"..");
+const out=process.env.DOCUMENT_QA_OUTPUT||path.join(root,"qa-local");
+const source=fs.readFileSync(path.join(root,"public/assets/app.js"),"utf8");
+const hook=`
+  loadAllData=async()=>{};
+  window.__documentQA={learning:()=>openLearningWorkspace()};
+`;
+const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".webp":"image/webp",".png":"image/png",".svg":"image/svg+xml",".json":"application/json"};
+
+const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,"http://localhost").pathname;
+  const file=path.join(root,"public",pathname==="/"?"index.html":pathname);
+  if(!file.startsWith(path.join(root,"public")+path.sep)){res.writeHead(403);return res.end();}
+  if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+  res.setHeader("Content-Type",mime[path.extname(file)]||"application/octet-stream");
+  res.end(pathname==="/assets/app.js"?source.replace("  init();",hook+"\n  init();"):fs.readFileSync(file));
+});
+
+const user={id:"00000000-0000-4000-8000-000000000018",email:"document-qa@example.test",user_metadata:{}};
+const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh",expires_at:Math.floor(Date.now()/1000)+3600,user});
+
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  const base="http://127.0.0.1:"+server.address().port;
+  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-zygote"]});
+  const result={work_package:"COMPANION-AMI-DOCUMENT-018",fixture_kind:"synthetic",text_pdf:{},scan_pdf:{},external_runtime_requests:[]};
+  try{
+    const generator=await browser.newPage({viewport:{width:1200,height:1600}});
+    const textPdf=path.join(out,"document-reader-018-text-fixture.pdf");
+    await generator.setContent("<!doctype html><html><body style='font-family:Arial,sans-serif;padding:48px'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Arbor Vitae native text extraction fixture.</p></body></html>");
+    await generator.pdf({path:textPdf,format:"A4",printBackground:true});
+
+    const scanPdf=path.join(out,"document-reader-018-scan-fixture.pdf");
+    await generator.setContent("<!doctype html><html><body style='margin:0'><canvas id='c' width='1200' height='1600'></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='bold 58px Arial';x.fillText('NEPHROTIC SYNDROME',90,220);x.font='46px Arial';x.fillText('PROTEINURIA EDEMA',90,330);x.fillText('HYPOALBUMINEMIA',90,420);x.fillText('ARBOR VITAE OCR FIXTURE',90,520);</script></body></html>");
+    await generator.pdf({path:scanPdf,width:"1200px",height:"1600px",printBackground:true});
+    await generator.close();
+
+    const context=await browser.newContext({viewport:{width:1024,height:900},serviceWorkers:"block"});
+    await context.route("**/*",async route=>{
+      const req=route.request(),u=new URL(req.url());
+      if(u.hostname.includes("jsdelivr.net")||u.hostname.includes("projectnaptha.com")||u.hostname.includes("tessdata")){
+        result.external_runtime_requests.push(u.origin+u.pathname);
+        return route.continue();
+      }
+      const reply=(body,code=200)=>route.fulfill({status:code,contentType:"application/json",body:JSON.stringify(body)});
+      if(u.pathname.startsWith("/auth/v1/")){
+        if(u.pathname==="/auth/v1/token")return reply(session());
+        if(u.pathname==="/auth/v1/logout")return route.fulfill({status:204});
+        return reply(user);
+      }
+      if(u.origin!==base)return route.continue();
+      if(u.pathname==="/api/access/status")return reply({ok:true,access:{allowed:true,status:"ACTIVE",administrator:false,display_name:"Document QA",services:{acms:{allowed:true},learning:{allowed:true}}}});
+      if(u.pathname==="/api/payment/config")return reply({ok:true,access:{allowed:true,status:"ACTIVE",services:{acms:{allowed:true},learning:{allowed:true}}},config:{title:"Fixture"},policy:{auto_activation_enabled:false}});
+      if(u.pathname==="/api/learning/catalog")return reply({ok:true,version:"arbor-vitae.learning-catalog.v1",catalog:{version:"arbor-vitae.learning-catalog.v1",blocks:[{id:"foundation-medicine-1",name:"Foundation Medicine I",active:true,order:10,subjects:[]}]}});
+      if(u.pathname.startsWith("/api/"))return reply({ok:true,items:[]});
+      return route.continue();
+    });
+
+    const page=await context.newPage();
+    page.setDefaultTimeout(120000);
+    await page.goto(base,{waitUntil:"load"});
+    await page.locator("#loginEmail").fill(user.email);
+    await page.locator("#loginPassword").fill("Local-fixture-password!");
+    await page.locator("#loginButton").click();
+    await page.locator("#launcherView").waitFor({state:"visible"});
+    await page.locator("#openLearningWorkspaceButton").click();
+    await page.locator("#learningHomePanel").waitFor({state:"visible"});
+    await page.locator("#learningMenuEncephalon").click();
+    await page.locator("#learningEncephalonPanel").waitFor({state:"visible"});
+    await page.locator("#learningOpenDocumentReaderButton").click();
+    await page.locator("#learningDocumentReader").waitFor({state:"visible"});
+
+    let started=Date.now();
+    await page.locator("#learningDocumentFileInput").setInputFiles(textPdf);
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pdfLoaded===true,{timeout:120000});
+    result.text_pdf.open_ms=Date.now()-started;
+    started=Date.now();
+    await page.locator("#learningDocumentExtractText").click();
+    await page.waitForFunction(()=>/Nephrotic syndrome benchmark/i.test(document.getElementById("learningDocumentTextOutput")?.textContent||""),{timeout:60000});
+    result.text_pdf.extract_ms=Date.now()-started;
+    result.text_pdf.native_text=await page.locator("#learningDocumentTextOutput").textContent();
+    assert.match(result.text_pdf.native_text,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
+
+    started=Date.now();
+    await page.locator("#learningDocumentFileInput").setInputFiles(scanPdf);
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pdfLoaded===true,{timeout:120000});
+    result.scan_pdf.open_ms=Date.now()-started;
+    await page.locator("#learningDocumentExtractText").click();
+    await page.waitForTimeout(600);
+    result.scan_pdf.native_text=(await page.locator("#learningDocumentTextOutput").textContent())||"";
+    assert.ok(!/NEPHROTIC SYNDROME PROTEINURIA EDEMA/i.test(result.scan_pdf.native_text.replace(/\s+/g," ")));
+
+    started=Date.now();
+    await page.locator("#learningDocumentOcrPage").click();
+    await page.waitForFunction(()=>{
+      const t=(document.getElementById("learningDocumentTextOutput")?.textContent||"").toUpperCase();
+      return t.includes("NEPHROTIC")&&t.includes("PROTEINURIA");
+    },{timeout:180000});
+    result.scan_pdf.ocr_ms=Date.now()-started;
+    result.scan_pdf.ocr_text=await page.locator("#learningDocumentTextOutput").textContent();
+    assert.match(result.scan_pdf.ocr_text,/EDEMA/i);
+    assert.match(result.scan_pdf.ocr_text,/HYPOALBUMINEMIA/i);
+
+    result.external_runtime_requests=[...new Set(result.external_runtime_requests)].sort();
+    result.status="PASS";
+    fs.writeFileSync(path.join(out,"document-reader-018-benchmark.json"),JSON.stringify(result,null,2));
+    console.log("DOCUMENT_READER_018_BROWSER_BENCHMARK_PASS",JSON.stringify({text_pdf:result.text_pdf,scan_pdf:result.scan_pdf,external_runtime_requests:result.external_runtime_requests.length}));
+    await context.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

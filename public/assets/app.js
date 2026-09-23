@@ -510,7 +510,7 @@
 
   function emitSessionState(){window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:Boolean(state.user),userId:state.user?.id||null}}));}
   const ARBOR_HISTORY_KEY="__arborVitaeNavigation";
-  const ARBOR_HISTORY_DEPTH=Object.freeze({login:0,launcher:1,acms:2,learning:2,learningActivation:3});
+  const ARBOR_HISTORY_DEPTH=Object.freeze({login:0,launcher:1,acms:2,learning:2,learningActivation:3,learningCompanion:3});
   function readArborNavigation(value=history.state){
     const nav=value?.[ARBOR_HISTORY_KEY];
     if(!nav||typeof nav!=="object")return null;
@@ -543,6 +543,7 @@
     if(mode==="none")return true;
     if(mode==="replace")return writeArborNavigation(screen,{mode:"replace"});
     if(screen==="learningActivation"&&current?.screen==="learning")return writeArborNavigation(screen,{mode:"push"});
+    if(screen==="learningCompanion"&&current?.screen==="learning")return writeArborNavigation(screen,{mode:"push"});
     if(screen==="acms"&&current?.screen==="learning"&&mode==="push")return writeArborNavigation(screen,{mode:"push"});
     if(current?.screen==="launcher"||(screen==="learning"&&current?.screen==="login"))return writeArborNavigation(screen,{mode:"push"});
     return writeArborNavigation(screen,{mode:"replace"});
@@ -779,14 +780,24 @@
       return state.learningCatalog;
     }
   }
-  async function openLearningCompanion(){
+  let learningCompanionOriginalParent=null,learningCompanionClosing=false,learningCompanionReturnSection="home";
+  function restoreLearningCompanionPanel(){const panel=el("focusCompanionPanel");if(panel&&learningCompanionOriginalParent&&panel.parentElement!==learningCompanionOriginalParent)learningCompanionOriginalParent.appendChild(panel);}
+  function closeLearningCompanionDirect({navigateBack=false}={}){
+    const portal=el("learningCompanionPortal");if(!portal&&!document.body.classList.contains("learning-companion-direct-mode"))return false;
+    learningCompanionClosing=true;try{window.ACMSFocusCompanion?.emergencyDismiss?.();}catch(error){reportError("arbor.learning.companion.dismiss",error);}
+    restoreLearningCompanionPanel();if(portal){portal.hidden=true;portal.setAttribute("aria-hidden","true");}
+    document.body.classList.remove("learning-companion-direct-mode","companion-immersive-mode","focus-background-mode");document.title="Arbor Vitae Learning";learningCompanionClosing=false;
+    if(navigateBack&&readArborNavigation()?.screen==="learningCompanion"){try{history.back();}catch(error){reportError("arbor.learning.companion.back",error);}}
+    return true;
+  }
+  async function openLearningCompanion({historyMode="push"}={}){
     try{
-      await openAcmsWorkspace({historyMode:"push"});
-      if(el("appView")?.classList.contains("hidden"))throw new Error("Workspace Arbor Vitae belum dapat dibuka.");
-      setTab("focus");
-      const companion=window.ACMSFocusCompanion;if(!companion?.summon)throw new Error("Companion belum tersedia.");
-      await companion.summon();companion.powerOn?.();companion.goHome?.();companion.openApp?.("fifi");
-    }catch(error){reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);}
+      if(!state.user||!state.session){showLogin();return false;}const gate=await enforceAccessGate();if(!gate.allowed)return false;state.access=gate.access||state.access||{};
+      const portal=el("learningCompanionPortal"),panel=el("focusCompanionPanel"),companion=window.ACMSFocusCompanion;if(!portal||!panel||!companion?.summonDirect)throw new Error("Companion langsung belum tersedia.");
+      if(!learningCompanionOriginalParent)learningCompanionOriginalParent=panel.parentElement;learningCompanionReturnSection=state.learningSection||"home";
+      portal.appendChild(panel);portal.hidden=false;portal.setAttribute("aria-hidden","false");document.body.classList.add("learning-companion-direct-mode","focus-background-mode");
+      recordServiceNavigation("learningCompanion",{mode:historyMode});await companion.summonDirect("fifi");document.title="Arbor Vitae Learning — Companion";return true;
+    }catch(error){closeLearningCompanionDirect({navigateBack:false});reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);return false;}
   }
   async function openLearningAdministrator(){
     if(state.access?.administrator!==true){toast("Menu Administrator hanya tersedia untuk akun Administrator.","warning",5000);return;}
@@ -2643,7 +2654,8 @@
         else showLogin();
         return;
       }
-      if(target.screen==="learning"){const section=state.learningReturnSection||target.section||"home";state.learningReturnSection=null;void openLearningWorkspace({historyMode:"none",section});return;}
+      if(target.screen==="learning"){if(document.body.classList.contains("learning-companion-direct-mode"))closeLearningCompanionDirect({navigateBack:false});const section=state.learningReturnSection||target.section||learningCompanionReturnSection||"home";state.learningReturnSection=null;void openLearningWorkspace({historyMode:"none",section});return;}
+      if(target.screen==="learningCompanion"){void openLearningCompanion({historyMode:"none"});return;}
       if(!state.user||!state.session){showLogin();writeArborNavigation("login",{mode:"replace"});return;}
       if(target.screen==="launcher"){
         if(!el("appView")?.classList.contains("hidden"))void performServiceExit({fromHistory:true});
@@ -2654,6 +2666,8 @@
       if(target.screen==="learningActivation"){showLearningActivation({historyMode:"none"});return;}
     });
     window.addEventListener("acms:login-appearance-change",syncLauncherAppearanceFromLoginEvent);
+    window.addEventListener("acms:focus-background-exit-request",()=>{if(document.body.classList.contains("learning-companion-direct-mode")&&!learningCompanionClosing)closeLearningCompanionDirect({navigateBack:true});});
+    document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&document.body.classList.contains("learning-companion-direct-mode")&&!learningCompanionClosing){event.preventDefault();closeLearningCompanionDirect({navigateBack:true});}});
     ["logoutButton","sidebarLogoutButton","settingsLogoutButton"].forEach(id=>bindAppControl(id,appControlHandlers.serviceExit));
     ["sidebarTrustedExitButton","settingsTrustedExitButton"].forEach(id=>bindAppControl(id,appControlHandlers.trustedExit));
     ["sidebarRefreshButton","settingsRefreshButton"].forEach(id=>bindAppControl(id,appControlHandlers.reload));
