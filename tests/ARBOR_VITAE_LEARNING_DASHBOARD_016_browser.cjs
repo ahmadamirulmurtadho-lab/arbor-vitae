@@ -15,7 +15,7 @@ const hook = `
     section:(name)=>setLearningSection(name),
     counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
     resetCounters:()=>{qaDataCalls=0;qaVaultCalls=0;},
-    mockVault:()=>{window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
+    mockVault:()=>{state.settings={period_start_day:1,base_date:localTodayISO(),report_note:"",...(state.settings||{})};window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
     appearance:(name)=>{state.launcherAppearance={background:name,anime:'off'};applyLauncherAppearance();}
   };
 `;
