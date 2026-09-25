@@ -79,6 +79,8 @@ const session = ()=>({access_token:'fixture-access',refresh_token:'fixture-refre
         const rgb=(bg.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
         return {bg,light:rgb.length===3&&rgb.every(value=>value>=225)};
       });
+      console.log(`FINANCE_STYLE_SURFACE_${width}: ${financeSurface.bg}`);
+      await page.screenshot({path:path.join(out,`finance-style-surface-${width}.png`),fullPage:true});
       pass(financeSurface.light,`${width}: Finance surface remains light/neutral instead of Senja/Feminina`);
 
       const residue=await page.evaluate(()=>({

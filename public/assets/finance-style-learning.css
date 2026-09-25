@@ -14,6 +14,7 @@
     opacity:0!important;
   }
 
+  #appView[data-finance-style="learning"].app,
   body[data-finance-style="learning"] #appView {
     --bg:#f3f6f9;
     --panel:#ffffff;
@@ -27,7 +28,15 @@
     --good:#087965;
     --info:#3e83d6;
     background:#f3f6f9!important;
+    background-image:none!important;
     color:#24343c!important;
+  }
+
+  #appView[data-finance-style="learning"]::before,
+  body[data-finance-style="learning"] #appView::before {
+    background:none!important;
+    background-image:none!important;
+    opacity:0!important;
   }
 
   body[data-finance-style="learning"] #appView :is(.panel,.summary-card,.account-card,.settings-row,.treasury-settings-card,.settings-empty,.app-control-card) {
