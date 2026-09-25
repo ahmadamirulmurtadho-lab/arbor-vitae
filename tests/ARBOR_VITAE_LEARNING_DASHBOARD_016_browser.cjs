@@ -176,7 +176,7 @@ const records=[];
       if(width<=920){
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'grid');
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'none');
-        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display)!=='none',true);
+        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
         assert.equal(await page.locator('#brandLogoTop').evaluate(n=>getComputedStyle(n).display),'none');
         const dock=await page.locator('#financeStyleBottomNav').evaluate(n=>{
           const r=n.getBoundingClientRect();
@@ -196,29 +196,35 @@ const records=[];
       }
       record('Finance navigation is viewport-bottom docked, canonical Companion logo is permanent, top logo is removed, and identity text inputs are optional');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
-      const periodUi=await page.locator('.period-controls').evaluate(node=>{
-        const display=node.querySelector('.period-display');
-        const label=node.querySelector('.period-label');
-        const prev=node.querySelector('#prevPeriodButton');
-        const current=node.querySelector('#currentPeriodButton');
-        const css=(el)=>getComputedStyle(el);
-        const rect=(el)=>el.getBoundingClientRect();
+      assert.equal(await page.locator('.period-controls').evaluate(n=>getComputedStyle(n).display),'none');
+      assert.equal(await page.locator('.workspace-title').evaluate(n=>getComputedStyle(n).display),'none');
+      assert.equal(await page.locator('#financeTimeChip').evaluate(n=>getComputedStyle(n).display),'flex');
+      const clockUi=await page.locator('#financeTimeChip').evaluate(node=>{
+        const r=node.getBoundingClientRect();
         return {
-          grid:css(node).display,
-          displayBg:css(display).backgroundColor,
-          labelColor:css(label).color,
-          prevW:Math.round(rect(prev).width),
-          prevH:Math.round(rect(prev).height),
-          currentRadius:css(current).borderRadius
+          width:Math.round(r.width),
+          height:Math.round(r.height),
+          date:node.querySelector('#financeTimeDate')?.textContent||'',
+          time:node.querySelector('#financeTimeClock')?.textContent||''
         };
       });
-      assert.equal(periodUi.grid,'grid');
-      assert.equal(periodUi.displayBg,'rgb(255, 255, 255)');
-      assert.equal(periodUi.labelColor,'rgb(37, 104, 183)');
-      assert.equal(periodUi.prevW>=44,true);
-      assert.equal(periodUi.prevH>=44,true);
-      assert.match(periodUi.currentRadius,/999px/);
-      record('Finance period header uses modern Learning-style period cluster');
+      assert.equal(clockUi.width>100,true);
+      assert.equal(clockUi.height>=48,true);
+      assert.match(clockUi.date,/\d{2}/);
+      assert.match(clockUi.time,/^\d{2}:\d{2}$/);
+      await page.locator('#financeTimeChip').click();
+      await page.waitForFunction(()=>!document.getElementById('financePeriodPicker')?.hidden);
+      assert.equal(await page.locator('#financePeriodPicker').getAttribute('aria-hidden'),'false');
+      const activeMonth=await page.locator('#financePeriodMonth').inputValue();
+      assert.match(activeMonth,/^\d{4}-\d{2}$/);
+      await page.locator('#financePeriodPrevious').click();
+      const previousMonth=await page.locator('#financePeriodMonth').inputValue();
+      assert.notEqual(previousMonth,activeMonth);
+      await page.locator('#financePeriodPickerCancel').click();
+      await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
+      assert.equal(await page.locator('#financeTimeChip').getAttribute('aria-expanded'),'false');
+      assert.equal(typeof await page.evaluate(()=>window.ACMS_APP_BRIDGE?.requestPeriodDate),'function');
+      record('Finance default header is a floating live date/time chip; period controls appear only on demand');
       for(const legacyTheme of ['senja','feminina','neon']){
         await page.evaluate(theme=>{document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;},legacyTheme);
         const clean=await page.locator('#appView').evaluate(node=>{
@@ -241,7 +247,7 @@ const records=[];
         assert.equal(clean.inputBackground,'rgb(255, 255, 255)');
         assert.equal(clean.panelColor,'rgb(36, 52, 60)');
         assert.equal(clean.rainDisplay,'none');
-        assert.match(clean.workspaceImage,/linear-gradient/);
+        assert.equal(clean.workspaceImage,'none');
       }
       await page.evaluate(theme=>{
         if(theme){document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;}
