@@ -10,8 +10,8 @@ const animeSettings=fs.readFileSync('public/assets/anime-settings-hotfix7b.js','
 const checks=[];
 const ok=(name,condition)=>{assert.equal(Boolean(condition),true,name);checks.push(name);};
 
-ok('style CSS loaded',index.includes('finance-style-learning.css?v=finance-style-022a'));
-ok('style controller loaded after app',index.indexOf('finance-style-controller.js?v=finance-style-022a')>index.indexOf('assets/app.js?'));
+ok('style CSS loaded',index.includes('finance-style-learning.css?v=finance-style-022d'));
+ok('style controller loaded after app',index.indexOf('finance-style-controller.js?v=finance-style-022d')>index.indexOf('assets/app.js?'));
 ok('style settings panel exists',index.includes('id="financeStyleSettingsPanel"'));
 ok('classic style option exists',index.includes('id="financeStyleClassic"'));
 ok('learning style option exists',index.includes('id="financeStyleLearning"'));
@@ -28,7 +28,7 @@ ok('classic remains default',controller.includes("const DEFAULT_STYLE = 'classic
 ok('learning style opens Companion Home directly',controller.includes("summonDirect('home')"));
 ok('companion path activates Focus host first',controller.includes("activateTab('focus')"));
 ok('learning CSS scopes to finance style',css.includes('body[data-finance-style="learning"] #appView'));
-ok('022 stylesheet is loaded after legacy/deferred style placeholders',index.lastIndexOf('finance-style-learning.css?v=finance-style-022a')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
+ok('022 stylesheet is loaded after legacy/deferred style placeholders',index.lastIndexOf('finance-style-learning.css?v=finance-style-022d')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
 ok('legacy page background is neutralized',css.includes('body[data-finance-style="learning"] #appView::before')&&css.includes('background-image:none!important'));
 ok('Senja/Feminina Focus residue is explicitly isolated',css.includes('body[data-finance-style="learning"][data-acms-theme] #tab-focus'));
 ok('personalization dark cards receive clean ownership',css.includes('.personalization-asset-card')&&css.includes('.stamp-settings-section'));
@@ -36,7 +36,7 @@ ok('screen report stays clean while print remains separate',css.includes('@media
 ok('mobile nav follows Learning full-width dock pattern',css.includes('left:0;')&&css.includes('border-top:1px solid var(--finance-learning-line)'));
 ok('desktop topbar is removed in favor of workspace hero',css.includes('#appView .topbar{display:none!important}'));
 ok('controller marks explicit learning surface class',controller.includes('finance-learning-style-surface'));
-ok('controller release is 022',controller.includes("finance-style-022a"));
+ok('controller release is 022',controller.includes("finance-style-022d"));
 ok('mobile bottom navigation fixed',css.includes('.finance-style-bottom-nav') && css.includes('position:fixed'));
 ok('desktop learning nav is vertical rail',css.includes('.finance-style-desktop-nav') && css.includes('flex-direction:column'));
 ok('print hides style navigation',css.includes('@media print') && css.includes('.finance-style-bottom-nav'));
