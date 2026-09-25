@@ -355,6 +355,97 @@ body[data-finance-style="learning"] #appView .workspace-header .button:hover{
   background:rgba(255,255,255,.22)!important;
 }
 
+/* UI-022C — modern Learning-style period cluster.
+   Keep existing IDs/handlers; only presentation ownership changes. */
+body[data-finance-style="learning"] #appView .period-controls{
+  display:grid!important;
+  grid-template-columns:44px minmax(168px,1fr) 44px!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:8px!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  border-radius:20px!important;
+  background:rgba(255,255,255,.10)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+
+body[data-finance-style="learning"] #appView .period-display{
+  min-width:0;
+  min-height:58px;
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:9px 16px!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  box-shadow:0 5px 14px rgba(31,66,101,.10)!important;
+}
+
+body[data-finance-style="learning"] #appView .workspace-header .period-display span{
+  color:#6f7f89!important;
+  font-size:.62rem!important;
+  line-height:1.1!important;
+  font-weight:800!important;
+  letter-spacing:.095em!important;
+  text-transform:uppercase;
+}
+
+body[data-finance-style="learning"] #appView .workspace-header .period-label{
+  color:var(--finance-learning-blue-dark)!important;
+  font-size:1.04rem!important;
+  line-height:1.18!important;
+  font-weight:850!important;
+  letter-spacing:-.015em!important;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+
+body[data-finance-style="learning"] #appView .period-arrow.button{
+  width:44px!important;
+  min-width:44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center;
+  border-radius:50%!important;
+  color:#fff!important;
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.34)!important;
+  box-shadow:none!important;
+  font-size:1rem!important;
+}
+
+body[data-finance-style="learning"] #appView .period-arrow.button:hover,
+body[data-finance-style="learning"] #appView .period-arrow.button:focus-visible{
+  background:rgba(255,255,255,.24)!important;
+  border-color:rgba(255,255,255,.52)!important;
+}
+
+body[data-finance-style="learning"] #appView .current-period-button.button{
+  grid-column:1/-1!important;
+  justify-self:center!important;
+  min-height:36px!important;
+  padding:7px 14px!important;
+  border-radius:999px!important;
+  color:#fff!important;
+  background:rgba(255,255,255,.13)!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:none!important;
+  font-size:.72rem!important;
+  font-weight:760!important;
+}
+
+body[data-finance-style="learning"] #appView .current-period-button.button:hover,
+body[data-finance-style="learning"] #appView .current-period-button.button:focus-visible{
+  background:rgba(255,255,255,.22)!important;
+}
+
 body[data-finance-style="learning"] #appView .desktop-sidebar{
   background:#fff!important;
   background-image:none!important;
@@ -601,8 +692,9 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
     letter-spacing:-.025em!important;
   }
   body[data-finance-style="learning"] #appView .period-controls{
-    justify-content:flex-end!important;
-    max-width:520px;
+    width:min(100%,390px)!important;
+    max-width:390px!important;
+    justify-self:end!important;
   }
   body[data-finance-style="learning"] #appView .finance-style-desktop-nav{
     display:flex!important;
@@ -713,18 +805,22 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
   body[data-finance-style="learning"] #appView .workspace-title p{margin:0!important;font-size:.76rem!important}
   body[data-finance-style="learning"] #appView .period-controls{
     width:100%!important;
-    display:grid!important;
     grid-template-columns:44px minmax(0,1fr) 44px!important;
     gap:7px!important;
-    align-items:center!important;
+    padding:7px!important;
+    border-radius:18px!important;
   }
   body[data-finance-style="learning"] #appView .period-display{
     min-width:0;
+    min-height:56px;
+    padding:8px 12px!important;
     text-align:center;
   }
+  body[data-finance-style="learning"] #appView .workspace-header .period-label{
+    font-size:.98rem!important;
+  }
   body[data-finance-style="learning"] #appView .current-period-button{
-    grid-column:1/-1!important;
-    min-height:40px!important;
+    min-height:36px!important;
   }
   body[data-finance-style="learning"] #appView .main>.tabs{display:none!important}
 
