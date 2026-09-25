@@ -380,11 +380,19 @@
     }
     async restRequest(path,options={}){
       let prepared={...options};
+      if(prepared.body && window.ACMSAdminFees){
+        if(path==="acms_settings"){
+          const retain=row=>Object.hasOwn(row,"report_note")?{...row,admin_fee_presets:row.admin_fee_presets||state.settings?.admin_fee_presets||window.ACMSAdminFees.defaults}:row;
+          prepared.body=Array.isArray(prepared.body)?prepared.body.map(retain):retain(prepared.body);
+        }
+        prepared.body=window.ACMSAdminFees.encode(path,prepared.body);
+      }
       const rpcName=String(path||"").startsWith("rpc/")?String(path).slice(4):"";
       if(rpcName&&window.ACMS_PRIVACY?.isUnlocked?.()&&prepared.body){prepared={...prepared,body:await window.ACMS_PRIVACY.encryptRpcBody(rpcName,prepared.body)};}
       else if(window.ACMS_PRIVACY?.isUnlocked?.()){prepared=await window.ACMS_PRIVACY.prepareRequest(path,prepared);}
       const result=await this.rawRestRequest(path,prepared);
       if(!rpcName&&window.ACMS_PRIVACY?.isUnlocked?.())result.data=await window.ACMS_PRIVACY.processResponse(path,result.data);
+      if(!rpcName&&window.ACMSAdminFees)result.data=window.ACMSAdminFees.decode(path,result.data);
       return result;
     }
     async selectAll(table,query={}){const pageSize=500,result=[];for(let start=0;start<100000;start+=pageSize){const {data}=await this.restRequest(table,{query,headers:{"Range-Unit":"items",Range:`${start}-${start+pageSize-1}`}});const rows=Array.isArray(data)?data:[];result.push(...rows);if(rows.length<pageSize)break;}return result;}
@@ -796,7 +804,7 @@
       const portal=el("learningCompanionPortal"),panel=el("focusCompanionPanel"),companion=window.ACMSFocusCompanion;if(!portal||!panel||!companion?.summonDirect)throw new Error("Companion langsung belum tersedia.");
       if(!learningCompanionOriginalParent)learningCompanionOriginalParent=panel.parentElement;learningCompanionReturnSection=state.learningSection||"home";
       portal.appendChild(panel);portal.hidden=false;portal.setAttribute("aria-hidden","false");document.body.classList.add("learning-companion-direct-mode","focus-background-mode");
-      recordServiceNavigation("learningCompanion",{mode:historyMode});await companion.summonDirect("fifi");document.title="Arbor Vitae Learning — Companion";return true;
+      recordServiceNavigation("learningCompanion",{mode:historyMode});const opened=await companion.summonDirect("home");if(!opened)throw new Error("Halaman utama Companion belum dapat dibuka.");document.title="Arbor Vitae Learning | Companion";return true;
     }catch(error){closeLearningCompanionDirect({navigateBack:false});reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);return false;}
   }
   async function openLearningAdministrator(){
@@ -1401,7 +1409,7 @@
       return total+transactionEffect(tx,accountId);
     },0);
   }
-  function transactionsForPeriod(period=selectedPeriod()){return state.transactions.filter(tx=>compareISO(tx.transaction_date,period.start)>=0&&compareISO(tx.transaction_date,period.end)<=0).sort((a,b)=>compareISO(b.transaction_date,a.transaction_date)||compareISO(b.created_at||"",a.created_at||""));}
+  function transactionsForPeriod(period=selectedPeriod()){return state.transactions.filter(tx=>window.ACMSAdminFees.visible(tx)&&compareISO(tx.transaction_date,period.start)>=0&&compareISO(tx.transaction_date,period.end)<=0).sort((a,b)=>compareISO(b.transaction_date,a.transaction_date)||compareISO(b.created_at||"",a.created_at||""));}
   function summarizePeriod(){
     const period=selectedPeriod(),transactions=transactionsForPeriod(period),metrics=state.accounts.filter(a=>a.active!==false).map(a=>({account:a,...accountPeriodMetrics(a.id,period)}));
     let inflow=0,outflow=0,valuation=0;for(const tx of transactions){const amount=num(tx.amount);if(["income","debt_increase","receivable_payment","dividend_income"].includes(tx.transaction_type))inflow+=amount;if(["expense","debt_payment","loan_given"].includes(tx.transaction_type))outflow+=amount;if(tx.transaction_type==="valuation")valuation+=amount*num(tx.valuation_direction||1);}
@@ -1528,6 +1536,50 @@
     save.disabled=empty||insufficientTransfer;
     save.title=empty?"Tambahkan treasury melalui Pengaturan terlebih dahulu.":insufficientTransfer?"Transfer ke rekening lain memerlukan minimal dua treasury aktif.":"";
     window.ACMS_V13?.renderTransactionPreview?.();
+    renderAdminFeeChoices();updateAdminFeePreview();
+  }
+  function adminFeePresets(){return state.settings?.admin_fee_presets||window.ACMSAdminFees.defaults;}
+  function renderAdminFeeChoices(){
+    const host=el("transactionAdminFeeChoices");if(!host)return;
+    host.replaceChildren(...adminFeePresets().map(value=>{const button=document.createElement("button");button.type="button";button.className="button";button.dataset.adminFee=String(value);button.textContent=money(value);button.setAttribute("aria-pressed",String(Number(el("transactionAdminFee").value)===value));return button;}));
+  }
+  function updateAdminFeePreview(){
+    const input=el("transactionAdminFee"),output=el("transactionAdminFeePreview");if(!input||!output)return;
+    const type=el("transactionType").value;input.disabled=type==="valuation";
+    try{
+      const fee=window.ACMSAdminFees.amount(input.value),value=num(el("transactionAmount").value),incoming=["income","debt_increase","receivable_payment","dividend_income"].includes(type);
+      output.textContent=incoming?`Pemasukan ${money(value)} · Biaya admin ${money(fee)} · Bersih ${money(value-fee)}`:type==="transfer"?`Asal berkurang ${money(value+fee)} · Tujuan bertambah ${money(value)}`:`Total keluar ${money(value+fee)} (termasuk admin ${money(fee)})`;
+      input.setCustomValidity("");
+    }catch(error){input.setCustomValidity(error.message);output.textContent=error.message;}
+    all("[data-admin-fee]").forEach(button=>button.setAttribute("aria-pressed",String(Number(input.value)===Number(button.dataset.adminFee))));
+  }
+  function transactionWithAdminFee(row){return {...row,admin_fee:num(window.ACMSAdminFees.related(row,state.transactions)?.amount)};}
+  async function persistTransactionWithAdminFee(payload,before=null){
+    const rows=await window.ACMSAdminFees.buildRows(payload,before,state.transactions);
+    let saved;
+    if(rows.length>1)saved=await state.api.upsert("acms_transactions",rows,"id");
+    else if(before)saved=[await state.api.update("acms_transactions",payload.id,rows[0])];
+    else saved=await state.api.insert("acms_transactions",rows);
+    if(!Array.isArray(saved)||saved.length!==rows.length||rows.some(row=>!saved.some(item=>item?.id===row.id)))throw new Error("Penyimpanan transaksi belum dapat dipastikan. Muat ulang sebelum mencoba kembali.");
+    const ids=new Set(saved.map(row=>row.id));state.transactions=state.transactions.filter(row=>!ids.has(row.id)).concat(saved);
+    return saved.find(row=>row.id===payload.id);
+  }
+  async function removeTransactionWithAdminFee(row){
+    if(row.admin_parent_id)throw new Error("Hapus biaya admin melalui transaksi utamanya.");
+    const fee=window.ACMSAdminFees.related(row,state.transactions);
+    if(row.admin_fee_id&&!fee)throw new Error("Data biaya admin belum lengkap. Muat ulang sebelum menghapus transaksi.");
+    const ids=fee?[row.id,fee.id]:[row.id];
+    if(fee)await state.api.restRequest("acms_transactions",{method:"DELETE",query:{id:`in.(${ids.join(",")})`},headers:{Prefer:"return=minimal"}});
+    else await state.api.delete("acms_transactions",row.id);
+    state.transactions=state.transactions.filter(item=>!ids.includes(item.id));
+  }
+  async function saveAdminFeeSettings(event){
+    event.preventDefault();const button=event.submitter;setButtonBusy(button,true,"Menyimpan…");
+    try{
+      const values=window.ACMSAdminFees.presets([0,1,2].map(index=>el(`adminFeePreset${index}`).value));
+      const rows=await state.api.upsert("acms_settings",[{user_id:state.user.id,report_note:state.settings.report_note||"",admin_fee_presets:values}],"user_id");
+      if(!rows?.[0])throw new Error("Pengaturan belum tersimpan.");state.settings={...state.settings,...rows[0]};renderAdminFeeChoices();toast("Pilihan biaya admin berhasil disimpan.");
+    }catch(error){toast(safeErrorText("settings.adminFee",error,"Gagal menyimpan biaya admin."),"error",7000);}finally{setButtonBusy(button,false);}
   }
   function clearTransactionForm({preserveDate=false}={}){const period=selectedPeriod(),date=preserveDate?el("transactionDate").value:(loadTransactionDateOverride(period?.start)||currentNetworkDateISO());el("transactionForm").reset();el("transactionId").value="";el("transactionDate").value=date;el("transactionFormTitle").textContent="Catat transaksi";el("saveTransactionButton").textContent="Simpan transaksi";el("cancelEditButton").classList.add("hidden");state.editingTransactionId=null;renderTransactionOptions();}
   function renderTransactionTable(){
@@ -1540,10 +1592,12 @@
   }
   function editTransaction(id){
     const tx=state.transactions.find(x=>x.id===id);if(!tx)return;
+    if(tx.admin_parent_id){editTransaction(tx.admin_parent_id);return;}
+    el("transactionAdminFee").value=transactionWithAdminFee(tx).admin_fee;
     if(tx.transaction_type==="valuation"){window.ACMS_V13?.openInvestmentModal?.(tx);return;}
-    setTab("transactions");state.editingTransactionId=id;el("transactionId").value=id;el("transactionDate").value=tx.transaction_date;el("transactionType").value=tx.transaction_type;renderTransactionOptions();el("transactionAmount").value=num(tx.amount);el("fromAccount").value=tx.from_account_id||"";el("toAccount").value=tx.to_account_id||"";el("transactionCategory").value=tx.category_id||"";el("transactionCompliance").value="Patuh";el("valuationDirection").value="1";el("transactionPurpose").value=tx.purpose||"";el("transactionEvaluation").value=tx.evaluation||"";el("transactionReconciliation").value=tx.reconciliation_plan||"";el("transactionNotes").value=tx.notes||"";el("transactionFormTitle").textContent="Edit transaksi";el("saveTransactionButton").textContent="Simpan perubahan";el("cancelEditButton").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+    setTab("transactions");state.editingTransactionId=id;el("transactionId").value=id;el("transactionDate").value=tx.transaction_date;el("transactionType").value=tx.transaction_type;renderTransactionOptions();el("transactionAmount").value=num(tx.amount);el("fromAccount").value=tx.from_account_id||"";el("toAccount").value=tx.to_account_id||"";el("transactionCategory").value=tx.category_id||"";el("transactionCompliance").value="Patuh";el("valuationDirection").value="1";el("transactionPurpose").value=tx.purpose||"";el("transactionEvaluation").value=tx.evaluation||"";el("transactionReconciliation").value=tx.reconciliation_plan||"";el("transactionNotes").value=tx.notes||"";el("transactionFormTitle").textContent="Edit transaksi";el("saveTransactionButton").textContent="Simpan perubahan";el("cancelEditButton").classList.remove("hidden");updateAdminFeePreview();window.scrollTo({top:0,behavior:"smooth"});
   }
-  async function deleteTransaction(id){const tx=state.transactions.find(x=>x.id===id);if(!tx||!confirm(`Hapus transaksi ${money(tx.amount)} pada ${formatDate(tx.transaction_date)}?`))return;showLoading("Menghapus transaksi…");try{await state.api.delete("acms_transactions",id);state.transactions=state.transactions.filter(x=>x.id!==id);state.transactionCache.clear();invalidateReportDeletionStatus();if(state.editingTransactionId===id)clearTransactionForm();await window.ACMS_V13?.refreshForCurrentPeriod?.();renderAll();toast("Transaksi berhasil dihapus.");}catch(error){toast(safeErrorText("transaction.delete",error,"Gagal menghapus transaksi."),"error",6000);}finally{hideLoading();}}
+  async function deleteTransaction(id){const tx=state.transactions.find(x=>x.id===id);if(!tx)return;if(tx.admin_parent_id){await deleteTransaction(tx.admin_parent_id);return;}if(!confirm(`Hapus transaksi ${money(tx.amount)} pada ${formatDate(tx.transaction_date)} beserta biaya adminnya?`))return;showLoading("Menghapus transaksi…");try{await removeTransactionWithAdminFee(tx);state.transactionCache.clear();invalidateReportDeletionStatus();if(state.editingTransactionId===id)clearTransactionForm();await window.ACMS_V13?.refreshForCurrentPeriod?.();renderAll();toast("Transaksi berhasil dihapus.");}catch(error){toast(safeErrorText("transaction.delete",error,"Gagal menghapus transaksi."),"error",6000);}finally{hideLoading();}}
 
   function renderMonthlyBalances(){
     const s=summarizePeriod();el("balancePeriodDescription").textContent=`Periode ${formatDate(s.period.start)} sampai ${formatDate(s.period.end)} • Periode berikutnya mulai ${formatDate(s.period.nextStart)}`;el("balancePeriodStatus").innerHTML=badge(s.finalized?"finalized":"draft");
@@ -1726,6 +1780,7 @@
   }
 
   function renderSettings(){
+    adminFeePresets().forEach((value,index)=>{const input=el(`adminFeePreset${index}`);if(input)input.value=value;});
     const activePeriod=selectedPeriod();el("baseDate").value=state.settings.base_date; if(el("customPeriodStart")) el("customPeriodStart").value=activePeriod.start||""; if(el("customPeriodEnd")) el("customPeriodEnd").value=activePeriod.end||""; el("reportNote").value=state.settings.report_note||"";el("newRecurringFrom").innerHTML=accountOptions("",false);el("newRecurringTo").innerHTML=accountOptions("",false);el("newAccountIcon").innerHTML=iconOptions("generic");el("newAccountIcon").value="generic";updateNewAccountIconPreview();renderBranding();
     el("accountSettingsList").innerHTML=state.accounts.length?state.accounts.map(a=>`<article class="treasury-settings-card" data-account-row="${a.id}">
       <div class="treasury-settings-summary">
@@ -1794,7 +1849,7 @@
     if(type==="transfer"&&from===to)throw transactionWriteError("INVALID_ARGUMENT","Treasury asal dan tujuan transfer tidak boleh sama.");
     const category=String(input.category_id||"").trim();
     if(category&&!state.categories.some(c=>c.id===category))throw transactionWriteError("NOT_FOUND","Kategori tidak ditemukan.");
-    return {user_id:canonicalWriteUserId(),transaction_date:date,transaction_type:type,amount,from_account_id:from||null,to_account_id:to||null,category_id:category||null,valuation_direction:1,compliance_status:"Patuh",purpose:String(input.purpose||"").trim().slice(0,240)||null,evaluation:String(input.evaluation||"").trim().slice(0,800)||null,reconciliation_plan:String(input.reconciliation_plan||"").trim().slice(0,800)||null,notes:String(input.notes||"").trim().slice(0,1200)||null};
+    return {user_id:canonicalWriteUserId(),transaction_date:date,transaction_type:type,amount,admin_fee:window.ACMSAdminFees.amount(input.admin_fee??0),from_account_id:from||null,to_account_id:to||null,category_id:category||null,valuation_direction:1,compliance_status:"Patuh",purpose:String(input.purpose||"").trim().slice(0,240)||null,evaluation:String(input.evaluation||"").trim().slice(0,800)||null,reconciliation_plan:String(input.reconciliation_plan||"").trim().slice(0,800)||null,notes:String(input.notes||"").trim().slice(0,1200)||null};
   }
   function trimCompanionMutationReceipts(){while(companionMutationReceipts.size>50){const first=companionMutationReceipts.keys().next().value;companionMutationReceipts.delete(first);}}
   async function createCanonicalTransaction(input={}){
@@ -1804,9 +1859,9 @@
     }
     const task=(async()=>{
       const payload=validateCanonicalTransactionInput(input);payload.id=uid();
-      const inserted=await state.api.insert("acms_transactions",[payload]);const saved=inserted?.[0];
+      const saved=await persistTransactionWithAdminFee(payload);
       if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transaksi tidak menghasilkan baris tersimpan.");
-      state.transactions.push(saved);state.transactionCache.clear();invalidateReportDeletionStatus();
+      state.transactionCache.clear();invalidateReportDeletionStatus();
       let classificationWarning=null;
       try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){classificationWarning=reportError("classification.transaction.create",error,"Transaksi tersimpan, tetapi klasifikasi gagal.");}
       renderAll();
@@ -1938,12 +1993,12 @@
   async function updateCanonicalTransaction(input={}){
     return runCompanionMutation("transaction.update",input,async()=>{
       if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mengubah transaksi.");
-      const id=String(input.transaction_id||input.id||"").trim(),before=requireCanonicalRow(state.transactions,id,"Transaksi");
+      const id=String(input.transaction_id||input.id||"").trim(),before=transactionWithAdminFee(requireCanonicalRow(state.transactions,id,"Transaksi"));
       if(before.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Perubahan nilai investasi harus dikelola melalui owner valuasi khusus.");
       const merged={...before,...(input.patch||{}),...input,transaction_type:input.transaction_type||input.patch?.transaction_type||before.transaction_type,transaction_date:input.transaction_date||input.patch?.transaction_date||before.transaction_date,amount:input.amount??input.patch?.amount??before.amount,from_account_id:input.from_account_id??input.patch?.from_account_id??before.from_account_id,to_account_id:input.to_account_id??input.patch?.to_account_id??before.to_account_id,category_id:input.category_id??input.patch?.category_id??before.category_id,purpose:input.purpose??input.patch?.purpose??before.purpose,evaluation:input.evaluation??input.patch?.evaluation??before.evaluation,reconciliation_plan:input.reconciliation_plan??input.patch?.reconciliation_plan??before.reconciliation_plan,notes:input.notes??input.patch?.notes??before.notes};
-      const payload=validateCanonicalTransactionInput(merged);const saved=await state.api.update("acms_transactions",id,payload);
+      const payload=validateCanonicalTransactionInput(merged);payload.id=id;const saved=await persistTransactionWithAdminFee(payload,before);
       if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Transaksi gagal diperbarui melalui canonical owner.");
-      state.transactions=state.transactions.map(x=>x.id===id?saved:x);state.transactionCache.clear();invalidateReportDeletionStatus();
+      state.transactionCache.clear();invalidateReportDeletionStatus();
       try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){reportError("classification.transaction.update",error);}
       renderAll();return{transaction:cloneCanonicalRow(saved),before:cloneCanonicalRow(before),after:cloneCanonicalRow(saved),demo:state.demoMode,duplicate:false};
     });
@@ -1951,9 +2006,9 @@
   async function deleteCanonicalTransaction(input={}){
     return runCompanionMutation("transaction.delete",input,async()=>{
       if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk menghapus transaksi.");
-      const id=String(input.transaction_id||input.id||"").trim(),before=requireCanonicalRow(state.transactions,id,"Transaksi");
+      const id=String(input.transaction_id||input.id||"").trim(),before=transactionWithAdminFee(requireCanonicalRow(state.transactions,id,"Transaksi"));
       if(before.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Penghapusan perubahan nilai investasi belum diaktifkan lewat chat.");
-      await state.api.delete("acms_transactions",id);state.transactions=state.transactions.filter(x=>x.id!==id);state.transactionCache.clear();invalidateReportDeletionStatus();
+      await removeTransactionWithAdminFee(before);state.transactionCache.clear();invalidateReportDeletionStatus();
       if(state.editingTransactionId===id)clearTransactionForm();await window.ACMS_V13?.refreshForCurrentPeriod?.();renderAll();
       return{deleted:true,transaction_id:id,before:cloneCanonicalRow(before),demo:state.demoMode,duplicate:false};
     });
@@ -1963,8 +2018,8 @@
     if(state.transactions.some(x=>x.id===snap.id))return{restored:false,existing:true,transaction:cloneCanonicalRow(state.transactions.find(x=>x.id===snap.id)),demo:state.demoMode};
     if(snap.transaction_type==="valuation")throw transactionWriteError("INVALID_ARGUMENT","Undo valuasi belum didukung oleh restore transaksi umum.");
     const payload=validateCanonicalTransactionInput(snap);payload.id=snap.id;payload.user_id=canonicalWriteUserId();
-    const inserted=await state.api.insert("acms_transactions",[payload]),saved=inserted?.[0];if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Undo transaksi gagal memulihkan baris.");
-    state.transactions.push(saved);state.transactionCache.clear();invalidateReportDeletionStatus();try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){reportError("classification.transaction.restore",error);}renderAll();return{restored:true,transaction:cloneCanonicalRow(saved),demo:state.demoMode};
+    const saved=await persistTransactionWithAdminFee(payload);if(!saved?.id)throw transactionWriteError("WRITE_FAILED","Undo transaksi gagal memulihkan baris.");
+    state.transactionCache.clear();invalidateReportDeletionStatus();try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(error){reportError("classification.transaction.restore",error);}renderAll();return{restored:true,transaction:cloneCanonicalRow(saved),demo:state.demoMode};
   }
   async function updateCanonicalTreasury(input={}){
     return runCompanionMutation("treasury.update",input,async()=>{
@@ -2022,8 +2077,10 @@
     setButtonBusy(button,true,"Menyimpan…");
     try{
       let saved,classificationWarning=null;const wasEditing=Boolean(state.editingTransactionId);
-      if(state.editingTransactionId){saved=await state.api.update("acms_transactions",state.editingTransactionId,payload);state.transactions=state.transactions.map(x=>x.id===saved.id?saved:x);}
-      else{payload.id=uid();const inserted=await state.api.insert("acms_transactions",[payload]);saved=inserted[0];state.transactions.push(saved);}
+      payload.admin_fee=window.ACMSAdminFees.amount(el("transactionAdminFee").value);
+      payload.id=state.editingTransactionId||el("transactionId").value||uid();el("transactionId").value=payload.id;
+      const before=state.transactions.find(row=>row.id===payload.id)||null;
+      saved=await persistTransactionWithAdminFee(payload,before);
       state.transactionCache.clear();invalidateReportDeletionStatus();
       try{await window.ACMS_V13?.saveTransactionClassification?.(saved);}catch(classificationError){classificationWarning=reportError("classification.transaction.save",classificationError,"Transaksi tersimpan, tetapi klasifikasi gagal.");}
       clearTransactionForm({preserveDate:true});renderAll();
@@ -2701,6 +2758,10 @@
     all('input[name="periodDeleteMode"]').forEach(input=>input.addEventListener("change",updatePeriodDeleteModeUi));el("periodDeleteFrom")?.addEventListener("change",updatePeriodDeleteModeUi);el("periodDeleteTo")?.addEventListener("change",updatePeriodDeleteModeUi);el("periodDeleteModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closePeriodDeleteModal();});
     el("monthlyBalanceTable")?.addEventListener("input",event=>{if(!event.target.matches('[data-field="actual"]'))return;const row=event.target.closest("[data-balance-row]"),date=row?.querySelector('[data-field="actual-date"]');if(date&&!date.value&&event.target.value.trim()!=="")date.value=selectedPeriod().end;if(date&&event.target.value.trim()==="")date.value="";});
     el("generalSettingsForm").addEventListener("submit",saveGeneralSettings);el("addAccountForm").addEventListener("submit",addAccount);el("addCategoryForm").addEventListener("submit",addCategory);el("addRecurringForm").addEventListener("submit",addRecurring);
+    el("adminFeeSettingsForm").addEventListener("submit",saveAdminFeeSettings);
+    el("transactionAdminFeeChoices").addEventListener("click",event=>{const button=event.target.closest("[data-admin-fee]");if(button){el("transactionAdminFee").value=button.dataset.adminFee;updateAdminFeePreview();}});
+    el("transactionAdminFee").addEventListener("input",updateAdminFeePreview);
+    el("transactionAmount").addEventListener("input",updateAdminFeePreview);
     el("closePeriodChangeModalButton")?.addEventListener("click",closePeriodChangeModal);el("cancelPeriodChangeButton")?.addEventListener("click",closePeriodChangeModal);el("applyPeriodChangeButton")?.addEventListener("click",applyPeriodChange);
     el("periodChangeModal")?.addEventListener("click",event=>{if(event.target===event.currentTarget)closePeriodChangeModal();});
     el("periodChangeBalanceRows")?.addEventListener("change",event=>{const row=event.target.closest("[data-period-opening-row]");if(!row)return;const source=row.querySelector('[data-field="period-opening-source"]'),input=row.querySelector('[data-field="period-opening-value"]');if(event.target===source){if(source.value==="actual"&&row.dataset.actual!=="")input.value=row.dataset.actual;else if(source.value==="calculated")input.value=row.dataset.calculated;row.querySelector(".balance-source-note:last-child").textContent=sourceLabel(source.value);}});

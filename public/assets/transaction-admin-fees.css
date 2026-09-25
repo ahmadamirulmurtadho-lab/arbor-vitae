@@ -1,0 +1,8 @@
+.admin-fee-choices { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.admin-fee-choices .button { min-width:72px; min-height:44px; }
+.admin-fee-choices .button[aria-pressed="true"] { border-width:2px; font-weight:700; }
+.admin-fee-field input { max-width:100%; min-height:44px; }
+.admin-fee-summary { margin-top:10px; line-height:1.5; color:inherit; overflow-wrap:anywhere; }
+#adminFeeSettingsForm input, #adminFeeSettingsForm button { min-height:44px; }
+.admin-fee-choices .button:focus-visible, #transactionAdminFee:focus-visible,
+#adminFeeSettingsForm :focus-visible { outline:2px solid currentColor; outline-offset:3px; }

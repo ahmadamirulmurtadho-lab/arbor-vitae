@@ -1,4 +1,14 @@
 {
+  "development_candidate_019": {
+    "version": "1.6.0-alpha.6.19",
+    "build_id": "ARBOR-VITAE-COMPANION-HOME-ADMIN-FEES-019-20260925",
+    "parent_commit": "c2f566b5db3c9c3f0dbc01c22f29b4f2e87b96fe",
+    "branch": "feature/companion-home-admin-fees-019",
+    "status": "LOCAL_QA_PASSED_GITHUB_QA_PENDING",
+    "release_record": "docs/COMPANION_HOME_ADMIN_FEES_019_RELEASE.md",
+    "database_migration_applied": false,
+    "production_deployed": false
+  },
   "current_release": {
     "work_package": "COMPANION-AMI-DOCUMENT-018",
     "build_id": "ARBOR-VITAE-COMPANION-AMI-DOCUMENT-018-20260923",

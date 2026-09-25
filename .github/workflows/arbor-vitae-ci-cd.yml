@@ -76,6 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check public/assets/app.js
+          node --check public/assets/transaction-admin-fees.js
           node --check public/assets/privacy-vault.js
           node --check public/assets/demo-mode.js
           node --check public/assets/finance-planning.js
@@ -106,6 +107,7 @@ jobs:
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
           node tests/COMPANION_AMI_DOCUMENT_018_harness.mjs
+          node tests/ADMIN_FEES_019_harness.mjs
           node tests/AMI_ACCURACY_010_harness.mjs
           node tests/AMI_EVIDENCE_ORCHESTRATION_011_harness.mjs
           node tests/AMI_MEDICAL_PROVENANCE_001_harness.mjs
@@ -125,6 +127,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: learning-companion-017-browser
+          path: qa-local/
+          if-no-files-found: ignore
+
+      - name: Admin fee browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/ADMIN_FEES_019_browser.cjs
+
+      - name: Preserve admin fee browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-fees-019-browser
           path: qa-local/
           if-no-files-found: ignore
 
