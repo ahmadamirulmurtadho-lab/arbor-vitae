@@ -221,6 +221,21 @@ const records=[];
       await page.locator('#financeTimeChip').click();
       await page.waitForFunction(()=>!document.getElementById('financePeriodPicker')?.hidden);
       assert.equal(await page.locator('#financePeriodPicker').getAttribute('aria-hidden'),'false');
+      const pickerVisual=await page.locator('#financePeriodPicker').evaluate(node=>{
+        const card=node.querySelector('.finance-period-picker-card');
+        const input=node.querySelector('#financePeriodMonth');
+        const css=(el)=>getComputedStyle(el);
+        return {
+          cardFont:css(card).fontFamily,
+          inputFont:css(input).fontFamily,
+          inputBackground:css(input).backgroundColor,
+          inputColor:css(input).color
+        };
+      });
+      assert.equal(/Times New Roman|Times/i.test(pickerVisual.cardFont),false);
+      assert.equal(/Times New Roman|Times/i.test(pickerVisual.inputFont),false);
+      assert.equal(pickerVisual.inputBackground,'rgb(255, 255, 255)');
+      assert.notEqual(pickerVisual.inputColor,'rgb(255, 255, 255)');
       const activeMonth=await page.locator('#financePeriodMonth').inputValue();
       assert.match(activeMonth,/^\d{4}-\d{2}$/);
       await page.locator('#financePeriodPrevious').click();
