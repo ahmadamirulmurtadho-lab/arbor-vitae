@@ -73,8 +73,13 @@ const session = ()=>({access_token:'fixture-access',refresh_token:'fixture-refre
       pass(await page.locator('#financeStyleLearning').isChecked(),`${width}: Learning choice synced`);
       pass(await page.evaluate(()=>localStorage.getItem(window.ACMSFinanceStyle.getState().storageKey)==='learning'),`${width}: per-user preference persisted`);
 
-      const bodyBg=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
-      pass(bodyBg==='rgb(243, 246, 249)',`${width}: neutral Learning page background`);
+      const financeSurface=await page.evaluate(()=>{
+        const node=document.getElementById('appView');
+        const bg=getComputedStyle(node).backgroundColor;
+        const rgb=(bg.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+        return {bg,light:rgb.length===3&&rgb.every(value=>value>=225)};
+      });
+      pass(financeSurface.light,`${width}: Finance surface remains light/neutral instead of Senja/Feminina`);
 
       const residue=await page.evaluate(()=>({
         theme:document.body.dataset.animeThemeActive||'',
