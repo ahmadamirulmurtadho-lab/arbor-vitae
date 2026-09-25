@@ -648,7 +648,7 @@
       if (target.innerHTML) target.innerHTML = "";
       return;
     }
-    const markup = `<div class="period-banner personalization-welcome"><div><strong>Lengkapi Identitas dan Tampilan Situs Web Anda melalui Menu Pengaturan</strong><p>Identitas, tema, latar, cap, penandatangan, dan persiapan cetak kini tersedia sebagai bagian yang terpisah.</p></div><div class="welcome-actions"><button class="button primary" id="openPersonalizationButton" type="button">Buka identitas dan tampilan</button><button class="button" id="dismissPersonalizationButton" type="button">Tutup</button></div></div>`;
+    const markup = `<div class="period-banner personalization-welcome"><div><strong>Personalisasi Identitas dan Tampilan tersedia di Pengaturan</strong><p>Kolom identitas teks bersifat opsional dan boleh dikosongkan. Tema, latar, cap, penandatangan, dan persiapan cetak tetap dapat diatur terpisah.</p></div><div class="welcome-actions"><button class="button primary" id="openPersonalizationButton" type="button">Buka identitas dan tampilan</button><button class="button" id="dismissPersonalizationButton" type="button">Tutup</button></div></div>`;
     if (target.innerHTML !== markup) target.innerHTML = markup;
   }
 
@@ -766,14 +766,10 @@
     if (!userId) throw new Error("Masuk terlebih dahulu untuk mengubah identitas.");
     const nextPatch = {};
     if (Object.prototype.hasOwnProperty.call(patch, "app_name")) {
-      const value = String(patch.app_name ?? "").trim().slice(0, 80);
-      if (!value) throw new Error("Nama aplikasi tidak boleh kosong.");
-      nextPatch.app_name = value;
+      nextPatch.app_name = String(patch.app_name ?? "").trim().slice(0, 80);
     }
     if (Object.prototype.hasOwnProperty.call(patch, "app_subtitle")) {
-      const value = String(patch.app_subtitle ?? "").trim().slice(0, 120);
-      if (!value) throw new Error("Subjudul aplikasi tidak boleh kosong.");
-      nextPatch.app_subtitle = value;
+      nextPatch.app_subtitle = String(patch.app_subtitle ?? "").trim().slice(0, 120);
     }
     if (!Object.keys(nextPatch).length) return { ...state.userBranding };
 
