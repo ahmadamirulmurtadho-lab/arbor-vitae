@@ -73,6 +73,13 @@ body[data-finance-style="learning"] #appView *,
 body[data-finance-style="learning"] #appView *::before,
 body[data-finance-style="learning"] #appView *::after{box-sizing:border-box}
 
+body[data-finance-style="learning"] #appView :is(
+  button,input,select,textarea,.button,.tab-button,.sidebar-app-control-summary,
+  .finance-style-desktop-nav,.finance-style-bottom-nav,.finance-style-more-menu
+){
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+
 body[data-finance-style="learning"] #appView .rain-polish-layer,
 body[data-finance-style="learning"] #appView #rainAtmosphereOverlay{
   display:none!important;
