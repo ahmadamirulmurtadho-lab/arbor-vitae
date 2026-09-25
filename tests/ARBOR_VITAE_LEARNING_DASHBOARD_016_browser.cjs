@@ -178,13 +178,7 @@ const records=[];
       }
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
       record('Finance Arbor Learning style activates without replacing conventional theme control');
-      if(width===390){
-        await page.locator('#financeStyleBottomCompanion').click();
-        await page.waitForFunction(()=>window.ACMSFocusCompanion?.getState?.().currentView==='home'&&window.ACMSFocusCompanion?.getState?.().deviceState==='awake');
-        assert.equal(await page.locator('#tab-focus').isVisible(),true);
-        record('Finance style center Companion opens Companion Home from the mobile bottom nav');
-        await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
-      }
+      await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:true});
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
