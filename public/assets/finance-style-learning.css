@@ -80,6 +80,10 @@ body[data-finance-style="learning"] #appView :is(
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
 }
 
+body[data-finance-style="learning"] :is(.finance-style-bottom-nav,.finance-style-more-menu,.finance-style-bottom-nav button,.finance-style-more-menu button){
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+
 body[data-finance-style="learning"] #appView .rain-polish-layer,
 body[data-finance-style="learning"] #appView #rainAtmosphereOverlay{
   display:none!important;
@@ -90,6 +94,15 @@ body[data-finance-style="learning"] #appView #rainAtmosphereOverlay{
 body[data-finance-style="learning"] #appView :is(.brand-logo,.sidebar-brand-logo,.brand-acms,.account-logo){
   filter:none!important;
   text-shadow:none!important;
+}
+
+/* UI-022D — canonical Finance logo lives on Companion navigation, not top branding. */
+body[data-finance-style="learning"] #appView .brand > .brand-logo,
+body[data-finance-style="learning"] #appView .sidebar-brand-mark-wrap{
+  display:none!important;
+}
+body[data-finance-style="learning"] #appView .sidebar-brand-card{
+  display:block!important;
 }
 
 /* ---------- universal clean surface contract ---------- */
@@ -490,16 +503,22 @@ body[data-finance-style="learning"] #appView .sidebar-app-control-summary{
 
 .finance-style-nav-icon,
 .finance-style-companion-orb{display:grid;place-items:center;flex:none}
-.finance-style-nav-icon svg,
-.finance-style-companion-orb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.finance-style-nav-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .finance-style-companion-orb{
   width:48px;height:48px;border-radius:50%;
-  color:#fff;
-  background:linear-gradient(145deg,var(--finance-learning-green),#5f73d9);
-  border:4px solid #fff;
+  overflow:hidden;
+  color:var(--finance-learning-green-dark);
+  background:#fff;
+  border:3px solid #fff;
   box-shadow:0 5px 14px rgba(44,91,113,.20);
 }
-.finance-style-companion-orb svg{width:25px;height:25px}
+.finance-style-companion-logo{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  border-radius:50%;
+}
 .finance-style-more-icon{display:flex!important;gap:3px;align-items:center;justify-content:center}
 .finance-style-more-icon span{width:4px;height:4px;border-radius:50%;background:currentColor}
 
@@ -817,15 +836,20 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
   }
   body[data-finance-style="learning"] #appView .main>.tabs{display:none!important}
 
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav{
-    position:fixed;
-    z-index:90;
-    left:0;
-    right:0;
-    bottom:0;
-    width:100%;
+  body[data-finance-style="learning"] #acmsMainLandmark > #financeStyleBottomNav{
+    position:fixed!important;
+    z-index:190!important;
+    inset:auto 0 0 0!important;
+    top:auto!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    width:100vw!important;
+    max-width:none!important;
     min-height:70px;
-    display:grid;
+    margin:0!important;
+    transform:none!important;
+    display:none;
     grid-template-columns:repeat(5,minmax(0,1fr));
     align-items:end;
     gap:0;
@@ -837,7 +861,10 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
     box-shadow:0 -4px 14px rgba(39,61,78,.07);
     backdrop-filter:blur(8px);
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav button{
+  body[data-finance-style="learning"] #acmsMainLandmark > #appView:not(.hidden) ~ #financeStyleBottomNav{
+    display:grid!important;
+  }
+  body[data-finance-style="learning"] #financeStyleBottomNav button{
     min-width:0;
     min-height:54px;
     display:flex;
@@ -852,31 +879,31 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
     font-size:.60rem;
     font-weight:700;
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav button.is-active{
+  body[data-finance-style="learning"] #financeStyleBottomNav button.is-active{
     color:var(--finance-learning-blue);
     background:transparent;
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav .finance-style-nav-icon{
+  body[data-finance-style="learning"] #financeStyleBottomNav .finance-style-nav-icon{
     width:24px;height:24px;
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav .finance-style-nav-icon svg{
+  body[data-finance-style="learning"] #financeStyleBottomNav .finance-style-nav-icon svg{
     width:22px;height:22px;
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav .finance-style-companion-action{
+  body[data-finance-style="learning"] #financeStyleBottomNav .finance-style-companion-action{
     position:relative;
     color:#617078;
     background:transparent;
-    transform:none;
+    transform:none!important;
   }
-  body[data-finance-style="learning"] #appView .finance-style-bottom-nav .finance-style-companion-orb{
+  body[data-finance-style="learning"] #financeStyleBottomNav .finance-style-companion-orb{
     width:48px;height:48px;margin-top:-24px;
   }
 
-  body[data-finance-style="learning"] #appView .finance-style-more-menu:not([hidden]){
-    position:fixed;
-    z-index:91;
-    right:10px;
-    bottom:calc(78px + env(safe-area-inset-bottom));
+  body[data-finance-style="learning"] #acmsMainLandmark > #financeStyleMoreMenu:not([hidden]){
+    position:fixed!important;
+    z-index:191!important;
+    right:10px!important;
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
     width:min(270px,calc(100vw - 20px));
     display:grid;
     gap:6px;
@@ -886,7 +913,7 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
     background:#fff;
     box-shadow:0 14px 34px rgba(39,61,78,.16);
   }
-  body[data-finance-style="learning"] #appView .finance-style-more-menu button{
+  body[data-finance-style="learning"] #financeStyleMoreMenu button{
     min-height:46px;
     padding:10px 12px;
     border-radius:10px;
