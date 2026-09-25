@@ -131,10 +131,12 @@
     const root = el('acmsMainLandmark');
     const more = el('financeStyleMoreMenu');
     const nav = el('financeStyleBottomNav');
+    const picker = el('financePeriodPicker');
     if (!root || !nav) return false;
     if (more && more.parentElement !== root) root.appendChild(more);
     if (nav.parentElement !== root) root.appendChild(nav);
-    return nav.parentElement === root;
+    if (picker && picker.parentElement !== root) root.appendChild(picker);
+    return nav.parentElement === root && (!picker || picker.parentElement === root);
   }
 
   function isLearning() {
