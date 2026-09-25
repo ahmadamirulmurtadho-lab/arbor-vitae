@@ -1380,7 +1380,7 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
   body[data-finance-style="learning"] #appView .finance-time-chip{
     top:14px;
     right:14px;
-    min-height:46px;
+    min-height:48px;
     max-width:205px;
     padding:7px 10px 7px 8px;
     border-radius:14px;
