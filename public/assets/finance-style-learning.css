@@ -1467,7 +1467,11 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     max-width:76%;
     display:grid!important;
     grid-template-columns:1fr;
+    justify-items:start;
     gap:7px;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-brand-kicker{
+    justify-self:start;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
     font-size:1.26rem!important;
