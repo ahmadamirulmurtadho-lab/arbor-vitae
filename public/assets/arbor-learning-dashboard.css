@@ -490,3 +490,59 @@
     gap:22px;
   }
 }
+
+
+/* UI-020D — isolate Learning controls from Anime/Senja runtime theme overrides. */
+body[data-anime-theme-active] #learningWorkspaceView :is(input,select,textarea),
+body[data-anime-theme-active] #learningActivationView :is(input,select,textarea){
+  color:var(--learning-ink)!important;
+  background:#fff!important;
+  border-color:#cbd7df!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView :is(input,textarea)::placeholder,
+body[data-anime-theme-active] #learningActivationView :is(input,textarea)::placeholder{
+  color:#7d878d!important;
+  opacity:1!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView select option,
+body[data-anime-theme-active] #learningActivationView select option{
+  color:var(--learning-ink)!important;
+  background:#fff!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView .learning-rg-search-wrap input{
+  color:#29353b!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView .learning-rg-block-control select{
+  color:#3c464c!important;
+  background:#f0f4f7!important;
+  border:0!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView .button:not(.primary):not(.danger):not(.success),
+body[data-anime-theme-active] #learningActivationView .button:not(.primary):not(.danger):not(.success){
+  color:var(--learning-green-dark)!important;
+  background:#fff!important;
+  border-color:#a9beb8!important;
+  box-shadow:none!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView .button.primary,
+body[data-anime-theme-active] #learningActivationView .button.primary{
+  color:#fff!important;
+  background:var(--learning-green-dark)!important;
+  border-color:var(--learning-green-dark)!important;
+  box-shadow:none!important;
+}
+
+body[data-anime-theme-active] #learningWorkspaceView :is(input,select,textarea):focus,
+body[data-anime-theme-active] #learningActivationView :is(input,select,textarea):focus{
+  border-color:#116eae!important;
+  outline:3px solid rgba(17,110,174,.18)!important;
+}
