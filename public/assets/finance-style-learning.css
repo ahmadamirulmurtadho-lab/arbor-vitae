@@ -1029,7 +1029,7 @@ body[data-finance-style="learning"] #appView .finance-time-chip:active{transform
 }
 
 .finance-period-picker[hidden]{display:none!important}
-body[data-finance-style="learning"] #appView .finance-period-picker:not([hidden]){
+body[data-finance-style="learning"] #acmsMainLandmark > #financePeriodPicker:not([hidden]){
   position:fixed!important;
   z-index:230!important;
   inset:0!important;
@@ -1040,7 +1040,7 @@ body[data-finance-style="learning"] #appView .finance-period-picker:not([hidden]
   backdrop-filter:blur(5px)!important;
 }
 body.finance-period-picker-open{overflow:hidden!important}
-body[data-finance-style="learning"] #appView .finance-period-picker-card{
+body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-card{
   width:min(440px,calc(100vw - 28px));
   display:grid;
   gap:18px;
@@ -1084,11 +1084,32 @@ body[data-finance-style="learning"] #appView .finance-period-picker-card{
   display:grid;gap:7px;padding:14px;border:1px solid var(--finance-learning-line);border-radius:14px;background:#fafcfd;
 }
 .finance-period-month-field>span{font-size:.72rem;font-weight:780;color:#5a6d78}
-body[data-finance-style="learning"] #appView #financePeriodMonth{
+body[data-finance-style="learning"] #financePeriodPicker #financePeriodMonth{
   width:100%;min-height:48px;margin:0;padding:9px 12px!important;
   font-size:.9rem!important;font-weight:760!important;border-radius:11px!important;
 }
 .finance-period-picker-actions{display:flex;justify-content:flex-end;gap:8px}
+body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-actions .button{
+  min-height:42px;
+  padding:8px 14px;
+  border:1px solid #bfd0db;
+  border-radius:11px;
+  color:var(--finance-learning-blue-dark);
+  background:#fff;
+  box-shadow:none;
+  font:inherit;
+  font-weight:760;
+  cursor:pointer;
+}
+body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-actions .button.primary{
+  color:#fff;
+  background:var(--finance-learning-blue);
+  border-color:var(--finance-learning-blue);
+}
+body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-actions .button:disabled{
+  opacity:.58;
+  cursor:wait;
+}
 
 @media (max-width:920px){
   body[data-finance-style="learning"] #appView .main{
@@ -1105,11 +1126,11 @@ body[data-finance-style="learning"] #appView #financePeriodMonth{
     border-radius:15px;
   }
   .finance-time-chip-icon{width:32px;height:32px}
-  body[data-finance-style="learning"] #appView .finance-period-picker:not([hidden]){
+  body[data-finance-style="learning"] #acmsMainLandmark > #financePeriodPicker:not([hidden]){
     place-items:end center;
     padding:0;
   }
-  body[data-finance-style="learning"] #appView .finance-period-picker-card{
+  body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-card{
     width:100%;
     max-width:none;
     max-height:min(78dvh,650px);
