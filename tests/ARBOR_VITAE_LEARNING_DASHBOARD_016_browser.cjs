@@ -223,7 +223,7 @@ const records=[];
       await page.locator('#financePeriodPickerCancel').click();
       await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
       assert.equal(await page.locator('#financeTimeChip').getAttribute('aria-expanded'),'false');
-      assert.equal(typeof await page.evaluate(()=>window.ACMS_APP_BRIDGE?.requestPeriodDate),'function');
+      assert.equal(await page.evaluate(()=>typeof window.ACMS_APP_BRIDGE?.requestPeriodDate),'function');
       record('Finance default header is a floating live date/time chip; period controls appear only on demand');
       for(const legacyTheme of ['senja','feminina','neon']){
         await page.evaluate(theme=>{document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;},legacyTheme);
