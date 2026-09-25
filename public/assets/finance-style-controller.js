@@ -2,7 +2,7 @@
   'use strict';
   if (window.ACMSFinanceStyle) return;
 
-  const VERSION = 'finance-style-022e';
+  const VERSION = 'finance-style-022f';
   const VALID = new Set(['classic','learning']);
   const DEFAULT_STYLE = 'classic';
   const el = (id) => document.getElementById(id);
