@@ -70,6 +70,7 @@
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
+<link href="./assets/finance-style-learning.css?v=finance-style-021a" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-003-budget-reconciliation" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/companion-readable-modes.css?v=comp-ux-004" rel="stylesheet"/>
 <link href="./assets/comp-ux-006-auth-cleanup.css?v=comp-ux-006-auth-cleanup-002" rel="stylesheet"/>
@@ -500,6 +501,15 @@
 <button class="tab-button sidebar-tab-button" data-tab="report" type="button">Laporan Bulanan</button>
 <button class="tab-button sidebar-tab-button" data-tab="settings" type="button">Pengaturan</button>
 </nav>
+<nav aria-label="Navigasi Finance gaya Arbor Learning" class="finance-style-desktop-nav" id="financeStyleDesktopNav">
+<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon">⌂</span><span>Beranda</span></button>
+<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon">↕</span><span>Transaksi</span></button>
+<button class="finance-style-companion-action" id="financeStyleDesktopCompanion" type="button"><span class="finance-style-companion-orb">✦</span><span>Companion</span></button>
+<button data-finance-style-tab="focus" type="button"><span class="finance-style-nav-icon">◎</span><span>Focus First</span></button>
+<button data-finance-style-tab="balances" type="button"><span class="finance-style-nav-icon">▤</span><span>Saldo</span></button>
+<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon">▥</span><span>Laporan</span></button>
+<button data-finance-style-tab="settings" type="button"><span class="finance-style-nav-icon">⚙</span><span>Pengaturan</span></button>
+</nav>
 <details class="sidebar-app-control app-control-card" id="sidebarAppControl">
 <summary class="sidebar-app-control-summary">Kontrol Aplikasi</summary>
 <div class="sidebar-app-control-scroll" tabindex="0" aria-label="Daftar kontrol aplikasi">
@@ -554,6 +564,18 @@
 <button class="tab-button" data-tab="balances" type="button">Saldo Bulanan</button>
 <button class="tab-button" data-tab="report" type="button">Laporan Bulanan</button>
 <button class="tab-button" data-tab="settings" type="button">Pengaturan</button>
+</nav>
+<div aria-hidden="true" class="finance-style-more-menu" hidden id="financeStyleMoreMenu">
+<button data-finance-style-tab="focus" type="button">Focus First</button>
+<button data-finance-style-tab="balances" type="button">Saldo Bulanan</button>
+<button data-finance-style-tab="settings" type="button">Pengaturan</button>
+</div>
+<nav aria-label="Navigasi Finance gaya Arbor Learning" class="finance-style-bottom-nav" id="financeStyleBottomNav">
+<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon">⌂</span><span>Beranda</span></button>
+<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon">↕</span><span>Transaksi</span></button>
+<button class="finance-style-companion-action" id="financeStyleBottomCompanion" type="button"><span class="finance-style-companion-orb">✦</span><span>Companion</span></button>
+<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon">▥</span><span>Laporan</span></button>
+<button aria-controls="financeStyleMoreMenu" aria-expanded="false" id="financeStyleMoreButton" type="button"><span class="finance-style-nav-icon">•••</span><span>Lainnya</span></button>
 </nav>
 <div aria-live="polite" class="notice warning hidden" id="v13MigrationNotice" role="status"></div>
 <section class="tab-panel" id="tab-dashboard">
@@ -1924,6 +1946,33 @@
 </div>
 <div class="notice hidden" id="demoModeReadOnlyNotice"><strong>Mode demo aktif.</strong> Hanya pemilihan periode dan dasar tanggal data grafik Arus kas/Ekuitas yang dapat diubah untuk simulasi proyeksi. Data demo dan data asli tidak dapat dimodifikasi.</div>
 </article>
+<article class="panel full-span finance-style-settings-panel" id="financeStyleSettingsPanel">
+<div class="panel-heading">
+<div>
+<h2>Gaya Tampilan Finance</h2>
+<p>Pilih lapisan tampilan Finance tanpa menghapus Tema, Background, atau Anime yang sudah tersimpan.</p>
+</div>
+<span class="status-badge neutral" id="financeStyleStatusBadge">Classic ACMS</span>
+</div>
+<form id="financeStyleSettingsForm">
+<fieldset class="finance-style-choice-grid" aria-describedby="financeStyleHelp financeStyleSaveNotice">
+<legend class="sr-only">Pilih gaya tampilan Finance</legend>
+<label class="finance-style-choice-card" for="financeStyleClassic">
+<input checked id="financeStyleClassic" name="financeStyleChoice" type="radio" value="classic"/>
+<span><strong>Classic ACMS</strong><small>Mempertahankan layout dan Tema ACMS saat ini.</small></span>
+</label>
+<label class="finance-style-choice-card" for="financeStyleLearning">
+<input id="financeStyleLearning" name="financeStyleChoice" type="radio" value="learning"/>
+<span><strong>Arbor Learning</strong><small>Tampilan terang dengan aksen biru, bottom navigation mobile, dan rail desktop.</small></span>
+</label>
+</fieldset>
+<p class="field-help" id="financeStyleHelp">Pada Arbor Learning, Tema Senja/Feminina tetap tersimpan tetapi tidak mewarnai Finance. Fifi/Fafa tetap dapat tampil sebagai karakter saja.</p>
+<div class="settings-actions finance-style-settings-actions">
+<button class="button primary" id="financeStyleSaveButton" type="submit">Simpan gaya Finance</button>
+</div>
+<div aria-live="polite" class="notice hidden" id="financeStyleSaveNotice" role="status"></div>
+</form>
+</article>
 <article class="panel full-span anime-settings-panel" id="animeSettingsPanel">
 <div class="panel-heading">
 <div>
@@ -2454,6 +2503,7 @@
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
 <script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019"></script>
+<script defer="" src="./assets/finance-style-controller.js?v=finance-style-021a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>
