@@ -1184,6 +1184,10 @@ body[data-finance-style="learning"] #appView .sidebar-brand-card{
 }
 
 body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
+  position:absolute!important;
+  left:26px;
+  bottom:24px;
+  z-index:2;
   display:flex!important;
   align-items:flex-start;
   gap:11px;
@@ -1305,6 +1309,75 @@ body[data-finance-style="learning"] #appView #tab-settings>.panel{
   border-radius:17px!important;
 }
 
+/* UI-022F Focus First presentation: clean chrome, character-only Anime ownership. */
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-focus{
+  background:transparent!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard{
+  min-height:68vh!important;
+  color:var(--finance-learning-ink)!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:1px solid var(--finance-learning-line)!important;
+  box-shadow:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard::before,
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard::after{
+  background:none!important;
+  background-image:none!important;
+  opacity:0!important;
+  filter:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard>.focus-board-scrim{
+  background:transparent!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard>.focus-toolbar{
+  color:var(--finance-learning-ink)!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:1px solid var(--finance-learning-line)!important;
+  box-shadow:0 6px 18px rgba(48,72,88,.055)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-toolbar :is(h1,h2,h3,p,.focus-kicker),
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard :is(.focus-note-content,.focus-note-meta,.field-help){
+  text-shadow:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-toolbar h1{
+  color:var(--finance-learning-ink)!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-toolbar p{
+  color:var(--finance-learning-muted)!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-kicker{
+  color:var(--finance-learning-blue)!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard>.focus-load-state,
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-empty-state,
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-note-card{
+  color:var(--finance-learning-ink)!important;
+  background:#fff!important;
+  background-image:none!important;
+  border-color:var(--finance-learning-line)!important;
+  box-shadow:0 5px 16px rgba(48,72,88,.045)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-note-content{
+  color:var(--finance-learning-ink)!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-note-meta,
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard .focus-empty-state span{
+  color:var(--finance-learning-muted)!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #focusBoard :is(#focusAnimeDock,.focus-anime-dock){
+  background:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+
 /* High-specificity residue shield for approved Learning visuals. */
 html[data-finance-style="learning"] body[data-finance-style="learning"] #appView{
   background-color:#eef3f7!important;
@@ -1361,8 +1434,12 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     align-items:flex-end!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
-    max-width:66%;
-    gap:8px;
+    left:18px;
+    bottom:18px;
+    max-width:76%;
+    display:grid!important;
+    grid-template-columns:1fr;
+    gap:7px;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
     font-size:1.26rem!important;
