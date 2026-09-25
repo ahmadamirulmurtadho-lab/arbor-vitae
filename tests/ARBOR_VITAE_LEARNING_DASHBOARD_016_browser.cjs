@@ -199,7 +199,7 @@ const records=[];
       assert.equal(await page.locator('.period-controls').evaluate(n=>getComputedStyle(n).display),'none');
       assert.equal(await page.locator('.workspace-title').evaluate(n=>getComputedStyle(n).display),'none');
       assert.equal(await page.locator('#financeTimeChip').evaluate(n=>getComputedStyle(n).display),'flex');
-      assert.equal(await page.locator('.finance-learning-workspace-brand').evaluate(n=>getComputedStyle(n).display),'flex');
+      assert.equal(await page.locator('.finance-learning-workspace-brand').evaluate(n=>getComputedStyle(n).display),width<=920?'grid':'flex');
       assert.equal((await page.locator('.finance-learning-workspace-brand h1').textContent()).trim(),'Arbor Vitae Finance');
       if(width>920){
         assert.equal(await page.locator('.finance-learning-sidebar-brand').evaluate(n=>getComputedStyle(n).display),'grid');
