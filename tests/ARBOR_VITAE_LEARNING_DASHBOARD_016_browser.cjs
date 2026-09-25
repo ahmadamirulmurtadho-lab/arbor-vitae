@@ -165,6 +165,7 @@ const records=[];
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
       const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();
+      const financeThemeDatasetBefore=await page.evaluate(()=>document.body.dataset.acmsTheme||'');
       assert.equal(await page.locator('#financeStyleSettingsPanel').count(),1);
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('learning',{save:true,reason:'qa-browser'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
@@ -172,16 +173,58 @@ const records=[];
       if(width<=920){
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'grid');
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display)!=='none',true);
       }else{
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'flex');
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
       }
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
-      record('Finance Arbor Learning style activates without replacing conventional theme control');
+      for(const legacyTheme of ['senja','feminina','neon']){
+        await page.evaluate(theme=>{document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;},legacyTheme);
+        const clean=await page.locator('#appView').evaluate(node=>{
+          const panel=node.querySelector('#dashboardPrimaryPanel');
+          const input=node.querySelector('#transactionDate');
+          const workspace=node.querySelector('.workspace-header');
+          const rain=node.querySelector('.rain-polish-layer');
+          const css=(el)=>el?getComputedStyle(el):null;
+          return {
+            appBackground:css(node).backgroundColor,
+            panelBackground:css(panel).backgroundColor,
+            inputBackground:css(input).backgroundColor,
+            panelColor:css(panel).color,
+            workspaceImage:css(workspace).backgroundImage,
+            rainDisplay:css(rain).display
+          };
+        });
+        assert.equal(clean.appBackground,'rgb(238, 243, 247)');
+        assert.equal(clean.panelBackground,'rgb(255, 255, 255)');
+        assert.equal(clean.inputBackground,'rgb(255, 255, 255)');
+        assert.equal(clean.panelColor,'rgb(36, 52, 60)');
+        assert.equal(clean.rainDisplay,'none');
+        assert.match(clean.workspaceImage,/linear-gradient/);
+      }
+      await page.evaluate(theme=>{
+        if(theme){document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;}
+        else{delete document.body.dataset.acmsTheme;delete document.documentElement.dataset.acmsTheme;}
+        document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click();
+      },financeThemeDatasetBefore);
+      await visible('tab-dashboard');
+      record('Finance Arbor Learning style stays clean across Senja/Feminina/Neon residue states and preserves conventional theme control');
       await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:true});
+      if(width===390||width===1440){
+        await page.locator('[data-finance-style-tab="transactions"]').first().evaluate(n=>n.click());await visible('tab-transactions');
+        await page.screenshot({path:path.join(out,`finance-style-learning-transactions-${width}.png`),fullPage:true});
+        await page.locator('[data-finance-style-tab="settings"]').first().evaluate(n=>n.click());await visible('tab-settings');
+        await page.screenshot({path:path.join(out,`finance-style-learning-settings-${width}.png`),fullPage:true});
+        await page.locator('[data-finance-style-tab="focus"]').first().evaluate(n=>n.click());await visible('tab-focus');
+        await page.screenshot({path:path.join(out,`finance-style-learning-focus-${width}.png`),fullPage:true});
+        await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());await visible('tab-dashboard');
+      }
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
+      await page.screenshot({path:path.join(out,`finance-style-classic-${width}.png`),fullPage:true});
       record('Finance style returns to Classic ACMS without changing Finance data or theme preference');
       if(width===390){
         await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
