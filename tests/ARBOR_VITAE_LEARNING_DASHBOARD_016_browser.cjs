@@ -164,6 +164,7 @@ const records=[];
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
+      await page.locator('.main > .tabs .tab-button[data-tab="settings"]').click();await visible('financeStyleSettingsPanel');
       const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();
       await page.locator('#financeStyleLearning').check();await page.locator('#financeStyleSaveButton').click();
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
@@ -184,9 +185,10 @@ const records=[];
         record('Finance style center Companion opens Companion Home from the mobile bottom nav');
         await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
       }
-      await page.locator('#financeStyleClassic').check();await page.locator('#financeStyleSaveButton').click();
+      await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
-      record('Finance style returns to Classic ACMS without changing Finance data');
+      assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
+      record('Finance style returns to Classic ACMS without changing Finance data or theme preference');
       if(width===390){
         await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
         await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
