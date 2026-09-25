@@ -382,7 +382,7 @@ body[data-finance-style="learning"] #appView .period-display{
   background:#fff!important;
   box-shadow:0 5px 14px rgba(31,66,101,.10)!important;
 }
-body[data-finance-style="learning"] #appView .workspace-header .period-display span{
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView .workspace-header .period-display > span{
   color:#6f7f89!important;
   font-size:.62rem!important;
   line-height:1.1!important;
@@ -390,7 +390,7 @@ body[data-finance-style="learning"] #appView .workspace-header .period-display s
   letter-spacing:.095em!important;
   text-transform:uppercase;
 }
-body[data-finance-style="learning"] #appView .workspace-header .period-label{
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView .workspace-header .period-display > .period-label{
   color:var(--finance-learning-blue-dark)!important;
   font-size:1.04rem!important;
   line-height:1.18!important;
@@ -809,7 +809,7 @@ body[data-finance-style="learning"][data-acms-theme] #tab-focus .focus-note-meta
     padding:8px 12px!important;
     text-align:center;
   }
-  body[data-finance-style="learning"] #appView .workspace-header .period-label{
+  html[data-finance-style="learning"] body[data-finance-style="learning"] #appView .workspace-header .period-display > .period-label{
     font-size:.98rem!important;
   }
   body[data-finance-style="learning"] #appView .current-period-button{
