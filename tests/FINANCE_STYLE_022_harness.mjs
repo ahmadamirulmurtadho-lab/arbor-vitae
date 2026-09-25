@@ -32,7 +32,7 @@ ok('022D docks mobile navigation under main landmark',controller.includes("el('a
 ok('022D mobile nav is viewport-pinned at bottom',css.includes('#acmsMainLandmark > #financeStyleBottomNav')&&css.includes('bottom:0!important')&&css.includes('position:fixed!important'));
 ok('022D canonical Finance logo is Companion icon',index.match(/finance-style-companion-logo/g)?.length===2&&index.includes('acms-founder-finance-tree-20260917-640.webp'));
 ok('022D canonical logo no longer renders in Learning top branding',css.includes('.brand > .brand-logo')&&css.includes('.sidebar-brand-mark-wrap')&&css.includes('display:none!important'));
-ok('mobile nav is full width Learning-like dock',css.includes('.finance-style-bottom-nav')&&css.includes('left:0;')&&css.includes('right:0;')&&css.includes('border-radius:0'));
+ok('mobile nav is full width Learning-like dock',css.includes('#financeStyleBottomNav')&&css.includes('left:0!important')&&css.includes('right:0!important')&&css.includes('border-radius:0'));
 ok('mobile Companion remains raised center orb',css.includes('margin-top:-24px'));
 ok('nav uses inline SVG instead of text glyphs',index.includes('finance-style-nav-icon" aria-hidden="true"><svg'));
 ok('Companion remains third mobile action',index.indexOf('id="financeStyleBottomCompanion"')>index.lastIndexOf('data-finance-style-tab="transactions"')&&index.indexOf('id="financeStyleBottomCompanion"')<index.lastIndexOf('data-finance-style-tab="report"'));
