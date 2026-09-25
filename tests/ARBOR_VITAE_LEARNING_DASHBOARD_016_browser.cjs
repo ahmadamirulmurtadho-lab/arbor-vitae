@@ -180,6 +180,29 @@ const records=[];
         assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
       }
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
+      const periodUi=await page.locator('.period-controls').evaluate(node=>{
+        const display=node.querySelector('.period-display');
+        const label=node.querySelector('.period-label');
+        const prev=node.querySelector('#prevPeriodButton');
+        const current=node.querySelector('#currentPeriodButton');
+        const css=(el)=>getComputedStyle(el);
+        const rect=(el)=>el.getBoundingClientRect();
+        return {
+          grid:css(node).display,
+          displayBg:css(display).backgroundColor,
+          labelColor:css(label).color,
+          prevW:Math.round(rect(prev).width),
+          prevH:Math.round(rect(prev).height),
+          currentRadius:css(current).borderRadius
+        };
+      });
+      assert.equal(periodUi.grid,'grid');
+      assert.equal(periodUi.displayBg,'rgb(255, 255, 255)');
+      assert.equal(periodUi.labelColor,'rgb(37, 104, 183)');
+      assert.equal(periodUi.prevW>=44,true);
+      assert.equal(periodUi.prevH>=44,true);
+      assert.match(periodUi.currentRadius,/999px/);
+      record('Finance period header uses modern Learning-style period cluster');
       for(const legacyTheme of ['senja','feminina','neon']){
         await page.evaluate(theme=>{document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;},legacyTheme);
         const clean=await page.locator('#appView').evaluate(node=>{
