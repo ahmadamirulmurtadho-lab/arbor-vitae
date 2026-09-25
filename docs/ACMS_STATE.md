@@ -1,3 +1,49 @@
+# ARBOR VITAE PROJECT STATE — FINANCE STYLE 021
+
+Updated: 2026-09-25. Production merge: `28390fd9d3a33fd20aa08cbead0c21e48443e0cd`.
+
+Scope: optional Arbor Learning visual style for Arbor Vitae Finance, without deleting the existing ACMS Theme system. Classic ACMS remains available. Arbor Learning Finance uses a bright blue/white presentation layer, dedicated responsive navigation, and a Companion entry aligned with Arbor Vitae Learning.
+
+FOUNDER DECISION:
+- Finance Style is an additional user-selectable layer, not a replacement for Neon / Senja / Feminina Theme choices.
+- Mobile Arbor Learning Finance navigation: Beranda / Transaksi / Companion / Laporan / Lainnya.
+- Desktop Arbor Learning Finance uses a dedicated left navigation rail.
+- Companion occupies the Learning-equivalent prominent position and opens Companion Home.
+- Anime Feminina/Masculina may remain as character rendering while Arbor Learning Style owns Finance colors/background/layout.
+
+IMPLEMENTATION:
+- New `public/assets/finance-style-learning.css`.
+- New `public/assets/finance-style-controller.js`.
+- Existing Theme preference remains intact; Style does not write `theme_key`.
+- Anime package Theme/Background ownership is suppressed only while Arbor Learning Finance Style is active; character runtime remains available.
+- Style preference is user-scoped in browser storage for this release.
+- No database migration, RLS change, auth change, payment change, hosting change, or new runtime dependency.
+
+QA EVIDENCE:
+- PR #20 head `98ff83bf0b9ff8df3d668f0621cac3eef1388a32`.
+- Feature-branch Arbor Vitae CI/CD run #70 `36096500818`: PASS.
+- Document Reader benchmark run #17 `36096500837`: PASS.
+- Main production CI/CD run #71 `36096804088`: PASS.
+- Main QA Gate PASS: secret/size guards, JavaScript syntax, core regressions including FINANCE_STYLE_021, Learning browser regression, admin-fee browser regression, and Wrangler production dry-run.
+- Deploy Production PASS.
+- Cloudflare Version ID `68d62e86-c596-4b4b-b8f5-8ec3b20d9cca`.
+- Automated production smoke PASS.
+
+STATUS: **MERGED AND PRODUCTION DEPLOYED; AUTOMATED QA/SMOKE PASS.**
+
+VERIFICATION LIMIT:
+- Automated production smoke validates the deployed Worker and established live markers, but is not a manual authenticated production interaction test of every Finance Style control.
+- Browser interaction evidence uses CI fixtures. No real customer financial data was written for this release validation.
+
+ROLLBACK:
+- Before any Style-specific user preference matters, revert the 021 UI/controller/CSS changes.
+- Because 021 adds no database schema or financial row format, rollback does not require a data migration.
+- If rolling back only the Style layer, preserve unrelated 019 admin-fee code and the existing Theme/Anime runtime.
+
+See `docs/FINANCE_STYLE_021_RELEASE.md`.
+
+---
+
 # ARBOR VITAE PROJECT STATE — COMPANION / AMI / DOCUMENT 018
 
 Updated: 2026-09-23. Parent: `2eeff6188ffec2a073221bfb6e33df8371113168`.
