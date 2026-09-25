@@ -10,30 +10,29 @@
   z-index:1;
   isolation:isolate;
   overflow:hidden;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Senja belongs to the authenticated service launcher only.
+   Learning owns its own neutral learning surface and must not inherit brown fallback/background layers. */
+#launcherView{
   background-color:#21170f!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;
   background-size:cover!important;
   background-attachment:fixed!important;
-  filter:none!important;
-  backdrop-filter:none!important;
 }
 
-#launcherView[data-login-background="masculina"],
-#learningActivationView[data-login-background="masculina"],
-#learningWorkspaceView[data-login-background="masculina"]{
+#launcherView[data-login-background="masculina"]{
   background-image:url("./anime/masculina/experience-background-approved.png")!important;
 }
 
-#launcherView[data-login-background="feminina"],
-#learningActivationView[data-login-background="feminina"],
-#learningWorkspaceView[data-login-background="feminina"]{
+#launcherView[data-login-background="feminina"]{
   background-image:url("./anime/feminina/experience-background-approved.png")!important;
 }
 
-#launcherView[data-login-background="museum"],
-#learningActivationView[data-login-background="museum"],
-#learningWorkspaceView[data-login-background="museum"]{
+#launcherView[data-login-background="museum"]{
   background-image:var(--acms-custom-background,url("./acms-background.jpg"))!important;
 }
 
@@ -217,7 +216,7 @@
 .arbor-launcher-anime-stage{
   position:absolute;
   inset:0;
-  z-index:2;
+  z-index:5;
   pointer-events:none;
 }
 .arbor-launcher-anime-stage[hidden],
@@ -255,8 +254,8 @@
   user-select:none;
 }
 
-/* Learning activation/workspace keeps a focused small surface while sharing
-   the same Senja background; the large dark launcher panel is intentionally gone. */
+/* Learning activation/workspace keeps a focused small surface without inheriting
+   the Senja launcher palette; Learning presentation is owned by arbor-learning-dashboard.css. */
 .arbor-launcher-card.arbor-learning-card{
   width:min(100%,680px);
   position:relative;
