@@ -170,15 +170,31 @@ const records=[];
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('learning',{save:true,reason:'qa-browser'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
       assert.equal(await page.locator('#financeStyleStatusBadge').textContent(),'Arbor Learning');
+      assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>n.parentElement?.id),'acmsMainLandmark');
+      assert.equal(await page.locator('#financeStyleBottomCompanion .finance-style-companion-logo').getAttribute('src'),'./assets/logos/acms-founder-finance-tree-20260917-640.webp');
+      assert.equal(await page.locator('#financeStyleDesktopCompanion .finance-style-companion-logo').getAttribute('src'),'./assets/logos/acms-founder-finance-tree-20260917-640.webp');
       if(width<=920){
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'grid');
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'none');
         assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display)!=='none',true);
+        assert.equal(await page.locator('#brandLogoTop').evaluate(n=>getComputedStyle(n).display),'none');
+        const dock=await page.locator('#financeStyleBottomNav').evaluate(n=>{
+          const r=n.getBoundingClientRect();
+          return {bottom:Math.round(r.bottom),top:Math.round(r.top),height:Math.round(r.height),viewport:innerHeight};
+        });
+        assert.equal(Math.abs(dock.bottom-dock.viewport)<=1,true);
+        assert.equal(dock.top>dock.viewport/2,true);
+        assert.equal(dock.height>=60,true);
       }else{
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'flex');
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'none');
         assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('.sidebar-brand-mark-wrap').evaluate(n=>getComputedStyle(n).display),'none');
       }
+      for(const id of ['personalAppName','personalAppShortName','personalAppSubtitle','personalReportTitle']){
+        assert.equal(await page.locator('#'+id).getAttribute('required'),null);
+      }
+      record('Finance navigation is viewport-bottom docked, canonical Companion logo is permanent, top logo is removed, and identity text inputs are optional');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
       const periodUi=await page.locator('.period-controls').evaluate(node=>{
         const display=node.querySelector('.period-display');
