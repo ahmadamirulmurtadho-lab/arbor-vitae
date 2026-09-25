@@ -1051,6 +1051,14 @@ body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-
   border-radius:20px;
   box-shadow:0 24px 70px rgba(22,43,58,.22);
 }
+
+body[data-finance-style="learning"] #financePeriodPicker,
+body[data-finance-style="learning"] #financePeriodPicker :is(
+  .finance-period-picker-card,.finance-period-picker-header,.finance-period-picker-kicker,
+  h2,p,label,span,button,input
+){
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
 .finance-period-picker-header{
   display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
 }
@@ -1086,7 +1094,27 @@ body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-
 .finance-period-month-field>span{font-size:.72rem;font-weight:780;color:#5a6d78}
 body[data-finance-style="learning"] #financePeriodPicker #financePeriodMonth{
   width:100%;min-height:48px;margin:0;padding:9px 12px!important;
-  font-size:.9rem!important;font-weight:760!important;border-radius:11px!important;
+  color:#24343c!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:1px solid #c8d7e0!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+  color-scheme:light!important;
+  font-size:.9rem!important;
+  font-weight:760!important;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body[data-finance-style="learning"] #financePeriodPicker #financePeriodMonth:focus,
+body[data-finance-style="learning"] #financePeriodPicker #financePeriodMonth:focus-visible{
+  border-color:var(--finance-learning-blue)!important;
+  outline:3px solid rgba(62,131,214,.14)!important;
+  outline-offset:1px!important;
+}
+body[data-finance-style="learning"] #financePeriodPicker #financePeriodMonth::-webkit-calendar-picker-indicator{
+  opacity:.72;
+  filter:none!important;
 }
 .finance-period-picker-actions{display:flex;justify-content:flex-end;gap:8px}
 body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-actions .button{
