@@ -70,6 +70,7 @@
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
+<link href="./assets/finance-style-learning.css?v=ui-021a" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-003-budget-reconciliation" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/companion-readable-modes.css?v=comp-ux-004" rel="stylesheet"/>
 <link href="./assets/comp-ux-006-auth-cleanup.css?v=comp-ux-006-auth-cleanup-002" rel="stylesheet"/>
@@ -496,6 +497,10 @@
 <button class="tab-button active sidebar-tab-button" data-tab="focus" type="button">Focus First</button>
 <button class="tab-button sidebar-tab-button" data-tab="dashboard" type="button">Dashboard</button>
 <button class="tab-button sidebar-tab-button" data-tab="transactions" type="button">Transaksi Harian</button>
+<button aria-label="Buka Companion" class="finance-style-nav-action finance-style-desktop-companion" id="financeStyleDesktopCompanion" type="button">
+  <span class="finance-style-companion-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 18c-2-1.5-3-3.6-3-6C2 6.5 6.5 2 12 2s10 4.5 10 10-4.5 10-10 10c-1.7 0-3.2-.4-4.5-1L3 22z"/><path d="M8 10h.01M16 10h.01M8.5 15c2.2 1.5 4.8 1.5 7 0"/></svg></span>
+  <span>Companion</span>
+</button>
 <button class="tab-button sidebar-tab-button" data-tab="balances" type="button">Saldo Bulanan</button>
 <button class="tab-button sidebar-tab-button" data-tab="report" type="button">Laporan Bulanan</button>
 <button class="tab-button sidebar-tab-button" data-tab="settings" type="button">Pengaturan</button>
@@ -1924,11 +1929,33 @@
 </div>
 <div class="notice hidden" id="demoModeReadOnlyNotice"><strong>Mode demo aktif.</strong> Hanya pemilihan periode dan dasar tanggal data grafik Arus kas/Ekuitas yang dapat diubah untuk simulasi proyeksi. Data demo dan data asli tidak dapat dimodifikasi.</div>
 </article>
+<article class="panel full-span finance-style-settings-panel" id="financeStyleSettingsPanel">
+<div class="panel-heading">
+<div>
+<h2>Gaya Tampilan Finance</h2>
+<p>Gaya mengatur bentuk, layout, dan presentation layer Finance tanpa menghapus Tema lama. Anime tetap dapat dipakai sebagai karakter.</p>
+</div>
+<span class="status-badge neutral" id="financeStyleStatus">Classic ACMS</span>
+</div>
+<fieldset class="finance-style-choice-grid" aria-describedby="financeStyleHelp">
+<legend class="sr-only">Pilih gaya tampilan Finance</legend>
+<label class="finance-style-choice" for="financeStyleClassic">
+<input checked id="financeStyleClassic" name="financeStyleChoice" type="radio" value="classic"/>
+<span><strong>Classic ACMS</strong><small>Pertahankan layout, Tema Neon/Senja/Feminina, background, dan perilaku visual ACMS yang sekarang.</small></span>
+</label>
+<label class="finance-style-choice" for="financeStyleLearning">
+<input id="financeStyleLearning" name="financeStyleChoice" type="radio" value="learning"/>
+<span><strong>Arbor Learning</strong><small>Permukaan terang, aksen biru Learning, bottom navigation di mobile, dan navigation rail terang di desktop.</small></span>
+</label>
+</fieldset>
+<p class="field-help" id="financeStyleHelp">Jika Arbor Learning aktif, Tema lama tetap tersimpan tetapi tidak mewarnai Finance. Fifi/Fafa dapat tetap dirender sebagai karakter tanpa paket warna/background Anime.</p>
+<div aria-live="polite" class="notice hidden" id="financeStyleNotice" role="status"></div>
+</article>
 <article class="panel full-span anime-settings-panel" id="animeSettingsPanel">
 <div class="panel-heading">
 <div>
 <h2>Anime</h2>
-<p>Anime Experience adalah paket visual terpadu: background, karakter, warna antarmuka, dan motion. Saat aktif, paket ini menggantikan render Tema/Background konvensional tanpa menghapus pilihan lama Anda.</p>
+<p id="animeSettingsDescription">Anime Experience adalah paket visual terpadu: background, karakter, warna antarmuka, dan motion. Saat aktif, paket ini menggantikan render Tema/Background konvensional tanpa menghapus pilihan lama Anda.</p>
 </div>
 <span class="status-badge neutral" id="settingsAnimeStatusBadge">Memeriksa</span>
 </div>
@@ -2150,6 +2177,22 @@
 </section>
 </div>
 </main>
+<nav class="finance-style-mobile-nav" id="financeStyleMobileNav" aria-label="Navigasi Finance gaya Arbor Learning">
+  <button type="button" data-finance-style-tab="dashboard" id="financeStyleMobileHome"><span class="finance-style-mobile-icon" aria-hidden="true">⌂</span><span>Beranda</span></button>
+  <button type="button" data-finance-style-tab="transactions" id="financeStyleMobileTransactions"><span class="finance-style-mobile-icon" aria-hidden="true">↕</span><span>Transaksi</span></button>
+  <button type="button" class="is-companion" id="financeStyleMobileCompanion"><span class="finance-style-companion-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 18c-2-1.5-3-3.6-3-6C2 6.5 6.5 2 12 2s10 4.5 10 10-4.5 10-10 10c-1.7 0-3.2-.4-4.5-1L3 22z"/><path d="M8 10h.01M16 10h.01M8.5 15c2.2 1.5 4.8 1.5 7 0"/></svg></span><span>Companion</span></button>
+  <button type="button" data-finance-style-tab="report" id="financeStyleMobileReport"><span class="finance-style-mobile-icon" aria-hidden="true">▤</span><span>Laporan</span></button>
+  <button type="button" aria-controls="financeStyleMoreSheet" aria-expanded="false" id="financeStyleMobileMore"><span class="finance-style-mobile-icon" aria-hidden="true">•••</span><span>Lainnya</span></button>
+</nav>
+<section class="finance-style-more-sheet" id="financeStyleMoreSheet" aria-label="Menu Finance lainnya" hidden>
+  <div class="finance-style-more-handle" aria-hidden="true"></div>
+  <strong>Menu lainnya</strong>
+  <div class="finance-style-more-grid">
+    <button type="button" data-finance-style-tab="focus"><span>Focus First</span><small>Catatan dan ruang fokus</small></button>
+    <button type="button" data-finance-style-tab="balances"><span>Saldo Bulanan</span><small>Rekonsiliasi saldo</small></button>
+    <button type="button" data-finance-style-tab="settings"><span>Pengaturan</span><small>Style, Anime, identitas, dan kontrol</small></button>
+  </div>
+</section>
 <div aria-labelledby="treasuryQuickActionsTitle" aria-modal="true" class="modal-overlay hidden" id="treasuryQuickActionsModal" role="dialog">
   <div class="modal-card treasury-quick-actions-card">
     <div class="modal-header">
@@ -2536,5 +2579,6 @@
 <script defer="" src="./assets/settings-accordion.js?v=1.6.0-alpha5-r7-fix9-rc30r1-auto-collapse"></script>
 <script defer="" src="./assets/app-display-mode.js?v=arbor-vitae-install-brand-005"></script>
 <script defer="" src="./assets/rain-polish.js?v=1.6.0-alpha5-r7-fix9-rc25-focus-rain-parity"></script>
+<script defer="" src="./assets/finance-style-controller.js?v=ui-021a"></script>
 </body>
 </html>

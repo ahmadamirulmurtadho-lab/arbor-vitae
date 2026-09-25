@@ -66,8 +66,10 @@
     if (!pkg) return clearPackage(`${reason}:off`);
 
     const visual = visualState();
-    const builtInTheme = Boolean(visual.animeThemeActive);
-    const builtInBackground = Boolean(visual.animeBackgroundActive);
+    const styleOwnsPresentation = document.documentElement?.dataset?.financeStyle === 'learning'
+      || document.body?.dataset?.financeStyle === 'learning';
+    const builtInTheme = Boolean(visual.animeThemeActive) && !styleOwnsPresentation;
+    const builtInBackground = Boolean(visual.animeBackgroundActive) && !styleOwnsPresentation;
     const root = document.documentElement;
     const body = document.body;
     const backgroundPath = window.matchMedia?.('(max-width: 899px)')?.matches ? pkg.backgroundMobile : pkg.backgroundDesktop;
@@ -123,6 +125,7 @@
         background: backgroundPath,
         animeThemeActive: builtInTheme,
         animeBackgroundActive: builtInBackground,
+        financeStylePresentation: styleOwnsPresentation ? 'learning' : 'classic',
         conventionalThemeRendering: !builtInTheme,
         conventionalBackgroundRendering: !builtInBackground
       }
