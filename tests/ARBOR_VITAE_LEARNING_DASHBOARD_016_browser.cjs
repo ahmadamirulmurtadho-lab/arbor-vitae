@@ -199,6 +199,12 @@ const records=[];
       assert.equal(await page.locator('.period-controls').evaluate(n=>getComputedStyle(n).display),'none');
       assert.equal(await page.locator('.workspace-title').evaluate(n=>getComputedStyle(n).display),'none');
       assert.equal(await page.locator('#financeTimeChip').evaluate(n=>getComputedStyle(n).display),'flex');
+      assert.equal(await page.locator('.finance-learning-workspace-brand').evaluate(n=>getComputedStyle(n).display),'flex');
+      assert.equal((await page.locator('.finance-learning-workspace-brand h1').textContent()).trim(),'Arbor Vitae Finance');
+      if(width>920){
+        assert.equal(await page.locator('.finance-learning-sidebar-brand').evaluate(n=>getComputedStyle(n).display),'grid');
+        assert.equal((await page.locator('.finance-learning-sidebar-brand strong').textContent()).trim(),'Arbor Vitae Finance');
+      }
       const clockUi=await page.locator('#financeTimeChip').evaluate(node=>{
         const r=node.getBoundingClientRect();
         return {
@@ -247,7 +253,7 @@ const records=[];
         assert.equal(clean.inputBackground,'rgb(255, 255, 255)');
         assert.equal(clean.panelColor,'rgb(36, 52, 60)');
         assert.equal(clean.rainDisplay,'none');
-        assert.equal(clean.workspaceImage,'none');
+        assert.match(clean.workspaceImage,/linear-gradient/);
       }
       await page.evaluate(theme=>{
         if(theme){document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;}
@@ -257,6 +263,21 @@ const records=[];
       await visible('tab-dashboard');
       record('Finance Arbor Learning style stays clean across Senja/Feminina/Neon residue states and preserves conventional theme control');
       await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:false});
+      if(width===390||width===1440){
+        for(const [tab,file] of [['transactions','transactions'],['settings','settings'],['focus','focus']]){
+          await page.evaluate(tab=>document.querySelector(`.main > .tabs .tab-button[data-tab="${tab}"]`)?.click(),tab);
+          await visible(`tab-${tab}`);
+          await page.screenshot({path:path.join(out,`finance-style-learning-${file}-${width}.png`),fullPage:false});
+        }
+        await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());
+        await visible('tab-dashboard');
+        await page.locator('#financeTimeChip').click();
+        await page.waitForFunction(()=>!document.getElementById('financePeriodPicker')?.hidden);
+        await page.screenshot({path:path.join(out,`finance-style-learning-period-picker-${width}.png`),fullPage:false});
+        await page.evaluate(()=>window.ACMSFinanceStyle.closePeriodPicker());
+        await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
+        record(`Founder visual matrix captured for Finance Learning at ${width}px`);
+      }
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
