@@ -250,7 +250,7 @@ const records=[];
       },financeThemeDatasetBefore);
       await visible('tab-dashboard');
       record('Finance Arbor Learning style stays clean across Senja/Feminina/Neon residue states and preserves conventional theme control');
-      await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:true});
+      await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:false});
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
