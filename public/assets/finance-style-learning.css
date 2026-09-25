@@ -1,0 +1,400 @@
+/* UI-021A — optional Finance presentation layer inspired by Arbor Vitae Learning.
+ * Classic ACMS remains untouched unless data-finance-style="learning" is active.
+ */
+@media screen {
+  html[data-finance-style="learning"],
+  body[data-finance-style="learning"] {
+    color-scheme: light;
+    background:#f3f6f9!important;
+  }
+
+  body[data-finance-style="learning"]::before,
+  body[data-finance-style="learning"]::after {
+    background:none!important;
+    opacity:0!important;
+  }
+
+  #appView[data-finance-style="learning"].app,
+  body[data-finance-style="learning"] #appView {
+    --bg:#f3f6f9;
+    --panel:#ffffff;
+    --panel-strong:#ffffff;
+    --text:#24343c;
+    --muted:#65737b;
+    --line:#e2e8ee;
+    --primary:#3e83d6;
+    --primary-dark:#276bb8;
+    --primary-soft:#eef5fd;
+    --good:#087965;
+    --info:#3e83d6;
+    background:#f3f6f9!important;
+    background-image:none!important;
+    color:#24343c!important;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  }
+
+  body[data-finance-style="learning"] #appView :is(button,input,select,textarea) {
+    font-family:inherit!important;
+  }
+
+  #appView[data-finance-style="learning"]::before,
+  body[data-finance-style="learning"] #appView::before {
+    background:none!important;
+    background-image:none!important;
+    opacity:0!important;
+  }
+
+  body[data-finance-style="learning"] #appView :is(.panel,.summary-card,.account-card,.settings-row,.treasury-settings-card,.settings-empty,.app-control-card) {
+    background:#fff!important;
+    color:#24343c!important;
+    border-color:#e2e8ee!important;
+    box-shadow:0 8px 24px rgba(49,73,91,.07)!important;
+    backdrop-filter:none!important;
+  }
+
+  body[data-finance-style="learning"] #appView :is(h1,h2,h3,strong,label,td) { color:#24343c; }
+  body[data-finance-style="learning"] #appView :is(.muted,.field-help,.summary-label,.summary-meta,.panel-heading p,.account-sub,small) { color:#65737b; }
+
+  body[data-finance-style="learning"] #appView :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+    color:#24343c!important;
+    background:#fff!important;
+    border-color:#cbd7df!important;
+    box-shadow:none!important;
+  }
+  body[data-finance-style="learning"] #appView :is(input,select,textarea):focus {
+    border-color:#3e83d6!important;
+    outline:3px solid rgba(62,131,214,.16)!important;
+  }
+
+  body[data-finance-style="learning"] #appView .button:not(.danger):not(.success):not(.primary) {
+    color:#276bb8!important;
+    background:#fff!important;
+    border-color:#b9cce2!important;
+    box-shadow:none!important;
+  }
+  body[data-finance-style="learning"] #appView .button.primary,
+  body[data-finance-style="learning"] #appView .tab-button.active {
+    color:#fff!important;
+    background:#3e83d6!important;
+    border-color:#3e83d6!important;
+    box-shadow:none!important;
+  }
+
+  body[data-finance-style="learning"] #appView :is(.table-shell,.report-table) {
+    background:#fff!important;
+    border-color:#e2e8ee!important;
+  }
+  body[data-finance-style="learning"] #appView th {
+    color:#53656f!important;
+    background:#f5f8fb!important;
+    border-color:#e2e8ee!important;
+  }
+  body[data-finance-style="learning"] #appView td { border-color:#e8edf2!important; }
+
+  /* Focus First keeps its function and Anime character, but loses legacy theme skin in this Style. */
+  body[data-finance-style="learning"] #focusBoard {
+    color:#24343c!important;
+    background:#fff!important;
+    border:1px solid #e2e8ee!important;
+    box-shadow:0 8px 24px rgba(49,73,91,.07)!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-board-scrim,.focus-toolbar)::before,
+  body[data-finance-style="learning"] #focusBoard::before,
+  body[data-finance-style="learning"] #focusBoard::after {
+    background:none!important;
+    background-image:none!important;
+    opacity:0!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-toolbar,.focus-empty-state,.focus-note-card,.focus-load-state) {
+    color:#24343c!important;
+    background:#fff!important;
+    border-color:#e2e8ee!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-kicker,.focus-toolbar-copy h1,.focus-toolbar-copy p,.focus-empty-state strong,.focus-empty-state span) {
+    color:inherit!important;
+    text-shadow:none!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  body[data-finance-style="learning"] #focusBoard .focus-kicker { color:#3e83d6!important; }
+
+  body[data-finance-style="learning"] #appView .workspace-header {
+    color:#fff!important;
+    background:linear-gradient(120deg,#32abc3 0%,#3d82d5 48%,#7561d8 100%)!important;
+    border:0!important;
+    box-shadow:0 8px 22px rgba(49,88,137,.12)!important;
+  }
+  body[data-finance-style="learning"] #appView .workspace-header :is(h1,p,strong,span) { color:inherit; }
+  body[data-finance-style="learning"] #appView .period-controls :is(.button,.period-display) {
+    color:#fff!important;
+    background:rgba(255,255,255,.14)!important;
+    border-color:rgba(255,255,255,.34)!important;
+  }
+
+  .finance-style-desktop-companion,
+  .finance-style-mobile-nav,
+  .finance-style-more-sheet {
+    display:none;
+  }
+
+  .finance-style-choice-grid {
+    margin:0;
+    padding:0;
+    border:0;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .finance-style-choice {
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:15px;
+    border:1px solid var(--line,#dce5eb);
+    border-radius:16px;
+    background:var(--panel,#fff);
+    cursor:pointer;
+  }
+  .finance-style-choice:has(input:checked) {
+    border-color:#3e83d6;
+    box-shadow:0 0 0 3px rgba(62,131,214,.12);
+  }
+  .finance-style-choice input { margin-top:3px; }
+  .finance-style-choice span { display:grid; gap:3px; min-width:0; }
+  .finance-style-choice small { line-height:1.45; }
+
+  .finance-style-companion-orb {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    flex:none;
+    color:#fff;
+    background:linear-gradient(145deg,#28b7b2,#3e83d6 55%,#7460d9);
+    box-shadow:0 6px 16px rgba(62,131,214,.24);
+  }
+  .finance-style-companion-orb svg {
+    width:23px;
+    height:23px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+}
+
+@media screen and (min-width:900px) {
+  body[data-finance-style="learning"] #appView .desktop-sidebar {
+    display:block!important;
+    background:#fff!important;
+    border-right:1px solid #e2e8ee!important;
+    box-shadow:10px 0 28px rgba(39,61,78,.08)!important;
+    backdrop-filter:none!important;
+  }
+  body[data-finance-style="learning"] #appView .desktop-sidebar-inner {
+    background:transparent!important;
+  }
+  body[data-finance-style="learning"] #appView .sidebar-brand-card {
+    background:linear-gradient(135deg,#eef9f7,#eef5fd)!important;
+    border:1px solid #dce8ef!important;
+    box-shadow:none!important;
+  }
+  body[data-finance-style="learning"] #appView :is(.sidebar-brand-title,.sidebar-brand-subtitle) {
+    color:#24343c!important;
+  }
+  body[data-finance-style="learning"] #appView .sidebar-nav {
+    display:flex!important;
+    flex-direction:column;
+    gap:7px!important;
+  }
+  body[data-finance-style="learning"] #appView .sidebar-tab-button,
+  body[data-finance-style="learning"] #appView .finance-style-nav-action {
+    width:100%;
+    min-height:48px;
+    padding:9px 12px!important;
+    border:0!important;
+    border-radius:13px!important;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    color:#4b5c65!important;
+    background:transparent!important;
+    font:inherit;
+    font-weight:750;
+    text-align:left;
+    cursor:pointer;
+  }
+  body[data-finance-style="learning"] #appView .sidebar-tab-button.active {
+    color:#087965!important;
+    background:#edf9f6!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-style-desktop-companion {
+    display:flex!important;
+    color:#276bb8!important;
+    background:#eef5fd!important;
+    order:3;
+  }
+  body[data-finance-style="learning"] #appView .finance-style-desktop-companion.is-active {
+    outline:2px solid rgba(62,131,214,.22);
+  }
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="dashboard"]{order:1}
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="transactions"]{order:2}
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="balances"]{order:4}
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="report"]{order:5}
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="focus"]{order:6}
+  body[data-finance-style="learning"] #appView .sidebar-tab-button[data-tab="settings"]{order:7}
+  body[data-finance-style="learning"] #appView .sidebar-app-control {
+    background:#f7fafc!important;
+    border-color:#e2e8ee!important;
+    color:#46565f!important;
+  }
+  body[data-finance-style="learning"]:not(.focus-background-mode):not(.printing-report) #appView .main {
+    background:#f3f6f9!important;
+  }
+}
+
+@media screen and (max-width:899px) {
+  body[data-finance-style="learning"] #appView .tabs {
+    display:none!important;
+  }
+  body[data-finance-style="learning"] #appView .topbar {
+    position:sticky!important;
+    top:0;
+    z-index:55;
+    width:100%!important;
+    color:#24343c!important;
+    background:rgba(255,255,255,.96)!important;
+    border:0!important;
+    border-bottom:1px solid #e2e8ee!important;
+    box-shadow:0 5px 18px rgba(39,61,78,.07)!important;
+    backdrop-filter:blur(14px)!important;
+  }
+  body[data-finance-style="learning"] #appView .topbar :is(.brand-title,.brand-subtitle,.user-email) { color:#24343c!important; }
+  body[data-finance-style="learning"] #appView .main {
+    margin:0!important;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+    background:#f3f6f9!important;
+  }
+  body[data-finance-style="learning"] #appView .workspace-header {
+    margin:10px 10px 14px!important;
+    border-radius:20px!important;
+    padding:18px 16px!important;
+  }
+
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav {
+    position:fixed;
+    left:10px;
+    right:10px;
+    bottom:max(10px,env(safe-area-inset-bottom));
+    z-index:390;
+    min-height:72px;
+    padding:7px 8px;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:4px;
+    align-items:end;
+    border:1px solid #dfe7ec;
+    border-radius:22px;
+    background:rgba(255,255,255,.97);
+    box-shadow:0 12px 30px rgba(39,61,78,.16);
+    backdrop-filter:blur(16px);
+  }
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav>button {
+    min-width:0;
+    min-height:56px;
+    padding:5px 3px;
+    border:0;
+    border-radius:13px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    color:#65737b;
+    background:transparent;
+    font:inherit;
+    font-size:.66rem;
+    font-weight:750;
+    cursor:pointer;
+  }
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav>button.is-active,
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav>button[aria-current="page"] {
+    color:#087965;
+    background:#edf9f6;
+  }
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav>button.is-companion {
+    color:#276bb8;
+    transform:translateY(-8px);
+  }
+  body[data-finance-style="learning"] #appView .finance-style-mobile-nav .finance-style-companion-orb {
+    width:46px;
+    height:46px;
+    box-shadow:0 8px 20px rgba(62,131,214,.28);
+  }
+  .finance-style-mobile-icon {
+    width:30px;
+    height:28px;
+    display:grid;
+    place-items:center;
+    font-size:1.15rem;
+    line-height:1;
+  }
+
+  body[data-finance-style="learning"] #appView .finance-style-more-sheet {
+    position:fixed;
+    left:12px;
+    right:12px;
+    bottom:calc(92px + max(10px,env(safe-area-inset-bottom)));
+    z-index:395;
+    padding:12px 14px 16px;
+    border:1px solid #e2e8ee;
+    border-radius:20px;
+    color:#24343c;
+    background:#fff;
+    box-shadow:0 16px 38px rgba(39,61,78,.20);
+  }
+  body[data-finance-style="learning"] #appView .finance-style-more-sheet:not([hidden]) {
+    display:block;
+  }
+  .finance-style-more-handle {
+    width:42px;
+    height:4px;
+    margin:0 auto 10px;
+    border-radius:999px;
+    background:#d1dce3;
+  }
+  .finance-style-more-grid {
+    margin-top:10px;
+    display:grid;
+    gap:8px;
+  }
+  .finance-style-more-grid button {
+    min-height:56px;
+    padding:10px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    border:1px solid #e2e8ee;
+    border-radius:13px;
+    color:#24343c;
+    background:#f8fafc;
+    text-align:left;
+    font:inherit;
+  }
+  .finance-style-more-grid button span { font-weight:800; }
+  .finance-style-more-grid button small { color:#65737b; }
+
+  .finance-style-choice-grid { grid-template-columns:1fr; }
+}
+
+@media print {
+  .finance-style-mobile-nav,
+  .finance-style-more-sheet,
+  .finance-style-desktop-companion,
+  .finance-style-settings-panel { display:none!important; }
+}
