@@ -1,3 +1,13 @@
+# DEVELOPMENT CANDIDATE: COMPANION HOME / ADMIN FEES 019
+
+- Version: `1.6.0-alpha.6.19`, dated 2026-09-25.
+- Base: `c2f566b5db3c9c3f0dbc01c22f29b4f2e87b96fe`.
+- Branch: `feature/companion-home-admin-fees-019`.
+- Founder approved only Companion Home entry and transaction admin fees. Inventory is deferred.
+- Status: implementation and local fixture QA complete; GitHub QA pending. Not merged or deployed.
+- Details, validation limits and rollback: [019 release record](docs/COMPANION_HOME_ADMIN_FEES_019_RELEASE.md).
+- No database migration, auth/RLS change, new dependency, or hosting change.
+
 # CURRENT PRODUCTION RELEASE: COMPANION / AMI / DOCUMENT 018
 
 - Date: 2026-09-23

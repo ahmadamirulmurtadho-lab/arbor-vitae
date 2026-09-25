@@ -1281,6 +1281,13 @@
 <option value="debt_increase">Penerimaan utang</option><option value="debt_payment">Pembayaran utang</option><option value="loan_given">Pemberian pinjaman</option><option value="receivable_payment">Penerimaan pembayaran piutang</option><option value="dividend_income">Penerimaan dividen</option>
 </select></div>
 <div><label for="transactionAmount">Jumlah</label><input id="transactionAmount" min="1" placeholder="0" required="" step="1" type="number"/></div>
+<div class="full admin-fee-field">
+<label for="transactionAdminFee">Biaya admin</label>
+<div class="admin-fee-choices" id="transactionAdminFeeChoices" role="group" aria-label="Pilihan cepat biaya admin"></div>
+<input id="transactionAdminFee" type="number" min="0" step="1" value="0" required="" inputmode="numeric" aria-describedby="transactionAdminFeeHelp transactionAdminFeePreview"/>
+<p class="field-help" id="transactionAdminFeeHelp">Pilih nominal atau ketik sendiri. Biaya dicatat sebagai pengeluaran dari treasury asal, atau treasury penerima untuk pemasukan.</p>
+<div id="transactionAdminFeePreview" class="admin-fee-summary" aria-live="polite"></div>
+</div>
 <div class="hidden" id="valuationDirectionGroup"><label for="valuationDirection">Arah perubahan nilai</label><select id="valuationDirection"><option value="1">Naik</option><option value="-1">Turun</option></select></div>
 <div id="fromAccountGroup"><label for="fromAccount">Treasury/instrumen asal</label><select id="fromAccount"></select></div>
 <div id="toAccountGroup"><label for="toAccount">Treasury/instrumen tujuan</label><select id="toAccount"></select></div>
@@ -2073,6 +2080,15 @@
 <button class="button primary" type="submit">Simpan pengaturan</button>
 </form>
 </article>
+<article class="panel settings-subsection-panel" id="adminFeeSettingsPanel">
+<div class="panel-heading"><div><h2>Biaya admin transaksi</h2><p>Atur tiga pilihan cepat untuk akun Anda. Transaksi lama tetap memakai biaya saat dicatat.</p></div></div>
+<form id="adminFeeSettingsForm" class="compact-form">
+<label for="adminFeePreset0">Pilihan 1 (Rp)</label><input id="adminFeePreset0" type="number" min="0" step="1" required="" inputmode="numeric" value="0"/>
+<label for="adminFeePreset1">Pilihan 2 (Rp)</label><input id="adminFeePreset1" type="number" min="0" step="1" required="" inputmode="numeric" value="2500"/>
+<label for="adminFeePreset2">Pilihan 3 (Rp)</label><input id="adminFeePreset2" type="number" min="0" step="1" required="" inputmode="numeric" value="6500"/>
+<button class="button primary" type="submit">Simpan biaya admin</button>
+</form>
+</article>
 <article class="panel settings-subsection-panel" id="accountManagementPanel">
 <div class="panel-heading"><div><h2>Tambah Treasury/Instrumen</h2><p>Tambahkan rekening kas atau instrumen investasi beserta identitas logonya.</p></div></div>
 <form class="compact-form account-add-form account-add-form-enhanced" id="addAccountForm">
@@ -2435,7 +2451,9 @@
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016"></script>
+<link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
+<script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>
