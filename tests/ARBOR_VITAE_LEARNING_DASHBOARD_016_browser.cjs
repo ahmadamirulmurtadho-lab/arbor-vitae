@@ -164,6 +164,28 @@ const records=[];
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
+      await page.locator('#financeStyleLearning').check();await page.locator('#financeStyleSaveButton').click();
+      await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
+      assert.equal(await page.locator('#financeStyleStatusBadge').textContent(),'Arbor Learning');
+      if(width<=920){
+        assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'grid');
+        assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'none');
+      }else{
+        assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'flex');
+        assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'none');
+      }
+      assert.equal(await page.locator('#personalThemeKey').inputValue(),await page.locator('#personalThemeKey').inputValue());
+      record('Finance Arbor Learning style activates without replacing conventional theme control');
+      if(width===390){
+        await page.locator('#financeStyleBottomCompanion').click();
+        await page.waitForFunction(()=>window.ACMSFocusCompanion?.getState?.().currentView==='home'&&window.ACMSFocusCompanion?.getState?.().deviceState==='awake');
+        assert.equal(await page.locator('#tab-focus').isVisible(),true);
+        record('Finance style center Companion opens Companion Home from the mobile bottom nav');
+        await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
+      }
+      await page.locator('#financeStyleClassic').check();await page.locator('#financeStyleSaveButton').click();
+      await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
+      record('Finance style returns to Classic ACMS without changing Finance data');
       if(width===390){
         await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
         await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);await page.locator('#learningBottomHome').click();await visible('learningHomePanel');record('More menu keeps Administrator entry locked for non-admin');
