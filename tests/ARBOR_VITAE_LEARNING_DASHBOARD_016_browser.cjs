@@ -77,7 +77,7 @@ const records=[];
       });
       const page=await context.newPage();
       page.setDefaultTimeout(30000);
-      page.on('pageerror',e=>errors.push(e.message));
+      page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER_PAGEERROR',e.stack||e.message);});
       page.on('response',r=>{if(r.status()===404)missing.push(new URL(r.url()).pathname);});
       const visible=(id,timeout=30000)=>page.locator('#'+id).waitFor({state:'visible',timeout});
       const record=name=>records.push({width,name,status:'PASS'});
