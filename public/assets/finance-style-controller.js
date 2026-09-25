@@ -2,7 +2,7 @@
   'use strict';
   if (window.ACMSFinanceStyle) return;
 
-  const VERSION = 'finance-style-022a';
+  const VERSION = 'finance-style-022d';
   const VALID = new Set(['classic','learning']);
   const DEFAULT_STYLE = 'classic';
   const el = (id) => document.getElementById(id);
@@ -40,6 +40,16 @@
   function current() {
     const value = document.body?.dataset?.financeStyle || document.documentElement?.dataset?.financeStyle || DEFAULT_STYLE;
     return VALID.has(value) ? value : DEFAULT_STYLE;
+  }
+
+  function dockMobileNavigation() {
+    const root = el('acmsMainLandmark');
+    const more = el('financeStyleMoreMenu');
+    const nav = el('financeStyleBottomNav');
+    if (!root || !nav) return false;
+    if (more && more.parentElement !== root) root.appendChild(more);
+    if (nav.parentElement !== root) root.appendChild(nav);
+    return nav.parentElement === root;
   }
 
   function isLearning() {
@@ -130,6 +140,7 @@
 
   function applyStyle(next, { save = false, reason = 'apply' } = {}) {
     const style = VALID.has(next) ? next : DEFAULT_STYLE;
+    dockMobileNavigation();
     [document.documentElement, document.body].filter(Boolean).forEach((node) => {
       node.dataset.financeStyle = style;
       node.classList.toggle('finance-learning-style-active', style === 'learning');
@@ -156,6 +167,7 @@
   }
 
   function bind() {
+    dockMobileNavigation();
     el('financeStyleSettingsForm')?.addEventListener('submit', (event) => {
       event.preventDefault();
       const selected = document.querySelector('input[name="financeStyleChoice"]:checked')?.value || DEFAULT_STYLE;
@@ -200,7 +212,8 @@
     isLearning,
     applyStyle,
     loadForSession,
-    openCompanionHome
+    openCompanionHome,
+    dockMobileNavigation
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
