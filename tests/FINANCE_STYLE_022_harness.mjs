@@ -11,9 +11,9 @@ const checks=[];
 const ok=(name,condition)=>{assert.equal(Boolean(condition),true,name);checks.push(name);};
 
 ok('baseline style selector remains Classic/Arbor Learning',index.includes('value="classic"')&&index.includes('value="learning"'));
-ok('022 cache-busted CSS',index.includes('finance-style-learning.css?v=finance-style-022d'));
-ok('022 cache-busted controller',index.includes('finance-style-controller.js?v=finance-style-022d'));
-ok('022 CSS is last stylesheet in head',index.lastIndexOf('finance-style-learning.css?v=finance-style-022d')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
+ok('022 cache-busted CSS',index.includes('finance-style-learning.css?v=finance-style-022e'));
+ok('022 cache-busted controller',index.includes('finance-style-controller.js?v=finance-style-022e'));
+ok('022 CSS is last stylesheet in head',index.lastIndexOf('finance-style-learning.css?v=finance-style-022e')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
 ok('CSS owns clean light page',css.includes('--finance-learning-page:#eef3f7')&&css.includes('color-scheme:light!important'));
 ok('CSS neutralizes body/app background layers',css.includes('body[data-finance-style="learning"] #appView::before')&&css.includes('.rain-polish-layer'));
 ok('CSS neutralizes generic legacy surfaces',css.includes('.modal-card')&&css.includes('.table-shell')&&css.includes('.personalization-panel'));
@@ -45,5 +45,13 @@ ok('no DB style field introduced',!index.includes('finance_style_key'));
 ok('identity text fields are explicitly optional in UI',index.includes('Nama aplikasi <span class="muted">(opsional)</span>')&&index.includes('Nama singkat aplikasi <span class="muted">(opsional)</span>')&&index.includes('Subjudul aplikasi <span class="muted">(opsional)</span>'));
 ok('inline branding accepts empty app name and subtitle',!personalization.includes('Nama aplikasi tidak boleh kosong.')&&!personalization.includes('Subjudul aplikasi tidak boleh kosong.'));
 ok('optional identity guidance is explicit',personalization.includes('Kolom identitas teks bersifat opsional dan boleh dikosongkan'));
+ok('022E floating clock chip exists',index.includes('id="financeTimeChip"')&&index.includes('id="financeTimeDate"')&&index.includes('id="financeTimeClock"'));
+ok('022E period picker exists on demand',index.includes('id="financePeriodPicker"')&&index.includes('id="financePeriodMonth"')&&index.includes('id="financePeriodPickerApply"'));
+ok('022E Learning Style hides legacy visible period controls',css.includes('#appView .period-controls')&&css.includes('display:none!important'));
+ok('022E Learning Style hides top identity chrome',css.includes('#appView .topbar')&&css.includes('#appView .workspace-title'));
+ok('022E floating chip presentation is canonical',css.includes('.finance-time-chip')&&css.includes('phone-like live date/time chip'));
+ok('022E picker has responsive modal/sheet contract',css.includes('.finance-period-picker-card')&&css.includes('place-items:end center'));
+ok('022E app bridge exposes period-date request',fs.readFileSync('public/assets/app.js','utf8').includes('requestPeriodDate:(dateISO)=>ensureAndChangePeriod'));
+ok('022E controller updates live time and applies selected month',controller.includes('function updateClock()')&&controller.includes('function applySelectedPeriod()'));
 
 console.log(`FINANCE_STYLE_022: ${checks.length} checks PASS`);
