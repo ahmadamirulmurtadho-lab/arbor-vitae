@@ -62,8 +62,15 @@
 
     const status = el('settingsAnimeCompatibilityStatus');
     if (status) {
+      const financeStyleLearning = window.ACMSFinanceStyle?.isLearning?.() === true
+        || document.body?.dataset?.financeStyle === 'learning'
+        || document.documentElement?.dataset?.financeStyle === 'learning';
       if (anime === 'off') {
-        status.textContent = 'Anime Experience nonaktif. Tema dan Background konvensional yang tersimpan kembali menjadi tampilan aktif.';
+        status.textContent = financeStyleLearning
+          ? 'Anime Experience nonaktif. Gaya Arbor Learning tetap memakai tampilan Finance terang tanpa paket Anime.'
+          : 'Anime Experience nonaktif. Tema dan Background konvensional yang tersimpan kembali menjadi tampilan aktif.';
+      } else if (financeStyleLearning) {
+        status.textContent = `${LABELS[anime]} aktif sebagai karakter saja. Gaya Arbor Learning mengendalikan warna, background, dan layout Finance.`;
       } else {
         const visual = window.ACMSLoginAppearance?.getVisualState?.() || {};
         status.textContent = visual.animeThemeActive && visual.animeBackgroundActive
