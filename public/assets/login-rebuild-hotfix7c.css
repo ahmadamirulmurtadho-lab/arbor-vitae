@@ -244,15 +244,22 @@
     justify-content: center !important;
   }
 
-  #loginView .login-brand-mark,
-  #loginView .login-brand-mark img {
-    width: 43px !important;
-    height: 43px !important;
-    flex-basis: 43px !important;
+  #loginView .login-branding {
+    display: grid !important;
+    grid-template-columns: 58px minmax(0,1fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
   }
 
-  #loginView .login-branding {
-    gap: 9px !important;
+  #loginView .login-branding > div:last-child {
+    min-width: 0 !important;
+  }
+
+  #loginView .login-brand-mark,
+  #loginView .login-brand-mark img {
+    width: 58px !important;
+    height: 58px !important;
+    flex-basis: 58px !important;
   }
 
   #loginView .login-branding h1 {
@@ -307,11 +314,16 @@
     justify-content: flex-start !important;
   }
 
+  #loginView .login-branding {
+    grid-template-columns: 46px minmax(0,1fr) !important;
+    gap: 10px !important;
+  }
+
   #loginView .login-brand-mark,
   #loginView .login-brand-mark img {
-    width: 36px !important;
-    height: 36px !important;
-    flex-basis: 36px !important;
+    width: 46px !important;
+    height: 46px !important;
+    flex-basis: 46px !important;
   }
 
   #loginView .login-branding h1 { font-size: 1.14rem !important; }
