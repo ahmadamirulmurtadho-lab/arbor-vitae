@@ -1,14 +1,33 @@
-# DEVELOPMENT CANDIDATE: COMPANION HOME / ADMIN FEES 019
+# CURRENT PRODUCTION RELEASE: FINANCE STYLE 021
+
+- Version: `1.6.0-alpha.6.21`, dated 2026-09-25.
+- Build: `ARBOR-VITAE-FINANCE-STYLE-021-20260925`.
+- Production merge: `28390fd9d3a33fd20aa08cbead0c21e48443e0cd`.
+- PR: #20 (`feature/finance-style-learning-021`).
+- Status: **MERGED AND PRODUCTION DEPLOYED; automated QA and production smoke PASS.**
+- Main CI/CD: run #71, ID `36096804088`, PASS.
+- Cloudflare Version ID: `68d62e86-c596-4b4b-b8f5-8ec3b20d9cca`.
+- Adds independent Finance Style selection: Classic ACMS or Arbor Learning.
+- Existing Neon / Senja / Feminina Theme choices remain available and are not overwritten by the Style selection.
+- Arbor Learning Style provides mobile bottom navigation and desktop left rail; Companion occupies the Learning-equivalent prominent position and opens Companion Home.
+- Anime remains available as character rendering while Arbor Learning Style owns Finance colors/background/layout.
+- No database migration, auth/RLS/payment/hosting change, or new runtime dependency.
+- Verification boundary: CI browser tests use fixtures; no manual authenticated production transaction write was performed for 021.
+- Release record: [Finance Style 021](docs/FINANCE_STYLE_021_RELEASE.md).
+
+---
+
+# HISTORICAL RELEASE: COMPANION HOME / ADMIN FEES 019
 
 - Version: `1.6.0-alpha.6.19`, dated 2026-09-25.
 - Base: `c2f566b5db3c9c3f0dbc01c22f29b4f2e87b96fe`.
 - Branch: `feature/companion-home-admin-fees-019`.
 - Founder approved only Companion Home entry and transaction admin fees. Inventory is deferred.
-- Status: implementation and local fixture QA complete; GitHub QA pending. Not merged or deployed.
+- Status: **MERGED AND PRODUCTION DEPLOYED** before 021; final 019 production evidence is retained in PR #17 and the 021 baseline includes it.
 - Details, validation limits and rollback: [019 release record](docs/COMPANION_HOME_ADMIN_FEES_019_RELEASE.md).
 - No database migration, auth/RLS change, new dependency, or hosting change.
 
-# CURRENT PRODUCTION RELEASE: COMPANION / AMI / DOCUMENT 018
+# HISTORICAL PRODUCTION RELEASE: COMPANION / AMI / DOCUMENT 018
 
 - Date: 2026-09-23
 - Build: ARBOR-VITAE-COMPANION-AMI-DOCUMENT-018
