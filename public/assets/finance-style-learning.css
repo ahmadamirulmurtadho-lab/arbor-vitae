@@ -1148,6 +1148,264 @@ body[data-finance-style="learning"] #financePeriodPicker .finance-period-picker-
   .finance-period-picker-actions .button{flex:1}
 }
 
+/* UI-022F — Founder-approved visual alignment.
+   UI-022E owns the date/time interaction; UI-022F restores the compact Learning-like
+   visual composition from the approved mockup without reviving Classic period controls. */
+.finance-learning-sidebar-brand,
+.finance-learning-workspace-brand{display:none}
+
+body[data-finance-style="learning"] #appView .sidebar-brand-copy{display:none!important}
+body[data-finance-style="learning"] #appView .finance-learning-sidebar-brand{
+  display:grid!important;
+  gap:3px;
+  min-width:0;
+}
+body[data-finance-style="learning"] #appView .finance-learning-sidebar-brand strong{
+  color:#173047!important;
+  font-size:.94rem;
+  line-height:1.08;
+  font-weight:850;
+  letter-spacing:-.02em;
+}
+body[data-finance-style="learning"] #appView .finance-learning-sidebar-brand span{
+  color:#657984!important;
+  font-size:.69rem;
+  line-height:1.35;
+  font-weight:560;
+}
+
+body[data-finance-style="learning"] #appView .sidebar-brand-card{
+  display:block!important;
+  padding:12px 13px!important;
+  background:#fff!important;
+  border:1px solid #d9e5ec!important;
+  border-radius:14px!important;
+  box-shadow:0 4px 12px rgba(45,70,88,.035)!important;
+}
+
+body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
+  display:flex!important;
+  align-items:flex-start;
+  gap:11px;
+  min-width:0;
+  color:#fff!important;
+}
+body[data-finance-style="learning"] #appView .finance-learning-brand-kicker{
+  min-width:34px;
+  height:26px;
+  display:grid;
+  place-items:center;
+  padding:0 9px;
+  border:1px solid rgba(255,255,255,.34);
+  border-radius:999px;
+  color:#fff!important;
+  background:rgba(255,255,255,.13);
+  font-size:.68rem;
+  line-height:1;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
+  margin:0!important;
+  color:#fff!important;
+  font-size:clamp(1.42rem,2.1vw,2rem)!important;
+  line-height:1.05!important;
+  font-weight:850!important;
+  letter-spacing:-.035em!important;
+  text-shadow:none!important;
+}
+body[data-finance-style="learning"] #appView .finance-learning-workspace-brand p{
+  margin:6px 0 0!important;
+  color:rgba(255,255,255,.9)!important;
+  font-size:.76rem!important;
+  line-height:1.3!important;
+  font-weight:550!important;
+  text-shadow:none!important;
+}
+
+body[data-finance-style="learning"] #appView .workspace-header{
+  position:relative!important;
+  overflow:hidden;
+  min-height:150px!important;
+  margin:0 0 16px!important;
+  padding:24px 26px!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:flex-start!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.10) 0 18%,transparent 18% 46%,rgba(255,255,255,.07) 46% 60%,transparent 60%),
+    linear-gradient(120deg,#35b5cc 0%,#2d94df 48%,#5273df 100%)!important;
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.10) 0 18%,transparent 18% 46%,rgba(255,255,255,.07) 46% 60%,transparent 60%),
+    linear-gradient(120deg,#35b5cc 0%,#2d94df 48%,#5273df 100%)!important;
+  border:0!important;
+  border-radius:20px!important;
+  box-shadow:0 10px 28px rgba(54,102,145,.11)!important;
+}
+body[data-finance-style="learning"] #appView .workspace-header::before{
+  content:""!important;
+  display:block!important;
+  position:absolute;
+  inset:auto -42px -82px auto;
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  background:rgba(255,255,255,.055)!important;
+  opacity:1!important;
+  pointer-events:none;
+}
+body[data-finance-style="learning"] #appView .workspace-header::after{
+  content:""!important;
+  display:block!important;
+  position:absolute;
+  inset:-95px auto auto 34%;
+  width:240px;
+  height:240px;
+  transform:rotate(26deg);
+  border-radius:42px;
+  background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 68%)!important;
+  opacity:1!important;
+  pointer-events:none;
+}
+
+body[data-finance-style="learning"] #appView .finance-learning-workspace-brand,
+body[data-finance-style="learning"] #appView .finance-time-chip{
+  position:relative;
+  z-index:2;
+}
+body[data-finance-style="learning"] #appView .finance-time-chip{
+  position:absolute;
+  top:20px;
+  right:20px;
+  min-height:50px;
+  max-width:235px;
+  border-color:rgba(255,255,255,.75);
+  background:rgba(255,255,255,.96);
+  box-shadow:0 8px 22px rgba(24,64,104,.13);
+}
+body[data-finance-style="learning"] #appView .finance-time-chip:hover,
+body[data-finance-style="learning"] #appView .finance-time-chip:focus-visible{
+  border-color:#fff;
+  box-shadow:0 10px 26px rgba(24,64,104,.16);
+}
+
+body[data-finance-style="learning"] #appView :is(.panel,.summary-card,.account-card,.table-shell,.settings-subsection-panel){
+  border-color:#dbe5eb!important;
+}
+body[data-finance-style="learning"] #appView :is(.panel,.summary-card,.account-card){
+  box-shadow:0 5px 16px rgba(51,75,91,.045)!important;
+}
+body[data-finance-style="learning"] #appView .period-banner{
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+body[data-finance-style="learning"] #appView #tab-dashboard>.panel,
+body[data-finance-style="learning"] #appView #tab-transactions>.panel,
+body[data-finance-style="learning"] #appView #tab-settings>.panel{
+  border-radius:17px!important;
+}
+
+/* High-specificity residue shield for approved Learning visuals. */
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView{
+  background-color:#eef3f7!important;
+  background-image:none!important;
+  text-shadow:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView :is(
+  .panel,.summary-card,.account-card,.table-shell,.modal-card,
+  .settings-subsection-panel,.personalization-panel,.personalization-asset-card,
+  .finance-planning-panel,.finance-planning-metric,.finance-planning-editor-card
+){
+  text-shadow:none!important;
+  backdrop-filter:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView :is(input,select,textarea){
+  color:#24343c!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  text-shadow:none!important;
+}
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView :is(th,td){
+  text-shadow:none!important;
+}
+
+@media (min-width:921px){
+  body[data-finance-style="learning"] #appView .desktop-sidebar{
+    width:236px!important;
+    padding:14px!important;
+    background:#fff!important;
+  }
+  body[data-finance-style="learning"] #appView .main{
+    width:calc(100% - 236px)!important;
+    margin-left:236px!important;
+    padding:18px 24px 30px!important;
+  }
+  body[data-finance-style="learning"] #appView .workspace-header{
+    min-height:158px!important;
+    padding:24px 28px!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
+    max-width:60%;
+  }
+}
+
+@media (max-width:920px){
+  body[data-finance-style="learning"] #appView .main{
+    padding:0 12px calc(94px + env(safe-area-inset-bottom))!important;
+  }
+  body[data-finance-style="learning"] #appView .workspace-header{
+    min-height:142px!important;
+    margin:0 -12px 14px!important;
+    padding:16px 18px 20px!important;
+    border-radius:0 0 20px 20px!important;
+    align-items:flex-end!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
+    max-width:66%;
+    gap:8px;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
+    font-size:1.26rem!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand p{
+    margin-top:4px!important;
+    font-size:.68rem!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-brand-kicker{
+    min-width:30px;
+    height:24px;
+    padding:0 7px;
+    font-size:.62rem;
+  }
+  body[data-finance-style="learning"] #appView .finance-time-chip{
+    top:14px;
+    right:14px;
+    min-height:46px;
+    max-width:205px;
+    padding:7px 10px 7px 8px;
+    border-radius:14px;
+  }
+  body[data-finance-style="learning"] #appView .finance-time-chip-icon{
+    width:31px;
+    height:31px;
+  }
+  body[data-finance-style="learning"] #appView .finance-time-chip-copy>span{font-size:.61rem}
+  body[data-finance-style="learning"] #appView .finance-time-chip-copy>strong{font-size:.82rem}
+}
+
+@media (max-width:430px){
+  body[data-finance-style="learning"] #appView .workspace-header{
+    min-height:150px!important;
+    padding-bottom:18px!important;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
+    max-width:72%;
+  }
+  body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
+    font-size:1.18rem!important;
+  }
+}
+
 @media (prefers-reduced-motion:reduce){
   body[data-finance-style="learning"] #appView .finance-style-desktop-nav button{transition:none}
 }
