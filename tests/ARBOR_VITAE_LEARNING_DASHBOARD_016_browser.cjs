@@ -164,6 +164,7 @@ const records=[];
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
+      const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();
       await page.locator('#financeStyleLearning').check();await page.locator('#financeStyleSaveButton').click();
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
       assert.equal(await page.locator('#financeStyleStatusBadge').textContent(),'Arbor Learning');
@@ -174,7 +175,7 @@ const records=[];
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'flex');
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'none');
       }
-      assert.equal(await page.locator('#personalThemeKey').inputValue(),await page.locator('#personalThemeKey').inputValue());
+      assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
       record('Finance Arbor Learning style activates without replacing conventional theme control');
       if(width===390){
         await page.locator('#financeStyleBottomCompanion').click();
