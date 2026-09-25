@@ -33,7 +33,7 @@ ok('legacy page background is neutralized',css.includes('body[data-finance-style
 ok('Senja/Feminina Focus residue is explicitly isolated',css.includes('body[data-finance-style="learning"][data-acms-theme] #tab-focus'));
 ok('personalization dark cards receive clean ownership',css.includes('.personalization-asset-card')&&css.includes('.stamp-settings-section'));
 ok('screen report stays clean while print remains separate',css.includes('@media screen')&&css.includes('#tab-report .report-panel'));
-ok('mobile nav follows Learning full-width dock pattern',css.includes('left:0;')&&css.includes('border-top:1px solid var(--finance-learning-line)'));
+ok('mobile nav follows Learning full-width dock pattern',css.includes('left:0!important')&&css.includes('border-top:1px solid var(--finance-learning-line)'));
 ok('desktop topbar is removed in favor of workspace hero',css.includes('#appView .topbar{display:none!important}'));
 ok('controller marks explicit learning surface class',controller.includes('finance-learning-style-surface'));
 ok('controller release is 022',controller.includes("finance-style-022d"));
