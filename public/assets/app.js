@@ -2963,6 +2963,7 @@
     getPeriodSnapshotCanonical,
     getPeriodFinalizeDraftCanonical,
     getCompanionFinanceSnapshot:()=>buildCompanionFinanceSnapshot(),
+    requestPeriodDate:(dateISO)=>ensureAndChangePeriod(String(dateISO||"").slice(0,10),{userOverride:true}),
     getActiveTab:()=>state.activeTab,
     requestCompanionChat,
     requestBackgroundReminder,
