@@ -23,6 +23,10 @@ ok('CSS gives desktop distinct rail/workspace layout',css.includes('@media (min-
 ok('desktop nav remains vertical',css.includes('.finance-style-desktop-nav')&&css.includes('flex-direction:column'));
 ok('desktop topbar removed to reduce duplicate chrome',css.includes('#appView .topbar{display:none!important}'));
 ok('workspace header becomes Learning-like blue hero',css.includes('linear-gradient(120deg,var(--finance-learning-cyan),var(--finance-learning-blue)'));
+ok('period cluster is rebuilt as a dedicated Learning-style control',css.includes('UI-022C — modern Learning-style period cluster')&&css.includes('.period-display')&&css.includes('border-radius:20px!important'));
+ok('period label uses a clean white surface with blue emphasis',css.includes('background:#fff!important')&&css.includes('color:var(--finance-learning-blue-dark)!important'));
+ok('period arrows stay circular 44px touch targets',css.includes('.period-arrow.button')&&css.includes('width:44px!important')&&css.includes('border-radius:50%!important'));
+ok('current-period action is a lightweight pill',css.includes('.current-period-button.button')&&css.includes('border-radius:999px!important'));
 ok('mobile nav is full width Learning-like dock',css.includes('.finance-style-bottom-nav')&&css.includes('left:0;')&&css.includes('right:0;')&&css.includes('border-radius:0'));
 ok('mobile Companion remains raised center orb',css.includes('margin-top:-24px'));
 ok('nav uses inline SVG instead of text glyphs',index.includes('finance-style-nav-icon" aria-hidden="true"><svg'));
