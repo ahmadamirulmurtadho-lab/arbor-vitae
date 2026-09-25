@@ -30,6 +30,11 @@
     background:#f3f6f9!important;
     background-image:none!important;
     color:#24343c!important;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  }
+
+  body[data-finance-style="learning"] #appView :is(button,input,select,textarea) {
+    font-family:inherit!important;
   }
 
   #appView[data-finance-style="learning"]::before,
@@ -85,6 +90,34 @@
     border-color:#e2e8ee!important;
   }
   body[data-finance-style="learning"] #appView td { border-color:#e8edf2!important; }
+
+  /* Focus First keeps its function and Anime character, but loses legacy theme skin in this Style. */
+  body[data-finance-style="learning"] #focusBoard {
+    color:#24343c!important;
+    background:#fff!important;
+    border:1px solid #e2e8ee!important;
+    box-shadow:0 8px 24px rgba(49,73,91,.07)!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-board-scrim,.focus-toolbar)::before,
+  body[data-finance-style="learning"] #focusBoard::before,
+  body[data-finance-style="learning"] #focusBoard::after {
+    background:none!important;
+    background-image:none!important;
+    opacity:0!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-toolbar,.focus-empty-state,.focus-note-card,.focus-load-state) {
+    color:#24343c!important;
+    background:#fff!important;
+    border-color:#e2e8ee!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+  }
+  body[data-finance-style="learning"] #focusBoard :is(.focus-kicker,.focus-toolbar-copy h1,.focus-toolbar-copy p,.focus-empty-state strong,.focus-empty-state span) {
+    color:inherit!important;
+    text-shadow:none!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  body[data-finance-style="learning"] #focusBoard .focus-kicker { color:#3e83d6!important; }
 
   body[data-finance-style="learning"] #appView .workspace-header {
     color:#fff!important;

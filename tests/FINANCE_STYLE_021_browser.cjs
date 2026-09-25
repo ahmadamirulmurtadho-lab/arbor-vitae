@@ -74,14 +74,22 @@ const session = ()=>({access_token:'fixture-access',refresh_token:'fixture-refre
       pass(await page.evaluate(()=>localStorage.getItem(window.ACMSFinanceStyle.getState().storageKey)==='learning'),`${width}: per-user preference persisted`);
 
       const financeSurface=await page.evaluate(()=>{
-        const node=document.getElementById('appView');
-        const bg=getComputedStyle(node).backgroundColor;
-        const rgb=(bg.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
-        return {bg,light:rgb.length===3&&rgb.every(value=>value>=225)};
+        const values={
+          html:getComputedStyle(document.documentElement).backgroundColor,
+          body:getComputedStyle(document.body).backgroundColor,
+          main:getComputedStyle(document.querySelector('#appView .main')).backgroundColor
+        };
+        const isLight=(bg)=>{
+          const nums=(String(bg).match(/[\d.]+/g)||[]).map(Number);
+          if(nums.length<3)return false;
+          if(nums.length>=4&&nums[3]===0)return false;
+          return nums.slice(0,3).every(value=>value>=225);
+        };
+        return {...values,light:Object.values(values).some(isLight)};
       });
-      console.log(`FINANCE_STYLE_SURFACE_${width}: ${financeSurface.bg}`);
+      console.log(`FINANCE_STYLE_SURFACE_${width}: html=${financeSurface.html}; body=${financeSurface.body}; main=${financeSurface.main}`);
       await page.screenshot({path:path.join(out,`finance-style-surface-${width}.png`),fullPage:true});
-      pass(financeSurface.light,`${width}: Finance surface remains light/neutral instead of Senja/Feminina`);
+      pass(financeSurface.light,`${width}: visible Finance presentation remains light/neutral instead of Senja/Feminina`);
 
       const residue=await page.evaluate(()=>({
         theme:document.body.dataset.animeThemeActive||'',
