@@ -70,7 +70,6 @@
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
-<link href="./assets/finance-style-learning.css?v=finance-style-021a" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-003-budget-reconciliation" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/companion-readable-modes.css?v=comp-ux-004" rel="stylesheet"/>
 <link href="./assets/comp-ux-006-auth-cleanup.css?v=comp-ux-006-auth-cleanup-002" rel="stylesheet"/>
@@ -78,6 +77,7 @@
 <link data-acms-deferred-style="app" data-href="./assets/comp-ux-006b-bright-entry.css?v=comp-ux-006b-bright-entry" rel="stylesheet"/>
 <link href="./assets/comp-ux-007-pay-ux-002.css?v=comp-ux-007-pay-ux-002" rel="stylesheet"/>
 <link href="./assets/comp-ux-008-pay-ux-003.css?v=comp-ux-008-pay-ux-003" rel="stylesheet"/>
+<link href="./assets/finance-style-learning.css?v=finance-style-022a" rel="stylesheet"/>
 </head>
 <body data-auth-access-release="AUTH-ACCESS-LAUNCHER-014-20260921" data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" data-companion-appearance="paper">
 <noscript><div class="fatal">Situs web ini membutuhkan JavaScript.</div></noscript>
@@ -502,13 +502,13 @@
 <button class="tab-button sidebar-tab-button" data-tab="settings" type="button">Pengaturan</button>
 </nav>
 <nav aria-label="Navigasi Finance gaya Arbor Learning" class="finance-style-desktop-nav" id="financeStyleDesktopNav">
-<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon">⌂</span><span>Beranda</span></button>
-<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon">↕</span><span>Transaksi</span></button>
-<button class="finance-style-companion-action" id="financeStyleDesktopCompanion" type="button"><span class="finance-style-companion-orb">✦</span><span>Companion</span></button>
-<button data-finance-style-tab="focus" type="button"><span class="finance-style-nav-icon">◎</span><span>Focus First</span></button>
-<button data-finance-style-tab="balances" type="button"><span class="finance-style-nav-icon">▤</span><span>Saldo</span></button>
-<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon">▥</span><span>Laporan</span></button>
-<button data-finance-style-tab="settings" type="button"><span class="finance-style-nav-icon">⚙</span><span>Pengaturan</span></button>
+<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"></path><path d="M5.5 9.7V21h13V9.7"></path><path d="M9.5 21v-6h5v6"></path></svg></span><span>Beranda</span></button>
+<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v15"></path><path d="m3.5 7.5 3.5-3.5 3.5 3.5"></path><path d="M17 20V5"></path><path d="m13.5 16.5 3.5 3.5 3.5-3.5"></path></svg></span><span>Transaksi</span></button>
+<button class="finance-style-companion-action" id="financeStyleDesktopCompanion" type="button"><span class="finance-style-companion-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path><path d="M8.5 8.5 6 6M18 18l-2.5-2.5M15.5 8.5 18 6M6 18l2.5-2.5"></path><circle cx="12" cy="12" r="3.2"></circle></svg></span><span>Companion</span></button>
+<button data-finance-style-tab="focus" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg></span><span>Focus First</span></button>
+<button data-finance-style-tab="balances" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg></span><span>Saldo</span></button>
+<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"></path><path d="M15 3v4h4"></path><path d="M9 11h6M9 15h6"></path></svg></span><span>Laporan</span></button>
+<button data-finance-style-tab="settings" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19 13.5v-3l-2-.7a7 7 0 0 0-.8-1.9l.9-1.9-2.1-2.1-1.9.9a7 7 0 0 0-1.9-.8L10.5 2h-3l-.7 2a7 7 0 0 0-1.9.8L3 3.9.9 6l.9 1.9A7 7 0 0 0 1 9.8L-1 10.5v3l2 .7a7 7 0 0 0 .8 1.9L.9 18l2.1 2.1 1.9-.9a7 7 0 0 0 1.9.8l.7 2h3l.7-2a7 7 0 0 0 1.9-.8l1.9.9L18 18l-.9-1.9a7 7 0 0 0 .8-1.9z" transform="translate(2 0) scale(.83)"></path></svg></span><span>Pengaturan</span></button>
 </nav>
 <details class="sidebar-app-control app-control-card" id="sidebarAppControl">
 <summary class="sidebar-app-control-summary">Kontrol Aplikasi</summary>
@@ -571,11 +571,11 @@
 <button data-finance-style-tab="settings" type="button">Pengaturan</button>
 </div>
 <nav aria-label="Navigasi Finance gaya Arbor Learning" class="finance-style-bottom-nav" id="financeStyleBottomNav">
-<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon">⌂</span><span>Beranda</span></button>
-<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon">↕</span><span>Transaksi</span></button>
-<button class="finance-style-companion-action" id="financeStyleBottomCompanion" type="button"><span class="finance-style-companion-orb">✦</span><span>Companion</span></button>
-<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon">▥</span><span>Laporan</span></button>
-<button aria-controls="financeStyleMoreMenu" aria-expanded="false" id="financeStyleMoreButton" type="button"><span class="finance-style-nav-icon">•••</span><span>Lainnya</span></button>
+<button data-finance-style-tab="dashboard" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5"></path><path d="M5.5 9.7V21h13V9.7"></path><path d="M9.5 21v-6h5v6"></path></svg></span><span>Beranda</span></button>
+<button data-finance-style-tab="transactions" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v15"></path><path d="m3.5 7.5 3.5-3.5 3.5 3.5"></path><path d="M17 20V5"></path><path d="m13.5 16.5 3.5 3.5 3.5-3.5"></path></svg></span><span>Transaksi</span></button>
+<button class="finance-style-companion-action" id="financeStyleBottomCompanion" type="button"><span class="finance-style-companion-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path><path d="M8.5 8.5 6 6M18 18l-2.5-2.5M15.5 8.5 18 6M6 18l2.5-2.5"></path><circle cx="12" cy="12" r="3.2"></circle></svg></span><span>Companion</span></button>
+<button data-finance-style-tab="report" type="button"><span class="finance-style-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"></path><path d="M15 3v4h4"></path><path d="M9 11h6M9 15h6"></path></svg></span><span>Laporan</span></button>
+<button aria-controls="financeStyleMoreMenu" aria-expanded="false" id="financeStyleMoreButton" type="button"><span class="finance-style-nav-icon finance-style-more-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Lainnya</span></button>
 </nav>
 <div aria-live="polite" class="notice warning hidden" id="v13MigrationNotice" role="status"></div>
 <section class="tab-panel" id="tab-dashboard">
@@ -2503,7 +2503,7 @@
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
 <script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019"></script>
-<script defer="" src="./assets/finance-style-controller.js?v=finance-style-021a"></script>
+<script defer="" src="./assets/finance-style-controller.js?v=finance-style-022a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>

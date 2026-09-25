@@ -2,7 +2,7 @@
   'use strict';
   if (window.ACMSFinanceStyle) return;
 
-  const VERSION = 'finance-style-021a';
+  const VERSION = 'finance-style-022a';
   const VALID = new Set(['classic','learning']);
   const DEFAULT_STYLE = 'classic';
   const el = (id) => document.getElementById(id);
@@ -132,8 +132,12 @@
     const style = VALID.has(next) ? next : DEFAULT_STYLE;
     [document.documentElement, document.body].filter(Boolean).forEach((node) => {
       node.dataset.financeStyle = style;
+      node.classList.toggle('finance-learning-style-active', style === 'learning');
     });
-    if (el('appView')) el('appView').dataset.financeStyle = style;
+    if (el('appView')) {
+      el('appView').dataset.financeStyle = style;
+      el('appView').classList.toggle('finance-learning-style-surface', style === 'learning');
+    }
     if (save) persist(style);
     closeMore();
     syncSettings(style);
