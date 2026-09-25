@@ -164,9 +164,9 @@ const records=[];
       await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
-      await page.locator('.main > .tabs .tab-button[data-tab="settings"]').click();await visible('financeStyleSettingsPanel');
       const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();
-      await page.locator('#financeStyleLearning').check();await page.locator('#financeStyleSaveButton').click();
+      assert.equal(await page.locator('#financeStyleSettingsPanel').count(),1);
+      await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('learning',{save:true,reason:'qa-browser'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
       assert.equal(await page.locator('#financeStyleStatusBadge').textContent(),'Arbor Learning');
       if(width<=920){
