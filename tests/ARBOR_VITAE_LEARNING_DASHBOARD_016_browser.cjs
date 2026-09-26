@@ -282,6 +282,36 @@ const records=[];
         for(const [tab,file] of [['transactions','transactions'],['settings','settings'],['focus','focus']]){
           await page.evaluate(tab=>document.querySelector(`.main > .tabs .tab-button[data-tab="${tab}"]`)?.click(),tab);
           await visible(`tab-${tab}`);
+          if(tab==='settings'){
+            await page.evaluate(()=>{document.body.dataset.acmsTheme='neon';document.documentElement.dataset.acmsTheme='neon';});
+            const cleanSettings=await page.locator('#tab-settings').evaluate(node=>{
+              const css=(el)=>getComputedStyle(el);
+              const panel=node.querySelector('#personalizationPanel');
+              const subsection=node.querySelector('.settings-subsection-panel');
+              const anime=node.querySelector('#animeSettingsPanel');
+              const input=node.querySelector('#personalAppName');
+              const dormant=node.querySelector('.classic-theme-only-setting');
+              return {
+                panelBg:css(panel).backgroundColor,
+                subsectionBg:css(subsection).backgroundColor,
+                animeBg:css(anime).backgroundColor,
+                inputBg:css(input).backgroundColor,
+                dormantDisplay:css(dormant).display,
+                panelShadow:css(panel).boxShadow
+              };
+            });
+            assert.equal(cleanSettings.panelBg,'rgb(255, 255, 255)');
+            assert.equal(cleanSettings.subsectionBg,'rgb(255, 255, 255)');
+            assert.equal(cleanSettings.animeBg,'rgb(255, 255, 255)');
+            assert.equal(cleanSettings.inputBg,'rgb(255, 255, 255)');
+            assert.equal(cleanSettings.dormantDisplay,'none');
+            assert.equal(/0px 0px 28px|0px 20px 60px/.test(cleanSettings.panelShadow),false);
+            record(`Learning settings remove Neon residue at ${width}px`);
+            await page.evaluate(theme=>{
+              if(theme){document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;}
+              else{delete document.body.dataset.acmsTheme;delete document.documentElement.dataset.acmsTheme;}
+            },financeThemeDatasetBefore);
+          }
           await page.screenshot({path:path.join(out,`finance-style-learning-${file}-${width}.png`),fullPage:false});
         }
         await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());
@@ -291,6 +321,21 @@ const records=[];
         await page.screenshot({path:path.join(out,`finance-style-learning-period-picker-${width}.png`),fullPage:false});
         await page.evaluate(()=>window.ACMSFinanceStyle.closePeriodPicker());
         await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
+
+        const companionButton=width<=920?'#financeStyleBottomCompanion':'#financeStyleDesktopCompanion';
+        await page.locator(companionButton).click();
+        await page.waitForFunction(()=>document.body.classList.contains('finance-companion-direct-mode')&&window.ACMSFocusCompanion?.getState?.().currentView==='home'&&window.ACMSFocusCompanion?.getState?.().deviceState==='awake');
+        assert.equal(await page.locator('#focusCompanionPanel').getAttribute('aria-hidden'),'false');
+        assert.equal(await page.locator(companionButton).getAttribute('aria-current'),'page');
+        assert.equal(await page.locator('#financeStyleMoreButton').evaluate(n=>n.classList.contains('is-active')),false);
+        const focusChrome=await page.locator('#focusBoard > .focus-toolbar').evaluate(n=>getComputedStyle(n).visibility);
+        assert.equal(focusChrome,'hidden');
+        await page.screenshot({path:path.join(out,`finance-style-learning-companion-direct-${width}.png`),fullPage:false});
+        await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
+        await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.hidden===true&&!document.body.classList.contains('finance-companion-direct-mode'));
+        await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());
+        await visible('tab-dashboard');
+        record(`Companion opens directly without visible Focus First chrome at ${width}px`);
         record(`Founder visual matrix captured for Finance Learning at ${width}px`);
       }
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
