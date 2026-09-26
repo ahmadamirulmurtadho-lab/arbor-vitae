@@ -1519,6 +1519,242 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
   body[data-finance-style="learning"] #appView .finance-style-desktop-nav button{transition:none}
 }
 
+/* UI-023 — settings residue cleanup + direct Companion entry. */
+body[data-finance-style="learning"] #tab-settings .classic-theme-only-setting{
+  display:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings{
+  color:var(--finance-learning-ink)!important;
+  background:transparent!important;
+  background-image:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .panel,
+  .personalization-panel,
+  .finance-style-settings-panel,
+  .anime-settings-panel,
+  .music-settings-card,
+  .demo-mode-settings-card,
+  .settings-subsection-panel,
+  .print-settings-panel,
+  .privacy-status-panel
+){
+  color:var(--finance-learning-ink)!important;
+  background:#fff!important;
+  background-image:none!important;
+  border-color:var(--finance-learning-line)!important;
+  box-shadow:0 5px 16px rgba(51,75,91,.045)!important;
+  text-shadow:none!important;
+  backdrop-filter:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .panel,
+  .personalization-panel,
+  .finance-style-settings-panel,
+  .anime-settings-panel,
+  .music-settings-card,
+  .demo-mode-settings-card,
+  .settings-subsection-panel,
+  .print-settings-panel,
+  .privacy-status-panel
+)::before,
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .panel,
+  .personalization-panel,
+  .finance-style-settings-panel,
+  .anime-settings-panel,
+  .music-settings-card,
+  .demo-mode-settings-card,
+  .settings-subsection-panel,
+  .print-settings-panel,
+  .privacy-status-panel
+)::after{
+  background:none!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .personalization-grid>div,
+  .personalization-asset-card,
+  .stamp-settings-section,
+  .print-settings-summary-card,
+  .stamp-current-summary,
+  .trusted-device-setting,
+  .notification-alarm-setting,
+  .app-display-mode-setting,
+  .logout-settings-card,
+  .music-settings-block,
+  .music-current-track,
+  .music-playback-status,
+  .cashflow-data-date-settings,
+  .cashflow-data-date-options,
+  .cashflow-closing-date-summary,
+  .privacy-status-grid>section,
+  .finance-style-choice-card,
+  .settings-anime-card,
+  .anime-settings-summary,
+  .settings-row,
+  .settings-empty,
+  .background-mode-status,
+  .app-display-mode-status-grid>div,
+  .period-delete-summary,
+  .account-add-form-enhanced,
+  .treasury-settings-card,
+  .treasury-settings-editor,
+  .catalog-logo-picker,
+  .classification-preview,
+  .asset-preview
+){
+  color:var(--finance-learning-ink)!important;
+  background:#f8fbfd!important;
+  background-image:none!important;
+  border-color:var(--finance-learning-line)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  backdrop-filter:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  h1,h2,h3,h4,strong,label,legend,.field-stack-label,.trusted-device-title,
+  .logout-settings-title,.stamp-current-copy strong,.music-current-track strong
+){
+  color:var(--finance-learning-ink)!important;
+  text-shadow:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  p,small,.field-help,.muted,.trusted-device-status,.trusted-device-warning,
+  .music-playback-status,.background-mode-status,.app-install-instructions
+){
+  color:var(--finance-learning-muted)!important;
+  text-shadow:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea
+){
+  color:var(--finance-learning-ink)!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:1px solid var(--finance-learning-line-strong)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  color-scheme:light!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings select option{
+  color:var(--finance-learning-ink)!important;
+  background:#fff!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .file-input-label,
+  .music-file-label,
+  .settings-actions .button:not(.primary):not(.danger),
+  .finance-style-choice-card,
+  .settings-anime-card
+){
+  color:var(--finance-learning-blue-dark)!important;
+  background:#fff!important;
+  background-image:none!important;
+  border-color:#bfd0db!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .finance-style-choice-card:has(input:checked),
+  .settings-anime-card:has(input:checked)
+){
+  color:var(--finance-learning-blue-dark)!important;
+  background:#eef6fd!important;
+  border-color:var(--finance-learning-blue)!important;
+  box-shadow:0 0 0 3px rgba(62,131,214,.10)!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .personalization-panel>.panel-heading,
+  .personalization-footer,
+  .custom-stamp-control,
+  .anime-settings-summary
+){
+  border-color:var(--finance-learning-line)!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .asset-preview,
+  .stamp-asset-preview,
+  .logo-asset-preview,
+  .background-asset-preview
+){
+  background:#fff!important;
+  background-image:none!important;
+  border-color:var(--finance-learning-line)!important;
+}
+
+html[data-finance-style="learning"] body[data-finance-style="learning"] #appView #tab-settings :is(
+  .trusted-device-eyebrow,
+  .system-maintainer-card-kicker
+){
+  color:var(--finance-learning-blue)!important;
+  text-shadow:none!important;
+}
+
+/* Conventional Classic theme/background choices stay persisted but are intentionally
+   not presented while Arbor Learning owns the Finance visual layer. */
+body[data-finance-style="learning"] #tab-settings #personalThemeKey,
+body[data-finance-style="learning"] #tab-settings #rainPolishSetting,
+body[data-finance-style="learning"] #tab-settings .workspace-header-visibility-setting{
+  pointer-events:none!important;
+}
+
+/* Direct Companion is a dedicated navigation destination. Focus First remains
+   available from "Lainnya", but its chrome never flashes during Companion launch. */
+body[data-finance-style="learning"].finance-companion-direct-mode #appView #tab-focus{
+  min-height:calc(100dvh - 24px)!important;
+  background:var(--finance-learning-page)!important;
+  background-image:none!important;
+}
+
+body[data-finance-style="learning"].finance-companion-direct-mode #appView #tab-focus #focusBoard{
+  min-height:calc(100dvh - 96px)!important;
+  background:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+
+body[data-finance-style="learning"].finance-companion-direct-mode #appView #tab-focus #focusBoard > :not(#focusCompanionPanel){
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+
+body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleBottomCompanion,
+body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleDesktopCompanion{
+  color:var(--finance-learning-green-dark)!important;
+}
+
+body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleDesktopCompanion{
+  background:#eef9f6!important;
+  border-color:#cce7df!important;
+}
+
+body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleBottomCompanion{
+  color:var(--finance-learning-green-dark)!important;
+}
+
 /* Existing official print/PDF pipeline remains the owner of print presentation. */
 @media print{
   .finance-style-desktop-nav,
