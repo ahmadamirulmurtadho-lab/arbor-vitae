@@ -23,6 +23,7 @@ ok('Direct launch uses Focus host internally only',controller.includes("activate
 ok('Companion nav gets active state',controller.includes('syncCompanionNavState')&&controller.includes("aria-current','page'"));
 ok('Direct mode suppresses Focus chrome',css.includes('#focusBoard > :not(#focusCompanionPanel)')&&css.includes('visibility:hidden!important'));
 ok('Dismissal clears direct mode',controller.includes("attributeFilter:['hidden']")&&controller.includes('setCompanionDirectMode(false)'));
+ok('Direct-mode dismissal suppresses the legacy premium orb',controller.includes("const orb = el('acmsCompanionOrb')")&&controller.includes('orb.hidden = true'));
 ok('Navigation away can dismiss Companion safely',controller.includes('emergencyDismiss')&&controller.includes('preserveCompanion = false'));
 ok('Classic rollback remains default',controller.includes("const DEFAULT_STYLE = 'classic'"));
 ok('No DB field introduced',!index.includes('finance_companion_direct_mode'));
