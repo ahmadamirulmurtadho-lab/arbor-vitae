@@ -1258,8 +1258,8 @@ body[data-finance-style="learning"] #appView .finance-learning-workspace-brand p
 body[data-finance-style="learning"] #appView .workspace-header{
   position:relative!important;
   overflow:hidden;
-  min-height:150px!important;
-  margin:0 0 16px!important;
+  min-height:142px!important;
+  margin:0 0 14px!important;
   padding:24px 26px!important;
   display:flex!important;
   align-items:flex-end!important;
@@ -1442,8 +1442,8 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     padding:18px 24px 30px!important;
   }
   body[data-finance-style="learning"] #appView .workspace-header{
-    min-height:158px!important;
-    padding:24px 28px!important;
+    min-height:144px!important;
+    padding:20px 24px!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
     max-width:60%;
@@ -1455,16 +1455,16 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     padding:0 12px calc(94px + env(safe-area-inset-bottom))!important;
   }
   body[data-finance-style="learning"] #appView .workspace-header{
-    min-height:142px!important;
-    margin:0 -12px 14px!important;
-    padding:16px 18px 20px!important;
+    min-height:128px!important;
+    margin:0 -12px 12px!important;
+    padding:14px 16px 16px!important;
     border-radius:0 0 20px 20px!important;
     align-items:flex-end!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
-    left:18px;
-    bottom:18px;
-    max-width:76%;
+    left:16px;
+    bottom:14px;
+    max-width:70%;
     display:grid!important;
     grid-template-columns:1fr;
     justify-items:start;
@@ -1474,11 +1474,11 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     justify-self:start;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
-    font-size:1.26rem!important;
+    font-size:1.16rem!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand p{
     margin-top:4px!important;
-    font-size:.68rem!important;
+    font-size:.66rem!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-brand-kicker{
     min-width:30px;
@@ -1487,16 +1487,16 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
     font-size:.62rem;
   }
   body[data-finance-style="learning"] #appView .finance-time-chip{
-    top:14px;
-    right:14px;
+    top:12px;
+    right:12px;
     min-height:48px;
-    max-width:205px;
+    max-width:190px;
     padding:7px 10px 7px 8px;
     border-radius:14px;
   }
   body[data-finance-style="learning"] #appView .finance-time-chip-icon{
-    width:31px;
-    height:31px;
+    width:30px;
+    height:30px;
   }
   body[data-finance-style="learning"] #appView .finance-time-chip-copy>span{font-size:.61rem}
   body[data-finance-style="learning"] #appView .finance-time-chip-copy>strong{font-size:.82rem}
@@ -1504,14 +1504,14 @@ html[data-finance-style="learning"] body[data-finance-style="learning"] #appView
 
 @media (max-width:430px){
   body[data-finance-style="learning"] #appView .workspace-header{
-    min-height:150px!important;
-    padding-bottom:18px!important;
+    min-height:132px!important;
+    padding-bottom:14px!important;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand{
-    max-width:72%;
+    max-width:70%;
   }
   body[data-finance-style="learning"] #appView .finance-learning-workspace-brand h1{
-    font-size:1.18rem!important;
+    font-size:1.12rem!important;
   }
 }
 
@@ -1753,6 +1753,45 @@ body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleD
 
 body[data-finance-style="learning"].finance-companion-direct-mode #financeStyleBottomCompanion{
   color:var(--finance-learning-green-dark)!important;
+}
+
+/* UI-024 — proportional header + dedicated Finance Companion portal. */
+body[data-finance-style="learning"] #appView .finance-learning-brand-kicker{
+  display:none!important;
+}
+
+.finance-companion-portal[hidden]{display:none!important}
+body[data-finance-style="learning"] #financeCompanionPortal{
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body[data-finance-style="learning"].finance-companion-direct-mode{
+  overflow:hidden!important;
+}
+body[data-finance-style="learning"].finance-companion-direct-mode #financeCompanionPortal{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2380!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:#eef3f7!important;
+  background-image:none!important;
+}
+body[data-finance-style="learning"].finance-companion-direct-mode #financeCompanionPortal .focus-companion-panel{
+  visibility:visible!important;
+  pointer-events:auto!important;
+  z-index:2400!important;
+}
+body[data-finance-style="learning"] #acmsCompanionOrb{
+  display:none!important;
+}
+
+/* Companion now has a dedicated portal; Focus First stays an independent destination. */
+body[data-finance-style="learning"].finance-companion-direct-mode #appView #tab-focus{
+  visibility:visible!important;
+}
+body[data-finance-style="learning"].finance-companion-direct-mode #appView #focusBoard > :not(#focusCompanionPanel){
+  visibility:visible!important;
+  pointer-events:auto!important;
 }
 
 /* Existing official print/PDF pipeline remains the owner of print presentation. */
