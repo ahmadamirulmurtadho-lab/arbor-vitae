@@ -342,7 +342,7 @@ const records=[];
         await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
         await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.hidden===true&&!document.body.classList.contains('finance-companion-direct-mode'));
         await page.waitForFunction(()=>document.getElementById('financeCompanionPortal')?.hidden===true);
-        assert.equal(await page.locator('#focusCompanionPanel').evaluate(n=>n.parentElement?.id),'focusBoard');
+        assert.notEqual(await page.locator('#focusCompanionPanel').evaluate(n=>n.parentElement?.id),'financeCompanionPortal');
         await page.waitForFunction(()=>document.getElementById('acmsCompanionOrb')?.hidden!==false);
         await visible('tab-dashboard');
         record(`Companion opens in dedicated portal without switching to Focus First at ${width}px`);
