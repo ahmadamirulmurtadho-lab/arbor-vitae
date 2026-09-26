@@ -77,7 +77,7 @@
 <link data-acms-deferred-style="app" data-href="./assets/comp-ux-006b-bright-entry.css?v=comp-ux-006b-bright-entry" rel="stylesheet"/>
 <link href="./assets/comp-ux-007-pay-ux-002.css?v=comp-ux-007-pay-ux-002" rel="stylesheet"/>
 <link href="./assets/comp-ux-008-pay-ux-003.css?v=comp-ux-008-pay-ux-003" rel="stylesheet"/>
-<link href="./assets/finance-style-learning.css?v=finance-style-022f" rel="stylesheet"/>
+<link href="./assets/finance-style-learning.css?v=finance-style-023a" rel="stylesheet"/>
 </head>
 <body data-auth-access-release="AUTH-ACCESS-LAUNCHER-014-20260921" data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" data-companion-appearance="paper">
 <noscript><div class="fatal">Situs web ini membutuhkan JavaScript.</div></noscript>
@@ -1830,16 +1830,16 @@
 <label for="personalAppSubtitle">Subjudul aplikasi <span class="muted">(opsional)</span></label>
 <input id="personalAppSubtitle" maxlength="120" type="text" value="Treasury dan Pelaporan Keuangan"/>
 </div>
-<div class="wide-field">
-<label for="personalThemeKey">Tema aplikasi</label>
+<div class="wide-field classic-theme-only-setting">
+<label for="personalThemeKey">Tema Classic ACMS</label>
 <select id="personalThemeKey">
 <option value="neon">Neon ACMS</option>
 <option value="senja">Senja di Pantai</option>
 <option value="feminina">Special Feminina</option>
 </select>
-<p class="field-help">Tema hanya mengubah tampilan antarmuka. Background tetap diatur terpisah.</p>
+<p class="field-help">Pilihan ini disimpan untuk Classic ACMS. Arbor Learning menggunakan palet dan surface sendiri agar tetap clean.</p>
 </div>
-<div class="wide-field workspace-header-visibility-setting header-visibility-card">
+<div class="wide-field workspace-header-visibility-setting header-visibility-card classic-theme-only-setting">
 <strong>Header tampilan</strong>
 <label class="inline-check" for="showTopbarHeader"><input checked="" id="showTopbarHeader" type="checkbox"/> <span>Tampilkan header pertama — Identitas aplikasi</span></label>
 <p class="field-help">Header pertama memuat logo, nama sistem, dan subjudul aplikasi. Navigasi utama tidak ikut disembunyikan.</p>
@@ -1847,7 +1847,7 @@
 <p class="field-help">Header kedua memuat Periode aktif, tombol periode sebelumnya/berikutnya, dan Periode sekarang. Navigasi utama tetap tersedia.</p>
 </div>
 
-<div class="wide-field rain-polish-setting" id="rainPolishSetting">
+<div class="wide-field rain-polish-setting classic-theme-only-setting" id="rainPolishSetting">
 <div class="rain-atmosphere-heading">
 <div>
 <strong>Rain Atmosphere</strong>
@@ -1920,8 +1920,8 @@
 <p class="field-help">PNG, JPG, WebP, atau SVG. Maksimal 2 MB. Unggah berjalan otomatis.</p>
 <button class="button" id="resetPersonalLogoButton" type="button">Kembali ke logo bawaan ACMS</button>
 </section>
-<section class="personalization-asset-card">
-<h3>Latar Belakang Situs Web</h3>
+<section class="personalization-asset-card classic-theme-only-setting">
+<h3>Latar Belakang Classic ACMS</h3>
 <div class="asset-preview background-asset-preview"><img alt="Pratinjau latar" id="personalBackgroundPreview" src="./assets/acms-background.jpg"/></div>
 <label class="file-input-label" for="personalBackgroundFile"><span class="file-label-text">Pilih gambar latar</span><input accept="image/png,image/jpeg,image/webp" id="personalBackgroundFile" type="file"/></label>
 <p class="field-help">JPG, PNG, atau WebP. Maksimal 5 MB. Disarankan minimal 1600 × 900 piksel.</p>
@@ -2007,8 +2007,8 @@
 <article class="panel full-span anime-settings-panel" id="animeSettingsPanel">
 <div class="panel-heading">
 <div>
-<h2>Anime</h2>
-<p>Anime Experience adalah paket visual terpadu: background, karakter, warna antarmuka, dan motion. Saat aktif, paket ini menggantikan render Tema/Background konvensional tanpa menghapus pilihan lama Anda.</p>
+<h2>Karakter Companion</h2>
+<p>Pilih karakter Fifi/Fafa. Pada Arbor Learning hanya karakter yang dirender; warna, background, form, panel, dan navigasi tetap mengikuti Arbor Learning. Classic ACMS tetap mempertahankan paket visual Anime yang tersimpan.</p>
 </div>
 <span class="status-badge neutral" id="settingsAnimeStatusBadge">Memeriksa</span>
 </div>
@@ -2024,12 +2024,12 @@
 <label class="settings-anime-card" for="settingsAnimeFeminina">
 <input id="settingsAnimeFeminina" name="settingsAnimeChoice" type="radio" value="feminina"/>
 <img alt="" aria-hidden="true" class="settings-anime-thumb" decoding="async" loading="eager" src="./assets/anime/feminina/founder-rc30-canonical/feminina_preview.webp?v=rc32a-r2-founder-canonical" data-anime-thumb-src="./assets/anime/feminina/founder-rc30-canonical/feminina_preview.webp?v=rc32a-r2-founder-canonical"/>
-<span><strong>Anime Feminina</strong><small>Paket visual Feminina: latar belakang, karakter, warna, dan gerakan terpadu.</small></span>
+<span><strong>Fifi</strong><small>Karakter Fifi. Pada Arbor Learning tampil sebagai karakter saja.</small></span>
 </label>
 <label class="settings-anime-card" for="settingsAnimeMasculina">
 <input checked="" id="settingsAnimeMasculina" name="settingsAnimeChoice" type="radio" value="masculina"/>
 <img alt="" aria-hidden="true" class="settings-anime-thumb" decoding="async" loading="lazy" data-anime-thumb-src="./assets/anime/masculina/login-preview.webp?v=perf-launch-012"/>
-<span><strong>Anime Masculina</strong><small>Paket visual Masculina: latar belakang, karakter, warna, dan gerakan terpadu.</small></span>
+<span><strong>Fafa</strong><small>Karakter Fafa. Pada Arbor Learning tampil sebagai karakter saja.</small></span>
 </label>
 </div>
 </fieldset>
@@ -2534,7 +2534,7 @@
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
 <script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019"></script>
-<script defer="" src="./assets/finance-style-controller.js?v=finance-style-022f"></script>
+<script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>

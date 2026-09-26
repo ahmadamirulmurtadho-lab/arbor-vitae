@@ -2,7 +2,7 @@
   'use strict';
   if (window.ACMSFinanceStyle) return;
 
-  const VERSION = 'finance-style-022f';
+  const VERSION = 'finance-style-023a';
   const VALID = new Set(['classic','learning']);
   const DEFAULT_STYLE = 'classic';
   const el = (id) => document.getElementById(id);
@@ -165,16 +165,55 @@
     return active?.dataset?.tab || document.querySelector('.tab-panel.active')?.id?.replace(/^tab-/, '') || 'focus';
   }
 
+  function companionDirectActive() {
+    return document.body?.classList.contains('finance-companion-direct-mode') === true;
+  }
+
+  function syncCompanionNavState(active = companionDirectActive()) {
+    ['financeStyleBottomCompanion','financeStyleDesktopCompanion'].forEach((id) => {
+      const button = el(id);
+      if (!button) return;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
+  function setCompanionDirectMode(active) {
+    const wasDirect = companionDirectActive();
+    const enabled = Boolean(active && isLearning());
+    document.body?.classList.toggle('finance-companion-direct-mode', enabled);
+    syncCompanionNavState(enabled);
+    if (enabled) {
+      document.querySelectorAll('[data-finance-style-tab]').forEach((button) => {
+        button.classList.remove('is-active');
+        button.removeAttribute('aria-current');
+      });
+      el('financeStyleMoreButton')?.classList.remove('is-active');
+    } else if (wasDirect) {
+      // Premium Presence observes the same phone-hidden mutation and may expose its
+      // legacy floating orb. Finance Learning owns Companion entry through nav, so
+      // suppress that orb after the observer queue settles.
+      window.setTimeout(() => {
+        const orb = el('acmsCompanionOrb');
+        if (orb && !companionDirectActive()) orb.hidden = true;
+      }, 0);
+    }
+    return enabled;
+  }
+
   function syncNavigation(tab = activeCanonicalTab()) {
+    const direct = companionDirectActive();
     document.querySelectorAll('[data-finance-style-tab]').forEach((button) => {
-      const active = button.dataset.financeStyleTab === tab;
+      const active = !direct && button.dataset.financeStyleTab === tab;
       button.classList.toggle('is-active', active);
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
     const more = el('financeStyleMoreButton');
-    const moreActive = ['focus','balances','settings'].includes(tab);
+    const moreActive = !direct && ['focus','balances','settings'].includes(tab);
     if (more) more.classList.toggle('is-active', moreActive);
+    syncCompanionNavState(direct);
   }
 
   function closeMore() {
@@ -198,9 +237,13 @@
     button.setAttribute('aria-expanded', String(open));
   }
 
-  function activateTab(tab) {
+  function activateTab(tab, { preserveCompanion = false } = {}) {
     const canonical = document.querySelector(`.main > .tabs .tab-button[data-tab="${tab}"]`);
     if (!canonical) return false;
+    if (!preserveCompanion && companionDirectActive()) {
+      window.ACMSFocusCompanion?.emergencyDismiss?.();
+      setCompanionDirectMode(false);
+    }
     canonical.click();
     closeMore();
     syncNavigation(tab);
@@ -209,20 +252,25 @@
 
   async function openCompanionHome() {
     closeMore();
-    activateTab('focus');
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    setCompanionDirectMode(true);
+    activateTab('focus', { preserveCompanion: true });
     const companion = window.ACMSFocusCompanion;
     if (!companion?.summonDirect) {
+      setCompanionDirectMode(false);
       el('openCompanionButton')?.click();
       return false;
     }
     const opened = await companion.summonDirect('home');
-    if (opened) {
-      window.dispatchEvent(new CustomEvent('acms:finance-style-companion-open', {
-        detail: { version: VERSION, view: 'home' }
-      }));
+    if (!opened) {
+      setCompanionDirectMode(false);
+      syncNavigation();
+      return false;
     }
-    return Boolean(opened);
+    syncNavigation('focus');
+    window.dispatchEvent(new CustomEvent('acms:finance-style-companion-open', {
+      detail: { version: VERSION, view: 'home', direct: true }
+    }));
+    return true;
   }
 
   function applyStyle(next, { save = false, reason = 'apply' } = {}) {
@@ -238,7 +286,13 @@
     }
     if (save) persist(style);
     closeMore();
-    if (style !== 'learning') closePeriodPicker();
+    if (style !== 'learning') {
+      closePeriodPicker();
+      if (companionDirectActive()) {
+        window.ACMSFocusCompanion?.emergencyDismiss?.();
+        setCompanionDirectMode(false);
+      }
+    }
     syncSettings(style);
     syncNavigation();
     window.ACMSAnimePackageR7B?.sync?.(`finance-style:${style}`);
@@ -295,6 +349,17 @@
       el(id)?.addEventListener('click', () => { void openCompanionHome(); });
     });
 
+    const companionPanel = el('focusCompanionPanel');
+    if (companionPanel && typeof MutationObserver === 'function') {
+      const observer = new MutationObserver(() => {
+        if (companionPanel.hidden && companionDirectActive()) {
+          setCompanionDirectMode(false);
+          syncNavigation('focus');
+        }
+      });
+      observer.observe(companionPanel, { attributes:true, attributeFilter:['hidden'] });
+    }
+
     document.addEventListener('click', (event) => {
       const menu = el('financeStyleMoreMenu');
       const more = el('financeStyleMoreButton');
@@ -335,6 +400,7 @@
     loadForSession,
     openCompanionHome,
     dockMobileNavigation,
+    setCompanionDirectMode,
     openPeriodPicker,
     closePeriodPicker,
     applySelectedPeriod,
