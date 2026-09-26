@@ -112,6 +112,7 @@ jobs:
           node tests/COMPANION_AMI_DOCUMENT_018_harness.mjs
           node tests/ADMIN_FEES_019_harness.mjs
           node tests/FINANCE_STYLE_021_harness.mjs
+          node tests/FINANCE_STYLE_022_harness.mjs
           node tests/AMI_ACCURACY_010_harness.mjs
           node tests/AMI_EVIDENCE_ORCHESTRATION_011_harness.mjs
           node tests/AMI_MEDICAL_PROVENANCE_001_harness.mjs

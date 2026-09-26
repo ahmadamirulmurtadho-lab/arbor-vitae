@@ -15,7 +15,7 @@ const hook = `
     section:(name)=>setLearningSection(name),
     counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
     resetCounters:()=>{qaDataCalls=0;qaVaultCalls=0;},
-    mockVault:()=>{window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
+    mockVault:()=>{state.settings={period_start_day:1,base_date:localTodayISO(),report_note:"",...(state.settings||{})};window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
     appearance:(name)=>{state.launcherAppearance={background:name,anime:'off'};applyLauncherAppearance();}
   };
 `;
@@ -77,7 +77,7 @@ const records=[];
       });
       const page=await context.newPage();
       page.setDefaultTimeout(30000);
-      page.on('pageerror',e=>errors.push(e.message));
+      page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER_PAGEERROR',e.stack||e.message);});
       page.on('response',r=>{if(r.status()===404)missing.push(new URL(r.url()).pathname);});
       const visible=(id,timeout=30000)=>page.locator('#'+id).waitFor({state:'visible',timeout});
       const record=name=>records.push({width,name,status:'PASS'});
@@ -165,23 +165,138 @@ const records=[];
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
       const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();
+      const financeThemeDatasetBefore=await page.evaluate(()=>document.body.dataset.acmsTheme||'');
       assert.equal(await page.locator('#financeStyleSettingsPanel').count(),1);
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('learning',{save:true,reason:'qa-browser'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='learning'&&document.documentElement.dataset.financeStyle==='learning');
       assert.equal(await page.locator('#financeStyleStatusBadge').textContent(),'Arbor Learning');
+      assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>n.parentElement?.id),'acmsMainLandmark');
+      assert.equal(await page.locator('#financeStyleBottomCompanion .finance-style-companion-logo').getAttribute('src'),'./assets/logos/acms-founder-finance-tree-20260917-640.webp');
+      assert.equal(await page.locator('#financeStyleDesktopCompanion .finance-style-companion-logo').getAttribute('src'),'./assets/logos/acms-founder-finance-tree-20260917-640.webp');
       if(width<=920){
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'grid');
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('#brandLogoTop').evaluate(n=>getComputedStyle(n).display),'none');
+        const dock=await page.locator('#financeStyleBottomNav').evaluate(n=>{
+          const r=n.getBoundingClientRect();
+          return {bottom:Math.round(r.bottom),top:Math.round(r.top),height:Math.round(r.height),viewport:innerHeight};
+        });
+        assert.equal(Math.abs(dock.bottom-dock.viewport)<=1,true);
+        assert.equal(dock.top>dock.viewport/2,true);
+        assert.equal(dock.height>=60,true);
       }else{
         assert.equal(await page.locator('#financeStyleDesktopNav').evaluate(n=>getComputedStyle(n).display),'flex');
         assert.equal(await page.locator('#financeStyleBottomNav').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('#appView .topbar').evaluate(n=>getComputedStyle(n).display),'none');
+        assert.equal(await page.locator('.sidebar-brand-mark-wrap').evaluate(n=>getComputedStyle(n).display),'none');
       }
+      for(const id of ['personalAppName','personalAppShortName','personalAppSubtitle','personalReportTitle']){
+        assert.equal(await page.locator('#'+id).getAttribute('required'),null);
+      }
+      record('Finance navigation is viewport-bottom docked, canonical Companion logo is permanent, top logo is removed, and identity text inputs are optional');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
-      record('Finance Arbor Learning style activates without replacing conventional theme control');
-      await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:true});
+      assert.equal(await page.locator('.period-controls').evaluate(n=>getComputedStyle(n).display),'none');
+      assert.equal(await page.locator('.workspace-title').evaluate(n=>getComputedStyle(n).display),'none');
+      assert.equal(await page.locator('#financeTimeChip').evaluate(n=>getComputedStyle(n).display),'flex');
+      assert.equal(await page.locator('.finance-learning-workspace-brand').evaluate(n=>getComputedStyle(n).display),width<=920?'grid':'flex');
+      assert.equal((await page.locator('.finance-learning-workspace-brand h1').textContent()).trim(),'Arbor Vitae Finance');
+      if(width>920){
+        assert.equal(await page.locator('.finance-learning-sidebar-brand').evaluate(n=>getComputedStyle(n).display),'grid');
+        assert.equal((await page.locator('.finance-learning-sidebar-brand strong').textContent()).trim(),'Arbor Vitae Finance');
+      }
+      const clockUi=await page.locator('#financeTimeChip').evaluate(node=>{
+        const r=node.getBoundingClientRect();
+        return {
+          width:Math.round(r.width),
+          height:Math.round(r.height),
+          date:node.querySelector('#financeTimeDate')?.textContent||'',
+          time:node.querySelector('#financeTimeClock')?.textContent||''
+        };
+      });
+      assert.equal(clockUi.width>100,true);
+      assert.equal(clockUi.height>=48,true);
+      assert.match(clockUi.date,/\d{2}/);
+      assert.match(clockUi.time,/^\d{2}:\d{2}$/);
+      await page.locator('#financeTimeChip').click();
+      await page.waitForFunction(()=>!document.getElementById('financePeriodPicker')?.hidden);
+      assert.equal(await page.locator('#financePeriodPicker').getAttribute('aria-hidden'),'false');
+      const pickerVisual=await page.locator('#financePeriodPicker').evaluate(node=>{
+        const card=node.querySelector('.finance-period-picker-card');
+        const input=node.querySelector('#financePeriodMonth');
+        const css=(el)=>getComputedStyle(el);
+        return {
+          cardFont:css(card).fontFamily,
+          inputFont:css(input).fontFamily,
+          inputBackground:css(input).backgroundColor,
+          inputColor:css(input).color
+        };
+      });
+      assert.equal(/Times New Roman|Times/i.test(pickerVisual.cardFont),false);
+      assert.equal(/Times New Roman|Times/i.test(pickerVisual.inputFont),false);
+      assert.equal(pickerVisual.inputBackground,'rgb(255, 255, 255)');
+      assert.notEqual(pickerVisual.inputColor,'rgb(255, 255, 255)');
+      const activeMonth=await page.locator('#financePeriodMonth').inputValue();
+      assert.match(activeMonth,/^\d{4}-\d{2}$/);
+      await page.locator('#financePeriodPrevious').click();
+      const previousMonth=await page.locator('#financePeriodMonth').inputValue();
+      assert.notEqual(previousMonth,activeMonth);
+      await page.locator('#financePeriodPickerCancel').click();
+      await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
+      assert.equal(await page.locator('#financeTimeChip').getAttribute('aria-expanded'),'false');
+      assert.equal(await page.evaluate(()=>typeof window.ACMS_APP_BRIDGE?.requestPeriodDate),'function');
+      record('Finance default header is a floating live date/time chip; period controls appear only on demand');
+      for(const legacyTheme of ['senja','feminina','neon']){
+        await page.evaluate(theme=>{document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;},legacyTheme);
+        const clean=await page.locator('#appView').evaluate(node=>{
+          const panel=node.querySelector('#dashboardPrimaryPanel');
+          const input=node.querySelector('#transactionDate');
+          const workspace=node.querySelector('.workspace-header');
+          const rain=node.querySelector('.rain-polish-layer');
+          const css=(el)=>el?getComputedStyle(el):null;
+          return {
+            appBackground:css(node).backgroundColor,
+            panelBackground:css(panel).backgroundColor,
+            inputBackground:css(input).backgroundColor,
+            panelColor:css(panel).color,
+            workspaceImage:css(workspace).backgroundImage,
+            rainDisplay:css(rain).display
+          };
+        });
+        assert.equal(clean.appBackground,'rgb(238, 243, 247)');
+        assert.equal(clean.panelBackground,'rgb(255, 255, 255)');
+        assert.equal(clean.inputBackground,'rgb(255, 255, 255)');
+        assert.equal(clean.panelColor,'rgb(36, 52, 60)');
+        assert.equal(clean.rainDisplay,'none');
+        assert.match(clean.workspaceImage,/linear-gradient/);
+      }
+      await page.evaluate(theme=>{
+        if(theme){document.body.dataset.acmsTheme=theme;document.documentElement.dataset.acmsTheme=theme;}
+        else{delete document.body.dataset.acmsTheme;delete document.documentElement.dataset.acmsTheme;}
+        document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click();
+      },financeThemeDatasetBefore);
+      await visible('tab-dashboard');
+      record('Finance Arbor Learning style stays clean across Senja/Feminina/Neon residue states and preserves conventional theme control');
+      await page.screenshot({path:path.join(out,`finance-style-learning-${width}.png`),fullPage:false});
+      if(width===390||width===1440){
+        for(const [tab,file] of [['transactions','transactions'],['settings','settings'],['focus','focus']]){
+          await page.evaluate(tab=>document.querySelector(`.main > .tabs .tab-button[data-tab="${tab}"]`)?.click(),tab);
+          await visible(`tab-${tab}`);
+          await page.screenshot({path:path.join(out,`finance-style-learning-${file}-${width}.png`),fullPage:false});
+        }
+        await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());
+        await visible('tab-dashboard');
+        await page.locator('#financeTimeChip').click();
+        await page.waitForFunction(()=>!document.getElementById('financePeriodPicker')?.hidden);
+        await page.screenshot({path:path.join(out,`finance-style-learning-period-picker-${width}.png`),fullPage:false});
+        await page.evaluate(()=>window.ACMSFinanceStyle.closePeriodPicker());
+        await page.waitForFunction(()=>document.getElementById('financePeriodPicker')?.hidden===true);
+        record(`Founder visual matrix captured for Finance Learning at ${width}px`);
+      }
       await page.evaluate(()=>window.ACMSFinanceStyle.applyStyle('classic',{save:true,reason:'qa-rollback'}));
       await page.waitForFunction(()=>document.body.dataset.financeStyle==='classic');
       assert.equal(await page.locator('#personalThemeKey').inputValue(),financeThemeBefore);
+      await page.screenshot({path:path.join(out,`finance-style-classic-${width}.png`),fullPage:true});
       record('Finance style returns to Classic ACMS without changing Finance data or theme preference');
       if(width===390){
         await page.goBack();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
