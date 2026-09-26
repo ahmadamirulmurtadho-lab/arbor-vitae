@@ -180,6 +180,7 @@
   }
 
   function setCompanionDirectMode(active) {
+    const wasDirect = companionDirectActive();
     const enabled = Boolean(active && isLearning());
     document.body?.classList.toggle('finance-companion-direct-mode', enabled);
     syncCompanionNavState(enabled);
@@ -189,6 +190,14 @@
         button.removeAttribute('aria-current');
       });
       el('financeStyleMoreButton')?.classList.remove('is-active');
+    } else if (wasDirect) {
+      // Premium Presence observes the same phone-hidden mutation and may expose its
+      // legacy floating orb. Finance Learning owns Companion entry through nav, so
+      // suppress that orb after the observer queue settles.
+      window.setTimeout(() => {
+        const orb = el('acmsCompanionOrb');
+        if (orb && !companionDirectActive()) orb.hidden = true;
+      }, 0);
     }
     return enabled;
   }
