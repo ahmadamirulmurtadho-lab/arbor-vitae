@@ -26,7 +26,7 @@ ok('style is distinct from theme key',!controller.includes('personalThemeKey') &
 ok('style persistence is user scoped',controller.includes('acms.finance-style.v1:') && controller.includes('getCurrentUser'));
 ok('classic remains default',controller.includes("const DEFAULT_STYLE = 'classic'"));
 ok('learning style opens Companion Home directly',controller.includes("summonDirect('home')"));
-ok('companion path activates Focus host first',controller.includes("activateTab('focus')"));
+ok('companion path selects Focus host internally without a rendered Focus First frame',controller.includes("activateTab('focus', { preserveCompanion: true })")&&!controller.includes("activateTab('focus');\n    await new Promise((resolve) => requestAnimationFrame(resolve));"));
 ok('learning CSS scopes to finance style',css.includes('body[data-finance-style="learning"] #appView'));
 ok('022 stylesheet is loaded after legacy/deferred style placeholders',index.lastIndexOf('finance-style-learning.css?v=finance-style-023a')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
 ok('legacy page background is neutralized',css.includes('body[data-finance-style="learning"] #appView::before')&&css.includes('background-image:none!important'));
