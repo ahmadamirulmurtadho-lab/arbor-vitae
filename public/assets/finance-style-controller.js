@@ -2,11 +2,13 @@
   'use strict';
   if (window.ACMSFinanceStyle) return;
 
-  const VERSION = 'finance-style-023a';
+  const VERSION = 'finance-style-024b';
   const VALID = new Set(['classic','learning']);
   const DEFAULT_STYLE = 'classic';
   const el = (id) => document.getElementById(id);
   let clockTimer = 0;
+  let financeCompanionOriginalParent = null;
+  let financeCompanionClosing = false;
 
   function monthValueFromDate(value = new Date()) {
     const date = value instanceof Date ? value : new Date(String(value).length === 7 ? `${value}-01T12:00:00` : value);
@@ -191,15 +193,38 @@
       });
       el('financeStyleMoreButton')?.classList.remove('is-active');
     } else if (wasDirect) {
-      // Premium Presence observes the same phone-hidden mutation and may expose its
-      // legacy floating orb. Finance Learning owns Companion entry through nav, so
-      // suppress that orb after the observer queue settles.
       window.setTimeout(() => {
         const orb = el('acmsCompanionOrb');
         if (orb && !companionDirectActive()) orb.hidden = true;
       }, 0);
     }
     return enabled;
+  }
+
+  function restoreFinanceCompanionPanel() {
+    const panel = el('focusCompanionPanel');
+    if (panel && financeCompanionOriginalParent && panel.parentElement !== financeCompanionOriginalParent) {
+      financeCompanionOriginalParent.appendChild(panel);
+    }
+  }
+
+  function closeFinanceCompanionDirect({ dismiss = true } = {}) {
+    const portal = el('financeCompanionPortal');
+    if (!portal && !companionDirectActive()) return false;
+    financeCompanionClosing = true;
+    try {
+      if (dismiss) window.ACMSFocusCompanion?.emergencyDismiss?.();
+    } finally {
+      restoreFinanceCompanionPanel();
+      if (portal) {
+        portal.hidden = true;
+        portal.setAttribute('aria-hidden','true');
+      }
+      setCompanionDirectMode(false);
+      financeCompanionClosing = false;
+      syncNavigation();
+    }
+    return true;
   }
 
   function syncNavigation(tab = activeCanonicalTab()) {
@@ -240,10 +265,7 @@
   function activateTab(tab, { preserveCompanion = false } = {}) {
     const canonical = document.querySelector(`.main > .tabs .tab-button[data-tab="${tab}"]`);
     if (!canonical) return false;
-    if (!preserveCompanion && companionDirectActive()) {
-      window.ACMSFocusCompanion?.emergencyDismiss?.();
-      setCompanionDirectMode(false);
-    }
+    if (!preserveCompanion && companionDirectActive()) closeFinanceCompanionDirect();
     canonical.click();
     closeMore();
     syncNavigation(tab);
@@ -252,23 +274,26 @@
 
   async function openCompanionHome() {
     closeMore();
-    setCompanionDirectMode(true);
-    activateTab('focus', { preserveCompanion: true });
+    const portal = el('financeCompanionPortal');
+    const panel = el('focusCompanionPanel');
     const companion = window.ACMSFocusCompanion;
-    if (!companion?.summonDirect) {
-      setCompanionDirectMode(false);
+    if (!portal || !panel || !companion?.summonDirect) {
       el('openCompanionButton')?.click();
       return false;
     }
+    if (!financeCompanionOriginalParent) financeCompanionOriginalParent = panel.parentElement;
+    portal.appendChild(panel);
+    portal.hidden = false;
+    portal.setAttribute('aria-hidden','false');
+    setCompanionDirectMode(true);
     const opened = await companion.summonDirect('home');
     if (!opened) {
-      setCompanionDirectMode(false);
-      syncNavigation();
+      closeFinanceCompanionDirect({ dismiss:false });
       return false;
     }
-    syncNavigation('focus');
+    syncNavigation();
     window.dispatchEvent(new CustomEvent('acms:finance-style-companion-open', {
-      detail: { version: VERSION, view: 'home', direct: true }
+      detail: { version: VERSION, view: 'home', direct: true, portal: true }
     }));
     return true;
   }
@@ -288,10 +313,7 @@
     closeMore();
     if (style !== 'learning') {
       closePeriodPicker();
-      if (companionDirectActive()) {
-        window.ACMSFocusCompanion?.emergencyDismiss?.();
-        setCompanionDirectMode(false);
-      }
+      if (companionDirectActive()) closeFinanceCompanionDirect();
     }
     syncSettings(style);
     syncNavigation();
@@ -352,9 +374,8 @@
     const companionPanel = el('focusCompanionPanel');
     if (companionPanel && typeof MutationObserver === 'function') {
       const observer = new MutationObserver(() => {
-        if (companionPanel.hidden && companionDirectActive()) {
-          setCompanionDirectMode(false);
-          syncNavigation('focus');
+        if (companionPanel.hidden && companionDirectActive() && !financeCompanionClosing) {
+          closeFinanceCompanionDirect({ dismiss:false });
         }
       });
       observer.observe(companionPanel, { attributes:true, attributeFilter:['hidden'] });
@@ -401,6 +422,7 @@
     openCompanionHome,
     dockMobileNavigation,
     setCompanionDirectMode,
+    closeFinanceCompanionDirect,
     openPeriodPicker,
     closePeriodPicker,
     applySelectedPeriod,
