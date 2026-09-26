@@ -11,9 +11,9 @@ const checks=[];
 const ok=(name,condition)=>{assert.equal(Boolean(condition),true,name);checks.push(name);};
 
 ok('baseline style selector remains Classic/Arbor Learning',index.includes('value="classic"')&&index.includes('value="learning"'));
-ok('022 cache-busted CSS',index.includes('finance-style-learning.css?v=finance-style-023a'));
-ok('022 cache-busted controller',index.includes('finance-style-controller.js?v=finance-style-023a'));
-ok('022 CSS is last stylesheet in head',index.lastIndexOf('finance-style-learning.css?v=finance-style-023a')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
+ok('022 cache-busted CSS',index.includes('finance-style-learning.css?v=finance-style-024a'));
+ok('022 cache-busted controller',index.includes('finance-style-controller.js?v=finance-style-024a'));
+ok('022 CSS is last stylesheet in head',index.lastIndexOf('finance-style-learning.css?v=finance-style-024a')>index.lastIndexOf('comp-ux-008-pay-ux-003.css'));
 ok('CSS owns clean light page',css.includes('--finance-learning-page:#eef3f7')&&css.includes('color-scheme:light!important'));
 ok('CSS neutralizes body/app background layers',css.includes('body[data-finance-style="learning"] #appView::before')&&css.includes('.rain-polish-layer'));
 ok('CSS neutralizes generic legacy surfaces',css.includes('.modal-card')&&css.includes('.table-shell')&&css.includes('.personalization-panel'));
