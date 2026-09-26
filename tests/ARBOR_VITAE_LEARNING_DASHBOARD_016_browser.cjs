@@ -331,6 +331,7 @@ const records=[];
         await page.waitForFunction(()=>document.body.classList.contains('finance-companion-direct-mode')&&window.ACMSFocusCompanion?.getState?.().currentView==='home'&&window.ACMSFocusCompanion?.getState?.().deviceState==='awake');
         assert.equal(await page.locator('#financeCompanionPortal').getAttribute('aria-hidden'),'false');
         assert.equal(await page.locator('#financeCompanionPortal').evaluate(n=>getComputedStyle(n).display),'block');
+        assert.equal((await page.locator('#companionHomeScreen .companion-home-heading strong').textContent()).trim(),'Companion');
         assert.equal(await page.locator('#focusCompanionPanel').getAttribute('aria-hidden'),'false');
         assert.equal(await page.locator('#focusCompanionPanel').evaluate(n=>n.parentElement?.id),'financeCompanionPortal');
         assert.equal(await page.locator('#tab-dashboard').evaluate(n=>n.classList.contains('active')),true);
