@@ -333,6 +333,7 @@ const records=[];
         await page.screenshot({path:path.join(out,`finance-style-learning-companion-direct-${width}.png`),fullPage:false});
         await page.evaluate(()=>window.ACMSFocusCompanion?.emergencyDismiss?.());
         await page.waitForFunction(()=>document.getElementById('focusCompanionPanel')?.hidden===true&&!document.body.classList.contains('finance-companion-direct-mode'));
+        await page.waitForFunction(()=>document.getElementById('acmsCompanionOrb')?.hidden!==false);
         await page.evaluate(()=>document.querySelector('.main > .tabs .tab-button[data-tab="dashboard"]')?.click());
         await visible('tab-dashboard');
         record(`Companion opens directly without visible Focus First chrome at ${width}px`);
