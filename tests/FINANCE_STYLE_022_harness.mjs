@@ -56,7 +56,7 @@ ok('022E controller updates live time and applies selected month',controller.inc
 ok('022F static Learning brand copy exists without canonical top logo',index.includes('finance-learning-sidebar-brand')&&index.includes('finance-learning-workspace-brand')&&index.includes('Arbor Vitae Finance'));
 ok('022F approved compact hero is present',css.includes('UI-022F — Founder-approved visual alignment')&&css.includes('linear-gradient(120deg,#35b5cc 0%,#2d94df 48%,#5273df 100%)'));
 ok('022F time chip sits inside approved hero',css.includes('position:absolute')&&css.includes('top:20px')&&css.includes('right:20px'));
-ok('022F mobile hero is full-bleed within Finance workspace',css.includes('margin:0 -12px 14px!important')&&css.includes('border-radius:0 0 20px 20px!important'));
+ok('022F mobile hero remains full-bleed within Finance workspace',css.includes('margin:0 -12px 12px!important')&&css.includes('border-radius:0 0 20px 20px!important'));
 ok('022F legacy personalized brand copy is hidden only in Learning style',css.includes('#appView .sidebar-brand-copy{display:none!important}'));
 ok('022F period picker owns sans-serif typography outside appView',css.includes('#financePeriodPicker :is(')&&css.includes('ui-sans-serif,system-ui'));
 ok('022F period month input is explicitly light and readable',css.includes('#financePeriodMonth')&&css.includes('color-scheme:light!important')&&css.includes('background-color:#fff!important'));
