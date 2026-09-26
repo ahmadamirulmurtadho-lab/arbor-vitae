@@ -8,8 +8,8 @@ const controller=fs.readFileSync('public/assets/finance-style-controller.js','ut
 const checks=[];
 const ok=(name,condition)=>{assert.equal(Boolean(condition),true,name);checks.push(name);};
 
-ok('023 cache contract is loaded',index.includes('finance-style-learning.css?v=finance-style-024a')&&index.includes('finance-style-controller.js?v=finance-style-024a'));
-ok('controller release is 023a',controller.includes("const VERSION = 'finance-style-024a'"));
+ok('023 cache contract is loaded',index.includes('finance-style-learning.css?v=finance-style-024b')&&index.includes('finance-style-controller.js?v=finance-style-024b'));
+ok('controller release is 023a',controller.includes("const VERSION = 'finance-style-024b'"));
 ok('Classic theme selector is dormant in Learning',index.includes('classic-theme-only-setting')&&index.includes('Tema Classic ACMS'));
 ok('Learning hides Classic theme-only settings',css.includes('#tab-settings .classic-theme-only-setting')&&css.includes('display:none!important'));
 ok('Learning settings own clean white panel surfaces',css.includes('#appView #tab-settings :is(')&&css.includes('background:#fff!important'));
