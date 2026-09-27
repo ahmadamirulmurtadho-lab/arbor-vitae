@@ -32,7 +32,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port;
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-zygote"]});
-  const result={work_package:"COMPANION-AMI-DOCUMENT-018",fixture_kind:"synthetic",text_pdf:{},scan_pdf:{},external_runtime_requests:[]};
+  const result={work_package:"COMPANION-AMI-DOCUMENT-018",fixture_kind:"synthetic",text_pdf:{},drive_pdf:{},scan_pdf:{},external_runtime_requests:[]};
   try{
     const generator=await browser.newPage({viewport:{width:1200,height:1600}});
     const textPdf=path.join(out,"document-reader-018-text-fixture.pdf");
@@ -61,6 +61,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
       if(u.pathname==="/api/access/status")return reply({ok:true,access:{allowed:true,status:"ACTIVE",administrator:false,display_name:"Document QA",services:{acms:{allowed:true},learning:{allowed:true}}}});
       if(u.pathname==="/api/payment/config")return reply({ok:true,access:{allowed:true,status:"ACTIVE",services:{acms:{allowed:true},learning:{allowed:true}}},config:{title:"Fixture"},policy:{auto_activation_enabled:false}});
       if(u.pathname==="/api/learning/catalog")return reply({ok:true,version:"arbor-vitae.learning-catalog.v1",catalog:{version:"arbor-vitae.learning-catalog.v1",blocks:[{id:"foundation-medicine-1",name:"Foundation Medicine I",active:true,order:10,subjects:[]}]}});
+      if(u.pathname==="/api/learning/document/drive")return route.fulfill({status:200,contentType:"application/pdf",headers:{"Content-Length":String(fs.statSync(textPdf).size)},body:fs.readFileSync(textPdf)});
       if(u.pathname.startsWith("/api/"))return reply({ok:true,items:[]});
       return route.continue();
     });
@@ -91,6 +92,21 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     assert.match(result.text_pdf.native_text,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
 
     started=Date.now();
+    await page.locator("#learningDocumentUrlInput").fill("https://drive.google.com/file/d/1ArborVitaeDriveFixture00018/view?usp=sharing");
+    await page.locator("#learningDocumentOpenUrlButton").click();
+    await page.waitForFunction(()=>{
+      const state=window.ArborDocumentReader?.getState?.();
+      return state?.pdfLoaded===true&&state?.sourceMode==="drive-pdfjs";
+    },{timeout:120000});
+    result.drive_pdf.open_ms=Date.now()-started;
+    started=Date.now();
+    await page.locator("#learningDocumentExtractText").click();
+    await page.waitForFunction(()=>/Nephrotic syndrome benchmark/i.test(document.getElementById("learningDocumentTextOutput")?.textContent||""),{timeout:60000});
+    result.drive_pdf.extract_ms=Date.now()-started;
+    result.drive_pdf.native_text=await page.locator("#learningDocumentTextOutput").textContent();
+    assert.match(result.drive_pdf.native_text,/Arbor Vitae native text extraction fixture/i);
+
+    started=Date.now();
     await page.locator("#learningDocumentFileInput").setInputFiles(scanPdf);
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pdfLoaded===true,{timeout:120000});
     result.scan_pdf.open_ms=Date.now()-started;
@@ -113,7 +129,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     result.external_runtime_requests=[...new Set(result.external_runtime_requests)].sort();
     result.status="PASS";
     fs.writeFileSync(path.join(out,"document-reader-018-benchmark.json"),JSON.stringify(result,null,2));
-    console.log("DOCUMENT_READER_018_BROWSER_BENCHMARK_PASS",JSON.stringify({text_pdf:result.text_pdf,scan_pdf:result.scan_pdf,external_runtime_requests:result.external_runtime_requests.length}));
+    console.log("DOCUMENT_READER_018_BROWSER_BENCHMARK_PASS",JSON.stringify({text_pdf:result.text_pdf,drive_pdf:result.drive_pdf,scan_pdf:result.scan_pdf,external_runtime_requests:result.external_runtime_requests.length}));
     await context.close();
   } finally {
     await browser.close();
