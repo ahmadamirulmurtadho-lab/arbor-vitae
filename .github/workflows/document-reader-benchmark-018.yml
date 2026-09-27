@@ -7,6 +7,7 @@ on:
       - "public/assets/arbor-document-reader.css"
       - "public/index.html"
       - "tests/DOCUMENT_READER_018_browser_benchmark.cjs"
+      - "scripts/prepare-pdfjs-runtime.mjs"
       - ".github/workflows/document-reader-benchmark-018.yml"
   workflow_dispatch:
 
@@ -30,6 +31,11 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
+      - name: Prepare pinned PDF.js same-origin runtime
+        run: |
+          node scripts/prepare-pdfjs-runtime.mjs
+          node --check public/assets/vendor/pdfjs/pdf.min.mjs
+          node --check public/assets/vendor/pdfjs/pdf.worker.min.mjs
       - name: Install isolated Playwright
         run: |
           npm install --prefix "$RUNNER_TEMP/document-browser" --no-audit --no-fund playwright@1.62.1
