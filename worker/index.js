@@ -1601,6 +1601,49 @@ async function handleLearningCatalog(request,env){
   }catch(error){return fail("LEARNING_CATALOG_UNAVAILABLE","Katalog Learning belum dapat dimuat.",503);}
 }
 
+const LEARNING_DRIVE_DOCUMENT_MAX_BYTES=100*1024*1024;
+function cleanLearningDriveFileId(value){
+  const fileId=String(value||"").trim();
+  return /^[A-Za-z0-9_-]{10,200}$/.test(fileId)?fileId:"";
+}
+async function handleLearningDriveDocument(request,env){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  const fileId=cleanLearningDriveFileId(new URL(request.url).searchParams.get("file_id"));
+  if(!fileId)return fail("INVALID_ARGUMENT","ID file Google Drive tidak valid.",400);
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka dokumen Learning.",403);
+    const upstreamUrl=new URL("https://drive.usercontent.google.com/download");
+    upstreamUrl.searchParams.set("id",fileId);
+    upstreamUrl.searchParams.set("export","download");
+    upstreamUrl.searchParams.set("confirm","t");
+    const upstream=await fetch(upstreamUrl.toString(),{
+      method:"GET",
+      redirect:"follow",
+      headers:{"Accept":"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1"}
+    });
+    if(!upstream.ok)return fail("DRIVE_DOCUMENT_UNAVAILABLE","File Google Drive belum dapat diambil. Pastikan file dapat diakses melalui tautan.",502);
+    const contentType=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+    const contentLength=Number(upstream.headers.get("Content-Length")||0);
+    if(contentLength>LEARNING_DRIVE_DOCUMENT_MAX_BYTES)return fail("DRIVE_DOCUMENT_TOO_LARGE","PDF Google Drive melebihi batas 100 MB.",413);
+    if(contentType==="text/html"||contentType==="application/xhtml+xml")return fail("DRIVE_DOCUMENT_NOT_PUBLIC","Google Drive tidak mengembalikan PDF langsung. Pastikan akses tautan file mengizinkan pembacaan.",409);
+    if(contentType && contentType!=="application/pdf" && contentType!=="application/octet-stream"){
+      return fail("DRIVE_DOCUMENT_INVALID_TYPE","Tautan Google Drive tidak mengarah ke file PDF.",415);
+    }
+    const headers=new Headers({
+      "Content-Type":"application/pdf",
+      "Content-Disposition":"inline; filename=\"google-drive-document.pdf\"",
+      "Cache-Control":"private, no-store, max-age=0",
+      "Vary":"Authorization",
+      "X-Content-Type-Options":"nosniff"
+    });
+    if(contentLength>0)headers.set("Content-Length",String(contentLength));
+    return new Response(upstream.body,{status:200,headers});
+  }catch{
+    return fail("DRIVE_DOCUMENT_UNAVAILABLE","PDF Google Drive belum dapat dimuat ke Arbor Vitae.",503);
+  }
+}
 function learningTokenKey(tokenHash){return `__learning/tokens/${String(tokenHash||"")}.json`;}
 function learningAuditKey(action){return `__system_maintainer/audit/learning/${Date.now()}-${String(action||"ACTION").toLowerCase()}-${crypto.randomUUID()}.json`;}
 function cleanLearningStudentName(value){return String(value||"").replace(/\s+/g," ").trim().slice(0,120);}
@@ -3797,6 +3840,7 @@ export default {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
+    if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);
     if (url.pathname === "/api/payment/config") return handlePaymentConfig(request,env);
