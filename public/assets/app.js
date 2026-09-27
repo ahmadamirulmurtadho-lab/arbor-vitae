@@ -2951,6 +2951,37 @@
     });
   }
 
+  async function requestLearningDocumentDrive(fileId,{signal}={}){
+    const id=String(fileId||"").trim();
+    if(!/^[A-Za-z0-9_-]{10,200}$/.test(id))throw new Error("ID Google Drive tidak valid.");
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async(session)=>{
+      const token=session?.access_token||"";
+      if(!token)throw new Error("Token sesi dokumen tidak tersedia.");
+      const response=await fetch(`/api/learning/document/drive?file_id=${encodeURIComponent(id)}`,{
+        method:"GET",
+        credentials:"same-origin",
+        cache:"no-store",
+        signal,
+        headers:{"Accept":"application/pdf","Authorization":`Bearer ${token}`}
+      });
+      if(!response.ok){
+        let data=null;try{data=await response.json();}catch{}
+        const error=new Error(data?.error?.message||`Google Drive PDF HTTP ${response.status}`);
+        error.status=response.status;
+        error.details=data;
+        throw error;
+      }
+      const declared=Number(response.headers.get("Content-Length")||0);
+      if(declared>100*1024*1024)throw new Error("PDF Google Drive melebihi 100 MB.");
+      const bytes=await response.arrayBuffer();
+      if(!bytes.byteLength||bytes.byteLength>100*1024*1024)throw new Error("Ukuran PDF Google Drive tidak didukung.");
+      const magic=new Uint8Array(bytes,0,Math.min(5,bytes.byteLength));
+      if(String.fromCharCode(...magic)!=="%PDF-")throw new Error("Google Drive tidak mengembalikan file PDF yang dapat dibaca.");
+      return bytes;
+    });
+  }
+
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
     isDemoMode:()=>state.demoMode,
@@ -2967,6 +2998,7 @@
     getActiveTab:()=>state.activeTab,
     requestCompanionChat,
     requestBackgroundReminder,
+    requestLearningDocumentDrive,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,
