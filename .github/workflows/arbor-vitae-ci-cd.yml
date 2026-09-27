@@ -41,6 +41,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Prepare pinned PDF.js same-origin runtime
+        run: |
+          node scripts/prepare-pdfjs-runtime.mjs
+          node --check public/assets/vendor/pdfjs/pdf.min.mjs
+          node --check public/assets/vendor/pdfjs/pdf.worker.min.mjs
+
       - name: Secret-file guard
         shell: bash
         run: |
@@ -196,6 +202,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Prepare pinned PDF.js same-origin runtime
+        run: |
+          node scripts/prepare-pdfjs-runtime.mjs
+          node --check public/assets/vendor/pdfjs/pdf.min.mjs
+          node --check public/assets/vendor/pdfjs/pdf.worker.min.mjs
+
       - name: Deploy Worker with Wrangler
         uses: cloudflare/wrangler-action@v4
         with:
@@ -215,7 +227,7 @@ jobs:
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
           grep -q 'arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-018' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.js?v=document-reader-025' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.js?v=document-reader-026' /tmp/arbor-vitae-live.html
           grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
@@ -224,11 +236,16 @@ jobs:
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-018" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-025" -o /tmp/arbor-document-reader-live.js
-          grep -q 'arbor-document-reader-025' /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-026" -o /tmp/arbor-document-reader-live.js
+          grep -q 'arbor-document-reader-026' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js
-          grep -q 'pdfjs-dist@5.6.205' /tmp/arbor-document-reader-live.js
+          grep -q '/assets/vendor/pdfjs/pdf.min.mjs' /tmp/arbor-document-reader-live.js
+          grep -q '/assets/vendor/pdfjs/pdf.worker.min.mjs' /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205" -o /tmp/pdf.min.mjs
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/vendor/pdfjs/pdf.worker.min.mjs?v=5.6.205" -o /tmp/pdf.worker.min.mjs
+          node --check /tmp/pdf.min.mjs
+          node --check /tmp/pdf.worker.min.mjs
           node --check /tmp/arbor-document-reader-live.js
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=018" -o /tmp/arbor-learning-live.js
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
