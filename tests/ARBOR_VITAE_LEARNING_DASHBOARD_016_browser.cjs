@@ -108,10 +108,14 @@ const records=[];
       await login('wrong-password');await visible('loginError');record('invalid login remains at login');
       await login();await visible('launcherView');record('active subscriber login renders launcher');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
-      await page.waitForFunction(()=>document.querySelectorAll('#learningBlockSelect option').length===9);
+      await page.waitForFunction(()=>{
+        const blocks=[...document.querySelectorAll('#learningBlockSelect option')].map(n=>n.textContent);
+        const subjects=[...document.querySelectorAll('#learningSubjectGrid .learning-subject-button > span:last-child')].map(n=>n.textContent);
+        return blocks.length===9&&subjects.join('|')==='Fixture Anatomi|Fixture Fisiologi';
+      });
       assert.deepEqual(await page.locator('#learningBlockSelect option').allTextContents(),['Foundation Medicine I','Foundation Medicine II','Foundation Medicine III','Foundation Medicine IV','Foundation Medicine V','CnD 1','CnD 2','CnD 3','CnD 4']);
       assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button > span:last-child').allTextContents(),['Fixture Anatomi','Fixture Fisiologi']);
-      await page.locator('#learningBlockSelect').selectOption('cnd-1');await page.waitForFunction(()=>document.querySelector('#learningCurrentBlockLabel')?.textContent==='CnD 1');
+      await page.locator('#learningBlockSelect').selectOption('cnd-1');await page.waitForFunction(()=>document.querySelector('#learningCurrentBlockLabel')?.textContent==='CnD 1'&&[...document.querySelectorAll('#learningSubjectGrid .learning-subject-button > span:last-child')].map(n=>n.textContent).join('|')==='Fixture Infeksi');
       assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button > span:last-child').allTextContents(),['Fixture Infeksi']);
       await page.locator('#learningSearchInput').fill('infeksi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),1);
       await page.locator('#learningSearchInput').fill('anatomi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),0);assert.equal(await page.locator('#learningSubjectEmpty').isVisible(),true);
