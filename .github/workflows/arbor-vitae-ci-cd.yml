@@ -248,7 +248,8 @@ jobs:
           grep -q 'learningDocumentFullscreen' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentFitMode' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentFlowMode' /tmp/arbor-vitae-live.html
-          grep -q 'pinchGesture' /tmp/arbor-document-reader-live.js
+          ! grep -q 'pinchGesture' /tmp/arbor-document-reader-live.js
+          grep -q 'touch-action:pinch-zoom' /tmp/arbor-document-reader-live.css
           grep -q 'getOutline' /tmp/arbor-document-reader-live.js
           grep -q '/assets/vendor/pdfjs/pdf.min.mjs' /tmp/arbor-document-reader-live.js
           grep -q '/assets/vendor/pdfjs/pdf.worker.min.mjs' /tmp/arbor-document-reader-live.js
