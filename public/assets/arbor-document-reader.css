@@ -1,4 +1,4 @@
-/* READER-027 — Immersive & Interactive PDF Reading Experience */
+/* READER-028 — True Immersive Fullscreen PDF Reader */
 .learning-document-reader{position:fixed;inset:0;z-index:2360;background:rgba(243,247,244,.98);padding:10px;overflow:auto;color:#17221f}
 .learning-document-reader.hidden{display:none!important}
 .learning-document-reader-shell{width:min(1320px,100%);min-height:calc(100dvh - 20px);margin:0 auto;display:grid;grid-template-rows:auto auto auto auto minmax(320px,1fr) auto;gap:10px;background:#fff;border:1px solid #d7e3dd;border-radius:18px;padding:14px;box-shadow:0 18px 60px rgba(24,54,44,.12)}
@@ -52,15 +52,20 @@
 .learning-document-text-panel.hidden{display:none!important}
 .learning-document-text-panel>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .learning-document-text-panel pre{white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin:10px 0 0;font:inherit;font-size:.9rem;line-height:1.55}
-.learning-document-reader.is-fullscreen{padding:0;background:#eef3f0}
-.learning-document-reader.is-fullscreen .learning-document-reader-shell{width:100%;height:100dvh;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:8px;grid-template-rows:auto auto auto minmax(0,1fr) auto}
-.learning-document-reader.is-fullscreen .learning-document-source-row{display:none}
-.learning-document-reader.is-fullscreen .learning-document-reader-header{padding:2px 4px 6px}
-.learning-document-reader.is-fullscreen .learning-document-reader-header small{display:none}
-.learning-document-reader.is-fullscreen .learning-document-status{min-height:18px}
-.learning-document-reader.is-fullscreen .learning-document-workspace{min-height:0}
-.learning-document-reader.is-fullscreen .learning-document-stage{min-height:0;height:100%;border-radius:10px}
-.learning-document-reader.is-fullscreen .learning-document-sidebar{max-height:none;height:100%}
+.learning-document-reader.is-fullscreen{padding:0;background:#101412;overflow:hidden}
+.learning-document-reader.is-fullscreen .learning-document-reader-shell{position:relative;width:100%;height:100dvh;min-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;padding:0;display:block;background:#101412}
+.learning-document-reader.is-fullscreen .learning-document-reader-header,
+.learning-document-reader.is-fullscreen .learning-document-source-row,
+.learning-document-reader.is-fullscreen .learning-document-toolbar,
+.learning-document-reader.is-fullscreen .learning-document-status,
+.learning-document-reader.is-fullscreen .learning-document-sidebar,
+.learning-document-reader.is-fullscreen .learning-document-text-panel{display:none!important}
+.learning-document-reader.is-fullscreen .learning-document-workspace{display:block;width:100%;height:100dvh;min-height:0}
+.learning-document-reader.is-fullscreen .learning-document-stage{width:100%;height:100dvh;min-height:0;border:0;border-radius:0;padding:0;background:#101412}
+.learning-document-reader.is-fullscreen #learningDocumentFullscreen{display:block!important;position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:44px}
+.learning-document-reader.is-fullscreen .learning-document-reader-header-actions{display:block}
+.learning-document-reader.is-fullscreen #learningDocumentReaderClose{display:none!important}
+.learning-document-reader.is-fullscreen .learning-document-stage iframe{width:100%;height:100dvh;border-radius:0}
 @media(max-width:900px){
   .learning-document-sidebar{position:absolute;z-index:3;inset:0 auto 0 0;width:min(82vw,310px);max-height:none;box-shadow:10px 0 30px rgba(19,47,38,.18)}
 }

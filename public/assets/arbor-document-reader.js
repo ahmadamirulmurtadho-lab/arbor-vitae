@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-027";
+const VERSION="arbor-document-reader-028";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
@@ -33,6 +33,7 @@ let wheelResetTimer=0;
 let wheelLockedUntil=0;
 let zoomRenderTimer=0;
 let fullscreenFallback=false;
+let fullscreenSnapshot=null;
 let activePointers=new Map();
 let pointerGesture=null;
 let pinchGesture=null;
@@ -610,42 +611,72 @@ function toggleSidebar(force){
   if(pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),60);
 }
 
+function nativeFullscreenActive(){
+  return document.fullscreenElement===el("learningDocumentReader");
+}
+
+function captureFullscreenSnapshot(){
+  if(fullscreenSnapshot)return;
+  fullscreenSnapshot={
+    pageNumber,
+    zoom,
+    fitMode,
+    flowMode,
+    stagePosition:snapshotStagePosition()
+  };
+}
+
+function restoreFullscreenSnapshot(){
+  const snapshot=fullscreenSnapshot;
+  fullscreenSnapshot=null;
+  if(!snapshot||!pdfDoc)return;
+  pageNumber=snapshot.pageNumber;
+  zoom=snapshot.zoom;
+  fitMode=snapshot.fitMode;
+  flowMode=snapshot.flowMode;
+  applyPreferenceControls();
+  void render(pageNumber,{preserveScroll:false}).then(()=>{
+    requestAnimationFrame(()=>restoreStagePosition(snapshot.stagePosition));
+  });
+}
+
 function updateFullscreenUi(){
   const reader=el("learningDocumentReader");
-  const active=document.fullscreenElement===reader||fullscreenFallback;
+  const active=nativeFullscreenActive();
   reader?.classList.toggle("is-fullscreen",active);
   const button=el("learningDocumentFullscreen");
   if(button){
     button.textContent=active?"Keluar layar penuh":"Layar penuh";
     button.setAttribute("aria-pressed",String(active));
   }
-  if(pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
+  if(!active&&fullscreenSnapshot){
+    restoreFullscreenSnapshot();
+    return;
+  }
+  if(active&&pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
 }
 
 async function toggleFullscreen(){
   const reader=el("learningDocumentReader");
   if(!reader)return;
-  if(document.fullscreenElement===reader){
+  if(nativeFullscreenActive()){
     await document.exitFullscreen?.();
-    fullscreenFallback=false;
-    updateFullscreenUi();
     return;
   }
-  if(fullscreenFallback){
-    fullscreenFallback=false;
-    updateFullscreenUi();
+  if(!reader.requestFullscreen){
+    status("Browser ini tidak mendukung layar penuh native.","error");
     return;
   }
-  if(reader.requestFullscreen){
-    try{
-      await reader.requestFullscreen({navigationUI:"hide"});
-      fullscreenFallback=false;
-      updateFullscreenUi();
-      return;
-    }catch{}
+  captureFullscreenSnapshot();
+  try{
+    await reader.requestFullscreen({navigationUI:"hide"});
+    if(!nativeFullscreenActive())throw Error("FULLSCREEN_NOT_ACTIVE");
+    updateFullscreenUi();
+  }catch{
+    fullscreenSnapshot=null;
+    reader.classList.remove("is-fullscreen");
+    status("Layar penuh ditolak browser. Tampilan normal dipertahankan.","error");
   }
-  fullscreenFallback=true;
-  updateFullscreenUi();
 }
 
 function atBoundary(direction){
@@ -791,12 +822,6 @@ function keyboardHandler(event){
   const typing=tag==="input"||tag==="textarea"||tag==="select";
   if(event.key==="Escape"){
     if(document.fullscreenElement===reader)return;
-    if(fullscreenFallback){
-      event.preventDefault();
-      fullscreenFallback=false;
-      updateFullscreenUi();
-      return;
-    }
     event.preventDefault();
     close();
     return;
@@ -841,6 +866,7 @@ function close(){
   const reader=el("learningDocumentReader");
   if(document.fullscreenElement===reader)void document.exitFullscreen?.();
   fullscreenFallback=false;
+  fullscreenSnapshot=null;
   reader.classList.remove("is-fullscreen");
   reader.classList.add("hidden");
   reader.setAttribute("aria-hidden","true");
@@ -962,7 +988,7 @@ window.ArborDocumentReader=Object.freeze({
     fitMode,
     effectiveFitMode:effectiveFitMode(),
     flowMode,
-    fullscreen:Boolean(document.fullscreenElement===el("learningDocumentReader")||fullscreenFallback),
+    fullscreen:nativeFullscreenActive(),
     pdfLoaded:Boolean(pdfDoc)
   })
 });
