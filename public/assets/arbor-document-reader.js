@@ -512,9 +512,9 @@ async function buildOutline(){
   list.appendChild(fragment);
 }
 
-async function renderThumbnail(pageNo,canvas){
-  if(!pdfDoc||canvas.dataset.rendered==="true")return;
-  canvas.dataset.rendered="loading";
+async function renderThumbnail(pageNo,host){
+  if(!pdfDoc||host.dataset.rendered==="true"||host.dataset.rendered==="loading")return;
+  host.dataset.rendered="loading";
   try{
     const page=await pdfDoc.getPage(pageNo);
     const base=page.getViewport({scale:1});
@@ -522,14 +522,18 @@ async function renderThumbnail(pageNo,canvas){
     const scale=cssWidth/base.width;
     const dpr=Math.max(1,Math.min(1.5,Number(window.devicePixelRatio)||1));
     const viewport=page.getViewport({scale:scale*dpr});
+    const canvas=document.createElement("canvas");
+    canvas.setAttribute("aria-hidden","true");
     canvas.width=Math.ceil(viewport.width);
     canvas.height=Math.ceil(viewport.height);
     canvas.style.width=cssWidth+"px";
     canvas.style.height=Math.round(base.height*scale)+"px";
     await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;
-    canvas.dataset.rendered="true";
+    if(!host.isConnected)return;
+    host.replaceChildren(canvas);
+    host.dataset.rendered="true";
   }catch{
-    canvas.dataset.rendered="error";
+    host.dataset.rendered="error";
   }
 }
 
@@ -545,12 +549,14 @@ function buildPageList(){
     button.className="learning-document-page-thumb";
     button.dataset.documentPage=String(page);
     button.setAttribute("aria-label","Buka halaman "+page);
-    const canvas=document.createElement("canvas");
-    canvas.dataset.thumbnailPage=String(page);
-    canvas.setAttribute("aria-hidden","true");
+    const host=document.createElement("span");
+    host.className="learning-document-page-thumb-preview";
+    host.dataset.thumbnailPage=String(page);
+    host.setAttribute("aria-hidden","true");
     const label=document.createElement("span");
+    label.className="learning-document-page-thumb-label";
     label.textContent=String(page);
-    button.append(canvas,label);
+    button.append(host,label);
     button.addEventListener("click",()=>void render(page));
     fragment.appendChild(button);
   }
@@ -559,15 +565,15 @@ function buildPageList(){
     thumbnailObserver=new IntersectionObserver(entries=>{
       for(const entry of entries){
         if(!entry.isIntersecting)continue;
-        const canvas=entry.target;
-        thumbnailObserver.unobserve(canvas);
-        void renderThumbnail(Number(canvas.dataset.thumbnailPage),canvas);
+        const host=entry.target;
+        thumbnailObserver.unobserve(host);
+        void renderThumbnail(Number(host.dataset.thumbnailPage),host);
       }
     },{root:list,rootMargin:"180px"});
-    list.querySelectorAll("canvas[data-thumbnail-page]").forEach(canvas=>thumbnailObserver.observe(canvas));
+    list.querySelectorAll("[data-thumbnail-page]").forEach(host=>thumbnailObserver.observe(host));
   }else{
-    list.querySelectorAll("canvas[data-thumbnail-page]").forEach((canvas,index)=>{
-      if(index<12)void renderThumbnail(Number(canvas.dataset.thumbnailPage),canvas);
+    list.querySelectorAll("[data-thumbnail-page]").forEach((host,index)=>{
+      if(index<12)void renderThumbnail(Number(host.dataset.thumbnailPage),host);
     });
   }
 }
