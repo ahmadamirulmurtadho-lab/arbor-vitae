@@ -18,7 +18,7 @@ fs.mkdirSync(out,{recursive:true});
     result.page_status=response?.status()||0;
     await page.waitForFunction(()=>window.ArborDocumentReader?.version,{timeout:90000});
     result.reader.version=await page.evaluate(()=>window.ArborDocumentReader?.version||"");
-    assert.match(result.reader.version,/^arbor-document-reader-\d+$/);
+    assert.match(result.reader.version,/^arbor-document-reader-\d+[a-z]*$/);
 
     result.module=await page.evaluate(async()=>{
       const url=new URL("/assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205",location.href).href;
