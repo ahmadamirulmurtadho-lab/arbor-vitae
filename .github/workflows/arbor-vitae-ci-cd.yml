@@ -134,11 +134,16 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
 
+      - name: Production PDF.js browser probe
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/PRODUCTION_PDFJS_BROWSER_PROBE_026A.cjs
+
       - name: Preserve Learning browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: learning-companion-017-browser
+          name: learning-companion-017-browser-and-production-pdfjs-probe
           path: qa-local/
           if-no-files-found: ignore
 
