@@ -134,7 +134,14 @@ const records=[];
         assert.equal(await page.locator('#'+panel+' h2').evaluate(n=>n===document.activeElement),true);
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
-      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');await page.locator('#learningOpenDocumentReaderButton').click();await visible('learningDocumentReader');assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);await page.locator('#learningDocumentReaderClose').click();assert.equal(await page.locator('#learningDocumentReader').isHidden(),true);record('Encephalon PDF Reader opens without eager PDF/OCR load');await home();
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');await page.locator('#learningOpenDocumentReaderButton').click();await visible('learningDocumentReader');
+      assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);
+      const readerStage=page.locator('#learningDocumentStage');const stageClosed=await readerStage.boundingBox();assert.ok(stageClosed);assert.equal(await readerStage.evaluate(n=>getComputedStyle(n).placeItems),'center');
+      await page.locator('#learningDocumentSidebarToggle').click();await visible('learningDocumentSidebar');const stageOpen=await readerStage.boundingBox();assert.ok(stageOpen);
+      for(const key of ['x','y','width','height'])assert.ok(Math.abs(stageClosed[key]-stageOpen[key])<1.5,'Reader stage must not move/resize when navigation opens: '+key);
+      await page.locator('#learningDocumentSidebarClose').click();assert.equal(await page.locator('#learningDocumentSidebar').isHidden(),true);const stageReclosed=await readerStage.boundingBox();assert.ok(stageReclosed);
+      for(const key of ['x','y','width','height'])assert.ok(Math.abs(stageClosed[key]-stageReclosed[key])<1.5,'Reader stage must remain stable after navigation closes: '+key);
+      await page.locator('#learningDocumentReaderClose').click();assert.equal(await page.locator('#learningDocumentReader').isHidden(),true);record('Encephalon PDF Reader opens lazily; centered stage remains stable while navigation overlays');await home();
       await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
       await home();await page.locator('#learningMenuEncephalon').focus();
       await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard focus and Enter activation');
