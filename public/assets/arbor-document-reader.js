@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-028";
+const VERSION="arbor-document-reader-028b";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
@@ -34,6 +34,9 @@ let wheelLockedUntil=0;
 let zoomRenderTimer=0;
 let fullscreenFallback=false;
 let fullscreenSnapshot=null;
+let fullscreenRestoreToken=0;
+let fullscreenResizeGuardUntil=0;
+let resizeRenderTimer=0;
 let activePointers=new Map();
 let pointerGesture=null;
 let pinchGesture=null;
@@ -626,23 +629,34 @@ function captureFullscreenSnapshot(){
   };
 }
 
-function restoreFullscreenSnapshot(){
+async function restoreFullscreenSnapshot(){
   const snapshot=fullscreenSnapshot;
   fullscreenSnapshot=null;
   if(!snapshot||!pdfDoc)return;
+  const token=++fullscreenRestoreToken;
+  fullscreenResizeGuardUntil=performance.now()+520;
+  clearTimeout(resizeRenderTimer);
   pageNumber=snapshot.pageNumber;
   zoom=snapshot.zoom;
   fitMode=snapshot.fitMode;
   flowMode=snapshot.flowMode;
   applyPreferenceControls();
-  void render(pageNumber,{preserveScroll:false}).then(()=>{
-    requestAnimationFrame(()=>restoreStagePosition(snapshot.stagePosition));
-  });
+
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  if(token!==fullscreenRestoreToken)return;
+  await render(pageNumber,{preserveScroll:false});
+  if(token!==fullscreenRestoreToken)return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(token!==fullscreenRestoreToken)return;
+    restoreStagePosition(snapshot.stagePosition);
+    fullscreenResizeGuardUntil=performance.now()+180;
+  }));
 }
 
 function updateFullscreenUi(){
   const reader=el("learningDocumentReader");
   const active=nativeFullscreenActive();
+  const wasActive=Boolean(reader?.classList.contains("is-fullscreen"));
   reader?.classList.toggle("is-fullscreen",active);
   const button=el("learningDocumentFullscreen");
   if(button){
@@ -650,16 +664,22 @@ function updateFullscreenUi(){
     button.setAttribute("aria-pressed",String(active));
   }
   if(!active&&fullscreenSnapshot){
-    restoreFullscreenSnapshot();
+    void restoreFullscreenSnapshot();
     return;
   }
-  if(active&&pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
+  if(active&&!wasActive&&pdfDoc&&fitMode!=="actual"){
+    fullscreenResizeGuardUntil=performance.now()+420;
+    clearTimeout(resizeRenderTimer);
+    setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
+  }
 }
 
 async function toggleFullscreen(){
   const reader=el("learningDocumentReader");
   if(!reader)return;
   if(nativeFullscreenActive()){
+    fullscreenResizeGuardUntil=performance.now()+520;
+    clearTimeout(resizeRenderTimer);
     await document.exitFullscreen?.();
     return;
   }
@@ -668,12 +688,15 @@ async function toggleFullscreen(){
     return;
   }
   captureFullscreenSnapshot();
+  fullscreenResizeGuardUntil=performance.now()+420;
+  clearTimeout(resizeRenderTimer);
   try{
     await reader.requestFullscreen({navigationUI:"hide"});
     if(!nativeFullscreenActive())throw Error("FULLSCREEN_NOT_ACTIVE");
     updateFullscreenUi();
   }catch{
     fullscreenSnapshot=null;
+    fullscreenResizeGuardUntil=0;
     reader.classList.remove("is-fullscreen");
     status("Layar penuh ditolak browser. Tampilan normal dipertahankan.","error");
   }
@@ -961,11 +984,13 @@ function init(){
   document.addEventListener("fullscreenchange",updateFullscreenUi);
 
   if("ResizeObserver" in window&&stage){
-    let resizeTimer=0;
     resizeObserver=new ResizeObserver(()=>{
-      clearTimeout(resizeTimer);
-      if(!pdfDoc||fitMode==="actual")return;
-      resizeTimer=setTimeout(()=>void render(pageNumber,{preserveScroll:true}),120);
+      clearTimeout(resizeRenderTimer);
+      if(!pdfDoc||fitMode==="actual"||performance.now()<fullscreenResizeGuardUntil)return;
+      resizeRenderTimer=setTimeout(()=>{
+        if(performance.now()<fullscreenResizeGuardUntil)return;
+        void render(pageNumber,{preserveScroll:true});
+      },120);
     });
     resizeObserver.observe(stage);
   }
