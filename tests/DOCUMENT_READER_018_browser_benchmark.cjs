@@ -36,7 +36,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
   try{
     const generator=await browser.newPage({viewport:{width:1200,height:1600}});
     const textPdf=path.join(out,"document-reader-018-text-fixture.pdf");
-    await generator.setContent("<!doctype html><html><body style='font-family:Arial,sans-serif;padding:48px'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Arbor Vitae native text extraction fixture.</p></body></html>");
+    await generator.setContent("<!doctype html><html><head><style>body{margin:0;font-family:Arial,sans-serif}.page{box-sizing:border-box;min-height:1080px;padding:64px;page-break-after:always}.page:last-child{page-break-after:auto}</style></head><body><section class='page'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Arbor Vitae native text extraction fixture.</p></section><section class='page'><h1>Reader interaction page two</h1><p>Vertical wheel navigation fixture.</p></section><section class='page'><h1>Reader interaction page three</h1><p>Page jump and flow mode fixture.</p></section></body></html>");
     await generator.pdf({path:textPdf,format:"A4",printBackground:true});
 
     const scanPdf=path.join(out,"document-reader-018-scan-fixture.pdf");
@@ -90,6 +90,37 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     result.text_pdf.extract_ms=Date.now()-started;
     result.text_pdf.native_text=await page.locator("#learningDocumentTextOutput").textContent();
     assert.match(result.text_pdf.native_text,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
+
+    result.text_pdf.page_count=await page.evaluate(()=>window.ArborDocumentReader?.getState?.().pageCount||0);
+    assert.ok(result.text_pdf.page_count>=3);
+
+    await page.locator("#learningDocumentSidebarToggle").click();
+    await page.locator("#learningDocumentSidebar").waitFor({state:"visible"});
+    result.text_pdf.sidebar_pages=await page.locator("#learningDocumentPageList [data-document-page]").count();
+    assert.equal(result.text_pdf.sidebar_pages,result.text_pdf.page_count);
+
+    await page.locator("#learningDocumentFitMode").selectOption("width");
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().fitMode==="width");
+    assert.equal(await page.evaluate(()=>window.ArborDocumentReader.getState().effectiveFitMode),"width");
+
+    await page.locator("#learningDocumentFlowMode").selectOption("horizontal");
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().flowMode==="horizontal");
+
+    await page.locator("#learningDocumentPageInput").fill("3");
+    await page.locator("#learningDocumentPageInput").press("Enter");
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===3);
+
+    await page.locator("#learningDocumentFlowMode").selectOption("vertical");
+    await page.locator("#learningDocumentFitMode").selectOption("page");
+    await page.locator("#learningDocumentPageInput").fill("1");
+    await page.locator("#learningDocumentPageInput").press("Enter");
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===1);
+    await page.waitForTimeout(250);
+    await page.locator("#learningDocumentStage").evaluate(node=>node.dispatchEvent(new WheelEvent("wheel",{deltaY:120,bubbles:true,cancelable:true})));
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===2);
+    result.text_pdf.interaction_state=await page.evaluate(()=>window.ArborDocumentReader.getState());
+    assert.equal(result.text_pdf.interaction_state.flowMode,"vertical");
+    assert.equal(result.text_pdf.interaction_state.fitMode,"page");
 
     started=Date.now();
     await page.locator("#learningDocumentUrlInput").fill("https://drive.google.com/file/d/1ArborVitaeDriveFixture00018/view?usp=sharing");
