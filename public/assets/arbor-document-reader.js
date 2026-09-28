@@ -1,1 +1,963 @@
-(()=>{"use strict";const VERSION="arbor-document-reader-026";const PDFJS_VERSION="5.6.205";const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";const MAX_LOCAL_BYTES=100*1024*1024;const el=id=>document.getElementById(id);let pdfjsPromise=null;let tesseractPromise=null;let pdfDoc=null;let pageNumber=1;let zoom=1;let renderTask=null;let localUrl="";let localFileName="";let downloadUrl="";let sourceMode="none";function status(text,kind=""){const node=el("learningDocumentStatus");if(!node)return;node.textContent=String(text||"");if(kind)node.dataset.kind=kind;else delete node.dataset.kind;}function drive(url){if(!["drive.google.com","docs.google.com"].includes(url.hostname.toLowerCase()))return null;const match=url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);const fileId=match?.[1]||url.searchParams.get("id")||"";if(!/^[A-Za-z0-9_-]{10,200}$/.test(fileId))return null;return {fileId,preview:"https://drive.google.com/file/d/"+fileId+"/preview",download:"https://drive.google.com/uc?export=download&id="+encodeURIComponent(fileId)};}function normalizeRemote(value){let url;try{url=new URL(String(value||"").trim());}catch{return null;}if(url.protocol!=="https:"||url.username||url.password)return null;const googleDrive=drive(url);const likelyPdf=/\.pdf$/i.test(url.pathname)||/(?:^|[?&])(format|type)=pdf(?:&|$)/i.test(url.search);return googleDrive? {kind:"drive",fileId:googleDrive.fileId,preview:googleDrive.preview,download:googleDrive.download,url:url.toString(),frameSafe:true}: {kind:"direct",preview:url.toString(),download:url.toString(),url:url.toString(),frameSafe:likelyPdf};}async function pdfjs(){if(pdfjsPromise)return pdfjsPromise;status("Memuat mesin PDF…","working");pdfjsPromise=import(PDFJS_MODULE_URL).then(module=>{if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;return module;}).catch(error=>{pdfjsPromise=null;throw error;});return pdfjsPromise;}async function tess(){if(window.Tesseract?.recognize)return window.Tesseract;if(tesseractPromise)return tesseractPromise;status("Memuat OCR lokal…","working");tesseractPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=TESSERACT_SCRIPT_URL;script.async=true;script.crossOrigin="anonymous";script.referrerPolicy="no-referrer";script.onload=()=>window.Tesseract?.recognize?resolve(window.Tesseract):reject(Error("TESSERACT_INVALID_RUNTIME"));script.onerror=()=>reject(Error("TESSERACT_LOAD_FAILED"));document.head.appendChild(script);}).catch(error=>{tesseractPromise=null;throw error;});return tesseractPromise;}function reset(){renderTask?.cancel?.();renderTask=null;pdfDoc?.destroy?.();pdfDoc=null;pageNumber=1;zoom=1;sourceMode="none";downloadUrl="";localFileName="";if(localUrl){URL.revokeObjectURL(localUrl);localUrl="";}const canvas=el("learningDocumentCanvas");const frameNode=el("learningDocumentFrame");const placeholder=el("learningDocumentPlaceholder");if(canvas)canvas.hidden=true;if(frameNode){frameNode.hidden=true;frameNode.removeAttribute("src");}if(placeholder)placeholder.hidden=false;el("learningDocumentPageInput").value="1";el("learningDocumentPageCount").textContent="/ 0";el("learningDocumentZoomValue").textContent="100%";el("learningDocumentDownload").disabled=true;el("learningDocumentTextPanel").classList.add("hidden");el("learningDocumentTextOutput").textContent="";}async function render(next=pageNumber){if(!pdfDoc)return;pageNumber=Math.max(1,Math.min(pdfDoc.numPages,Number(next)||1));const page=await pdfDoc.getPage(pageNumber);const viewport=page.getViewport({scale:Math.max(.6,Math.min(3.2,1.25*zoom))});const canvas=el("learningDocumentCanvas");const context=canvas.getContext("2d",{alpha:false});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.hidden=false;el("learningDocumentFrame").hidden=true;el("learningDocumentPlaceholder").hidden=true;renderTask?.cancel?.();renderTask=page.render({canvasContext:context,viewport});await renderTask.promise.catch(error=>{if(error?.name!=="RenderingCancelledException")throw error;});renderTask=null;el("learningDocumentPageInput").value=String(pageNumber);el("learningDocumentPageCount").textContent="/ "+pdfDoc.numPages;el("learningDocumentZoomValue").textContent=Math.round(zoom*100)+"%";status("Halaman "+pageNumber+" dari "+pdfDoc.numPages+" siap.");}async function openPdfBytes(bytes,{mode="pdfjs",readyMessage=""}={}){if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error("PDF_BYTES_EMPTY");const module=await pdfjs();pdfDoc=await module.getDocument({data:new Uint8Array(bytes)}).promise;sourceMode=mode;el("learningDocumentDownload").disabled=false;await render(1);if(readyMessage)status(readyMessage);}async function local(file){if(!file)return;if(file.size>MAX_LOCAL_BYTES){status("PDF melebihi 100 MB.","error");return;}reset();localUrl=URL.createObjectURL(file);localFileName=String(file.name||"arbor-vitae-document.pdf").replace(/[\\/:*?"<>|]+/g,"_").slice(0,160)||"arbor-vitae-document.pdf";downloadUrl=localUrl;try{await openPdfBytes(await file.arrayBuffer(),{mode:"pdfjs",readyMessage:(file.name||"PDF")+" dibuka lokal; tidak diunggah ke backend Arbor Vitae."});}catch(error){reset();status("PDF gagal dibuka: "+String(error?.message||error),"error");}}function frame(source,message){reset();sourceMode=source.kind;downloadUrl=source.download;const frameNode=el("learningDocumentFrame");frameNode.src=source.preview;frameNode.hidden=false;el("learningDocumentPlaceholder").hidden=true;el("learningDocumentDownload").disabled=false;status(message);}async function openDrive(source){reset();downloadUrl=source.download;el("learningDocumentDownload").disabled=false;try{const requestDrive=window.ACMS_APP_BRIDGE?.requestLearningDocumentDrive;if(typeof requestDrive!=="function")throw Error("DRIVE_BRIDGE_UNAVAILABLE");status("Mengambil PDF Google Drive untuk reader Arbor Vitae…","working");const bytes=await requestDrive(source.fileId);downloadUrl=source.download;await openPdfBytes(bytes,{mode:"drive-pdfjs",readyMessage:"Google Drive dibuka langsung di Arbor Vitae. Ekstraksi teks dan OCR halaman tersedia."});}catch(error){const reason=String(error?.message||"").replace(/\\s+/g," ").trim().slice(0,180);frame(source,"Rendering langsung Google Drive belum tersedia"+(reason?": "+reason:"")+"; beralih ke preview tertanam. Tombol Unduh tetap dapat digunakan.");}}async function remote(raw){const source=normalizeRemote(raw);if(!source){status("Gunakan tautan HTTPS tanpa kredensial.","error");return;}if(source.kind==="drive"){await openDrive(source);return;}reset();try{const module=await pdfjs();pdfDoc=await module.getDocument({url:source.url,withCredentials:false}).promise;sourceMode="pdfjs";downloadUrl=source.download;el("learningDocumentDownload").disabled=false;await render(1);}catch{downloadUrl=source.download;el("learningDocumentDownload").disabled=false;if(source.frameSafe)frame(source,"Server tidak mengizinkan rendering langsung; beralih ke preview PDF browser.");else status("Tautan tidak dapat diverifikasi sebagai PDF untuk preview tertanam. Gunakan Unduh untuk membukanya di luar reader.","error");}}async function extract(){if(!pdfDoc){status("Ekstraksi teks hanya tersedia untuk PDF yang dirender langsung.","error");return;}try{const page=await pdfDoc.getPage(pageNumber);const content=await page.getTextContent();const text=(content.items||[]).map(item=>String(item?.str||"")).filter(Boolean).join(" ").replace(/\s+/g," ").trim();el("learningDocumentTextOutput").textContent=text||"[Text layer kosong; gunakan OCR halaman.]";el("learningDocumentTextPanel").classList.remove("hidden");status(text?"Teks native berhasil diekstrak.":"Text layer kosong; OCR disarankan.");}catch(error){status("Ekstraksi teks gagal: "+String(error?.message||error),"error");}}async function ocr(){const canvas=el("learningDocumentCanvas");if(!pdfDoc||canvas.hidden){status("OCR lokal memerlukan halaman PDF yang dirender di canvas.","error");return;}try{const Tesseract=await tess();const result=await Tesseract.recognize(canvas,"eng+ind",{logger:event=>{if(event?.status&&Number.isFinite(event.progress)){status("OCR: "+event.status+" "+Math.round(event.progress*100)+"%","working");}}});const text=String(result?.data?.text||"").trim();el("learningDocumentTextOutput").textContent=text||"[OCR tidak menemukan teks.]";el("learningDocumentTextPanel").classList.remove("hidden");status(text?"OCR halaman selesai di perangkat.":"OCR selesai tanpa teks.");}catch(error){status("OCR gagal: "+String(error?.message||error),"error");}}function open(){el("learningDocumentReader").classList.remove("hidden");el("learningDocumentReader").setAttribute("aria-hidden","false");el("learningDocumentFileInput")?.focus({preventScroll:true});}function close(){el("learningDocumentReader").classList.add("hidden");el("learningDocumentReader").setAttribute("aria-hidden","true");reset();status("Pilih PDF lokal atau masukkan tautan HTTPS.");el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});}function init(){if(!el("learningDocumentReader"))return;reset();el("learningOpenDocumentReaderButton")?.addEventListener("click",open);el("learningDocumentReaderClose")?.addEventListener("click",close);el("learningDocumentFileInput")?.addEventListener("change",event=>{const file=event.target.files?.[0];if(file)void local(file);event.target.value="";});el("learningDocumentOpenUrlButton")?.addEventListener("click",()=>void remote(el("learningDocumentUrlInput")?.value));el("learningDocumentPrevPage")?.addEventListener("click",()=>void render(pageNumber-1));el("learningDocumentNextPage")?.addEventListener("click",()=>void render(pageNumber+1));el("learningDocumentPageInput")?.addEventListener("change",event=>void render(event.target.value));el("learningDocumentZoomOut")?.addEventListener("click",()=>{zoom=Math.max(.6,Math.round((zoom-.1)*10)/10);void render();});el("learningDocumentZoomIn")?.addEventListener("click",()=>{zoom=Math.min(2.4,Math.round((zoom+.1)*10)/10);void render();});el("learningDocumentExtractText")?.addEventListener("click",()=>void extract());el("learningDocumentOcrPage")?.addEventListener("click",()=>void ocr());el("learningDocumentDownload")?.addEventListener("click",()=>{if(!downloadUrl)return;const anchor=document.createElement("a");anchor.href=downloadUrl;anchor.target="_blank";anchor.rel="noopener noreferrer";if(localUrl&&downloadUrl===localUrl)anchor.download=localFileName||"arbor-vitae-document.pdf";document.body.appendChild(anchor);anchor.click();anchor.remove();});el("learningDocumentCopyText")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(el("learningDocumentTextOutput")?.textContent||"");status("Teks disalin.");}catch{status("Penyalinan otomatis ditolak browser.","error");}});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!el("learningDocumentReader").classList.contains("hidden")){event.preventDefault();close();}});}document.readyState==="loading"? document.addEventListener("DOMContentLoaded",init,{once:true}): init();window.ArborDocumentReader=Object.freeze({version:VERSION,open,close,normalizeRemote,getState:()=>Object.freeze({sourceMode,pageNumber,pageCount:Number(pdfDoc?.numPages||0),zoom,pdfLoaded:Boolean(pdfDoc)})});})();
+(()=>{
+"use strict";
+
+const VERSION="arbor-document-reader-027";
+const PDFJS_VERSION="5.6.205";
+const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
+const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
+const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
+const MAX_LOCAL_BYTES=100*1024*1024;
+const MAX_CANVAS_PIXELS=18_000_000;
+const PREF_KEY="arbor-vitae.document-reader.027";
+const FIT_MODES=new Set(["auto","width","page","actual"]);
+const FLOW_MODES=new Set(["vertical","horizontal"]);
+const el=id=>document.getElementById(id);
+
+let pdfjsPromise=null;
+let tesseractPromise=null;
+let pdfDoc=null;
+let pageNumber=1;
+let zoom=1;
+let renderTask=null;
+let renderSerial=0;
+let localUrl="";
+let localFileName="";
+let downloadUrl="";
+let sourceMode="none";
+let fitMode="auto";
+let flowMode="vertical";
+let thumbnailObserver=null;
+let resizeObserver=null;
+let wheelAccumulator=0;
+let wheelResetTimer=0;
+let wheelLockedUntil=0;
+let zoomRenderTimer=0;
+let fullscreenFallback=false;
+let activePointers=new Map();
+let pointerGesture=null;
+let pinchGesture=null;
+
+function status(text,kind=""){
+  const node=el("learningDocumentStatus");
+  if(!node)return;
+  node.textContent=String(text||"");
+  if(kind)node.dataset.kind=kind;
+  else delete node.dataset.kind;
+}
+
+function readPreferences(){
+  try{
+    const value=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");
+    if(FIT_MODES.has(value.fitMode))fitMode=value.fitMode;
+    if(FLOW_MODES.has(value.flowMode))flowMode=value.flowMode;
+  }catch{}
+}
+
+function savePreferences(){
+  try{localStorage.setItem(PREF_KEY,JSON.stringify({fitMode,flowMode}));}catch{}
+}
+
+function applyPreferenceControls(){
+  const fit=el("learningDocumentFitMode");
+  const flow=el("learningDocumentFlowMode");
+  if(fit)fit.value=fitMode;
+  if(flow)flow.value=flowMode;
+  const stage=el("learningDocumentStage");
+  if(stage){
+    stage.dataset.flow=flowMode;
+    stage.setAttribute("aria-label","Halaman PDF, mode "+(flowMode==="vertical"?"vertikal":"horizontal"));
+  }
+}
+
+function drive(url){
+  if(!["drive.google.com","docs.google.com"].includes(url.hostname.toLowerCase()))return null;
+  const match=url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/);
+  const fileId=match?.[1]||url.searchParams.get("id")||"";
+  if(!/^[A-Za-z0-9_-]{10,200}$/.test(fileId))return null;
+  return {
+    fileId,
+    preview:"https://drive.google.com/file/d/"+fileId+"/preview",
+    download:"https://drive.google.com/uc?export=download&id="+encodeURIComponent(fileId)
+  };
+}
+
+function normalizeRemote(value){
+  let url;
+  try{url=new URL(String(value||"").trim());}catch{return null;}
+  if(url.protocol!=="https:"||url.username||url.password)return null;
+  const googleDrive=drive(url);
+  const likelyPdf=/\.pdf$/i.test(url.pathname)||/(?:^|[?&])(format|type)=pdf(?:&|$)/i.test(url.search);
+  return googleDrive
+    ? {kind:"drive",fileId:googleDrive.fileId,preview:googleDrive.preview,download:googleDrive.download,url:url.toString(),frameSafe:true}
+    : {kind:"direct",preview:url.toString(),download:url.toString(),url:url.toString(),frameSafe:likelyPdf};
+}
+
+async function pdfjs(){
+  if(pdfjsPromise)return pdfjsPromise;
+  status("Memuat mesin PDF…","working");
+  pdfjsPromise=import(PDFJS_MODULE_URL).then(module=>{
+    if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
+    module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
+    return module;
+  }).catch(error=>{
+    pdfjsPromise=null;
+    throw error;
+  });
+  return pdfjsPromise;
+}
+
+async function tess(){
+  if(window.Tesseract?.recognize)return window.Tesseract;
+  if(tesseractPromise)return tesseractPromise;
+  status("Memuat OCR lokal…","working");
+  tesseractPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=TESSERACT_SCRIPT_URL;
+    script.async=true;
+    script.crossOrigin="anonymous";
+    script.referrerPolicy="no-referrer";
+    script.onload=()=>window.Tesseract?.recognize?resolve(window.Tesseract):reject(Error("TESSERACT_INVALID_RUNTIME"));
+    script.onerror=()=>reject(Error("TESSERACT_LOAD_FAILED"));
+    document.head.appendChild(script);
+  }).catch(error=>{
+    tesseractPromise=null;
+    throw error;
+  });
+  return tesseractPromise;
+}
+
+function destroyThumbnails(){
+  thumbnailObserver?.disconnect?.();
+  thumbnailObserver=null;
+  const outline=el("learningDocumentOutlineList");
+  const pages=el("learningDocumentPageList");
+  if(outline)outline.replaceChildren();
+  if(pages)pages.replaceChildren();
+}
+
+function reset(){
+  renderSerial++;
+  renderTask?.cancel?.();
+  renderTask=null;
+  destroyThumbnails();
+  pdfDoc?.destroy?.();
+  pdfDoc=null;
+  pageNumber=1;
+  zoom=1;
+  sourceMode="none";
+  downloadUrl="";
+  localFileName="";
+  activePointers.clear();
+  pointerGesture=null;
+  pinchGesture=null;
+  clearTimeout(zoomRenderTimer);
+  zoomRenderTimer=0;
+  if(localUrl){
+    URL.revokeObjectURL(localUrl);
+    localUrl="";
+  }
+  const canvas=el("learningDocumentCanvas");
+  const frameNode=el("learningDocumentFrame");
+  const placeholder=el("learningDocumentPlaceholder");
+  if(canvas){
+    canvas.hidden=true;
+    canvas.style.removeProperty("width");
+    canvas.style.removeProperty("height");
+    canvas.style.removeProperty("transform");
+  }
+  if(frameNode){
+    frameNode.hidden=true;
+    frameNode.removeAttribute("src");
+  }
+  if(placeholder)placeholder.hidden=false;
+  if(el("learningDocumentPageInput"))el("learningDocumentPageInput").value="1";
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari 0";
+  if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent="100%";
+  if(el("learningDocumentDownload"))el("learningDocumentDownload").disabled=true;
+  el("learningDocumentTextPanel")?.classList.add("hidden");
+  if(el("learningDocumentTextOutput"))el("learningDocumentTextOutput").textContent="";
+  el("learningDocumentSidebar")?.classList.add("hidden");
+  el("learningDocumentSidebarToggle")?.setAttribute("aria-expanded","false");
+}
+
+function isMobileLayout(){
+  return window.matchMedia?.("(max-width: 720px)")?.matches??false;
+}
+
+function effectiveFitMode(){
+  if(fitMode!=="auto")return fitMode;
+  return isMobileLayout()?"width":"page";
+}
+
+function clampZoom(value){
+  return Math.max(.5,Math.min(4,Number(value)||1));
+}
+
+function stageInnerSize(){
+  const stage=el("learningDocumentStage");
+  if(!stage)return {width:800,height:900};
+  const styles=getComputedStyle(stage);
+  const padX=(parseFloat(styles.paddingLeft)||0)+(parseFloat(styles.paddingRight)||0);
+  const padY=(parseFloat(styles.paddingTop)||0)+(parseFloat(styles.paddingBottom)||0);
+  return {
+    width:Math.max(160,stage.clientWidth-padX-4),
+    height:Math.max(180,stage.clientHeight-padY-4)
+  };
+}
+
+function computeCssScale(page){
+  const base=page.getViewport({scale:1});
+  const mode=effectiveFitMode();
+  const available=stageInnerSize();
+  let scale=1.25;
+  if(mode==="width")scale=available.width/base.width;
+  else if(mode==="page")scale=Math.min(available.width/base.width,available.height/base.height);
+  else if(mode==="actual")scale=1.25;
+  return Math.max(.25,Math.min(6,scale*zoom));
+}
+
+function renderDpr(cssViewport){
+  const native=Math.max(1,Math.min(2,Number(window.devicePixelRatio)||1));
+  const pixels=Math.max(1,cssViewport.width*cssViewport.height);
+  return Math.max(1,Math.min(native,Math.sqrt(MAX_CANVAS_PIXELS/pixels)));
+}
+
+function updateCurrentPageUi(){
+  const pageInput=el("learningDocumentPageInput");
+  if(pageInput){
+    pageInput.value=String(pageNumber);
+    pageInput.max=String(pdfDoc?.numPages||1);
+  }
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+Number(pdfDoc?.numPages||0);
+  if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(zoom*100)+"%";
+  document.querySelectorAll("[data-document-page]").forEach(node=>{
+    const active=Number(node.dataset.documentPage)===pageNumber;
+    node.classList.toggle("active",active);
+    if(active)node.setAttribute("aria-current","page");
+    else node.removeAttribute("aria-current");
+  });
+}
+
+function restoreStagePosition(snapshot){
+  const stage=el("learningDocumentStage");
+  if(!stage||!snapshot)return;
+  const maxX=Math.max(0,stage.scrollWidth-stage.clientWidth);
+  const maxY=Math.max(0,stage.scrollHeight-stage.clientHeight);
+  stage.scrollLeft=Math.round(maxX*snapshot.x);
+  stage.scrollTop=Math.round(maxY*snapshot.y);
+}
+
+function snapshotStagePosition(){
+  const stage=el("learningDocumentStage");
+  if(!stage)return {x:0,y:0};
+  const maxX=Math.max(1,stage.scrollWidth-stage.clientWidth);
+  const maxY=Math.max(1,stage.scrollHeight-stage.clientHeight);
+  return {x:stage.scrollLeft/maxX,y:stage.scrollTop/maxY};
+}
+
+async function render(next=pageNumber,{preserveScroll=false,edge="start"}={}){
+  if(!pdfDoc)return;
+  const serial=++renderSerial;
+  pageNumber=Math.max(1,Math.min(pdfDoc.numPages,Number(next)||1));
+  const stage=el("learningDocumentStage");
+  const position=preserveScroll?snapshotStagePosition():null;
+  const page=await pdfDoc.getPage(pageNumber);
+  if(serial!==renderSerial)return;
+
+  const cssScale=computeCssScale(page);
+  const cssViewport=page.getViewport({scale:cssScale});
+  const dpr=renderDpr(cssViewport);
+  const renderViewport=page.getViewport({scale:cssScale*dpr});
+  const canvas=el("learningDocumentCanvas");
+  const context=canvas.getContext("2d",{alpha:false});
+
+  canvas.width=Math.max(1,Math.ceil(renderViewport.width));
+  canvas.height=Math.max(1,Math.ceil(renderViewport.height));
+  canvas.style.width=Math.ceil(cssViewport.width)+"px";
+  canvas.style.height=Math.ceil(cssViewport.height)+"px";
+  canvas.style.removeProperty("transform");
+  canvas.hidden=false;
+  el("learningDocumentFrame").hidden=true;
+  el("learningDocumentPlaceholder").hidden=true;
+
+  renderTask?.cancel?.();
+  renderTask=page.render({canvasContext:context,viewport:renderViewport});
+  try{
+    await renderTask.promise;
+  }catch(error){
+    if(error?.name!=="RenderingCancelledException")throw error;
+  }finally{
+    if(serial===renderSerial)renderTask=null;
+  }
+  if(serial!==renderSerial)return;
+
+  updateCurrentPageUi();
+  requestAnimationFrame(()=>{
+    if(preserveScroll)restoreStagePosition(position);
+    else if(stage){
+      if(edge==="end"){
+        stage.scrollTop=Math.max(0,stage.scrollHeight-stage.clientHeight);
+        stage.scrollLeft=Math.max(0,stage.scrollWidth-stage.clientWidth);
+      }else{
+        stage.scrollTop=0;
+        stage.scrollLeft=0;
+      }
+    }
+  });
+  status("Halaman "+pageNumber+" dari "+pdfDoc.numPages+" siap.");
+}
+
+async function navigate(delta,{edge="start"}={}){
+  if(!pdfDoc)return;
+  const next=Math.max(1,Math.min(pdfDoc.numPages,pageNumber+delta));
+  if(next===pageNumber)return;
+  await render(next,{preserveScroll:false,edge});
+}
+
+function setZoom(value,{defer=false,preserveScroll=true}={}){
+  zoom=clampZoom(value);
+  updateCurrentPageUi();
+  const canvas=el("learningDocumentCanvas");
+  if(canvas&&!canvas.hidden)canvas.style.removeProperty("transform");
+  clearTimeout(zoomRenderTimer);
+  if(!pdfDoc)return;
+  if(defer){
+    zoomRenderTimer=setTimeout(()=>void render(pageNumber,{preserveScroll}),110);
+  }else{
+    void render(pageNumber,{preserveScroll});
+  }
+}
+
+async function openPdfBytes(bytes,{mode="pdfjs",readyMessage=""}={}){
+  if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error("PDF_BYTES_EMPTY");
+  const module=await pdfjs();
+  pdfDoc=await module.getDocument({data:new Uint8Array(bytes)}).promise;
+  sourceMode=mode;
+  el("learningDocumentDownload").disabled=false;
+  await prepareDocumentNavigation();
+  await render(1);
+  if(readyMessage)status(readyMessage);
+}
+
+async function local(file){
+  if(!file)return;
+  if(file.size>MAX_LOCAL_BYTES){
+    status("PDF melebihi 100 MB.","error");
+    return;
+  }
+  reset();
+  localUrl=URL.createObjectURL(file);
+  localFileName=String(file.name||"arbor-vitae-document.pdf").replace(/[\\/:*?"<>|]+/g,"_").slice(0,160)||"arbor-vitae-document.pdf";
+  downloadUrl=localUrl;
+  try{
+    await openPdfBytes(await file.arrayBuffer(),{
+      mode:"pdfjs",
+      readyMessage:(file.name||"PDF")+" dibuka lokal; tidak diunggah ke backend Arbor Vitae."
+    });
+  }catch(error){
+    reset();
+    status("PDF gagal dibuka: "+String(error?.message||error),"error");
+  }
+}
+
+function frame(source,message){
+  reset();
+  sourceMode=source.kind;
+  downloadUrl=source.download;
+  const frameNode=el("learningDocumentFrame");
+  frameNode.src=source.preview;
+  frameNode.hidden=false;
+  el("learningDocumentPlaceholder").hidden=true;
+  el("learningDocumentDownload").disabled=false;
+  status(message);
+}
+
+async function openDrive(source){
+  reset();
+  downloadUrl=source.download;
+  el("learningDocumentDownload").disabled=false;
+  try{
+    const requestDrive=window.ACMS_APP_BRIDGE?.requestLearningDocumentDrive;
+    if(typeof requestDrive!=="function")throw Error("DRIVE_BRIDGE_UNAVAILABLE");
+    status("Mengambil PDF Google Drive untuk reader Arbor Vitae…","working");
+    const bytes=await requestDrive(source.fileId);
+    downloadUrl=source.download;
+    await openPdfBytes(bytes,{
+      mode:"drive-pdfjs",
+      readyMessage:"Google Drive dibuka langsung di Arbor Vitae. Ekstraksi teks dan OCR halaman tersedia."
+    });
+  }catch(error){
+    const reason=String(error?.message||"").replace(/\s+/g," ").trim().slice(0,180);
+    frame(source,"Rendering langsung Google Drive belum tersedia"+(reason?": "+reason:"")+"; beralih ke preview tertanam. Tombol Unduh tetap dapat digunakan.");
+  }
+}
+
+async function remote(raw){
+  const source=normalizeRemote(raw);
+  if(!source){
+    status("Gunakan tautan HTTPS tanpa kredensial.","error");
+    return;
+  }
+  if(source.kind==="drive"){
+    await openDrive(source);
+    return;
+  }
+  reset();
+  try{
+    const module=await pdfjs();
+    pdfDoc=await module.getDocument({url:source.url,withCredentials:false}).promise;
+    sourceMode="pdfjs";
+    downloadUrl=source.download;
+    el("learningDocumentDownload").disabled=false;
+    await prepareDocumentNavigation();
+    await render(1);
+  }catch{
+    downloadUrl=source.download;
+    el("learningDocumentDownload").disabled=false;
+    if(source.frameSafe)frame(source,"Server tidak mengizinkan rendering langsung; beralih ke preview PDF browser.");
+    else status("Tautan tidak dapat diverifikasi sebagai PDF untuk preview tertanam. Gunakan Unduh untuk membukanya di luar reader.","error");
+  }
+}
+
+async function extract(){
+  if(!pdfDoc){
+    status("Ekstraksi teks hanya tersedia untuk PDF yang dirender langsung.","error");
+    return;
+  }
+  try{
+    const page=await pdfDoc.getPage(pageNumber);
+    const content=await page.getTextContent();
+    const text=(content.items||[]).map(item=>String(item?.str||"")).filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+    el("learningDocumentTextOutput").textContent=text||"[Text layer kosong; gunakan OCR halaman.]";
+    el("learningDocumentTextPanel").classList.remove("hidden");
+    status(text?"Teks native berhasil diekstrak.":"Text layer kosong; OCR disarankan.");
+  }catch(error){
+    status("Ekstraksi teks gagal: "+String(error?.message||error),"error");
+  }
+}
+
+async function ocr(){
+  const canvas=el("learningDocumentCanvas");
+  if(!pdfDoc||canvas.hidden){
+    status("OCR lokal memerlukan halaman PDF yang dirender di canvas.","error");
+    return;
+  }
+  try{
+    const Tesseract=await tess();
+    const result=await Tesseract.recognize(canvas,"eng+ind",{
+      logger:event=>{
+        if(event?.status&&Number.isFinite(event.progress)){
+          status("OCR: "+event.status+" "+Math.round(event.progress*100)+"%","working");
+        }
+      }
+    });
+    const text=String(result?.data?.text||"").trim();
+    el("learningDocumentTextOutput").textContent=text||"[OCR tidak menemukan teks.]";
+    el("learningDocumentTextPanel").classList.remove("hidden");
+    status(text?"OCR halaman selesai di perangkat.":"OCR selesai tanpa teks.");
+  }catch(error){
+    status("OCR gagal: "+String(error?.message||error),"error");
+  }
+}
+
+async function destinationPage(dest){
+  try{
+    let resolved=dest;
+    if(typeof resolved==="string")resolved=await pdfDoc.getDestination(resolved);
+    if(!Array.isArray(resolved)||!resolved.length)return null;
+    const first=resolved[0];
+    if(Number.isInteger(first))return first+1;
+    const index=await pdfDoc.getPageIndex(first);
+    return index+1;
+  }catch{return null;}
+}
+
+async function flattenOutline(items,depth=0,out=[]){
+  for(const item of items||[]){
+    const target=await destinationPage(item.dest);
+    out.push({title:String(item.title||"Bagian"),page:target,depth});
+    if(item.items?.length)await flattenOutline(item.items,depth+1,out);
+  }
+  return out;
+}
+
+async function buildOutline(){
+  const list=el("learningDocumentOutlineList");
+  if(!list||!pdfDoc)return;
+  list.replaceChildren();
+  let outline=[];
+  try{outline=await pdfDoc.getOutline()||[];}catch{}
+  const flat=await flattenOutline(outline);
+  if(!flat.length){
+    const empty=document.createElement("p");
+    empty.className="learning-document-sidebar-empty";
+    empty.textContent="PDF ini tidak menyediakan daftar isi/bookmark.";
+    list.appendChild(empty);
+    return;
+  }
+  const fragment=document.createDocumentFragment();
+  for(const item of flat){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="learning-document-outline-item";
+    button.style.setProperty("--outline-depth",String(Math.min(4,item.depth)));
+    button.textContent=item.title+(item.page?" · "+item.page:"");
+    button.disabled=!item.page;
+    if(item.page){
+      button.dataset.documentPage=String(item.page);
+      button.addEventListener("click",()=>void render(item.page));
+    }
+    fragment.appendChild(button);
+  }
+  list.appendChild(fragment);
+}
+
+async function renderThumbnail(pageNo,canvas){
+  if(!pdfDoc||canvas.dataset.rendered==="true")return;
+  canvas.dataset.rendered="loading";
+  try{
+    const page=await pdfDoc.getPage(pageNo);
+    const base=page.getViewport({scale:1});
+    const cssWidth=112;
+    const scale=cssWidth/base.width;
+    const dpr=Math.max(1,Math.min(1.5,Number(window.devicePixelRatio)||1));
+    const viewport=page.getViewport({scale:scale*dpr});
+    canvas.width=Math.ceil(viewport.width);
+    canvas.height=Math.ceil(viewport.height);
+    canvas.style.width=cssWidth+"px";
+    canvas.style.height=Math.round(base.height*scale)+"px";
+    await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport}).promise;
+    canvas.dataset.rendered="true";
+  }catch{
+    canvas.dataset.rendered="error";
+  }
+}
+
+function buildPageList(){
+  const list=el("learningDocumentPageList");
+  if(!list||!pdfDoc)return;
+  list.replaceChildren();
+  thumbnailObserver?.disconnect?.();
+  const fragment=document.createDocumentFragment();
+  for(let page=1;page<=pdfDoc.numPages;page++){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="learning-document-page-thumb";
+    button.dataset.documentPage=String(page);
+    button.setAttribute("aria-label","Buka halaman "+page);
+    const canvas=document.createElement("canvas");
+    canvas.dataset.thumbnailPage=String(page);
+    canvas.setAttribute("aria-hidden","true");
+    const label=document.createElement("span");
+    label.textContent=String(page);
+    button.append(canvas,label);
+    button.addEventListener("click",()=>void render(page));
+    fragment.appendChild(button);
+  }
+  list.appendChild(fragment);
+  if("IntersectionObserver" in window){
+    thumbnailObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        const canvas=entry.target;
+        thumbnailObserver.unobserve(canvas);
+        void renderThumbnail(Number(canvas.dataset.thumbnailPage),canvas);
+      }
+    },{root:list,rootMargin:"180px"});
+    list.querySelectorAll("canvas[data-thumbnail-page]").forEach(canvas=>thumbnailObserver.observe(canvas));
+  }else{
+    list.querySelectorAll("canvas[data-thumbnail-page]").forEach((canvas,index)=>{
+      if(index<12)void renderThumbnail(Number(canvas.dataset.thumbnailPage),canvas);
+    });
+  }
+}
+
+async function prepareDocumentNavigation(){
+  if(!pdfDoc)return;
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+pdfDoc.numPages;
+  buildPageList();
+  void buildOutline();
+}
+
+function setSidebarTab(tab){
+  const outline=el("learningDocumentOutlinePanel");
+  const pages=el("learningDocumentPagesPanel");
+  const outlineButton=el("learningDocumentOutlineTab");
+  const pagesButton=el("learningDocumentPagesTab");
+  const isPages=tab==="pages";
+  outline?.classList.toggle("hidden",isPages);
+  pages?.classList.toggle("hidden",!isPages);
+  outlineButton?.classList.toggle("active",!isPages);
+  pagesButton?.classList.toggle("active",isPages);
+  outlineButton?.setAttribute("aria-selected",String(!isPages));
+  pagesButton?.setAttribute("aria-selected",String(isPages));
+}
+
+function toggleSidebar(force){
+  const sidebar=el("learningDocumentSidebar");
+  const toggle=el("learningDocumentSidebarToggle");
+  if(!sidebar||!toggle)return;
+  const open=typeof force==="boolean"?force:sidebar.classList.contains("hidden");
+  sidebar.classList.toggle("hidden",!open);
+  toggle.setAttribute("aria-expanded",String(open));
+  if(open)setSidebarTab("outline");
+  if(pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),60);
+}
+
+function updateFullscreenUi(){
+  const reader=el("learningDocumentReader");
+  const active=document.fullscreenElement===reader||fullscreenFallback;
+  reader?.classList.toggle("is-fullscreen",active);
+  const button=el("learningDocumentFullscreen");
+  if(button){
+    button.textContent=active?"Keluar layar penuh":"Layar penuh";
+    button.setAttribute("aria-pressed",String(active));
+  }
+  if(pdfDoc&&fitMode!=="actual")setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
+}
+
+async function toggleFullscreen(){
+  const reader=el("learningDocumentReader");
+  if(!reader)return;
+  if(document.fullscreenElement===reader){
+    await document.exitFullscreen?.();
+    fullscreenFallback=false;
+    updateFullscreenUi();
+    return;
+  }
+  if(fullscreenFallback){
+    fullscreenFallback=false;
+    updateFullscreenUi();
+    return;
+  }
+  if(reader.requestFullscreen){
+    try{
+      await reader.requestFullscreen({navigationUI:"hide"});
+      fullscreenFallback=false;
+      updateFullscreenUi();
+      return;
+    }catch{}
+  }
+  fullscreenFallback=true;
+  updateFullscreenUi();
+}
+
+function atBoundary(direction){
+  const stage=el("learningDocumentStage");
+  if(!stage)return true;
+  const epsilon=3;
+  if(flowMode==="vertical"){
+    if(direction>0)return stage.scrollTop+stage.clientHeight>=stage.scrollHeight-epsilon;
+    return stage.scrollTop<=epsilon;
+  }
+  if(direction>0)return stage.scrollLeft+stage.clientWidth>=stage.scrollWidth-epsilon;
+  return stage.scrollLeft<=epsilon;
+}
+
+function canPan(){
+  const stage=el("learningDocumentStage");
+  if(!stage)return false;
+  return stage.scrollWidth>stage.clientWidth+3||stage.scrollHeight>stage.clientHeight+3;
+}
+
+function handleWheel(event){
+  if(!pdfDoc)return;
+  if(event.ctrlKey||event.metaKey){
+    event.preventDefault();
+    const factor=event.deltaY<0?1.1:.9;
+    setZoom(zoom*factor,{defer:true,preserveScroll:true});
+    return;
+  }
+  const now=Date.now();
+  if(now<wheelLockedUntil)return;
+  const mainDelta=flowMode==="vertical"
+    ? event.deltaY
+    : (Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:(event.shiftKey?event.deltaY:0));
+  if(!mainDelta)return;
+  const direction=mainDelta>0?1:-1;
+  if(canPan()&&!atBoundary(direction))return;
+  event.preventDefault();
+  wheelAccumulator+=mainDelta;
+  clearTimeout(wheelResetTimer);
+  wheelResetTimer=setTimeout(()=>{wheelAccumulator=0;},180);
+  if(Math.abs(wheelAccumulator)<80)return;
+  wheelAccumulator=0;
+  wheelLockedUntil=now+460;
+  void navigate(direction,{edge:direction<0?"end":"start"});
+}
+
+function pointerDistance(a,b){
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function handlePointerDown(event){
+  if(!pdfDoc||event.pointerType==="mouse"&&event.button!==0)return;
+  const stage=el("learningDocumentStage");
+  if(!stage)return;
+  stage.setPointerCapture?.(event.pointerId);
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(activePointers.size===1){
+    pointerGesture={
+      id:event.pointerId,
+      startX:event.clientX,
+      startY:event.clientY,
+      lastX:event.clientX,
+      lastY:event.clientY,
+      startScrollLeft:stage.scrollLeft,
+      startScrollTop:stage.scrollTop,
+      startedAtPrevBoundary:atBoundary(-1),
+      startedAtNextBoundary:atBoundary(1),
+      startedAt:performance.now(),
+      panning:false
+    };
+  }else if(activePointers.size===2){
+    const points=[...activePointers.values()];
+    pinchGesture={distance:pointerDistance(points[0],points[1]),baseZoom:zoom,factor:1};
+    pointerGesture=null;
+  }
+}
+
+function handlePointerMove(event){
+  if(!activePointers.has(event.pointerId))return;
+  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  const stage=el("learningDocumentStage");
+  const canvas=el("learningDocumentCanvas");
+  if(activePointers.size>=2&&pinchGesture){
+    event.preventDefault();
+    const points=[...activePointers.values()];
+    const distance=pointerDistance(points[0],points[1]);
+    pinchGesture.factor=Math.max(.6,Math.min(1.8,distance/Math.max(1,pinchGesture.distance)));
+    if(canvas&&!canvas.hidden)canvas.style.transform="scale("+pinchGesture.factor+")";
+    if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(clampZoom(pinchGesture.baseZoom*pinchGesture.factor)*100)+"%";
+    return;
+  }
+  if(!pointerGesture||pointerGesture.id!==event.pointerId)return;
+  pointerGesture.lastX=event.clientX;
+  pointerGesture.lastY=event.clientY;
+  const dx=event.clientX-pointerGesture.startX;
+  const dy=event.clientY-pointerGesture.startY;
+  if(canPan()&&(Math.abs(dx)>3||Math.abs(dy)>3)){
+    event.preventDefault();
+    pointerGesture.panning=true;
+    stage.scrollLeft=pointerGesture.startScrollLeft-dx;
+    stage.scrollTop=pointerGesture.startScrollTop-dy;
+  }
+}
+
+function finishPointer(event){
+  if(!activePointers.has(event.pointerId))return;
+  const stage=el("learningDocumentStage");
+  const hadPinch=Boolean(pinchGesture&&activePointers.size>=2);
+  activePointers.delete(event.pointerId);
+
+  if(hadPinch&&pinchGesture){
+    const nextZoom=clampZoom(pinchGesture.baseZoom*pinchGesture.factor);
+    pinchGesture=null;
+    const canvas=el("learningDocumentCanvas");
+    if(canvas)canvas.style.removeProperty("transform");
+    zoom=nextZoom;
+    updateCurrentPageUi();
+    void render(pageNumber,{preserveScroll:true});
+    pointerGesture=null;
+    return;
+  }
+
+  if(activePointers.size===0&&pointerGesture&&pointerGesture.id===event.pointerId){
+    const dx=(pointerGesture.lastX??event.clientX)-pointerGesture.startX;
+    const dy=(pointerGesture.lastY??event.clientY)-pointerGesture.startY;
+    const elapsed=performance.now()-pointerGesture.startedAt;
+    const axisDelta=flowMode==="vertical"?dy:dx;
+    const crossDelta=flowMode==="vertical"?dx:dy;
+    const threshold=58;
+    if(elapsed<900&&Math.abs(axisDelta)>threshold&&Math.abs(axisDelta)>Math.abs(crossDelta)*1.2){
+      const direction=axisDelta<0?1:-1;
+      const boundaryOk=direction>0?pointerGesture.startedAtNextBoundary:pointerGesture.startedAtPrevBoundary;
+      if(!canPan()||boundaryOk)void navigate(direction,{edge:direction<0?"end":"start"});
+    }
+    pointerGesture=null;
+  }
+}
+
+function keyboardHandler(event){
+  const reader=el("learningDocumentReader");
+  if(!reader||reader.classList.contains("hidden"))return;
+  const tag=event.target?.tagName?.toLowerCase();
+  const typing=tag==="input"||tag==="textarea"||tag==="select";
+  if(event.key==="Escape"){
+    if(document.fullscreenElement===reader)return;
+    if(fullscreenFallback){
+      event.preventDefault();
+      fullscreenFallback=false;
+      updateFullscreenUi();
+      return;
+    }
+    event.preventDefault();
+    close();
+    return;
+  }
+  if(typing)return;
+  if(event.key==="PageDown"||event.key==="ArrowRight"){
+    event.preventDefault();
+    void navigate(1);
+  }else if(event.key==="PageUp"||event.key==="ArrowLeft"){
+    event.preventDefault();
+    void navigate(-1,{edge:"end"});
+  }else if(event.key==="Home"){
+    event.preventDefault();
+    void render(1);
+  }else if(event.key==="End"){
+    event.preventDefault();
+    if(pdfDoc)void render(pdfDoc.numPages);
+  }else if(event.key==="+"||event.key==="="){
+    event.preventDefault();
+    setZoom(zoom+.1);
+  }else if(event.key==="-"){
+    event.preventDefault();
+    setZoom(zoom-.1);
+  }else if(event.key==="0"){
+    event.preventDefault();
+    setZoom(1);
+  }else if((event.key==="f"||event.key==="F")&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();
+    void toggleFullscreen();
+  }
+}
+
+function open(){
+  const reader=el("learningDocumentReader");
+  reader.classList.remove("hidden");
+  reader.setAttribute("aria-hidden","false");
+  applyPreferenceControls();
+  el("learningDocumentFileInput")?.focus({preventScroll:true});
+}
+
+function close(){
+  const reader=el("learningDocumentReader");
+  if(document.fullscreenElement===reader)void document.exitFullscreen?.();
+  fullscreenFallback=false;
+  reader.classList.remove("is-fullscreen");
+  reader.classList.add("hidden");
+  reader.setAttribute("aria-hidden","true");
+  reset();
+  status("Pilih PDF lokal atau masukkan tautan HTTPS.");
+  el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
+}
+
+function download(){
+  if(!downloadUrl)return;
+  const anchor=document.createElement("a");
+  anchor.href=downloadUrl;
+  anchor.target="_blank";
+  anchor.rel="noopener noreferrer";
+  if(localUrl&&downloadUrl===localUrl)anchor.download=localFileName||"arbor-vitae-document.pdf";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+function init(){
+  if(!el("learningDocumentReader"))return;
+  readPreferences();
+  applyPreferenceControls();
+  reset();
+
+  el("learningOpenDocumentReaderButton")?.addEventListener("click",open);
+  el("learningDocumentReaderClose")?.addEventListener("click",close);
+  el("learningDocumentFullscreen")?.addEventListener("click",()=>void toggleFullscreen());
+  el("learningDocumentSidebarToggle")?.addEventListener("click",()=>toggleSidebar());
+  el("learningDocumentSidebarClose")?.addEventListener("click",()=>toggleSidebar(false));
+  el("learningDocumentOutlineTab")?.addEventListener("click",()=>setSidebarTab("outline"));
+  el("learningDocumentPagesTab")?.addEventListener("click",()=>setSidebarTab("pages"));
+
+  el("learningDocumentFileInput")?.addEventListener("change",event=>{
+    const file=event.target.files?.[0];
+    if(file)void local(file);
+    event.target.value="";
+  });
+  el("learningDocumentOpenUrlButton")?.addEventListener("click",()=>void remote(el("learningDocumentUrlInput")?.value));
+  el("learningDocumentPrevPage")?.addEventListener("click",()=>void navigate(-1,{edge:"end"}));
+  el("learningDocumentNextPage")?.addEventListener("click",()=>void navigate(1));
+  el("learningDocumentPageInput")?.addEventListener("change",event=>void render(event.target.value));
+  el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
+    if(event.key==="Enter"){
+      event.preventDefault();
+      event.currentTarget.blur();
+      void render(event.currentTarget.value);
+    }
+  });
+
+  el("learningDocumentZoomOut")?.addEventListener("click",()=>setZoom(zoom-.1));
+  el("learningDocumentZoomIn")?.addEventListener("click",()=>setZoom(zoom+.1));
+  el("learningDocumentFitMode")?.addEventListener("change",event=>{
+    if(FIT_MODES.has(event.target.value)){
+      fitMode=event.target.value;
+      zoom=1;
+      savePreferences();
+      applyPreferenceControls();
+      if(pdfDoc)void render(pageNumber);
+    }
+  });
+  el("learningDocumentFlowMode")?.addEventListener("change",event=>{
+    if(FLOW_MODES.has(event.target.value)){
+      flowMode=event.target.value;
+      savePreferences();
+      applyPreferenceControls();
+      if(pdfDoc)void render(pageNumber,{preserveScroll:true});
+    }
+  });
+
+  el("learningDocumentExtractText")?.addEventListener("click",()=>void extract());
+  el("learningDocumentOcrPage")?.addEventListener("click",()=>void ocr());
+  el("learningDocumentDownload")?.addEventListener("click",download);
+  el("learningDocumentCopyText")?.addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(el("learningDocumentTextOutput")?.textContent||"");
+      status("Teks disalin.");
+    }catch{
+      status("Penyalinan otomatis ditolak browser.","error");
+    }
+  });
+
+  const stage=el("learningDocumentStage");
+  stage?.addEventListener("wheel",handleWheel,{passive:false});
+  stage?.addEventListener("pointerdown",handlePointerDown,{passive:false});
+  stage?.addEventListener("pointermove",handlePointerMove,{passive:false});
+  stage?.addEventListener("pointerup",finishPointer,{passive:false});
+  stage?.addEventListener("pointercancel",finishPointer,{passive:false});
+
+  document.addEventListener("keydown",keyboardHandler);
+  document.addEventListener("fullscreenchange",updateFullscreenUi);
+
+  if("ResizeObserver" in window&&stage){
+    let resizeTimer=0;
+    resizeObserver=new ResizeObserver(()=>{
+      clearTimeout(resizeTimer);
+      if(!pdfDoc||fitMode==="actual")return;
+      resizeTimer=setTimeout(()=>void render(pageNumber,{preserveScroll:true}),120);
+    });
+    resizeObserver.observe(stage);
+  }
+}
+
+document.readyState==="loading"
+  ? document.addEventListener("DOMContentLoaded",init,{once:true})
+  : init();
+
+window.ArborDocumentReader=Object.freeze({
+  version:VERSION,
+  open,
+  close,
+  normalizeRemote,
+  getState:()=>Object.freeze({
+    sourceMode,
+    pageNumber,
+    pageCount:Number(pdfDoc?.numPages||0),
+    zoom,
+    fitMode,
+    effectiveFitMode:effectiveFitMode(),
+    flowMode,
+    fullscreen:Boolean(document.fullscreenElement===el("learningDocumentReader")||fullscreenFallback),
+    pdfLoaded:Boolean(pdfDoc)
+  })
+});
+})();
