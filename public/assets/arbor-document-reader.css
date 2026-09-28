@@ -1,4 +1,4 @@
-/* READER-028A — True Immersive Fullscreen + Stable Centered Page */
+/* READER-028C / ENCEPHALON-MOBILE-030 — Stable zoom + mobile-neutral Reader */
 .learning-document-reader{position:fixed;inset:0;z-index:2360;background:rgba(243,247,244,.98);padding:10px;overflow:auto;color:#17221f}
 .learning-document-reader.hidden{display:none!important}
 .learning-document-reader-shell{width:min(1320px,100%);min-height:calc(100dvh - 20px);margin:0 auto;display:grid;grid-template-rows:auto auto auto auto minmax(320px,1fr) auto;gap:10px;background:#fff;border:1px solid #d7e3dd;border-radius:18px;padding:14px;box-shadow:0 18px 60px rgba(24,54,44,.12)}
@@ -21,7 +21,7 @@
 .learning-document-status{min-height:22px;font-size:.82rem;line-height:1.4}
 .learning-document-status[data-kind="error"]{color:#9f2d2d}
 .learning-document-status[data-kind="working"]{color:#176c5a}
-.learning-document-workspace{position:relative;display:block;min-height:0}
+.learning-document-workspace{position:relative;display:block;min-height:420px;height:clamp(420px,68dvh,820px)}
 .learning-document-sidebar{position:absolute;z-index:4;top:0;left:0;width:min(290px,32vw);min-width:230px;height:min(72dvh,920px);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);border:1px solid #cfddd6;border-radius:14px;background:#fff;overflow:hidden;box-shadow:10px 0 30px rgba(19,47,38,.14)}
 .learning-document-sidebar.hidden{display:none!important}
 .learning-document-sidebar-head{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #e1ebe6;background:#f8fbf9}
@@ -42,9 +42,9 @@
 .learning-document-page-thumb-preview canvas{display:block;max-width:100%;background:#fff;box-shadow:0 2px 8px rgba(32,56,47,.13)}
 .learning-document-page-thumb-label{font-size:.76rem;font-variant-numeric:tabular-nums}
 .learning-document-page-thumb.active{border-color:#2c6f5b;background:#e8f4ef;color:#174b3b}
-.learning-document-stage{position:relative;width:100%;min-height:420px;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#e9efec;border:1px solid #cfddd6;border-radius:14px;padding:16px;touch-action:none;scroll-behavior:smooth}
+.learning-document-stage{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#e9efec;border:1px solid #cfddd6;border-radius:14px;padding:16px;touch-action:pinch-zoom;scroll-behavior:smooth}
 .learning-document-stage:focus-visible{outline:2px solid #2a755d;outline-offset:2px}
-.learning-document-stage canvas{display:block;max-width:none;background:#fff;box-shadow:0 8px 28px rgba(32,56,47,.16);transform-origin:center center;will-change:transform}
+.learning-document-stage canvas{display:block;max-width:none;background:#fff;box-shadow:0 8px 28px rgba(32,56,47,.16);transform-origin:center center}
 .learning-document-stage canvas[hidden],.learning-document-stage iframe[hidden],.learning-document-placeholder[hidden]{display:none!important}
 .learning-document-stage iframe{width:100%;height:min(74dvh,900px);border:0;border-radius:8px;background:#fff}
 .learning-document-placeholder{display:grid;gap:6px;text-align:center;color:#66766f;padding:28px}
@@ -66,6 +66,18 @@
 .learning-document-reader.is-fullscreen .learning-document-reader-header-actions{display:block}
 .learning-document-reader.is-fullscreen #learningDocumentReaderClose{display:none!important}
 .learning-document-reader.is-fullscreen .learning-document-stage iframe{width:100%;height:100dvh;border-radius:0}
+
+@media(max-width:720px){
+  #learningDocumentReader .learning-document-reader-shell{background:#fff!important;color:#24343c!important}
+  #learningDocumentReader .learning-document-toolbar,
+  #learningDocumentReader .learning-document-source-row{color:#24343c!important}
+  #learningDocumentReader .learning-document-toolbar{background:#f7fafc!important;border-color:#d8e2e8!important}
+  #learningDocumentReader .learning-document-file-button{background:#fff!important;color:#344b56!important;border-color:#cad7de!important;box-shadow:none!important}
+  #learningDocumentReader :is(input,select){background:#fff!important;color:#24343c!important;border-color:#cad7de!important;box-shadow:none!important}
+  #learningDocumentReader .button{background:#eef4f7!important;color:#29414c!important;border:1px solid #c8d6de!important;box-shadow:none!important;text-shadow:none!important}
+  #learningDocumentReader :is(#learningDocumentOpenUrlButton,#learningDocumentExtractText,#learningDocumentOcrPage,#learningDocumentDownload,#learningDocumentFullscreen){background:#315f8f!important;color:#fff!important;border-color:#315f8f!important}
+  #learningDocumentReader .button:focus-visible{outline:2px solid #3e83d6!important;outline-offset:2px}
+}
 @media(max-width:900px){
   .learning-document-sidebar{position:absolute;z-index:3;inset:0 auto 0 0;width:min(82vw,310px);max-height:none;box-shadow:10px 0 30px rgba(19,47,38,.18)}
 }
@@ -89,8 +101,8 @@
   .learning-document-select-label select{width:100%;min-width:0}
   #learningDocumentExtractText,#learningDocumentOcrPage,#learningDocumentDownload{grid-column:span 2}
   .learning-document-status{font-size:.78rem}
-  .learning-document-workspace{min-height:0}
-  .learning-document-stage{min-height:320px;height:100%;padding:6px;border-radius:10px}
+  .learning-document-workspace{min-height:340px;height:clamp(340px,58dvh,620px)}
+  .learning-document-stage{min-height:0;height:100%;padding:6px;border-radius:10px}
   .learning-document-stage iframe{height:66dvh}
   .learning-document-sidebar{inset:0 auto 0 0;width:min(88vw,320px)}
   .learning-document-page-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
@@ -101,13 +113,15 @@
   .learning-document-reader-header .arbor-learning-eyebrow{display:none}
   .learning-document-reader-header-actions{gap:4px}
   .learning-document-reader-header-actions .button{font-size:.78rem}
-  .learning-document-toolbar{grid-template-columns:repeat(4,minmax(40px,1fr))}
+  .learning-document-toolbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .learning-document-toolbar .button{font-size:.78rem;min-height:40px;padding:7px 6px}
   #learningDocumentSidebarToggle{grid-column:span 1}
+  #learningDocumentPrevPage,#learningDocumentNextPage{grid-column:span 1}
   .learning-document-page-jump{grid-column:span 2}
-  .learning-document-page-count{grid-column:span 1}
-  #learningDocumentPrevPage,#learningDocumentNextPage,#learningDocumentZoomOut,#learningDocumentZoomIn{grid-column:span 1}
-  .learning-document-zoom-value{grid-column:span 1}
-  .learning-document-select-label{grid-column:span 2}
-  #learningDocumentExtractText,#learningDocumentOcrPage{grid-column:span 2}
-  #learningDocumentDownload{grid-column:span 4}
+  .learning-document-page-count{grid-column:span 1;text-align:center;align-self:center}
+  #learningDocumentZoomOut,#learningDocumentZoomIn{grid-column:span 1}
+  .learning-document-zoom-value{grid-column:span 1;text-align:center;align-self:center}
+  .learning-document-select-label{grid-column:span 3}
+  #learningDocumentExtractText,#learningDocumentOcrPage{grid-column:span 3}
+  #learningDocumentDownload{grid-column:span 6}
 }

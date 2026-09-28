@@ -262,3 +262,60 @@ html[data-login-background="feminina"] #paymentGateView {
     min-height: min(620px, calc(100dvh - 16px)) !important;
   }
 }
+
+
+/* LOGIN-MOBILE-029 — keep Arbor Vitae logo inside its grid cell on narrow screens. */
+@media (max-width:520px){
+  #loginView .login-branding{
+    display:grid!important;
+    grid-template-columns:52px minmax(0,1fr)!important;
+    align-items:center!important;
+    column-gap:12px!important;
+    row-gap:0!important;
+  }
+  #loginView .login-branding > div:last-child{
+    min-width:0!important;
+    position:relative!important;
+    z-index:1!important;
+  }
+  #loginView .login-branding .arbor-auth-brand-mark{
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    width:52px!important;
+    height:52px!important;
+    min-width:52px!important;
+    max-width:52px!important;
+    flex:0 0 52px!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  #loginView .login-branding .arbor-auth-brand-mark img{
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    display:block!important;
+    width:52px!important;
+    height:52px!important;
+    min-width:52px!important;
+    max-width:52px!important;
+    object-fit:contain!important;
+    margin:0!important;
+  }
+  #loginView #loginAppName{
+    margin:0!important;
+    line-height:1.08!important;
+  }
+  #loginView #loginAppSubtitle{
+    margin-top:3px!important;
+    line-height:1.25!important;
+  }
+}
+@media (max-width:380px){
+  #loginView .login-branding{grid-template-columns:46px minmax(0,1fr)!important;column-gap:10px!important}
+  #loginView .login-branding .arbor-auth-brand-mark,
+  #loginView .login-branding .arbor-auth-brand-mark img{
+    width:46px!important;height:46px!important;min-width:46px!important;max-width:46px!important;flex-basis:46px!important
+  }
+}

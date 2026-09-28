@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-028b";
+const VERSION="arbor-document-reader-028c";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
@@ -32,14 +32,13 @@ let wheelAccumulator=0;
 let wheelResetTimer=0;
 let wheelLockedUntil=0;
 let zoomRenderTimer=0;
+let zoomResizeGuardUntil=0;
 let fullscreenFallback=false;
 let fullscreenSnapshot=null;
 let fullscreenRestoreToken=0;
 let fullscreenResizeGuardUntil=0;
 let resizeRenderTimer=0;
-let activePointers=new Map();
 let pointerGesture=null;
-let pinchGesture=null;
 
 function status(text,kind=""){
   const node=el("learningDocumentStatus");
@@ -151,9 +150,7 @@ function reset(){
   sourceMode="none";
   downloadUrl="";
   localFileName="";
-  activePointers.clear();
   pointerGesture=null;
-  pinchGesture=null;
   clearTimeout(zoomRenderTimer);
   zoomRenderTimer=0;
   if(localUrl){
@@ -259,7 +256,27 @@ function snapshotStagePosition(){
   return {x:stage.scrollLeft/maxX,y:stage.scrollTop/maxY};
 }
 
-async function render(next=pageNumber,{preserveScroll=false,edge="start"}={}){
+function snapshotStageAnchor(){
+  const stage=el("learningDocumentStage");
+  if(!stage)return {x:.5,y:.5};
+  return {
+    x:(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth),
+    y:(stage.scrollTop+stage.clientHeight/2)/Math.max(1,stage.scrollHeight)
+  };
+}
+
+function restoreStageAnchor(anchor){
+  const stage=el("learningDocumentStage");
+  if(!stage||!anchor)return;
+  const maxX=Math.max(0,stage.scrollWidth-stage.clientWidth);
+  const maxY=Math.max(0,stage.scrollHeight-stage.clientHeight);
+  const nextX=anchor.x*stage.scrollWidth-stage.clientWidth/2;
+  const nextY=anchor.y*stage.scrollHeight-stage.clientHeight/2;
+  stage.scrollLeft=Math.round(Math.max(0,Math.min(maxX,nextX)));
+  stage.scrollTop=Math.round(Math.max(0,Math.min(maxY,nextY)));
+}
+
+async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAnchor=null}={}){
   if(!pdfDoc)return;
   const serial=++renderSerial;
   pageNumber=Math.max(1,Math.min(pdfDoc.numPages,Number(next)||1));
@@ -297,7 +314,8 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start"}={}){
 
   updateCurrentPageUi();
   requestAnimationFrame(()=>{
-    if(preserveScroll)restoreStagePosition(position);
+    if(stageAnchor)restoreStageAnchor(stageAnchor);
+    else if(preserveScroll)restoreStagePosition(position);
     else if(stage){
       if(edge==="end"){
         stage.scrollTop=Math.max(0,stage.scrollHeight-stage.clientHeight);
@@ -319,17 +337,19 @@ async function navigate(delta,{edge="start"}={}){
 }
 
 function setZoom(value,{defer=false,preserveScroll=true}={}){
+  const anchor=preserveScroll?snapshotStageAnchor():null;
   zoom=clampZoom(value);
   updateCurrentPageUi();
-  const canvas=el("learningDocumentCanvas");
-  if(canvas&&!canvas.hidden)canvas.style.removeProperty("transform");
   clearTimeout(zoomRenderTimer);
+  clearTimeout(resizeRenderTimer);
+  zoomResizeGuardUntil=performance.now()+(defer?420:300);
   if(!pdfDoc)return;
-  if(defer){
-    zoomRenderTimer=setTimeout(()=>void render(pageNumber,{preserveScroll}),110);
-  }else{
-    void render(pageNumber,{preserveScroll});
-  }
+  const run=async()=>{
+    await render(pageNumber,{preserveScroll:false,stageAnchor:anchor});
+    zoomResizeGuardUntil=performance.now()+140;
+  };
+  if(defer)zoomRenderTimer=setTimeout(()=>void run(),110);
+  else void run();
 }
 
 async function openPdfBytes(bytes,{mode="pdfjs",readyMessage=""}={}){
@@ -746,52 +766,34 @@ function handleWheel(event){
   void navigate(direction,{edge:direction<0?"end":"start"});
 }
 
-function pointerDistance(a,b){
-  return Math.hypot(a.x-b.x,a.y-b.y);
-}
-
 function handlePointerDown(event){
   if(!pdfDoc||event.pointerType==="mouse"&&event.button!==0)return;
+  if(event.pointerType==="touch"&&!event.isPrimary){
+    pointerGesture=null;
+    return;
+  }
   const stage=el("learningDocumentStage");
   if(!stage)return;
-  stage.setPointerCapture?.(event.pointerId);
-  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-  if(activePointers.size===1){
-    pointerGesture={
-      id:event.pointerId,
-      startX:event.clientX,
-      startY:event.clientY,
-      lastX:event.clientX,
-      lastY:event.clientY,
-      startScrollLeft:stage.scrollLeft,
-      startScrollTop:stage.scrollTop,
-      startedAtPrevBoundary:atBoundary(-1),
-      startedAtNextBoundary:atBoundary(1),
-      startedAt:performance.now(),
-      panning:false
-    };
-  }else if(activePointers.size===2){
-    const points=[...activePointers.values()];
-    pinchGesture={distance:pointerDistance(points[0],points[1]),baseZoom:zoom,factor:1};
-    pointerGesture=null;
-  }
+  if(event.pointerType!=="touch")stage.setPointerCapture?.(event.pointerId);
+  pointerGesture={
+    id:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    lastX:event.clientX,
+    lastY:event.clientY,
+    startScrollLeft:stage.scrollLeft,
+    startScrollTop:stage.scrollTop,
+    startedAtPrevBoundary:atBoundary(-1),
+    startedAtNextBoundary:atBoundary(1),
+    startedAt:performance.now(),
+    panning:false
+  };
 }
 
 function handlePointerMove(event){
-  if(!activePointers.has(event.pointerId))return;
-  activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-  const stage=el("learningDocumentStage");
-  const canvas=el("learningDocumentCanvas");
-  if(activePointers.size>=2&&pinchGesture){
-    event.preventDefault();
-    const points=[...activePointers.values()];
-    const distance=pointerDistance(points[0],points[1]);
-    pinchGesture.factor=Math.max(.6,Math.min(1.8,distance/Math.max(1,pinchGesture.distance)));
-    if(canvas&&!canvas.hidden)canvas.style.transform="scale("+pinchGesture.factor+")";
-    if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(clampZoom(pinchGesture.baseZoom*pinchGesture.factor)*100)+"%";
-    return;
-  }
   if(!pointerGesture||pointerGesture.id!==event.pointerId)return;
+  const stage=el("learningDocumentStage");
+  if(!stage)return;
   pointerGesture.lastX=event.clientX;
   pointerGesture.lastY=event.clientY;
   const dx=event.clientX-pointerGesture.startX;
@@ -805,37 +807,21 @@ function handlePointerMove(event){
 }
 
 function finishPointer(event){
-  if(!activePointers.has(event.pointerId))return;
+  if(!pointerGesture||pointerGesture.id!==event.pointerId)return;
   const stage=el("learningDocumentStage");
-  const hadPinch=Boolean(pinchGesture&&activePointers.size>=2);
-  activePointers.delete(event.pointerId);
-
-  if(hadPinch&&pinchGesture){
-    const nextZoom=clampZoom(pinchGesture.baseZoom*pinchGesture.factor);
-    pinchGesture=null;
-    const canvas=el("learningDocumentCanvas");
-    if(canvas)canvas.style.removeProperty("transform");
-    zoom=nextZoom;
-    updateCurrentPageUi();
-    void render(pageNumber,{preserveScroll:true});
-    pointerGesture=null;
-    return;
+  if(!stage){pointerGesture=null;return;}
+  const dx=(pointerGesture.lastX??event.clientX)-pointerGesture.startX;
+  const dy=(pointerGesture.lastY??event.clientY)-pointerGesture.startY;
+  const elapsed=performance.now()-pointerGesture.startedAt;
+  const axisDelta=flowMode==="vertical"?dy:dx;
+  const crossDelta=flowMode==="vertical"?dx:dy;
+  const threshold=58;
+  if(elapsed<900&&Math.abs(axisDelta)>threshold&&Math.abs(axisDelta)>Math.abs(crossDelta)*1.2){
+    const direction=axisDelta<0?1:-1;
+    const boundaryOk=direction>0?pointerGesture.startedAtNextBoundary:pointerGesture.startedAtPrevBoundary;
+    if(!canPan()||boundaryOk)void navigate(direction,{edge:direction<0?"end":"start"});
   }
-
-  if(activePointers.size===0&&pointerGesture&&pointerGesture.id===event.pointerId){
-    const dx=(pointerGesture.lastX??event.clientX)-pointerGesture.startX;
-    const dy=(pointerGesture.lastY??event.clientY)-pointerGesture.startY;
-    const elapsed=performance.now()-pointerGesture.startedAt;
-    const axisDelta=flowMode==="vertical"?dy:dx;
-    const crossDelta=flowMode==="vertical"?dx:dy;
-    const threshold=58;
-    if(elapsed<900&&Math.abs(axisDelta)>threshold&&Math.abs(axisDelta)>Math.abs(crossDelta)*1.2){
-      const direction=axisDelta<0?1:-1;
-      const boundaryOk=direction>0?pointerGesture.startedAtNextBoundary:pointerGesture.startedAtPrevBoundary;
-      if(!canPan()||boundaryOk)void navigate(direction,{edge:direction<0?"end":"start"});
-    }
-    pointerGesture=null;
-  }
+  pointerGesture=null;
 }
 
 function keyboardHandler(event){
@@ -986,9 +972,10 @@ function init(){
   if("ResizeObserver" in window&&stage){
     resizeObserver=new ResizeObserver(()=>{
       clearTimeout(resizeRenderTimer);
-      if(!pdfDoc||fitMode==="actual"||performance.now()<fullscreenResizeGuardUntil)return;
+      const guardedUntil=Math.max(fullscreenResizeGuardUntil,zoomResizeGuardUntil);
+      if(!pdfDoc||fitMode==="actual"||performance.now()<guardedUntil)return;
       resizeRenderTimer=setTimeout(()=>{
-        if(performance.now()<fullscreenResizeGuardUntil)return;
+        if(performance.now()<Math.max(fullscreenResizeGuardUntil,zoomResizeGuardUntil))return;
         void render(pageNumber,{preserveScroll:true});
       },120);
     });

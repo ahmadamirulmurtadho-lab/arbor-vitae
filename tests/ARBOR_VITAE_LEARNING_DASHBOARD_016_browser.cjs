@@ -103,6 +103,17 @@ const records=[];
       await page.goto(base,{waitUntil:'load'});await visible('loginView');
       assert.equal(await page.locator('#paymentGateView #launcherView,#paymentGateView #learningWorkspaceView,#launcherView #learningWorkspaceView').count(),0);
       assert.equal(await page.locator('#learningWorkspaceView').evaluate(n=>n.parentElement.id),'acmsMainLandmark');
+      if(width<=430){
+        const loginBrand=await page.evaluate(()=>{
+          const logo=document.getElementById('arborAuthBrandLogo')?.getBoundingClientRect();
+          const title=document.getElementById('loginAppName')?.getBoundingClientRect();
+          return logo&&title?{logo:{left:logo.left,right:logo.right,width:logo.width,height:logo.height},title:{left:title.left,right:title.right}}:null;
+        });
+        assert.ok(loginBrand,'mobile login brand geometry available');
+        assert.ok(loginBrand.logo.width<=54&&loginBrand.logo.height<=54,'mobile login logo remains bounded');
+        assert.ok(loginBrand.logo.right+4<=loginBrand.title.left,'mobile login logo does not overlap Arbor Vitae title');
+        record('mobile login logo is contained beside title');
+      }
       const ids=await page.evaluate(()=>Array.from(document.querySelectorAll('[id]'),n=>n.id));assert.equal(new Set(ids).size,ids.length);
       await page.evaluate(()=>window.__learningQA.learning());await visible('loginView');record('anonymous Learning denied; independent DOM surfaces; unique IDs');
       await login('wrong-password');await visible('loginError');record('invalid login remains at login');
@@ -136,6 +147,19 @@ const records=[];
       }
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');await page.locator('#learningOpenDocumentReaderButton').click();await visible('learningDocumentReader');
       assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);
+      if(width<=430){
+        const mobileReader=await page.evaluate(()=>({
+          cols:getComputedStyle(document.querySelector('.learning-document-toolbar')).gridTemplateColumns.split(' ').length,
+          navBg:getComputedStyle(document.getElementById('learningDocumentSidebarToggle')).backgroundColor,
+          actionBg:getComputedStyle(document.getElementById('learningDocumentExtractText')).backgroundColor,
+          inputBg:getComputedStyle(document.getElementById('learningDocumentUrlInput')).backgroundColor
+        }));
+        assert.equal(mobileReader.cols,6);
+        assert.equal(mobileReader.navBg,'rgb(238, 244, 247)');
+        assert.equal(mobileReader.actionBg,'rgb(49, 95, 143)');
+        assert.equal(mobileReader.inputBg,'rgb(255, 255, 255)');
+        record('Encephalon mobile Reader uses compact neutral navigation without Senja bleed');
+      }
       const readerStage=page.locator('#learningDocumentStage');const stageClosed=await readerStage.boundingBox();assert.ok(stageClosed);assert.equal(await readerStage.evaluate(n=>getComputedStyle(n).placeItems),'center');
       await page.locator('#learningDocumentSidebarToggle').click();await visible('learningDocumentSidebar');const stageOpen=await readerStage.boundingBox();assert.ok(stageOpen);
       for(const key of ['x','y','width','height'])assert.ok(Math.abs(stageClosed[key]-stageOpen[key])<1.5,'Reader stage must not move/resize when navigation opens: '+key);

@@ -94,6 +94,33 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     result.text_pdf.page_count=await page.evaluate(()=>window.ArborDocumentReader?.getState?.().pageCount||0);
     assert.ok(result.text_pdf.page_count>=3);
 
+    const zoomSnapshot=async()=>page.evaluate(()=>{
+      const stage=document.getElementById("learningDocumentStage"),canvas=document.getElementById("learningDocumentCanvas");
+      const sr=stage.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
+      return {
+        page:window.ArborDocumentReader.getState().pageNumber,
+        zoom:window.ArborDocumentReader.getState().zoom,
+        stage:{x:sr.x,y:sr.y,width:sr.width,height:sr.height},
+        anchor:{x:(sr.left+sr.width/2-cr.left)/Math.max(1,cr.width),y:(sr.top+sr.height/2-cr.top)/Math.max(1,cr.height)}
+      };
+    });
+    const zoomBefore=await zoomSnapshot();
+    await page.locator("#learningDocumentZoomIn").click();
+    await page.locator("#learningDocumentZoomIn").click();
+    await page.locator("#learningDocumentZoomIn").click();
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().zoom>=1.29);
+    await page.waitForTimeout(450);
+    const zoomAfter=await zoomSnapshot();
+    assert.equal(zoomAfter.page,zoomBefore.page);
+    for(const key of ["x","y","width","height"])assert.ok(Math.abs(zoomAfter.stage[key]-zoomBefore.stage[key])<1.5,"manual zoom must not move Reader stage: "+key);
+    assert.ok(Math.abs(zoomAfter.anchor.x-zoomBefore.anchor.x)<.12,"manual zoom keeps horizontal reading anchor stable");
+    assert.ok(Math.abs(zoomAfter.anchor.y-zoomBefore.anchor.y)<.12,"manual zoom keeps vertical reading anchor stable");
+    await page.locator("#learningDocumentZoomOut").click();
+    await page.locator("#learningDocumentZoomOut").click();
+    await page.locator("#learningDocumentZoomOut").click();
+    await page.waitForFunction(()=>Math.abs(window.ArborDocumentReader?.getState?.().zoom-1)<.02);
+    result.text_pdf.manual_zoom_stable=true;
+
     await page.locator("#learningDocumentSidebarToggle").click();
     await page.locator("#learningDocumentSidebar").waitFor({state:"visible"});
     result.text_pdf.sidebar_pages=await page.locator("#learningDocumentPageList [data-document-page]").count();
@@ -116,7 +143,11 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     await page.locator("#learningDocumentPageInput").press("Enter");
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===1);
     await page.waitForTimeout(250);
-    await page.locator("#learningDocumentStage").evaluate(node=>node.dispatchEvent(new WheelEvent("wheel",{deltaY:120,bubbles:true,cancelable:true})));
+    await page.locator("#learningDocumentStage").evaluate(node=>{
+      node.scrollTop=Math.max(0,node.scrollHeight-node.clientHeight);
+      node.scrollLeft=Math.max(0,node.scrollWidth-node.clientWidth);
+      node.dispatchEvent(new WheelEvent("wheel",{deltaY:120,bubbles:true,cancelable:true}));
+    });
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===2);
     result.text_pdf.interaction_state=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assert.equal(result.text_pdf.interaction_state.flowMode,"vertical");
