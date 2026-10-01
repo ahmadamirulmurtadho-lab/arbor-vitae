@@ -102,12 +102,33 @@ test("2D-A1 introduces no second application or PostgreSQL login role",()=>{
   assert.doesNotMatch(html,/ACMS_LIBRARY_DB_URL|postgresql:\/\//i);
 });
 
-test("database URL accepts only a credentialed Neon server secret",()=>{
+test("database URL accepts only the existing least-privileged recovery bridge role",()=>{
   assert.equal(validateLibraryDbUrl(""),"");
-  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner@ep-test.neon.tech/neondb"),"");
-  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:test@evil.example/neondb"),"");
-  const safe="postgresql://neondb_owner:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:test@ep-example.neon.tech/neondb"),"");
+  assert.equal(validateLibraryDbUrl("postgresql://acms_recovery_bridge_login@ep-test.neon.tech/neondb"),"");
+  assert.equal(validateLibraryDbUrl("postgresql://acms_recovery_bridge_login:test@evil.example/neondb"),"");
+  const safe="postgresql://acms_recovery_bridge_login:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
   assert.equal(validateLibraryDbUrl(safe),safe);
+});
+
+test("2D-A1 reuses the already-configured recovery database secret before management API fallback",()=>{
+  const moduleSource=read("worker/learning-library-direct-admin.js");
+  const recoveryPos=moduleSource.indexOf("ACMS_NEON_RECOVERY_DATABASE_URL");
+  const managementPos=moduleSource.indexOf("ACMS_NEON_MANAGEMENT_API_KEY");
+  assert.ok(recoveryPos>0&&managementPos>recoveryPos);
+  assert.match(moduleSource,/role_name:LIBRARY_DB_ROLE/);
+  assert.match(moduleSource,/const LIBRARY_DB_ROLE="acms_recovery_bridge_login"/);
+});
+
+test("known Add Book failures are shown as safe actionable messages",()=>{
+  const helper=segment(app,"function encephalonAddBookErrorMessage","async function submitEncephalonAdminBook");
+  assert.match(helper,/LIBRARY_SOURCE_NOT_PUBLIC/);
+  assert.match(helper,/Anyone with the link/);
+  assert.match(helper,/LIBRARY_DB_BRIDGE_UNAVAILABLE/);
+  assert.match(helper,/LIBRARY_DB_WRITE_FAILED/);
+  const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
+  assert.match(submit,/const message=encephalonAddBookErrorMessage\(error\)/);
+  assert.match(submit,/report\.referenceId/);
 });
 
 test("existing user RLS policies are not weakened by 2D-A1 migration",()=>{
