@@ -65,11 +65,12 @@ test("search covers title author edition description and labels",()=>{
 });
 
 test("labels are interactive filters and cards open the canonical Reader without HTML injection",()=>{
+  const opener=segment(app,"async function openLearningLibraryBook","function renderLearningLibraryLabels");
   const labels=segment(app,"function renderLearningLibraryLabels","function renderEncephalonLibraryShell");
   assert.match(labels,/aria-pressed/);
   assert.match(labels,/state\.learningLibraryFilter/);
-  assert.match(labels,/window\.ArborDocumentReader\.openBook/);
-  assert.match(labels,/state\.api\.ensureFreshSession/);
+  assert.match(opener,/window\.ArborDocumentReader\.openBook/);
+  assert.match(opener,/state\.api\.ensureFreshSession/);
   assert.doesNotMatch(labels,/innerHTML\s*=/);
   assert.match(labels,/\.textContent=/);
 });
