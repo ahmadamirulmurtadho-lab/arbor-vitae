@@ -126,6 +126,9 @@ const records=[];
       });
       assert.deepEqual(await page.locator('#learningBlockSelect option').allTextContents(),['Foundation Medicine I','Foundation Medicine II','Foundation Medicine III','Foundation Medicine IV','Foundation Medicine V','CnD 1','CnD 2','CnD 3','CnD 4']);
       assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button > span:last-child').allTextContents(),['Fixture Anatomi','Fixture Fisiologi']);
+      await page.locator('#learningSubjectGrid .learning-subject-button').first().click();
+      assert.equal(await page.locator('#learningHomePanel').isVisible(),true);
+      assert.equal(await page.locator('#learningEncephalonPanel').isVisible(),false);
       await page.locator('#learningBlockSelect').selectOption('cnd-1');await page.waitForFunction(()=>document.querySelector('#learningCurrentBlockLabel')?.textContent==='CnD 1'&&[...document.querySelectorAll('#learningSubjectGrid .learning-subject-button > span:last-child')].map(n=>n.textContent).join('|')==='Fixture Infeksi');
       assert.deepEqual(await page.locator('#learningSubjectGrid .learning-subject-button > span:last-child').allTextContents(),['Fixture Infeksi']);
       await page.locator('#learningSearchInput').fill('infeksi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),1);
@@ -145,7 +148,21 @@ const records=[];
         assert.equal(await page.locator('#'+panel+' h2').evaluate(n=>n===document.activeElement),true);
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
-      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');await page.locator('#learningOpenDocumentReaderButton').click();await visible('learningDocumentReader');
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
+      assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-library-scope'),'global');
+      assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-block-independent'),'true');
+      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
+      assert.equal(await page.locator('#learningOpenDocumentReaderButton').count(),0);
+      assert.equal(await page.locator('#learningEncephalonSearchInput').isVisible(),true);
+      const encephalonTheme=await page.evaluate(()=>({
+        eyebrow:getComputedStyle(document.getElementById('learningEncephalonContext')).color,
+        panelBg:getComputedStyle(document.getElementById('learningEncephalonPanel')).backgroundColor
+      }));
+      assert.equal(encephalonTheme.eyebrow,'rgb(49, 95, 143)');
+      assert.equal(encephalonTheme.panelBg,'rgb(247, 250, 252)');
+      await page.evaluate(()=>{const select=document.getElementById('learningBlockSelect');select.value='cnd-1';select.dispatchEvent(new Event('change',{bubbles:true}));});
+      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
+      await page.evaluate(()=>window.ArborDocumentReader.open());await visible('learningDocumentReader');
       assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);
       if(width<=430){
         const mobileReader=await page.evaluate(()=>({
@@ -165,7 +182,7 @@ const records=[];
       for(const key of ['x','y','width','height'])assert.ok(Math.abs(stageClosed[key]-stageOpen[key])<1.5,'Reader stage must not move/resize when navigation opens: '+key);
       await page.locator('#learningDocumentSidebarClose').click();assert.equal(await page.locator('#learningDocumentSidebar').isHidden(),true);const stageReclosed=await readerStage.boundingBox();assert.ok(stageReclosed);
       for(const key of ['x','y','width','height'])assert.ok(Math.abs(stageClosed[key]-stageReclosed[key])<1.5,'Reader stage must remain stable after navigation closes: '+key);
-      await page.locator('#learningDocumentReaderClose').click();assert.equal(await page.locator('#learningDocumentReader').isHidden(),true);record('Encephalon PDF Reader opens lazily; centered stage remains stable while navigation overlays');await home();
+      await page.locator('#learningDocumentReaderClose').click();assert.equal(await page.locator('#learningDocumentReader').isHidden(),true);record('Encephalon stays block-independent; canonical Reader remains stable when invoked internally');await home();
       await page.locator('#learningMenuNeuroScribe').focus();await page.keyboard.press('Enter');await visible('learningNeuroScribePanel');
       await home();await page.locator('#learningMenuEncephalon').focus();
       await page.keyboard.press('Enter');await visible('learningEncephalonPanel');await home();record('keyboard focus and Enter activation');
