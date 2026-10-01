@@ -4,8 +4,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {
   cleanDirectAdminBookDraft,
-  validateLibraryDbUrl,
-  LEARNING_LIBRARY_DB_ROLE
+  validateLibraryDbUrl
 } from "../worker/learning-library-direct-admin.js";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
@@ -93,19 +92,21 @@ test("new books are always Published for 2D-A1",()=>{
   assert.doesNotMatch(form,/archived|status/i);
 });
 
-test("database runtime identity is technical, not a new user auth flow",()=>{
-  assert.equal(LEARNING_LIBRARY_DB_ROLE,"av_library_runtime_writer");
-  assert.match(sql,/create role av_library_runtime_writer[\s\S]*login/i);
-  assert.match(sql,/grant execute on function av_internal\.library_create_book_v1[\s\S]*to av_library_runtime_writer/i);
+test("2D-A1 introduces no second application or PostgreSQL login role",()=>{
+  assert.doesNotMatch(sql,/create\s+role|alter\s+role|grant\s+[^;]*\s+to\s+av_library_/i);
   assert.doesNotMatch(sql,/password\s+['"]/i);
-  assert.doesNotMatch(html,/av_library_runtime_writer|ACMS_LIBRARY_DB_URL/);
+  assert.match(sql,/security definer/i);
+  assert.match(sql,/revoke all on function av_internal\.library_create_book_v1[\s\S]*from public/i);
+  assert.match(sql,/revoke all on function av_internal\.library_create_book_v1[\s\S]*from authenticated/i);
+  assert.match(sql,/revoke all on function av_internal\.library_create_book_v1[\s\S]*from anonymous/i);
+  assert.doesNotMatch(html,/ACMS_LIBRARY_DB_URL|postgresql:\/\//i);
 });
 
-test("database URL is accepted only for the dedicated Neon runtime identity",()=>{
+test("database URL accepts only a credentialed Neon server secret",()=>{
   assert.equal(validateLibraryDbUrl(""),"");
-  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:x@ep-test.neon.tech/neondb"),"");
-  assert.equal(validateLibraryDbUrl("postgresql://av_library_runtime_writer:x@evil.example/neondb"),"");
-  const safe="postgresql://av_library_runtime_writer:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner@ep-test.neon.tech/neondb"),"");
+  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:test@evil.example/neondb"),"");
+  const safe="postgresql://neondb_owner:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
   assert.equal(validateLibraryDbUrl(safe),safe);
 });
 
