@@ -115,6 +115,7 @@ jobs:
           node tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs
           node tests/ENCEPHALON_LIBRARY_2A_DB_CORE_harness.mjs
           node tests/ENCEPHALON_LIBRARY_2B_harness.mjs
+          node tests/ENCEPHALON_LIBRARY_2C_harness.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
@@ -233,20 +234,22 @@ jobs:
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-learning-dashboard.css?v=encephalon-general-library-stage1' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-learning-dashboard.css?v=encephalon-general-library-2c' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-028c' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.js?v=document-reader-028c' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.js?v=document-reader-028c-encephalon-2c' /tmp/arbor-vitae-live.html
           grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" -o /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=encephalon-general-library-2c" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-028c" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-028c" -o /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-028c-encephalon-2c" -o /tmp/arbor-document-reader-live.js
           grep -q 'arbor-document-reader-028c' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
+          grep -q 'openBook:openLibraryBook' /tmp/arbor-document-reader-live.js
+          grep -q '/api/learning/library/books/' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js
           grep -q 'learningDocumentFullscreen' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentFitMode' /tmp/arbor-vitae-live.html
