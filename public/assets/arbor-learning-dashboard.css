@@ -315,8 +315,8 @@
   flex-wrap:wrap;
 }
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-refresh{
-  min-height:36px;
-  padding:7px 11px;
+  min-height:44px;
+  padding:9px 12px;
   font-size:.75rem;
   font-weight:800;
 }
@@ -331,6 +331,8 @@
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-status[data-tone="error"]{color:#9b342d}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-label{
   appearance:none;
+  min-height:44px;
+  padding:9px 12px;
   cursor:pointer;
 }
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-label:focus-visible,
