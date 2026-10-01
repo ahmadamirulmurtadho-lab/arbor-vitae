@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {
+  cleanDirectAdminBookDraft,
+  validateLibraryDbUrl,
+  LEARNING_LIBRARY_DB_ROLE
+} from "../worker/learning-library-direct-admin.js";
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
+const read=(p)=>fs.readFileSync(path.join(root,p),"utf8");
+const worker=read("worker/index.js");
+const app=read("public/assets/app.js");
+const html=read("public/index.html");
+const sql=read("database/ACMS_ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK.sql");
+const source=read("worker/learning-library-source.js");
+const workflow=read(".github/workflows/arbor-vitae-ci-cd.yml");
+
+let passed=0;
+function test(name,fn){fn();passed+=1;console.log("PASS "+passed+": "+name);}
+function segment(text,start,end){
+  const a=text.indexOf(start);assert.ok(a>=0,"missing "+start);
+  const b=text.indexOf(end,a+start.length);assert.ok(b>a,"missing "+end);
+  return text.slice(a,b);
+}
+
+test("minimal Add Book form lives directly inside Encephalon",()=>{
+  assert.match(html,/id="learningEncephalonPanel"/);
+  assert.match(html,/id="learningEncephalonAdminAddBook"/);
+  assert.match(html,/id="learningEncephalonAddBookForm"/);
+  assert.match(html,/id="learningEncephalonBookSource"[^>]*required/);
+  assert.match(html,/id="learningEncephalonBookSubmit"/);
+});
+
+test("Add Book UI is shown only when current access says Administrator",()=>{
+  const sync=segment(app,"function syncEncephalonAdminPanel","async function submitEncephalonAdminBook");
+  assert.match(sync,/state\.access\?\.administrator!==true/);
+  const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
+  assert.match(submit,/state\.access\?\.administrator!==true/);
+});
+
+test("direct Administrator flow does not request System Maintainer password or unlock",()=>{
+  const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
+  assert.doesNotMatch(submit,/System Maintainer|unlockSystemMaintainer|maintainerUnlock|password|sandi/i);
+  const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
+  assert.doesNotMatch(handler,/validateMaintainerUnlock|MAINTAINER_UNLOCK|STEP_UP_REQUIRED|password|sandi/i);
+});
+
+test("backend reuses existing Arbor Vitae Administrator authorization",()=>{
+  const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
+  assert.match(handler,/authorizedMaintainerUser\(request,env,\{permission:"learning\.manage"\}\)/);
+  assert.doesNotMatch(handler,/founder_only/);
+});
+
+test("form posts only through authenticated same-origin application API",()=>{
+  const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
+  assert.match(submit,/accessControlRequest\("\/api\/learning\/library\/admin-books",\{method:"POST",body:payload\}\)/);
+  assert.doesNotMatch(submit,/rawRestRequest|av_library_books|postgres|neon\.tech/);
+});
+
+test("Google Drive source remains private and one source validation/write occurs",()=>{
+  const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
+  assert.equal((handler.match(/writeLibrarySource\(/g)||[]).length,1);
+  assert.match(handler,/source:\{configured:true,provider:"google_drive",total_bytes:/);
+  assert.doesNotMatch(handler,/source\.locator|source\.file_id|drive\.google\.com|drive\.usercontent\.google\.com/);
+});
+
+test("failed database creation rolls provisional Drive source back",()=>{
+  const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
+  const sourcePos=handler.indexOf("writeLibrarySource(");
+  const dbPos=handler.indexOf("createDirectAdminLibraryBook(");
+  const rollbackPos=handler.indexOf("deleteLibrarySourceForRollback(");
+  assert.ok(sourcePos>=0&&dbPos>sourcePos&&rollbackPos>dbPos);
+  assert.match(source,/export async function deleteLibrarySourceForRollback/);
+});
+
+test("metadata is optional and bounded",()=>{
+  assert.deepEqual(cleanDirectAdminBookDraft({}),{title:"",author_text:"",edition:"",description:""});
+  const bounded=cleanDirectAdminBookDraft({
+    title:"x".repeat(300),author_text:"y".repeat(400),edition:"z".repeat(100),description:"d".repeat(6000)
+  });
+  assert.equal(bounded.title.length,240);
+  assert.equal(bounded.author_text.length,300);
+  assert.equal(bounded.edition.length,80);
+  assert.equal(bounded.description.length,5000);
+});
+
+test("new books are always Published for 2D-A1",()=>{
+  assert.match(sql,/0,'published'/);
+  const form=segment(html,'<form id="learningEncephalonAddBookForm">','</form>');
+  assert.doesNotMatch(form,/archived|status/i);
+});
+
+test("database runtime identity is technical, not a new user auth flow",()=>{
+  assert.equal(LEARNING_LIBRARY_DB_ROLE,"av_library_worker_runtime");
+  assert.match(sql,/create role av_library_worker_runtime[\s\S]*login/i);
+  assert.match(sql,/grant execute on function av_internal\.library_create_book_v1[\s\S]*to av_library_worker_runtime/i);
+  assert.doesNotMatch(sql,/password\s+['"]/i);
+  assert.doesNotMatch(html,/av_library_worker_runtime|ACMS_LIBRARY_DB_URL/);
+});
+
+test("database URL is accepted only for the dedicated Neon runtime identity",()=>{
+  assert.equal(validateLibraryDbUrl(""),"");
+  assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:x@ep-test.neon.tech/neondb"),"");
+  assert.equal(validateLibraryDbUrl("postgresql://av_library_worker_runtime:x@evil.example/neondb"),"");
+  const safe="postgresql://av_library_worker_runtime:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+  assert.equal(validateLibraryDbUrl(safe),safe);
+});
+
+test("existing user RLS policies are not weakened by 2D-A1 migration",()=>{
+  assert.doesNotMatch(sql,/disable row level security|drop policy|alter policy/i);
+  assert.doesNotMatch(sql,/grant .* authenticated/i);
+  assert.doesNotMatch(sql,/grant .* anonymous/i);
+});
+
+test("CI explicitly checks the 2D-A1 code and contract",()=>{
+  assert.match(workflow,/node --check worker\/learning-library-direct-admin\.js/);
+  assert.match(workflow,/node tests\/ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK_harness\.mjs/);
+});
+
+console.log("\nENCEPHALON_LIBRARY_2D_A1_PASS "+passed+"/"+passed);
