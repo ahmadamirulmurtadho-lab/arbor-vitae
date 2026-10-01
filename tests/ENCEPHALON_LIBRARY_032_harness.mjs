@@ -34,6 +34,15 @@ test("private source locator stays in R2 namespace and never enters public statu
   assert.match(source,/record_type:"learning_library_source"/);
 });
 
+test("source replacement probes Google Drive and requires PDF content before persistence",()=>{
+  assert.match(source,/async function validateLibraryDrivePdf/);
+  assert.match(source,/Range:"bytes=0-4095"/);
+  assert.match(source,/probe\.includes\("%PDF-"\)/);
+  const writer=source.match(/export async function writeLibrarySource[\s\S]*?return \{book_id:id,provider:"google_drive"/)?.[0]||"";
+  assert.ok(writer.indexOf("validateLibraryDrivePdf(fileId)")>=0);
+  assert.ok(writer.indexOf("validateLibraryDrivePdf(fileId)")<writer.indexOf("ACMS_USER_ASSETS.put(sourceKey(id)"));
+});
+
 test("content resolver is authenticated and checks DB visibility before private source",()=>{
   assert.match(worker,/requireVisibleLearningLibraryBook\(request,env,bookId\)/);
   assert.match(worker,/verifyLibraryBookVisible\(env,token,bookId\)/);
@@ -90,4 +99,4 @@ test("source and cover writes are audited without returning source locators",()=
   assert.doesNotMatch(worker,/source\.locator/);
 });
 
-console.log("\nENCEPHALON_LIBRARY_032_PASS "+passed+"/10");
+console.log("\nENCEPHALON_LIBRARY_032_PASS "+passed+"/"+passed);
