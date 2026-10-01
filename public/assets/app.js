@@ -1012,7 +1012,6 @@
         }catch(error){coverWarning=true;reportError("arbor.learning.library.cover",error);}
       }
       await loadEncephalonLibrary({silent:false,includeAdmin:true});resetLearningLibraryBookForm();
-      const warning=[labelWarning?"label":"sampul"].filter((_,index)=>index===0?labelWarning:coverWarning);
       setLearningLibraryAdminMessage(labelWarning||coverWarning?"Buku tersimpan. Ada bagian opsional yang belum tersimpan; silakan coba lagi.":"Buku diterbitkan dan tersimpan.","success");
     }catch(error){
       reportError("arbor.learning.library.save-book",error);
@@ -3020,12 +3019,8 @@
     el("learningLibraryNewBookButton")?.addEventListener("click",()=>void openLearningLibraryBookForm());
     el("learningLibraryBookForm")?.addEventListener("submit",event=>void saveLearningLibraryBook(event));
     el("learningLibraryBookCancelButton")?.addEventListener("click",resetLearningLibraryBookForm);
-    el("learningLibraryBookTitle")?.addEventListener("input",event=>{const slug=el("learningLibraryBookSlug");if(slug&&!el("learningLibraryBookId")?.value&&!slug.dataset.manual){slug.value=learningLibrarySlug(event.target.value);}});
-    el("learningLibraryBookSlug")?.addEventListener("input",event=>{event.target.dataset.manual="true";event.target.value=learningLibrarySlug(event.target.value);});
     el("learningLibraryLabelForm")?.addEventListener("submit",event=>void saveLearningLibraryLabel(event));
     el("learningLibraryLabelResetButton")?.addEventListener("click",resetLearningLibraryLabelForm);
-    el("learningLibraryLabelName")?.addEventListener("input",event=>{const slug=el("learningLibraryLabelSlug");if(slug&&!el("learningLibraryLabelId")?.value&&!slug.dataset.manual)slug.value=learningLibrarySlug(event.target.value).slice(0,80);});
-    el("learningLibraryLabelSlug")?.addEventListener("input",event=>{event.target.dataset.manual="true";event.target.value=learningLibrarySlug(event.target.value).slice(0,80);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);
