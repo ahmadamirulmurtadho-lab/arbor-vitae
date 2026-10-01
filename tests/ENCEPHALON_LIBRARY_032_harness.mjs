@@ -38,7 +38,8 @@ test("content resolver is authenticated and checks DB visibility before private 
   assert.match(worker,/requireVisibleLearningLibraryBook\(request,env,bookId\)/);
   assert.match(worker,/verifyLibraryBookVisible\(env,token,bookId\)/);
   assert.match(worker,/readLibrarySource\(env,bookId\)/);
-  assert.match(worker,/\/api\/learning\/library\/books\//);
+  assert.match(worker,/handleLearningLibraryContent\(request,env,bookId\)/);
+  assert.match(worker,/learning\\\/library\\\/books/);
   assert.match(source,/headers\.Range=range/);
   assert.match(source,/Cache-Control":"private, no-store, max-age=0"/);
 });
