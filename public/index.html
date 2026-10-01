@@ -37,7 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=encephalon-general-library-stage1" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=encephalon-general-library-2c" rel="stylesheet"/>
 <link href="./assets/arbor-document-reader.css?v=document-reader-028c" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -363,7 +363,10 @@
     <h2 tabindex="-1">Encephalon</h2>
     <p class="encephalon-library-intro">Perpustakaan umum Arbor Vitae Learning. Koleksi di sini tetap sama ketika pilihan blok pembelajaran berubah.</p>
   </div>
-  <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
+  <div class="encephalon-library-header-actions">
+    <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
+    <button class="button encephalon-library-refresh" id="learningEncephalonRefreshButton" type="button">Muat ulang</button>
+  </div>
 </header>
 <div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
   <label class="encephalon-library-search" for="learningEncephalonSearchInput">
@@ -376,7 +379,9 @@
     <span class="encephalon-library-label is-muted">Label akan tampil bersama katalog</span>
   </div>
 </div>
+<div class="encephalon-library-status" id="learningEncephalonStatus" role="status" aria-live="polite">Katalog belum dimuat.</div>
 <div class="arbor-learning-catalog encephalon-library-catalog" id="learningEncephalonCatalog" aria-label="Koleksi buku General Library" aria-live="polite">
+  <div class="encephalon-library-book-grid hidden" id="learningEncephalonBookGrid"></div>
   <div class="arbor-learning-empty encephalon-library-empty" id="learningEncephalonEmpty">
     <span class="arbor-learning-empty-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span>
     <h3 id="learningEncephalonEmptyTitle">Belum ada buku diterbitkan</h3>
@@ -2579,7 +2584,7 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031a"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=032c"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
@@ -2639,7 +2644,7 @@
 <script defer="" src="./assets/system-maintainer-account-policy.js?v=sys-maint-003-global-hard-pause&amp;ami-vault=001"></script>
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c-encephalon-2c"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>

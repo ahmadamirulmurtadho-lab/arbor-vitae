@@ -307,6 +307,155 @@
   background:var(--encephalon-blue-soft);
   border-color:#9fbdcf;
 }
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-refresh{
+  min-height:44px;
+  padding:9px 12px;
+  font-size:.75rem;
+  font-weight:800;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-status{
+  min-height:20px;
+  margin-top:10px;
+  color:#667985;
+  font-size:.72rem;
+  line-height:1.45;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-status[data-tone="working"]{color:#315f8f}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-status[data-tone="error"]{color:#9b342d}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-label{
+  appearance:none;
+  min-height:44px;
+  padding:9px 12px;
+  cursor:pointer;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-label:focus-visible,
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-refresh:focus-visible{
+  outline:3px solid rgba(52,120,197,.22);
+  outline-offset:2px;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
+  gap:12px;
+  padding:14px;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #d9e5ec;
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 5px 16px rgba(49,95,143,.07);
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-open{
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+  text-align:left;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-open:hover{background:#fbfdff}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-open:focus-visible{
+  outline:3px solid rgba(52,120,197,.26);
+  outline-offset:-3px;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-cover{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  aspect-ratio:3/4;
+  overflow:hidden;
+  background:linear-gradient(145deg,#edf5fa,#dfeaf1);
+  border-bottom:1px solid #dce7ed;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-cover-placeholder{
+  display:grid;
+  place-items:center;
+  width:72px;
+  aspect-ratio:1;
+  border:1px solid #cfdee7;
+  border-radius:18px;
+  background:#fff;
+  color:#315f8f;
+  box-shadow:0 5px 18px rgba(49,95,143,.08);
+  font-size:1rem;
+  font-weight:900;
+  letter-spacing:.04em;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-body{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+  padding:11px 11px 12px;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-body strong{
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  color:#24343c;
+  font-size:.88rem;
+  line-height:1.32;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-meta{
+  overflow:hidden;
+  color:#6b7d87;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:.72rem;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-description{
+  display:-webkit-box;
+  overflow:hidden;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  color:#70818a;
+  font-size:.68rem;
+  line-height:1.45;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-card-labels{
+  display:flex;
+  gap:5px;
+  overflow:hidden;
+  min-height:23px;
+  margin-top:2px;
+}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-book-card-labels span{
+  flex:none;
+  max-width:110px;
+  overflow:hidden;
+  padding:3px 7px;
+  border-radius:999px;
+  background:#eef4f7;
+  color:#315f8f;
+  font-size:.62rem;
+  font-weight:800;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@media (max-width:560px){
+  #learningWorkspaceView #learningEncephalonPanel .encephalon-library-header-actions{justify-content:flex-start}
+  #learningWorkspaceView #learningEncephalonPanel .encephalon-library-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+  #learningWorkspaceView #learningEncephalonPanel .encephalon-book-body{padding:9px}
+  #learningWorkspaceView #learningEncephalonPanel .encephalon-book-description{display:none}
+}
+@media (max-width:340px){
+  #learningWorkspaceView #learningEncephalonPanel .encephalon-library-book-grid{grid-template-columns:1fr}
+}
 
 #learningWorkspaceView .arbor-learning-submenu{display:grid;grid-template-columns:1fr;gap:11px;margin-top:18px}
 #learningWorkspaceView .arbor-learning-submenu-button{
