@@ -2,6 +2,7 @@
 "use strict";
 
 const VERSION="arbor-document-reader-028c";
+// QA-2C: benchmark baseline probe; no runtime behavior change.
 const PDFJS_VERSION="5.6.205";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
