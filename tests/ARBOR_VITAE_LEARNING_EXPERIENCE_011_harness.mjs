@@ -104,8 +104,9 @@ test('Medical block selector ships Founder seed blocks without fabricated subjec
   assert.match(source,/learningBlockPreferenceKey/);
 });
 test('Encephalon is a block-independent General Library surface',()=>{
-  const start=html.indexOf('id="learningEncephalonPanel"');
-  const end=html.indexOf('data-learning-panel="area17"',start);
+  const idIndex=html.indexOf('id="learningEncephalonPanel"');
+  const start=html.lastIndexOf('<section',idIndex);
+  const end=html.indexOf('data-learning-panel="area17"',idIndex);
   const panel=html.slice(start,end);
   assert.match(panel,/data-library-scope="global"/);
   assert.match(panel,/data-block-independent="true"/);
