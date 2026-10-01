@@ -970,7 +970,7 @@
       if(isNew&&!sourceInput)throw new Error("Link Google Drive wajib diisi untuk buku baru.");
       if(sourceInput)await validateLearningLibrarySource(sourceInput);
       if(!isNew&&desiredStatus==="published"&&!sourceInput&&!(await learningLibrarySourceConfigured(id)))throw new Error("Buku belum memiliki sumber PDF yang dapat dipublikasikan.");
-      const now=new Date().toISOString();
+      const now=new Date().toISOString(),existing=id?(state.learningLibraryBooks||[]).find(item=>String(item.id)===id):null;
       const body={
         title:String(el("learningLibraryBookTitle")?.value||"").trim(),
         author_text:String(el("learningLibraryBookAuthor")?.value||"").trim(),
@@ -980,7 +980,7 @@
         updated_by_user_id:userId,
         updated_at:now
       };
-      if(desiredStatus==="published")body.published_at=now;
+      if(desiredStatus==="published"&&(isNew||existing?.status!=="published"))body.published_at=now;
       let book;
       if(isNew){
         body.created_by_user_id=userId;
