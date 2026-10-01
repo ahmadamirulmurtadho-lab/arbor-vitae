@@ -758,6 +758,27 @@
     if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
     requestAnimationFrame(()=>el("learningEncephalonBookSource")?.focus({preventScroll:true}));
   }
+  function encephalonAddBookErrorMessage(error){
+    const code=String(error?.code||error?.details?.error?.code||error?.details?.code||"").toUpperCase();
+    const known={
+      LIBRARY_SOURCE_REQUIRED:"Link Google Drive PDF wajib diisi.",
+      LIBRARY_SOURCE_INVALID:"Link Google Drive tidak dikenali. Gunakan link file Drive, bukan link folder.",
+      LIBRARY_SOURCE_NOT_PUBLIC:"PDF Google Drive belum dapat dibaca publik. Atur General access menjadi Anyone with the link (Viewer), lalu coba lagi.",
+      LIBRARY_SOURCE_TYPE_INVALID:"File Google Drive yang dipilih tidak terbaca sebagai PDF.",
+      LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+      LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF. Coba lagi beberapa saat.",
+      LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Encephalon belum tersedia.",
+      LIBRARY_DB_BRIDGE_UNAVAILABLE:"Jalur pencatatan Encephalon ke database belum tersedia.",
+      LIBRARY_DB_WRITE_FAILED:"PDF tervalidasi, tetapi pencatatan buku ke database gagal.",
+      LIBRARY_BOOK_ARGUMENT_INVALID:"Identitas buku tidak valid.",
+      LIBRARY_BOOK_METADATA_INVALID:"Metadata buku tidak valid.",
+      LIBRARY_BOOK_ID_CONFLICT:"ID buku bertabrakan. Coba kirim ulang.",
+      ADMIN_PERMISSION_DENIED:"Akun Administrator ini belum memiliki izin Learning.",
+      ADMIN_AUTHZ_UNAVAILABLE:"Status Administrator belum dapat diverifikasi.",
+      FORBIDDEN:"Akses Administrator ditolak."
+    };
+    return known[code]||"Buku belum dapat ditambahkan.";
+  }
   async function submitEncephalonAdminBook(event){
     event.preventDefault();
     if(state.access?.administrator!==true){
@@ -784,9 +805,11 @@
       if(status)status.textContent=`Berhasil. Buku ${book.title||"Tanpa judul"} tercatat sebagai Published · ID ${book.id||"-"}.`;
       toast("Buku berhasil ditambahkan ke Encephalon.","success",5000);
     }catch(error){
-      reportError("arbor.learning.encephalon.addBook",error);
-      if(status)status.textContent="Gagal menambahkan buku: "+safeErrorText("arbor.learning.encephalon.addBook",error,"Operasi belum berhasil.");
-      toast(safeErrorText("arbor.learning.encephalon.addBook",error,"Buku belum dapat ditambahkan."),"warning",6500);
+      const report=reportError("arbor.learning.encephalon.addBook",error);
+      const message=encephalonAddBookErrorMessage(error);
+      const visible=`${message} Referensi: ${report.referenceId}`;
+      if(status)status.textContent="Gagal menambahkan buku: "+visible;
+      toast(visible,"warning",8000);
     }finally{
       if(button){button.disabled=false;button.textContent=old;}
     }
