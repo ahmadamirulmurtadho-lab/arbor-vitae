@@ -1656,7 +1656,7 @@ function libraryErrorResponse(error){
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
     LIBRARY_COVER_INVALID:"File sampul tidak valid.",
-    LIBRARY_COVER_TYPE_INVALID:"Sampul harus JPG, PNG, atau WebP.",
+    LIBRARY_COVER_TYPE_INVALID:"Sampul hanya menerima AVIF atau WebP.",
     LIBRARY_COVER_SIZE_INVALID:"Ukuran sampul maksimal 4 MB.",
     LIBRARY_STORE_UNAVAILABLE:"Penyimpanan Library belum tersedia.",
     LIBRARY_ADMIN_CAPABILITY_UNAVAILABLE:"Hak edit Library belum dapat diaktifkan."
