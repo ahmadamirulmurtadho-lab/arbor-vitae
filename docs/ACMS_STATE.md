@@ -707,3 +707,33 @@ LATEST RELEVANT RECORDS:
 - Historical fair-random imported-memory assertions are superseded by Founder 013C deterministic relevance priority; pre-existing historical recall/hash failures reproduce on Stage B parent and were not edited to manufacture PASS.
 - Stage 013D Native Persona Identity remains NOT IMPLEMENTED at this stage.
 - Deployment: NOT DEPLOYED. Continue marathon to Stage 013D, then combined regression and single deployment.
+
+
+## 2026-10-01 — Founder Roadmap Decision — General Library + Storage Health Deferred, Encephalon First
+
+FOUNDER DECISION:
+- General Library remains a future Arbor Vitae Learning feature and is NOT the current implementation focus.
+- General Library is universal / block-independent. It must not change when FM1/FM2/FM3/DST/CnD or future block selectors change.
+- General Library uses a single catalog with extensible labels/tags, not nested folders.
+- A book may have multiple labels; administrators with existing `learning.manage` authorization will eventually manage books and labels directly inside Arbor Learning.
+- Existing PDF Reader remains the canonical reader. General Library will open a selected book directly in Reader without exposing the underlying Drive/source URL in normal UI.
+- Raw source references should be resolved server-side; PDF binaries and covers should not be stored directly in PostgreSQL.
+
+DATABASE PLAN — DEFERRED / NOT APPLIED:
+- Proposed entities: `av_library_books`, `av_library_labels`, `av_library_book_labels`, `av_library_audit_log`, and protected `private.av_library_book_sources`.
+- No General Library schema migration has been applied.
+- Load assessment found metadata-only catalog growth feasible; binary PDFs/covers remain outside PostgreSQL.
+
+SYSTEM MAINTAINER STORAGE HEALTH — UPDATE PLAN, DEFERRED:
+- Current Storage Health requires a future STORAGE-004 accuracy update.
+- Planned corrections: distinguish LIVE / SNAPSHOT / STALE / LOWER_BOUND / UNAVAILABLE telemetry; avoid precise customer-headroom estimates from stale user counts; distinguish Neon branch logical size from PostgreSQL database size; label incomplete R2 scans as lower-bound; expose freshness/confidence metadata; add feature-level database breakdown including future Learning Library growth.
+- This update is recorded as roadmap work only. No Storage Health code change or database mutation is authorized in this decision.
+
+CURRENT PRIORITY:
+- ENCEPHALON FIRST.
+- Continue current Arbor Vitae Learning / Encephalon work before General Library database implementation or STORAGE-004 observability changes.
+
+STATUS:
+- General Library schema: PROPOSAL / DEFERRED.
+- STORAGE-004 accuracy update: PLANNED / DEFERRED.
+- Encephalon: ACTIVE PRIORITY.
