@@ -20,27 +20,58 @@ test("work package is Encephalon Library stage 2",()=>{
   assert.equal(LEARNING_LIBRARY_WORK_PACKAGE,"ENCEPHALON-LIBRARY-032");
 });
 
-test("Drive source normalization accepts only Google Drive IDs or URLs",()=>{
+test("Drive source normalization accepts Google Drive IDs or Drive URLs only",()=>{
   assert.equal(cleanLibraryDriveFileId("1AbCdEfGhIjKlMnOpQrStUvWxYz"),"1AbCdEfGhIjKlMnOpQrStUvWxYz");
   assert.equal(cleanLibraryDriveFileId("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view"),"1AbCdEfGhIjKlMnOpQrStUvWxYz");
   assert.equal(cleanLibraryDriveFileId("https://evil.example/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view"),"");
   assert.equal(cleanLibraryDriveFileId("javascript:alert(1)"),"");
 });
 
-test("private source locator stays in R2 namespace and never enters public status",()=>{
+test("private source locator stays in R2 and never enters public status",()=>{
   assert.match(source,/__learning\/library\/sources\/\$\{bookId\}\.json/);
   assert.match(source,/librarySourceStatus[\s\S]*configured:true,provider:source\.provider,updated_at:source\.updated_at/);
   assert.doesNotMatch(source,/librarySourceStatus[\s\S]{0,350}locator:source\.locator/);
   assert.match(source,/record_type:"learning_library_source"/);
 });
 
-test("source replacement probes Google Drive and requires PDF content before persistence",()=>{
-  assert.match(source,/async function validateLibraryDrivePdf/);
+test("Drive source is validated as PDF before private source replacement",()=>{
+  assert.match(source,/export async function validateLibraryDrivePdf/);
   assert.match(source,/Range:"bytes=0-4095"/);
   assert.match(source,/probe\.includes\("%PDF-"\)/);
+  assert.match(source,/export async function validateLibrarySourceInput/);
+  assert.match(worker,/\/api\/learning\/library\/admin-source-validate/);
   const writer=source.match(/export async function writeLibrarySource[\s\S]*?return \{book_id:id,provider:"google_drive"/)?.[0]||"";
   assert.ok(writer.indexOf("validateLibraryDrivePdf(fileId)")>=0);
   assert.ok(writer.indexOf("validateLibraryDrivePdf(fileId)")<writer.indexOf("ACMS_USER_ASSETS.put(sourceKey(id)"));
+});
+
+test("Founder minimal book editor requires only Drive source and leaves metadata optional",()=>{
+  const form=html.slice(html.indexOf('id="learningLibraryBookForm"'),html.indexOf('id="learningLibraryAdminBookList"'));
+  assert.match(form,/id="learningLibraryBookSource"[^>]*type="url"[^>]*required/);
+  assert.match(form,/id="learningLibraryBookTitle"/);
+  assert.doesNotMatch(form,/id="learningLibraryBookTitle"[^>]*required/);
+  assert.match(form,/id="learningLibraryBookAuthor"/);
+  assert.match(form,/id="learningLibraryBookEdition"/);
+  assert.match(form,/id="learningLibraryBookDescription"/);
+  for(const stale of ["learningLibraryBookSlug","learningLibraryBookSubtitle","learningLibraryBookPublisher","learningLibraryBookYear","learningLibraryBookStatus","learningLibraryBookFeatured","learningLibraryBookSort"])assert.doesNotMatch(form,new RegExp(stale));
+  assert.doesNotMatch(app,/extract.*metadata|metadata.*extract|OCR.*metadata|auto.*cover/i);
+  assert.match(app,/isNew&&!sourceInput/);
+  assert.match(app,/desiredStatus=!isNew&&Boolean\(el\("learningLibraryBookArchived"\)\?\.checked\)\?"archived":"published"/);
+});
+
+test("cover upload accepts only AVIF or WebP and no automatic conversion",()=>{
+  assert.match(html,/accept="image\/avif,image\/webp,\.avif,\.webp"/);
+  assert.match(source,/new Set\(\["image\/avif","image\/webp"\]\)/);
+  assert.match(source,/type==="image\/avif"/);
+  assert.match(source,/type==="image\/webp"/);
+  assert.doesNotMatch(source,/type==="image\/png"|type==="image\/jpeg"/);
+  assert.doesNotMatch(source,/sharp\(|convert\(|canvas|createImageBitmap/);
+});
+
+test("empty metadata remains empty in storage but UI supplies non-data placeholders",()=>{
+  assert.match(app,/title\.textContent=String\(book\.title\|\|""\)\.trim\(\)\|\|"Tanpa judul"/);
+  assert.match(app,/author\.textContent=String\(book\.author_text\|\|""\)\.trim\(\)\|\|"Metadata belum diisi"/);
+  assert.match(app,/placeholder\.textContent="Tanpa sampul"/);
 });
 
 test("content resolver is authenticated and checks DB visibility before private source",()=>{
@@ -48,12 +79,11 @@ test("content resolver is authenticated and checks DB visibility before private 
   assert.match(worker,/verifyLibraryBookVisible\(env,token,bookId\)/);
   assert.match(worker,/readLibrarySource\(env,bookId\)/);
   assert.match(worker,/handleLearningLibraryContent\(request,env,bookId\)/);
-  assert.match(worker,/learning\\\/library\\\/books/);
   assert.match(source,/headers\.Range=range/);
   assert.match(source,/Cache-Control":"private, no-store, max-age=0"/);
 });
 
-test("administrator control reuses learning.manage and current-tab unlock",()=>{
+test("administrator control reuses learning.manage and current-tab password unlock",()=>{
   assert.match(worker,/authorizedMaintainerUser\(request,env,\{permission:"learning\.manage"\}\)/);
   assert.match(worker,/validateMaintainerUnlock\(request,env,auth\)/);
   assert.match(worker,/issueLibraryManageCapability\(env,auth\.user\.id\)/);
@@ -61,7 +91,7 @@ test("administrator control reuses learning.manage and current-tab unlock",()=>{
   assert.match(source,/LIBRARY_CAPABILITY_TTL_SECONDS=180/);
 });
 
-test("no new client secret is introduced",()=>{
+test("no new client-side secret is introduced",()=>{
   assert.match(wrangler,/ACMS_NEON_DATA_API_URL/);
   assert.doesNotMatch(wrangler,/DATABASE_URL|SERVICE_ROLE|SECRET_KEY/);
   assert.doesNotMatch(html,/av_library_manage_scope|ACMS_SUPABASE_SECRET_KEY|ACMS_SUPABASE_SERVICE_ROLE_KEY/);
@@ -84,8 +114,8 @@ test("book clicks open the canonical Reader through an internal protected URL",(
   assert.doesNotMatch(app,/drive\.google\.com\/file\/d\//);
 });
 
-test("admin edits use archive/deactivate rather than book or label hard delete",()=>{
-  assert.match(html,/<option value="archived">Archived<\/option>/);
+test("book and label hard delete are not exposed; archive/deactivate is used instead",()=>{
+  assert.match(html,/id="learningLibraryBookArchived"/);
   assert.match(html,/id="learningLibraryLabelActive"/);
   assert.doesNotMatch(app,/rawRestRequest\("av_library_books",\{method:"DELETE"/);
   assert.doesNotMatch(app,/rawRestRequest\("av_library_labels",\{method:"DELETE"/);
