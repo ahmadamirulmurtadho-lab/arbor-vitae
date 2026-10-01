@@ -26,7 +26,10 @@ function segment(source,start,end){
 }
 
 test("Encephalon remains one block-independent General Library surface",()=>{
-  assert.match(html,/id="learningEncephalonPanel"[^>]*data-library-scope="global"[^>]*data-block-independent="true"/);
+  const panelTag=html.match(/<section[^>]*id="learningEncephalonPanel"[^>]*>|<section[^>]*data-learning-panel="encephalon"[^>]*>/)?.[0]||"";
+  assert.match(panelTag,/id="learningEncephalonPanel"/);
+  assert.match(panelTag,/data-library-scope="global"/);
+  assert.match(panelTag,/data-block-independent="true"/);
   assert.match(html,/General Library · Semua blok/);
   assert.match(html,/id="learningEncephalonBookGrid"/);
   assert.match(html,/id="learningEncephalonStatus"/);
