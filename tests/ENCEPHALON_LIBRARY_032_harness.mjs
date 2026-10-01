@@ -12,6 +12,7 @@ const reader=fs.readFileSync(path.join(root,"public/assets/arbor-document-reader
 const html=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"public/assets/arbor-learning-dashboard.css"),"utf8");
 const wrangler=fs.readFileSync(path.join(root,"wrangler.jsonc"),"utf8");
+const sql=fs.readFileSync(path.join(root,"database/ACMS_ENCEPHALON_LIBRARY_032.sql"),"utf8");
 
 let passed=0;
 function test(name,fn){fn();passed+=1;console.log("PASS "+passed+": "+name);}
@@ -72,6 +73,26 @@ test("empty metadata remains empty in storage but UI supplies non-data placehold
   assert.match(app,/title\.textContent=String\(book\.title\|\|""\)\.trim\(\)\|\|"Tanpa judul"/);
   assert.match(app,/author\.textContent=String\(book\.author_text\|\|""\)\.trim\(\)\|\|"Metadata belum diisi"/);
   assert.match(app,/placeholder\.textContent="Tanpa sampul"/);
+});
+
+test("database schema defaults new books to published with empty manual metadata",()=>{
+  assert.match(sql,/title text not null default ''/i);
+  assert.match(sql,/author_text text not null default ''/i);
+  assert.match(sql,/edition text not null default ''/i);
+  assert.match(sql,/description text not null default ''/i);
+  assert.match(sql,/status text not null default 'published'/i);
+  assert.doesNotMatch(sql,/\bsubtitle\b|\bpublisher\b|publication_year|\bslug\b/i);
+  assert.doesNotMatch(sql,/bytea|large object|av_library_audit_log/i);
+});
+
+test("database security exposes read plus scoped admin mutation without book hard delete",()=>{
+  assert.match(sql,/enable row level security/i);
+  assert.match(sql,/av_library_manage_scope/);
+  assert.match(sql,/grant select,insert on public\.av_library_books to authenticated/i);
+  assert.doesNotMatch(sql,/grant delete on public\.av_library_books/i);
+  assert.doesNotMatch(sql,/grant delete on public\.av_library_labels/i);
+  assert.match(sql,/grant select,insert,delete on public\.av_library_book_labels/i);
+  assert.match(sql,/on delete restrict/i);
 });
 
 test("content resolver is authenticated and checks DB visibility before private source",()=>{
