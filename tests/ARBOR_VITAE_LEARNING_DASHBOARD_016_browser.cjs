@@ -42,6 +42,8 @@ const records=[];
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
       const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,display_name:administrator?'Administrator QA':'Mahasiswa QA',services:{acms:{allowed},learning:{allowed:sinaps}}});
+      const libraryBook={id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',slug:'fixture-atlas-anatomi',title:'Fixture Atlas Anatomi',subtitle:'General Library Fixture',author_text:'Arbor QA',publisher:'Arbor Vitae',edition:'1',publication_year:2026,description:'Fixture General Library',cover_version:0,status:'published',is_featured:true,sort_order:10,published_at:'2026-10-01T00:00:00.000Z',labels:[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi',slug:'anatomi',color_token:null,icon_key:null}]};
+      const libraryLabels=[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi',slug:'anatomi',description:'Fixture label',color_token:null,icon_key:null,active:true,sort_order:10}];
       const catalog={version:'arbor-vitae.learning-catalog.v1',updated_at:'2026-09-21T00:00:00.000Z',blocks:[
         {id:'foundation-medicine-1',name:'Foundation Medicine I',active:true,order:10,subjects:[{id:'fixture-anatomi',name:'Fixture Anatomi',active:true,order:10},{id:'fixture-fisiologi',name:'Fixture Fisiologi',active:true,order:20}]},
         {id:'foundation-medicine-2',name:'Foundation Medicine II',active:true,order:20,subjects:[]},
@@ -61,12 +63,22 @@ const records=[];
           if(u.pathname==='/auth/v1/logout')return route.fulfill({status:204});
           return reply(user);
         }
+        if(u.hostname.endsWith('.neon.tech')&&u.pathname.includes('/neondb/rest/v1/')){
+          requests.push(u.pathname);
+          if(u.pathname.endsWith('/av_library_catalog_v1'))return reply([libraryBook]);
+          if(u.pathname.endsWith('/av_library_labels'))return reply(libraryLabels);
+          if(u.pathname.endsWith('/av_library_book_labels'))return reply([]);
+          if(u.pathname.endsWith('/av_library_books'))return reply([libraryBook]);
+          if(u.pathname.endsWith('/av_library_audit_log'))return reply([]);
+          return reply([]);
+        }
         if(u.origin!==base)return route.abort();
         if(u.pathname.startsWith('/api/')){
           requests.push(u.pathname);
           if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
           if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
           if(u.pathname==='/api/learning/catalog')return reply({ok:true,version:'arbor-vitae.learning-catalog.v1',catalog});
+          if(u.pathname==='/api/learning/library/admin-status')return administrator?reply({ok:true,work_package:'ENCEPHALON-LIBRARY-032',can_manage:true}):reply({ok:false,error:{code:'FORBIDDEN',message:'ONLY FOR ADMINISTRATOR.'}},403);
           if(u.pathname==='/api/learning/activate'){
             if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
             sinaps=true;return reply({ok:true,access:access()},201);
@@ -119,6 +131,7 @@ const records=[];
       await login('wrong-password');await visible('loginError');record('invalid login remains at login');
       await login();await visible('launcherView');record('active subscriber login renders launcher');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      await page.waitForFunction(()=>document.querySelectorAll('#learningEncephalonBookGrid .encephalon-book-card').length===1);
       await page.waitForFunction(()=>{
         const blocks=[...document.querySelectorAll('#learningBlockSelect option')].map(n=>n.textContent);
         const subjects=[...document.querySelectorAll('#learningSubjectGrid .learning-subject-button > span:last-child')].map(n=>n.textContent);
@@ -154,14 +167,22 @@ const records=[];
       assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
       assert.equal(await page.locator('#learningOpenDocumentReaderButton').count(),0);
       assert.equal(await page.locator('#learningEncephalonSearchInput').isVisible(),true);
+      assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),1);
+      assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-body strong').textContent(),'Fixture Atlas Anatomi');
+      assert.equal(await page.locator('#learningEncephalonLabelBar [data-label-slug="anatomi"]').count(),1);
+      await page.locator('#learningEncephalonSearchInput').fill('atlas');assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),1);
+      await page.locator('#learningEncephalonSearchInput').fill('fisiologi');assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),0);
+      await page.locator('#learningEncephalonSearchInput').fill('');
       const encephalonTheme=await page.evaluate(()=>({
         eyebrow:getComputedStyle(document.getElementById('learningEncephalonContext')).color,
         panelBg:getComputedStyle(document.getElementById('learningEncephalonPanel')).backgroundColor
       }));
       assert.equal(encephalonTheme.eyebrow,'rgb(49, 95, 143)');
       assert.equal(encephalonTheme.panelBg,'rgb(247, 250, 252)');
+      const libraryTitleBefore=await page.locator('#learningEncephalonBookGrid .encephalon-book-body strong').textContent();
       await page.evaluate(()=>{const select=document.getElementById('learningBlockSelect');select.value='cnd-1';select.dispatchEvent(new Event('change',{bubbles:true}));});
       assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
+      assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-body strong').textContent(),libraryTitleBefore);
       await page.evaluate(()=>window.ArborDocumentReader.open());await visible('learningDocumentReader');
       assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);
       if(width<=430){
@@ -405,6 +426,14 @@ const records=[];
       }
       await page.reload();await visible('launcherView');await page.locator('#launcherLogoutButton').click();await visible('loginView');record('logout clears authenticated surface');
       administrator=true;await login();await visible('launcherView');await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
+      await page.waitForFunction(()=>!document.getElementById('learningLibraryManageButton')?.classList.contains('hidden'));
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
+      assert.equal(await page.locator('#learningLibraryManageButton').isVisible(),true);
+      await page.locator('#learningLibraryManageButton').click();await visible('learningLibraryAdminPanel');
+      assert.equal(await page.locator('#learningLibraryAdminLock').isVisible(),true);
+      assert.equal(await page.locator('#learningLibraryAdminWorkspace').isHidden(),true);
+      record('administrator receives contextual Encephalon manager behind password step-up');
+      await page.locator('#learningLibraryAdminCloseButton').click();await home();
       await page.locator('#learningBottomMore').click();await visible('learningMorePanel');assert.equal(await page.locator('#learningOpenAdministratorButton').isEnabled(),true);record('admin login exposes authenticated System Maintainer entry');
       await page.locator('#learningBottomHome').click();await visible('learningHomePanel');
       allowed=false;await page.goBack();await visible('paymentGateView');await page.goForward();await visible('paymentGateView');
