@@ -72,7 +72,7 @@ function libraryDriveDownloadUrl(fileId){
   return url;
 }
 
-async function validateLibraryDrivePdf(fileId){
+export async function validateLibraryDrivePdf(fileId){
   const upstream=await fetch(libraryDriveDownloadUrl(fileId).toString(),{
     method:"GET",
     redirect:"follow",
@@ -91,6 +91,13 @@ async function validateLibraryDrivePdf(fileId){
   const probe=new TextDecoder("latin1").decode(bytes.slice(0,1024));
   if(!probe.includes("%PDF-"))throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
   return true;
+}
+
+export async function validateLibrarySourceInput(sourceInput){
+  const fileId=cleanLibraryDriveFileId(sourceInput);
+  if(!fileId)throw Object.assign(new Error("LIBRARY_SOURCE_INVALID"),{code:"LIBRARY_SOURCE_INVALID"});
+  await validateLibraryDrivePdf(fileId);
+  return Object.freeze({provider:"google_drive",valid:true});
 }
 
 export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}){
