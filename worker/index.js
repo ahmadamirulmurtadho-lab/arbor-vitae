@@ -16,7 +16,7 @@ import { credentialStatus, deleteProviderCredential, providerVaultReady, storePr
 import { resolveAdministratorActor, administratorHasPermission, publicAdministratorActor, findPendingAdministratorInviteForUser, acceptAdministratorInvite, rejectAdministratorInvite, createAdministratorInvite, cancelAdministratorInvite, resendAdministratorInviteNotification, revokeDelegatedAdministrator, updateAdministratorReferralCommission, listAdministrators, listAdministratorInvites, ADMINISTRATOR_WORK_PACKAGE, ADMINISTRATOR_AUTHZ_WORK_PACKAGE } from "./administrator.js";
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
-import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
+import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";\nimport { cleanLibraryBookId, writeLibrarySource, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1644,6 +1644,74 @@ async function handleLearningDriveDocument(request,env){
     return fail("DRIVE_DOCUMENT_UNAVAILABLE","PDF Google Drive belum dapat dimuat ke Arbor Vitae.",503);
   }
 }
+
+function librarySourceErrorResponse(error){
+  const code=String(error?.code||"LIBRARY_OPERATION_FAILED");
+  const explicit=Number(error?.status||0);
+  const status=explicit>=400&&explicit<=599?explicit:
+    code.includes("INVALID")?400:
+    code.includes("TOO_LARGE")?413:
+    code.includes("TYPE")?415:
+    code.includes("NOT_PUBLIC")?409:
+    code.includes("UNAVAILABLE")||code.includes("UPSTREAM")?503:500;
+  const messages={
+    LIBRARY_BOOK_INVALID:"ID buku General Library tidak valid.",
+    LIBRARY_BOOK_NOT_FOUND:"Buku tidak ditemukan atau belum diterbitkan.",
+    LIBRARY_SOURCE_INVALID:"Masukkan link file Google Drive yang valid.",
+    LIBRARY_SOURCE_UNAVAILABLE:"Sumber buku belum tersedia.",
+    LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file ini.",
+    LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
+    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+    LIBRARY_RANGE_INVALID:"Rentang byte PDF tidak valid.",
+    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
+    LIBRARY_DATA_API_UNAVAILABLE:"Verifikasi katalog Library sedang tidak tersedia.",
+    LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat melayani sumber buku."
+  };
+  return fail(code,messages[code]||"Operasi sumber General Library belum dapat diselesaikan.",status);
+}
+async function requireVisibleLearningLibraryBook(request,env,bookId){
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return {error:auth.error};
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return {error:fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka General Library.",403)};
+    const token=bearerToken(request);
+    const visible=await visibleLibraryBookExists(env,token,bookId);
+    if(!visible)return {error:fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404)};
+    return {user:auth.user,token};
+  }catch(error){return {error:librarySourceErrorResponse(error)};}
+}
+async function handleLearningLibrarySourceAdmin(request,env){
+  if(!["GET","POST"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan GET atau POST.",405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  if(request.method==="GET"){
+    const bookId=cleanLibraryBookId(new URL(request.url).searchParams.get("book_id"));
+    if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
+    try{
+      if(!(await visibleLibraryBookExists(env,auth.token,bookId)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404);
+      return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,book_id:bookId,source:await librarySourceStatus(env,bookId)},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }catch(error){return librarySourceErrorResponse(error);}
+  }
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  const unlock=await validateMaintainerUnlock(request,env,auth);if(!unlock.ok)return unlock.error;
+  let body;try{body=await readBoundedJson(request,8000);}catch(error){return fail(error?.code||"INVALID_ARGUMENT","Payload sumber Library tidak valid.",400);}
+  const target=cleanLibraryBookId(body?.book_id);
+  if(!target)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
+  try{
+    if(!(await visibleLibraryBookExists(env,auth.token,target)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404);
+    const source=await writeLibrarySource(env,{bookId:target,sourceInput:body?.source,actorUserId:auth.user.id});
+    return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+async function handleLearningLibraryContent(request,env,bookId){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
+  try{
+    const source=await readLibrarySource(env,bookId);
+    if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
+    return await proxyLibraryPdf(request,source);
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+
 function learningTokenKey(tokenHash){return `__learning/tokens/${String(tokenHash||"")}.json`;}
 function learningAuditKey(action){return `__system_maintainer/audit/learning/${Date.now()}-${String(action||"ACTION").toLowerCase()}-${crypto.randomUUID()}.json`;}
 function cleanLearningStudentName(value){return String(value||"").replace(/\s+/g," ").trim().slice(0,120);}
@@ -3840,7 +3908,8 @@ export default {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
-    if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
+    if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);\n    if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId);}}
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);
     if (url.pathname === "/api/payment/config") return handlePaymentConfig(request,env);
