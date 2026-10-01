@@ -93,18 +93,18 @@ test("new books are always Published for 2D-A1",()=>{
 });
 
 test("database runtime identity is technical, not a new user auth flow",()=>{
-  assert.equal(LEARNING_LIBRARY_DB_ROLE,"av_library_worker_runtime");
-  assert.match(sql,/create role av_library_worker_runtime[\s\S]*login/i);
-  assert.match(sql,/grant execute on function av_internal\.library_create_book_v1[\s\S]*to av_library_worker_runtime/i);
+  assert.equal(LEARNING_LIBRARY_DB_ROLE,"av_library_runtime_writer");
+  assert.match(sql,/create role av_library_runtime_writer[\s\S]*login/i);
+  assert.match(sql,/grant execute on function av_internal\.library_create_book_v1[\s\S]*to av_library_runtime_writer/i);
   assert.doesNotMatch(sql,/password\s+['"]/i);
-  assert.doesNotMatch(html,/av_library_worker_runtime|ACMS_LIBRARY_DB_URL/);
+  assert.doesNotMatch(html,/av_library_runtime_writer|ACMS_LIBRARY_DB_URL/);
 });
 
 test("database URL is accepted only for the dedicated Neon runtime identity",()=>{
   assert.equal(validateLibraryDbUrl(""),"");
   assert.equal(validateLibraryDbUrl("postgresql://neondb_owner:x@ep-test.neon.tech/neondb"),"");
-  assert.equal(validateLibraryDbUrl("postgresql://av_library_worker_runtime:x@evil.example/neondb"),"");
-  const safe="postgresql://av_library_worker_runtime:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+  assert.equal(validateLibraryDbUrl("postgresql://av_library_runtime_writer:x@evil.example/neondb"),"");
+  const safe="postgresql://av_library_runtime_writer:test@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
   assert.equal(validateLibraryDbUrl(safe),safe);
 });
 
