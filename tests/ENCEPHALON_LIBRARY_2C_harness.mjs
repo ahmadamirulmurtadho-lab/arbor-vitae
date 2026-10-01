@@ -44,7 +44,7 @@ test("catalog reads the Stage 2A security-invoker view through the authenticated
 });
 
 test("General Library loading is not bound to learning block state",()=>{
-  const library=segment(app,"function cleanLearningLibraryLabelClient","let learningCompanionOriginalParent");
+  const library=segment(app,"function cleanLearningLibraryLabelClient","function syncLearningContextLabels");
   assert.doesNotMatch(library,/learningBlockId|currentLearningBlock|selectedBlock/);
 });
 
