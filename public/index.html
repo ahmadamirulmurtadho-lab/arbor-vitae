@@ -1735,6 +1735,37 @@
   <div class="settings-actions"><button class="button primary" id="systemMaintainerLearningCatalogSave" type="button">Simpan katalog Learning</button><button class="button" id="systemMaintainerLearningCatalogReload" type="button">Muat ulang katalog</button></div>
   <p class="field-help" id="systemMaintainerLearningCatalogStatus" aria-live="polite">Perubahan katalog belum disimpan.</p>
 </section>
+<section class="system-maintainer-learning-library" aria-labelledby="systemMaintainerLibraryBookHeading">
+  <div class="panel-heading">
+    <div>
+      <span class="system-maintainer-card-kicker">ENCEPHALON · GENERAL LIBRARY</span>
+      <h4 id="systemMaintainerLibraryBookHeading">Tambah Buku</h4>
+      <p>Gunakan autentikasi System Maintainer yang sudah aktif. Link Google Drive PDF wajib; metadata lain opsional. Buku baru langsung berstatus Published.</p>
+    </div>
+    <span class="status-badge neutral" id="systemMaintainerLibraryBookBadge">Siap</span>
+  </div>
+  <form id="systemMaintainerLibraryBookForm">
+    <label for="systemMaintainerLibraryBookSource">Link Google Drive PDF <span aria-hidden="true">*</span></label>
+    <input id="systemMaintainerLibraryBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="https://drive.google.com/file/d/.../view"/>
+    <p class="field-help">File harus dapat dibaca melalui link Google Drive dan merupakan PDF. URL asli tidak ditampilkan kepada pengguna General Library.</p>
+    <div class="settings-form-grid">
+      <label for="systemMaintainerLibraryBookTitle">Judul (opsional)<input id="systemMaintainerLibraryBookTitle" type="text" maxlength="240" placeholder="Judul buku"/></label>
+      <label for="systemMaintainerLibraryBookAuthor">Penulis (opsional)<input id="systemMaintainerLibraryBookAuthor" type="text" maxlength="300" placeholder="Nama penulis"/></label>
+      <label for="systemMaintainerLibraryBookEdition">Edisi (opsional)<input id="systemMaintainerLibraryBookEdition" type="text" maxlength="80" placeholder="Contoh: Edisi 8"/></label>
+    </div>
+    <label for="systemMaintainerLibraryBookDescription">Deskripsi (opsional)</label>
+    <textarea id="systemMaintainerLibraryBookDescription" rows="4" maxlength="5000" placeholder="Catatan singkat tentang buku"></textarea>
+    <div class="settings-actions">
+      <button class="button primary" id="systemMaintainerLibraryBookSubmit" type="submit">Tambahkan &amp; Terbitkan Buku</button>
+    </div>
+  </form>
+  <p class="field-help" id="systemMaintainerLibraryBookStatus" aria-live="polite">Tidak ada autentikasi Library tambahan. Operasi ini memakai unlock System Maintainer pada tab aktif.</p>
+  <div class="notice hidden" id="systemMaintainerLibraryBookResult">
+    <strong id="systemMaintainerLibraryBookResultTitle">Buku tersimpan</strong>
+    <p>ID buku: <code id="systemMaintainerLibraryBookResultId"></code></p>
+    <p id="systemMaintainerLibraryBookResultSource">Sumber tersimpan.</p>
+  </div>
+</section>
 </section>
 <section class="system-maintainer-card" id="systemMaintainerCardAdminChat" hidden>
 <div class="panel-heading"><div><span class="system-maintainer-card-kicker">SUPPORT</span><h3>Chat Administrator</h3><p>Balas pesan langsung pengguna dari Klinik dr. Ami dan ACMS Reward. Kanal ini tidak memakai provider AI dan tidak otomatis membaca Treasury, Health Profile, PIN, Personal Key, atau data privat lain.</p></div><span class="status-badge neutral" id="systemMaintainerAdminChatBadge">Belum dimuat</span></div>
@@ -2638,7 +2669,7 @@
 <script defer="" src="./assets/system-maintainer-defaults.js?v=sys-maint-003-global-hard-pause"></script>
 <script defer="" src="./assets/system-maintainer-account-policy.js?v=sys-maint-003-global-hard-pause&amp;ami-vault=001"></script>
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
-<script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
+<script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017-encephalon-2d-a"></script>
 <script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
