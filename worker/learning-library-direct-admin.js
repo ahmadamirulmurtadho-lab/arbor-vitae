@@ -42,7 +42,7 @@ async function resolveLibraryDbUrl(env){
 
   const query=new URLSearchParams({
     database_name:"neondb",
-    role_name:"neondb_owner",
+    role_name:"acms_recovery_bridge_login",
     pooled:"true"
   });
   const response=await fetch(
