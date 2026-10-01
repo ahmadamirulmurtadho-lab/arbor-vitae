@@ -17,7 +17,7 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
-import { cleanLibraryBookId, issueLibraryManageCapability, writeLibrarySource, librarySourceStatus, writeLibraryCover, readLibraryCover, readLibrarySource, verifyLibraryBookVisible, proxyLibraryPdf, LEARNING_LIBRARY_WORK_PACKAGE } from "./learning-library.js";
+import { cleanLibraryBookId, issueLibraryManageCapability, validateLibrarySourceInput, writeLibrarySource, librarySourceStatus, writeLibraryCover, readLibraryCover, readLibrarySource, verifyLibraryBookVisible, proxyLibraryPdf, LEARNING_LIBRARY_WORK_PACKAGE } from "./learning-library.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1686,6 +1686,17 @@ async function handleLearningLibraryAdminCapability(request,env){
   try{
     const capability=await issueLibraryManageCapability(env,auth.user.id);
     return json({ok:true,work_package:LEARNING_LIBRARY_WORK_PACKAGE,capability});
+  }catch(error){return libraryErrorResponse(error);}
+}
+async function handleLearningLibrarySourceValidate(request,env){
+  if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  const unlock=await validateMaintainerUnlock(request,env,auth);if(!unlock.ok)return unlock.error;
+  let body;try{body=await readBoundedJson(request,8000);}catch(error){return fail(error?.code||"INVALID_ARGUMENT","Payload sumber Library tidak valid.",400);}
+  try{
+    await validateLibrarySourceInput(body?.source);
+    return json({ok:true,work_package:LEARNING_LIBRARY_WORK_PACKAGE,valid:true,provider:"google_drive"});
   }catch(error){return libraryErrorResponse(error);}
 }
 async function handleLearningLibrarySourceAdmin(request,env){
@@ -3939,6 +3950,7 @@ export default {
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-status") return handleLearningLibraryAdminStatus(request,env);
     if (url.pathname === "/api/learning/library/admin-capability") return handleLearningLibraryAdminCapability(request,env);
+    if (url.pathname === "/api/learning/library/admin-source-validate") return handleLearningLibrarySourceValidate(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     if (url.pathname === "/api/learning/library/admin-cover") return handleLearningLibraryCoverAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/(cover|content)$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return match[2]==="cover"?handleLearningLibraryCover(request,env,bookId):handleLearningLibraryContent(request,env,bookId);}}
