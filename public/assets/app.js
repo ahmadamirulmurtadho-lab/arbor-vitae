@@ -744,8 +744,19 @@
       :"Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.";
   }
   function syncEncephalonAdminPanel(){
-    const panel=el("learningEncephalonAdminAddBook");
-    if(panel)panel.classList.toggle("hidden",state.access?.administrator!==true);
+    const button=el("learningEncephalonAdminAddBookButton");
+    if(button)button.classList.toggle("hidden",state.access?.administrator!==true);
+    if(state.access?.administrator!==true){
+      const dialog=el("learningEncephalonAdminAddBookDialog");
+      if(dialog?.open)dialog.close();
+    }
+  }
+  function openEncephalonAdminAddBook(){
+    if(state.access?.administrator!==true){toast("Fitur tambah buku hanya tersedia untuk Administrator.","warning",5000);return;}
+    const dialog=el("learningEncephalonAdminAddBookDialog");
+    if(!dialog)return;
+    if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+    requestAnimationFrame(()=>el("learningEncephalonBookSource")?.focus({preventScroll:true}));
   }
   async function submitEncephalonAdminBook(event){
     event.preventDefault();
@@ -2740,6 +2751,7 @@
     el("learningBlockSelect")?.addEventListener("change",event=>{state.learningBlockId=String(event.target.value||"");state.learningSubject=null;writeLearningBlockPreference(state.learningBlockId);renderLearningCatalog();});
     el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
     el("learningEncephalonSearchInput")?.addEventListener("input",renderEncephalonLibraryShell);
+    el("learningEncephalonAdminAddBookButton")?.addEventListener("click",openEncephalonAdminAddBook);
     el("learningEncephalonAddBookForm")?.addEventListener("submit",event=>{void submitEncephalonAdminBook(event);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
