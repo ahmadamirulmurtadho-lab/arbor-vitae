@@ -99,6 +99,7 @@ jobs:
           node --check public/assets/system-maintainer-learning.js
           node --check public/assets/arbor-document-reader.js
           node --check worker/learning-library-source.js
+          node --check worker/learning-library-direct-admin.js
           node --check worker/index.js
 
       - name: Core regression gate
@@ -115,6 +116,7 @@ jobs:
           node tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs
           node tests/ENCEPHALON_LIBRARY_2A_DB_CORE_harness.mjs
           node tests/ENCEPHALON_LIBRARY_2B_harness.mjs
+          node tests/ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK_harness.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
