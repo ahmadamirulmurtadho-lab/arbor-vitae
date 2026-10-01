@@ -736,9 +736,6 @@
     const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(!parts.length)return "AV";
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
-  function learningLibrarySlug(value){
-    return String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,120);
-  }
   function clearLearningLibraryCoverUrls(){
     for(const url of learningLibraryCoverUrls.values())try{URL.revokeObjectURL(url);}catch{}
     learningLibraryCoverUrls.clear();
@@ -759,14 +756,14 @@
   }
   function libraryBookSearchText(book){
     const labels=Array.isArray(book?.labels)?book.labels:[];
-    return [book?.title,book?.subtitle,book?.author_text,book?.publisher,book?.edition,...labels.map(label=>label?.name)].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
+    return [book?.title,book?.author_text,book?.edition,book?.description,...labels.map(label=>label?.name)].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
   }
   function filteredLearningLibraryBooks(){
     const query=String(el("learningEncephalonSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID");
     const label=String(state.learningLibraryFilter||"");
     return (Array.isArray(state.learningLibraryBooks)?state.learningLibraryBooks:[]).filter(book=>{
       if(query&&!libraryBookSearchText(book).includes(query))return false;
-      if(label&&!(Array.isArray(book.labels)&&book.labels.some(item=>String(item?.slug||"")===label)))return false;
+      if(label&&!(Array.isArray(book.labels)&&book.labels.some(item=>String(item?.id||"")===label)))return false;
       return true;
     });
   }
@@ -774,7 +771,7 @@
     if(!book?.id||!window.ArborDocumentReader?.openBook)return;
     try{
       const session=await state.api.ensureFreshSession();
-      await window.ArborDocumentReader.openBook({id:book.id,title:book.title,accessToken:session.access_token});
+      await window.ArborDocumentReader.openBook({id:book.id,title:String(book.title||"").trim()||"Tanpa judul",accessToken:session.access_token});
     }catch(error){
       reportError("arbor.learning.library.open",error);
       toast(safeErrorText("arbor.learning.library.open",error,"Buku belum dapat dibuka."),"warning",6000);
@@ -783,23 +780,24 @@
   function renderLearningLibraryLabels(){
     const root=el("learningEncephalonLabelBar");if(!root)return;
     const used=new Map();
-    for(const book of state.learningLibraryBooks||[])for(const label of Array.isArray(book.labels)?book.labels:[])if(label?.slug&&!used.has(label.slug))used.set(label.slug,label);
+    for(const book of state.learningLibraryBooks||[])for(const label of Array.isArray(book.labels)?book.labels:[])if(label?.id&&!used.has(String(label.id)))used.set(String(label.id),label);
     root.replaceChildren();
     const allButton=document.createElement("button");allButton.type="button";allButton.className="encephalon-library-label"+(state.learningLibraryFilter?"":" is-active");allButton.textContent="Semua buku";allButton.addEventListener("click",()=>{state.learningLibraryFilter="";renderEncephalonLibraryShell();});root.appendChild(allButton);
     for(const label of [...used.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"id"))){
-      const button=document.createElement("button");button.type="button";button.className="encephalon-library-label"+(state.learningLibraryFilter===label.slug?" is-active":"");button.textContent=label.name;button.dataset.labelSlug=label.slug;
-      button.addEventListener("click",()=>{state.learningLibraryFilter=state.learningLibraryFilter===label.slug?"":label.slug;renderEncephalonLibraryShell();});root.appendChild(button);
+      const id=String(label.id||"");if(!id)continue;
+      const button=document.createElement("button");button.type="button";button.className="encephalon-library-label"+(state.learningLibraryFilter===id?" is-active":"");button.textContent=String(label.name||"Label");button.dataset.labelId=id;
+      button.addEventListener("click",()=>{state.learningLibraryFilter=state.learningLibraryFilter===id?"":id;renderEncephalonLibraryShell();});root.appendChild(button);
     }
   }
   function createLearningLibraryBookCard(book){
     const card=document.createElement("article");card.className="encephalon-book-card";card.dataset.bookId=String(book.id||"");
     const open=document.createElement("button");open.type="button";open.className="encephalon-book-open";open.setAttribute("aria-label","Buka "+String(book.title||"buku"));open.addEventListener("click",()=>void openLearningLibraryBook(book));
     const cover=document.createElement("span");cover.className="encephalon-book-cover";
-    const placeholder=document.createElement("span");placeholder.className="encephalon-book-cover-placeholder";placeholder.textContent=String(book.title||"AV").trim().slice(0,1).toUpperCase()||"A";cover.appendChild(placeholder);
+    const placeholder=document.createElement("span");placeholder.className="encephalon-book-cover-placeholder";placeholder.textContent="Tanpa sampul";cover.appendChild(placeholder);
     if(Number(book.cover_version||0)>0)void learningLibraryCoverUrl(book).then(url=>{if(!url||!card.isConnected)return;const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.src=url;cover.replaceChildren(img);});
     const body=document.createElement("span");body.className="encephalon-book-body";
-    const title=document.createElement("strong");title.textContent=String(book.title||"Buku");
-    const author=document.createElement("small");author.textContent=String(book.author_text||book.publisher||"Referensi Arbor Vitae");
+    const title=document.createElement("strong");title.textContent=String(book.title||"").trim()||"Tanpa judul";
+    const author=document.createElement("small");author.textContent=String(book.author_text||"").trim()||"Metadata belum diisi";
     const labels=document.createElement("span");labels.className="encephalon-book-card-labels";
     for(const item of (Array.isArray(book.labels)?book.labels:[]).slice(0,4)){const chip=document.createElement("span");chip.textContent=String(item?.name||"");labels.appendChild(chip);}
     body.append(title,author,labels);open.append(cover,body);card.appendChild(open);
@@ -826,10 +824,10 @@
   async function loadEncephalonLibrary({silent=false,includeAdmin=false}={}){
     if(!state.api||!state.session)return [];
     try{
-      const result=await state.api.rawRestRequest("av_library_catalog_v1",{query:{select:"*",order:"is_featured.desc,sort_order.asc,title.asc"}});
+      const result=await state.api.rawRestRequest("av_library_catalog_v1",{query:{select:"*",order:"published_at.desc,created_at.desc"}});
       state.learningLibraryBooks=Array.isArray(result?.data)?result.data:[];
       if(includeAdmin){
-        const labels=await state.api.rawRestRequest("av_library_labels",{query:{select:"id,name,slug,description,color_token,icon_key,active,sort_order,created_at,updated_at",order:"sort_order.asc,name.asc"}});
+        const labels=await state.api.rawRestRequest("av_library_labels",{query:{select:"id,name,description,active,created_at,updated_at",order:"name.asc"}});
         state.learningLibraryLabels=Array.isArray(labels?.data)?labels.data:[];
       }else{
         const byId=new Map();
