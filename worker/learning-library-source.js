@@ -124,6 +124,28 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}
   return {book_id:id,provider:"google_drive",configured:true,updated_at:now,total_bytes:validated.total_bytes||0};
 }
 
+export async function deleteLibrarySourceForRollback(env,{bookId,actorUserId,reason="DB_WRITE_FAILED"}={}){
+  const id=cleanLibraryBookId(bookId);
+  if(!id||!env?.ACMS_USER_ASSETS)return false;
+  try{
+    await env.ACMS_USER_ASSETS.delete(sourceKey(id));
+    const now=new Date().toISOString();
+    await env.ACMS_USER_ASSETS.put(sourceAuditKey(),JSON.stringify({
+      schema_version:"arbor-vitae.library-source-audit.v1",
+      changed_at:now,
+      actor_user_id:String(actorUserId||""),
+      book_id:id,
+      provider:"google_drive",
+      action:"ROLLBACK_SOURCE",
+      reason:String(reason||"DB_WRITE_FAILED").slice(0,120)
+    }),{
+      httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
+      customMetadata:{purpose:"system-maintainer-audit",record_type:"learning_library_source_audit"}
+    });
+    return true;
+  }catch{return false;}
+}
+
 export async function readLibrarySource(env,bookId){
   const id=cleanLibraryBookId(bookId);
   if(!id||!env?.ACMS_USER_ASSETS)return null;

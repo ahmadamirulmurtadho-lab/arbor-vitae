@@ -356,6 +356,24 @@
   </section>
 </section>
 
+<dialog id="learningEncephalonAdminAddBookDialog" aria-labelledby="learningEncephalonAdminAddBookTitle">
+  <form method="dialog" class="settings-actions"><button class="button" id="learningEncephalonAddBookCancelTop" type="submit">Tutup</button></form>
+  <h3 id="learningEncephalonAdminAddBookTitle">Tambah Buku Encephalon</h3>
+  <p>Tambahkan PDF dari Google Drive. Metadata selain link bersifat opsional.</p>
+  <form id="learningEncephalonAddBookForm">
+    <label for="learningEncephalonBookSource">Link Google Drive PDF</label>
+    <input id="learningEncephalonBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="Tempel link file Google Drive di sini"/>
+    <div class="settings-form-grid">
+      <label for="learningEncephalonBookTitle">Judul (opsional)<input id="learningEncephalonBookTitle" type="text" maxlength="240"/></label>
+      <label for="learningEncephalonBookAuthor">Penulis (opsional)<input id="learningEncephalonBookAuthor" type="text" maxlength="300"/></label>
+      <label for="learningEncephalonBookEdition">Edisi (opsional)<input id="learningEncephalonBookEdition" type="text" maxlength="80"/></label>
+    </div>
+    <label for="learningEncephalonBookDescription">Deskripsi (opsional)</label>
+    <textarea id="learningEncephalonBookDescription" rows="3" maxlength="5000"></textarea>
+    <div class="settings-actions"><button class="button primary" id="learningEncephalonBookSubmit" type="submit">Tambahkan Buku</button></div>
+  </form>
+  <p class="field-help" id="learningEncephalonBookStatus" aria-live="polite">Buku baru akan langsung berstatus Published.</p>
+</dialog>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
 <header class="arbor-learning-panel-header encephalon-library-header">
   <div>
@@ -365,6 +383,7 @@
   </div>
   <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
 </header>
+<button class="button hidden" id="learningEncephalonAdminAddBookButton" type="button">+ Tambah Buku</button>
 <div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
   <label class="encephalon-library-search" for="learningEncephalonSearchInput">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>

@@ -17,7 +17,8 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
-import { cleanLibraryBookId, writeLibrarySource, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { cleanLibraryBookId, writeLibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1681,6 +1682,53 @@ async function requireVisibleLearningLibraryBook(request,env,bookId){
     return {user:auth.user,token};
   }catch(error){return {error:librarySourceErrorResponse(error)};}
 }
+function directAdminLibraryErrorResponse(error){
+  const code=String(error?.code||"LIBRARY_BOOK_CREATE_FAILED");
+  const explicit=Number(error?.status||0);
+  const status=explicit>=400&&explicit<=599?explicit:
+    code.includes("INVALID")||code.includes("TOO_LONG")?400:
+    code.includes("CONFLICT")?409:503;
+  const messages={
+    LIBRARY_BOOK_ARGUMENT_INVALID:"Identitas buku atau Administrator tidak valid.",
+    LIBRARY_BOOK_METADATA_INVALID:"Metadata buku tidak valid.",
+    LIBRARY_BOOK_ID_CONFLICT:"ID buku bertabrakan. Silakan coba lagi.",
+    LIBRARY_DB_BRIDGE_UNAVAILABLE:"Jalur penulisan Library ke Neon belum dikonfigurasi.",
+    LIBRARY_DB_WRITE_FAILED:"Neon belum dapat membuat buku General Library.",
+    LIBRARY_SOURCE_REQUIRED:"Link Google Drive PDF wajib diisi.",
+    LIBRARY_SOURCE_INVALID:"Masukkan link file Google Drive yang valid.",
+    LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file PDF ini.",
+    LIBRARY_SOURCE_TYPE_INVALID:"Link Google Drive tidak mengarah ke PDF yang valid.",
+    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+    LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF.",
+    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia."
+  };
+  return fail(code,messages[code]||"Buku General Library belum dapat ditambahkan.",status);
+}
+async function handleLearningLibraryDirectAdminBooks(request,env){
+  if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  let body;try{body=await readBoundedJson(request,12000);}catch(error){return fail(error?.code||"INVALID_ARGUMENT","Form buku tidak valid.",400);}
+  const sourceInput=String(body?.source||"").trim();
+  if(!sourceInput)return fail("LIBRARY_SOURCE_REQUIRED","Link Google Drive PDF wajib diisi.",400);
+  const bookId=crypto.randomUUID(),draft=cleanDirectAdminBookDraft(body);
+  try{
+    const source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id});
+    let book;
+    try{
+      book=await createDirectAdminLibraryBook(env,{bookId,actorUserId:auth.user.id,draft});
+    }catch(error){
+      await deleteLibrarySourceForRollback(env,{bookId,actorUserId:auth.user.id,reason:String(error?.code||"DB_WRITE_FAILED")});
+      throw error;
+    }
+    return json({
+      ok:true,
+      work_package:LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE,
+      book,
+      source:{configured:true,provider:"google_drive",total_bytes:source.total_bytes||0}
+    },201,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return directAdminLibraryErrorResponse(error);}
+}
+
 async function handleLearningLibrarySourceAdmin(request,env){
   if(!["GET","POST"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan GET atau POST.",405);
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
@@ -3910,6 +3958,7 @@ export default {
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
+    if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId);}}
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);

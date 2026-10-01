@@ -743,6 +743,55 @@
       ?"Katalog Encephalon belum berisi buku yang dapat dicari. Pilihan blok tidak memengaruhi hasil General Library."
       :"Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.";
   }
+  function syncEncephalonAdminPanel(){
+    const button=el("learningEncephalonAdminAddBookButton");
+    if(button)button.classList.toggle("hidden",state.access?.administrator!==true);
+    if(state.access?.administrator!==true){
+      const dialog=el("learningEncephalonAdminAddBookDialog");
+      if(dialog?.open)dialog.close();
+    }
+  }
+  function openEncephalonAdminAddBook(){
+    if(state.access?.administrator!==true){toast("Fitur tambah buku hanya tersedia untuk Administrator.","warning",5000);return;}
+    const dialog=el("learningEncephalonAdminAddBookDialog");
+    if(!dialog)return;
+    if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+    requestAnimationFrame(()=>el("learningEncephalonBookSource")?.focus({preventScroll:true}));
+  }
+  async function submitEncephalonAdminBook(event){
+    event.preventDefault();
+    if(state.access?.administrator!==true){
+      toast("Fitur tambah buku hanya tersedia untuk Administrator.","warning",5000);
+      return;
+    }
+    const form=event.currentTarget,button=el("learningEncephalonBookSubmit"),status=el("learningEncephalonBookStatus");
+    const source=String(el("learningEncephalonBookSource")?.value||"").trim();
+    if(!source){if(status)status.textContent="Link Google Drive PDF wajib diisi.";el("learningEncephalonBookSource")?.focus();return;}
+    const payload={
+      source,
+      title:String(el("learningEncephalonBookTitle")?.value||"").trim(),
+      author_text:String(el("learningEncephalonBookAuthor")?.value||"").trim(),
+      edition:String(el("learningEncephalonBookEdition")?.value||"").trim(),
+      description:String(el("learningEncephalonBookDescription")?.value||"").trim()
+    };
+    const old=button?.textContent||"Tambahkan Buku";
+    if(button){button.disabled=true;button.textContent="Menambahkan…";}
+    if(status)status.textContent="Memvalidasi PDF Google Drive dan menambahkan buku…";
+    try{
+      const data=await accessControlRequest("/api/learning/library/admin-books",{method:"POST",body:payload});
+      const book=data?.book||{};
+      form.reset();
+      if(status)status.textContent=`Berhasil. Buku ${book.title||"Tanpa judul"} tercatat sebagai Published · ID ${book.id||"-"}.`;
+      toast("Buku berhasil ditambahkan ke Encephalon.","success",5000);
+    }catch(error){
+      reportError("arbor.learning.encephalon.addBook",error);
+      if(status)status.textContent="Gagal menambahkan buku: "+safeErrorText("arbor.learning.encephalon.addBook",error,"Operasi belum berhasil.");
+      toast(safeErrorText("arbor.learning.encephalon.addBook",error,"Buku belum dapat ditambahkan."),"warning",6500);
+    }finally{
+      if(button){button.disabled=false;button.textContent=old;}
+    }
+  }
+
   function syncLearningContextLabels(){
     const block=currentLearningBlock();
     const current=el("learningCurrentBlockLabel");if(current)current.textContent=block?.name||"Blok belum tersedia";
@@ -761,6 +810,7 @@
     if(admin){admin.disabled=access.administrator!==true;admin.dataset.allowed=String(access.administrator===true);}
     if(adminStatus)adminStatus.textContent=access.administrator===true?"Buka System Maintainer dengan verifikasi sandi Administrator.":"Hanya tersedia untuk Administrator.";
     const account=el("learningMoreAccount");if(account)account.textContent=access.administrator===true?"Administrator Arbor Vitae":access.allowed===true?"Akun Arbor Vitae aktif":"Status akses sedang diperiksa";
+    syncEncephalonAdminPanel();
   }
   function renderLearningCatalog(){
     if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();
@@ -2701,6 +2751,8 @@
     el("learningBlockSelect")?.addEventListener("change",event=>{state.learningBlockId=String(event.target.value||"");state.learningSubject=null;writeLearningBlockPreference(state.learningBlockId);renderLearningCatalog();});
     el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
     el("learningEncephalonSearchInput")?.addEventListener("input",renderEncephalonLibraryShell);
+    el("learningEncephalonAdminAddBookButton")?.addEventListener("click",openEncephalonAdminAddBook);
+    el("learningEncephalonAddBookForm")?.addEventListener("submit",event=>{void submitEncephalonAdminBook(event);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);
