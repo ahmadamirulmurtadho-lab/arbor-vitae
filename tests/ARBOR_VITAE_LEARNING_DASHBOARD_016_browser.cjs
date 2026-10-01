@@ -42,8 +42,8 @@ const records=[];
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
       const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,display_name:administrator?'Administrator QA':'Mahasiswa QA',services:{acms:{allowed},learning:{allowed:sinaps}}});
-      const libraryBook={id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',slug:'fixture-atlas-anatomi',title:'Fixture Atlas Anatomi',subtitle:'General Library Fixture',author_text:'Arbor QA',publisher:'Arbor Vitae',edition:'1',publication_year:2026,description:'Fixture General Library',cover_version:0,status:'published',is_featured:true,sort_order:10,published_at:'2026-10-01T00:00:00.000Z',labels:[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi',slug:'anatomi',color_token:null,icon_key:null}]};
-      const libraryLabels=[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi',slug:'anatomi',description:'Fixture label',color_token:null,icon_key:null,active:true,sort_order:10}];
+      const libraryBook={id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',title:'Fixture Atlas Anatomi',author_text:'Arbor QA',edition:'1',description:'Fixture General Library',cover_version:0,status:'published',published_at:'2026-10-01T00:00:00.000Z',created_at:'2026-10-01T00:00:00.000Z',updated_at:'2026-10-01T00:00:00.000Z',labels:[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi'}]};
+      const libraryLabels=[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',name:'Anatomi',description:'Fixture label',active:true}];
       const catalog={version:'arbor-vitae.learning-catalog.v1',updated_at:'2026-09-21T00:00:00.000Z',blocks:[
         {id:'foundation-medicine-1',name:'Foundation Medicine I',active:true,order:10,subjects:[{id:'fixture-anatomi',name:'Fixture Anatomi',active:true,order:10},{id:'fixture-fisiologi',name:'Fixture Fisiologi',active:true,order:20}]},
         {id:'foundation-medicine-2',name:'Foundation Medicine II',active:true,order:20,subjects:[]},
@@ -69,7 +69,7 @@ const records=[];
           if(u.pathname.endsWith('/av_library_labels'))return reply(libraryLabels);
           if(u.pathname.endsWith('/av_library_book_labels'))return reply([]);
           if(u.pathname.endsWith('/av_library_books'))return reply([libraryBook]);
-          if(u.pathname.endsWith('/av_library_audit_log'))return reply([]);
+
           return reply([]);
         }
         if(u.origin!==base)return route.abort();
@@ -169,7 +169,7 @@ const records=[];
       assert.equal(await page.locator('#learningEncephalonSearchInput').isVisible(),true);
       assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),1);
       assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-body strong').textContent(),'Fixture Atlas Anatomi');
-      assert.equal(await page.locator('#learningEncephalonLabelBar [data-label-slug="anatomi"]').count(),1);
+      assert.equal(await page.locator('#learningEncephalonLabelBar [data-label-id="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"]').count(),1);
       await page.locator('#learningEncephalonSearchInput').fill('atlas');assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),1);
       await page.locator('#learningEncephalonSearchInput').fill('fisiologi');assert.equal(await page.locator('#learningEncephalonBookGrid .encephalon-book-card').count(),0);
       await page.locator('#learningEncephalonSearchInput').fill('');
