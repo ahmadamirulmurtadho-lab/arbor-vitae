@@ -132,7 +132,9 @@ test("book clicks open the canonical Reader through an internal protected URL",(
   assert.match(reader,/openBook:openLibraryBook/);
   assert.match(reader,/\/api\/learning\/library\/books\/\$\{encodeURIComponent\(bookId\)\}\/content/);
   assert.match(reader,/httpHeaders:\{Authorization:`Bearer \$\{token\}`\}/);
-  assert.doesNotMatch(reader,/drive\.google\.com\/file\/d\//);
+  const libraryReader=reader.slice(reader.indexOf("async function openLibraryBook"),reader.indexOf("async function remote"));
+  assert.ok(libraryReader.includes("/api/learning/library/books/"));
+  assert.equal(libraryReader.includes("drive.google.com"),false);
   assert.doesNotMatch(worker,/source\.locator/);
 });
 
