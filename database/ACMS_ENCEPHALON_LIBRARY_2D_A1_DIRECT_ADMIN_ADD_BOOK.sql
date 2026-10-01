@@ -4,24 +4,13 @@
 --
 -- Product authorization lives in the Worker:
 -- signed-in Arbor Vitae Administrator -> learning.manage -> Add Book.
--- This PostgreSQL role is only a technical runtime identity for the Worker.
--- It is NOT a new application/user role and introduces no extra Administrator login.
+-- Worker uses a server-only Neon connection secret. No new application/user role is introduced.
+-- Administrator authorization remains in the Worker before this function is called.
 
 begin;
 
-create role av_library_runtime_writer
-  login
-  noinherit
-  nosuperuser
-  nocreatedb
-  nocreaterole
-  noreplication
-  nobypassrls;
-
 create schema if not exists av_internal;
 revoke all on schema av_internal from public;
-grant usage on schema av_internal to av_library_runtime_writer;
-
 create or replace function av_internal.library_create_book_v1(
   p_book_id uuid,
   p_actor_user_id uuid,
@@ -84,9 +73,7 @@ $function$;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from public;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from authenticated;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from anonymous;
-grant execute on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) to av_library_runtime_writer;
-
 comment on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text)
-is 'ENCEPHALON-2D-A1: Worker-only technical bridge for direct Arbor Vitae Administrator Add Book.';
+is 'ENCEPHALON-2D-A1: server-only database bridge for direct Arbor Vitae Administrator Add Book.';
 
 commit;
