@@ -132,7 +132,8 @@ test("book clicks open the canonical Reader through an internal protected URL",(
   assert.match(reader,/openBook:openLibraryBook/);
   assert.match(reader,/\/api\/learning\/library\/books\/\$\{encodeURIComponent\(bookId\)\}\/content/);
   assert.match(reader,/httpHeaders:\{Authorization:`Bearer \$\{token\}`\}/);
-  assert.doesNotMatch(app,/drive\.google\.com\/file\/d\//);
+  assert.doesNotMatch(reader,/drive\.google\.com\/file\/d\//);
+  assert.doesNotMatch(worker,/source\.locator/);
 });
 
 test("book and label hard delete are not exposed; archive/deactivate is used instead",()=>{
