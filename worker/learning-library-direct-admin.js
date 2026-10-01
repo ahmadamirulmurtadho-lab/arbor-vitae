@@ -1,6 +1,5 @@
 import { neon } from "@neondatabase/serverless";
 
-const LIBRARY_DB_ROLE="av_library_runtime_writer";
 const BOOK_ID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function err(code,message,status=500){
@@ -27,7 +26,7 @@ export function validateLibraryDbUrl(value){
   let url;
   try{url=new URL(raw);}catch{return "";}
   if(!["postgres:","postgresql:"].includes(url.protocol))return "";
-  if(String(url.username||"")!==LIBRARY_DB_ROLE)return "";
+  if(!String(url.username||"")||!String(url.password||""))return "";
   if(!String(url.hostname||"").toLowerCase().endsWith(".neon.tech"))return "";
   if(!String(url.pathname||"").replace(/^\//,""))return "";
   return raw;
@@ -77,4 +76,3 @@ export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft
 }
 
 export const LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE="ENCEPHALON-LIBRARY-2D-A1";
-export const LEARNING_LIBRARY_DB_ROLE=LIBRARY_DB_ROLE;
