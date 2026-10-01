@@ -934,14 +934,29 @@
     if(additions.length)await state.api.rawRestRequest("av_library_book_labels",{method:"POST",body:additions,headers:{Prefer:"return=minimal"}});
     if(additions.length||[...before].some(id=>!after.has(id)))await writeLearningLibraryAudit("BOOK_LABEL_SYNC","book_label",bookId,bookId);
   }
+  async function learningLibrarySourceConfigured(bookId){
+    if(!bookId)return false;
+    try{
+      const response=await requestAIMaintainer("/api/learning/library/admin-source?book_id="+encodeURIComponent(bookId),{unlockToken:""});
+      const data=await response.json().catch(()=>null);
+      return Boolean(response.ok&&data?.source?.configured);
+    }catch{return false;}
+  }
+
   async function saveLearningLibraryBook(event){
     event.preventDefault();const form=event.currentTarget,submit=form.querySelector('button[type="submit"]');setButtonBusy(submit,true,"Menyimpan…");
     try{
       await ensureLearningLibraryAdminCapability();
-      const id=String(el("learningLibraryBookId")?.value||""),title=String(el("learningLibraryBookTitle")?.value||"").trim(),slug=learningLibrarySlug(el("learningLibraryBookSlug")?.value||title),status=String(el("learningLibraryBookStatus")?.value||"draft"),yearRaw=String(el("learningLibraryBookYear")?.value||"").trim(),userId=String(state.user?.id||"");
+      const id=String(el("learningLibraryBookId")?.value||""),title=String(el("learningLibraryBookTitle")?.value||"").trim(),slug=learningLibrarySlug(el("learningLibraryBookSlug")?.value||title),requestedStatus=String(el("learningLibraryBookStatus")?.value||"draft"),yearRaw=String(el("learningLibraryBookYear")?.value||"").trim(),userId=String(state.user?.id||""),sourceInput=String(el("learningLibraryBookSource")?.value||"").trim();
       if(!title||!slug)throw new Error("Judul dan slug wajib diisi.");
-      const body={slug,title,subtitle:String(el("learningLibraryBookSubtitle")?.value||"").trim()||null,author_text:String(el("learningLibraryBookAuthor")?.value||"").trim(),publisher:String(el("learningLibraryBookPublisher")?.value||"").trim()||null,edition:String(el("learningLibraryBookEdition")?.value||"").trim()||null,publication_year:yearRaw?Number(yearRaw):null,description:String(el("learningLibraryBookDescription")?.value||"").trim(),status,is_featured:Boolean(el("learningLibraryBookFeatured")?.checked),sort_order:Math.max(0,Math.min(100000,Number(el("learningLibraryBookSort")?.value||0)||0)),updated_by_user_id:userId,updated_at:new Date().toISOString()};
-      if(status==="published"&&!id)body.published_at=new Date().toISOString();
+      const existing=id?(state.learningLibraryBooks||[]).find(item=>String(item.id)===id):null;
+      let existingSource=false;
+      if(requestedStatus==="published"&&id&&!sourceInput)existingSource=await learningLibrarySourceConfigured(id);
+      if(requestedStatus==="published"&&!sourceInput&&!existingSource)throw new Error("Buku harus memiliki sumber PDF yang valid sebelum dipublikasikan.");
+      const deferPublish=requestedStatus==="published"&&sourceInput&&existing?.status!=="published";
+      const storageStatus=deferPublish?"draft":requestedStatus;
+      const body={slug,title,subtitle:String(el("learningLibraryBookSubtitle")?.value||"").trim()||null,author_text:String(el("learningLibraryBookAuthor")?.value||"").trim(),publisher:String(el("learningLibraryBookPublisher")?.value||"").trim()||null,edition:String(el("learningLibraryBookEdition")?.value||"").trim()||null,publication_year:yearRaw?Number(yearRaw):null,description:String(el("learningLibraryBookDescription")?.value||"").trim(),status:storageStatus,is_featured:Boolean(el("learningLibraryBookFeatured")?.checked),sort_order:Math.max(0,Math.min(100000,Number(el("learningLibraryBookSort")?.value||0)||0)),updated_by_user_id:userId,updated_at:new Date().toISOString()};
+      if(storageStatus==="published"&&!existing?.published_at)body.published_at=new Date().toISOString();
       let book;
       if(id){const result=await state.api.rawRestRequest("av_library_books",{method:"PATCH",query:{id:`eq.${id}`},body,headers:{Prefer:"return=representation"}});book=Array.isArray(result?.data)?result.data[0]:null;}
       else{body.created_by_user_id=userId;const result=await state.api.rawRestRequest("av_library_books",{method:"POST",body,headers:{Prefer:"return=representation"}});book=Array.isArray(result?.data)?result.data[0]:null;}
@@ -949,8 +964,16 @@
       const selected=[...el("learningLibraryBookLabelPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
       await syncLearningLibraryBookLabels(book.id,selected);
       await writeLearningLibraryAudit(id?"BOOK_UPDATE":"BOOK_CREATE","book",book.id,book.slug);
-      const source=String(el("learningLibraryBookSource")?.value||"").trim();
-      if(source){const response=await requestAIMaintainer("/api/learning/library/admin-source",{method:"POST",body:{book_id:book.id,source}}),data=await response.json().catch(()=>null);if(!response.ok||!data?.ok)throw new Error(data?.error?.message||"Sumber buku gagal disimpan.");}
+      if(sourceInput){
+        const response=await requestAIMaintainer("/api/learning/library/admin-source",{method:"POST",body:{book_id:book.id,source:sourceInput}}),data=await response.json().catch(()=>null);
+        if(!response.ok||!data?.ok)throw new Error(data?.error?.message||"Sumber buku gagal disimpan.");
+      }
+      if(requestedStatus==="published"&&book.status!=="published"){
+        await ensureLearningLibraryAdminCapability();
+        const publishResult=await state.api.rawRestRequest("av_library_books",{method:"PATCH",query:{id:`eq.${book.id}`},body:{status:"published",published_at:book.published_at||new Date().toISOString(),updated_by_user_id:userId,updated_at:new Date().toISOString()},headers:{Prefer:"return=representation"}});
+        book=Array.isArray(publishResult?.data)&&publishResult.data[0]?publishResult.data[0]:{...book,status:"published"};
+        await writeLearningLibraryAudit("BOOK_PUBLISH","book",book.id,book.slug);
+      }
       const cover=el("learningLibraryBookCover")?.files?.[0];
       if(cover){
         const data=new FormData();data.set("book_id",book.id);data.set("file",cover);
