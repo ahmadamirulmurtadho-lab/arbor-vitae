@@ -27,7 +27,7 @@ function segment(text,start,end){
 
 test("minimal Add Book form lives directly inside Encephalon",()=>{
   assert.match(html,/id="learningEncephalonPanel"/);
-  assert.match(html,/id="learningEncephalonAdminAddBook"/);
+  assert.match(html,/id="learningEncephalonAdminAddBookButton"/);\n  assert.match(html,/id="learningEncephalonAdminAddBookDialog"/);
   assert.match(html,/id="learningEncephalonAddBookForm"/);
   assert.match(html,/id="learningEncephalonBookSource"[^>]*required/);
   assert.match(html,/id="learningEncephalonBookSubmit"/);
