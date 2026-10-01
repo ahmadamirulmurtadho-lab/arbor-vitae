@@ -101,7 +101,7 @@ test("library download stays authenticated instead of navigating directly to a p
 });
 
 test("Stage 2B protected Worker content route remains the only book-content backend",()=>{
-  assert.match(worker,/\/api\/learning\/library\/books\/\(\[0-9a-f-\]\{36\}\)\/content/);
+  assert.ok(worker.includes("url.pathname.match(/^\\/api\\/learning\\/library\\/books\\/([0-9a-f-]{36})\\/content$/i)"));
   assert.match(worker,/requireVisibleLearningLibraryBook/);
   assert.match(worker,/proxyLibraryPdf/);
 });
