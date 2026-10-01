@@ -804,7 +804,7 @@
     if(state.learningLibraryCanManage&&maintainerUnlockToken&&Date.now()<Number(state.learningLibraryCapabilityUntil||0)){
       const admin=document.createElement("div");admin.className="encephalon-book-admin-row";
       const status=document.createElement("span");status.className="encephalon-book-status";status.textContent=String(book.status||"published");
-      const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",event=>{event.stopPropagation();openLearningLibraryBookForm(book);});
+      const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",event=>{event.stopPropagation();void openLearningLibraryAdmin().then(()=>openLearningLibraryBookForm(book));});
       admin.append(status,edit);card.appendChild(admin);
     }
     return card;
