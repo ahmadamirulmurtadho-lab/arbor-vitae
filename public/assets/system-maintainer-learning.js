@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const VERSION="learning-catalog-017";
+  const VERSION="learning-catalog-017-encephalon-2d-a";
   const $=(id)=>document.getElementById(id);
   const bridge=()=>window.ACMS_APP_BRIDGE;
   let catalogDraft=null,catalogUpdatedAt=null,selectedBlockId="";
@@ -9,6 +9,10 @@
   const status=(text)=>{const node=$("systemMaintainerLearningStatus");if(node)node.textContent=text;};
   const catalogBadge=(text,type="neutral")=>{const node=$("systemMaintainerLearningCatalogBadge");if(!node)return;node.textContent=text;node.className="status-badge "+type;};
   const catalogStatus=(text)=>{const node=$("systemMaintainerLearningCatalogStatus");if(node)node.textContent=text;};
+  const libraryBookStatus=(text,type="neutral")=>{
+    const node=$("systemMaintainerLibraryBookStatus");if(node){node.textContent=text;node.dataset.kind=type;}
+    const badgeNode=$("systemMaintainerLibraryBookBadge");if(badgeNode){badgeNode.textContent=type==="working"?"Menyimpan…":type==="success"?"Tersimpan":type==="warning"?"Perlu diperiksa":"Siap";badgeNode.className="status-badge "+(type==="success"?"success":type==="warning"?"warning":"neutral");}
+  };
   const date=(value)=>value?new Date(value).toLocaleDateString("id-ID",{dateStyle:"medium"}):"Lifetime";
   const clone=(value)=>JSON.parse(JSON.stringify(value));
   const uid=(prefix)=>prefix+"-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(16).slice(2)).slice(0,36);
@@ -161,6 +165,40 @@
     }catch(error){catalogStatus(error?.code==="LEARNING_CATALOG_CONFLICT"?"Katalog berubah di server. Muat ulang sebelum menyimpan lagi.":"Katalog tidak disimpan: "+(error.message||error));catalogBadge("Gagal","warning");}
     finally{button.disabled=false;button.textContent=old;}
   }
+  async function saveLibraryBook(event){
+    event.preventDefault();
+    const form=event.currentTarget,button=$("systemMaintainerLibraryBookSubmit");
+    const source=String($("systemMaintainerLibraryBookSource")?.value||"").trim();
+    if(!source){libraryBookStatus("Link Google Drive PDF wajib diisi.","warning");$("systemMaintainerLibraryBookSource")?.focus();return;}
+    const payload={
+      source,
+      title:String($("systemMaintainerLibraryBookTitle")?.value||"").trim(),
+      author_text:String($("systemMaintainerLibraryBookAuthor")?.value||"").trim(),
+      edition:String($("systemMaintainerLibraryBookEdition")?.value||"").trim(),
+      description:String($("systemMaintainerLibraryBookDescription")?.value||"").trim()
+    };
+    const old=button?.textContent||"Tambahkan & Terbitkan Buku";
+    if(button){button.disabled=true;button.textContent="Memvalidasi & menyimpan…";}
+    libraryBookStatus("Memvalidasi PDF Google Drive dan membuat buku…","working");
+    try{
+      const data=await request("/api/learning/library/admin-books",{method:"POST",body:payload});
+      const book=data?.book||{},sourceInfo=data?.source||{};
+      const result=$("systemMaintainerLibraryBookResult");
+      if(result){
+        $("systemMaintainerLibraryBookResultTitle").textContent=String(book.title||"Tanpa judul");
+        $("systemMaintainerLibraryBookResultId").textContent=String(book.id||"");
+        $("systemMaintainerLibraryBookResultSource").textContent=sourceInfo.configured===true?"Google Drive PDF tersimpan privat":"Sumber belum terkonfirmasi";
+        result.classList.remove("hidden");
+      }
+      form.reset();
+      libraryBookStatus("Buku berhasil diterbitkan ke General Library. Link Google Drive tidak ditampilkan kembali.","success");
+    }catch(error){
+      libraryBookStatus("Buku belum ditambahkan: "+(error.message||error),"warning");
+    }finally{
+      if(button){button.disabled=false;button.textContent=old;}
+    }
+  }
+
   async function load(){const [access,catalog]=await Promise.all([loadAccess(),loadCatalog()]);return {access,catalog};}
 
   function bind(){
@@ -179,6 +217,7 @@
     $("systemMaintainerLearningCatalogNewSubject")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addSubject();}});
     $("systemMaintainerLearningCatalogSave")?.addEventListener("click",()=>void saveCatalog());
     $("systemMaintainerLearningCatalogReload")?.addEventListener("click",()=>void loadCatalog());
+    $("systemMaintainerLibraryBookForm")?.addEventListener("submit",event=>void saveLibraryBook(event));
     window.addEventListener("acms:system-maintainer-card-change",event=>{if(event.detail?.card_id==="systemMaintainerCardLearning"&&bridge()?.isSystemMaintainerUnlocked?.())void load();});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
