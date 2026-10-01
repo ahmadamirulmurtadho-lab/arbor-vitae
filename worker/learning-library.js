@@ -64,10 +64,40 @@ export async function issueLibraryManageCapability(env,userId,{ttlSeconds=LIBRAR
   return Object.freeze({scope:"learning.manage",expires_at:expiresAt,ttl_seconds:Math.round((Date.parse(expiresAt)-Date.now())/1000)});
 }
 
+function libraryDriveDownloadUrl(fileId){
+  const url=new URL("https://drive.usercontent.google.com/download");
+  url.searchParams.set("id",fileId);
+  url.searchParams.set("export","download");
+  url.searchParams.set("confirm","t");
+  return url;
+}
+
+async function validateLibraryDrivePdf(fileId){
+  const upstream=await fetch(libraryDriveDownloadUrl(fileId).toString(),{
+    method:"GET",
+    redirect:"follow",
+    headers:{Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1",Range:"bytes=0-4095"}
+  });
+  if(!upstream.ok&&upstream.status!==206)throw Object.assign(new Error("LIBRARY_SOURCE_UPSTREAM_FAILED"),{code:"LIBRARY_SOURCE_UPSTREAM_FAILED",status:upstream.status});
+  const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+  if(type==="text/html"||type==="application/xhtml+xml")throw Object.assign(new Error("LIBRARY_SOURCE_NOT_PUBLIC"),{code:"LIBRARY_SOURCE_NOT_PUBLIC"});
+  if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+  const total=contentTotalBytes(upstream.headers);
+  if(total>LIBRARY_MAX_PDF_BYTES)throw Object.assign(new Error("LIBRARY_SOURCE_TOO_LARGE"),{code:"LIBRARY_SOURCE_TOO_LARGE"});
+  const reader=upstream.body?.getReader?.();
+  if(!reader)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+  const first=await reader.read();try{await reader.cancel();}catch{}
+  const bytes=first?.value instanceof Uint8Array?first.value:new Uint8Array();
+  const probe=new TextDecoder("latin1").decode(bytes.slice(0,1024));
+  if(!probe.includes("%PDF-"))throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+  return true;
+}
+
 export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}){
   const id=cleanLibraryBookId(bookId),fileId=cleanLibraryDriveFileId(sourceInput);
   if(!id||!fileId)throw Object.assign(new Error("LIBRARY_SOURCE_INVALID"),{code:"LIBRARY_SOURCE_INVALID"});
   if(!env?.ACMS_USER_ASSETS)throw Object.assign(new Error("LIBRARY_STORE_UNAVAILABLE"),{code:"LIBRARY_STORE_UNAVAILABLE"});
+  await validateLibraryDrivePdf(fileId);
   const now=new Date().toISOString();
   const record={version:LIBRARY_SOURCE_VERSION,book_id:id,provider:"google_drive",locator:fileId,updated_at:now,updated_by:String(actorUserId||"")};
   await env.ACMS_USER_ASSETS.put(sourceKey(id),JSON.stringify(record),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{record_type:"learning_library_source",book_id:id}});
@@ -146,10 +176,7 @@ function contentTotalBytes(headers){
 
 export async function proxyLibraryPdf(request,source){
   if(!source||source.provider!=="google_drive"||!cleanLibraryDriveFileId(source.locator))throw Object.assign(new Error("LIBRARY_SOURCE_UNAVAILABLE"),{code:"LIBRARY_SOURCE_UNAVAILABLE"});
-  const upstreamUrl=new URL("https://drive.usercontent.google.com/download");
-  upstreamUrl.searchParams.set("id",source.locator);
-  upstreamUrl.searchParams.set("export","download");
-  upstreamUrl.searchParams.set("confirm","t");
+  const upstreamUrl=libraryDriveDownloadUrl(source.locator);
   const headers={Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1"};
   const range=String(request.headers.get("Range")||"").trim();
   if(range&&RANGE_RE.test(range))headers.Range=range;
