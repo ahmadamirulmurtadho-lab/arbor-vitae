@@ -255,9 +255,9 @@
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-label{
   display:inline-flex;
   align-items:center;
-  min-height:32px;
+  min-height:44px;
   flex:none;
-  padding:6px 10px;
+  padding:8px 11px;
   border:1px solid #d4e1e8;
   border-radius:999px;
   background:#fff;
