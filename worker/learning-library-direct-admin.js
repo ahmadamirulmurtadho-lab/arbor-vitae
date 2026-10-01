@@ -32,13 +32,36 @@ export function validateLibraryDbUrl(value){
   return raw;
 }
 
+async function resolveLibraryDbUrl(env){
+  const explicit=validateLibraryDbUrl(env?.ACMS_LIBRARY_DB_URL);
+  if(explicit)return explicit;
+
+  const apiKey=String(env?.ACMS_NEON_MANAGEMENT_API_KEY||"").trim();
+  const projectId=String(env?.ACMS_NEON_PROJECT_ID||"").trim();
+  if(!apiKey||!projectId)return "";
+
+  const query=new URLSearchParams({
+    database_name:"neondb",
+    role_name:"neondb_owner",
+    pooled:"true"
+  });
+  const response=await fetch(
+    `https://console.neon.tech/api/v2/projects/${encodeURIComponent(projectId)}/connection_uri?${query.toString()}`,
+    {headers:{Authorization:`Bearer ${apiKey}`,Accept:"application/json"}}
+  );
+  if(!response.ok)return "";
+  const payload=await response.json().catch(()=>null);
+  return validateLibraryDbUrl(payload?.uri||payload?.connection_uri||"");
+}
+
 export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft}={}){
   const id=String(bookId||"").trim().toLowerCase();
   const actor=String(actorUserId||"").trim().toLowerCase();
   if(!BOOK_ID_RE.test(id)||!BOOK_ID_RE.test(actor)){
     throw err("LIBRARY_BOOK_ARGUMENT_INVALID","Book or Administrator identity is invalid.",400);
   }
-  const databaseUrl=validateLibraryDbUrl(env?.ACMS_LIBRARY_DB_URL);
+  let databaseUrl="";
+  try{databaseUrl=await resolveLibraryDbUrl(env);}catch{}
   if(!databaseUrl){
     throw err("LIBRARY_DB_BRIDGE_UNAVAILABLE","Library database bridge is not configured.",503);
   }
