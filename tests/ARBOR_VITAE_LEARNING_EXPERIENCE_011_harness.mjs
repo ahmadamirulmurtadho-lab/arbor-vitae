@@ -113,7 +113,8 @@ test('Encephalon is a block-independent General Library surface',()=>{
   assert.match(panel,/id="learningEncephalonSearchInput"/);
   assert.match(panel,/id="learningEncephalonLabelBar"/);
   assert.match(panel,/Tidak terikat blok/);
-  assert.doesNotMatch(panel,/learningOpenDocumentReaderButton|Tautan HTTPS|Google Drive/);
+  assert.doesNotMatch(panel,/learningOpenDocumentReaderButton|id="learningDocumentUrlInput"|Tautan HTTPS \/ Google Drive/);
+  assert.match(panel,/id="learningLibraryBookSource"/);
   assert.match(source,/encephalon\.textContent="General Library · Semua blok"/);
   assert.match(source,/area17\.textContent="Visual Learning · Semua blok"/);
   assert.doesNotMatch(source,/syncLearningContextLabels\(\);setLearningSection\("encephalon"\)/);
