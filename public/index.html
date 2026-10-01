@@ -409,24 +409,19 @@
       <div class="encephalon-library-admin-toolbar"><button class="button primary" id="learningLibraryNewBookButton" type="button">+ Buku baru</button><span id="learningLibraryAdminStatus" role="status" aria-live="polite">Editor siap.</span></div>
       <form class="encephalon-library-book-form hidden" id="learningLibraryBookForm">
         <input id="learningLibraryBookId" type="hidden"/>
-        <div class="encephalon-library-form-grid">
-          <label>Judul<input id="learningLibraryBookTitle" required maxlength="240"/></label>
-          <label>Slug<input id="learningLibraryBookSlug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"/></label>
-          <label>Subjudul<input id="learningLibraryBookSubtitle" maxlength="300"/></label>
-          <label>Penulis<input id="learningLibraryBookAuthor" maxlength="300"/></label>
-          <label>Penerbit<input id="learningLibraryBookPublisher" maxlength="180"/></label>
-          <label>Edisi<input id="learningLibraryBookEdition" maxlength="80"/></label>
-          <label>Tahun terbit<input id="learningLibraryBookYear" type="number" min="1400" max="2200"/></label>
-          <label>Status<select id="learningLibraryBookStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-          <label>Urutan<input id="learningLibraryBookSort" type="number" min="0" max="100000" value="0"/></label>
-          <label class="encephalon-library-checkbox"><input id="learningLibraryBookFeatured" type="checkbox"/> <span>Tampilkan sebagai unggulan</span></label>
-        </div>
-        <label>Deskripsi<textarea id="learningLibraryBookDescription" rows="4" maxlength="5000"></textarea></label>
-        <fieldset class="encephalon-library-label-picker"><legend>Label</legend><div id="learningLibraryBookLabelPicker"></div></fieldset>
         <div class="encephalon-library-source-grid">
-          <label>Sumber Google Drive<input id="learningLibraryBookSource" type="text" autocomplete="off" placeholder="Tempel link Drive atau file ID; sumber lama tidak pernah ditampilkan"/></label>
-          <label>Sampul buku<input id="learningLibraryBookCover" type="file" accept="image/jpeg,image/png,image/webp"/></label>
+          <label>Link Google Drive (wajib)<input id="learningLibraryBookSource" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/..." required/></label>
+          <label>Sampul buku (opsional)<input id="learningLibraryBookCover" type="file" accept="image/avif,image/webp,.avif,.webp"/></label>
         </div>
+        <small class="encephalon-library-form-note">Buku baru langsung diterbitkan setelah link PDF tervalidasi. Sampul boleh kosong; hanya AVIF atau WebP yang diterima.</small>
+        <div class="encephalon-library-form-grid">
+          <label>Judul (opsional)<input id="learningLibraryBookTitle" maxlength="240" placeholder="Boleh dikosongkan"/></label>
+          <label>Penulis (opsional)<input id="learningLibraryBookAuthor" maxlength="300" placeholder="Boleh dikosongkan"/></label>
+          <label>Edisi (opsional)<input id="learningLibraryBookEdition" maxlength="80" placeholder="Boleh dikosongkan"/></label>
+          <label class="encephalon-library-checkbox hidden" id="learningLibraryArchiveControl"><input id="learningLibraryBookArchived" type="checkbox"/> <span>Arsipkan buku</span></label>
+        </div>
+        <label>Deskripsi (opsional)<textarea id="learningLibraryBookDescription" rows="4" maxlength="5000" placeholder="Boleh dikosongkan"></textarea></label>
+        <fieldset class="encephalon-library-label-picker"><legend>Label (opsional)</legend><div id="learningLibraryBookLabelPicker"></div></fieldset>
         <div class="encephalon-library-form-actions"><button class="button primary" type="submit">Simpan buku</button><button class="button" id="learningLibraryBookCancelButton" type="button">Batal</button></div>
       </form>
       <div class="encephalon-library-admin-list" id="learningLibraryAdminBookList"></div>
