@@ -229,7 +229,7 @@ function renderDpr(cssViewport){
 function updateCurrentPageUi(){
   const pageInput=el("learningDocumentPageInput");
   if(pageInput){
-    pageInput.value=String(pageNumber);
+    if(document.activeElement!==pageInput)pageInput.value=String(pageNumber);
     pageInput.max=String(pdfDoc?.numPages||1);
   }
   if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+Number(pdfDoc?.numPages||0);
