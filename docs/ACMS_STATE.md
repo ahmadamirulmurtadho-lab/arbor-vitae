@@ -729,11 +729,15 @@ SYSTEM MAINTAINER STORAGE HEALTH — UPDATE PLAN, DEFERRED:
 - Planned corrections: distinguish LIVE / SNAPSHOT / STALE / LOWER_BOUND / UNAVAILABLE telemetry; avoid precise customer-headroom estimates from stale user counts; distinguish Neon branch logical size from PostgreSQL database size; label incomplete R2 scans as lower-bound; expose freshness/confidence metadata; add feature-level database breakdown including future Learning Library growth.
 - This update is recorded as roadmap work only. No Storage Health code change or database mutation is authorized in this decision.
 
-CURRENT PRIORITY:
-- ENCEPHALON FIRST.
-- Continue current Arbor Vitae Learning / Encephalon work before General Library database implementation or STORAGE-004 observability changes.
+CURRENT PRIORITY — FOUNDER CLARIFICATION:
+- ENCEPHALON = GENERAL LIBRARY. These are the same product surface, not separate features.
+- Encephalon is the universal, block-independent library in Arbor Vitae Learning.
+- Current implementation priority is Encephalon / General Library itself.
+- Block-specific learning materials belong to a separate future/current class-material surface and must not drive Encephalon contents.
+- Area 17 is also block-independent, but is a separate video/visual-learning surface.
+- STORAGE-004 observability work remains deferred while Encephalon / General Library implementation is active.
 
 STATUS:
-- General Library schema: PROPOSAL / DEFERRED.
+- Encephalon / General Library product implementation: ACTIVE PRIORITY.
+- General Library database schema: PROPOSAL; may be implemented only as required by the Encephalon work package after focused validation.
 - STORAGE-004 accuracy update: PLANNED / DEFERRED.
-- Encephalon: ACTIVE PRIORITY.
