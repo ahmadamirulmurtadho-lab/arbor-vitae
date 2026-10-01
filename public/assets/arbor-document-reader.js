@@ -24,9 +24,6 @@ let localUrl="";
 let localFileName="";
 let downloadUrl="";
 let sourceMode="none";
-let libraryMode=false;
-let libraryAccessToken="";
-let libraryBookId="";
 let fitMode="auto";
 let flowMode="vertical";
 let thumbnailObserver=null;
@@ -416,40 +413,6 @@ async function openDrive(source){
   }catch(error){
     const reason=String(error?.message||"").replace(/\s+/g," ").trim().slice(0,180);
     frame(source,"Rendering langsung Google Drive belum tersedia"+(reason?": "+reason:"")+"; beralih ke preview tertanam. Tombol Unduh tetap dapat digunakan.");
-  }
-}
-
-async function openLibraryBook({id,title,accessToken}={}){
-  const bookId=String(id||"").trim().toLowerCase();
-  const token=String(accessToken||"").trim();
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(bookId)||!token){
-    status("Buku belum dapat dibuka karena sesi atau identitas buku tidak valid.","error");
-    return false;
-  }
-  libraryMode=true;
-  open();
-  reset();
-  libraryAccessToken=token;
-  libraryBookId=bookId;
-  const reader=el("learningDocumentReader"),sourceRow=reader?.querySelector(".learning-document-source-row"),titleNode=el("learningDocumentReaderTitle");
-  if(reader)reader.dataset.libraryMode="true";
-  if(sourceRow)sourceRow.hidden=true;
-  if(titleNode)titleNode.textContent=String(title||"Buku Encephalon").trim().slice(0,240)||"Buku Encephalon";
-  status("Memuat buku dari General Library…","working");
-  const internalUrl=`/api/learning/library/books/${encodeURIComponent(bookId)}/content`;
-  try{
-    const module=await pdfjs();
-    pdfDoc=await module.getDocument({url:internalUrl,withCredentials:false,httpHeaders:{Authorization:`Bearer ${token}`}}).promise;
-    sourceMode="library";
-    downloadUrl=internalUrl;
-    el("learningDocumentDownload").disabled=false;
-    await prepareDocumentNavigation();
-    await render(1);
-    status("Buku siap dibaca.");
-    return true;
-  }catch{
-    status("Buku belum dapat dimuat. Periksa sumber atau akses Library.","error");
-    return false;
   }
 }
 
@@ -905,7 +868,7 @@ function open(){
   reader.classList.remove("hidden");
   reader.setAttribute("aria-hidden","false");
   applyPreferenceControls();
-  if(!libraryMode)el("learningDocumentFileInput")?.focus({preventScroll:true});
+  el("learningDocumentFileInput")?.focus({preventScroll:true});
 }
 
 function close(){
@@ -916,38 +879,13 @@ function close(){
   reader.classList.remove("is-fullscreen");
   reader.classList.add("hidden");
   reader.setAttribute("aria-hidden","true");
-  const sourceRow=reader.querySelector(".learning-document-source-row"),titleNode=el("learningDocumentReaderTitle");
-  if(sourceRow)sourceRow.hidden=false;
-  if(titleNode)titleNode.textContent="PDF Reader";
-  delete reader.dataset.libraryMode;
-  libraryMode=false;
-  libraryAccessToken="";
-  libraryBookId="";
   reset();
   status("Pilih PDF lokal atau masukkan tautan HTTPS.");
   el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
 }
 
-async function download(){
+function download(){
   if(!downloadUrl)return;
-  if(libraryMode&&libraryAccessToken){
-    try{
-      status("Menyiapkan unduhan buku…","working");
-      const response=await fetch(downloadUrl,{headers:{Authorization:`Bearer ${libraryAccessToken}`},cache:"no-store"});
-      if(!response.ok)throw Error("LIBRARY_DOWNLOAD_FAILED");
-      const blob=await response.blob(),url=URL.createObjectURL(blob),anchor=document.createElement("a");
-      anchor.href=url;
-      anchor.download=(String(el("learningDocumentReaderTitle")?.textContent||"buku").replace(/[^a-z0-9._-]+/gi,"-").replace(/^-+|-+$/g,"")||"buku")+".pdf";
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-      status("Unduhan buku siap.");
-    }catch{
-      status("Buku belum dapat diunduh.","error");
-    }
-    return;
-  }
   const anchor=document.createElement("a");
   anchor.href=downloadUrl;
   anchor.target="_blank";
@@ -1011,7 +949,7 @@ function init(){
 
   el("learningDocumentExtractText")?.addEventListener("click",()=>void extract());
   el("learningDocumentOcrPage")?.addEventListener("click",()=>void ocr());
-  el("learningDocumentDownload")?.addEventListener("click",()=>void download());
+  el("learningDocumentDownload")?.addEventListener("click",download);
   el("learningDocumentCopyText")?.addEventListener("click",async()=>{
     try{
       await navigator.clipboard.writeText(el("learningDocumentTextOutput")?.textContent||"");
@@ -1052,7 +990,6 @@ document.readyState==="loading"
 window.ArborDocumentReader=Object.freeze({
   version:VERSION,
   open,
-  openBook:openLibraryBook,
   close,
   normalizeRemote,
   getState:()=>Object.freeze({
