@@ -9,19 +9,13 @@
 
 begin;
 
-do $$
-begin
-  if not exists (select 1 from pg_roles where rolname='av_library_worker_runtime') then
-    create role av_library_worker_runtime
-      login
-      nosuperuser
-      nocreatedb
-      nocreaterole
-      noreplication
-      nobypassrls;
-  end if;
-end
-$$;
+create role av_library_worker_runtime
+  login
+  nosuperuser
+  nocreatedb
+  nocreaterole
+  noreplication
+  nobypassrls;
 
 create schema if not exists av_internal;
 revoke all on schema av_internal from public;
