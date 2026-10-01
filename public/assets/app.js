@@ -801,7 +801,7 @@
     const labels=document.createElement("span");labels.className="encephalon-book-card-labels";
     for(const item of (Array.isArray(book.labels)?book.labels:[]).slice(0,4)){const chip=document.createElement("span");chip.textContent=String(item?.name||"");labels.appendChild(chip);}
     body.append(title,author,labels);open.append(cover,body);card.appendChild(open);
-    if(state.learningLibraryCanManage){
+    if(state.learningLibraryCanManage&&maintainerUnlockToken&&Date.now()<Number(state.learningLibraryCapabilityUntil||0)){
       const admin=document.createElement("div");admin.className="encephalon-book-admin-row";
       const status=document.createElement("span");status.className="encephalon-book-status";status.textContent=String(book.status||"published");
       const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",event=>{event.stopPropagation();openLearningLibraryBookForm(book);});
