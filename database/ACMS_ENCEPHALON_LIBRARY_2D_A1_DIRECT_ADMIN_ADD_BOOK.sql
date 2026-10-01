@@ -9,8 +9,9 @@
 
 begin;
 
-create role av_library_worker_runtime
+create role av_library_runtime_writer
   login
+  noinherit
   nosuperuser
   nocreatedb
   nocreaterole
@@ -19,7 +20,7 @@ create role av_library_worker_runtime
 
 create schema if not exists av_internal;
 revoke all on schema av_internal from public;
-grant usage on schema av_internal to av_library_worker_runtime;
+grant usage on schema av_internal to av_library_runtime_writer;
 
 create or replace function av_internal.library_create_book_v1(
   p_book_id uuid,
@@ -83,7 +84,7 @@ $function$;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from public;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from authenticated;
 revoke all on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) from anonymous;
-grant execute on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) to av_library_worker_runtime;
+grant execute on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text) to av_library_runtime_writer;
 
 comment on function av_internal.library_create_book_v1(uuid,uuid,text,text,text,text)
 is 'ENCEPHALON-2D-A1: Worker-only technical bridge for direct Arbor Vitae Administrator Add Book.';
