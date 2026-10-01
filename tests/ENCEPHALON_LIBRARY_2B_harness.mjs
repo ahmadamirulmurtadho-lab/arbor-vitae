@@ -128,7 +128,7 @@ await test("worker routes enforce learning.manage, tab unlock, visibility, and i
   assert.match(worker,/readLibrarySource\(env,bookId\)/);
   assert.match(worker,/proxyLibraryPdf\(request,source\)/);
   assert.match(worker,/\/api\/learning\/library\/admin-source/);
-  assert.match(worker,/\/api\/learning\/library\/books\/\(\[0-9a-f-\]\{36\}\)\/content/);
+  assert.ok(worker.includes("url.pathname.match(/^\\/api\\/learning\\/library\\/books\\/([0-9a-f-]{36})\\/content$/i)"));
   assert.doesNotMatch(worker,/\/api\/learning\/library\/admin-source-validate/);
 });
 
