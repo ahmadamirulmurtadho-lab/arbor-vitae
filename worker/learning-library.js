@@ -47,6 +47,16 @@ export function cleanLibraryDriveFileId(value){
   return DRIVE_ID_RE.test(queryId)?queryId:"";
 }
 
+function cleanLibraryDriveAdminUrl(value){
+  let url;
+  try{url=new URL(String(value||"").trim());}catch{return "";}
+  if(url.protocol!=="https:"||String(url.hostname||"").toLowerCase()!=="drive.google.com")return "";
+  const pathMatch=url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,200})/);
+  if(pathMatch&&DRIVE_ID_RE.test(pathMatch[1]))return pathMatch[1];
+  const queryId=String(url.searchParams.get("id")||"");
+  return DRIVE_ID_RE.test(queryId)?queryId:"";
+}
+
 function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}
 function coverKey(bookId){return `__learning/library/covers/${bookId}`;}
 function sourceAuditKey(){return `__system_maintainer/audit/learning-library/${Date.now()}-source-${crypto.randomUUID()}.json`;}
@@ -94,14 +104,14 @@ export async function validateLibraryDrivePdf(fileId){
 }
 
 export async function validateLibrarySourceInput(sourceInput){
-  const fileId=cleanLibraryDriveFileId(sourceInput);
+  const fileId=cleanLibraryDriveAdminUrl(sourceInput);
   if(!fileId)throw Object.assign(new Error("LIBRARY_SOURCE_INVALID"),{code:"LIBRARY_SOURCE_INVALID"});
   await validateLibraryDrivePdf(fileId);
   return Object.freeze({provider:"google_drive",valid:true});
 }
 
 export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}){
-  const id=cleanLibraryBookId(bookId),fileId=cleanLibraryDriveFileId(sourceInput);
+  const id=cleanLibraryBookId(bookId),fileId=cleanLibraryDriveAdminUrl(sourceInput);
   if(!id||!fileId)throw Object.assign(new Error("LIBRARY_SOURCE_INVALID"),{code:"LIBRARY_SOURCE_INVALID"});
   if(!env?.ACMS_USER_ASSETS)throw Object.assign(new Error("LIBRARY_STORE_UNAVAILABLE"),{code:"LIBRARY_STORE_UNAVAILABLE"});
   await validateLibraryDrivePdf(fileId);
