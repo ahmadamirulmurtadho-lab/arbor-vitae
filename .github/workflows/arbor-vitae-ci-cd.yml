@@ -240,6 +240,8 @@ jobs:
           grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
+          grep -q 'learningEncephalonBookGrid' /tmp/arbor-vitae-live.html
+          grep -q 'learningEncephalonStatus' /tmp/arbor-vitae-live.html
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=encephalon-general-library-2c" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
@@ -268,6 +270,8 @@ jobs:
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
           grep -q 'learningBlockPreferenceKey' /tmp/arbor-learning-live.js
           grep -q 'openLearningCompanion' /tmp/arbor-learning-live.js
+          grep -q 'av_library_catalog_v1' /tmp/arbor-learning-live.js
+          grep -q 'ArborDocumentReader.openBook' /tmp/arbor-learning-live.js
           grep -q 'learning-companion-direct-mode' /tmp/arbor-learning-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-learning-live.js
           node --check /tmp/arbor-learning-live.js
