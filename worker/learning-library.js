@@ -124,10 +124,13 @@ export async function librarySourceStatus(env,bookId){
 }
 
 function validCoverMagic(bytes,type){
-  const b=new Uint8Array(bytes.slice(0,16));
-  if(type==="image/png")return b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47;
-  if(type==="image/jpeg")return b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
-  if(type==="image/webp")return b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50;
+  const b=new Uint8Array(bytes.slice(0,40));
+  if(type==="image/webp")return b.length>=12&&b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50;
+  if(type==="image/avif"){
+    if(b.length<16||b[4]!==0x66||b[5]!==0x74||b[6]!==0x79||b[7]!==0x70)return false;
+    const brands=new TextDecoder("latin1").decode(b.slice(8,40));
+    return /avif|avis/.test(brands);
+  }
   return false;
 }
 
@@ -136,7 +139,7 @@ export async function writeLibraryCover(env,{bookId,file,actorUserId}={}){
   if(!id||!(file instanceof File))throw Object.assign(new Error("LIBRARY_COVER_INVALID"),{code:"LIBRARY_COVER_INVALID"});
   if(!env?.ACMS_USER_ASSETS)throw Object.assign(new Error("LIBRARY_STORE_UNAVAILABLE"),{code:"LIBRARY_STORE_UNAVAILABLE"});
   const type=String(file.type||"").toLowerCase();
-  if(!new Set(["image/jpeg","image/png","image/webp"]).has(type))throw Object.assign(new Error("LIBRARY_COVER_TYPE_INVALID"),{code:"LIBRARY_COVER_TYPE_INVALID"});
+  if(!new Set(["image/avif","image/webp"]).has(type))throw Object.assign(new Error("LIBRARY_COVER_TYPE_INVALID"),{code:"LIBRARY_COVER_TYPE_INVALID"});
   if(file.size<1||file.size>LIBRARY_MAX_COVER_BYTES)throw Object.assign(new Error("LIBRARY_COVER_SIZE_INVALID"),{code:"LIBRARY_COVER_SIZE_INVALID"});
   const bytes=await file.arrayBuffer();
   if(!validCoverMagic(bytes,type))throw Object.assign(new Error("LIBRARY_COVER_INVALID"),{code:"LIBRARY_COVER_INVALID"});
