@@ -1702,6 +1702,7 @@ async function handleLearningLibrarySourceAdmin(request,env){
   let body;try{body=await readBoundedJson(request,8000);}catch(error){return fail(error?.code||"INVALID_ARGUMENT","Payload sumber Library tidak valid.",400);}
   const target=cleanLibraryBookId(body?.book_id);
   if(!target)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
+  if(!(await verifyLibraryBookVisible(env,auth.token,target)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau capability edit sudah kedaluwarsa.",404);
   try{
     const source=await writeLibrarySource(env,{bookId:target,sourceInput:body?.source,actorUserId:auth.user.id});
     return json({ok:true,work_package:LEARNING_LIBRARY_WORK_PACKAGE,source});
@@ -1715,6 +1716,7 @@ async function handleLearningLibraryCoverAdmin(request,env){
   let form;try{form=await request.formData();}catch{return fail("INVALID_ARGUMENT","Form sampul Library tidak valid.",400);}
   const bookId=cleanLibraryBookId(form.get("book_id")),file=form.get("file");
   if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
+  if(!(await verifyLibraryBookVisible(env,auth.token,bookId)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau capability edit sudah kedaluwarsa.",404);
   try{
     const cover=await writeLibraryCover(env,{bookId,file,actorUserId:auth.user.id});
     return json({ok:true,work_package:LEARNING_LIBRARY_WORK_PACKAGE,cover});
