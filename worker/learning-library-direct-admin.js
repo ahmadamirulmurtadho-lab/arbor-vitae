@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 
+const LIBRARY_DB_ROLE="acms_recovery_bridge_login";
 const BOOK_ID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function err(code,message,status=500){
@@ -26,7 +27,7 @@ export function validateLibraryDbUrl(value){
   let url;
   try{url=new URL(raw);}catch{return "";}
   if(!["postgres:","postgresql:"].includes(url.protocol))return "";
-  if(!String(url.username||"")||!String(url.password||""))return "";
+  if(decodeURIComponent(String(url.username||""))!==LIBRARY_DB_ROLE||!String(url.password||""))return "";
   if(!String(url.hostname||"").toLowerCase().endsWith(".neon.tech"))return "";
   if(!String(url.pathname||"").replace(/^\//,""))return "";
   return raw;
@@ -36,13 +37,16 @@ async function resolveLibraryDbUrl(env){
   const explicit=validateLibraryDbUrl(env?.ACMS_LIBRARY_DB_URL);
   if(explicit)return explicit;
 
+  const recovery=validateLibraryDbUrl(env?.ACMS_NEON_RECOVERY_DATABASE_URL);
+  if(recovery)return recovery;
+
   const apiKey=String(env?.ACMS_NEON_MANAGEMENT_API_KEY||"").trim();
   const projectId=String(env?.ACMS_NEON_PROJECT_ID||"").trim();
   if(!apiKey||!projectId)return "";
 
   const query=new URLSearchParams({
     database_name:"neondb",
-    role_name:"acms_recovery_bridge_login",
+    role_name:LIBRARY_DB_ROLE,
     pooled:"true"
   });
   const response=await fetch(
