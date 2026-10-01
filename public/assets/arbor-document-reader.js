@@ -426,9 +426,9 @@ async function openLibraryBook({id,title,accessToken}={}){
     status("Buku belum dapat dibuka karena sesi atau identitas buku tidak valid.","error");
     return false;
   }
+  libraryMode=true;
   open();
   reset();
-  libraryMode=true;
   libraryAccessToken=token;
   libraryBookId=bookId;
   const reader=el("learningDocumentReader"),sourceRow=reader?.querySelector(".learning-document-source-row"),titleNode=el("learningDocumentReaderTitle");
