@@ -1650,7 +1650,7 @@ function libraryErrorResponse(error){
   const code=String(error?.code||"LIBRARY_OPERATION_FAILED");
   const status=code.includes("INVALID")?400:code.includes("TOO_LARGE")?413:code.includes("TYPE")?415:code.includes("NOT_PUBLIC")?409:code.includes("UNAVAILABLE")||code.includes("UPSTREAM")?503:500;
   const messages={
-    LIBRARY_SOURCE_INVALID:"Sumber buku harus berupa ID atau tautan Google Drive yang valid.",
+    LIBRARY_SOURCE_INVALID:"Link Google Drive tidak valid.",
     LIBRARY_SOURCE_UNAVAILABLE:"Sumber buku belum tersedia.",
     LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file ini.",
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
