@@ -77,7 +77,8 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     await page.locator("#learningHomePanel").waitFor({state:"visible"});
     await page.locator("#learningMenuEncephalon").click();
     await page.locator("#learningEncephalonPanel").waitFor({state:"visible"});
-    await page.locator("#learningOpenDocumentReaderButton").click();
+    assert.equal(await page.locator("#learningOpenDocumentReaderButton").count(),0);
+    await page.evaluate(()=>window.ArborDocumentReader.open());
     await page.locator("#learningDocumentReader").waitFor({state:"visible"});
 
     let started=Date.now();

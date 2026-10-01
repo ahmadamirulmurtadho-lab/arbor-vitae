@@ -103,6 +103,23 @@ test('Medical block selector ships Founder seed blocks without fabricated subjec
   assert.match(source,/accessControlRequest\("\/api\/learning\/catalog"\)/);
   assert.match(source,/learningBlockPreferenceKey/);
 });
+test('Encephalon is a block-independent General Library surface',()=>{
+  const idIndex=html.indexOf('id="learningEncephalonPanel"');
+  const start=html.lastIndexOf('<section',idIndex);
+  const end=html.indexOf('data-learning-panel="area17"',idIndex);
+  const panel=html.slice(start,end);
+  assert.match(panel,/data-library-scope="global"/);
+  assert.match(panel,/data-block-independent="true"/);
+  assert.match(panel,/id="learningEncephalonSearchInput"/);
+  assert.match(panel,/id="learningEncephalonLabelBar"/);
+  assert.match(panel,/Tidak terikat blok/);
+  assert.doesNotMatch(panel,/learningOpenDocumentReaderButton|Tautan HTTPS|Google Drive/);
+  assert.match(source,/encephalon\.textContent="General Library · Semua blok"/);
+  assert.match(source,/area17\.textContent="Visual Learning · Semua blok"/);
+  assert.doesNotMatch(source,/syncLearningContextLabels\(\);setLearningSection\("encephalon"\)/);
+  assert.match(source,/Materi kelas "\+subject\.name\+" belum diterbitkan di area pembelajaran berbasis blok/);
+  assert.match(css,/#learningEncephalonPanel[\s\S]*?--encephalon-blue:#315f8f/);
+});
 test('Learning Catalog is server-owned and administrator-editable through existing maintainer',()=>{
   assert.match(worker,/LEARNING_CATALOG_KEY="__learning\/catalog\/catalog\.json"/);
   assert.match(worker,/handleLearningCatalog\(request,env\)/);
@@ -132,14 +149,15 @@ test('Bottom navigation maps Ruang Sinaps and Companion to Founder positions',()
   assert.match(source,/openLearningCompanion/);
   assert.match(source,/window\.ACMSFocusCompanion/);
 });
-test('Learning dashboard keeps third-party media isolated while the dedicated document reader is explicit',()=>{
+test('Canonical document reader remains mounted without a direct General Library source-entry button',()=>{
   const readerStart=html.indexOf('id="learningDocumentReader"');
   const shell=html.slice(html.indexOf('id="learningWorkspaceView"'),readerStart>0?readerStart:html.indexOf('id="forgotPasswordView"'));
   assert.doesNotMatch(shell,/<iframe|<video|youtube\.com|drive\.google\.com|[0-9]+%|ruangguru|roboguru|brain academy/i);
+  assert.doesNotMatch(shell,/id="learningOpenDocumentReaderButton"/);
   if(readerStart>0){
     const reader=html.slice(readerStart,html.indexOf('id="forgotPasswordView"',readerStart));
     assert.match(reader,/id="learningDocumentFrame"/);
-    assert.match(reader,/id="learningOpenDocumentReaderButton"|id="learningDocumentReaderTitle"/);
+    assert.match(reader,/id="learningDocumentReaderTitle"/);
   }
   assert.match(source,/accessControlRequest\("\/api\/learning\/activate"/);
 });

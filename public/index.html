@@ -37,7 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=encephalon-general-library-stage1" rel="stylesheet"/>
 <link href="./assets/arbor-document-reader.css?v=document-reader-028c" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -314,7 +314,7 @@
   </div>
   <div class="learning-rg-search-wrap">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-    <input id="learningSearchInput" type="search" autocomplete="off" placeholder="Cari mata pelajaran atau materi" aria-label="Cari mata pelajaran atau materi"/>
+    <input id="learningSearchInput" type="search" autocomplete="off" placeholder="Cari mata pelajaran di blok aktif" aria-label="Cari mata pelajaran di blok aktif"/>
   </div>
 </header>
 
@@ -352,13 +352,39 @@
 
   <section class="learning-rg-recommendations" aria-labelledby="learningRecommendationHeading">
     <div class="learning-rg-section-title"><h2 id="learningRecommendationHeading">Video rekomendasi minggu ini</h2><button type="button" data-learning-section="area17">Lihat semua</button></div>
-    <div class="learning-rg-recommendation-empty" id="learningRecommendationEmpty"><strong>Belum ada rekomendasi untuk blok ini</strong><p>Materi visual akan muncul setelah Administrator menerbitkannya.</p></div>
+    <div class="learning-rg-recommendation-empty" id="learningRecommendationEmpty"><strong>Belum ada rekomendasi umum</strong><p>Materi visual umum akan muncul setelah Administrator menerbitkannya.</p></div>
   </section>
 </section>
 
-<section class="arbor-learning-panel hidden" data-learning-panel="encephalon" id="learningEncephalonPanel">
-<header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningEncephalonContext">General Library</p><h2 tabindex="-1">Encephalon</h2></div><span class="arbor-learning-state-label">Koleksi sedang disiapkan</span></header>
-<div class="arbor-learning-catalog" aria-label="Koleksi buku dan PDF"><div class="arbor-learning-empty"><h3>Belum ada bacaan tersedia</h3><p>Buku dan PDF akan tampil di sini setelah materi diterbitkan untuk blok dan mata pelajaran yang dipilih.</p><div class="arbor-learning-empty-actions"><button class="button primary" id="learningOpenDocumentReaderButton" type="button">Buka PDF Reader</button><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div><small>PDF lokal diproses di perangkat. Google Drive dapat dirender langsung di Arbor Vitae; OCR lokal aktif pada halaman yang dirender di browser.</small></div></div>
+<section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
+<header class="arbor-learning-panel-header encephalon-library-header">
+  <div>
+    <p class="arbor-learning-eyebrow" id="learningEncephalonContext">General Library · Semua blok</p>
+    <h2 tabindex="-1">Encephalon</h2>
+    <p class="encephalon-library-intro">Perpustakaan umum Arbor Vitae Learning. Koleksi di sini tetap sama ketika pilihan blok pembelajaran berubah.</p>
+  </div>
+  <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
+</header>
+<div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
+  <label class="encephalon-library-search" for="learningEncephalonSearchInput">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <span class="sr-only">Cari di General Library</span>
+    <input id="learningEncephalonSearchInput" type="search" autocomplete="off" placeholder="Cari judul, penulis, atau label" aria-label="Cari judul, penulis, atau label di General Library"/>
+  </label>
+  <div class="encephalon-library-labels" id="learningEncephalonLabelBar" aria-label="Label General Library">
+    <span class="encephalon-library-label is-active">Semua buku</span>
+    <span class="encephalon-library-label is-muted">Label akan tampil bersama katalog</span>
+  </div>
+</div>
+<div class="arbor-learning-catalog encephalon-library-catalog" id="learningEncephalonCatalog" aria-label="Koleksi buku General Library" aria-live="polite">
+  <div class="arbor-learning-empty encephalon-library-empty" id="learningEncephalonEmpty">
+    <span class="arbor-learning-empty-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span>
+    <h3 id="learningEncephalonEmptyTitle">Belum ada buku diterbitkan</h3>
+    <p id="learningEncephalonEmptyText">Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.</p>
+    <button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button>
+    <small>PDF Reader tetap tersedia sebagai engine internal dan nantinya dibuka otomatis dari buku yang dipilih.</small>
+  </div>
+</div>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="area17" id="learningArea17Panel">
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningArea17Context">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
@@ -2553,7 +2579,7 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031a"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
