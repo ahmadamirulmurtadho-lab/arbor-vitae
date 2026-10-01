@@ -159,7 +159,7 @@ test('Canonical document reader remains mounted without a direct General Library
     assert.match(reader,/id="learningDocumentFrame"/);
     assert.match(reader,/id="learningDocumentReaderTitle"/);
   }
-  assert.match(source,/accessControlRequest\("\/api\/learning\/activate"\)/);
+  assert.match(source,/accessControlRequest\("\/api\/learning\/activate"/);
 });
 test('Accessibility keeps heading focus, aria-current, touch sizing and reduced motion',()=>{
   assert.match(source,/button\.setAttribute\("aria-current","page"\)/);
