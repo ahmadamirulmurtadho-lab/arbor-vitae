@@ -735,14 +735,22 @@
     const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(!parts.length)return "AV";
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
+  function renderEncephalonLibraryShell(){
+    const input=el("learningEncephalonSearchInput"),query=String(input?.value||"").trim().slice(0,80);
+    const title=el("learningEncephalonEmptyTitle"),copy=el("learningEncephalonEmptyText");
+    if(title)title.textContent=query?`Belum ada hasil untuk “${query}”`:"Belum ada buku diterbitkan";
+    if(copy)copy.textContent=query
+      ?"Katalog Encephalon belum berisi buku yang dapat dicari. Pilihan blok tidak memengaruhi hasil General Library."
+      :"Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.";
+  }
   function syncLearningContextLabels(){
-    const block=currentLearningBlock(),subject=state.learningSubject;
-    const context=[block?.name,subject?.name].filter(Boolean).join(" / ");
+    const block=currentLearningBlock();
     const current=el("learningCurrentBlockLabel");if(current)current.textContent=block?.name||"Blok belum tersedia";
     const more=el("learningMoreCurrentBlock");if(more)more.textContent=block?"Blok aktif: "+block.name:"Blok aktif belum tersedia";
-    const encephalon=el("learningEncephalonContext");if(encephalon)encephalon.textContent=context?"General Library · "+context:"General Library";
-    const area17=el("learningArea17Context");if(area17)area17.textContent=context?"Visual Learning · "+context:"Visual Learning";
-    const recommendation=el("learningRecommendationEmpty")?.querySelector("p");if(recommendation)recommendation.textContent=block?"Materi visual "+block.name+" akan muncul setelah Administrator menerbitkannya.":"Materi visual akan muncul setelah Administrator menerbitkannya.";
+    const encephalon=el("learningEncephalonContext");if(encephalon)encephalon.textContent="General Library · Semua blok";
+    const area17=el("learningArea17Context");if(area17)area17.textContent="Visual Learning · Semua blok";
+    const recommendation=el("learningRecommendationEmpty")?.querySelector("p");if(recommendation)recommendation.textContent="Materi visual umum akan muncul setelah Administrator menerbitkannya.";
+    renderEncephalonLibraryShell();
   }
   function renderLearningIdentity(){
     const access=state.access||{},name=String(access.display_name||state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||state.user?.email||"Pengguna Arbor Vitae").slice(0,120);
@@ -768,7 +776,7 @@
     }
     const block=currentLearningBlock(),query=String(el("learningSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID"),root=el("learningSubjectGrid"),empty=el("learningSubjectEmpty");
     if(root){root.replaceChildren();const subjects=(block?.subjects||[]).filter(subject=>!query||subject.name.toLocaleLowerCase("id-ID").includes(query));
-      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();setLearningSection("encephalon");});root.appendChild(button);}
+      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();toast("Materi kelas "+subject.name+" belum diterbitkan di area pembelajaran berbasis blok.","info",4200);});root.appendChild(button);}
       if(empty){empty.hidden=subjects.length>0;const title=el("learningSubjectEmptyTitle"),copy=el("learningSubjectEmptyText");if(title)title.textContent=query?"Tidak ada hasil di "+(block?.name||"blok ini"):"Materi "+(block?.name||"blok")+" sedang disiapkan";if(copy)copy.textContent=query?"Coba kata kunci lain atau ganti blok pembelajaran.":"Administrator dapat menambahkan mata pelajaran melalui System Maintainer.";}
     }
     syncLearningContextLabels();
@@ -2692,6 +2700,7 @@
     all("[data-learning-section]",el("learningWorkspaceView")||document).forEach(button=>button.addEventListener("click",()=>{const section=button.dataset.learningSection;if(section==="sinaps")void openRuangSinaps();else setLearningSection(section);}));
     el("learningBlockSelect")?.addEventListener("change",event=>{state.learningBlockId=String(event.target.value||"");state.learningSubject=null;writeLearningBlockPreference(state.learningBlockId);renderLearningCatalog();});
     el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
+    el("learningEncephalonSearchInput")?.addEventListener("input",renderEncephalonLibraryShell);
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);
