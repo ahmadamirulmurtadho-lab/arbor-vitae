@@ -113,7 +113,8 @@ test('Encephalon is a block-independent General Library surface',()=>{
   assert.match(panel,/id="learningEncephalonSearchInput"/);
   assert.match(panel,/id="learningEncephalonLabelBar"/);
   assert.match(panel,/Tidak terikat blok/);
-  assert.doesNotMatch(panel,/learningOpenDocumentReaderButton|Tautan HTTPS|Google Drive/);
+  assert.doesNotMatch(panel,/learningOpenDocumentReaderButton|id="learningDocumentUrlInput"|Tautan HTTPS \/ Google Drive/);
+  assert.match(panel,/id="learningLibraryBookSource"/);
   assert.match(source,/encephalon\.textContent="General Library · Semua blok"/);
   assert.match(source,/area17\.textContent="Visual Learning · Semua blok"/);
   assert.doesNotMatch(source,/syncLearningContextLabels\(\);setLearningSection\("encephalon"\)/);
@@ -149,11 +150,13 @@ test('Bottom navigation maps Ruang Sinaps and Companion to Founder positions',()
   assert.match(source,/openLearningCompanion/);
   assert.match(source,/window\.ACMSFocusCompanion/);
 });
-test('Canonical document reader remains mounted without a direct General Library source-entry button',()=>{
+test('Canonical document reader remains mounted without a normal-user General Library source-entry control',()=>{
   const readerStart=html.indexOf('id="learningDocumentReader"');
   const shell=html.slice(html.indexOf('id="learningWorkspaceView"'),readerStart>0?readerStart:html.indexOf('id="forgotPasswordView"'));
-  assert.doesNotMatch(shell,/<iframe|<video|youtube\.com|drive\.google\.com|[0-9]+%|ruangguru|roboguru|brain academy/i);
-  assert.doesNotMatch(shell,/id="learningOpenDocumentReaderButton"/);
+  const adminStart=shell.indexOf('id="learningLibraryAdminPanel"');
+  const publicShell=adminStart>0?shell.slice(0,adminStart):shell;
+  assert.doesNotMatch(shell,/<iframe|<video|youtube\.com|[0-9]+%|ruangguru|roboguru|brain academy/i);
+  assert.doesNotMatch(publicShell,/drive\.google\.com|id="learningOpenDocumentReaderButton"/i);
   if(readerStart>0){
     const reader=html.slice(readerStart,html.indexOf('id="forgotPasswordView"',readerStart));
     assert.match(reader,/id="learningDocumentFrame"/);

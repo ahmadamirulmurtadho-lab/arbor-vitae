@@ -130,7 +130,7 @@
   ];
 
   const state = {
-    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null, learningCatalog: null, learningBlockId: "", learningSubject: null,
+    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null, learningCatalog: null, learningBlockId: "", learningSubject: null, learningLibraryBooks: [], learningLibraryLabels: [], learningLibraryFilter: "", learningLibraryCanManage: false, learningLibraryCapabilityUntil: 0,
     accounts: [], categories: [], recurring: [], transactions: [], periodBalances: [], periods: [],
     assetUrls: new Map(), transactionCache: new Map(),
     activeTab: "focus", currentPeriodStart: null, editingTransactionId: null,
@@ -420,6 +420,7 @@
 
   let memorySession=null;
   let maintainerUnlockToken="";
+  const learningLibraryCoverUrls=new Map();
   function parseStoredSession(raw){if(!raw)return null;try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==="object"?parsed:null;}catch{return null;}}
   function trustedMeta(){return window.ACMS_PRIVACY?.getTrustedDeviceMeta?.()||null;}
   function shouldPersistSession(session){const meta=trustedMeta(),userId=session?.user?.id||state.user?.id||null;return Boolean(meta?.enabled&&meta?.userId&&userId&&meta.userId===userId);}
@@ -461,7 +462,7 @@
     memorySession=null;maintainerUnlockToken="";pendingAuthVerification=null;pendingAuthVerificationPromise=null;registrationResumeEmail="";
     try{localStorage.removeItem(SESSION_KEY);}catch{}
     try{sessionStorage.removeItem(SESSION_KEY);}catch{}
-    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;state.learningCatalog=null;state.learningBlockId="";state.learningSubject=null;
+    state.session=null;state.user=null;state.settings=null;state.access=null;state.launcherAppearance=null;state.launcherAppearanceSource=null;state.learningSection="home";state.learningReturnSection=null;state.learningCatalog=null;state.learningBlockId="";state.learningSubject=null;state.learningLibraryBooks=[];state.learningLibraryLabels=[];state.learningLibraryFilter="";state.learningLibraryCanManage=false;state.learningLibraryCapabilityUntil=0;clearLearningLibraryCoverUrls();state.learningCatalog=null;state.learningBlockId="";state.learningSubject=null;state.learningLibraryBooks=[];state.learningLibraryLabels=[];state.learningLibraryFilter="";state.learningLibraryCanManage=false;state.learningLibraryCapabilityUntil=0;clearLearningLibraryCoverUrls();
     state.accounts=[];state.categories=[];state.recurring=[];state.transactions=[];state.periodBalances=[];state.periods=[];state.periodChangeDraft=null;state.periodDeleteDraft=null;
     state.editingTransactionId=null;state.transactionVisibleCount=50;clearAssetUrls();state.transactionCache.clear();companionMutationReceipts.clear();
     ["summaryCards","accountCards","balancePieChart","expenseBarChart","dailyLineChart","recurringCompliance","recentTransactions","transactionTable","monthlyBalanceTable","reportContent","accountSettingsList","categorySettingsList","recurringSettingsList","personalizationWelcomeBanner","periodStatusBanner","planningStatusNotice","debtSummaryCard"].forEach(id=>el(id)?.replaceChildren());
@@ -735,13 +736,320 @@
     const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(!parts.length)return "AV";
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
+  function clearLearningLibraryCoverUrls(){
+    for(const url of learningLibraryCoverUrls.values())try{URL.revokeObjectURL(url);}catch{}
+    learningLibraryCoverUrls.clear();
+  }
+  async function learningLibraryCoverUrl(book){
+    const id=String(book?.id||""),version=Number(book?.cover_version||0);
+    if(!id||version<1)return "";
+    const cacheKey=id+":"+version;
+    if(learningLibraryCoverUrls.has(cacheKey))return learningLibraryCoverUrls.get(cacheKey);
+    try{
+      const session=await state.api.ensureFreshSession();
+      const response=await fetch("/api/learning/library/books/"+encodeURIComponent(id)+"/cover",{headers:{Authorization:`Bearer ${session.access_token}`},cache:"no-store"});
+      if(!response.ok)return "";
+      const blob=await response.blob(),url=URL.createObjectURL(blob);
+      learningLibraryCoverUrls.set(cacheKey,url);
+      return url;
+    }catch{return "";}
+  }
+  function libraryBookSearchText(book){
+    const labels=Array.isArray(book?.labels)?book.labels:[];
+    return [book?.title,book?.author_text,book?.edition,book?.description,...labels.map(label=>label?.name)].filter(Boolean).join(" ").toLocaleLowerCase("id-ID");
+  }
+  function filteredLearningLibraryBooks(){
+    const query=String(el("learningEncephalonSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID");
+    const label=String(state.learningLibraryFilter||"");
+    return (Array.isArray(state.learningLibraryBooks)?state.learningLibraryBooks:[]).filter(book=>{
+      if(query&&!libraryBookSearchText(book).includes(query))return false;
+      if(label&&!(Array.isArray(book.labels)&&book.labels.some(item=>String(item?.id||"")===label)))return false;
+      return true;
+    });
+  }
+  async function openLearningLibraryBook(book){
+    if(!book?.id||!window.ArborDocumentReader?.openBook)return;
+    try{
+      const session=await state.api.ensureFreshSession();
+      await window.ArborDocumentReader.openBook({id:book.id,title:String(book.title||"").trim()||"Tanpa judul",accessToken:session.access_token});
+    }catch(error){
+      reportError("arbor.learning.library.open",error);
+      toast(safeErrorText("arbor.learning.library.open",error,"Buku belum dapat dibuka."),"warning",6000);
+    }
+  }
+  function renderLearningLibraryLabels(){
+    const root=el("learningEncephalonLabelBar");if(!root)return;
+    const used=new Map();
+    for(const book of state.learningLibraryBooks||[])for(const label of Array.isArray(book.labels)?book.labels:[])if(label?.id&&!used.has(String(label.id)))used.set(String(label.id),label);
+    root.replaceChildren();
+    const allButton=document.createElement("button");allButton.type="button";allButton.className="encephalon-library-label"+(state.learningLibraryFilter?"":" is-active");allButton.textContent="Semua buku";allButton.addEventListener("click",()=>{state.learningLibraryFilter="";renderEncephalonLibraryShell();});root.appendChild(allButton);
+    for(const label of [...used.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),"id"))){
+      const id=String(label.id||"");if(!id)continue;
+      const button=document.createElement("button");button.type="button";button.className="encephalon-library-label"+(state.learningLibraryFilter===id?" is-active":"");button.textContent=String(label.name||"Label");button.dataset.labelId=id;
+      button.addEventListener("click",()=>{state.learningLibraryFilter=state.learningLibraryFilter===id?"":id;renderEncephalonLibraryShell();});root.appendChild(button);
+    }
+  }
+  function createLearningLibraryBookCard(book){
+    const card=document.createElement("article");card.className="encephalon-book-card";card.dataset.bookId=String(book.id||"");
+    const open=document.createElement("button");open.type="button";open.className="encephalon-book-open";open.setAttribute("aria-label","Buka "+String(book.title||"buku"));open.addEventListener("click",()=>void openLearningLibraryBook(book));
+    const cover=document.createElement("span");cover.className="encephalon-book-cover";
+    const placeholder=document.createElement("span");placeholder.className="encephalon-book-cover-placeholder";placeholder.textContent="Tanpa sampul";cover.appendChild(placeholder);
+    if(Number(book.cover_version||0)>0)void learningLibraryCoverUrl(book).then(url=>{if(!url||!card.isConnected)return;const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.src=url;cover.replaceChildren(img);});
+    const body=document.createElement("span");body.className="encephalon-book-body";
+    const title=document.createElement("strong");title.textContent=String(book.title||"").trim()||"Tanpa judul";
+    const author=document.createElement("small");author.textContent=String(book.author_text||"").trim()||"Metadata belum diisi";
+    const labels=document.createElement("span");labels.className="encephalon-book-card-labels";
+    for(const item of (Array.isArray(book.labels)?book.labels:[]).slice(0,4)){const chip=document.createElement("span");chip.textContent=String(item?.name||"");labels.appendChild(chip);}
+    body.append(title,author,labels);open.append(cover,body);card.appendChild(open);
+    if(state.learningLibraryCanManage&&maintainerUnlockToken&&Date.now()<Number(state.learningLibraryCapabilityUntil||0)){
+      const admin=document.createElement("div");admin.className="encephalon-book-admin-row";
+      const status=document.createElement("span");status.className="encephalon-book-status";status.textContent=String(book.status||"published");
+      const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",event=>{event.stopPropagation();void openLearningLibraryAdmin().then(()=>openLearningLibraryBookForm(book));});
+      admin.append(status,edit);card.appendChild(admin);
+    }
+    return card;
+  }
   function renderEncephalonLibraryShell(){
-    const input=el("learningEncephalonSearchInput"),query=String(input?.value||"").trim().slice(0,80);
-    const title=el("learningEncephalonEmptyTitle"),copy=el("learningEncephalonEmptyText");
-    if(title)title.textContent=query?`Belum ada hasil untuk “${query}”`:"Belum ada buku diterbitkan";
-    if(copy)copy.textContent=query
-      ?"Katalog Encephalon belum berisi buku yang dapat dicari. Pilihan blok tidak memengaruhi hasil General Library."
+    const books=filteredLearningLibraryBooks(),grid=el("learningEncephalonBookGrid"),empty=el("learningEncephalonEmpty"),title=el("learningEncephalonEmptyTitle"),copy=el("learningEncephalonEmptyText");
+    renderLearningLibraryLabels();
+    if(grid){grid.replaceChildren();for(const book of books)grid.appendChild(createLearningLibraryBookCard(book));grid.classList.toggle("hidden",books.length===0);}
+    if(empty)empty.classList.toggle("hidden",books.length>0);
+    const query=String(el("learningEncephalonSearchInput")?.value||"").trim().slice(0,80);
+    if(title)title.textContent=query||state.learningLibraryFilter?"Tidak ada buku yang cocok":"Belum ada buku diterbitkan";
+    if(copy)copy.textContent=query||state.learningLibraryFilter
+      ?"Coba kata kunci lain atau pilih label berbeda. Pilihan blok tetap tidak memengaruhi General Library."
       :"Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.";
+    renderLearningLibraryAdminLists();
+  }
+  async function loadEncephalonLibrary({silent=false,includeAdmin=false}={}){
+    if(!state.api||!state.session)return [];
+    try{
+      const result=await state.api.rawRestRequest("av_library_catalog_v1",{query:{select:"*",order:"published_at.desc,created_at.desc"}});
+      state.learningLibraryBooks=Array.isArray(result?.data)?result.data:[];
+      if(includeAdmin){
+        const labels=await state.api.rawRestRequest("av_library_labels",{query:{select:"id,name,description,active,created_at,updated_at",order:"name.asc"}});
+        state.learningLibraryLabels=Array.isArray(labels?.data)?labels.data:[];
+      }else{
+        const byId=new Map();
+        for(const book of state.learningLibraryBooks)for(const label of Array.isArray(book.labels)?book.labels:[])if(label?.id&&!byId.has(label.id))byId.set(label.id,{...label,active:true});
+        state.learningLibraryLabels=[...byId.values()];
+      }
+      renderEncephalonLibraryShell();
+      return state.learningLibraryBooks;
+    }catch(error){
+      if(!silent){reportError("arbor.learning.library.catalog",error);toast("General Library belum dapat dimuat.","warning",5000);}
+      renderEncephalonLibraryShell();
+      return [];
+    }
+  }
+  async function loadLearningLibraryAdminStatus(){
+    const button=el("learningLibraryManageButton");if(button)button.classList.add("hidden");
+    state.learningLibraryCanManage=false;
+    if(!state.user||!state.session)return false;
+    try{
+      const response=await requestAIMaintainer("/api/learning/library/admin-status",{unlockToken:""});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok||!data?.can_manage)return false;
+      state.learningLibraryCanManage=true;
+      button?.classList.remove("hidden");
+      renderEncephalonLibraryShell();
+      return true;
+    }catch{return false;}
+  }
+  function setLearningLibraryAdminMessage(message,tone=""){
+    const node=el("learningLibraryAdminStatus");if(!node)return;node.textContent=String(message||"");node.dataset.tone=tone;
+  }
+  async function ensureLearningLibraryAdminCapability(){
+    if(!state.learningLibraryCanManage)throw new Error("Akun ini tidak memiliki izin learning.manage.");
+    if(!maintainerUnlockToken)throw new Error("Verifikasi sandi Administrator diperlukan.");
+    if(Date.now()<Number(state.learningLibraryCapabilityUntil||0)-30000)return true;
+    const response=await requestAIMaintainer("/api/learning/library/admin-capability",{method:"POST"});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data?.capability?.expires_at)throw new Error(data?.error?.message||"Hak edit Library belum dapat diaktifkan.");
+    await state.api.ensureFreshSession({force:true});
+    state.learningLibraryCapabilityUntil=Date.parse(data.capability.expires_at)||Date.now()+120000;
+    return true;
+  }
+  async function openLearningLibraryAdmin(){
+    if(!state.learningLibraryCanManage)return;
+    const panel=el("learningLibraryAdminPanel");panel?.classList.remove("hidden");
+    el("learningLibraryAdminLock")?.classList.toggle("hidden",Boolean(maintainerUnlockToken&&Date.now()<state.learningLibraryCapabilityUntil));
+    el("learningLibraryAdminWorkspace")?.classList.toggle("hidden",!(maintainerUnlockToken&&Date.now()<state.learningLibraryCapabilityUntil));
+    if(maintainerUnlockToken&&Date.now()<state.learningLibraryCapabilityUntil)await loadEncephalonLibrary({silent:true,includeAdmin:true});
+    else el("learningLibraryAdminPassword")?.focus();
+  }
+  function closeLearningLibraryAdmin(){
+    el("learningLibraryAdminPanel")?.classList.add("hidden");
+    resetLearningLibraryBookForm();resetLearningLibraryLabelForm();
+  }
+  async function unlockLearningLibraryAdmin(){
+    const password=String(el("learningLibraryAdminPassword")?.value||"");
+    const button=el("learningLibraryAdminUnlockButton");setButtonBusy(button,true,"Memverifikasi…");
+    try{
+      await unlockSystemMaintainer(password);
+      await ensureLearningLibraryAdminCapability();
+      if(el("learningLibraryAdminPassword"))el("learningLibraryAdminPassword").value="";
+      el("learningLibraryAdminLock")?.classList.add("hidden");el("learningLibraryAdminWorkspace")?.classList.remove("hidden");
+      await loadEncephalonLibrary({silent:false,includeAdmin:true});
+      setLearningLibraryAdminMessage("Hak edit aktif sementara.","success");
+    }catch(error){setLearningLibraryAdminMessage(safeErrorText("arbor.learning.library.admin",error,"Verifikasi Administrator gagal."),"error");}
+    finally{setButtonBusy(button,false);}
+  }
+  function setLearningLibraryAdminTab(tab){
+    const labels=tab==="labels";el("learningLibraryAdminBooksPanel")?.classList.toggle("hidden",labels);el("learningLibraryAdminLabelsPanel")?.classList.toggle("hidden",!labels);
+    const b=el("learningLibraryAdminBooksTab"),l=el("learningLibraryAdminLabelsTab");b?.classList.toggle("primary",!labels);l?.classList.toggle("primary",labels);b?.setAttribute("aria-selected",String(!labels));l?.setAttribute("aria-selected",String(labels));
+  }
+  function resetLearningLibraryBookForm(){
+    const form=el("learningLibraryBookForm");form?.reset();
+    if(el("learningLibraryBookId"))el("learningLibraryBookId").value="";
+    const source=el("learningLibraryBookSource");if(source){source.value="";source.required=true;source.placeholder="https://drive.google.com/file/d/...";}
+    const archive=el("learningLibraryArchiveControl");archive?.classList.add("hidden");
+    if(el("learningLibraryBookArchived"))el("learningLibraryBookArchived").checked=false;
+    form?.classList.add("hidden");
+    renderLearningLibraryBookLabelPicker([]);
+  }
+  function renderLearningLibraryBookLabelPicker(selected=[]){
+    const root=el("learningLibraryBookLabelPicker");if(!root)return;root.replaceChildren();const chosen=new Set(selected.map(String));
+    const labels=(state.learningLibraryLabels||[]).filter(label=>label.active!==false);
+    if(!labels.length){const note=document.createElement("small");note.textContent="Belum ada label aktif. Buat label di tab Label.";root.appendChild(note);return;}
+    for(const label of labels){const row=document.createElement("label");row.className="encephalon-library-label-choice";const input=document.createElement("input");input.type="checkbox";input.value=label.id;input.checked=chosen.has(String(label.id));const name=document.createElement("span");name.textContent=String(label.name||"Label");row.append(input,name);root.appendChild(row);}
+  }
+  async function openLearningLibraryBookForm(book=null){
+    if(!state.learningLibraryCanManage)return;
+    const form=el("learningLibraryBookForm");form?.classList.remove("hidden");
+    const set=(id,value)=>{if(el(id))el(id).value=value??"";};
+    set("learningLibraryBookId",book?.id||"");
+    set("learningLibraryBookTitle",book?.title||"");
+    set("learningLibraryBookAuthor",book?.author_text||"");
+    set("learningLibraryBookEdition",book?.edition||"");
+    set("learningLibraryBookDescription",book?.description||"");
+    const source=el("learningLibraryBookSource");
+    if(source){
+      source.value="";
+      source.required=!book?.id;
+      source.placeholder=book?.id?"Sumber tersimpan tidak ditampilkan; isi link hanya untuk mengganti":"https://drive.google.com/file/d/...";
+    }
+    if(el("learningLibraryBookCover"))el("learningLibraryBookCover").value="";
+    const archiveControl=el("learningLibraryArchiveControl");archiveControl?.classList.toggle("hidden",!book?.id);
+    if(el("learningLibraryBookArchived"))el("learningLibraryBookArchived").checked=String(book?.status||"published")==="archived";
+    renderLearningLibraryBookLabelPicker((book?.labels||[]).map(label=>label.id));
+    if(book?.id)try{
+      const response=await requestAIMaintainer("/api/learning/library/admin-source?book_id="+encodeURIComponent(book.id),{unlockToken:""}),data=await response.json().catch(()=>null);
+      if(source&&data?.source?.configured)source.placeholder="Sumber Google Drive tersimpan · isi link hanya untuk mengganti";
+    }catch{}
+    (book?.id?el("learningLibraryBookTitle"):source)?.focus();
+  }
+  async function syncLearningLibraryBookLabels(bookId,selectedIds){
+    const current=await state.api.rawRestRequest("av_library_book_labels",{query:{book_id:`eq.${bookId}`,select:"book_id,label_id"}});
+    const rows=Array.isArray(current?.data)?current.data:[],before=new Set(rows.map(row=>String(row.label_id))),after=new Set(selectedIds.map(String)),userId=String(state.user?.id||"");
+    for(const labelId of before)if(!after.has(labelId))await state.api.rawRestRequest("av_library_book_labels",{method:"DELETE",query:{book_id:`eq.${bookId}`,label_id:`eq.${labelId}`},headers:{Prefer:"return=minimal"}});
+    const additions=[...after].filter(id=>!before.has(id)).map(label_id=>({book_id:bookId,label_id,assigned_by_user_id:userId}));
+    if(additions.length)await state.api.rawRestRequest("av_library_book_labels",{method:"POST",body:additions,headers:{Prefer:"return=minimal"}});
+  }
+  async function learningLibrarySourceConfigured(bookId){
+    if(!bookId)return false;
+    try{
+      const response=await requestAIMaintainer("/api/learning/library/admin-source?book_id="+encodeURIComponent(bookId),{unlockToken:""});
+      const data=await response.json().catch(()=>null);
+      return Boolean(response.ok&&data?.source?.configured);
+    }catch{return false;}
+  }
+  async function validateLearningLibrarySource(sourceInput){
+    const response=await requestAIMaintainer("/api/learning/library/admin-source-validate",{method:"POST",body:{source:sourceInput}});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data?.valid)throw new Error(data?.error?.message||"Link Google Drive belum dapat divalidasi sebagai PDF.");
+    return true;
+  }
+  async function saveLearningLibraryBook(event){
+    event.preventDefault();const form=event.currentTarget,submit=form.querySelector('button[type="submit"]');setButtonBusy(submit,true,"Menyimpan…");
+    let createdBookId="";
+    try{
+      await ensureLearningLibraryAdminCapability();
+      const id=String(el("learningLibraryBookId")?.value||""),isNew=!id,userId=String(state.user?.id||""),sourceInput=String(el("learningLibraryBookSource")?.value||"").trim();
+      const desiredStatus=!isNew&&Boolean(el("learningLibraryBookArchived")?.checked)?"archived":"published";
+      if(isNew&&!sourceInput)throw new Error("Link Google Drive wajib diisi untuk buku baru.");
+      if(sourceInput)await validateLearningLibrarySource(sourceInput);
+      if(!isNew&&desiredStatus==="published"&&!sourceInput&&!(await learningLibrarySourceConfigured(id)))throw new Error("Buku belum memiliki sumber PDF yang dapat dipublikasikan.");
+      const now=new Date().toISOString(),existing=id?(state.learningLibraryBooks||[]).find(item=>String(item.id)===id):null;
+      const body={
+        title:String(el("learningLibraryBookTitle")?.value||"").trim(),
+        author_text:String(el("learningLibraryBookAuthor")?.value||"").trim(),
+        edition:String(el("learningLibraryBookEdition")?.value||"").trim(),
+        description:String(el("learningLibraryBookDescription")?.value||"").trim(),
+        status:desiredStatus,
+        updated_by_user_id:userId,
+        updated_at:now
+      };
+      if(desiredStatus==="published"&&(isNew||existing?.status!=="published"))body.published_at=now;
+      let book;
+      if(isNew){
+        body.created_by_user_id=userId;
+        const result=await state.api.rawRestRequest("av_library_books",{method:"POST",body,headers:{Prefer:"return=representation"}});
+        book=Array.isArray(result?.data)?result.data[0]:null;createdBookId=String(book?.id||"");
+      }else{
+        const result=await state.api.rawRestRequest("av_library_books",{method:"PATCH",query:{id:`eq.${id}`},body,headers:{Prefer:"return=representation"}});
+        book=Array.isArray(result?.data)?result.data[0]:null;
+      }
+      if(!book?.id)throw new Error("Database tidak mengembalikan buku yang tersimpan.");
+      if(sourceInput){
+        const response=await requestAIMaintainer("/api/learning/library/admin-source",{method:"POST",body:{book_id:book.id,source:sourceInput}}),data=await response.json().catch(()=>null);
+        if(!response.ok||!data?.ok){
+          if(isNew)try{await ensureLearningLibraryAdminCapability();await state.api.rawRestRequest("av_library_books",{method:"PATCH",query:{id:`eq.${book.id}`},body:{status:"archived",updated_by_user_id:userId,updated_at:new Date().toISOString()},headers:{Prefer:"return=minimal"}});}catch{}
+          throw new Error(data?.error?.message||"Sumber buku gagal disimpan.");
+        }
+      }
+      const selected=[...el("learningLibraryBookLabelPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
+      let labelWarning=false;try{await syncLearningLibraryBookLabels(book.id,selected);}catch(error){labelWarning=true;reportError("arbor.learning.library.labels",error);}
+      const cover=el("learningLibraryBookCover")?.files?.[0];let coverWarning=false;
+      if(cover){
+        try{
+          const data=new FormData();data.set("book_id",book.id);data.set("file",cover);
+          const response=await requestAIMaintainer("/api/learning/library/admin-cover",{method:"POST",body:data}),payload=await response.json().catch(()=>null);
+          if(!response.ok||!payload?.ok)throw new Error(payload?.error?.message||"Sampul gagal disimpan.");
+          await ensureLearningLibraryAdminCapability();
+          await state.api.rawRestRequest("av_library_books",{method:"PATCH",query:{id:`eq.${book.id}`},body:{cover_version:Number(book.cover_version||0)+1,updated_by_user_id:userId,updated_at:new Date().toISOString()},headers:{Prefer:"return=minimal"}});
+          clearLearningLibraryCoverUrls();
+        }catch(error){coverWarning=true;reportError("arbor.learning.library.cover",error);}
+      }
+      await loadEncephalonLibrary({silent:false,includeAdmin:true});resetLearningLibraryBookForm();
+      setLearningLibraryAdminMessage(labelWarning||coverWarning?"Buku tersimpan. Ada bagian opsional yang belum tersimpan; silakan coba lagi.":"Buku diterbitkan dan tersimpan.","success");
+    }catch(error){
+      reportError("arbor.learning.library.save-book",error);
+      setLearningLibraryAdminMessage(safeErrorText("arbor.learning.library.save-book",error,createdBookId?"Buku diamankan sebagai arsip karena sumber gagal disimpan.":"Buku gagal disimpan."),"error");
+      if(createdBookId)await loadEncephalonLibrary({silent:true,includeAdmin:true});
+    }finally{setButtonBusy(submit,false);}
+  }
+  function resetLearningLibraryLabelForm(){
+    el("learningLibraryLabelForm")?.reset();if(el("learningLibraryLabelId"))el("learningLibraryLabelId").value="";if(el("learningLibraryLabelActive"))el("learningLibraryLabelActive").checked=true;
+  }
+  function editLearningLibraryLabel(label){
+    if(!label)return;const set=(id,value)=>{if(el(id))el(id).value=value??"";};set("learningLibraryLabelId",label.id);set("learningLibraryLabelName",label.name);set("learningLibraryLabelDescription",label.description);if(el("learningLibraryLabelActive"))el("learningLibraryLabelActive").checked=label.active!==false;setLearningLibraryAdminTab("labels");el("learningLibraryLabelName")?.focus();
+  }
+  async function saveLearningLibraryLabel(event){
+    event.preventDefault();const submit=event.currentTarget.querySelector('button[type="submit"]');setButtonBusy(submit,true,"Menyimpan…");
+    try{
+      await ensureLearningLibraryAdminCapability();
+      const id=String(el("learningLibraryLabelId")?.value||""),name=String(el("learningLibraryLabelName")?.value||"").trim(),userId=String(state.user?.id||"");
+      if(!name)throw new Error("Nama label wajib diisi.");
+      const body={name,description:String(el("learningLibraryLabelDescription")?.value||"").trim(),active:Boolean(el("learningLibraryLabelActive")?.checked),updated_by_user_id:userId,updated_at:new Date().toISOString()};
+      let label;
+      if(id){
+        const result=await state.api.rawRestRequest("av_library_labels",{method:"PATCH",query:{id:`eq.${id}`},body,headers:{Prefer:"return=representation"}});
+        label=Array.isArray(result?.data)?result.data[0]:null;
+      }else{
+        body.created_by_user_id=userId;
+        const result=await state.api.rawRestRequest("av_library_labels",{method:"POST",body,headers:{Prefer:"return=representation"}});
+        label=Array.isArray(result?.data)?result.data[0]:null;
+      }
+      if(!label?.id)throw new Error("Database tidak mengembalikan label yang tersimpan.");
+      await loadEncephalonLibrary({silent:false,includeAdmin:true});resetLearningLibraryLabelForm();setLearningLibraryAdminMessage("Label tersimpan.","success");
+    }catch(error){reportError("arbor.learning.library.save-label",error);setLearningLibraryAdminMessage(safeErrorText("arbor.learning.library.save-label",error,"Label gagal disimpan."),"error");}
+    finally{setButtonBusy(submit,false);}
+  }
+  function renderLearningLibraryAdminLists(){
+    const booksRoot=el("learningLibraryAdminBookList"),labelsRoot=el("learningLibraryAdminLabelList");
+    if(booksRoot){booksRoot.replaceChildren();for(const book of state.learningLibraryBooks||[]){const row=document.createElement("div");row.className="encephalon-library-admin-item";const text=document.createElement("div");const title=document.createElement("strong");title.textContent=String(book.title||"").trim()||"Tanpa judul";const meta=document.createElement("small");meta.textContent=[String(book.author_text||"").trim()||"Metadata belum diisi",book.status].filter(Boolean).join(" · ");text.append(title,meta);const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",()=>void openLearningLibraryBookForm(book));row.append(text,edit);booksRoot.appendChild(row);}}
+    if(labelsRoot){labelsRoot.replaceChildren();for(const label of state.learningLibraryLabels||[]){const row=document.createElement("div");row.className="encephalon-library-admin-item";const text=document.createElement("div");const title=document.createElement("strong");title.textContent=String(label.name||"Label");const meta=document.createElement("small");meta.textContent=label.active!==false?"Aktif":"Nonaktif";text.append(title,meta);const edit=document.createElement("button");edit.type="button";edit.className="button";edit.textContent="Edit";edit.addEventListener("click",()=>editLearningLibraryLabel(label));row.append(text,edit);labelsRoot.appendChild(row);}}
   }
   function syncLearningContextLabels(){
     const block=currentLearningBlock();
@@ -886,12 +1194,13 @@
       heading?.focus({preventScroll:true});
     }
     try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}
+    if(next==="encephalon"&&state.user&&state.session)void loadEncephalonLibrary({silent:true,includeAdmin:Boolean(state.learningLibraryCanManage&&Date.now()<state.learningLibraryCapabilityUntil)});
     return next;
   }
   function showLearningWorkspace(access=state.access||{},{historyMode="push",section="home"}={}){
     if(access&&typeof access==="object"&&Object.keys(access).length)state.access=access;
     hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");
-    el("learningWorkspaceView")?.classList.remove("hidden");renderLearningIdentity();if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();renderLearningCatalog();setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();void loadLearningCatalog({silent:true});try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
+    el("learningWorkspaceView")?.classList.remove("hidden");renderLearningIdentity();if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();renderLearningCatalog();setLearningSection(section,{historyMode:"none",focus:false});renderLearningCharacter();void loadLearningCatalog({silent:true});void loadEncephalonLibrary({silent:true});void loadLearningLibraryAdminStatus();try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae Learning";recordServiceNavigation("learning",{mode:historyMode});writeLearningSectionHistory(state.learningSection);emitSessionState();
   }
   async function openLearningWorkspace({historyMode="push",section="home"}={}){
     if(!state.user||!state.session){
@@ -2701,6 +3010,17 @@
     el("learningBlockSelect")?.addEventListener("change",event=>{state.learningBlockId=String(event.target.value||"");state.learningSubject=null;writeLearningBlockPreference(state.learningBlockId);renderLearningCatalog();});
     el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
     el("learningEncephalonSearchInput")?.addEventListener("input",renderEncephalonLibraryShell);
+    el("learningLibraryManageButton")?.addEventListener("click",()=>void openLearningLibraryAdmin());
+    el("learningLibraryAdminCloseButton")?.addEventListener("click",closeLearningLibraryAdmin);
+    el("learningLibraryAdminUnlockButton")?.addEventListener("click",()=>void unlockLearningLibraryAdmin());
+    el("learningLibraryAdminPassword")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();void unlockLearningLibraryAdmin();}});
+    el("learningLibraryAdminBooksTab")?.addEventListener("click",()=>setLearningLibraryAdminTab("books"));
+    el("learningLibraryAdminLabelsTab")?.addEventListener("click",()=>setLearningLibraryAdminTab("labels"));
+    el("learningLibraryNewBookButton")?.addEventListener("click",()=>void openLearningLibraryBookForm());
+    el("learningLibraryBookForm")?.addEventListener("submit",event=>void saveLearningLibraryBook(event));
+    el("learningLibraryBookCancelButton")?.addEventListener("click",resetLearningLibraryBookForm);
+    el("learningLibraryLabelForm")?.addEventListener("submit",event=>void saveLearningLibraryLabel(event));
+    el("learningLibraryLabelResetButton")?.addEventListener("click",resetLearningLibraryLabelForm);
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);

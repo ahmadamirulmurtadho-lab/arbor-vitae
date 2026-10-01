@@ -37,7 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=encephalon-general-library-stage1" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=encephalon-library-stage2" rel="stylesheet"/>
 <link href="./assets/arbor-document-reader.css?v=document-reader-028c" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -363,7 +363,10 @@
     <h2 tabindex="-1">Encephalon</h2>
     <p class="encephalon-library-intro">Perpustakaan umum Arbor Vitae Learning. Koleksi di sini tetap sama ketika pilihan blok pembelajaran berubah.</p>
   </div>
-  <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
+  <div class="encephalon-library-header-actions">
+    <span class="arbor-learning-state-label encephalon-library-scope" id="learningEncephalonScopeBadge">Tidak terikat blok</span>
+    <button class="button encephalon-library-manage-button hidden" id="learningLibraryManageButton" type="button">Kelola Library</button>
+  </div>
 </header>
 <div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
   <label class="encephalon-library-search" for="learningEncephalonSearchInput">
@@ -377,14 +380,64 @@
   </div>
 </div>
 <div class="arbor-learning-catalog encephalon-library-catalog" id="learningEncephalonCatalog" aria-label="Koleksi buku General Library" aria-live="polite">
+  <div class="encephalon-library-book-grid hidden" id="learningEncephalonBookGrid"></div>
   <div class="arbor-learning-empty encephalon-library-empty" id="learningEncephalonEmpty">
     <span class="arbor-learning-empty-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span>
     <h3 id="learningEncephalonEmptyTitle">Belum ada buku diterbitkan</h3>
     <p id="learningEncephalonEmptyText">Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.</p>
     <button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button>
-    <small>PDF Reader tetap tersedia sebagai engine internal dan nantinya dibuka otomatis dari buku yang dipilih.</small>
+    <small>PDF Reader tetap tersedia sebagai engine internal dan dibuka otomatis dari buku yang dipilih.</small>
   </div>
 </div>
+
+<section class="encephalon-library-admin hidden" id="learningLibraryAdminPanel" aria-labelledby="learningLibraryAdminHeading">
+  <div class="encephalon-library-admin-head">
+    <div><p class="arbor-learning-eyebrow">Administrator · General Library</p><h3 id="learningLibraryAdminHeading">Kelola Encephalon</h3><p>Tambah atau edit buku dan label tanpa membuka System Maintainer.</p></div>
+    <button class="button" id="learningLibraryAdminCloseButton" type="button">Tutup</button>
+  </div>
+  <div class="encephalon-library-admin-lock" id="learningLibraryAdminLock">
+    <label for="learningLibraryAdminPassword"><span>Sandi Administrator</span><input id="learningLibraryAdminPassword" type="password" autocomplete="current-password" placeholder="Verifikasi untuk mulai mengedit"/></label>
+    <button class="button primary" id="learningLibraryAdminUnlockButton" type="button">Buka editor</button>
+    <small>Verifikasi memakai alur Administrator yang sudah ada. Hak edit database bersifat sementara dan otomatis kedaluwarsa.</small>
+  </div>
+  <div class="encephalon-library-admin-workspace hidden" id="learningLibraryAdminWorkspace">
+    <div class="encephalon-library-admin-tabs" role="tablist" aria-label="Pengelolaan General Library">
+      <button class="button primary" id="learningLibraryAdminBooksTab" type="button" role="tab" aria-selected="true">Buku</button>
+      <button class="button" id="learningLibraryAdminLabelsTab" type="button" role="tab" aria-selected="false">Label</button>
+    </div>
+    <section id="learningLibraryAdminBooksPanel">
+      <div class="encephalon-library-admin-toolbar"><button class="button primary" id="learningLibraryNewBookButton" type="button">+ Buku baru</button><span id="learningLibraryAdminStatus" role="status" aria-live="polite">Editor siap.</span></div>
+      <form class="encephalon-library-book-form hidden" id="learningLibraryBookForm">
+        <input id="learningLibraryBookId" type="hidden"/>
+        <div class="encephalon-library-source-grid">
+          <label>Link Google Drive (wajib)<input id="learningLibraryBookSource" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/..." required/></label>
+          <label>Sampul buku (opsional)<input id="learningLibraryBookCover" type="file" accept="image/avif,image/webp,.avif,.webp"/></label>
+        </div>
+        <small class="encephalon-library-form-note">Buku baru langsung diterbitkan setelah link PDF tervalidasi. Sampul boleh kosong; hanya AVIF atau WebP yang diterima.</small>
+        <div class="encephalon-library-form-grid">
+          <label>Judul (opsional)<input id="learningLibraryBookTitle" maxlength="240" placeholder="Boleh dikosongkan"/></label>
+          <label>Penulis (opsional)<input id="learningLibraryBookAuthor" maxlength="300" placeholder="Boleh dikosongkan"/></label>
+          <label>Edisi (opsional)<input id="learningLibraryBookEdition" maxlength="80" placeholder="Boleh dikosongkan"/></label>
+          <label class="encephalon-library-checkbox hidden" id="learningLibraryArchiveControl"><input id="learningLibraryBookArchived" type="checkbox"/> <span>Arsipkan buku</span></label>
+        </div>
+        <label>Deskripsi (opsional)<textarea id="learningLibraryBookDescription" rows="4" maxlength="5000" placeholder="Boleh dikosongkan"></textarea></label>
+        <fieldset class="encephalon-library-label-picker"><legend>Label (opsional)</legend><div id="learningLibraryBookLabelPicker"></div></fieldset>
+        <div class="encephalon-library-form-actions"><button class="button primary" type="submit">Simpan buku</button><button class="button" id="learningLibraryBookCancelButton" type="button">Batal</button></div>
+      </form>
+      <div class="encephalon-library-admin-list" id="learningLibraryAdminBookList"></div>
+    </section>
+    <section class="hidden" id="learningLibraryAdminLabelsPanel">
+      <form class="encephalon-library-label-form" id="learningLibraryLabelForm">
+        <input id="learningLibraryLabelId" type="hidden"/>
+        <label>Nama label<input id="learningLibraryLabelName" required maxlength="80" placeholder="Contoh: Anatomi"/></label>
+        <label>Deskripsi (opsional)<input id="learningLibraryLabelDescription" maxlength="500" placeholder="Boleh dikosongkan"/></label>
+        <label class="encephalon-library-checkbox"><input id="learningLibraryLabelActive" type="checkbox" checked/> <span>Aktif</span></label>
+        <div class="encephalon-library-form-actions"><button class="button primary" type="submit">Simpan label</button><button class="button" id="learningLibraryLabelResetButton" type="button">Label baru</button></div>
+      </form>
+      <div class="encephalon-library-admin-list" id="learningLibraryAdminLabelList"></div>
+    </section>
+  </div>
+</section>
 </section>
 <section class="arbor-learning-panel hidden" data-learning-panel="area17" id="learningArea17Panel">
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningArea17Context">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
@@ -2579,7 +2632,7 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031a"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=032"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
@@ -2639,7 +2692,7 @@
 <script defer="" src="./assets/system-maintainer-account-policy.js?v=sys-maint-003-global-hard-pause&amp;ami-vault=001"></script>
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-032-library"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
