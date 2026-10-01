@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const sql=fs.readFileSync(path.join(root,"database/ACMS_ENCEPHALON_LIBRARY_2A_CORE.sql"),"utf8");
+const ddl=sql.replace(/^--.*$/gm,"");
 
 let passed=0;
 function test(name,fn){fn();passed+=1;console.log("PASS "+passed+": "+name);}
@@ -62,7 +63,7 @@ test("indexes match the expected catalog and label access paths",()=>{
 test("catalog view is security-invoker and exposes only metadata plus labels",()=>{
   assert.match(sql,/create view public\.av_library_catalog_v1[\s\S]*security_invoker=true/i);
   assert.match(sql,/jsonb_build_object\('id',l\.id,'name',l\.name\)/i);
-  assert.doesNotMatch(sql,/source|drive|pdf|binary/i);
+  assert.doesNotMatch(ddl,/source|drive|pdf|binary/i);
 });
 
 console.log("\nENCEPHALON_LIBRARY_2A_DB_CORE_PASS "+passed+"/"+passed);
