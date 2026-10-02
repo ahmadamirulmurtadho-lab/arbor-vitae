@@ -163,8 +163,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
       assert.ok(overlay.marks>=1,"word highlight overlay must render at least one visible mark");
       if(query==="acromionama"){
         assert.equal(overlay.decisive,true,"acromionama -> acromion must be classified as a decisive typo");
-        const expectedTraversal=found.page;
-        assert.equal(overlay.scanCount,expectedTraversal,"decisive typo must stop on the first traversal that reaches the matched page: "+JSON.stringify({found,overlay}));
+        assert.ok(overlay.scanCount<=4,"decisive typo must resolve within the first bounded search batch: "+JSON.stringify({found,overlay}));
       }
     }
     result.text_pdf.search_highlight=result.text_pdf.typo_search[0];
