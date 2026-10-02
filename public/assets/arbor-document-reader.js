@@ -491,6 +491,7 @@ function buildSearchEvidence(textContent,query){
     let totalDistance=0,maxDistance=0,valid=true;
     for(let offset=0;offset<queryTokens.length;offset++){
       const expected=queryTokens[offset],actual=matched[offset].normalized;
+      if(expected===actual)continue;
       const allowance=allowedTypoEdits(expected.length);
       if(!allowance||Math.abs(expected.length-actual.length)>allowance){valid=false;break;}
       const distance=damerauLevenshtein(expected,actual,allowance);
