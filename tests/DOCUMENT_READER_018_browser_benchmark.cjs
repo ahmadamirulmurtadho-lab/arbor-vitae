@@ -166,7 +166,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
         assert.ok(overlay.scanCount<=4,"decisive typo must resolve within the first bounded search batch: "+JSON.stringify({found,overlay}));
       }
     }
-    result.text_pdf.search_highlight=result.text_pdf.typo_search[0];
+    result.text_pdf.search_highlight=result.text_pdf.typo_search.find(item=>item.query==="Proteinuroa");
     assert.match(result.text_pdf.search_highlight.evidence,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
 
     const zoomSnapshot=async()=>page.evaluate(()=>{
