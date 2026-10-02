@@ -8,6 +8,7 @@ const BUFFER_PREFIX="__learning/library/ephemeral-buffer/v1/";
 export const LIBRARY_EPHEMERAL_BUFFER_VERSION="arbor-vitae.library-buffer.v1";
 export const LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES=8*MIB;
 export const LIBRARY_EPHEMERAL_BUFFER_TTL_MS=60*60*1000;
+export const LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES=5*GIB;
 
 const cleanId=value=>ID_RE.test(String(value||"").trim())?String(value).trim().toLowerCase():"";
 
@@ -58,6 +59,37 @@ async function removeInvalidEntry(bucket,key){
   try{await bucket.delete(key);}catch{}
 }
 
+async function listEphemeralLibraryUsage(bucket){
+  let bytes=0,objects=0,cursor="";
+  do{
+    const options={prefix:BUFFER_PREFIX,limit:1000};
+    if(cursor)options.cursor=cursor;
+    const page=await bucket.list(options);
+    const listed=Array.isArray(page?.objects)?page.objects:[];
+    for(const object of listed){
+      const size=Number(object?.size);
+      if(!Number.isSafeInteger(size)||size<0)throw new Error("Invalid ephemeral buffer object size.");
+      bytes+=size;objects+=1;
+      if(!Number.isSafeInteger(bytes))throw new Error("Ephemeral buffer usage exceeds safe integer range.");
+    }
+    if(!page?.truncated)break;
+    const next=String(page?.cursor||"");
+    if(!next||next===cursor)throw new Error("Invalid ephemeral buffer list cursor.");
+    cursor=next;
+  }while(true);
+  return {bytes,objects};
+}
+
+export async function inspectEphemeralLibraryBudget(env){
+  const bucket=env?.ACMS_USER_ASSETS;
+  if(!bucket)return Object.freeze({available:false,bytes:0,objects:0,budget_bytes:LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES,remaining_bytes:0});
+  const usage=await listEphemeralLibraryUsage(bucket);
+  return Object.freeze({
+    available:true,bytes:usage.bytes,objects:usage.objects,budget_bytes:LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES,
+    remaining_bytes:Math.max(0,LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES-usage.bytes)
+  });
+}
+
 export function isEphemeralLibraryChunkRequest({source,actorUserId,rangeHeader}={}){
   const identity=sourceIdentity(source);
   return Boolean(cleanId(actorUserId)&&identity&&rangeIdentity(rangeHeader,identity.totalBytes));
@@ -104,6 +136,17 @@ export async function writeEphemeralLibraryChunk(env,{source,actorUserId,rangeHe
   if(start!==entry.range.start||end!==entry.range.end||!Number.isSafeInteger(totalBytes)||totalBytes<end+1||totalBytes>GIB)return false;
   const type=String(headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")return false;
+
+  let currentSize=0,usage;
+  try{
+    const current=await bucket.head(entry.key);
+    currentSize=current?Number(current.size):0;
+    if(!Number.isSafeInteger(currentSize)||currentSize<0)return false;
+    usage=await listEphemeralLibraryUsage(bucket);
+  }catch{return false;}
+  const projectedBytes=usage.bytes-currentSize+bytes.byteLength;
+  if(!Number.isSafeInteger(projectedBytes)||projectedBytes>LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES)return false;
+
   const createdAt=new Date(now).toISOString(),expiresAt=new Date(now+LIBRARY_EPHEMERAL_BUFFER_TTL_MS).toISOString();
   await bucket.put(entry.key,bytes,{
     httpMetadata:{contentType:"application/pdf",cacheControl:"private, no-store, max-age=0"},
@@ -116,7 +159,16 @@ export async function writeEphemeralLibraryChunk(env,{source,actorUserId,rangeHe
       upstream_last_modified:String(headers.get("Last-Modified")||"").slice(0,128)
     }
   });
+
+  try{
+    const after=await listEphemeralLibraryUsage(bucket);
+    if(after.bytes>LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES){await removeInvalidEntry(bucket,entry.key);return false;}
+  }catch{
+    await removeInvalidEntry(bucket,entry.key);
+    return false;
+  }
   return true;
 }
 
 export const LEARNING_LIBRARY_EPHEMERAL_BUFFER_WORK_PACKAGE="ARCH-LB08";
+export const LEARNING_LIBRARY_EPHEMERAL_BUDGET_WORK_PACKAGE="ARCH-LB09";
