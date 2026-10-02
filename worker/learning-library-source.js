@@ -1,4 +1,5 @@
-const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";\nconst LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
+const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
+const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
 const MIB=1024*1024;
 const GIB=1024*MIB;
 const LIBRARY_MAX_BOOK_BYTES=1*GIB;
