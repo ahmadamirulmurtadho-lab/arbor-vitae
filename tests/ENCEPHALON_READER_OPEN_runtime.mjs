@@ -10,22 +10,45 @@ const openLibraryBook=source.slice(start,end);
 const id="11111111-1111-4111-8111-111111111111";
 const FULL_BUFFER_LIMIT=100*1024*1024;
 
-async function run({urlFails=false,bytesFail=false,moduleHangsFirst=false,contentBytes=50*1024*1024}={}){
+async function run({
+  rangeFailures=0,
+  rangeError=null,
+  bytesFail=false,
+  moduleHangsFirst=false,
+  moduleHangsAlways=false,
+  contentBytes=50*1024*1024
+}={}){
   const statuses=[],calls=[];
-  let moduleLoads=0;
+  let moduleLoads=0,rangeAttempts=0;
   const document={numPages:12,destroy:async()=>{}};
   const module={getDocument:options=>{
-    calls.push(options.url?"range":"bytes");
-    return {promise:options.url?(urlFails?Promise.reject(Error("RANGE_FAILED")):Promise.resolve(document)):Promise.resolve(document),destroy:async()=>{calls.push("destroy-task");}};
+    if(options.url){
+      rangeAttempts+=1;
+      const attempt=rangeAttempts;
+      calls.push(`range-${attempt}`);
+      const shouldFail=attempt<=rangeFailures;
+      const error=rangeError||Error("RANGE_FAILED");
+      return {
+        promise:shouldFail?Promise.reject(error):Promise.resolve(document),
+        destroy:async()=>{calls.push(`destroy-range-${attempt}`);}
+      };
+    }
+    calls.push("bytes");
+    return {promise:Promise.resolve(document),destroy:async()=>{calls.push("destroy-bytes");}};
   }};
   const context=vm.createContext({
-    location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,Object,Number,
-    setTimeout:moduleHangsFirst?(callback=>setTimeout(callback,0)):setTimeout,clearTimeout,
+    location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,Object,Number,Error,
+    setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",
     open:()=>calls.push("open"),reset:()=>{context.renderSerial++;calls.push("reset");},
     status:(message,kind)=>statuses.push({message,kind}),
     el:()=>({disabled:true}),
-    pdfjs:async()=>{moduleLoads++;if(moduleHangsFirst&&moduleLoads===1)return new Promise(()=>{});return module;},
+    pdfjs:async({retry=false}={})=>{
+      moduleLoads+=1;
+      calls.push(retry?"pdfjs-retry":"pdfjs-primary");
+      if(moduleHangsAlways||(moduleHangsFirst&&moduleLoads===1))return new Promise(()=>{});
+      return module;
+    },
     prepareDocumentNavigation:async()=>calls.push("navigation"),
     render:async page=>{assert.equal(page,1);context.renderSerial++;calls.push("render");},
     window:{ACMS_APP_BRIDGE:{
@@ -49,38 +72,67 @@ async function run({urlFails=false,bytesFail=false,moduleHangsFirst=false,conten
 
 const ranged=await run();
 assert.equal(ranged.success,true);
-assert.deepEqual(ranged.calls,["open","reset","range","navigation","render"]);
+assert.deepEqual(ranged.calls,["open","reset","pdfjs-primary","range-1","navigation","render"]);
 assert.equal(ranged.context.sourceMode,"library-pdfjs");
 assert.equal(ranged.context.pdfDoc.numPages,12);
 
-const fallback=await run({urlFails:true});
+const transientRetry=await run({rangeFailures:1});
+assert.equal(transientRetry.success,true);
+assert.deepEqual(transientRetry.calls,[
+  "open","reset","pdfjs-primary",
+  "range-1","destroy-range-1",
+  "range-2","navigation","render"
+]);
+assert.ok(transientRetry.statuses.some(item=>/menyambungkan ulang/i.test(item.message)));
+
+const fallback=await run({rangeFailures:2});
 assert.equal(fallback.success,true);
-assert.deepEqual(fallback.calls,["open","reset","range","destroy-task","size-probe","protected-fetch","bytes","navigation","render"]);
+assert.deepEqual(fallback.calls,[
+  "open","reset","pdfjs-primary",
+  "range-1","destroy-range-1",
+  "range-2","destroy-range-2",
+  "size-probe","protected-fetch","bytes","navigation","render"
+]);
 assert.equal(fallback.context.sourceMode,"library-pdfjs");
 
 const moduleRetry=await run({moduleHangsFirst:true});
 assert.equal(moduleRetry.success,true);
-assert.deepEqual(moduleRetry.calls,["open","reset","size-probe","protected-fetch","bytes","navigation","render"]);
+assert.deepEqual(moduleRetry.calls,["open","reset","pdfjs-primary","pdfjs-retry","range-1","navigation","render"]);
 assert.equal(moduleRetry.context.sourceMode,"library-pdfjs");
 
-const large=await run({urlFails:true,contentBytes:101*1024*1024});
+const moduleFailure=await run({moduleHangsAlways:true});
+assert.equal(moduleFailure.success,false);
+assert.equal(moduleFailure.calls.includes("size-probe"),false);
+assert.equal(moduleFailure.calls.includes("protected-fetch"),false);
+assert.match(moduleFailure.statuses.at(-1).message,/mesin PDF/i);
+
+const large=await run({rangeFailures:2,contentBytes:101*1024*1024});
 assert.equal(large.success,false);
 assert.equal(large.context.pdfDoc,null);
+assert.equal(large.calls.filter(call=>call.startsWith("range-")).length,2);
 assert.ok(large.calls.includes("size-probe"));
 assert.equal(large.calls.includes("protected-fetch"),false);
 assert.equal(large.calls.includes("bytes"),false);
-assert.match(large.statuses.at(-1).message,/streaming/i);
+assert.match(large.statuses.at(-1).message,/percobaan ulang/i);
+assert.match(large.statuses.at(-1).message,/memori/i);
 assert.equal(large.statuses.at(-1).kind,"error");
 
-const unknownSize=await run({urlFails:true,contentBytes:0});
+const unknownSize=await run({rangeFailures:2,contentBytes:0});
 assert.equal(unknownSize.success,false);
 assert.equal(unknownSize.calls.includes("protected-fetch"),false);
-assert.match(unknownSize.statuses.at(-1).message,/streaming/i);
+assert.match(unknownSize.statuses.at(-1).message,/percobaan ulang/i);
 
-const failed=await run({urlFails:true,bytesFail:true});
+const authError=Object.assign(Error("AUTH_DENIED"),{status:403});
+const nonRetryable=await run({rangeFailures:2,rangeError:authError});
+assert.equal(nonRetryable.success,false);
+assert.equal(nonRetryable.calls.filter(call=>call.startsWith("range-")).length,1);
+assert.equal(nonRetryable.calls.includes("size-probe"),false);
+assert.match(nonRetryable.statuses.at(-1).message,/izin/i);
+
+const failed=await run({rangeFailures:2,bytesFail:true});
 assert.equal(failed.success,false);
 assert.equal(failed.context.pdfDoc,null);
 assert.match(failed.statuses.at(-1).message,/Google Drive/);
 assert.equal(failed.statuses.at(-1).kind,"error");
 
-console.log("PASS Encephalon keeps protected Range primary, allows bounded small fallback, and blocks large/unknown full-file buffering");
+console.log("PASS Encephalon retries PDF.js and Range once, keeps bounded small fallback, and blocks unsafe large-book recovery");
