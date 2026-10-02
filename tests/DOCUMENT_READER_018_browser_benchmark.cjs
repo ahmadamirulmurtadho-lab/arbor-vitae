@@ -36,7 +36,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
   try{
     const generator=await browser.newPage({viewport:{width:1200,height:1600}});
     const textPdf=path.join(out,"document-reader-018-text-fixture.pdf");
-    await generator.setContent("<!doctype html><html><head><style>body{margin:0;font-family:Arial,sans-serif}.page{box-sizing:border-box;min-height:1080px;padding:64px;page-break-after:always}.page:last-child{page-break-after:auto}</style></head><body><section class='page'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Pediatri onkologi feminina neurologi.</p><p>Arbor Vitae native text extraction fixture.</p></section><section class='page'><h1>Reader interaction page two</h1><p>Vertical wheel navigation fixture.</p></section><section class='page'><h1>Reader interaction page three</h1><p>Page jump and flow mode fixture.</p></section></body></html>");
+    await generator.setContent("<!doctype html><html><head><style>body{margin:0;font-family:Arial,sans-serif}.page{box-sizing:border-box;min-height:1080px;padding:64px;page-break-after:always}.page:last-child{page-break-after:auto}</style></head><body><section class='page'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Pediatri onkologi feminina neurologi.</p><p><span>acro</span><span>mion</span> process landmark.</p><p>Arbor Vitae native text extraction fixture.</p></section><section class='page'><h1>Reader interaction page two</h1><p>Vertical wheel navigation fixture.</p></section><section class='page'><h1>Reader interaction page three</h1><p>Page jump and flow mode fixture.</p></section></body></html>");
     await generator.pdf({path:textPdf,format:"A4",printBackground:true});
 
     const scanPdf=path.join(out,"document-reader-018-scan-fixture.pdf");
@@ -138,7 +138,8 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
       ["pediatro","Pediatri"],
       ["onkologia","onkologi"],
       ["feminini","feminina"],
-      ["neuorlogi","neurologi"]
+      ["neuorlogi","neurologi"],
+      ["acromionama","acromion"]
     ]){
       const found=await searchCase(query,expected);
       result.text_pdf.typo_search.push({query,expected,...found});
@@ -147,6 +148,14 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
       assert.equal(found.rects,1,"single-word typo search must highlight only the identified word");
       assert.ok(found.editDistance>=1,"typo match must record a non-zero edit distance");
       assert.match(found.status,/typo dinormalisasi · kata disorot/i);
+      const overlay=await page.evaluate(()=>({
+        hidden:document.getElementById("learningDocumentSearchHighlightLayer")?.hidden??true,
+        marks:document.querySelectorAll("#learningDocumentSearchHighlightLayer .learning-document-search-highlight-mark").length,
+        cachePages:window.ArborDocumentReader.getState().searchTextCachePages
+      }));
+      assert.equal(overlay.hidden,false,"word highlight overlay must be visible");
+      assert.ok(overlay.marks>=1,"word highlight overlay must render at least one visible mark");
+      if(query==="acromionama")assert.ok(overlay.cachePages<=2,"decisive typo must resolve without scanning the full document");
     }
     result.text_pdf.search_highlight=result.text_pdf.typo_search[0];
     assert.match(result.text_pdf.search_highlight.evidence,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
