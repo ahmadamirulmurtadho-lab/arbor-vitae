@@ -73,3 +73,4 @@ try{
 
 assert.match(reader,/const commitPageInput=value=>/);
 assert.match(reader,/const target=event\.currentTarget,requested=target\.value;/);
+assert.match(reader,/document\.activeElement!==pageInput/);
