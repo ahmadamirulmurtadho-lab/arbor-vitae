@@ -70,9 +70,7 @@ function sparsePdf(totalBytes){
   pageSegment(align(totalBytes*0.50),4,7,"ARCH-LB05 PAGE TWO");
   pageSegment(align(totalBytes*0.85),5,8,"ARCH-LB05 PAGE THREE");
 
-  const xrefOffset=totalBytes-4096;
-  assert.ok(xrefOffset>align(totalBytes*0.85)+CHUNK,"xref tail must not overlap page fixture");
-  const xref=[
+  const buildTail=xrefOffset=>Buffer.from([
     "xref",
     "0 9",
     "0000000000 65535 f ",
@@ -83,9 +81,20 @@ function sparsePdf(totalBytes){
     String(xrefOffset),
     "%%EOF",
     ""
-  ].join("\n");
-  const tail=Buffer.from(xref,"ascii");
-  assert.ok(tail.length<4096,"xref tail exceeds reserved sparse tail");
+  ].join("\n"),"ascii");
+  // Keep %%EOF at the real logical end. PDF readers are permitted to inspect
+  // only the final ~1 KiB for startxref/%%EOF before falling back to expensive
+  // whole-file recovery scanning.
+  let xrefOffset=totalBytes-1024,tail=buildTail(totalBytes-1024);
+  for(let attempt=0;attempt<8;attempt++){
+    const nextOffset=totalBytes-tail.length;
+    if(nextOffset===xrefOffset)break;
+    xrefOffset=nextOffset;
+    tail=buildTail(xrefOffset);
+  }
+  assert.equal(xrefOffset+tail.length,totalBytes,"xref/EOF tail must terminate at logical EOF");
+  assert.ok(xrefOffset>align(totalBytes*0.85)+CHUNK,"xref tail must not overlap page fixture");
+  assert.ok(tail.length<1024,"xref tail must remain inside the final 1 KiB");
   segments.push({start:xrefOffset,buffer:tail});
   segments.sort((a,b)=>a.start-b.start);
 
