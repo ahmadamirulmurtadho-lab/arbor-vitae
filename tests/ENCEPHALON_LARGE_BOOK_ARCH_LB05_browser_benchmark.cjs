@@ -356,7 +356,7 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
     const failAt=Date.now();
     const failureOpened=await page.evaluate(id=>window.ArborDocumentReader.openLibraryBook(id),FAILURE.id);
     const failureMs=Date.now()-failAt;
-    const failureMessage=await page.locator("#learningDocumentReaderStatus").textContent();
+    const failureMessage=await page.locator("#learningDocumentStatus").textContent();
     const failureStats=fixtureStats(FAILURE.id);
     const failureFullBufferCalls=await page.evaluate(()=>window.__archLB05FullBufferCalls||0);
     assert.equal(failureOpened,false,"forced upstream failure must fail closed");
