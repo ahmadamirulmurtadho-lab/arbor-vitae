@@ -41,6 +41,8 @@ for(const behavior of ["toggleFullscreen","fullscreenSnapshot","fullscreenFallba
 }
 assert.match(reader,/sourceMode="library-pdfjs"/);
 assert.match(reader,/disableRange:false,disableStream:true,disableAutoFetch:!allowProgressiveAutoFetch/);
+assert.match(reader,/LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=500\*1024\*1024/);
+assert.match(reader,/setTimeout\(resolve,900\)/);
 console.log("PASS canonical Reader adapter and existing controls remain present (source contract)");
 
 const original=globalThis.fetch;
