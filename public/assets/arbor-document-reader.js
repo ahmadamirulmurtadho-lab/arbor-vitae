@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-028c";
+const VERSION="arbor-document-reader-028d";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -459,28 +459,77 @@ async function openLibraryBook(bookId){
     let timer;
     return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(code),{code})),ms);})]).finally(()=>clearTimeout(timer));
   };
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const codeOf=error=>String(error?.code||"").toUpperCase();
+  const statusOf=error=>Number(error?.status||0)||0;
+  const retryableRangeError=error=>{
+    const code=codeOf(error);
+    const statusCode=statusOf(error);
+    if(["LIBRARY_LOAD_CANCELLED","LIBRARY_CONTENT_INVALID","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_BOOK_NOT_FOUND","LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_DATA_API_UNAVAILABLE"].includes(code))return false;
+    if([400,401,403,404,409,413,415,416].includes(statusCode))return false;
+    return true;
+  };
+  const recoverableWithFullFile=error=>{
+    const code=codeOf(error);
+    const statusCode=statusOf(error);
+    if(["LIBRARY_LOAD_CANCELLED","LIBRARY_CONTENT_INVALID","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_BOOK_NOT_FOUND","LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_DATA_API_UNAVAILABLE"].includes(code))return false;
+    if([400,401,403,404,409,413,415,416].includes(statusCode))return false;
+    return true;
+  };
+  const destroyLibraryLoadTask=async()=>{
+    if(!libraryLoadTask)return;
+    const task=libraryLoadTask;
+    libraryLoadTask=null;
+    try{await task.destroy();}catch{}
+  };
   let loaded=null,module=null,loadError=null;
   try{
-    const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryDocument;
-    if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
-    module=await bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
-    if(serial!==renderSerial)return false;
-    loaded=await request(bookId,async options=>{
-      if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
-      const url=new URL(options.url,location.origin);
-      if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
-      if(libraryLoadTask)await libraryLoadTask.destroy();
-      if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
-      libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
-      let timer;
+    try{
+      module=await bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
+    }catch(firstModuleError){
+      if(serial!==renderSerial)return false;
+      status("Mesin PDF belum siap. Mencoba memuat ulang sekali…","working");
       try{
-        return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),25000);})]);
-      }finally{clearTimeout(timer);}
-    });
+        module=await bounded(pdfjs({retry:true}),15000,"PDFJS_RETRY_TIMEOUT");
+      }catch(secondModuleError){
+        loadError=secondModuleError||firstModuleError;
+      }
+    }
+    if(serial!==renderSerial)return false;
+    if(module){
+      const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryDocument;
+      if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
+      const loadRange=()=>request(bookId,async options=>{
+        if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
+        const url=new URL(options.url,location.origin);
+        if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
+        await destroyLibraryLoadTask();
+        if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
+        libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
+        let timer;
+        try{
+          return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),25000);})]);
+        }finally{clearTimeout(timer);}
+      });
+      for(let attempt=1;attempt<=2&&!loaded;attempt++){
+        try{
+          if(attempt>1){
+            status("Streaming buku terputus. Mencoba menyambungkan ulang sekali…","working");
+            await wait(350);
+            if(serial!==renderSerial)return false;
+          }
+          loaded=await loadRange();
+        }catch(error){
+          loadError=error;
+          await destroyLibraryLoadTask();
+          if(!retryableRangeError(error))break;
+        }
+      }
+    }
   }catch(error){loadError=error;}
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
-  if(!loaded){
-    if(libraryLoadTask){void libraryLoadTask.destroy().catch(()=>{});libraryLoadTask=null;}
+  if(!loaded&&module&&recoverableWithFullFile(loadError)){
+    await destroyLibraryLoadTask();
     status("Memeriksa jalur pemulihan aman untuk buku ini…","working");
     try{
       const inspect=window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo;
@@ -488,26 +537,26 @@ async function openLibraryBook(bookId){
       if(typeof inspect!=="function"||typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
       const contentInfo=await inspect(bookId);
       if(serial!==renderSerial)return false;
-      if(!contentInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN",totalBytes:Number(contentInfo?.totalBytes||0)||0});
-      status("Mencoba memuat PDF lengkap melalui jalur terlindungi…","working");
+      if(!contentInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_STREAM_RETRY_EXHAUSTED"),{code:"LIBRARY_STREAM_RETRY_EXHAUSTED",totalBytes:Number(contentInfo?.totalBytes||0)||0});
+      status("Streaming belum pulih. Mencoba pemulihan file penuh yang dibatasi memori…","working");
       const bytes=await fetchBytes(bookId,{contentInfo});
       if(serial!==renderSerial)return false;
-      module=module||await bounded(pdfjs({retry:true}),15000,"PDFJS_LOAD_TIMEOUT");
       loaded=await bounded(module.getDocument({data:new Uint8Array(bytes)}).promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
     }catch(error){loadError=error;}
   }
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
   if(!loaded){
-    const code=String(loadError?.code||"").toUpperCase();
+    const code=codeOf(loadError);
     const message=code==="LIBRARY_BOOK_NOT_FOUND"||code==="LIBRARY_SOURCE_UNAVAILABLE"?"Buku atau sumber PDF belum dapat diakses.":
       code==="LIBRARY_SOURCE_NOT_PUBLIC"?"PDF Google Drive tidak lagi dapat dibaca. Hubungi Administrator.":
       code==="LIBRARY_SOURCE_TYPE_INVALID"?"Sumber buku tidak mengembalikan PDF yang valid.":
       code==="LIBRARY_DATA_API_UNAVAILABLE"?"Verifikasi akses katalog sedang tidak tersedia.":
       code==="LIBRARY_CONTENT_TIMEOUT"?"Pengambilan PDF melewati batas waktu. Periksa koneksi lalu coba kembali.":
-      code==="LIBRARY_FULL_BUFFER_FORBIDDEN"||code==="LIBRARY_FULL_BUFFER_UNAVAILABLE"?"Buku ini harus dibaca melalui streaming. Mode pemulihan file penuh dinonaktifkan untuk melindungi memori perangkat. Muat ulang lalu coba kembali.":
-      code==="PDFJS_LOAD_TIMEOUT"?"Mesin PDF belum berhasil dimuat. Muat ulang halaman lalu buka buku kembali.":
+      code==="LIBRARY_STREAM_RETRY_EXHAUSTED"||code==="LIBRARY_FULL_BUFFER_FORBIDDEN"||code==="LIBRARY_FULL_BUFFER_UNAVAILABLE"?"Streaming buku gagal setelah percobaan ulang. File penuh tidak diunduh untuk melindungi memori perangkat. Periksa koneksi lalu buka buku kembali.":
+      code==="LIBRARY_LOAD_TIMEOUT"?"Streaming buku melewati batas waktu setelah percobaan ulang. Periksa koneksi lalu buka buku kembali.":
+      code==="PDFJS_LOAD_TIMEOUT"||code==="PDFJS_RETRY_TIMEOUT"?"Mesin PDF belum berhasil dimuat setelah percobaan ulang. Muat ulang halaman lalu buka buku kembali.":
       Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
-      "PDF buku belum dapat dimuat. Coba kembali atau hubungi Administrator.";
+      "PDF buku belum dapat dimuat setelah percobaan ulang. Coba kembali atau hubungi Administrator.";
     reset();status(message,"error");return false;
   }
   libraryLoadTask=null;
