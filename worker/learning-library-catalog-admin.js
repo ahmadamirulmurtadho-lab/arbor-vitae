@@ -6,22 +6,30 @@ const queuePrefix='__learning/library/deletion-queue/';
 export async function queueLibraryBookCleanup(env,bookId){
   const id=cleanLibraryBookId(bookId);
   if(!id||!env.ACMS_USER_ASSETS)throw Error('LIBRARY_STORE_UNAVAILABLE');
-  await env.ACMS_USER_ASSETS.put(queuePrefix+id+'.json',JSON.stringify({book_id:id}),{httpMetadata:{contentType:'application/json'}});
+  const key=queuePrefix+id+'/'+crypto.randomUUID()+'.json';
+  await env.ACMS_USER_ASSETS.put(key,JSON.stringify({book_id:id}),{httpMetadata:{contentType:'application/json'}});
+  return key;
 }
 
-export async function cleanupDeletedLibraryBooks(env){
+export async function cleanupDeletedLibraryBooks(env,onlyKey=null){
   const bucket=env?.ACMS_USER_ASSETS;
   if(!bucket)return;
-  const pending=await bucket.list({prefix:queuePrefix,limit:20});
+  if(onlyKey&&!onlyKey.startsWith(queuePrefix))return;
+  const pending=onlyKey?{objects:[{key:onlyKey}]}:await bucket.list({prefix:queuePrefix,limit:20});
   if(!pending.objects.length)return;
   const databaseUrl=await resolveLibraryDbUrl(env);
   if(!databaseUrl)return;
   const sql=neon(databaseUrl);
   for(const item of pending.objects){
-    const id=cleanLibraryBookId(item.key.slice(queuePrefix.length,-5));
+    const relative=item.key.slice(queuePrefix.length);
+    const id=cleanLibraryBookId(relative.includes('/')?relative.split('/')[0]:relative.slice(0,-5));
     if(!id)continue;
     try{
       const rows=await sql`select av_internal.library_book_exists_v2(${id}::uuid) as present`;
+      if(rows[0]?.present===true){
+        if(item.uploaded&&Date.now()-new Date(item.uploaded).getTime()>86400000)await bucket.delete(item.key);
+        continue;
+      }
       if(rows[0]?.present!==false)continue;
       for(const prefix of [`__learning/library/covers/${id}/`,`__learning/library/books/${id}/`]){
         let cursor;
