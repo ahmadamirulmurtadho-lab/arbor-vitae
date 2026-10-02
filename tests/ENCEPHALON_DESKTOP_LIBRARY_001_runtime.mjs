@@ -42,15 +42,16 @@ const handler=worker.slice(worker.indexOf('async function handleLearningLibraryB
 const id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222';
 const expected='2026-10-02T00:00:00Z';
 const images=JSON.parse(readFileSync(new URL('fixtures/library-cover-images.json',import.meta.url),'utf8'));
-async function run({method='PATCH',allowed=true,origin=true,draft={title:'Edited',labels:['Atlas'],expected_updated_at:expected},cover=null,conflict=false}={}){
+async function run({method='PATCH',allowed=true,origin=true,draft={title:'Edited',labels:['Atlas'],expected_updated_at:expected},cover=null,conflict=false,priorCleanup=false,unavailable=false}={}){
   const calls=[],objects=new Map([['old-cover','owned old cover']]),pending=[];
+  if(priorCleanup)objects.set(`__learning/library/deletion-queue/${id}.json`,'previous committed cleanup');
   const env={ACMS_USER_ASSETS:{put:async(key,value)=>objects.set(key,value),delete:async key=>objects.delete(key)}};
   const ctx=vm.createContext({crypto:webcrypto,Uint32Array,Number,String,Object,Array,console,
     authorizedMaintainerUser:async(_request,_env,options)=>{assert.equal(options.permission,'learning.manage');return allowed?{user:{id:actor}}:{error:Response.json({code:'FORBIDDEN'},{status:403})};},
     sameOriginAllowed:()=>origin,readLibraryBookForm,readBoundedJson:request=>request.json(),validateCatalogMetadata,writeLibraryCover,deleteLibraryCoverForRollback,
-    queueLibraryBookCleanup:async(_env,bookId)=>objects.set(`__learning/library/deletion-queue/${bookId}.json`,'queued'),
+    queueLibraryBookCleanup,
     cleanupDeletedLibraryBooks:async()=>pending.push('cleanup'),
-    mutateLibraryBook:async(_env,args)=>{calls.push(args);if(conflict)throw Object.assign(Error('private SQL details'),{code:'LIBRARY_BOOK_CONFLICT',status:409});return {id,title:args.metadata.title,cover_version:args.coverVersion};},
+    mutateLibraryBook:async(_env,args)=>{calls.push(args);if(conflict)throw Object.assign(Error('private SQL details'),{code:'LIBRARY_BOOK_CONFLICT',status:409});if(unavailable)throw Object.assign(Error('connection acknowledgement lost'),{code:'LIBRARY_DB_WRITE_FAILED',status:503});return {id,title:args.metadata.title,cover_version:args.coverVersion};},
     json:(body,status,headers)=>Response.json(body,{status,headers}),fail:(code,message,status)=>Response.json({code,message},{status})
   });
   vm.runInContext(handler,ctx);
@@ -69,6 +70,8 @@ result=await run({draft:{title:'Edited',labels:[],remove_cover:true,expected_upd
 result=await run({method:'DELETE',draft:{confirm_book_id:'wrong',expected_updated_at:expected}});assert.equal(result.response.status,400);assert.equal(result.calls.length,0);
 result=await run({method:'DELETE',draft:{confirm_book_id:id,expected_updated_at:expected}});assert.equal(result.response.status,200);assert.equal(result.calls[0].action,'delete');assert.ok(result.pending.length);
 result=await run({method:'DELETE',draft:{confirm_book_id:id,expected_updated_at:expected},conflict:true});assert.equal(result.response.status,409);assert.equal(result.objects.size,1);
+result=await run({method:'DELETE',draft:{confirm_book_id:id,expected_updated_at:expected},conflict:true,priorCleanup:true});assert.equal(result.response.status,409);assert.equal(result.objects.size,2);assert.ok(result.objects.has(`__learning/library/deletion-queue/${id}.json`),'a failed delete must not erase an earlier committed cleanup job');
+result=await run({method:'DELETE',draft:{confirm_book_id:id,expected_updated_at:expected},unavailable:true});assert.equal(result.response.status,503);assert.equal(result.objects.size,2,'an uncertain database acknowledgement must retain its cleanup job');assert.ok(result.pending.length);
 console.log('PASS permission/origin enforcement, committed edit, cover replacement/removal/rollback, confirmed delete and stale-write protection');
 
 const reader=readFileSync(new URL('../public/assets/arbor-document-reader.js',import.meta.url),'utf8');
@@ -99,10 +102,15 @@ const cleanupEnv={ACMS_LIBRARY_DB_URL:'postgresql://acms_recovery_bridge_login:f
 }};
 try{
   neonConfig.fetchFunction=async()=>Response.json({fields:[{name:'present',dataTypeID:16}],rows:[[present?'t':'f']]});
-  await queueLibraryBookCleanup(cleanupEnv,id);
+  const firstJob=await queueLibraryBookCleanup(cleanupEnv,id);
+  const secondJob=await queueLibraryBookCleanup(cleanupEnv,id);
+  assert.notEqual(firstJob,secondJob,'each delete attempt owns a unique rollback target');
+  owned.set(`__learning/library/deletion-queue/${id}.json`,'legacy queued cleanup');
   await cleanupDeletedLibraryBooks(cleanupEnv);
-  assert.equal(owned.size,6,'queued cleanup must not delete a book before the canonical transaction commits');
+  assert.equal(owned.size,8,'queued cleanup must not delete a book before the canonical transaction commits');
   present=false;
+  await cleanupDeletedLibraryBooks(cleanupEnv,firstJob);
+  assert.equal(owned.size,3,'the current deletion can clean up independently of earlier queued attempts');
   await cleanupDeletedLibraryBooks(cleanupEnv);
   assert.deepEqual([...owned.keys()],['unrelated/file.pdf'],'cleanup removes only deleted book-owned objects and its completed job');
   console.log('PASS cleanup verifies canonical absence before deleting exclusive book objects');

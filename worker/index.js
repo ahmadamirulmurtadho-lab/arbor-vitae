@@ -1884,7 +1884,7 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
   if(!["PATCH","DELETE"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan PATCH atau DELETE.",405);
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
   if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
-  let body,cover,provisional=null;
+  let body,cover,provisional=null,cleanupKey=null;
   try{
     ({body,cover}=await readLibraryBookForm(request,readBoundedJson));
     if(!body||typeof body!=="object"||Array.isArray(body))return fail("INVALID_ARGUMENT","Perubahan tidak valid.",400);
@@ -1901,13 +1901,16 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
       await writeLibraryCover(env,bookId,provisional);
     }
     // Queue before commit; cleanup checks canonical deletion before removing owned objects.
-    if(action==="delete")await queueLibraryBookCleanup(env,bookId);
+    if(action==="delete")cleanupKey=await queueLibraryBookCleanup(env,bookId);
     const book=await mutateLibraryBook(env,{bookId,actorUserId:auth.user.id,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at});
-    if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env));
+    if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
     return json({ok:true,book},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
     if(provisional)await deleteLibraryCoverForRollback(env,bookId,provisional).catch(()=>{});
-    if(request.method==="DELETE")await env.ACMS_USER_ASSETS?.delete(`__learning/library/deletion-queue/${bookId}.json`).catch(()=>{});
+    if(cleanupKey){
+      if(Number(error?.status)<500)await env.ACMS_USER_ASSETS?.delete(cleanupKey).catch(()=>{});
+      else ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
+    }
     const code=String(error?.code||"LIBRARY_DB_WRITE_FAILED");
     return fail(code,code==="LIBRARY_BOOK_CONFLICT"?"Buku telah berubah. Muat ulang sebelum menyimpan.":"Perubahan belum tersimpan.",Number(error?.status)||503);
   }

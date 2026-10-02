@@ -18,7 +18,7 @@ Edits and confirmed deletes require the exact `updated_at` value. Concurrent cha
 
 Migration: `database/ACMS_ENCEPHALON_DESKTOP_LIBRARY_001.sql` adds subtitle, publisher and publication year to the existing book table. The mutation and existence functions are executable only by the existing Worker bridge role. Authenticated/anonymous SQL execution and direct table deletion are not enabled. Existing RLS stays in force.
 
-Delete semantics: remove book-label mappings and the book atomically; keep reusable labels. A private cleanup job is queued before commit. Cleanup verifies that the canonical book is absent before removing its owned R2 PDF, source, cover versions and upload session. Failed cleanup retains the job for the existing scheduled retry. External Drive originals are not removed. The deleting browser removes its OPFS copy; already downloaded copies on other devices cannot be remotely erased.
+Delete semantics: remove book-label mappings and the book atomically; keep reusable labels. Each deletion attempt queues its own private cleanup job before commit, so a failed concurrent attempt cannot erase an earlier committed job. Cleanup verifies that the canonical book is absent before removing its owned R2 PDF, source, cover versions and upload session. Failed cleanup retains the job for the existing scheduled retry. External Drive originals are not removed. The deleting browser removes its OPFS copy; already downloaded copies on other devices cannot be remotely erased.
 
 ## Preservation and rollback
 

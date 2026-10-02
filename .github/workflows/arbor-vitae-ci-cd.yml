@@ -263,7 +263,7 @@ jobs:
           grep -q 'arbor-learning-dashboard.css?v=desktop-library-001' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-031a' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-031a' /tmp/arbor-vitae-live.html
-          grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
+          grep -q 'library=006' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
