@@ -30,6 +30,8 @@ test("minimal Add Book form lives directly inside Encephalon",()=>{
   assert.match(html,/id="learningEncephalonAdminAddBookDialog"/);
   assert.match(html,/id="learningEncephalonAddBookForm"/);
   assert.match(html,/id="learningEncephalonBookSource"[^>]*required/);
+  assert.match(html,/id="learningEncephalonSourceModeUpload"/);
+  assert.match(html,/id="learningEncephalonBookFile"[^>]*accept="application\/pdf,\.pdf"/);
   assert.match(html,/id="learningEncephalonBookSubmit"/);
 });
 
@@ -59,20 +61,31 @@ test("form posts only through authenticated same-origin application API",()=>{
   assert.doesNotMatch(submit,/rawRestRequest|av_library_books|postgres|neon\.tech/);
 });
 
-test("Google Drive source remains private and one source validation/write occurs",()=>{
+test("Drive and direct R2 sources remain private behind one authenticated Add Book handler",()=>{
   const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
   assert.equal((handler.match(/writeLibrarySource\(/g)||[]).length,1);
-  assert.match(handler,/source:\{configured:true,provider:"google_drive",total_bytes:/);
+  assert.equal((handler.match(/writeR2LibrarySource\(/g)||[]).length,1);
+  assert.match(handler,/provider="r2_object"/);
+  assert.match(handler,/source:\{configured:true,provider,total_bytes:/);
   assert.doesNotMatch(handler,/source\.locator|source\.file_id|drive\.google\.com|drive\.usercontent\.google\.com/);
 });
 
-test("failed database creation rolls provisional Drive source back",()=>{
+test("failed database creation rolls provisional source back",()=>{
   const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
   const sourcePos=handler.indexOf("writeLibrarySource(");
   const dbPos=handler.indexOf("createDirectAdminLibraryBook(");
   const rollbackPos=handler.indexOf("deleteLibrarySourceForRollback(");
   assert.ok(sourcePos>=0&&dbPos>sourcePos&&rollbackPos>dbPos);
   assert.match(source,/export async function deleteLibrarySourceForRollback/);
+});
+
+
+test("ARCH-LB06 upload path claims only a completed R2 upload and deletes the object on creation failure",()=>{
+  const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
+  assert.match(handler,/takeReadyR2LibraryUpload\(/);
+  assert.match(handler,/writeR2LibrarySource\(/);
+  assert.match(handler,/releaseReadyR2LibraryUploadSession\(/);
+  assert.match(handler,/deleteR2LibraryObjectForRollback\(/);
 });
 
 test("metadata is optional and bounded",()=>{
