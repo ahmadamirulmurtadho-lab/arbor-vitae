@@ -3135,7 +3135,11 @@
   }
   async function requestLearningLibraryPdfBytes(bookId){
     return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
-      const response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store"});
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+      let response;
+      try{response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store",signal:controller.signal});}
+      catch(error){throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});}
+      finally{clearTimeout(timer);}
       if(!response.ok){
         const data=await response.json().catch(()=>null);
         throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
