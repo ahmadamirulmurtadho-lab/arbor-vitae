@@ -119,7 +119,7 @@ function validChunkMetadata(object,entry,{start=entry.range.start,end=entry.rang
     metadata.book_id===entry.bookId&&metadata.source_revision===entry.revision&&
     Number(metadata.range_start)===start&&Number(metadata.range_end)===end&&
     Number(object?.size)===length&&Number(metadata.bytes)===length&&
-    Number.isSafeInteger(totalBytes)&&totalBytes>=end+1&&Number.isFinite(expiresAt)&&expiresAt>now;
+    Number.isSafeInteger(totalBytes)&&totalBytes===entry.totalBytes&&totalBytes>=end+1&&Number.isFinite(expiresAt)&&expiresAt>now;
 }
 
 export async function readEphemeralLibraryChunk(env,{source,actorUserId,rangeHeader,now=Date.now()}={}){
