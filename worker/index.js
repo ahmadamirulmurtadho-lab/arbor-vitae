@@ -19,8 +19,9 @@ import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateShared
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
-import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
+import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
+import {queueLibraryBookCleanup,cleanupDeletedLibraryBooks} from "./learning-library-catalog-admin.js";
 import { startR2LibraryUpload, statusR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, cleanupStaleR2LibraryUploads, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
@@ -1748,11 +1749,12 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
   const sourceInput=String(body?.source||"").trim();
   const uploadBookId=cleanLibraryBookId(body?.upload_book_id);
   if(Boolean(sourceInput)===Boolean(uploadBookId))return fail("LIBRARY_SOURCE_REQUIRED","Pilih tepat satu sumber PDF: Google Drive atau upload langsung.",400);
-  const bookId=uploadBookId||crypto.randomUUID(),draft=cleanDirectAdminBookDraft(body);
+  const bookId=uploadBookId||crypto.randomUUID(),draft={...cleanDirectAdminBookDraft(body),subtitle:body?.subtitle,publisher:body?.publisher,publication_year:body?.publication_year,labels:body?.labels};
   let stage=uploadBookId?"r2-source":"source";
   let coverAttempted=false;
   let provider="google_drive";
   try{
+    if(["labels","publisher","subtitle","publication_year"].some(key=>body?.[key]!==undefined))Object.assign(draft,validateCatalogMetadata(body));
     let source;
     if(uploadBookId){
       const ready=await takeReadyR2LibraryUpload(env,{bookId,actorUserId:auth.user.id});
@@ -1878,6 +1880,39 @@ async function handleLearningLibraryWarm(request,env,bookId){
     return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,warm},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return librarySourceErrorResponse(error);}
 }
+async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
+  if(!["PATCH","DELETE"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan PATCH atau DELETE.",405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  let body,cover,provisional=null;
+  try{
+    ({body,cover}=await readLibraryBookForm(request,readBoundedJson));
+    if(!body||typeof body!=="object"||Array.isArray(body))return fail("INVALID_ARGUMENT","Perubahan tidak valid.",400);
+    const action=request.method==="DELETE"?"delete":"edit";
+    if(action==="delete"&&cover)return fail("INVALID_ARGUMENT","Penghapusan tidak menerima sampul.",400);
+    if(action==="delete"&&body.confirm_book_id!==bookId)return fail("INVALID_ARGUMENT","Konfirmasi buku tidak sesuai.",400);
+    if(action==="edit")validateCatalogMetadata(body);
+    if(body.remove_cover!=null&&typeof body.remove_cover!=="boolean")return fail("INVALID_ARGUMENT","Perubahan sampul tidak valid.",400);
+    if(cover&&body.remove_cover)return fail("INVALID_ARGUMENT","Pilih satu perubahan sampul.",400);
+    let coverVersion=body.remove_cover?0:null;
+    if(cover){
+      coverVersion=1+(crypto.getRandomValues(new Uint32Array(1))[0]%2147483646);
+      provisional={...cover,version:coverVersion};
+      await writeLibraryCover(env,bookId,provisional);
+    }
+    // Queue before commit; cleanup checks canonical deletion before removing owned objects.
+    if(action==="delete")await queueLibraryBookCleanup(env,bookId);
+    const book=await mutateLibraryBook(env,{bookId,actorUserId:auth.user.id,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at});
+    if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env));
+    return json({ok:true,book},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){
+    if(provisional)await deleteLibraryCoverForRollback(env,bookId,provisional).catch(()=>{});
+    if(request.method==="DELETE")await env.ACMS_USER_ASSETS?.delete(`__learning/library/deletion-queue/${bookId}.json`).catch(()=>{});
+    const code=String(error?.code||"LIBRARY_DB_WRITE_FAILED");
+    return fail(code,code==="LIBRARY_BOOK_CONFLICT"?"Buku telah berubah. Muat ulang sebelum menyimpan.":"Perubahan belum tersimpan.",Number(error?.status)||503);
+  }
+}
+
 async function handleLearningLibraryBooks(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
@@ -1888,20 +1923,31 @@ async function handleLearningLibraryBooks(request,env){
     if(!/^https:\/\/[^\s]+\/rest\/v1$/i.test(base))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
     const url=new URL(`${base}/av_library_books`);
     url.searchParams.set("status","eq.published");
-    url.searchParams.set("select","id,title,author_text,edition,description,status,cover_version,published_at");
-    url.searchParams.set("order","published_at.desc");
+    url.searchParams.set("select","id,title,subtitle,author_text,edition,publisher,publication_year,description,status,cover_version,published_at,created_at,updated_at,av_library_book_labels(av_library_labels(id,name,active))");
+    url.searchParams.set("order","published_at.desc,id.asc");
     url.searchParams.set("limit","100");
-    const response=await fetch(url,{headers:{Authorization:`Bearer ${bearerToken(request)}`,Accept:"application/json"},cache:"no-store"});
-    if(!response.ok)return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
-    const rows=await response.json().catch(()=>null);
-    if(!Array.isArray(rows))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+    const rows=[];
+    for(let offset=0;offset<10000;offset+=100){
+      url.searchParams.set("offset",String(offset));
+      const response=await fetch(url,{headers:{Authorization:`Bearer ${bearerToken(request)}`,Accept:"application/json"},cache:"no-store"});
+      if(!response.ok)return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+      const page=await response.json().catch(()=>null);
+      if(!Array.isArray(page))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+      rows.push(...page);
+      if(page.length<100)break;
+      if(offset===9900)return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku perlu dimuat bertahap.",503);
+    }
     const books=rows.filter(row=>row?.status==="published"&&cleanLibraryBookId(row.id)).map(row=>({
       id:cleanLibraryBookId(row.id),title:String(row.title||"").slice(0,240),
       author_text:String(row.author_text||"").slice(0,300),edition:String(row.edition||"").slice(0,80),
       description:String(row.description||"").slice(0,5000),cover_version:Number(row.cover_version)||0,
-      published_at:String(row.published_at||"").slice(0,40)
+      subtitle:String(row.subtitle||"").slice(0,300),publisher:String(row.publisher||"").slice(0,240),publication_year:Number(row.publication_year)||null,
+      labels:(row.av_library_book_labels||[]).map(mapping=>mapping?.av_library_labels).filter(label=>label?.active&&cleanLibraryBookId(label.id)).map(label=>({id:cleanLibraryBookId(label.id),name:String(label.name||"").slice(0,80)})),
+      published_at:String(row.published_at||"").slice(0,40),created_at:String(row.created_at||row.published_at||"").slice(0,40),updated_at:String(row.updated_at||row.published_at||"").slice(0,40)
     }));
-    return json({ok:true,books},200,{"Cache-Control":"private, no-store, max-age=0"});
+    let canManage=false;
+    try{canManage=administratorHasPermission(await resolveAdministratorActor(env,auth.user),"learning.manage");}catch{}
+    return json({ok:true,books,can_manage:canManage},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch{return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);}
 }
 
@@ -4123,6 +4169,7 @@ export default {
     if (url.pathname === "/api/learning/library/admin-upload/complete") return handleLearningLibraryR2Upload(request,env,"complete");
     if (url.pathname === "/api/learning/library/admin-upload/abort") return handleLearningLibraryR2Upload(request,env,"abort");
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryBookMutation(request,env,bookId,ctx);}}
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId,ctx);}}
@@ -4181,6 +4228,7 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(controller,env,ctx){
+    ctx.waitUntil(cleanupDeletedLibraryBooks(env));
     const cron=String(controller?.cron||"");
     if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));return;}
     if(cron==="23 * * * *"){

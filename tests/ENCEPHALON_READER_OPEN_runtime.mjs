@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 
 const source=readFileSync(new URL("../public/assets/arbor-document-reader.js",import.meta.url),"utf8");
-const start=source.indexOf("async function openLibraryBook(bookId){");
+const start=source.indexOf("async function openLibraryBook(bookId,metadata={}){");
 const end=source.indexOf("async function extract(){",start);
 assert.ok(start>=0&&end>start);
 const openLibraryBook=source.slice(start,end);

@@ -35,7 +35,7 @@ export function validateLibraryDbUrl(value){
   return raw;
 }
 
-async function resolveLibraryDbUrl(env){
+export async function resolveLibraryDbUrl(env){
   const explicit=validateLibraryDbUrl(env?.ACMS_LIBRARY_DB_URL);
   if(explicit)return explicit;
 
@@ -65,6 +65,9 @@ export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft
   const actor=String(actorUserId||"").trim().toLowerCase();
   if(!BOOK_ID_RE.test(id)||!BOOK_ID_RE.test(actor)||!Number.isInteger(coverVersion)||coverVersion<0||coverVersion>1){
     throw err("LIBRARY_BOOK_ARGUMENT_INVALID","Book or Administrator identity is invalid.",400);
+  }
+  if(Array.isArray(draft?.labels)||draft?.publisher||draft?.subtitle||draft?.publication_year){
+    return mutateLibraryBook(env,{bookId:id,actorUserId:actor,action:"create",metadata:draft,coverVersion});
   }
   let databaseUrl="";
   try{databaseUrl=await resolveLibraryDbUrl(env);}catch{}
@@ -108,6 +111,44 @@ export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft
     created_at:typeof row.created_at==="string"?row.created_at:new Date(row.created_at).toISOString(),
     updated_at:typeof row.updated_at==="string"?row.updated_at:new Date(row.updated_at).toISOString()
   });
+}
+
+export function validateCatalogMetadata(value){
+  if(!value||typeof value!=="object"||Array.isArray(value))throw err("LIBRARY_BOOK_METADATA_INVALID","Invalid metadata.",400);
+  const result={};
+  for(const [field,max] of Object.entries({title:240,subtitle:300,author_text:300,edition:80,publisher:240,description:5000})){
+    const input=value[field]??"";
+    if(typeof input!=="string"||input.length>max)throw err("LIBRARY_BOOK_METADATA_INVALID","Invalid metadata.",400);
+    result[field]=input.trim();
+  }
+  const labels=value.labels??[];
+  if(!Array.isArray(labels)||labels.length>20||labels.some(label=>typeof label!=="string"||!label.trim()||label.length>80))throw err("LIBRARY_LABELS_INVALID","Invalid labels.",400);
+  result.labels=[...new Map(labels.map(label=>[label.trim().toLowerCase(),label.trim()])).values()];
+  const year=value.publication_year;
+  if(year!=null&&year!==""&&(!Number.isInteger(year)||year<1000||year>9999))throw err("LIBRARY_BOOK_METADATA_INVALID","Invalid year.",400);
+  result.publication_year=year===""||year==null?null:year;
+  return result;
+}
+
+export async function mutateLibraryBook(env,{bookId,actorUserId,action,metadata={},coverVersion=null,expectedUpdatedAt=null}={}){
+  if(!BOOK_ID_RE.test(String(bookId||""))||!BOOK_ID_RE.test(String(actorUserId||""))||!["create","edit","delete"].includes(action))throw err("LIBRARY_BOOK_ARGUMENT_INVALID","Invalid identity.",400);
+  if(coverVersion!==null&&(!Number.isSafeInteger(coverVersion)||coverVersion<0||coverVersion>2147483647))throw err("LIBRARY_BOOK_METADATA_INVALID","Invalid cover.",400);
+  if(action!=="create"&&(!expectedUpdatedAt||!Number.isFinite(Date.parse(expectedUpdatedAt))))throw err("LIBRARY_BOOK_CONFLICT","Reload the book.",409);
+  const safe=action==="delete"?{}:validateCatalogMetadata(metadata);
+  const databaseUrl=await resolveLibraryDbUrl(env);
+  if(!databaseUrl)throw err("LIBRARY_DB_BRIDGE_UNAVAILABLE","Database bridge unavailable.",503);
+  try{
+    const sql=neon(databaseUrl);
+    const rows=await sql`select av_internal.library_mutate_book_v2(${bookId}::uuid,${actorUserId}::uuid,${action}::text,${JSON.stringify(safe)}::jsonb,${coverVersion}::integer,${expectedUpdatedAt}::timestamptz) as book`;
+    if(!rows[0]?.book?.id)throw err("LIBRARY_DB_WRITE_FAILED","Database did not confirm the mutation.",503);
+    return rows[0].book;
+  }catch(error){
+    if(error?.code==="40001")throw err("LIBRARY_BOOK_CONFLICT","Reload the book.",409);
+    if(error?.code==="P0002")throw err("LIBRARY_BOOK_NOT_FOUND","Book unavailable.",404);
+    if(["22023","23514","22P02"].includes(error?.code))throw err("LIBRARY_BOOK_METADATA_INVALID","Invalid metadata.",400);
+    console.error(JSON.stringify({event:"learning_library_mutation_failed",action,book_id:bookId}));
+    throw err("LIBRARY_DB_WRITE_FAILED","Catalog mutation unavailable.",503);
+  }
 }
 
 export const LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE="ENCEPHALON-LIBRARY-2D-A1";

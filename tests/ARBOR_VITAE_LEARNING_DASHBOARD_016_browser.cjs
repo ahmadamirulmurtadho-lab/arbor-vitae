@@ -151,7 +151,7 @@ const records=[];
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-library-scope'),'global');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-block-independent'),'true');
-      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
+      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'Encephalon');
       assert.equal(await page.locator('#learningOpenDocumentReaderButton').count(),0);
       assert.equal(await page.locator('#learningEncephalonSearchInput').isVisible(),true);
       const encephalonTheme=await page.evaluate(()=>({
@@ -159,9 +159,9 @@ const records=[];
         panelBg:getComputedStyle(document.getElementById('learningEncephalonPanel')).backgroundColor
       }));
       assert.equal(encephalonTheme.eyebrow,'rgb(49, 95, 143)');
-      assert.equal(encephalonTheme.panelBg,'rgb(247, 250, 252)');
+      assert.equal(encephalonTheme.panelBg,'rgba(0, 0, 0, 0)');
       await page.evaluate(()=>{const select=document.getElementById('learningBlockSelect');select.value='cnd-1';select.dispatchEvent(new Event('change',{bubbles:true}));});
-      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'General Library · Semua blok');
+      assert.equal(await page.locator('#learningEncephalonContext').textContent(),'Encephalon');
       await page.evaluate(()=>window.ArborDocumentReader.open());await visible('learningDocumentReader');
       assert.equal(await page.locator('#learningDocumentCanvas').isHidden(),true);assert.equal(await page.locator('#learningDocumentPlaceholder').isVisible(),true);
       if(width<=430){

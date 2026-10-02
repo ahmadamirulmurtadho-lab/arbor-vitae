@@ -2,3 +2,5 @@ node_modules/
 .dev.vars
 .env
 .wrangler/
+qa-local/
+public/assets/vendor/pdfjs/

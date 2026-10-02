@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-030a";
+const VERSION="arbor-document-reader-031a";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -62,11 +62,15 @@ let pageRenderCachePixels=0;
 let pagePreRenderTimer=0;
 let pagePreRenderSerial=0;
 let pagePreRenderTask=null;
+let libraryShell=false;
+let shellBackground=[];
+let shellBodyOverflow='';
+let searchSerial=0;
 
 function status(text,kind=""){
   const node=el("learningDocumentStatus");
   if(!node)return;
-  node.textContent=String(text||"");
+  node.textContent=libraryShell&&kind==='error'?'Buku belum dapat dibuka. Coba lagi.':String(text||"");
   if(kind)node.dataset.kind=kind;
   else delete node.dataset.kind;
 }
@@ -509,6 +513,7 @@ async function cancelLibraryOffline(){
 }
 
 function reset(){
+  searchSerial++;
   stopLibraryWarmSession();
   clearPageRenderCache();
   libraryCurrentBookId="";
@@ -806,11 +811,11 @@ async function remote(raw){
   }
 }
 
-async function openLibraryBook(bookId){
-  open();
+async function openLibraryBook(bookId,metadata={}){
+  open({...metadata,id:bookId});
   reset();
   const serial=renderSerial;
-  status("Memuat buku Encephalon melalui sumber terlindungi…","working");
+  status("Memuat buku...","working");
   const bounded=(promise,ms,code)=>{
     let timer;
     return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(code),{code})),ms);})]).finally(()=>clearTimeout(timer));
@@ -1352,6 +1357,13 @@ function finishPointer(event){
 function keyboardHandler(event){
   const reader=el("learningDocumentReader");
   if(!reader||reader.classList.contains("hidden"))return;
+  if(libraryShell&&event.key==='Tab'){
+    const controls=[...reader.querySelectorAll('button,input,select,[tabindex="0"]')].filter(item=>!item.disabled&&item.getClientRects().length);
+    const first=controls[0],last=controls[controls.length-1];
+    if(event.shiftKey&&(event.target===first||!reader.contains(event.target))){event.preventDefault();last?.focus();}
+    else if(!event.shiftKey&&(event.target===last||!reader.contains(event.target))){event.preventDefault();first?.focus();}
+    return;
+  }
   const tag=event.target?.tagName?.toLowerCase();
   const typing=tag==="input"||tag==="textarea"||tag==="select";
   if(event.key==="Escape"){
@@ -1361,6 +1373,7 @@ function keyboardHandler(event){
     return;
   }
   if(typing)return;
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.key==="PageDown"||event.key==="ArrowRight"){
     event.preventDefault();
     void navigate(1);
@@ -1388,16 +1401,34 @@ function keyboardHandler(event){
   }
 }
 
-function open(){
+function open(book=null){
   const reader=el("learningDocumentReader");
+  libraryShell=Boolean(book?.id);
+  reader.classList.toggle('library-reading-view',libraryShell);
+  el('learningDocumentReaderTitle').textContent=libraryShell?(book.title||'Buku tanpa judul'):'PDF Reader';
+  el('learningDocumentReaderSubtitle').textContent=libraryShell?[book.author_text,book.edition].filter(Boolean).join(' · '):'Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.';
+  el('learningDocumentLibraryBack')?.classList.toggle('hidden',!libraryShell);
+  el('learningDocumentSearchToggle')?.classList.toggle('hidden',!libraryShell);
+  if(libraryShell&&!shellBackground.length){
+    shellBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+    let ancestor=reader;
+    while(ancestor.parentElement){
+      for(const sibling of ancestor.parentElement.children){if(sibling!==ancestor&&!sibling.inert){sibling.inert=true;shellBackground.push(sibling);}}
+      ancestor=ancestor.parentElement;if(ancestor===document.body)break;
+    }
+  }
   reader.classList.remove("hidden");
   reader.setAttribute("aria-hidden","false");
   applyPreferenceControls();
-  el("learningDocumentFileInput")?.focus({preventScroll:true});
+  el(libraryShell?'learningDocumentLibraryBack':"learningDocumentFileInput")?.focus({preventScroll:true});
 }
 
 function close(){
   const reader=el("learningDocumentReader");
+  const wasLibrary=libraryShell;
+  searchSerial++;
+  el('learningDocumentSearchForm')?.classList.add('hidden');
+  el('learningDocumentSearchToggle')?.setAttribute('aria-expanded','false');
   if(document.fullscreenElement===reader)void document.exitFullscreen?.();
   fullscreenFallback=false;
   fullscreenSnapshot=null;
@@ -1405,8 +1436,34 @@ function close(){
   reader.classList.add("hidden");
   reader.setAttribute("aria-hidden","true");
   reset();
+  shellBackground.forEach(item=>{item.inert=false;});shellBackground=[];
+  if(wasLibrary)document.body.style.overflow=shellBodyOverflow;
+  libraryShell=false;reader.classList.remove('library-reading-view');
   status("Pilih PDF lokal atau masukkan tautan HTTPS.");
-  el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
+  if(wasLibrary)window.dispatchEvent(new CustomEvent('arbor-library-reader-close'));
+  else el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
+}
+
+async function searchBook(event){
+  event.preventDefault();
+  const query=String(el('learningDocumentSearchInput')?.value||'').trim().toLocaleLowerCase('id');
+  const output=el('learningDocumentSearchResult'),doc=pdfDoc,token=++searchSerial;
+  if(!query||!doc){output.textContent='Masukkan kata pencarian setelah buku terbuka.';return;}
+  output.textContent='Mencari...';
+  const start=pageNumber;
+  try{
+    for(let offset=1;offset<=doc.numPages;offset++){
+      if(token!==searchSerial||pdfDoc!==doc)return;
+      const number=(start+offset-1)%doc.numPages+1;
+      const page=await doc.getPage(number),text=await page.getTextContent();
+      if(token!==searchSerial||pdfDoc!==doc)return;
+      if(text.items.map(item=>item.str||'').join(' ').toLocaleLowerCase('id').includes(query)){
+        await render(number);output.textContent='Ditemukan pada halaman '+number;return;
+      }
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    output.textContent='Tidak ditemukan dalam teks buku.';
+  }catch{if(token===searchSerial)output.textContent='Pencarian belum dapat diselesaikan.';}
 }
 
 async function download(){
@@ -1433,6 +1490,13 @@ function init(){
 
   el("learningOpenDocumentReaderButton")?.addEventListener("click",open);
   el("learningDocumentReaderClose")?.addEventListener("click",close);
+  el('learningDocumentLibraryBack')?.addEventListener('click',close);
+  el('learningDocumentSearchToggle')?.addEventListener('click',()=>{
+    const form=el('learningDocumentSearchForm'),expanded=form.classList.toggle('hidden')===false;
+    el('learningDocumentSearchToggle').setAttribute('aria-expanded',String(expanded));
+    if(expanded)el('learningDocumentSearchInput')?.focus();else searchSerial++;
+  });
+  el('learningDocumentSearchForm')?.addEventListener('submit',event=>void searchBook(event));
   el("learningDocumentFullscreen")?.addEventListener("click",()=>void toggleFullscreen());
   el("learningDocumentSidebarToggle")?.addEventListener("click",()=>toggleSidebar());
   el("learningDocumentSidebarClose")?.addEventListener("click",()=>toggleSidebar(false));
