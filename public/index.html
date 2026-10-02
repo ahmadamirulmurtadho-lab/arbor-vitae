@@ -359,10 +359,25 @@
 <dialog id="learningEncephalonAdminAddBookDialog" aria-labelledby="learningEncephalonAdminAddBookTitle">
   <form method="dialog" class="settings-actions"><button class="button" id="learningEncephalonAddBookCancelTop" type="submit">Tutup</button></form>
   <h3 id="learningEncephalonAdminAddBookTitle">Tambah Buku Encephalon</h3>
-  <p>Tambahkan PDF dari Google Drive. Metadata selain link bersifat opsional.</p>
+  <p>Tambahkan PDF dari Google Drive atau upload langsung ke penyimpanan privat Arbor Vitae. Metadata selain sumber PDF bersifat opsional.</p>
   <form id="learningEncephalonAddBookForm">
-    <label for="learningEncephalonBookSource">Link Google Drive PDF</label>
-    <input id="learningEncephalonBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="Tempel link file Google Drive di sini"/>
+    <fieldset aria-label="Sumber PDF Encephalon">
+      <legend>Sumber PDF</legend>
+      <div class="settings-actions">
+        <label><input id="learningEncephalonSourceModeDrive" name="learningEncephalonSourceMode" type="radio" value="drive" checked/> Google Drive</label>
+        <label><input id="learningEncephalonSourceModeUpload" name="learningEncephalonSourceMode" type="radio" value="upload"/> Upload langsung</label>
+      </div>
+    </fieldset>
+    <div id="learningEncephalonDriveSourceFields">
+      <label for="learningEncephalonBookSource">Link Google Drive PDF</label>
+      <input id="learningEncephalonBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="Tempel link file Google Drive di sini"/>
+    </div>
+    <div class="hidden" id="learningEncephalonUploadSourceFields">
+      <label for="learningEncephalonBookFile">File PDF</label>
+      <input id="learningEncephalonBookFile" type="file" accept="application/pdf,.pdf" aria-describedby="learningEncephalonBookFileHelp"/>
+      <p class="field-help" id="learningEncephalonBookFileHelp">PDF maksimal 1 GiB. File besar dikirim bertahap ke R2; browser tidak memuat seluruh file ke RAM.</p>
+      <progress class="hidden" id="learningEncephalonBookUploadProgress" max="100" value="0" aria-label="Kemajuan upload PDF"></progress>
+    </div>
     <div class="settings-form-grid">
       <label for="learningEncephalonBookTitle">Judul (opsional)<input id="learningEncephalonBookTitle" type="text" maxlength="240"/></label>
       <label for="learningEncephalonBookAuthor">Penulis (opsional)<input id="learningEncephalonBookAuthor" type="text" maxlength="300"/></label>
@@ -2602,7 +2617,7 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031c"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=032"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>

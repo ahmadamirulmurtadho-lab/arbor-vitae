@@ -17,9 +17,10 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
-import { cleanLibraryBookId, writeLibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
+import { startR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1668,6 +1669,17 @@ function librarySourceErrorResponse(error){
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_RANGE_INVALID:"Rentang byte PDF tidak valid.",
     LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
+    LIBRARY_UPLOAD_INVALID:"Identitas upload PDF tidak valid.",
+    LIBRARY_UPLOAD_EMPTY:"File PDF kosong.",
+    LIBRARY_UPLOAD_NOT_FOUND:"Sesi upload PDF tidak ditemukan.",
+    LIBRARY_UPLOAD_EXPIRED:"Sesi upload PDF sudah kedaluwarsa. Mulai upload kembali.",
+    LIBRARY_UPLOAD_STATE_INVALID:"Status upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
+    LIBRARY_UPLOAD_PART_FAILED:"Bagian PDF belum dapat disimpan ke R2.",
+    LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
+    LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
+    LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih.",
     LIBRARY_DATA_API_UNAVAILABLE:"Verifikasi katalog Library sedang tidak tersedia.",
     LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat melayani sumber buku."
   };
@@ -1707,42 +1719,100 @@ function directAdminLibraryErrorResponse(error){
     LIBRARY_SOURCE_TYPE_INVALID:"Link Google Drive tidak mengarah ke PDF yang valid.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF.",
-    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia."
+    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
+    LIBRARY_UPLOAD_INVALID:"Identitas upload PDF tidak valid.",
+    LIBRARY_UPLOAD_EMPTY:"File PDF kosong.",
+    LIBRARY_UPLOAD_NOT_FOUND:"Sesi upload PDF tidak ditemukan.",
+    LIBRARY_UPLOAD_EXPIRED:"Sesi upload PDF sudah kedaluwarsa. Mulai upload kembali.",
+    LIBRARY_UPLOAD_STATE_INVALID:"Status upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
+    LIBRARY_UPLOAD_PART_FAILED:"Bagian PDF belum dapat disimpan ke R2.",
+    LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
+    LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
+    LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih."
   };
   return fail(code,messages[code]||"Buku General Library belum dapat ditambahkan.",status);
 }
 async function handleLearningLibraryDirectAdminBooks(request,env){
   if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
   let body,cover;
   try{({body,cover}=await readLibraryBookForm(request,readBoundedJson));}catch(error){return directAdminLibraryErrorResponse(error);}
   const sourceInput=String(body?.source||"").trim();
-  if(!sourceInput)return fail("LIBRARY_SOURCE_REQUIRED","Link Google Drive PDF wajib diisi.",400);
-  const bookId=crypto.randomUUID(),draft=cleanDirectAdminBookDraft(body);
-  let stage="source";
+  const uploadBookId=cleanLibraryBookId(body?.upload_book_id);
+  if(Boolean(sourceInput)===Boolean(uploadBookId))return fail("LIBRARY_SOURCE_REQUIRED","Pilih tepat satu sumber PDF: Google Drive atau upload langsung.",400);
+  const bookId=uploadBookId||crypto.randomUUID(),draft=cleanDirectAdminBookDraft(body);
+  let stage=uploadBookId?"r2-source":"source";
   let coverAttempted=false;
+  let provider="google_drive";
   try{
-    const source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id});
+    let source;
+    if(uploadBookId){
+      const ready=await takeReadyR2LibraryUpload(env,{bookId,actorUserId:auth.user.id});
+      source=await writeR2LibrarySource(env,{bookId,objectKey:ready.object_key,totalBytes:ready.total_bytes,etag:ready.etag,actorUserId:auth.user.id});
+      provider="r2_object";
+    }else{
+      source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id});
+    }
     if(cover){stage="cover";coverAttempted=true;await writeLibraryCover(env,bookId,cover);}
     stage="database";
     const book=await createDirectAdminLibraryBook(env,{bookId,actorUserId:auth.user.id,draft,coverVersion:cover?.version||0});
+    if(uploadBookId){
+      try{await releaseReadyR2LibraryUploadSession(env,{bookId,actorUserId:auth.user.id});}
+      catch{console.error(JSON.stringify({event:"learning_library_upload_session_release_failed",book_id:bookId}));}
+    }
     return json({
       ok:true,
       work_package:LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE,
       book,
-      source:{configured:true,provider:"google_drive",total_bytes:source.total_bytes||0}
+      source:{configured:true,provider,total_bytes:source.total_bytes||0}
     },201,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
     console.error(JSON.stringify({event:"learning_library_create_failed",stage,book_id:bookId}));
     let cleaned=false;
     try{cleaned=await deleteLibrarySourceForRollback(env,{bookId,actorUserId:auth.user.id,reason:"CREATE_FAILED"});}catch{}
     if(!cleaned)console.error(JSON.stringify({event:"learning_library_cleanup_failed",book_id:bookId}));
+    if(uploadBookId){
+      const objectCleaned=await deleteR2LibraryObjectForRollback(env,{bookId}).catch(()=>false);
+      if(!objectCleaned)console.error(JSON.stringify({event:"learning_library_r2_cleanup_failed",book_id:bookId}));
+    }
     if(coverAttempted){
       try{await deleteLibraryCoverForRollback(env,bookId,cover);}
       catch{console.error(JSON.stringify({event:"learning_library_cover_cleanup_failed",book_id:bookId}));}
     }
     return directAdminLibraryErrorResponse(error);
   }
+}
+
+async function handleLearningLibraryR2Upload(request,env,action){
+  const methodByAction={start:"POST",part:"PUT",complete:"POST",abort:"POST"};
+  if(request.method!==methodByAction[action])return fail("METHOD_NOT_ALLOWED",`Gunakan ${methodByAction[action]}.`,405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  try{
+    if(action==="start"){
+      const body=await readBoundedJson(request,4000);
+      const upload=await startR2LibraryUpload(env,{actorUserId:auth.user.id,totalBytes:body?.total_bytes});
+      return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,upload},201,{"Cache-Control":"private, no-store, max-age=0"});
+    }
+    const url=new URL(request.url),bookId=cleanLibraryBookId(url.searchParams.get("book_id"));
+    if(!bookId)return fail("LIBRARY_UPLOAD_INVALID","ID upload PDF tidak valid.",400);
+    if(action==="part"){
+      const partNumber=Number(url.searchParams.get("part_number")||0);
+      const declaredBytes=Number(request.headers.get("Content-Length")||0)||0;
+      const part=await uploadR2LibraryPart(env,{bookId,actorUserId:auth.user.id,partNumber,body:request.body,declaredBytes});
+      return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,part},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }
+    if(action==="complete"){
+      const body=await readBoundedJson(request,65536);
+      const upload=await completeR2LibraryUpload(env,{bookId,actorUserId:auth.user.id,parts:body?.parts});
+      return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,upload},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }
+    await abortR2LibraryUpload(env,{bookId,actorUserId:auth.user.id});
+    return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,aborted:true},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return directAdminLibraryErrorResponse(error);}
 }
 
 async function handleLearningLibrarySourceAdmin(request,env){
@@ -1773,7 +1843,7 @@ async function handleLearningLibraryContent(request,env,bookId){
   try{
     const source=await readLibrarySource(env,bookId);
     if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
-    return await proxyLibraryPdf(request,source);
+    return await proxyLibraryPdf(request,source,env);
   }catch(error){return librarySourceErrorResponse(error);}
 }
 
@@ -4016,6 +4086,10 @@ export default {
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
+    if (url.pathname === "/api/learning/library/admin-upload/start") return handleLearningLibraryR2Upload(request,env,"start");
+    if (url.pathname === "/api/learning/library/admin-upload/part") return handleLearningLibraryR2Upload(request,env,"part");
+    if (url.pathname === "/api/learning/library/admin-upload/complete") return handleLearningLibraryR2Upload(request,env,"complete");
+    if (url.pathname === "/api/learning/library/admin-upload/abort") return handleLearningLibraryR2Upload(request,env,"abort");
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
