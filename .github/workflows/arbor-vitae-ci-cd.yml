@@ -275,7 +275,9 @@ jobs:
           node --check /tmp/pdf.min.mjs
           node --check /tmp/pdf.worker.min.mjs
           node --check /tmp/arbor-document-reader-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=018" -o /tmp/arbor-learning-live.js
+          APP_SRC="$(python -c 'import html,re; s=open("/tmp/arbor-vitae-live.html",encoding="utf-8").read(); m=re.search(r"src=[\\\"\\\x27](\\./assets/app\\.js[^\\\"\\\x27]*)[\\\"\\\x27]",s); print(html.unescape(m.group(1)).replace("./","",1) if m else "")')"
+          test -n "$APP_SRC"
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}${APP_SRC}" -o /tmp/arbor-learning-live.js
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
           grep -q 'learningBlockPreferenceKey' /tmp/arbor-learning-live.js
           grep -q 'openLearningCompanion' /tmp/arbor-learning-live.js
