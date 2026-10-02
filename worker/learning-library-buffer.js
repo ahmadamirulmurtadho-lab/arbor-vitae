@@ -7,7 +7,7 @@ const BUFFER_PREFIX="__learning/library/ephemeral-buffer/v1/";
 const BUFFER_SESSION_PREFIX="__learning/library/ephemeral-buffer-control/v1/sessions/";
 
 export const LIBRARY_EPHEMERAL_BUFFER_VERSION="arbor-vitae.library-buffer.v1";
-export const LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES=8*MIB;
+export const LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES=16*MIB;
 export const LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES=100*MIB;
 export const LIBRARY_EPHEMERAL_BUFFER_TTL_MS=60*60*1000;
 export const LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS=5*60*1000;
