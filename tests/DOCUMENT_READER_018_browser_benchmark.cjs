@@ -106,6 +106,26 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     assert.ok(result.text_pdf.render_cache.entries<=3,"online render cache must remain bounded");
     assert.ok(result.text_pdf.render_cache.pixels<=20_000_000,"render cache pixel budget must remain bounded");
 
+    await page.evaluate(()=>{
+      const form=document.getElementById("learningDocumentSearchForm"),input=document.getElementById("learningDocumentSearchInput");
+      form?.classList.remove("hidden");
+      if(input)input.value="Proteinuria";
+      form?.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    });
+    await page.waitForFunction(()=>{
+      const state=window.ArborDocumentReader?.getState?.();
+      return Number(state?.searchHighlightRects||0)>0&&/Proteinuria edema hypoalbuminemia hyperlipidemia/i.test(String(state?.searchEvidence||""));
+    },{timeout:30000});
+    result.text_pdf.search_highlight=await page.evaluate(()=>({
+      page:window.ArborDocumentReader.getState().searchHighlightPage,
+      rects:window.ArborDocumentReader.getState().searchHighlightRects,
+      evidence:window.ArborDocumentReader.getState().searchEvidence,
+      status:document.getElementById("learningDocumentSearchResult")?.textContent||""
+    }));
+    assert.ok(result.text_pdf.search_highlight.rects>0,"search evidence must paint at least one highlight rectangle");
+    assert.match(result.text_pdf.search_highlight.status,/kalimat disorot/i);
+    assert.match(result.text_pdf.search_highlight.evidence,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
+
     const zoomSnapshot=async()=>page.evaluate(()=>{
       const stage=document.getElementById("learningDocumentStage"),canvas=document.getElementById("learningDocumentCanvas");
       const sr=stage.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
