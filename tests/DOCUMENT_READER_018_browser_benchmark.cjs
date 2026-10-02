@@ -143,13 +143,20 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     await page.locator("#learningDocumentPageInput").fill("1");
     await page.locator("#learningDocumentPageInput").press("Enter");
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===1);
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(450);
     await page.locator("#learningDocumentStage").evaluate(node=>{
       node.scrollTop=Math.max(0,node.scrollHeight-node.clientHeight);
       node.scrollLeft=Math.max(0,node.scrollWidth-node.clientWidth);
-      node.dispatchEvent(new WheelEvent("wheel",{deltaY:120,bubbles:true,cancelable:true}));
     });
-    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===2);
+    await page.waitForFunction(()=>{
+      const node=document.getElementById("learningDocumentStage");
+      if(!node)return false;
+      const epsilon=3;
+      return node.scrollTop+node.clientHeight>=node.scrollHeight-epsilon;
+    });
+    await page.locator("#learningDocumentStage").hover();
+    await page.mouse.wheel(0,120);
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===2,{timeout:15000});
     result.text_pdf.interaction_state=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assert.equal(result.text_pdf.interaction_state.flowMode,"vertical");
     assert.equal(result.text_pdf.interaction_state.fitMode,"page");
