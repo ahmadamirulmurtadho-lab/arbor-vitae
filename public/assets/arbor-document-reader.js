@@ -184,7 +184,7 @@ function startLibraryWarmSession(bookId,totalBytes){
       const next=Number(state.next_offset)||0;
       if(next<=offset)break;
       offset=next;
-      await new Promise(resolve=>setTimeout(resolve,250));
+      await new Promise(resolve=>setTimeout(resolve,900));
     }
   })();
 }
