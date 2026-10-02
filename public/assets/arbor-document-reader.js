@@ -290,8 +290,8 @@ function renderDpr(cssViewport){
 function updateCurrentPageUi(){
   const pageInput=el("learningDocumentPageInput");
   if(pageInput){
-    pageInput.value=String(pageNumber);
     pageInput.max=String(pdfDoc?.numPages||1);
+    if(document.activeElement!==pageInput)pageInput.value=String(pageNumber);
   }
   if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+Number(pdfDoc?.numPages||0);
   if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(zoom*100)+"%";
