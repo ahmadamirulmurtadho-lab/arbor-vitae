@@ -6,6 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
+assert.match(reader,/const VERSION="arbor-document-reader-028d";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-028d&amp;library=003/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -25,6 +27,11 @@ const readerLibraryOpen=reader.slice(reader.indexOf("async function openLibraryB
 assert.match(readerLibraryOpen,/requestLearningLibraryContentInfo/);
 assert.match(readerLibraryOpen,/contentInfo\?\.fullBufferAllowed/);
 assert.match(readerLibraryOpen,/LIBRARY_FULL_BUFFER_FORBIDDEN/);
+assert.match(readerLibraryOpen,/attempt<=2/);
+assert.match(readerLibraryOpen,/pdfjs\(\{retry:true\}\)/);
+assert.match(readerLibraryOpen,/LIBRARY_STREAM_RETRY_EXHAUSTED/);
+assert.match(readerLibraryOpen,/Streaming buku terputus\. Mencoba menyambungkan ulang sekali/);
+assert.doesNotMatch(readerLibraryOpen,/rangeChunkSize:(?!65536)/);
 assert.doesNotMatch(reader.slice(reader.indexOf("async function openLibraryBook"),reader.indexOf("async function extract")),/iframe|drive\.google|usercontent|createElement\("canvas"\)/i);
 for(const control of ["PrevPage","NextPage","PageInput","PageCount","ZoomIn","ZoomOut","FitMode","FlowMode","SidebarToggle","OutlineTab","PagesTab","ExtractText","OcrPage","Download","Fullscreen"]){
   assert.ok(html.includes(`id="learningDocument${control}"`),`missing canonical ${control}`);
