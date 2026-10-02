@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-028d";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-028d&amp;library=003/);
+assert.match(reader,/const VERSION="arbor-document-reader-028e";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-028e&amp;library=003/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
 assert.match(reader,/openLibraryBook,/);
