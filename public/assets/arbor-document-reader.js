@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-031a";
+const VERSION="arbor-document-reader-031b";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -66,6 +66,7 @@ let libraryShell=false;
 let shellBackground=[];
 let shellBodyOverflow='';
 let searchSerial=0;
+let searchHighlight=null;
 
 function status(text,kind=""){
   const node=el("learningDocumentStatus");
@@ -311,6 +312,8 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0}={}){
     pixels:staging.width*staging.height,
     bitmap,
     canvas:bitmap?null:staging,
+    renderViewportTransform:Array.from(renderViewport.transform||[]),
+    renderViewportScale:Number(renderViewport.scale||0)||1,
     usedAt:performance.now()
   };
   if(bitmap){staging.width=1;staging.height=1;}
@@ -318,6 +321,122 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0}={}){
   pageRenderCachePixels+=entry.pixels;
   prunePageRenderCache(Number(pageNumber)||pageNo);
   return entry;
+}
+
+function multiplyPdfTransform(a,b){
+  if(!Array.isArray(a)||a.length<6||!Array.isArray(b)||b.length<6)return null;
+  return [
+    a[0]*b[0]+a[2]*b[1],
+    a[1]*b[0]+a[3]*b[1],
+    a[0]*b[2]+a[2]*b[3],
+    a[1]*b[2]+a[3]*b[3],
+    a[0]*b[4]+a[2]*b[5]+a[4],
+    a[1]*b[4]+a[3]*b[5]+a[5]
+  ];
+}
+
+function buildSearchEvidence(textContent,query){
+  const items=Array.isArray(textContent?.items)?textContent.items:[];
+  let full="",cursor=0;
+  const spans=[];
+  items.forEach((item,index)=>{
+    const value=String(item?.str||"");
+    if(full){full+=" ";cursor+=1;}
+    const start=cursor;
+    full+=value;
+    cursor+=value.length;
+    spans.push({index,start,end:cursor,item});
+  });
+  const normalized=full.toLocaleLowerCase("id"),needle=String(query||"").trim().toLocaleLowerCase("id");
+  const matchStart=needle?normalized.indexOf(needle):-1;
+  if(matchStart<0)return null;
+  const matchEnd=matchStart+needle.length;
+  let sentenceStart=0,sentenceEnd=full.length;
+  for(let i=matchStart-1;i>=0;i--){if(/[.!?]/.test(full[i])){sentenceStart=i+1;break;}}
+  for(let i=matchEnd;i<full.length;i++){if(/[.!?]/.test(full[i])){sentenceEnd=i+1;break;}}
+  let selected=spans.filter(span=>span.end>sentenceStart&&span.start<sentenceEnd);
+  if(selected.length>48){
+    const hits=spans.filter(span=>span.end>matchStart&&span.start<matchEnd);
+    const first=Math.max(0,(hits[0]?.index??0)-10),last=Math.min(spans.length-1,(hits.at(-1)?.index??first)+18);
+    selected=spans.filter(span=>span.index>=first&&span.index<=last);
+  }
+  return {
+    text:full.slice(sentenceStart,sentenceEnd).replace(/\s+/g," ").trim().slice(0,420),
+    items:selected.map(span=>({
+      str:String(span.item?.str||""),
+      width:Number(span.item?.width||0)||0,
+      height:Number(span.item?.height||0)||0,
+      transform:Array.from(span.item?.transform||[])
+    }))
+  };
+}
+
+function mergeSearchRects(rects){
+  const ordered=rects.filter(rect=>rect.w>1&&rect.h>1).sort((a,b)=>a.y-b.y||a.x-b.x),merged=[];
+  for(const rect of ordered){
+    const last=merged.at(-1);
+    const sameLine=last&&Math.abs((last.y+last.h/2)-(rect.y+rect.h/2))<=Math.max(last.h,rect.h)*.58;
+    const close=sameLine&&rect.x<=last.x+last.w+Math.max(10,Math.min(last.h,rect.h)*.9);
+    if(close){
+      const right=Math.max(last.x+last.w,rect.x+rect.w),bottom=Math.max(last.y+last.h,rect.y+rect.h);
+      last.x=Math.min(last.x,rect.x);last.y=Math.min(last.y,rect.y);last.w=right-last.x;last.h=bottom-last.y;
+    }else merged.push({...rect});
+  }
+  return merged;
+}
+
+function paintSearchHighlight(entry,context){
+  const target=searchHighlight;
+  if(!target||Number(target.page)!==Number(entry?.pageNumber)||!Array.isArray(target.items)||!target.items.length)return;
+  const viewportTransform=entry.renderViewportTransform,scale=Number(entry.renderViewportScale||1)||1;
+  const rects=[];
+  for(const item of target.items){
+    const tx=multiplyPdfTransform(viewportTransform,item.transform);
+    if(!tx)continue;
+    const h=Math.max(4,Math.hypot(tx[2],tx[3]));
+    let w=Math.abs(Number(item.width||0)*scale);
+    if(!Number.isFinite(w)||w<2)w=Math.max(6,Math.hypot(tx[0],tx[1])*Math.max(1,String(item.str||"").length*.45));
+    const x=tx[4],y=tx[5]-h;
+    if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+    rects.push({x:Math.max(0,x-2),y:Math.max(0,y-1),w:Math.min(entry.pixelWidth-x+2,w+4),h:Math.min(entry.pixelHeight-y+1,h+2)});
+  }
+  const merged=mergeSearchRects(rects);
+  if(!merged.length)return;
+  context.save();
+  context.fillStyle="rgba(255,216,38,.38)";
+  context.globalCompositeOperation="multiply";
+  for(const rect of merged){
+    if(typeof context.roundRect==="function"){context.beginPath();context.roundRect(rect.x,rect.y,rect.w,rect.h,Math.min(4,rect.h/4));context.fill();}
+    else context.fillRect(rect.x,rect.y,rect.w,rect.h);
+  }
+  context.restore();
+  const ratioX=entry.cssWidth/Math.max(1,entry.pixelWidth),ratioY=entry.cssHeight/Math.max(1,entry.pixelHeight);
+  const left=Math.min(...merged.map(rect=>rect.x))*ratioX,top=Math.min(...merged.map(rect=>rect.y))*ratioY;
+  const right=Math.max(...merged.map(rect=>rect.x+rect.w))*ratioX,bottom=Math.max(...merged.map(rect=>rect.y+rect.h))*ratioY;
+  target.cssBounds={x:left,y:top,w:right-left,h:bottom-top};
+  target.rectCount=merged.length;
+}
+
+function scrollSearchHighlightIntoView(){
+  const target=searchHighlight,stage=el("learningDocumentStage"),canvas=el("learningDocumentCanvas"),bounds=target?.cssBounds;
+  if(!target?.autoScroll||Number(target.page)!==Number(pageNumber)||!stage||!canvas||!bounds)return;
+  const sr=stage.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
+  const contentLeft=stage.scrollLeft+(cr.left-sr.left),contentTop=stage.scrollTop+(cr.top-sr.top);
+  const maxX=Math.max(0,stage.scrollWidth-stage.clientWidth),maxY=Math.max(0,stage.scrollHeight-stage.clientHeight);
+  stage.scrollLeft=Math.round(Math.max(0,Math.min(maxX,contentLeft+bounds.x+bounds.w/2-stage.clientWidth/2)));
+  stage.scrollTop=Math.round(Math.max(0,Math.min(maxY,contentTop+bounds.y+bounds.h/2-stage.clientHeight/2)));
+  target.autoScroll=false;
+}
+
+function repaintCurrentPageWithoutSearchHighlight(){
+  const current=[...pageRenderCache.values()].filter(entry=>Number(entry.pageNumber)===Number(pageNumber)).sort((a,b)=>Number(b.usedAt||0)-Number(a.usedAt||0))[0];
+  if(current)paintPageRenderEntry(current);
+}
+
+function clearSearchHighlight({repaint=false}={}){
+  const hadCurrent=Number(searchHighlight?.page)===Number(pageNumber);
+  searchHighlight=null;
+  if(repaint&&hadCurrent)repaintCurrentPageWithoutSearchHighlight();
 }
 
 function paintPageRenderEntry(entry){
@@ -330,6 +449,7 @@ function paintPageRenderEntry(entry){
   canvas.style.height=entry.cssHeight+"px";
   canvas.style.removeProperty("transform");
   context.drawImage(entry.bitmap||entry.canvas,0,0,entry.pixelWidth,entry.pixelHeight);
+  paintSearchHighlight(entry,context);
   canvas.hidden=false;
   el("learningDocumentFrame").hidden=true;
   el("learningDocumentPlaceholder").hidden=true;
@@ -514,6 +634,7 @@ async function cancelLibraryOffline(){
 
 function reset(){
   searchSerial++;
+  searchHighlight=null;
   stopLibraryWarmSession();
   clearPageRenderCache();
   libraryCurrentBookId="";
@@ -561,6 +682,7 @@ function reset(){
   if(el("learningDocumentOfflineProgress"))el("learningDocumentOfflineProgress").textContent="";
   el("learningDocumentTextPanel")?.classList.add("hidden");
   if(el("learningDocumentTextOutput"))el("learningDocumentTextOutput").textContent="";
+  if(el("learningDocumentSearchResult"))el("learningDocumentSearchResult").textContent="";
   el("learningDocumentSidebar")?.classList.add("hidden");
   el("learningDocumentSidebarToggle")?.setAttribute("aria-expanded","false");
 }
@@ -691,6 +813,7 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
         stage.scrollLeft=0;
       }
     }
+    scrollSearchHighlightIntoView();
   });
   status("Halaman "+pageNumber+" dari "+pdfDoc.numPages+" siap.");
   scheduleLibraryReadAhead(pageNumber);
@@ -1446,9 +1569,10 @@ function close(){
 
 async function searchBook(event){
   event.preventDefault();
-  const query=String(el('learningDocumentSearchInput')?.value||'').trim().toLocaleLowerCase('id');
+  const query=String(el('learningDocumentSearchInput')?.value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
   const output=el('learningDocumentSearchResult'),doc=pdfDoc,token=++searchSerial;
   if(!query||!doc){output.textContent='Masukkan kata pencarian setelah buku terbuka.';return;}
+  clearSearchHighlight({repaint:true});
   output.textContent='Mencari...';
   const start=pageNumber;
   try{
@@ -1457,8 +1581,13 @@ async function searchBook(event){
       const number=(start+offset-1)%doc.numPages+1;
       const page=await doc.getPage(number),text=await page.getTextContent();
       if(token!==searchSerial||pdfDoc!==doc)return;
-      if(text.items.map(item=>item.str||'').join(' ').toLocaleLowerCase('id').includes(query)){
-        await render(number);output.textContent='Ditemukan pada halaman '+number;return;
+      const evidence=buildSearchEvidence(text,query);
+      if(evidence){
+        searchHighlight={page:number,query,evidence:evidence.text,items:evidence.items,rectCount:0,cssBounds:null,autoScroll:true};
+        await render(number);
+        if(token!==searchSerial||pdfDoc!==doc)return;
+        output.textContent='Ditemukan pada halaman '+number+' · kalimat disorot';
+        return;
       }
       await new Promise(resolve=>setTimeout(resolve,0));
     }
@@ -1497,6 +1626,11 @@ function init(){
     if(expanded)el('learningDocumentSearchInput')?.focus();else searchSerial++;
   });
   el('learningDocumentSearchForm')?.addEventListener('submit',event=>void searchBook(event));
+  el('learningDocumentSearchInput')?.addEventListener('input',()=>{
+    searchSerial++;
+    clearSearchHighlight({repaint:true});
+    if(el('learningDocumentSearchResult'))el('learningDocumentSearchResult').textContent='';
+  });
   el("learningDocumentFullscreen")?.addEventListener("click",()=>void toggleFullscreen());
   el("learningDocumentSidebarToggle")?.addEventListener("click",()=>toggleSidebar());
   el("learningDocumentSidebarClose")?.addEventListener("click",()=>toggleSidebar(false));
@@ -1608,7 +1742,10 @@ window.ArborDocumentReader=Object.freeze({
     pdfLoaded:Boolean(pdfDoc),
     renderCacheEntries:pageRenderCache.size,
     renderCachePages:[...pageRenderCache.values()].map(entry=>entry.pageNumber).sort((a,b)=>a-b),
-    renderCachePixels:pageRenderCachePixels
+    renderCachePixels:pageRenderCachePixels,
+    searchHighlightPage:Number(searchHighlight?.page||0),
+    searchHighlightRects:Number(searchHighlight?.rectCount||0),
+    searchEvidence:String(searchHighlight?.evidence||"")
   })
 });
 })();
