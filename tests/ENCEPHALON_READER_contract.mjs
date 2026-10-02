@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-031a";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-031a&amp;library=006/);
+assert.match(reader,/const VERSION="arbor-document-reader-031b";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-031b&amp;library=007/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId,book\|\|\{\}\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -89,3 +89,10 @@ assert.match(reader,/context\.drawImage\(entry\.bitmap\|\|entry\.canvas/);
 assert.match(reader,/sourceMode==="library-offline"\?\[1,-1,2,-2\]:\[1,-1\]/);
 assert.match(reader,/scheduleAdjacentPagePreRender/);
 assert.match(reader,/renderCachePages:/);
+
+assert.match(reader,/function buildSearchEvidence/);
+assert.match(reader,/function paintSearchHighlight/);
+assert.match(reader,/rgba\(255,216,38,.38\)/);
+assert.match(reader,/kalimat disorot/);
+assert.match(reader,/searchHighlightRects:/);
+assert.match(reader,/scrollSearchHighlightIntoView/);
