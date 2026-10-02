@@ -164,13 +164,15 @@ function stopLibraryWarmSession({notifyServer=true}={}){
 }
 
 function startLibraryWarmSession(bookId,totalBytes){
-  if(!(Number(totalBytes)>=LIBRARY_CLOUDFLARE_WARM_MIN_BYTES))return;
+  if(!(Number(totalBytes)>=LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES))return;
   const warm=window.ACMS_APP_BRIDGE?.requestLearningLibraryWarm;
   if(typeof warm!=="function")return;
   libraryActiveBookId=String(bookId||"");libraryContentBytes=Number(totalBytes)||0;
   const token=++libraryWarmSerial;
   const alive=()=>token===libraryWarmSerial&&libraryActiveBookId===bookId&&sourceMode==="library-pdfjs";
+  void warm(bookId,{action:"touch"}).catch(()=>{});
   libraryWarmHeartbeatTimer=setInterval(()=>{if(alive())void warm(bookId,{action:"touch"}).catch(()=>{});},LIBRARY_WARM_HEARTBEAT_MS);
+  if(Number(totalBytes)<LIBRARY_CLOUDFLARE_WARM_MIN_BYTES)return;
   void (async()=>{
     let offset=0;
     while(alive()){
@@ -631,7 +633,7 @@ async function openLibraryBook(bookId){
     await render(1);
     if(pdfDoc!==loaded)return false;
     status("Buku Encephalon dibuka di Arbor Vitae.");
-    if(libraryContentBytes>=LIBRARY_CLOUDFLARE_WARM_MIN_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
+    if(libraryContentBytes>=LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
     return true;
   }catch{
     if(pdfDoc===loaded){reset();status("Halaman PDF gagal dirender. Coba buka buku kembali.","error");}
