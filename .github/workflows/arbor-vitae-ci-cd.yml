@@ -97,7 +97,8 @@ jobs:
           node --check worker/recovery-auth.js
           node --check public/assets/system-maintainer-payment.js
           node --check public/assets/system-maintainer-learning.js
-          node --check public/assets/arbor-library-offline.js\n          node --check public/assets/arbor-document-reader.js
+          node --check public/assets/arbor-library-offline.js
+          node --check public/assets/arbor-document-reader.js
           node --check worker/learning-library-source.js
           node --check worker/learning-library-buffer.js
           node --check worker/learning-library-cover.js
@@ -131,7 +132,8 @@ jobs:
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB07_RESUME_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB08_BUFFER_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB09_BUDGET_runtime.mjs
-          node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs\n          node tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs
+          node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs
+          node tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
@@ -253,7 +255,8 @@ jobs:
           grep -q 'arbor-learning-dashboard.css?v=encephalon-general-library-stage1' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-028c' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-029a' /tmp/arbor-vitae-live.html
-          grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html\n          grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
+          grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonBookFile' /tmp/arbor-vitae-live.html
@@ -263,7 +266,11 @@ jobs:
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-028c" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-offline.js?v=offline-books-001" -o /tmp/arbor-library-offline-live.js\n          grep -q "arbor-library-offline-001" /tmp/arbor-library-offline-live.js\n          grep -q "PDFDataRangeTransport" /tmp/arbor-library-offline-live.js\n          node --check /tmp/arbor-library-offline-live.js\n          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-029a" -o /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-offline.js?v=offline-books-001" -o /tmp/arbor-library-offline-live.js
+          grep -q "arbor-library-offline-001" /tmp/arbor-library-offline-live.js
+          grep -q "PDFDataRangeTransport" /tmp/arbor-library-offline-live.js
+          node --check /tmp/arbor-library-offline-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-029a" -o /tmp/arbor-document-reader-live.js
           grep -q 'arbor-document-reader-029a' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js
