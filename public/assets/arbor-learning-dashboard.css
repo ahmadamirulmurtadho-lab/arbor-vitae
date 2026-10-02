@@ -724,3 +724,18 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   border-color:#116eae!important;
   outline:3px solid rgba(17,110,174,.18)!important;
 }
+
+#learningEncephalonAdminAddBookDialog #learningEncephalonBookUploadProgress{
+  display:block;
+  width:100%;
+  height:12px;
+  margin-block:10px 4px;
+}
+
+#learningEncephalonAdminAddBookDialog #learningEncephalonBookUploadProgress.hidden{
+  display:none;
+}
+
+#learningEncephalonAdminAddBookDialog .settings-actions .button{
+  min-height:44px;
+}
