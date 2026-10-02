@@ -34,7 +34,9 @@ export function extractLibraryDriveFileId(value){
   return DRIVE_ID_RE.test(queryId)?queryId:"";
 }
 
-function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}\nfunction r2BookKey(bookId){return `__learning/library/books/${bookId}/v1.pdf`;}\nfunction cleanStoredLibraryR2Key(value,bookId){const key=String(value||"").trim();return key===r2BookKey(bookId)?key:"";}
+function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}
+function r2BookKey(bookId){return `__learning/library/books/${bookId}/v1.pdf`;}
+function cleanStoredLibraryR2Key(value,bookId){const key=String(value||"").trim();return key===r2BookKey(bookId)?key:"";}
 function sourceAuditKey(){return `__system_maintainer/audit/learning-library/${Date.now()}-source-${crypto.randomUUID()}.json`;}
 
 function driveDownloadUrl(fileId){
