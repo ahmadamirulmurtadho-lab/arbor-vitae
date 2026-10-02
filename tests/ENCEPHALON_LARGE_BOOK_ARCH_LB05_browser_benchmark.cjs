@@ -52,23 +52,20 @@ function sparsePdf(totalBytes){
     prefix=Buffer.concat([prefix,makeObject(id,body)]);
   };
 
-  // Keep the document structure compact at the front so opening the document
-  // itself does not require traversing sparse filler. Only page content streams
-  // are deliberately placed far apart to exercise true random Range access.
+  // Keep the complete 3-page document payload compact at the beginning.
+  // The large logical address space is intentional whitespace before the
+  // canonical xref/trailer at EOF. This isolates the question ARCH-LB05 needs
+  // to answer first: whether PDF.js can open a 100 MiB–1 GiB logical source
+  // via Range without downloading the logical file body.
   appendObject(1,"<< /Type /Catalog /Pages 2 0 R >>");
   appendObject(2,"<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>");
   appendObject(3,pageObject(6));
   appendObject(4,pageObject(7));
   appendObject(5,pageObject(8));
+  appendObject(6,streamObject("ARCH-LB05 PAGE ONE"));
+  appendObject(7,streamObject("ARCH-LB05 PAGE TWO"));
+  appendObject(8,streamObject("ARCH-LB05 PAGE THREE"));
   segments.push({start:0,buffer:prefix});
-
-  function contentSegment(base,id,label){
-    offsets[id]=base;
-    segments.push({start:base,buffer:makeObject(id,streamObject(label))});
-  }
-  contentSegment(align(totalBytes*0.08),6,"ARCH-LB05 PAGE ONE");
-  contentSegment(align(totalBytes*0.50),7,"ARCH-LB05 PAGE TWO");
-  contentSegment(align(totalBytes*0.85),8,"ARCH-LB05 PAGE THREE");
 
   const buildTail=xrefOffset=>Buffer.from([
     "xref",
@@ -90,7 +87,7 @@ function sparsePdf(totalBytes){
     tail=buildTail(xrefOffset);
   }
   assert.equal(xrefOffset+tail.length,totalBytes,"xref/EOF tail must terminate at logical EOF");
-  assert.ok(xrefOffset>align(totalBytes*0.85)+CHUNK,"xref tail must not overlap page fixture");
+  assert.ok(xrefOffset>prefix.length+CHUNK,"logical sparse region must remain large");
   assert.ok(tail.length<1024,"xref tail must remain inside the final 1 KiB");
   segments.push({start:xrefOffset,buffer:tail});
   segments.sort((a,b)=>a.start-b.start);
