@@ -275,7 +275,27 @@ jobs:
           node --check /tmp/pdf.min.mjs
           node --check /tmp/pdf.worker.min.mjs
           node --check /tmp/arbor-document-reader-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/app.js?learning=018" -o /tmp/arbor-learning-live.js
+          APP_SRC="$(python - <<'PY'
+from html.parser import HTMLParser
+class P(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.src=""
+    def handle_starttag(self, tag, attrs):
+        if tag != "script" or self.src:
+            return
+        data=dict(attrs)
+        src=data.get("src","")
+        if "assets/app.js" in src:
+            self.src=src
+p=P()
+with open("/tmp/arbor-vitae-live.html", "r", encoding="utf-8") as fh:
+    p.feed(fh.read())
+if not p.src:
+    raise SystemExit("production app.js script src not found")
+print(p.src.replace("./","",1))
+PY
+)"
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}${APP_SRC}" -o /tmp/arbor-learning-live.js
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
           grep -q 'learningBlockPreferenceKey' /tmp/arbor-learning-live.js
           grep -q 'openLearningCompanion' /tmp/arbor-learning-live.js
