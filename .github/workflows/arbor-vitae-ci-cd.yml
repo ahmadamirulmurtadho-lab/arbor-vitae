@@ -261,8 +261,8 @@ jobs:
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
           grep -q 'arbor-learning-dashboard.css?v=desktop-library-001' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.css?v=document-reader-031c' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.js?v=document-reader-031c' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.css?v=document-reader-031d' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.js?v=document-reader-031d' /tmp/arbor-vitae-live.html
           grep -q 'library=007' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
@@ -280,14 +280,14 @@ jobs:
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-031c" -o /tmp/arbor-document-reader-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-031d" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-offline.js?v=offline-books-001" -o /tmp/arbor-library-offline-live.js
           grep -q "arbor-library-offline-001" /tmp/arbor-library-offline-live.js
           grep -q "PDFDataRangeTransport" /tmp/arbor-library-offline-live.js
           node --check /tmp/arbor-library-offline-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-031c" -o /tmp/arbor-document-reader-live.js
-          grep -q 'arbor-document-reader-031c' /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-031d" -o /tmp/arbor-document-reader-live.js
+          grep -q 'arbor-document-reader-031d' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js
           grep -q 'learningDocumentFullscreen' /tmp/arbor-vitae-live.html
@@ -301,6 +301,8 @@ jobs:
           grep -q 'paintPageRenderEntry' /tmp/arbor-document-reader-live.js
           grep -q 'buildSearchEvidence' /tmp/arbor-document-reader-live.js
           grep -q 'paintSearchHighlight' /tmp/arbor-document-reader-live.js
+          grep -q 'damerauLevenshtein' /tmp/arbor-document-reader-live.js
+          grep -q 'typo dinormalisasi' /tmp/arbor-document-reader-live.js
           grep -q 'rgba(255,226,64,.46)' /tmp/arbor-document-reader-live.js
           grep -q 'kalimat disorot' /tmp/arbor-document-reader-live.js
           grep -q '/assets/vendor/pdfjs/pdf.min.mjs' /tmp/arbor-document-reader-live.js

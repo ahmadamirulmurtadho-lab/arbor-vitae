@@ -36,7 +36,7 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
   try{
     const generator=await browser.newPage({viewport:{width:1200,height:1600}});
     const textPdf=path.join(out,"document-reader-018-text-fixture.pdf");
-    await generator.setContent("<!doctype html><html><head><style>body{margin:0;font-family:Arial,sans-serif}.page{box-sizing:border-box;min-height:1080px;padding:64px;page-break-after:always}.page:last-child{page-break-after:auto}</style></head><body><section class='page'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Arbor Vitae native text extraction fixture.</p></section><section class='page'><h1>Reader interaction page two</h1><p>Vertical wheel navigation fixture.</p></section><section class='page'><h1>Reader interaction page three</h1><p>Page jump and flow mode fixture.</p></section></body></html>");
+    await generator.setContent("<!doctype html><html><head><style>body{margin:0;font-family:Arial,sans-serif}.page{box-sizing:border-box;min-height:1080px;padding:64px;page-break-after:always}.page:last-child{page-break-after:auto}</style></head><body><section class='page'><h1>Nephrotic syndrome benchmark</h1><p>Proteinuria edema hypoalbuminemia hyperlipidemia.</p><p>Pediatri onkologi feminina neurologi.</p><p>Arbor Vitae native text extraction fixture.</p></section><section class='page'><h1>Reader interaction page two</h1><p>Vertical wheel navigation fixture.</p></section><section class='page'><h1>Reader interaction page three</h1><p>Page jump and flow mode fixture.</p></section></body></html>");
     await generator.pdf({path:textPdf,format:"A4",printBackground:true});
 
     const scanPdf=path.join(out,"document-reader-018-scan-fixture.pdf");
@@ -106,24 +106,49 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     assert.ok(result.text_pdf.render_cache.entries<=3,"online render cache must remain bounded");
     assert.ok(result.text_pdf.render_cache.pixels<=20_000_000,"render cache pixel budget must remain bounded");
 
-    await page.evaluate(()=>{
-      const form=document.getElementById("learningDocumentSearchForm"),input=document.getElementById("learningDocumentSearchInput");
-      form?.classList.remove("hidden");
-      if(input)input.value="Proteinuria";
-      form?.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
-    });
-    await page.waitForFunction(()=>{
-      const state=window.ArborDocumentReader?.getState?.();
-      return Number(state?.searchHighlightRects||0)>0&&/Proteinuria edema hypoalbuminemia hyperlipidemia/i.test(String(state?.searchEvidence||""));
-    },{timeout:30000});
-    result.text_pdf.search_highlight=await page.evaluate(()=>({
-      page:window.ArborDocumentReader.getState().searchHighlightPage,
-      rects:window.ArborDocumentReader.getState().searchHighlightRects,
-      evidence:window.ArborDocumentReader.getState().searchEvidence,
-      status:document.getElementById("learningDocumentSearchResult")?.textContent||""
-    }));
-    assert.ok(result.text_pdf.search_highlight.rects>0,"search evidence must paint at least one highlight rectangle");
-    assert.match(result.text_pdf.search_highlight.status,/kalimat disorot/i);
+    const searchCase=async(query,expected)=>{
+      await page.evaluate(({query})=>{
+        const form=document.getElementById("learningDocumentSearchForm"),input=document.getElementById("learningDocumentSearchInput");
+        form?.classList.remove("hidden");
+        if(input){
+          input.value=query;
+          input.dispatchEvent(new Event("input",{bubbles:true}));
+        }
+        form?.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+      },{query});
+      await page.waitForFunction(({expected})=>{
+        const state=window.ArborDocumentReader?.getState?.();
+        return state?.searchMatchType==="fuzzy"
+          &&Number(state?.searchHighlightRects||0)>0
+          &&String(state?.searchMatchedText||"").toLocaleLowerCase("id")===expected.toLocaleLowerCase("id");
+      },{expected},{timeout:30000});
+      return page.evaluate(()=>({
+        page:window.ArborDocumentReader.getState().searchHighlightPage,
+        rects:window.ArborDocumentReader.getState().searchHighlightRects,
+        evidence:window.ArborDocumentReader.getState().searchEvidence,
+        matchedText:window.ArborDocumentReader.getState().searchMatchedText,
+        matchType:window.ArborDocumentReader.getState().searchMatchType,
+        editDistance:window.ArborDocumentReader.getState().searchEditDistance,
+        status:document.getElementById("learningDocumentSearchResult")?.textContent||""
+      }));
+    };
+    result.text_pdf.typo_search=[];
+    for(const [query,expected] of [
+      ["Proteinuroa","Proteinuria"],
+      ["pediatro","Pediatri"],
+      ["onkologia","onkologi"],
+      ["feminini","feminina"],
+      ["neuorlogi","neurologi"]
+    ]){
+      const found=await searchCase(query,expected);
+      result.text_pdf.typo_search.push({query,expected,...found});
+      assert.equal(found.matchType,"fuzzy","typo search must use fuzzy fallback");
+      assert.equal(found.matchedText.toLocaleLowerCase("id"),expected.toLocaleLowerCase("id"),"typo search must resolve to the original PDF word");
+      assert.equal(found.rects,1,"single-word typo search must highlight only the identified word");
+      assert.ok(found.editDistance>=1,"typo match must record a non-zero edit distance");
+      assert.match(found.status,/typo dinormalisasi · kata disorot/i);
+    }
+    result.text_pdf.search_highlight=result.text_pdf.typo_search[0];
     assert.match(result.text_pdf.search_highlight.evidence,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
 
     const zoomSnapshot=async()=>page.evaluate(()=>{

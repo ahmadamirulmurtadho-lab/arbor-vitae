@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-031c";
+const VERSION="arbor-document-reader-031d";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -335,40 +335,183 @@ function multiplyPdfTransform(a,b){
   ];
 }
 
-function buildSearchEvidence(textContent,query){
+function normalizeSearchToken(value){
+  return String(value||"")
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu,"")
+    .toLocaleLowerCase("id")
+    .replace(/[^\p{L}\p{N}]+/gu,"");
+}
+
+function searchQueryTokens(value){
+  return String(value||"")
+    .match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)
+    ?.map(normalizeSearchToken)
+    .filter(Boolean)||[];
+}
+
+function allowedTypoEdits(length){
+  const size=Math.max(0,Number(length)||0);
+  if(size<=3)return 0;
+  if(size<=5)return 1;
+  if(size<=8)return 2;
+  if(size<=12)return 3;
+  return 4;
+}
+
+function damerauLevenshtein(a,b,limit=Infinity){
+  const left=String(a||""),right=String(b||"");
+  if(left===right)return 0;
+  if(!left.length)return right.length;
+  if(!right.length)return left.length;
+  if(Math.abs(left.length-right.length)>limit)return limit+1;
+  let prevPrev=null,prev=Array.from({length:right.length+1},(_,index)=>index);
+  for(let i=1;i<=left.length;i++){
+    const current=[i],rowMin=current[0];
+    let min=rowMin;
+    for(let j=1;j<=right.length;j++){
+      const cost=left[i-1]===right[j-1]?0:1;
+      let value=Math.min(
+        current[j-1]+1,
+        prev[j]+1,
+        prev[j-1]+cost
+      );
+      if(prevPrev&&i>1&&j>1&&left[i-1]===right[j-2]&&left[i-2]===right[j-1]){
+        value=Math.min(value,prevPrev[j-2]+1);
+      }
+      current[j]=value;
+      if(value<min)min=value;
+    }
+    if(min>limit)return limit+1;
+    prevPrev=prev;
+    prev=current;
+  }
+  return prev[right.length];
+}
+
+function buildSearchWordIndex(textContent){
   const items=Array.isArray(textContent?.items)?textContent.items:[];
   let full="",cursor=0;
-  const spans=[];
+  const words=[];
   items.forEach((item,index)=>{
     const value=String(item?.str||"");
     if(full){full+=" ";cursor+=1;}
-    const start=cursor;
+    const itemStart=cursor;
     full+=value;
     cursor+=value.length;
-    spans.push({index,start,end:cursor,item});
+    for(const match of value.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)){
+      const raw=String(match[0]||"");
+      const start=Number(match.index)||0,end=start+raw.length,normalized=normalizeSearchToken(raw);
+      if(!normalized)continue;
+      words.push({
+        raw,normalized,item,index,
+        start,end,
+        globalStart:itemStart+start,
+        globalEnd:itemStart+end
+      });
+    }
   });
-  const normalized=full.toLocaleLowerCase("id"),needle=String(query||"").trim().toLocaleLowerCase("id");
-  const matchStart=needle?normalized.indexOf(needle):-1;
-  if(matchStart<0)return null;
-  const matchEnd=matchStart+needle.length;
+  return {full,words};
+}
+
+function searchSentenceEvidence(full,start,end){
   let sentenceStart=0,sentenceEnd=full.length;
-  for(let i=matchStart-1;i>=0;i--){if(/[.!?]/.test(full[i])){sentenceStart=i+1;break;}}
-  for(let i=matchEnd;i<full.length;i++){if(/[.!?]/.test(full[i])){sentenceEnd=i+1;break;}}
-  let selected=spans.filter(span=>span.end>sentenceStart&&span.start<sentenceEnd);
-  if(selected.length>48){
-    const hits=spans.filter(span=>span.end>matchStart&&span.start<matchEnd);
-    const first=Math.max(0,(hits[0]?.index??0)-10),last=Math.min(spans.length-1,(hits.at(-1)?.index??first)+18);
-    selected=spans.filter(span=>span.index>=first&&span.index<=last);
-  }
+  for(let i=Math.max(0,start-1);i>=0;i--){if(/[.!?]/.test(full[i])){sentenceStart=i+1;break;}}
+  for(let i=Math.max(start,end);i<full.length;i++){if(/[.!?]/.test(full[i])){sentenceEnd=i+1;break;}}
+  return full.slice(sentenceStart,sentenceEnd).replace(/\s+/g," ").trim().slice(0,420);
+}
+
+function searchHighlightWord(word){
+  const source=String(word?.item?.str||"");
   return {
-    text:full.slice(sentenceStart,sentenceEnd).replace(/\s+/g," ").trim().slice(0,420),
-    items:selected.map(span=>({
-      str:String(span.item?.str||""),
-      width:Number(span.item?.width||0)||0,
-      height:Number(span.item?.height||0)||0,
-      transform:Array.from(span.item?.transform||[])
-    }))
+    str:String(word?.raw||""),
+    sourceLength:Math.max(1,source.length),
+    fragmentStart:Math.max(0,Number(word?.start)||0),
+    fragmentEnd:Math.max(0,Number(word?.end)||0),
+    width:Number(word?.item?.width||0)||0,
+    height:Number(word?.item?.height||0)||0,
+    transform:Array.from(word?.item?.transform||[])
   };
+}
+
+function compareFuzzyEvidence(a,b){
+  if(!a)return 1;
+  if(!b)return -1;
+  if(a.distance!==b.distance)return a.distance-b.distance;
+  if(a.maxDistance!==b.maxDistance)return a.maxDistance-b.maxDistance;
+  return Number(a.wordIndex||0)-Number(b.wordIndex||0);
+}
+
+function buildSearchEvidence(textContent,query){
+  const {full,words}=buildSearchWordIndex(textContent);
+  const needle=String(query||"").trim().replace(/\s+/g," ");
+  if(!needle||!words.length)return null;
+  const lower=full.toLocaleLowerCase("id"),rawNeedle=needle.toLocaleLowerCase("id");
+  const rawStart=lower.indexOf(rawNeedle);
+  if(rawStart>=0){
+    const rawEnd=rawStart+rawNeedle.length;
+    const matched=words.filter(word=>word.globalEnd>rawStart&&word.globalStart<rawEnd);
+    if(matched.length){
+      return {
+        text:searchSentenceEvidence(full,rawStart,rawEnd),
+        items:matched.map(searchHighlightWord),
+        matchType:"exact",
+        matchedText:matched.map(word=>word.raw).join(" "),
+        distance:0,
+        maxDistance:0,
+        wordIndex:matched[0]?.index||0
+      };
+    }
+  }
+
+  const queryTokens=searchQueryTokens(needle);
+  if(!queryTokens.length)return null;
+  for(let start=0;start<=words.length-queryTokens.length;start++){
+    let exact=true;
+    for(let offset=0;offset<queryTokens.length;offset++){
+      if(words[start+offset].normalized!==queryTokens[offset]){exact=false;break;}
+    }
+    if(exact){
+      const matched=words.slice(start,start+queryTokens.length);
+      return {
+        text:searchSentenceEvidence(full,matched[0].globalStart,matched.at(-1).globalEnd),
+        items:matched.map(searchHighlightWord),
+        matchType:"normalized",
+        matchedText:matched.map(word=>word.raw).join(" "),
+        distance:0,
+        maxDistance:0,
+        wordIndex:start
+      };
+    }
+  }
+
+  let best=null;
+  for(let start=0;start<=words.length-queryTokens.length;start++){
+    const matched=words.slice(start,start+queryTokens.length);
+    let totalDistance=0,maxDistance=0,valid=true;
+    for(let offset=0;offset<queryTokens.length;offset++){
+      const expected=queryTokens[offset],actual=matched[offset].normalized;
+      if(expected===actual)continue;
+      const allowance=allowedTypoEdits(expected.length);
+      if(!allowance||Math.abs(expected.length-actual.length)>allowance){valid=false;break;}
+      const distance=damerauLevenshtein(expected,actual,allowance);
+      if(distance>allowance){valid=false;break;}
+      totalDistance+=distance;
+      maxDistance=Math.max(maxDistance,distance);
+    }
+    if(!valid||totalDistance===0)continue;
+    const candidate={
+      text:searchSentenceEvidence(full,matched[0].globalStart,matched.at(-1).globalEnd),
+      items:matched.map(searchHighlightWord),
+      matchType:"fuzzy",
+      matchedText:matched.map(word=>word.raw).join(" "),
+      distance:totalDistance,
+      maxDistance,
+      wordIndex:start
+    };
+    if(!best||compareFuzzyEvidence(candidate,best)<0)best=candidate;
+  }
+  return best;
 }
 
 function mergeSearchRects(rects){
@@ -376,7 +519,7 @@ function mergeSearchRects(rects){
   for(const rect of ordered){
     const last=merged.at(-1);
     const sameLine=last&&Math.abs((last.y+last.h/2)-(rect.y+rect.h/2))<=Math.max(last.h,rect.h)*.58;
-    const close=sameLine&&rect.x<=last.x+last.w+Math.max(10,Math.min(last.h,rect.h)*.9);
+    const close=sameLine&&rect.x<=last.x+last.w+Math.max(1.5,Math.min(last.h,rect.h)*.12);
     if(close){
       const right=Math.max(last.x+last.w,rect.x+rect.w),bottom=Math.max(last.y+last.h,rect.y+rect.h);
       last.x=Math.min(last.x,rect.x);last.y=Math.min(last.y,rect.y);last.w=right-last.x;last.h=bottom-last.y;
@@ -396,7 +539,12 @@ function paintSearchHighlight(entry,context){
     const h=Math.max(4,Math.hypot(tx[2],tx[3]));
     let w=Math.abs(Number(item.width||0)*scale);
     if(!Number.isFinite(w)||w<2)w=Math.max(6,Math.hypot(tx[0],tx[1])*Math.max(1,String(item.str||"").length*.45));
-    const x=tx[4],y=tx[5]-h;
+    const sourceLength=Math.max(1,Number(item.sourceLength)||String(item.str||"").length||1);
+    const startRatio=Math.max(0,Math.min(1,(Number(item.fragmentStart)||0)/sourceLength));
+    const endRatio=Math.max(startRatio,Math.min(1,(Number(item.fragmentEnd)||sourceLength)/sourceLength));
+    const fullWidth=w;
+    const x=tx[4]+fullWidth*startRatio,y=tx[5]-h;
+    w=Math.max(2,fullWidth*Math.max(.01,endRatio-startRatio));
     if(!Number.isFinite(x)||!Number.isFinite(y))continue;
     rects.push({x:Math.max(0,x-2),y:Math.max(0,y-1),w:Math.min(entry.pixelWidth-x+2,w+4),h:Math.min(entry.pixelHeight-y+1,h+2)});
   }
@@ -1590,6 +1738,7 @@ async function searchBook(event){
   clearSearchHighlight({repaint:true});
   output.textContent='Mencari...';
   const start=pageNumber;
+  let bestFuzzy=null;
   try{
     for(let offset=1;offset<=doc.numPages;offset++){
       if(token!==searchSerial||pdfDoc!==doc)return;
@@ -1597,14 +1746,25 @@ async function searchBook(event){
       const page=await doc.getPage(number),text=await page.getTextContent();
       if(token!==searchSerial||pdfDoc!==doc)return;
       const evidence=buildSearchEvidence(text,query);
-      if(evidence){
-        searchHighlight={page:number,query,evidence:evidence.text,items:evidence.items,rectCount:0,cssBounds:null,autoScroll:true};
+      if(evidence&&evidence.matchType!=="fuzzy"){
+        searchHighlight={page:number,query,evidence:evidence.text,items:evidence.items,matchType:evidence.matchType,matchedText:evidence.matchedText,distance:evidence.distance,rectCount:0,cssBounds:null,autoScroll:true};
         await render(number);
         if(token!==searchSerial||pdfDoc!==doc)return;
-        output.textContent='Ditemukan pada halaman '+number+' · kalimat disorot';
+        output.textContent='Ditemukan pada halaman '+number+' · kata disorot';
         return;
       }
+      if(evidence?.matchType==="fuzzy"){
+        const candidate={...evidence,page:number,offset};
+        if(!bestFuzzy||compareFuzzyEvidence(candidate,bestFuzzy)<0)bestFuzzy=candidate;
+      }
       await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    if(bestFuzzy){
+      searchHighlight={page:bestFuzzy.page,query,evidence:bestFuzzy.text,items:bestFuzzy.items,matchType:"fuzzy",matchedText:bestFuzzy.matchedText,distance:bestFuzzy.distance,rectCount:0,cssBounds:null,autoScroll:true};
+      await render(bestFuzzy.page);
+      if(token!==searchSerial||pdfDoc!==doc)return;
+      output.textContent='Ditemukan "'+bestFuzzy.matchedText+'" pada halaman '+bestFuzzy.page+' · typo dinormalisasi · kata disorot';
+      return;
     }
     output.textContent='Tidak ditemukan dalam teks buku.';
   }catch{if(token===searchSerial)output.textContent='Pencarian belum dapat diselesaikan.';}
@@ -1760,7 +1920,10 @@ window.ArborDocumentReader=Object.freeze({
     renderCachePixels:pageRenderCachePixels,
     searchHighlightPage:Number(searchHighlight?.page||0),
     searchHighlightRects:Number(searchHighlight?.rectCount||0),
-    searchEvidence:String(searchHighlight?.evidence||"")
+    searchEvidence:String(searchHighlight?.evidence||""),
+    searchMatchedText:String(searchHighlight?.matchedText||""),
+    searchMatchType:String(searchHighlight?.matchType||""),
+    searchEditDistance:Number(searchHighlight?.distance||0)
   })
 });
 })();
