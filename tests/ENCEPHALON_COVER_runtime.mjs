@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import {validateLibraryCover,readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback,serveLibraryCover,LIBRARY_COVER_MAX_BYTES} from "../worker/learning-library-cover.js";
-import {writeLibrarySource,deleteLibrarySourceForRollback} from "../worker/learning-library-source.js";
+import {cleanLibraryBookId,writeLibrarySource,deleteLibrarySourceForRollback} from "../worker/learning-library-source.js";
 import {cleanDirectAdminBookDraft} from "../worker/learning-library-direct-admin.js";
 
 const images=JSON.parse(readFileSync(new URL("fixtures/library-cover-images.json",import.meta.url)));
@@ -38,7 +38,7 @@ async function submit({cover,dbFailure=false,coverFailure=false,cleanupFailure=f
     put:async(key,value,options)=>{objects.set(key,{value,options});if(coverFailure&&key.includes("/covers/"))throw Object.assign(new Error("private R2 error"),{code:"LIBRARY_STORE_UNAVAILABLE",status:503});},
     delete:async key=>{if(cleanupFailure)throw new Error("cleanup denied");objects.delete(key);}
   }};
-  const ctx=vm.createContext({crypto:{randomUUID:()=>id},console:{error:v=>logs.push(v)},authorizedMaintainerUser:async()=>({user:{id:actor}}),readBoundedJson:r=>r.json(),
+  const ctx=vm.createContext({crypto:{randomUUID:()=>id},console:{error:v=>logs.push(v)},authorizedMaintainerUser:async()=>({user:{id:actor}}),sameOriginAllowed:()=>true,cleanLibraryBookId,readBoundedJson:r=>r.json(),
     readLibraryBookForm,cleanDirectAdminBookDraft,writeLibrarySource,deleteLibrarySourceForRollback,writeLibraryCover,deleteLibraryCoverForRollback,
     createDirectAdminLibraryBook:async(_env,args)=>{calls.push(args);if(dbFailure)throw Object.assign(new Error("private SQL failure"),{code:"LIBRARY_DB_WRITE_FAILED",status:503});return {id,status:"published",cover_version:args.coverVersion};},
     LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE:"ENCEPHALON-LIBRARY-2D-A1",json:(value,status,headers)=>Response.json(value,{status,headers}),
