@@ -541,7 +541,7 @@ async function openLibraryBook(bookId){
   let contentInfo=null;
   try{
     const inspect=window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo;
-    if(typeof inspect==="function")contentInfo=await bounded(inspect(bookId),LEARNING_LIBRARY_INFO_TIMEOUT_MS||15000,"LIBRARY_INFO_TIMEOUT");
+    if(typeof inspect==="function")contentInfo=await bounded(inspect(bookId),15000,"LIBRARY_INFO_TIMEOUT");
   }catch{}
   libraryContentBytes=Number(contentInfo?.totalBytes||0)||0;
   let loaded=null,module=null,loadError=null;
