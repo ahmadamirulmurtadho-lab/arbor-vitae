@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-028e";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-028e&amp;library=003/);
+assert.match(reader,/const VERSION="arbor-document-reader-028f";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-028f&amp;library=003/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -70,3 +70,7 @@ try{
   await assert.rejects(proxyLibraryPdf(new Request("https://fixture.invalid/content",{headers:{Range:"bytes=garbage"}}),source),{status:416});
   console.log("PASS protected PDF proxy forwards Range and preserves 206/Content-Range/Accept-Ranges (mocked upstream)");
 }finally{globalThis.fetch=original;}
+
+assert.match(reader,/const commitPageInput=value=>/);
+assert.match(reader,/const target=event\.currentTarget,requested=target\.value;/);
+assert.match(reader,/document\.activeElement!==pageInput/);

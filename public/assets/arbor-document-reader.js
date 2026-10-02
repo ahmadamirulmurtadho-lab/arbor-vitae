@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-028e";
+const VERSION="arbor-document-reader-028f";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -184,7 +184,7 @@ function startLibraryWarmSession(bookId,totalBytes){
       const next=Number(state.next_offset)||0;
       if(next<=offset)break;
       offset=next;
-      await new Promise(resolve=>setTimeout(resolve,250));
+      await new Promise(resolve=>setTimeout(resolve,900));
     }
   })();
 }
@@ -290,8 +290,8 @@ function renderDpr(cssViewport){
 function updateCurrentPageUi(){
   const pageInput=el("learningDocumentPageInput");
   if(pageInput){
-    pageInput.value=String(pageNumber);
     pageInput.max=String(pdfDoc?.numPages||1);
+    if(document.activeElement!==pageInput)pageInput.value=String(pageNumber);
   }
   if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+Number(pdfDoc?.numPages||0);
   if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(zoom*100)+"%";
@@ -1126,12 +1126,18 @@ function init(){
   el("learningDocumentOpenUrlButton")?.addEventListener("click",()=>void remote(el("learningDocumentUrlInput")?.value));
   el("learningDocumentPrevPage")?.addEventListener("click",()=>void navigate(-1,{edge:"end"}));
   el("learningDocumentNextPage")?.addEventListener("click",()=>void navigate(1));
-  el("learningDocumentPageInput")?.addEventListener("change",event=>void render(event.target.value));
+  const commitPageInput=value=>{
+    clearTimeout(resizeRenderTimer);resizeRenderTimer=0;
+    clearTimeout(zoomRenderTimer);zoomRenderTimer=0;
+    void render(value);
+  };
+  el("learningDocumentPageInput")?.addEventListener("change",event=>commitPageInput(event.target.value));
   el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
     if(event.key==="Enter"){
       event.preventDefault();
-      event.currentTarget.blur();
-      void render(event.currentTarget.value);
+      const target=event.currentTarget,requested=target.value;
+      target.blur();
+      if(Number(requested)!==pageNumber)commitPageInput(requested);
     }
   });
 

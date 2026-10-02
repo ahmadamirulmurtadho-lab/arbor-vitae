@@ -30,10 +30,11 @@ The Reader still opens through the protected canonical Range endpoint first. Bac
 
 - Keep the same foreground Range Reader.
 - Add aggressive Cloudflare background warming.
-- Warming is segmented in aligned 8 MiB ranges.
+- Warming is segmented in aligned 16 MiB ranges.
 - Each browser warming wave asks the Worker to warm at most two segments.
-- Warming proceeds progressively while the Reader remains open.
-- A warmed 8 MiB segment can satisfy smaller PDF.js Range requests inside that segment, including the current 64 KiB Reader chunks.
+- A random Range miss immediately schedules the aligned 16 MiB segment containing that requested region, so page/chapter jumps are prioritized ahead of the sequential fill.
+- Sequential warming proceeds progressively while the Reader remains open and is deliberately paced behind foreground reading.
+- A warmed 16 MiB segment can satisfy smaller PDF.js Range requests inside that segment, including the current 64 KiB Reader chunks.
 - Browser next-page read-ahead remains enabled.
 
 ## Foreground priority
@@ -107,7 +108,8 @@ The existing 100 MiB bounded full-file recovery ceiling remains unchanged.
 
 - files below 100 MiB bypass the Cloudflare ephemeral cache;
 - books below 500 MiB do not trigger aggressive server warming;
-- a large-book warming wave stores an aligned 8 MiB segment;
+- a large-book warming wave stores an aligned 16 MiB segment;
+- a random large-book jump warms the containing 16 MiB hot region;
 - a later 64 KiB PDF.js request is served from that warmed segment without a new Drive request;
 - the five-minute idle lifecycle deletes the temporary cache;
 - browser progressive strategy, authenticated warm bridge, and scheduled cleanup are wired.

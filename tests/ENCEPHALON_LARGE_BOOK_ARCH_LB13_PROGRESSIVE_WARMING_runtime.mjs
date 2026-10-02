@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
   isEphemeralLibraryChunkRequest,readEphemeralLibraryChunk,
-  cleanupIdleEphemeralLibrarySessions,LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,
+  cleanupIdleEphemeralLibrarySessions,LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,
   LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS,LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE
 } from "../worker/learning-library-buffer.js";
 import {
-  warmLibraryPdfSegments,LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES
+  proxyLibraryPdf,warmLibraryPdfSegments,LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES
 } from "../worker/learning-library-source.js";
 
 const MIB=1024*1024;
@@ -42,6 +42,7 @@ class FakeR2{
 }
 
 assert.equal(LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,"ARCH-LB13");
+assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,100*MIB);
 assert.equal(LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES,500*MIB);
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS,5*60*1000);
@@ -79,7 +80,7 @@ try{
   const warm=await warmLibraryPdfSegments(env,{source:large,actorUserId:actor,offset:0,maxSegments:1,now});
   assert.equal(warm.eligible,true);
   assert.equal(warm.warmed_segments,1);
-  assert.equal(warm.next_offset,8*MIB);
+  assert.equal(warm.next_offset,16*MIB);
   assert.equal(originCalls,1);
 
   const subrange=await readEphemeralLibraryChunk(env,{source:large,actorUserId:actor,rangeHeader:"bytes=65536-131071",now:now+1000});
@@ -91,7 +92,35 @@ try{
   assert.equal(readBytes[0],1);
   assert.equal(originCalls,1);
 }finally{globalThis.fetch=originalFetch;}
-console.log("PASS ARCH-LB13 an 8 MiB warmed segment serves later 64 KiB PDF.js subranges without Drive");
+console.log("PASS ARCH-LB13 a 16 MiB warmed segment serves later 64 KiB PDF.js subranges without Drive");
+
+const hotBucket=new FakeR2(),hotEnv={ACMS_USER_ASSETS:hotBucket},pending=[];
+originCalls=0;
+globalThis.fetch=async(_url,options={})=>{
+  originCalls+=1;
+  const match=String(options?.headers?.Range||"").match(/^bytes=(\d+)-(\d+)$/);
+  assert.ok(match);
+  const start=Number(match[1]),end=Number(match[2]),bytes=new Uint8Array(end-start+1);
+  bytes.fill(originCalls);
+  return new Response(bytes,{status:206,headers:{
+    "Content-Type":"application/pdf","Content-Length":String(bytes.length),
+    "Content-Range":`bytes ${start}-${end}/${large.total_bytes}`,"Accept-Ranges":"bytes","ETag":"hot-etag"
+  }});
+};
+try{
+  const jumpStart=321*MIB+12345,jumpEnd=jumpStart+65535;
+  const response=await proxyLibraryPdf(
+    new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:`bytes=${jumpStart}-${jumpEnd}`}}),
+    large,hotEnv,{actorUserId:actor,waitUntil:promise=>pending.push(promise)}
+  );
+  assert.equal(response.status,206);
+  await response.arrayBuffer();
+  await Promise.all(pending);
+  const segmentStart=Math.floor(jumpStart/(16*MIB))*(16*MIB),segmentEnd=segmentStart+16*MIB-1;
+  assert.equal([...hotBucket.objects.keys()].some(key=>key.endsWith(`/ranges/${segmentStart}-${segmentEnd}.bin`)),true);
+  assert.equal(originCalls,2);
+}finally{globalThis.fetch=originalFetch;}
+console.log("PASS ARCH-LB13 random large-book jumps prioritize the containing 16 MiB hot region");
 
 const cacheKeys=()=>[...bucket.objects.keys()].filter(key=>key.startsWith("__learning/library/ephemeral-buffer/v1/"));
 const sessionKeys=()=>[...bucket.objects.keys()].filter(key=>key.startsWith("__learning/library/ephemeral-buffer-control/v1/sessions/"));
@@ -113,6 +142,7 @@ const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8"
 const worker=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
 assert.match(reader,/LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES=100\*1024\*1024/);
 assert.match(reader,/LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=500\*1024\*1024/);
+assert.match(reader,/setTimeout\(resolve,900\)/);
 assert.match(reader,/disableAutoFetch:!allowProgressiveAutoFetch/);
 assert.match(reader,/scheduleLibraryReadAhead/);
 assert.match(reader,/requestLearningLibraryWarm/);
