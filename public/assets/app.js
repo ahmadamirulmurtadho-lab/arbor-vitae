@@ -3365,6 +3365,23 @@
     });
   }
 
+  async function requestLearningLibraryWarm(bookId,{action="step",offset=0}={}){
+    const id=String(bookId||"").toLowerCase(),mode=String(action||"step").toLowerCase();
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))throw new Error("ID buku tidak valid.");
+    if(!["step","touch","stop"].includes(mode))throw new Error("Aksi warming tidak valid.");
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async(session)=>{
+      if(!session?.access_token)throw new Error("Sesi login tidak tersedia.");
+      const response=await fetch(`/api/learning/library/books/${id}/warm`,{
+        method:"POST",credentials:"same-origin",cache:"no-store",keepalive:mode==="stop",
+        headers:{Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify({action:mode,offset:Math.max(0,Number(offset)||0)})
+      });
+      const data=await response.json().catch(()=>null);
+      if(!response.ok)throw Object.assign(new Error(String(data?.error?.message||"LIBRARY_WARM_UNAVAILABLE")),{status:response.status,code:String(data?.error?.code||"LIBRARY_WARM_UNAVAILABLE").slice(0,80)});
+      return data;
+    });
+  }
   function learningLibraryResponseTotalBytes(response){
     const range=String(response?.headers?.get?.("Content-Range")||"");
     const match=range.match(/\/([0-9]+)$/);
@@ -3471,6 +3488,7 @@
     requestBackgroundReminder,
     requestLearningDocumentDrive,
     requestLearningLibraryDocument,
+    requestLearningLibraryWarm,
     requestLearningLibraryContentInfo,
     requestLearningLibraryPdfBytes,
     requestAccountFeaturePolicy,
