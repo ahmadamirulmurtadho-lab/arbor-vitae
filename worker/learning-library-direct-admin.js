@@ -27,7 +27,9 @@ export function validateLibraryDbUrl(value){
   let url;
   try{url=new URL(raw);}catch{return "";}
   if(!["postgres:","postgresql:"].includes(url.protocol))return "";
-  if(decodeURIComponent(String(url.username||""))!==LIBRARY_DB_ROLE||!String(url.password||""))return "";
+  let username;
+  try{username=decodeURIComponent(String(url.username||""));}catch{return "";}
+  if(username!==LIBRARY_DB_ROLE||!String(url.password||""))return "";
   if(!String(url.hostname||"").toLowerCase().endsWith(".neon.tech"))return "";
   if(!String(url.pathname||"").replace(/^\//,""))return "";
   return raw;
@@ -58,10 +60,10 @@ async function resolveLibraryDbUrl(env){
   return validateLibraryDbUrl(payload?.uri||payload?.connection_uri||"");
 }
 
-export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft}={}){
+export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft,coverVersion=0}={}){
   const id=String(bookId||"").trim().toLowerCase();
   const actor=String(actorUserId||"").trim().toLowerCase();
-  if(!BOOK_ID_RE.test(id)||!BOOK_ID_RE.test(actor)){
+  if(!BOOK_ID_RE.test(id)||!BOOK_ID_RE.test(actor)||!Number.isInteger(coverVersion)||coverVersion<0||coverVersion>1){
     throw err("LIBRARY_BOOK_ARGUMENT_INVALID","Book or Administrator identity is invalid.",400);
   }
   let databaseUrl="";
@@ -73,15 +75,20 @@ export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft
   let rows;
   try{
     const sql=neon(databaseUrl);
-    rows=await sql`select * from av_internal.library_create_book_v1(
+    rows=coverVersion===0?await sql`select * from av_internal.library_create_book_v1(
       ${id}::uuid,
       ${actor}::uuid,
       ${safe.title},
       ${safe.author_text},
       ${safe.edition},
       ${safe.description}
+    )`:await sql`select * from av_internal.library_create_book_v1(
+      ${id}::uuid,${actor}::uuid,${safe.title}::text,${safe.author_text}::text,
+      ${safe.edition}::text,${safe.description}::text,${coverVersion}::integer
     )`;
   }catch(error){
+    const sqlstate=/^[0-9A-Z]{5}$/.test(String(error?.code||""))?String(error.code):"unknown";
+    console.error(JSON.stringify({event:"learning_library_db_write_failed",sqlstate}));
     const message=String(error?.message||"");
     if(/duplicate key|unique constraint/i.test(message))throw err("LIBRARY_BOOK_ID_CONFLICT","Book ID already exists.",409);
     if(/LIBRARY_BOOK_.*TOO_LONG|LIBRARY_BOOK_ARGUMENT_INVALID/i.test(message))throw err("LIBRARY_BOOK_METADATA_INVALID","Book metadata is invalid.",400);
@@ -91,6 +98,7 @@ export async function createDirectAdminLibraryBook(env,{bookId,actorUserId,draft
   if(!row||String(row.id||"").toLowerCase()!==id)throw err("LIBRARY_DB_WRITE_FAILED","Neon did not return the created book.",503);
   return Object.freeze({
     id,
+    cover_version:coverVersion,
     title:String(row.title||"").slice(0,240),
     author_text:String(row.author_text||"").slice(0,300),
     edition:String(row.edition||"").slice(0,80),

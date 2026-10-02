@@ -16,6 +16,7 @@ const el=id=>document.getElementById(id);
 let pdfjsPromise=null;
 let tesseractPromise=null;
 let pdfDoc=null;
+let libraryLoadTask=null;
 let pageNumber=1;
 let zoom=1;
 let renderTask=null;
@@ -140,6 +141,8 @@ function destroyThumbnails(){
 
 function reset(){
   renderSerial++;
+  if(libraryLoadTask)void libraryLoadTask.destroy().catch(()=>{});
+  libraryLoadTask=null;
   renderTask?.cancel?.();
   renderTask=null;
   destroyThumbnails();
@@ -440,6 +443,40 @@ async function remote(raw){
     el("learningDocumentDownload").disabled=false;
     if(source.frameSafe)frame(source,"Server tidak mengizinkan rendering langsung; beralih ke preview PDF browser.");
     else status("Tautan tidak dapat diverifikasi sebagai PDF untuk preview tertanam. Gunakan Unduh untuk membukanya di luar reader.","error");
+  }
+}
+
+async function openLibraryBook(bookId){
+  open();
+  reset();
+  const serial=renderSerial;
+  status("Memuat buku Encephalon…","working");
+  try{
+    const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryDocument;
+    if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
+    const module=await pdfjs();
+    if(serial!==renderSerial)return false;
+    const loaded=await request(bookId,async options=>{
+      if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
+      const url=new URL(options.url,location.origin);
+      if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
+      if(libraryLoadTask)await libraryLoadTask.destroy();
+      if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
+      libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
+      return libraryLoadTask.promise;
+    });
+    if(serial!==renderSerial){await loaded.destroy();return false;}
+    libraryLoadTask=null;
+    pdfDoc=loaded;
+    sourceMode="library-pdfjs";
+    el("learningDocumentDownload").disabled=false;
+    await prepareDocumentNavigation();
+    await render(1);
+    status("Buku Encephalon dibuka di Arbor Vitae.");
+    return true;
+  }catch{
+    if(serial===renderSerial){reset();status("Buku belum dapat dibuka. Periksa sesi login dan akses buku, lalu coba lagi.","error");}
+    return false;
   }
 }
 
@@ -884,7 +921,17 @@ function close(){
   el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
 }
 
-function download(){
+async function download(){
+  if(sourceMode==="library-pdfjs"&&pdfDoc){
+    try{
+      const current=pdfDoc,bytes=await current.getData();
+      if(pdfDoc!==current)return;
+      if(localUrl)URL.revokeObjectURL(localUrl);
+      localUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+      localFileName="arbor-vitae-library.pdf";
+      downloadUrl=localUrl;
+    }catch{status("Buku belum dapat diunduh. Periksa sesi login dan coba lagi.","error");return;}
+  }
   if(!downloadUrl)return;
   const anchor=document.createElement("a");
   anchor.href=downloadUrl;
@@ -990,6 +1037,7 @@ document.readyState==="loading"
 window.ArborDocumentReader=Object.freeze({
   version:VERSION,
   open,
+  openLibraryBook,
   close,
   normalizeRemote,
   getState:()=>Object.freeze({

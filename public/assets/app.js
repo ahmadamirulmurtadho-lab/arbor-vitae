@@ -762,6 +762,11 @@
     const code=String(error?.code||error?.details?.error?.code||error?.details?.code||"").toUpperCase();
     const known={
       LIBRARY_SOURCE_REQUIRED:"Link Google Drive PDF wajib diisi.",
+      LIBRARY_COVER_MISSING:"Pilih kembali file sampul AVIF atau WebP.",
+      LIBRARY_COVER_EMPTY:"File sampul kosong. Pilih gambar lain.",
+      LIBRARY_COVER_TOO_LARGE:"Ukuran sampul melebihi 2 MiB.",
+      LIBRARY_COVER_TYPE_INVALID:"Format sampul harus AVIF atau WebP.",
+      LIBRARY_COVER_FORMAT_INVALID:"Isi file sampul tidak sesuai dengan format AVIF atau WebP.",
       LIBRARY_SOURCE_INVALID:"Link Google Drive tidak dikenali. Gunakan link file Drive, bukan link folder.",
       LIBRARY_SOURCE_NOT_PUBLIC:"PDF Google Drive belum dapat dibaca publik. Atur General access menjadi Anyone with the link (Viewer), lalu coba lagi.",
       LIBRARY_SOURCE_TYPE_INVALID:"File Google Drive yang dipilih tidak terbaca sebagai PDF.",
@@ -786,15 +791,23 @@
       return;
     }
     const form=event.currentTarget,button=el("learningEncephalonBookSubmit"),status=el("learningEncephalonBookStatus");
+    const previousBook=el("learningEncephalonOpenCreatedBook");
+    if(previousBook){previousBook.classList.add("hidden");delete previousBook.dataset.bookId;}
     const source=String(el("learningEncephalonBookSource")?.value||"").trim();
     if(!source){if(status)status.textContent="Link Google Drive PDF wajib diisi.";el("learningEncephalonBookSource")?.focus();return;}
-    const payload={
+    let payload={
       source,
       title:String(el("learningEncephalonBookTitle")?.value||"").trim(),
       author_text:String(el("learningEncephalonBookAuthor")?.value||"").trim(),
       edition:String(el("learningEncephalonBookEdition")?.value||"").trim(),
       description:String(el("learningEncephalonBookDescription")?.value||"").trim()
     };
+    const cover=el("learningEncephalonBookCover")?.files?.[0];
+    if(cover){
+      const message=!cover.size?"File sampul kosong. Pilih gambar lain.":cover.size>2*1024*1024?"Ukuran sampul melebihi 2 MiB.":!["image/avif","image/webp"].includes(cover.type)?"Format sampul harus AVIF atau WebP.":"";
+      if(message){if(status)status.textContent=message;el("learningEncephalonBookCover")?.focus();return;}
+      const formData=new FormData();formData.append("metadata",JSON.stringify(payload));formData.append("cover",cover);payload=formData;
+    }
     const old=button?.textContent||"Tambahkan Buku";
     if(button){button.disabled=true;button.textContent="Menambahkan…";}
     if(status)status.textContent="Memvalidasi PDF Google Drive dan menambahkan buku…";
@@ -802,6 +815,8 @@
       const data=await accessControlRequest("/api/learning/library/admin-books",{method:"POST",body:payload});
       const book=data?.book||{};
       form.reset();
+      const openBook=el("learningEncephalonOpenCreatedBook");
+      if(openBook){openBook.dataset.bookId=String(book.id||"");openBook.classList.toggle("hidden",!book.id);}
       if(status)status.textContent=`Berhasil. Buku ${book.title||"Tanpa judul"} tercatat sebagai Published · ID ${book.id||"-"}.`;
       toast("Buku berhasil ditambahkan ke Encephalon.","success",5000);
     }catch(error){
@@ -1124,7 +1139,7 @@
         return await state.api.withSessionRetry(async(session)=>{
           const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
           let response;
-          try{response=await fetch(path,{method:upperMethod,cache:"no-store",credentials:"same-origin",signal:controller.signal,headers:{Accept:"application/json",Authorization:`Bearer ${session.access_token}`,...(body===null?{}:{"Content-Type":"application/json"})},body:body===null?undefined:JSON.stringify(body)});}
+          try{response=await fetch(path,{method:upperMethod,cache:"no-store",credentials:"same-origin",signal:controller.signal,headers:{Accept:"application/json",Authorization:`Bearer ${session.access_token}`,...(body===null||body instanceof FormData?{}:{"Content-Type":"application/json"})},body:body===null?undefined:body instanceof FormData?body:JSON.stringify(body)});}
           catch(error){const timedOut=error?.name==="AbortError",offline=typeof navigator!=="undefined"&&navigator.onLine===false;throw Object.assign(new Error(timedOut?"Pemeriksaan akses melewati batas waktu.":offline?"Perangkat sedang offline.":"Layanan status akses belum dapat dihubungi."),{status:0,code:timedOut?"ACCESS_TIMEOUT":offline?"ACCESS_OFFLINE":"ACCESS_UNREACHABLE",cause:error});}
           finally{clearTimeout(timer);}
           let data=null;try{data=await response.json();}catch{}
@@ -2775,6 +2790,11 @@
     el("learningSearchInput")?.addEventListener("input",renderLearningCatalog);
     el("learningEncephalonSearchInput")?.addEventListener("input",renderEncephalonLibraryShell);
     el("learningEncephalonAdminAddBookButton")?.addEventListener("click",openEncephalonAdminAddBook);
+    el("learningEncephalonOpenCreatedBook")?.addEventListener("click",event=>{
+      const bookId=event.currentTarget.dataset.bookId;
+      el("learningEncephalonAdminAddBookDialog")?.close();
+      void window.ArborDocumentReader?.openLibraryBook(bookId);
+    });
     el("learningEncephalonAddBookForm")?.addEventListener("submit",event=>{void submitEncephalonAdminBook(event);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
@@ -3066,6 +3086,16 @@
     });
   }
 
+  async function requestLearningLibraryDocument(bookId,load){
+    const id=String(bookId||"").toLowerCase();
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))throw new Error("ID buku tidak valid.");
+    if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async(session)=>{
+      if(!session?.access_token)throw new Error("Sesi login tidak tersedia.");
+      return load({url:`/api/learning/library/books/${id}/content`,httpHeaders:{Authorization:`Bearer ${session.access_token}`},withCredentials:true});
+    });
+  }
+
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
     isDemoMode:()=>state.demoMode,
@@ -3083,6 +3113,7 @@
     requestCompanionChat,
     requestBackgroundReminder,
     requestLearningDocumentDrive,
+    requestLearningLibraryDocument,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,
