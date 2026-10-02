@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-031b";
+const VERSION="arbor-document-reader-031c";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -403,11 +403,26 @@ function paintSearchHighlight(entry,context){
   const merged=mergeSearchRects(rects);
   if(!merged.length)return;
   context.save();
-  context.fillStyle="rgba(255,216,38,.38)";
-  context.globalCompositeOperation="multiply";
+  context.globalCompositeOperation="source-over";
+  context.fillStyle="rgba(255,226,64,.46)";
+  context.strokeStyle="rgba(214,156,0,.92)";
+  context.lineWidth=Math.max(1,Math.min(2.25,entry.pixelWidth/900));
+  context.shadowColor="rgba(255,196,0,.22)";
+  context.shadowBlur=Math.max(2,Math.min(7,entry.pixelWidth/260));
   for(const rect of merged){
-    if(typeof context.roundRect==="function"){context.beginPath();context.roundRect(rect.x,rect.y,rect.w,rect.h,Math.min(4,rect.h/4));context.fill();}
-    else context.fillRect(rect.x,rect.y,rect.w,rect.h);
+    if(typeof context.roundRect==="function"){
+      context.beginPath();
+      context.roundRect(rect.x,rect.y,rect.w,rect.h,Math.min(4,rect.h/4));
+      context.fill();
+      context.shadowBlur=0;
+      context.stroke();
+      context.shadowBlur=Math.max(2,Math.min(7,entry.pixelWidth/260));
+    }else{
+      context.fillRect(rect.x,rect.y,rect.w,rect.h);
+      context.shadowBlur=0;
+      context.strokeRect(rect.x,rect.y,rect.w,rect.h);
+      context.shadowBlur=Math.max(2,Math.min(7,entry.pixelWidth/260));
+    }
   }
   context.restore();
   const ratioX=entry.cssWidth/Math.max(1,entry.pixelWidth),ratioY=entry.cssHeight/Math.max(1,entry.pixelHeight);
