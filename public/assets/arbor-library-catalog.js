@@ -206,7 +206,7 @@ async function saveEditor(event){
     let body=data;if(cover){body=new FormData();body.append('metadata',JSON.stringify(data));body.append('cover',cover);}
     await options.request('/api/learning/library/books/'+book.id,{method:'PATCH',body});
     el('learningEncephalonEditDialog').close();editing=null;await options.reload();
-  }catch(error){status.textContent=error?.status===409?'Buku telah berubah. Tutup editor dan muat ulang koleksi.':'Perubahan belum tersimpan. Periksa isian dan coba lagi.';}
+  }catch(error){status.textContent=error?.status===409?'Buku telah berubah. Tutup editor dan muat ulang koleksi.':!error?.status||error.status>=500?'Penyimpanan belum dapat dikonfirmasi. Tutup editor dan muat ulang koleksi.':'Perubahan belum tersimpan. Periksa isian dan coba lagi.';}
   finally{submit.disabled=false;}
 }
 function openDelete(book){
@@ -220,7 +220,7 @@ async function deleteBook(){
     await options.request('/api/learning/library/books/'+book.id,{method:'DELETE',body:{confirm_book_id:book.id,expected_updated_at:book.updated_at}});
     el('learningEncephalonDeleteDialog').close();deleting=null;
     await window.ArborLibraryOffline?.remove?.(book.id).catch(()=>{});await options.reload();
-  }catch(error){el('learningEncephalonDeleteStatus').textContent=error?.status===409?'Buku telah berubah. Muat ulang koleksi.':'Buku belum dihapus. Coba lagi.';}
+  }catch(error){el('learningEncephalonDeleteStatus').textContent=error?.status===409?'Buku telah berubah. Muat ulang koleksi.':'Penghapusan belum dapat dikonfirmasi. Muat ulang koleksi sebelum mencoba lagi.';}
   finally{submit.disabled=false;}
 }
 
