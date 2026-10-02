@@ -119,3 +119,5 @@ assert.match(readerCss,/learning-document-search-highlight-mark/);
 assert.match(readerCss,/rgba\(255,226,64,.58\)/);
 assert.match(reader,/searchScanCount,/);
 assert.match(reader,/searchDecisive:/);
+assert.match(reader,/SEARCH_TEXT_BATCH_SIZE=4/);
+assert.match(reader,/getSearchPageText/);
