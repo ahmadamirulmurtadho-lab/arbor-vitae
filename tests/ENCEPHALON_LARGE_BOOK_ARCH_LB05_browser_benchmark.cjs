@@ -142,7 +142,8 @@ const server=http.createServer((req,res)=>{
       "Accept-Ranges":"bytes",
       "Cache-Control":"private, no-store, max-age=0",
       "ETag":`"arch-lb05-${fixture.id}"`,
-      "X-Content-Type-Options":"nosniff"
+      "X-Content-Type-Options":"nosniff",
+      "Content-Encoding":"identity"
     };
     if(req.method==="HEAD"){
       res.writeHead(200,{...common,"Content-Length":String(total)});
@@ -295,6 +296,16 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
       const openedAt=Date.now();
       const opened=await page.evaluate(id=>window.ArborDocumentReader.openLibraryBook(id),book.id);
       const ttFirstPageMs=Date.now()-openedAt;
+      if(!opened){
+        const failureStatus=await page.locator("#learningDocumentReaderStatus").textContent().catch(()=>"");
+        console.error("ARCH_LB05_OPEN_FAILURE",JSON.stringify({
+          book:book.name,
+          logical_bytes:book.bytes,
+          elapsed_ms:ttFirstPageMs,
+          reader_status:String(failureStatus||"").trim(),
+          server_stats:fixtureStats(book.id)
+        }));
+      }
       assert.equal(opened,true,`${book.name} must open through canonical Reader`);
       await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pdfLoaded===true&&window.ArborDocumentReader?.getState?.().pageNumber===1);
       const afterFirst=await heapSnapshot(cdp);
