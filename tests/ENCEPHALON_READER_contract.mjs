@@ -117,3 +117,5 @@ assert.match(html,/arbor-document-reader\.css\?v=document-reader-031b/);
 assert.match(readerCss,/learning-document-search-highlight-layer/);
 assert.match(readerCss,/learning-document-search-highlight-mark/);
 assert.match(readerCss,/rgba\(255,226,64,.58\)/);
+assert.match(reader,/searchScanCount,/);
+assert.match(reader,/searchDecisive:/);
