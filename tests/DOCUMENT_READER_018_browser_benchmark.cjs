@@ -132,6 +132,10 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
         status:document.getElementById("learningDocumentSearchResult")?.textContent||""
       }));
     };
+    await page.locator("#learningDocumentPageInput").fill("1");
+    await page.locator("#learningDocumentPageInput").press("Enter");
+    await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===1);
+
     result.text_pdf.typo_search=[];
     for(const [query,expected] of [
       ["acromionama","acromion"],
