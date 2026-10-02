@@ -99,6 +99,7 @@ jobs:
           node --check public/assets/system-maintainer-learning.js
           node --check public/assets/arbor-document-reader.js
           node --check worker/learning-library-source.js
+          node --check worker/learning-library-buffer.js
           node --check worker/learning-library-cover.js
           node --check worker/learning-library-direct-admin.js
           node --check worker/learning-library-r2-upload.js
@@ -128,6 +129,7 @@ jobs:
           node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB06_R2_UPLOAD_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB07_RESUME_runtime.mjs
+          node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB08_BUFFER_runtime.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
