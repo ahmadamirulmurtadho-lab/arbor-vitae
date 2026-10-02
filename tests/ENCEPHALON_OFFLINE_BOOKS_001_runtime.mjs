@@ -113,7 +113,7 @@ const context={
   localStorage,
   CustomEvent:class{constructor(type,{detail}={}){this.type=type;this.detail=detail;}},
   Blob,Uint8Array,ArrayBuffer,TextEncoder,TextDecoder,AbortController,Math,Number,String,Boolean,Object,JSON,Map,Set,Promise,Error,Date,
-  setTimeout,clearTimeout,console
+  setTimeout,clearTimeout,AbortController,console
 };
 vm.runInNewContext(source,context,{filename:"arbor-library-offline.js"});
 const offline=windowObject.ArborLibraryOffline;
