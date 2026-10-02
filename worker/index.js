@@ -1718,7 +1718,18 @@ function directAdminLibraryErrorResponse(error){
     LIBRARY_SOURCE_TYPE_INVALID:"Link Google Drive tidak mengarah ke PDF yang valid.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF.",
-    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia."
+    LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
+    LIBRARY_UPLOAD_INVALID:"Identitas upload PDF tidak valid.",
+    LIBRARY_UPLOAD_EMPTY:"File PDF kosong.",
+    LIBRARY_UPLOAD_NOT_FOUND:"Sesi upload PDF tidak ditemukan.",
+    LIBRARY_UPLOAD_EXPIRED:"Sesi upload PDF sudah kedaluwarsa. Mulai upload kembali.",
+    LIBRARY_UPLOAD_STATE_INVALID:"Status upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
+    LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
+    LIBRARY_UPLOAD_PART_FAILED:"Bagian PDF belum dapat disimpan ke R2.",
+    LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
+    LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
+    LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih."
   };
   return fail(code,messages[code]||"Buku General Library belum dapat ditambahkan.",status);
 }
