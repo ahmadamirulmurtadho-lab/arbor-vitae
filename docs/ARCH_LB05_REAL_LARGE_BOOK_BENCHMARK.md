@@ -21,17 +21,11 @@ The benchmark also exercises a forced large-book upstream failure to verify that
 
 The repository does not store copyrighted books or giant binary fixtures.
 
-Instead, the benchmark generates a valid sparse PDF address space in memory and serves it through a real local HTTP endpoint with byte-range semantics. The logical file contains:
-
-- PDF catalog/pages tree near the start,
-- page 1 around 8% of the logical file,
-- page 2 around 50%,
-- page 3 around 85%,
-- xref/trailer close to the logical end.
+Instead, the benchmark generates a valid sparse PDF address space in memory and serves it through a real local HTTP endpoint with byte-range semantics. The logical file contains a compact valid three-page PDF payload near the beginning and its canonical xref/trailer at the logical end. The intervening address space is whitespace generated only when requested.
 
 Only requested byte ranges are materialized. A 1 GiB logical PDF therefore does not require a 1 GiB fixture file or a 1 GiB process buffer.
 
-This design measures actual PDF.js / browser Range behavior while keeping the CI artifact lightweight and copyright-safe.
+This design measures actual PDF.js/browser handling of a large logical Content-Length and HTTP Range without conflating the result with the internal layout of a specific copyrighted textbook. It is intentionally a **logical-size / transport benchmark**, not a claim that it reproduces every pathological 1 GiB scanned textbook layout. A later field benchmark with sanitized real large documents remains necessary before claiming universal 1 GiB reading performance.
 
 ## Metrics
 
@@ -80,7 +74,7 @@ Existing production contracts remain unchanged:
 
 ## Initial status
 
-Implementation prepared. Measured values will be recorded after the CI browser benchmark passes on the PR head.
+Implementation prepared. Early benchmark iterations correctly exposed that a synthetic PDF with document objects scattered hundreds of MiB apart caused PDF.js recovery scanning and was therefore a poor fixture for isolating the transport-size question. The fixture was revised to remain structurally valid and compact while preserving the 100 MiB–1 GiB logical HTTP address space. Final measured values are recorded only after the revised CI browser benchmark passes.
 
 ## Decision gate after benchmark
 
