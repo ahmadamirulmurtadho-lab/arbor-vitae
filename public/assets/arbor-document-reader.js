@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-028e";
+const VERSION="arbor-document-reader-028f";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
@@ -1126,12 +1126,18 @@ function init(){
   el("learningDocumentOpenUrlButton")?.addEventListener("click",()=>void remote(el("learningDocumentUrlInput")?.value));
   el("learningDocumentPrevPage")?.addEventListener("click",()=>void navigate(-1,{edge:"end"}));
   el("learningDocumentNextPage")?.addEventListener("click",()=>void navigate(1));
-  el("learningDocumentPageInput")?.addEventListener("change",event=>void render(event.target.value));
+  const commitPageInput=value=>{
+    clearTimeout(resizeRenderTimer);resizeRenderTimer=0;
+    clearTimeout(zoomRenderTimer);zoomRenderTimer=0;
+    void render(value);
+  };
+  el("learningDocumentPageInput")?.addEventListener("change",event=>commitPageInput(event.target.value));
   el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
     if(event.key==="Enter"){
       event.preventDefault();
-      event.currentTarget.blur();
-      void render(event.currentTarget.value);
+      const target=event.currentTarget,requested=target.value;
+      target.blur();
+      if(Number(requested)!==pageNumber)commitPageInput(requested);
     }
   });
 
