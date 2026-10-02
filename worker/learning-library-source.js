@@ -315,7 +315,17 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
     try{bytes=await readLibraryRangeBody(upstream.body);}
     catch{throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source response failed.",502);}
     const persist=writeEphemeralLibraryChunk(env,{...bufferRequest,body:bytes,responseHeaders}).catch(()=>false);
-    if(typeof bufferContext.waitUntil==="function")bufferContext.waitUntil(persist);else await persist;
+    const requestedRange=parseLibraryRange(range,Number(source?.total_bytes||0)||0);
+    const hotWarm=Number(source?.total_bytes||0)>=LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES&&requestedRange
+      ?warmLibraryPdfSegments(env,{source,actorUserId:bufferContext.actorUserId,offset:requestedRange.offset,maxSegments:1}).catch(()=>null)
+      :null;
+    if(typeof bufferContext.waitUntil==="function"){
+      bufferContext.waitUntil(persist);
+      if(hotWarm)bufferContext.waitUntil(hotWarm);
+    }else{
+      await persist;
+      if(hotWarm)await hotWarm;
+    }
     return new Response(bytes,{status:206,headers:responseHeaders});
   }
   return new Response(upstream.body,{status:upstream.status===206?206:200,headers:responseHeaders});
