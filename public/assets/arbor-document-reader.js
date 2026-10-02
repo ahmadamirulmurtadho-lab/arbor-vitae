@@ -17,6 +17,7 @@ const PAGE_RENDER_CACHE_MAX_ENTRIES_OFFLINE=5;
 const PAGE_RENDER_CACHE_MAX_PIXELS=20_000_000;
 const PAGE_PRE_RENDER_DELAY_OFFLINE_MS=45;
 const PAGE_PRE_RENDER_DELAY_ONLINE_MS=160;
+const SEARCH_TEXT_BATCH_SIZE=4;
 const PREF_KEY="arbor-vitae.document-reader.027";
 const FIT_MODES=new Set(["auto","width","page","actual"]);
 const FLOW_MODES=new Set(["vertical","horizontal"]);
@@ -1839,41 +1840,62 @@ async function searchBook(event){
   clearSearchHighlight({repaint:true});
   output.textContent='Mencari...';
   const start=pageNumber;
+  const traversal=Array.from({length:doc.numPages},(_,index)=>(start+index-1)%doc.numPages+1);
   searchScanCount=0;
   let bestFuzzy=null;
+
+  const showEvidence=async(candidate,{fuzzy=false}={})=>{
+    searchHighlight={
+      page:candidate.page,
+      query,
+      evidence:candidate.text,
+      items:candidate.items,
+      matchType:fuzzy?"fuzzy":candidate.matchType,
+      matchedText:candidate.matchedText,
+      distance:candidate.distance,
+      decisive:Boolean(candidate.decisive),
+      rectCount:0,
+      cssBounds:null,
+      autoScroll:true
+    };
+    await render(candidate.page);
+    if(token!==searchSerial||pdfDoc!==doc)return false;
+    output.textContent=fuzzy
+      ? 'Ditemukan "'+candidate.matchedText+'" pada halaman '+candidate.page+' · typo dinormalisasi · kata disorot'
+      : 'Ditemukan pada halaman '+candidate.page+' · kata disorot';
+    return true;
+  };
+
   try{
-    for(let offset=1;offset<=doc.numPages;offset++){
+    for(let batchStart=0;batchStart<traversal.length;batchStart+=SEARCH_TEXT_BATCH_SIZE){
       if(token!==searchSerial||pdfDoc!==doc)return;
-      const number=(start+offset-1)%doc.numPages+1;
-      const text=await getSearchPageText(doc,number);
-      searchScanCount++;
+      const numbers=traversal.slice(batchStart,batchStart+SEARCH_TEXT_BATCH_SIZE);
+      const texts=await Promise.all(numbers.map(number=>getSearchPageText(doc,number)));
+      searchScanCount+=numbers.length;
       if(token!==searchSerial||pdfDoc!==doc)return;
-      const evidence=buildSearchEvidence(text,query);
-      if(evidence&&evidence.matchType!=="fuzzy"){
-        searchHighlight={page:number,query,evidence:evidence.text,items:evidence.items,matchType:evidence.matchType,matchedText:evidence.matchedText,distance:evidence.distance,rectCount:0,cssBounds:null,autoScroll:true};
-        await render(number);
-        if(token!==searchSerial||pdfDoc!==doc)return;
-        output.textContent='Ditemukan pada halaman '+number+' · kata disorot';
-        return;
-      }
-      if(evidence?.matchType==="fuzzy"){
-        const candidate={...evidence,page:number,offset};
-        if(candidate.decisive){
-          searchHighlight={page:number,query,evidence:candidate.text,items:candidate.items,matchType:"fuzzy",matchedText:candidate.matchedText,distance:candidate.distance,decisive:Boolean(candidate.decisive),rectCount:0,cssBounds:null,autoScroll:true};
-          await render(number);
-          if(token!==searchSerial||pdfDoc!==doc)return;
-          output.textContent='Ditemukan "'+candidate.matchedText+'" pada halaman '+number+' · typo dinormalisasi · kata disorot';
+
+      let decisiveFuzzy=null;
+      for(let index=0;index<numbers.length;index++){
+        const number=numbers[index],evidence=buildSearchEvidence(texts[index],query);
+        if(!evidence)continue;
+        const candidate={...evidence,page:number,offset:batchStart+index+1};
+        if(evidence.matchType!=="fuzzy"){
+          await showEvidence(candidate);
           return;
         }
         if(!bestFuzzy||compareFuzzyEvidence(candidate,bestFuzzy)<0)bestFuzzy=candidate;
+        if(candidate.decisive&&(!decisiveFuzzy||compareFuzzyEvidence(candidate,decisiveFuzzy)<0))decisiveFuzzy=candidate;
+      }
+
+      if(decisiveFuzzy){
+        await showEvidence(decisiveFuzzy,{fuzzy:true});
+        return;
       }
       await new Promise(resolve=>setTimeout(resolve,0));
     }
+
     if(bestFuzzy){
-      searchHighlight={page:bestFuzzy.page,query,evidence:bestFuzzy.text,items:bestFuzzy.items,matchType:"fuzzy",matchedText:bestFuzzy.matchedText,distance:bestFuzzy.distance,decisive:Boolean(bestFuzzy.decisive),rectCount:0,cssBounds:null,autoScroll:true};
-      await render(bestFuzzy.page);
-      if(token!==searchSerial||pdfDoc!==doc)return;
-      output.textContent='Ditemukan "'+bestFuzzy.matchedText+'" pada halaman '+bestFuzzy.page+' · typo dinormalisasi · kata disorot';
+      await showEvidence(bestFuzzy,{fuzzy:true});
       return;
     }
     output.textContent='Tidak ditemukan dalam teks buku.';
