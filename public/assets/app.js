@@ -801,7 +801,7 @@
       LIBRARY_SOURCE_INVALID:"Link Google Drive tidak dikenali. Gunakan link file Drive, bukan link folder.",
       LIBRARY_SOURCE_NOT_PUBLIC:"PDF Google Drive belum dapat dibaca publik. Atur General access menjadi Anyone with the link (Viewer), lalu coba lagi.",
       LIBRARY_SOURCE_TYPE_INVALID:"File Google Drive yang dipilih tidak terbaca sebagai PDF.",
-      LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+      LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
       LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF. Coba lagi beberapa saat.",
       LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Encephalon belum tersedia.",
       LIBRARY_DB_BRIDGE_UNAVAILABLE:"Jalur pencatatan Encephalon ke database belum tersedia.",

@@ -1665,7 +1665,7 @@ function librarySourceErrorResponse(error){
     LIBRARY_COVER_UNAVAILABLE:"Sampul buku belum tersedia.",
     LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file ini.",
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
-    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_RANGE_INVALID:"Rentang byte PDF tidak valid.",
     LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
     LIBRARY_DATA_API_UNAVAILABLE:"Verifikasi katalog Library sedang tidak tersedia.",
@@ -1705,7 +1705,7 @@ function directAdminLibraryErrorResponse(error){
     LIBRARY_SOURCE_INVALID:"Masukkan link file Google Drive yang valid.",
     LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file PDF ini.",
     LIBRARY_SOURCE_TYPE_INVALID:"Link Google Drive tidak mengarah ke PDF yang valid.",
-    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
+    LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF.",
     LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia."
   };
