@@ -312,7 +312,7 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0}={}){
   if(bitmap){staging.width=1;staging.height=1;}
   pageRenderCache.set(key,entry);
   pageRenderCachePixels+=entry.pixels;
-  prunePageRenderCache(pageNo);
+  prunePageRenderCache(Number(pageNumber)||pageNo);
   return entry;
 }
 
