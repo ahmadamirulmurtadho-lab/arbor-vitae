@@ -1,4 +1,4 @@
-const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
+const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";\nconst LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
 const MIB=1024*1024;
 const GIB=1024*MIB;
 const LIBRARY_MAX_BOOK_BYTES=1*GIB;
@@ -33,7 +33,7 @@ export function extractLibraryDriveFileId(value){
   return DRIVE_ID_RE.test(queryId)?queryId:"";
 }
 
-function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}
+function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}\nfunction r2BookKey(bookId){return `__learning/library/books/${bookId}/v1.pdf`;}\nfunction cleanStoredLibraryR2Key(value,bookId){const key=String(value||"").trim();return key===r2BookKey(bookId)?key:"";}
 function sourceAuditKey(){return `__system_maintainer/audit/learning-library/${Date.now()}-source-${crypto.randomUUID()}.json`;}
 
 function driveDownloadUrl(fileId){
@@ -99,7 +99,6 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}
   if(!id)throw libraryError("LIBRARY_BOOK_INVALID","Library book ID is invalid.",400);
   if(!env?.ACMS_USER_ASSETS)throw libraryError("LIBRARY_STORE_UNAVAILABLE","Library source store is unavailable.",503);
 
-  // Single upstream validation per save. The validated locator is never returned to the caller.
   const validated=await validateLibrarySourceInput(sourceInput);
   const now=new Date().toISOString();
   const record={
@@ -127,6 +126,32 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}
     customMetadata:{purpose:"system-maintainer-audit",record_type:"learning_library_source_audit"}
   });
   return {book_id:id,provider:"google_drive",configured:true,updated_at:now,total_bytes:validated.total_bytes||0};
+}
+
+export async function writeR2LibrarySource(env,{bookId,objectKey,totalBytes,etag="",actorUserId}={}){
+  const id=cleanLibraryBookId(bookId),key=cleanStoredLibraryR2Key(objectKey,id),size=Number(totalBytes||0)||0;
+  if(!id||!key)throw libraryError("LIBRARY_BOOK_INVALID","Library book or object identity is invalid.",400);
+  if(!env?.ACMS_USER_ASSETS)throw libraryError("LIBRARY_STORE_UNAVAILABLE","Library source store is unavailable.",503);
+  if(!Number.isSafeInteger(size)||size<1||size>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
+  const object=await env.ACMS_USER_ASSETS.head(key);
+  if(!object||Number(object.size)!==size)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Uploaded PDF object is unavailable.",404);
+  const now=new Date().toISOString();
+  const record={
+    version:LIBRARY_SOURCE_VERSION,book_id:id,provider:"r2_object",locator:key,total_bytes:size,
+    etag:String(etag||object.httpEtag||object.etag||"").slice(0,256),updated_at:now,updated_by:String(actorUserId||"")
+  };
+  await env.ACMS_USER_ASSETS.put(sourceKey(id),JSON.stringify(record),{
+    httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
+    customMetadata:{record_type:"learning_library_source",book_id:id,version:LIBRARY_SOURCE_VERSION}
+  });
+  await env.ACMS_USER_ASSETS.put(sourceAuditKey(),JSON.stringify({
+    schema_version:"arbor-vitae.library-source-audit.v1",changed_at:now,actor_user_id:String(actorUserId||""),
+    book_id:id,provider:"r2_object",action:"SAVE_SOURCE"
+  }),{
+    httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
+    customMetadata:{purpose:"system-maintainer-audit",record_type:"learning_library_source_audit"}
+  });
+  return {book_id:id,provider:"r2_object",configured:true,updated_at:now,total_bytes:size};
 }
 
 export async function deleteLibrarySourceForRollback(env,{bookId,actorUserId,reason="DB_WRITE_FAILED"}={}){
@@ -158,16 +183,20 @@ export async function readLibrarySource(env,bookId){
   if(!object)return null;
   try{
     const value=JSON.parse(await object.text());
-    const locator=cleanStoredLibraryDriveFileId(value?.locator);
-    if(value?.version!==LIBRARY_SOURCE_VERSION||value?.book_id!==id||value?.provider!=="google_drive"||!locator)return null;
-    return {
-      version:LIBRARY_SOURCE_VERSION,
-      book_id:id,
-      provider:"google_drive",
-      locator,
-      total_bytes:Number(value.total_bytes||0)||0,
-      updated_at:String(value.updated_at||"").slice(0,40)
-    };
+    if(value?.book_id!==id||![LEGACY_LIBRARY_SOURCE_VERSION,LIBRARY_SOURCE_VERSION].includes(value?.version))return null;
+    const size=Number(value.total_bytes||0)||0;
+    if(size<0||size>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)return null;
+    if(value?.provider==="google_drive"){
+      const locator=cleanStoredLibraryDriveFileId(value?.locator);
+      if(!locator)return null;
+      return {version:value.version,book_id:id,provider:"google_drive",locator,total_bytes:size,updated_at:String(value.updated_at||"").slice(0,40)};
+    }
+    if(value?.version===LIBRARY_SOURCE_VERSION&&value?.provider==="r2_object"){
+      const locator=cleanStoredLibraryR2Key(value?.locator,id);
+      if(!locator)return null;
+      return {version:value.version,book_id:id,provider:"r2_object",locator,total_bytes:size,etag:String(value.etag||"").slice(0,256),updated_at:String(value.updated_at||"").slice(0,40)};
+    }
+    return null;
   }catch{return null;}
 }
 
@@ -203,46 +232,80 @@ export async function visibleLibraryBookExists(env,token,bookId){
   return data.length===1&&String(data[0]?.id||"").toLowerCase()===id;
 }
 
-export async function proxyLibraryPdf(request,source){
+function parseLibraryRange(value,totalBytes){
+  const raw=String(value||"").trim();
+  if(!raw)return null;
+  const match=raw.match(/^bytes=(\d*)-(\d*)$/i);
+  if(!match||(!match[1]&&!match[2]))throw libraryError("LIBRARY_RANGE_INVALID","Invalid PDF byte range.",416);
+  const total=Number(totalBytes||0)||0;
+  if(!total)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source size is unavailable.",404);
+  if(!match[1]){
+    const suffix=Number(match[2]);
+    if(!Number.isSafeInteger(suffix)||suffix<1)throw libraryError("LIBRARY_RANGE_INVALID","Invalid PDF byte range.",416);
+    const length=Math.min(suffix,total);
+    return {offset:total-length,length,end:total-1};
+  }
+  const start=Number(match[1]),requestedEnd=match[2]?Number(match[2]):total-1;
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(requestedEnd)||start<0||start>=total||requestedEnd<start)throw libraryError("LIBRARY_RANGE_INVALID","Invalid PDF byte range.",416);
+  const end=Math.min(requestedEnd,total-1);
+  return {offset:start,length:end-start+1,end};
+}
+
+async function proxyDriveLibraryPdf(request,source){
   const locator=cleanStoredLibraryDriveFileId(source?.locator);
   if(!source||source.provider!=="google_drive"||!locator)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
-
   const range=String(request.headers.get("Range")||"").trim();
   if(range&&!RANGE_RE.test(range))throw libraryError("LIBRARY_RANGE_INVALID","Invalid PDF byte range.",416);
-
   const headers={Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1"};
   if(range)headers.Range=range;
-
   let upstream;
   try{upstream=await fetch(driveDownloadUrl(locator).toString(),{method:"GET",redirect:"follow",headers});}
   catch{throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source request failed.",502);}
-
   if(!upstream.ok&&upstream.status!==206){
     if(upstream.status===416)throw libraryError("LIBRARY_RANGE_INVALID","Requested PDF byte range is not satisfiable.",416);
     if(upstream.status===401||upstream.status===403||upstream.status===404)throw libraryError("LIBRARY_SOURCE_NOT_PUBLIC","Drive source is no longer publicly readable.",409);
     throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source request failed.",502);
   }
-
   const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
   if(type==="text/html"||type==="application/xhtml+xml")throw libraryError("LIBRARY_SOURCE_NOT_PUBLIC","Drive returned HTML instead of the PDF.",409);
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is no longer a PDF.",415);
-
   const totalBytes=contentTotalBytes(upstream.headers);
   if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
-
   const responseHeaders=new Headers({
-    "Content-Type":"application/pdf",
-    "Content-Disposition":"inline; filename=\"arbor-vitae-library.pdf\"",
-    "Cache-Control":"private, no-store, max-age=0",
-    "Vary":"Authorization",
-    "X-Content-Type-Options":"nosniff",
-    "Cross-Origin-Resource-Policy":"same-origin"
+    "Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"arbor-vitae-library.pdf\"",
+    "Cache-Control":"private, no-store, max-age=0","Vary":"Authorization","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin"
   });
-  for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){
-    const value=upstream.headers.get(name);
-    if(value)responseHeaders.set(name,value);
-  }
+  for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);}
   return new Response(upstream.body,{status:upstream.status===206?206:200,headers:responseHeaders});
+}
+
+async function proxyR2LibraryPdf(request,source,env){
+  const id=cleanLibraryBookId(source?.book_id),key=cleanStoredLibraryR2Key(source?.locator,id),total=Number(source?.total_bytes||0)||0;
+  if(!id||!key||!env?.ACMS_USER_ASSETS||total<1||total>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
+  const requested=String(request.headers.get("Range")||"").trim();
+  const range=parseLibraryRange(requested,total);
+  const object=await env.ACMS_USER_ASSETS.get(key,range?{range:{offset:range.offset,length:range.length}}:undefined);
+  if(!object?.body)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library PDF object is unavailable.",404);
+  const metadata=object.customMetadata||{};
+  if(metadata.record_type!=="learning_library_pdf"||metadata.book_id!==id)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library PDF metadata is invalid.",404);
+  const headers=new Headers({
+    "Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"arbor-vitae-library.pdf\"","Accept-Ranges":"bytes",
+    "Cache-Control":"private, no-store, max-age=0","Vary":"Authorization","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin",
+    "ETag":String(object.httpEtag||object.etag||source.etag||"")
+  });
+  if(range){
+    headers.set("Content-Length",String(range.length));
+    headers.set("Content-Range",`bytes ${range.offset}-${range.end}/${total}`);
+    return new Response(object.body,{status:206,headers});
+  }
+  headers.set("Content-Length",String(total));
+  return new Response(object.body,{status:200,headers});
+}
+
+export async function proxyLibraryPdf(request,source,env){
+  if(source?.provider==="google_drive")return proxyDriveLibraryPdf(request,source);
+  if(source?.provider==="r2_object")return proxyR2LibraryPdf(request,source,env);
+  throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
 }
 
 export const LEARNING_LIBRARY_SOURCE_WORK_PACKAGE="ENCEPHALON-LIBRARY-2B";
