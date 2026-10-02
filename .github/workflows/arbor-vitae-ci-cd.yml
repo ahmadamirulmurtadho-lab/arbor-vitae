@@ -275,18 +275,7 @@ jobs:
           node --check /tmp/pdf.min.mjs
           node --check /tmp/pdf.worker.min.mjs
           node --check /tmp/arbor-document-reader-live.js
-          APP_SRC="$(python -c 'from html.parser import HTMLParser; import sys
-class P(HTMLParser):
-    src=""
-    def handle_starttag(self, tag, attrs):
-        data=dict(attrs)
-        src=data.get("src","")
-        if tag=="script" and not self.src and "assets/app.js" in src:
-            self.src=src
-p=P()
-p.feed(open("/tmp/arbor-vitae-live.html", encoding="utf-8").read())
-sys.stdout.write(p.src.replace("./","",1) if p.src else "")
-' )"
+          APP_SRC="$(python -c 'import html,re; s=open("/tmp/arbor-vitae-live.html",encoding="utf-8").read(); m=re.search(r"src=[\\\"\\\x27](\\./assets/app\\.js[^\\\"\\\x27]*)[\\\"\\\x27]",s); print(html.unescape(m.group(1)).replace("./","",1) if m else "")')"
           test -n "$APP_SRC"
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}${APP_SRC}" -o /tmp/arbor-learning-live.js
           grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
