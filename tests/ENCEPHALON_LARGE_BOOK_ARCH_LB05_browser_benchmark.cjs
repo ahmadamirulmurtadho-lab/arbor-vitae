@@ -302,7 +302,7 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
       const opened=await page.evaluate(id=>window.ArborDocumentReader.openLibraryBook(id),book.id);
       const ttFirstPageMs=Date.now()-openedAt;
       if(!opened){
-        const failureStatus=await page.locator("#learningDocumentReaderStatus").textContent().catch(()=>"");
+        const failureStatus=await page.locator("#learningDocumentStatus").textContent().catch(()=>"");
         console.error("ARCH_LB05_OPEN_FAILURE",JSON.stringify({
           book:book.name,
           logical_bytes:book.bytes,
