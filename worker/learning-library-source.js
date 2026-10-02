@@ -341,6 +341,12 @@ export async function warmLibraryPdfSegments(env,{source,actorUserId,offset=0,ma
     try{upstream=await fetch(driveDownloadUrl(locator).toString(),{method:"GET",redirect:"follow",headers:{Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1",Range:rangeHeader}});}
     catch{return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_unavailable"};}
     if(upstream.status!==206)return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_range_unavailable"};
+    const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+    const upstreamTotal=contentTotalBytes(upstream.headers);
+    if(type==="text/html"||type==="application/xhtml+xml"||(type&&type!=="application/pdf"&&type!=="application/octet-stream")||upstreamTotal!==total){
+      try{await upstream.body?.cancel?.();}catch{}
+      return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_changed"};
+    }
     const responseHeaders=libraryPdfResponseHeaders();
     for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);}
     let bytes;
