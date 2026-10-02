@@ -52,7 +52,7 @@ globalThis.fetch=mockedDriveFetch;
 
 try{
   assert.equal(LEARNING_LIBRARY_EPHEMERAL_BUFFER_WORK_PACKAGE,"ARCH-LB08");
-  assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,8*MIB);
+  assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
   assert.equal(LIBRARY_EPHEMERAL_BUFFER_TTL_MS,60*60*1000);
 
   const bucket=new FakeR2(),env={ACMS_USER_ASSETS:bucket},pending=[];
@@ -88,7 +88,7 @@ try{
   const full=await proxyLibraryPdf(new Request(`https://arbor.test/content`),source,env,context);
   assert.equal(full.status,200);
   await full.body.cancel();
-  const large=await proxyLibraryPdf(new Request(`https://arbor.test/content`,{headers:{Range:`bytes=0-${9*MIB-1}`}}),source,env,context);
+  const large=await proxyLibraryPdf(new Request(`https://arbor.test/content`,{headers:{Range:`bytes=0-${17*MIB-1}`}}),source,env,context);
   assert.equal(large.status,206);
   await large.body.cancel();
   assert.equal(bucket.objects.size,beforeBypass);
@@ -100,7 +100,7 @@ try{
   const uncachedRequest=new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:"bytes=65536-131071"}});
   await assert.rejects(proxyLibraryPdf(uncachedRequest,source,env,{actorUserId:actorA}),error=>error?.code==="LIBRARY_SOURCE_UPSTREAM_FAILED");
   globalThis.fetch=mockedDriveFetch;
-  console.log("PASS ARCH-LB08 malformed oversized origin bodies are stopped at the 8 MiB Worker memory boundary");
+  console.log("PASS ARCH-LB08 malformed oversized origin bodies are stopped at the 16 MiB Worker memory boundary");
 
   const firstKey=keys[0],firstObject=bucket.objects.get(firstKey);
   firstObject.customMetadata.expires_at=new Date(Date.now()-1000).toISOString();
