@@ -3125,6 +3125,8 @@
   }
 
   const LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES=100*1024*1024;
+  const LEARNING_LIBRARY_INFO_TIMEOUT_MS=15000;
+  const LEARNING_LIBRARY_FULL_FETCH_TIMEOUT_MS=90000;
 
   async function requestLearningLibraryDocument(bookId,load){
     const id=String(bookId||"").toLowerCase();
@@ -3135,24 +3137,92 @@
       return load({url:`/api/learning/library/books/${id}/content`,httpHeaders:{Authorization:`Bearer ${session.access_token}`},withCredentials:true});
     });
   }
-  async function requestLearningLibraryPdfBytes(bookId){
+
+  function learningLibraryResponseTotalBytes(response){
+    const range=String(response?.headers?.get?.("Content-Range")||"");
+    const match=range.match(/\/([0-9]+)$/);
+    if(match)return Number(match[1])||0;
+    return Number(response?.headers?.get?.("Content-Length")||0)||0;
+  }
+
+  async function requestLearningLibraryContentInfo(bookId){
     return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_INFO_TIMEOUT_MS);
       let response;
-      try{response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store",signal:controller.signal});}
-      catch(error){throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});}
-      finally{clearTimeout(timer);}
-      if(!response.ok){
-        const data=await response.json().catch(()=>null);
-        throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
+      try{
+        response=await fetch(url,{
+          headers:{...httpHeaders,Accept:"application/pdf",Range:"bytes=0-0"},
+          credentials:"same-origin",
+          cache:"no-store",
+          signal:controller.signal
+        });
+        if(!response.ok&&response.status!==206){
+          const data=await response.json().catch(()=>null);
+          throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
+        }
+        const totalBytes=learningLibraryResponseTotalBytes(response);
+        try{await response.body?.cancel?.();}catch{}
+        return Object.freeze({
+          totalBytes,
+          fullBufferAllowed:totalBytes>0&&totalBytes<=LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES
+        });
+      }catch(error){
+        if(error?.code)throw error;
+        throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});
+      }finally{clearTimeout(timer);}
+    });
+  }
+
+  async function readLearningLibraryPdfBytesBounded(response,maxBytes){
+    const declared=Number(response.headers.get("Content-Length")||0);
+    if(declared>maxBytes)throw Object.assign(new Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
+    const reader=response.body?.getReader?.();
+    if(!reader)throw Object.assign(new Error("LIBRARY_FULL_BUFFER_UNAVAILABLE"),{code:"LIBRARY_FULL_BUFFER_UNAVAILABLE"});
+    const chunks=[];
+    let total=0;
+    try{
+      while(true){
+        const part=await reader.read();
+        if(part.done)break;
+        const chunk=part.value instanceof Uint8Array?part.value:new Uint8Array(part.value||0);
+        total+=chunk.byteLength;
+        if(total>maxBytes){
+          try{await reader.cancel();}catch{}
+          throw Object.assign(new Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
+        }
+        chunks.push(chunk);
       }
-      if(Number(response.headers.get("Content-Length")||0)>LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES)throw Object.assign(new Error("LIBRARY_SOURCE_TOO_LARGE"),{code:"LIBRARY_SOURCE_TOO_LARGE"});
-      const bytes=await response.arrayBuffer();
-      if(!bytes.byteLength||bytes.byteLength>LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
-      const first=new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength));
-      let pdf=false;for(let index=0;index<=first.length-5;index++){if(String.fromCharCode(...first.subarray(index,index+5))==="%PDF-"){pdf=true;break;}}
-      if(!pdf)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
-      return bytes;
+    }catch(error){
+      if(error?.code)throw error;
+      throw error;
+    }
+    if(!total)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+    const merged=new Uint8Array(total);
+    let offset=0;
+    for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}
+    return merged.buffer;
+  }
+
+  async function requestLearningLibraryPdfBytes(bookId,{contentInfo=null}={}){
+    const info=contentInfo&&typeof contentInfo==="object"?contentInfo:await requestLearningLibraryContentInfo(bookId);
+    if(!info?.fullBufferAllowed)throw Object.assign(new Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
+    return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_FULL_FETCH_TIMEOUT_MS);
+      try{
+        const response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store",signal:controller.signal});
+        if(!response.ok){
+          const data=await response.json().catch(()=>null);
+          throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
+        }
+        const bytes=await readLearningLibraryPdfBytesBounded(response,LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES);
+        const first=new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength));
+        let pdf=false;for(let index=0;index<=first.length-5;index++){if(String.fromCharCode(...first.subarray(index,index+5))==="%PDF-"){pdf=true;break;}}
+        if(!pdf)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+        return bytes;
+      }catch(error){
+        if(error?.code)throw error;
+        throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});
+      }finally{clearTimeout(timer);}
     });
   }
 
@@ -3174,6 +3244,7 @@
     requestBackgroundReminder,
     requestLearningDocumentDrive,
     requestLearningLibraryDocument,
+    requestLearningLibraryContentInfo,
     requestLearningLibraryPdfBytes,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
