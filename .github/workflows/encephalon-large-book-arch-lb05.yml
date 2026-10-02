@@ -34,10 +34,14 @@ jobs:
           node scripts/prepare-pdfjs-runtime.mjs
           node --check public/assets/vendor/pdfjs/pdf.min.mjs
           node --check public/assets/vendor/pdfjs/pdf.worker.min.mjs
-      - name: Install isolated Playwright
+      - name: Install isolated Playwright client
+        run: npm install --prefix "$RUNNER_TEMP/arch-lb05-browser" --no-audit --no-fund playwright@1.62.1
+      - name: Resolve hosted Chrome
         run: |
-          npm install --prefix "$RUNNER_TEMP/arch-lb05-browser" --no-audit --no-fund playwright@1.62.1
-          "$RUNNER_TEMP/arch-lb05-browser/node_modules/.bin/playwright" install --with-deps chromium
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          echo "ARCH_LB05_CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
       - name: Run ARCH-LB05 large-book benchmark
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/arch-lb05-browser/node_modules/playwright
