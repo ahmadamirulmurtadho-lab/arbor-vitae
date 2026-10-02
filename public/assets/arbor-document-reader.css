@@ -12,7 +12,7 @@
 .learning-document-url-field{display:grid;gap:5px;font-size:.82rem}
 .learning-document-url-field input,.learning-document-toolbar input,.learning-document-toolbar select{min-height:44px;border:1px solid #b9cdc3;border-radius:10px;padding:8px 10px;background:#fff;color:#17221f}
 .learning-document-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px;border:1px solid #dbe7e1;border-radius:12px;background:#f8fbf9}
-.learning-document-toolbar .button{min-width:44px;min-height:44px}
+.learning-document-toolbar .button{min-width:44px;min-height:44px}\n.learning-document-toolbar .hidden{display:none!important}\n.learning-document-offline-progress{font-size:.76rem;line-height:1.25;color:#47635a;max-width:260px}\n.learning-document-offline-progress:not(.hidden){display:inline-flex;align-items:center;min-height:36px}
 .learning-document-toolbar label{display:flex;align-items:center;gap:6px;font-size:.8rem}
 .learning-document-toolbar input{width:68px}
 .learning-document-page-count,.learning-document-zoom-value{font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -125,3 +125,4 @@
   #learningDocumentExtractText,#learningDocumentOcrPage{grid-column:span 3}
   #learningDocumentDownload{grid-column:span 6}
 }
+\n@media (max-width:720px){.learning-document-offline-progress:not(.hidden){grid-column:span 3;max-width:none;font-size:.72rem}}\n

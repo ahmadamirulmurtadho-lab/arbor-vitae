@@ -3354,6 +3354,8 @@
   const LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES=100*1024*1024;
   const LEARNING_LIBRARY_INFO_TIMEOUT_MS=15000;
   const LEARNING_LIBRARY_FULL_FETCH_TIMEOUT_MS=90000;
+  const LEARNING_LIBRARY_OFFLINE_CHUNK_BYTES=16*1024*1024;
+  const LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS=120000;
 
   async function requestLearningLibraryDocument(bookId,load){
     const id=String(bookId||"").toLowerCase();
@@ -3414,6 +3416,54 @@
         if(error?.code)throw error;
         throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});
       }finally{clearTimeout(timer);}
+    });
+  }
+
+  async function requestLearningLibraryOfflineRange(bookId,{start=0,end=0,signal=null}={}){
+    const first=Number(start),last=Number(end);
+    if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<first||last-first+1>LEARNING_LIBRARY_OFFLINE_CHUNK_BYTES){
+      throw Object.assign(new Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
+    }
+    return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
+      const controller=new AbortController();
+      const relayAbort=()=>controller.abort();
+      if(signal?.aborted)controller.abort();else signal?.addEventListener?.("abort",relayAbort,{once:true});
+      const timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS);
+      try{
+        const response=await fetch(url,{
+          headers:{...httpHeaders,Accept:"application/pdf",Range:`bytes=${first}-${last}`},
+          credentials:"same-origin",cache:"no-store",signal:controller.signal
+        });
+        if(response.status!==206){
+          const data=await response.json().catch(()=>null);
+          throw Object.assign(new Error("OFFLINE_RANGE_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"OFFLINE_RANGE_UNAVAILABLE").slice(0,80)});
+        }
+        const range=String(response.headers.get("Content-Range")||"");
+        const match=range.match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
+        const actualStart=Number(match?.[1]),actualEnd=Number(match?.[2]),totalBytes=Number(match?.[3]);
+        if(actualStart!==first||actualEnd!==last||!Number.isSafeInteger(totalBytes)||totalBytes<=last){
+          try{await response.body?.cancel?.();}catch{}
+          throw Object.assign(new Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
+        }
+        const declared=Number(response.headers.get("Content-Length")||0),expected=last-first+1;
+        if(declared&&declared!==expected){
+          try{await response.body?.cancel?.();}catch{}
+          throw Object.assign(new Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
+        }
+        const buffer=await response.arrayBuffer();
+        if(buffer.byteLength!==expected)throw Object.assign(new Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
+        return Object.freeze({bytes:new Uint8Array(buffer),totalBytes});
+      }catch(error){
+        if(error?.code)throw error;
+        if(error?.name==="AbortError"){
+          if(signal?.aborted)throw error;
+          throw Object.assign(new Error("OFFLINE_RANGE_TIMEOUT"),{code:"OFFLINE_RANGE_TIMEOUT"});
+        }
+        throw Object.assign(new Error("OFFLINE_RANGE_UNAVAILABLE"),{code:"OFFLINE_RANGE_UNAVAILABLE"});
+      }finally{
+        clearTimeout(timer);
+        signal?.removeEventListener?.("abort",relayAbort);
+      }
     });
   }
 
@@ -3490,6 +3540,7 @@
     requestLearningLibraryDocument,
     requestLearningLibraryWarm,
     requestLearningLibraryContentInfo,
+    requestLearningLibraryOfflineRange,
     requestLearningLibraryPdfBytes,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
