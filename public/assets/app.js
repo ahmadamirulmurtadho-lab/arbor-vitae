@@ -130,7 +130,7 @@
   ];
 
   const state = {
-    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null, learningCatalog: null, learningBlockId: "", learningSubject: null,
+    api: null, session: null, user: null, settings: null, access: null, launcherAppearance: null, launcherAppearanceSource: null, learningSection: "home", learningReturnSection: null, learningCatalog: null, libraryBooks: null, libraryBooksError: false, learningBlockId: "", learningSubject: null,
     accounts: [], categories: [], recurring: [], transactions: [], periodBalances: [], periods: [],
     assetUrls: new Map(), transactionCache: new Map(),
     activeTab: "focus", currentPeriodStart: null, editingTransactionId: null,
@@ -736,12 +736,43 @@
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
   function renderEncephalonLibraryShell(){
-    const input=el("learningEncephalonSearchInput"),query=String(input?.value||"").trim().slice(0,80);
-    const title=el("learningEncephalonEmptyTitle"),copy=el("learningEncephalonEmptyText");
-    if(title)title.textContent=query?`Belum ada hasil untuk “${query}”`:"Belum ada buku diterbitkan";
-    if(copy)copy.textContent=query
-      ?"Katalog Encephalon belum berisi buku yang dapat dicari. Pilihan blok tidak memengaruhi hasil General Library."
-      :"Buku akan tampil sebagai satu katalog dengan sampul, identitas, dan label. Katalog Encephalon tidak mengikuti pilihan FM, DST, atau CnD.";
+    const query=String(el("learningEncephalonSearchInput")?.value||"").trim().toLocaleLowerCase("id").slice(0,80);
+    const books=(state.libraryBooks||[]).filter(book=>[book.title,book.author_text,book.edition,book.description].some(value=>String(value||"").toLocaleLowerCase("id").includes(query)));
+    const catalog=el("learningEncephalonCatalog"),empty=el("learningEncephalonEmpty"),title=el("learningEncephalonEmptyTitle"),copy=el("learningEncephalonEmptyText");
+    if(!catalog)return;
+    let list=el("learningEncephalonBookList");
+    if(!list){list=document.createElement("div");list.id="learningEncephalonBookList";list.className="encephalon-library-book-list";catalog.appendChild(list);}
+    list.replaceChildren();
+    for(const book of books){
+      const button=document.createElement("button");button.type="button";button.className="encephalon-library-book";
+      const name=document.createElement("strong");name.textContent=book.title||"Buku tanpa judul";
+      const meta=document.createElement("span");meta.textContent=[book.author_text,book.edition].filter(Boolean).join(" · ")||"PDF · General Library";
+      button.append(name,meta);button.addEventListener("click",()=>void openEncephalonBook(book.id));list.appendChild(button);
+    }
+    list.classList.toggle("hidden",!books.length);empty?.classList.toggle("hidden",Boolean(books.length));
+    if(title)title.textContent=state.libraryBooksError?"Katalog belum dapat dimuat":state.libraryBooks===null?"Memuat buku…":query?`Belum ada hasil untuk “${query}”`:"Belum ada buku diterbitkan";
+    if(copy)copy.textContent=state.libraryBooksError?"Coba buka kembali Encephalon. Buku yang sudah berhasil ditambahkan tetap tersimpan.":state.libraryBooks===null?"Mengambil buku terbit dari General Library.":query?"Coba kata kunci judul atau penulis lain.":"Buku terbit akan muncul di sini.";
+  }
+  let libraryLoadSerial=0;
+  async function loadEncephalonBooks(expectedBookId=""){
+    const serial=++libraryLoadSerial;
+    state.libraryBooks=null;state.libraryBooksError=false;renderEncephalonLibraryShell();
+    try{
+      const data=await accessControlRequest("/api/learning/library/books");
+      if(serial!==libraryLoadSerial)return false;
+      if(!Array.isArray(data?.books))throw Error("LIBRARY_CATALOG_INVALID");
+      state.libraryBooks=data.books;renderEncephalonLibraryShell();
+      return !expectedBookId||data.books.some(book=>book.id===expectedBookId);
+    }catch(error){
+      if(serial!==libraryLoadSerial)return false;
+      reportError("arbor.learning.encephalon.catalog",error);
+      state.libraryBooks=[];state.libraryBooksError=true;renderEncephalonLibraryShell();
+      return false;
+    }
+  }
+  async function openEncephalonBook(bookId){
+    const loaded=await window.ArborDocumentReader?.openLibraryBook(bookId);
+    if(loaded===false)toast("PDF buku belum dapat dimuat. Lihat pesan di Reader lalu coba kembali.","warning",7000);
   }
   function syncEncephalonAdminPanel(){
     const button=el("learningEncephalonAdminAddBookButton");
@@ -815,10 +846,16 @@
       const data=await accessControlRequest("/api/learning/library/admin-books",{method:"POST",body:payload});
       const book=data?.book||{};
       form.reset();
+      const visible=book.id?await loadEncephalonBooks(String(book.id)):false;
       const openBook=el("learningEncephalonOpenCreatedBook");
       if(openBook){openBook.dataset.bookId=String(book.id||"");openBook.classList.toggle("hidden",!book.id);}
-      if(status)status.textContent=`Berhasil. Buku ${book.title||"Tanpa judul"} tercatat sebagai Published · ID ${book.id||"-"}.`;
-      toast("Buku berhasil ditambahkan ke Encephalon.","success",5000);
+      if(visible){
+        if(status)status.textContent=`Berhasil. Buku ${book.title||"Tanpa judul"} terbit dan tampil di katalog · ID ${book.id||"-"}.`;
+        toast("Buku terbit dan tampil di Encephalon.","success",5000);
+      }else{
+        if(status)status.textContent=`Buku ${book.title||"Tanpa judul"} tersimpan, tetapi belum dapat dikonfirmasi tampil di katalog. ID ${book.id||"-"}. Coba buka kembali Encephalon.`;
+        toast("Buku tersimpan, tetapi katalog belum dapat dikonfirmasi. Coba buka kembali Encephalon.","warning",7000);
+      }
     }catch(error){
       const report=reportError("arbor.learning.encephalon.addBook",error);
       const message=encephalonAddBookErrorMessage(error);
@@ -959,6 +996,7 @@
       writeLearningSectionHistory(next,nextLevel>current.learningLevel?"push":"replace");
     }else if(historyMode==="replace")writeLearningSectionHistory(next);
     state.learningSection=next;
+    if(next==="encephalon")void loadEncephalonBooks();
     const workspace=el("learningWorkspaceView");
     if(workspace)workspace.dataset.learningSection=next;
     for(const id of learningPanelIds()){const node=el(id);if(node)node.classList.toggle("hidden",node.dataset.learningPanel!==next);}
@@ -2793,7 +2831,7 @@
     el("learningEncephalonOpenCreatedBook")?.addEventListener("click",event=>{
       const bookId=event.currentTarget.dataset.bookId;
       el("learningEncephalonAdminAddBookDialog")?.close();
-      void window.ArborDocumentReader?.openLibraryBook(bookId);
+      void openEncephalonBook(bookId);
     });
     el("learningEncephalonAddBookForm")?.addEventListener("submit",event=>{void submitEncephalonAdminBook(event);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
@@ -3095,6 +3133,22 @@
       return load({url:`/api/learning/library/books/${id}/content`,httpHeaders:{Authorization:`Bearer ${session.access_token}`},withCredentials:true});
     });
   }
+  async function requestLearningLibraryPdfBytes(bookId){
+    return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
+      const response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store"});
+      if(!response.ok){
+        const data=await response.json().catch(()=>null);
+        throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
+      }
+      if(Number(response.headers.get("Content-Length")||0)>100*1024*1024)throw Object.assign(new Error("LIBRARY_SOURCE_TOO_LARGE"),{code:"LIBRARY_SOURCE_TOO_LARGE"});
+      const bytes=await response.arrayBuffer();
+      if(!bytes.byteLength||bytes.byteLength>100*1024*1024)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+      const first=new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength));
+      let pdf=false;for(let index=0;index<=first.length-5;index++){if(String.fromCharCode(...first.subarray(index,index+5))==="%PDF-"){pdf=true;break;}}
+      if(!pdf)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+      return bytes;
+    });
+  }
 
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
@@ -3114,6 +3168,7 @@
     requestBackgroundReminder,
     requestLearningDocumentDrive,
     requestLearningLibraryDocument,
+    requestLearningLibraryPdfBytes,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,
