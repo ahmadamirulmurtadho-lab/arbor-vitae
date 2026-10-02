@@ -226,7 +226,9 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
   fs.mkdirSync(out,{recursive:true});
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port;
-  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-zygote"]});
+  const launchOptions={headless:true,args:["--no-sandbox","--disable-dev-shm-usage","--no-zygote"]};
+  if(process.env.ARCH_LB05_CHROME_BIN)launchOptions.executablePath=process.env.ARCH_LB05_CHROME_BIN;
+  const browser=await chromium.launch(launchOptions);
   const result={
     work_package:"ARCH-LB05",
     fixture_kind:"sparse-virtual-pdf-over-real-http-range",
