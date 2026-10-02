@@ -45,6 +45,9 @@
 .learning-document-stage{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#e9efec;border:1px solid #cfddd6;border-radius:14px;padding:16px;touch-action:pinch-zoom;scroll-behavior:smooth}
 .learning-document-stage:focus-visible{outline:2px solid #2a755d;outline-offset:2px}
 .learning-document-stage canvas{display:block;max-width:none;background:#fff;box-shadow:0 8px 28px rgba(32,56,47,.16);transform-origin:center center}
+.learning-document-search-highlight-layer{position:absolute;z-index:4;pointer-events:none;overflow:visible}
+.learning-document-search-highlight-layer[hidden]{display:none!important}
+.learning-document-search-highlight-mark{position:absolute;display:block;box-sizing:border-box;background:rgba(255,226,64,.58);border:2px solid rgba(214,156,0,.96);border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.28),0 2px 8px rgba(214,156,0,.24);mix-blend-mode:multiply}
 .learning-document-stage canvas[hidden],.learning-document-stage iframe[hidden],.learning-document-placeholder[hidden]{display:none!important}
 .learning-document-stage iframe{width:100%;height:min(74dvh,900px);border:0;border-radius:8px;background:#fff}
 .learning-document-placeholder{display:grid;gap:6px;text-align:center;color:#66766f;padding:28px}
