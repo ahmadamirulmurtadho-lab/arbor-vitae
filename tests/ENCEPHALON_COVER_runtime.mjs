@@ -20,6 +20,11 @@ await test("COVER-09 oversized cover rejected",()=>assert.rejects(validateLibrar
 await test("MIME and actual format must agree",()=>assert.rejects(validateLibraryCover(file("webp",Buffer.from(images.avif,"base64"))),{code:"LIBRARY_COVER_FORMAT_INVALID"}));
 await test("missing selected file rejected",()=>assert.rejects(validateLibraryCover("missing.webp"),{code:"LIBRARY_COVER_MISSING"}));
 await test("truncated container rejected",()=>assert.rejects(validateLibraryCover(file("webp",Buffer.from(images.webp,"base64").subarray(0,30))),{code:"LIBRARY_COVER_FORMAT_INVALID"}));
+await test("explicit null cover uses no-cover JSON path",async()=>{
+  const request=new Request("https://fixture.invalid/admin-books",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"fixture",cover:null})});
+  const parsed=await readLibraryBookForm(request,r=>r.json());
+  assert.equal(parsed.cover,null);
+});
 
 const id="11111111-1111-4111-8111-111111111111",actor="22222222-2222-4222-8222-222222222222";
 const source=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
@@ -66,6 +71,27 @@ try{
     assert.equal((await serveLibraryCover(new Request(request,{headers:{"If-None-Match":response.headers.get("ETag")}}),env,book)).status,304);
     await assert.rejects(serveLibraryCover(request,env,{...book,cover_version:0}),{status:404});
     await assert.rejects(serveLibraryCover(request,env,{...book,status:"archived"}),{status:404});
+  });
+  await test("cover endpoint checks Arbor Vitae access and published visibility",async()=>{
+    const route=source.slice(source.indexOf("async function handleLearningLibraryCover("),source.indexOf("function learningTokenKey("));
+    let permitted=false,queries=0,reads=0;
+    const context=vm.createContext({
+      URL,
+      requireVisibleLearningLibraryBook:async()=>permitted?{token:"fixture-access"}:{error:Response.json({code:"ACCESS_REQUIRED"},{status:403})},
+      fetch:async url=>{queries++;assert.equal(new URL(url).searchParams.get("status"),"eq.published");return Response.json([{id,status:"published",cover_version:1}]);},
+      serveLibraryCover:async()=>{reads++;return new Response("cover",{headers:{"Content-Type":"image/webp"}});},
+      fail:(code,_message,status)=>Response.json({code},{status}),
+      librarySourceErrorResponse:error=>Response.json({code:error.code},{status:error.status||500})
+    });
+    vm.runInContext(route,context);
+    const request=new Request(`https://fixture.invalid/api/learning/library/books/${id}/cover`);
+    const env={ACMS_NEON_DATA_API_URL:"https://fixture.neon.tech/rest/v1"};
+    const denied=await context.handleLearningLibraryCover(request,env,id);
+    assert.equal(denied.status,403);assert.equal(queries,0);assert.equal(reads,0);
+    permitted=true;
+    const allowed=await context.handleLearningLibraryCover(request,env,id);
+    assert.equal(allowed.status,200);assert.equal(queries,1);assert.equal(reads,1);
+    assert.doesNotMatch(JSON.stringify([...allowed.headers]),/__learning|r2|fixture-access/);
   });
 }finally{globalThis.fetch=originalFetch;}
 console.log(`ENCEPHALON_COVER_PASS ${passed}/${passed}`);

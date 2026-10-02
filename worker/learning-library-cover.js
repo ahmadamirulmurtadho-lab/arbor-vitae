@@ -102,7 +102,7 @@ export async function validateLibraryCover(file){
 export async function readLibraryBookForm(request,readJson){
   if(!/^multipart\/form-data(?:;|$)/i.test(request.headers.get("Content-Type")||"")){
     const body=await readJson(request,12000);
-    if(body&&Object.hasOwn(body,"cover"))throw error("LIBRARY_COVER_MISSING",400);
+    if(body&&Object.hasOwn(body,"cover")&&body.cover!=null)throw error("LIBRARY_COVER_MISSING",400);
     return {body,cover:null};
   }
   if(Number(request.headers.get("Content-Length")||0)>FORM_MAX_BYTES)throw error("LIBRARY_COVER_TOO_LARGE",413);
