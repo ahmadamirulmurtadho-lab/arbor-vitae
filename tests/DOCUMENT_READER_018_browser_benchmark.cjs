@@ -136,12 +136,6 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
 
     await page.locator("#learningDocumentPageInput").fill("3");
     await page.locator("#learningDocumentPageInput").press("Enter");
-    await page.waitForTimeout(500);
-    console.log("PAGE_JUMP_DIAGNOSTIC",JSON.stringify(await page.evaluate(()=>({
-      state:window.ArborDocumentReader?.getState?.(),
-      input:document.getElementById("learningDocumentPageInput")?.value,
-      status:document.getElementById("learningDocumentStatus")?.textContent
-    }))));
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===3);
 
     await page.locator("#learningDocumentFlowMode").selectOption("vertical");
