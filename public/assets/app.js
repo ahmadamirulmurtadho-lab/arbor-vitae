@@ -776,7 +776,11 @@
   }
   const LEARNING_LIBRARY_MAX_UPLOAD_BYTES=1024*1024*1024;
   const LEARNING_LIBRARY_UPLOAD_PART_TIMEOUT_MS=120000;
+  const LEARNING_LIBRARY_UPLOAD_CONCURRENCY=3;
+  const LEARNING_LIBRARY_UPLOAD_RETRY_DELAYS_MS=Object.freeze([750,1500,3000]);
+  const LEARNING_LIBRARY_UPLOAD_RESUME_KEY="arbor-vitae.learning-library-upload-resume.v1";
   let encephalonUploadBusy=false;
+  let encephalonUploadRuntime=null;
 
   function currentEncephalonSourceMode(){
     return el("learningEncephalonSourceModeUpload")?.checked?"upload":"drive";
@@ -791,7 +795,7 @@
   }
   function resetEncephalonUploadProgress(){
     const progress=el("learningEncephalonBookUploadProgress");
-    if(progress){progress.value=0;progress.classList.add("hidden");}
+    if(progress){progress.max=1;progress.value=0;progress.removeAttribute("aria-valuetext");progress.classList.add("hidden");}
   }
   function syncEncephalonAdminPanel(){
     const button=el("learningEncephalonAdminAddBookButton");
@@ -833,7 +837,12 @@
       LIBRARY_UPLOAD_STATE_INVALID:"Status upload PDF tidak valid.",
       LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
       LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
-      LIBRARY_UPLOAD_PART_FAILED:"Sebagian PDF belum dapat disimpan. Coba upload kembali.",
+      LIBRARY_UPLOAD_PART_FAILED:"Sebagian PDF belum dapat disimpan. Sesi tetap tersedia untuk dilanjutkan.",
+      LIBRARY_UPLOAD_PART_TIMEOUT:"Koneksi upload melewati batas waktu. Pilih file yang sama untuk melanjutkan.",
+      LIBRARY_UPLOAD_PART_UNREACHABLE:"Koneksi upload terputus. Pilih file yang sama untuk melanjutkan.",
+      LIBRARY_UPLOAD_MANIFEST_FAILED:"Bagian PDF tersimpan, tetapi status resume belum dapat dicatat. Pilih file yang sama untuk mencoba lagi.",
+      LIBRARY_UPLOAD_FINGERPRINT_MISMATCH:"File PDF yang dipilih tidak cocok dengan sesi upload tersimpan.",
+      LIBRARY_UPLOAD_CANCELLED:"Upload PDF dibatalkan.",
       LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
       LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
       LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih.",
@@ -848,56 +857,167 @@
     };
     return known[code]||"Buku belum dapat ditambahkan.";
   }
-  async function learningLibraryUploadPartRequest(path,blob){
+  function readEncephalonUploadResumes(){
+    try{
+      const parsed=JSON.parse(localStorage.getItem(LEARNING_LIBRARY_UPLOAD_RESUME_KEY)||"[]"),owner=String(state.user?.id||"");
+      return (Array.isArray(parsed)?parsed:[]).filter(item=>item&&item.owner_id===owner&&Date.parse(item.expires_at)>Date.now());
+    }catch{return [];}
+  }
+  function writeEncephalonUploadResume(value){
+    try{
+      const clean={owner_id:String(state.user?.id||""),book_id:String(value.book_id||""),total_bytes:Number(value.total_bytes||0),
+        file_fingerprint:String(value.file_fingerprint||""),part_size:Number(value.part_size||0),part_count:Number(value.part_count||0),expires_at:String(value.expires_at||"")};
+      const records=readEncephalonUploadResumes().filter(item=>item.book_id!==clean.book_id&&item.file_fingerprint!==clean.file_fingerprint);
+      records.unshift(clean);localStorage.setItem(LEARNING_LIBRARY_UPLOAD_RESUME_KEY,JSON.stringify(records.slice(0,8)));
+    }catch{}
+  }
+  function removeEncephalonUploadResume(bookId){
+    try{
+      const records=readEncephalonUploadResumes().filter(item=>item.book_id!==bookId);
+      if(records.length)localStorage.setItem(LEARNING_LIBRARY_UPLOAD_RESUME_KEY,JSON.stringify(records));
+      else localStorage.removeItem(LEARNING_LIBRARY_UPLOAD_RESUME_KEY);
+    }catch{}
+  }
+  async function fingerprintEncephalonPdf(file){
+    const sampleBytes=64*1024,starts=[0,Math.max(0,Math.floor((file.size-sampleBytes)/2)),Math.max(0,file.size-sampleBytes)];
+    const samples=await Promise.all(starts.map(start=>file.slice(start,Math.min(file.size,start+sampleBytes)).arrayBuffer()));
+    const sizeBytes=new TextEncoder().encode(String(file.size)+":samples-v1:"),length=sizeBytes.byteLength+samples.reduce((sum,item)=>sum+item.byteLength,0);
+    const combined=new Uint8Array(length);let offset=0;combined.set(sizeBytes,offset);offset+=sizeBytes.byteLength;
+    for(const sample of samples){combined.set(new Uint8Array(sample),offset);offset+=sample.byteLength;}
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",combined));
+    return "sha256:"+[...digest].map(byte=>byte.toString(16).padStart(2,"0")).join("");
+  }
+  function updateEncephalonUploadProgress(uploadedBytes,totalBytes,status,{resumed=false}={}){
+    const progress=el("learningEncephalonBookUploadProgress"),safeTotal=Math.max(1,Number(totalBytes)||1),safeUploaded=Math.min(safeTotal,Math.max(0,Number(uploadedBytes)||0));
+    const percent=Math.floor(safeUploaded/safeTotal*100),uploadedMib=(safeUploaded/(1024*1024)).toFixed(1),totalMib=(safeTotal/(1024*1024)).toFixed(1);
+    if(progress){progress.max=safeTotal;progress.value=safeUploaded;progress.setAttribute("aria-valuetext",`${percent}% · ${uploadedMib} MiB dari ${totalMib} MiB`);progress.classList.remove("hidden");}
+    if(status)status.textContent=`${resumed?"Melanjutkan":"Mengunggah"} PDF · ${percent}% · ${uploadedMib} MiB dari ${totalMib} MiB`;
+  }
+  async function learningLibraryUploadRequest(path,{method="GET",body,fingerprint="",signal}={}){
     if(!state.api||!state.session?.access_token)throw Object.assign(new Error("Sesi login diperlukan untuk upload PDF."),{status:401,code:"ACCESS_AUTH_REQUIRED"});
     return state.api.withSessionRetry(async session=>{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_UPLOAD_PART_TIMEOUT_MS);
+      const headers={Accept:"application/json",Authorization:`Bearer ${session.access_token}`};
+      let requestBody=body;
+      if(fingerprint)headers["X-Arbor-Upload-Fingerprint"]=fingerprint;
+      if(body instanceof Blob)headers["Content-Type"]="application/pdf";
+      else if(body!==undefined){headers["Content-Type"]="application/json";requestBody=JSON.stringify(body);}
       let response;
-      try{
-        response=await fetch(path,{
-          method:"PUT",cache:"no-store",credentials:"same-origin",signal:controller.signal,
-          headers:{Accept:"application/json",Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/pdf"},
-          body:blob
-        });
-      }catch(error){
-        const timedOut=error?.name==="AbortError";
-        throw Object.assign(new Error(timedOut?"Upload bagian PDF melewati batas waktu.":"Upload bagian PDF belum dapat terhubung."),{status:0,code:timedOut?"LIBRARY_UPLOAD_PART_TIMEOUT":"LIBRARY_UPLOAD_PART_UNREACHABLE",cause:error});
-      }finally{clearTimeout(timer);}
+      try{response=await fetch(path,{method,cache:"no-store",credentials:"same-origin",signal,headers,body:requestBody});}
+      catch(error){
+        const aborted=error?.name==="AbortError";
+        throw Object.assign(new Error(aborted?"Permintaan upload dihentikan.":"Upload PDF belum dapat terhubung."),{status:0,code:aborted?"LIBRARY_UPLOAD_REQUEST_ABORTED":"LIBRARY_UPLOAD_PART_UNREACHABLE",cause:error});
+      }
       let data=null;try{data=await response.json();}catch{}
-      if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.error?.message||data?.message||"Upload bagian PDF belum berhasil.")),{
+      if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.error?.message||data?.message||"Operasi upload PDF belum berhasil.")),{
         status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_UPLOAD_PART_FAILED"),details:data
       });
       return data;
     });
   }
+  function isTransientEncephalonUploadError(error){
+    const status=Number(error?.status||0),code=String(error?.code||"");
+    return status===0||status===429||status>=500||["LIBRARY_UPLOAD_PART_TIMEOUT","LIBRARY_UPLOAD_PART_UNREACHABLE","LIBRARY_UPLOAD_PART_FAILED","LIBRARY_UPLOAD_MANIFEST_FAILED"].includes(code);
+  }
+  async function learningLibraryUploadPartRequest(path,blob,runtime){
+    for(let attempt=0;attempt<=LEARNING_LIBRARY_UPLOAD_RETRY_DELAYS_MS.length;attempt+=1){
+      if(runtime.cancelled)throw Object.assign(new Error("Upload PDF dibatalkan."),{code:"LIBRARY_UPLOAD_CANCELLED",status:499});
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_UPLOAD_PART_TIMEOUT_MS);
+      runtime.controllers.add(controller);
+      try{return await learningLibraryUploadRequest(path,{method:"PUT",body:blob,fingerprint:runtime.fingerprint,signal:controller.signal});}
+      catch(error){
+        if(runtime.cancelled)throw Object.assign(new Error("Upload PDF dibatalkan."),{code:"LIBRARY_UPLOAD_CANCELLED",status:499});
+        if(error?.code==="LIBRARY_UPLOAD_REQUEST_ABORTED")error=Object.assign(new Error("Upload bagian PDF melewati batas waktu."),{code:"LIBRARY_UPLOAD_PART_TIMEOUT",status:0,cause:error});
+        if(attempt>=LEARNING_LIBRARY_UPLOAD_RETRY_DELAYS_MS.length||!isTransientEncephalonUploadError(error))throw error;
+        await new Promise(resolve=>setTimeout(resolve,LEARNING_LIBRARY_UPLOAD_RETRY_DELAYS_MS[attempt]));
+      }finally{clearTimeout(timer);runtime.controllers.delete(controller);}
+    }
+  }
+  async function uploadRuntimeRequest(runtime,path,options={}){
+    if(runtime.cancelled)throw Object.assign(new Error("Upload PDF dibatalkan."),{code:"LIBRARY_UPLOAD_CANCELLED",status:499});
+    const controller=new AbortController();runtime.controllers.add(controller);
+    try{return await learningLibraryUploadRequest(path,{...options,fingerprint:runtime.fingerprint,signal:controller.signal});}
+    catch(error){
+      if(runtime.cancelled)throw Object.assign(new Error("Upload PDF dibatalkan."),{code:"LIBRARY_UPLOAD_CANCELLED",status:499});
+      throw error;
+    }finally{runtime.controllers.delete(controller);}
+  }
+  async function resolveEncephalonUploadSession(file,fingerprint,runtime){
+    const saved=readEncephalonUploadResumes().find(item=>item.file_fingerprint===fingerprint&&item.total_bytes===file.size);
+    if(saved){
+      runtime.bookId=saved.book_id;
+      try{
+        const data=await uploadRuntimeRequest(runtime,`/api/learning/library/admin-upload/status?book_id=${encodeURIComponent(saved.book_id)}`);
+        const upload=data?.upload||{};
+        if(upload.total_bytes!==file.size||upload.part_size!==saved.part_size||upload.part_count!==saved.part_count){
+          removeEncephalonUploadResume(saved.book_id);
+          throw Object.assign(new Error("Kontrak resume upload tidak cocok."),{code:"LIBRARY_UPLOAD_FINGERPRINT_MISMATCH",status:409});
+        }
+        return {...saved,...upload,resumed:true};
+      }catch(error){
+        if(![404,409].includes(Number(error?.status||0)))throw error;
+        removeEncephalonUploadResume(saved.book_id);runtime.bookId="";
+      }
+    }
+    const data=await uploadRuntimeRequest(runtime,"/api/learning/library/admin-upload/start",{method:"POST",body:{total_bytes:file.size,file_fingerprint:fingerprint}});
+    const upload=data?.upload||{};
+    if(!upload.book_id||!Number.isSafeInteger(upload.part_size)||upload.part_size<5*1024*1024||!Number.isSafeInteger(upload.part_count)||upload.part_count<1){
+      throw Object.assign(new Error("Kontrak upload R2 tidak valid."),{code:"LIBRARY_UPLOAD_INVALID",status:500});
+    }
+    runtime.bookId=String(upload.book_id);
+    const session={owner_id:String(state.user?.id||""),book_id:runtime.bookId,total_bytes:file.size,file_fingerprint:fingerprint,
+      part_size:Number(upload.part_size),part_count:Number(upload.part_count),expires_at:String(upload.expires_at||""),status:"uploading",
+      uploaded_part_numbers:[],uploaded_bytes:0,resumed:false};
+    writeEncephalonUploadResume(session);
+    return session;
+  }
+  async function cancelEncephalonUpload(){
+    const runtime=encephalonUploadRuntime,status=el("learningEncephalonBookStatus");
+    if(!encephalonUploadBusy||!runtime||runtime.cancelled)return;
+    runtime.cancelled=true;
+    for(const controller of runtime.controllers)controller.abort();
+    if(status)status.textContent="Membatalkan upload PDF…";
+    if(runtime.bookId){
+      try{await learningLibraryUploadRequest(`/api/learning/library/admin-upload/abort?book_id=${encodeURIComponent(runtime.bookId)}`,{method:"POST",fingerprint:runtime.fingerprint});}catch{}
+      removeEncephalonUploadResume(runtime.bookId);
+    }
+    if(status)status.textContent="Upload PDF dibatalkan. Pilih file jika ingin memulai lagi.";
+    toast("Upload PDF dibatalkan.","warning",4500);
+  }
   async function uploadEncephalonPdfToR2(file,status){
     if(!file||!Number.isSafeInteger(file.size)||file.size<1)throw Object.assign(new Error("File PDF kosong."),{code:"LIBRARY_UPLOAD_EMPTY",status:400});
     if(file.size>LEARNING_LIBRARY_MAX_UPLOAD_BYTES)throw Object.assign(new Error("PDF melebihi batas 1 GiB."),{code:"LIBRARY_SOURCE_TOO_LARGE",status:413});
-    const start=await accessControlRequest("/api/learning/library/admin-upload/start",{method:"POST",body:{total_bytes:file.size}});
-    const upload=start?.upload||{},bookId=String(upload.book_id||""),partSize=Number(upload.part_size||0),partCount=Number(upload.part_count||0);
-    if(!bookId||!Number.isSafeInteger(partSize)||partSize<5*1024*1024||!Number.isSafeInteger(partCount)||partCount<1)throw Object.assign(new Error("Kontrak upload R2 tidak valid."),{code:"LIBRARY_UPLOAD_INVALID",status:500});
-    const progress=el("learningEncephalonBookUploadProgress");
-    if(progress){progress.value=0;progress.classList.remove("hidden");}
-    const parts=[];
-    try{
-      for(let partNumber=1;partNumber<=partCount;partNumber+=1){
-        const from=(partNumber-1)*partSize,to=Math.min(file.size,from+partSize),blob=file.slice(from,to,"application/pdf");
-        if(status)status.textContent=`Mengunggah PDF ke R2 · bagian ${partNumber}/${partCount}…`;
-        const data=await learningLibraryUploadPartRequest(`/api/learning/library/admin-upload/part?book_id=${encodeURIComponent(bookId)}&part_number=${partNumber}`,blob);
-        const part=data?.part;
-        if(!part?.etag||Number(part.partNumber)!==partNumber)throw Object.assign(new Error("Respons upload bagian tidak valid."),{code:"LIBRARY_UPLOAD_PART_FAILED",status:502});
-        parts.push({partNumber,etag:String(part.etag)});
-        if(progress)progress.value=Math.round(partNumber/partCount*100);
+    const runtime=encephalonUploadRuntime;
+    if(!runtime)throw Object.assign(new Error("Runtime upload tidak tersedia."),{code:"LIBRARY_UPLOAD_INVALID",status:500});
+    if(status)status.textContent="Mencocokkan file PDF dengan sesi upload…";
+    runtime.fingerprint=await fingerprintEncephalonPdf(file);
+    const session=await resolveEncephalonUploadSession(file,runtime.fingerprint,runtime);
+    runtime.bookId=String(session.book_id||"");
+    const partSize=Number(session.part_size||0),partCount=Number(session.part_count||0);
+    updateEncephalonUploadProgress(Number(session.uploaded_bytes||0),file.size,status,{resumed:session.resumed});
+    if(session.status==="ready")return runtime.bookId;
+    const completed=new Set((Array.isArray(session.uploaded_part_numbers)?session.uploaded_part_numbers:[]).map(Number));
+    const missing=Array.from({length:partCount},(_,index)=>index+1).filter(partNumber=>!completed.has(partNumber));
+    let cursor=0,uploadedBytes=Number(session.uploaded_bytes||0),workerFailure=null;
+    const worker=async()=>{
+      while(cursor<missing.length&&!workerFailure){
+        const partNumber=missing[cursor++],from=(partNumber-1)*partSize,to=Math.min(file.size,from+partSize),blob=file.slice(from,to,"application/pdf");
+        try{
+          const data=await learningLibraryUploadPartRequest(`/api/learning/library/admin-upload/part?book_id=${encodeURIComponent(runtime.bookId)}&part_number=${partNumber}`,blob,runtime);
+          const part=data?.part;
+          if(Number(part?.partNumber)!==partNumber||Number(part?.bytes)!==blob.size)throw Object.assign(new Error("Respons upload bagian tidak valid."),{code:"LIBRARY_UPLOAD_PART_FAILED",status:502});
+          uploadedBytes+=blob.size;completed.add(partNumber);
+          updateEncephalonUploadProgress(uploadedBytes,file.size,status,{resumed:session.resumed});
+        }catch(error){workerFailure=workerFailure||error;}
       }
-      if(status)status.textContent="Memverifikasi PDF dan menyelesaikan multipart upload…";
-      const complete=await accessControlRequest(`/api/learning/library/admin-upload/complete?book_id=${encodeURIComponent(bookId)}`,{method:"POST",body:{parts}});
-      if(complete?.upload?.ready!==true)throw Object.assign(new Error("Upload PDF belum siap diterbitkan."),{code:"LIBRARY_UPLOAD_COMPLETE_FAILED",status:502});
-      if(progress)progress.value=100;
-      return bookId;
-    }catch(error){
-      try{await accessControlRequest(`/api/learning/library/admin-upload/abort?book_id=${encodeURIComponent(bookId)}`,{method:"POST"});}catch{}
-      throw error;
-    }
+    };
+    await Promise.all(Array.from({length:Math.min(LEARNING_LIBRARY_UPLOAD_CONCURRENCY,missing.length)},()=>worker()));
+    if(workerFailure)throw workerFailure;
+    if(runtime.cancelled)throw Object.assign(new Error("Upload PDF dibatalkan."),{code:"LIBRARY_UPLOAD_CANCELLED",status:499});
+    if(status)status.textContent="Memverifikasi PDF dan menyelesaikan multipart upload…";
+    const complete=await uploadRuntimeRequest(runtime,`/api/learning/library/admin-upload/complete?book_id=${encodeURIComponent(runtime.bookId)}`,{method:"POST"});
+    if(complete?.upload?.ready!==true)throw Object.assign(new Error("Upload PDF belum siap diterbitkan."),{code:"LIBRARY_UPLOAD_COMPLETE_FAILED",status:502});
+    updateEncephalonUploadProgress(file.size,file.size,status,{resumed:session.resumed});
+    return runtime.bookId;
   }
   async function submitEncephalonAdminBook(event){
     event.preventDefault();
@@ -906,7 +1026,7 @@
       return;
     }
     if(encephalonUploadBusy)return;
-    const form=event.currentTarget,button=el("learningEncephalonBookSubmit"),status=el("learningEncephalonBookStatus"),cancel=el("learningEncephalonAddBookCancelTop");
+    const form=event.currentTarget,button=el("learningEncephalonBookSubmit"),status=el("learningEncephalonBookStatus"),closeButton=el("learningEncephalonAddBookCancelTop"),uploadCancel=el("learningEncephalonBookUploadCancel");
     const previousBook=el("learningEncephalonOpenCreatedBook");
     if(previousBook){previousBook.classList.add("hidden");delete previousBook.dataset.bookId;}
     const mode=currentEncephalonSourceMode(),source=String(el("learningEncephalonBookSource")?.value||"").trim(),file=el("learningEncephalonBookFile")?.files?.[0]||null;
@@ -926,8 +1046,10 @@
     };
     const old=button?.textContent||"Tambahkan Buku";
     encephalonUploadBusy=true;
+    encephalonUploadRuntime=mode==="upload"?{bookId:"",fingerprint:"",cancelled:false,controllers:new Set()}:null;
     if(button){button.disabled=true;button.textContent=mode==="upload"?"Mengunggah…":"Menambahkan…";}
-    if(cancel)cancel.disabled=true;
+    if(closeButton)closeButton.disabled=true;
+    if(uploadCancel){uploadCancel.disabled=mode!=="upload";uploadCancel.classList.toggle("hidden",mode!=="upload");}
     if(status)status.textContent=mode==="upload"?"Menyiapkan multipart upload R2…":"Memvalidasi PDF Google Drive dan menambahkan buku…";
     try{
       if(mode==="upload")basePayload.upload_book_id=await uploadEncephalonPdfToR2(file,status);
@@ -936,6 +1058,7 @@
       if(cover){const formData=new FormData();formData.append("metadata",JSON.stringify(basePayload));formData.append("cover",cover);payload=formData;}
       if(status)status.textContent=mode==="upload"?"PDF tersimpan privat. Menerbitkan metadata buku…":"PDF tervalidasi. Menerbitkan metadata buku…";
       const data=await accessControlRequest("/api/learning/library/admin-books",{method:"POST",body:payload});
+      if(basePayload.upload_book_id)removeEncephalonUploadResume(basePayload.upload_book_id);
       const book=data?.book||{};
       form.reset();syncEncephalonSourceMode();resetEncephalonUploadProgress();
       const openBook=el("learningEncephalonOpenCreatedBook");
@@ -949,6 +1072,7 @@
         toast("Buku tersimpan, tetapi katalog belum dapat dikonfirmasi. Coba buka kembali Encephalon.","warning",7000);
       }
     }catch(error){
+      if(String(error?.code||"")==="LIBRARY_UPLOAD_CANCELLED")return;
       const report=reportError("arbor.learning.encephalon.addBook",error);
       const message=encephalonAddBookErrorMessage(error);
       const visible=`${message} Referensi: ${report.referenceId}`;
@@ -956,8 +1080,10 @@
       toast(visible,"warning",8000);
     }finally{
       encephalonUploadBusy=false;
+      encephalonUploadRuntime=null;
       if(button){button.disabled=false;button.textContent=old;}
-      if(cancel)cancel.disabled=false;
+      if(closeButton)closeButton.disabled=false;
+      if(uploadCancel){uploadCancel.disabled=false;uploadCancel.classList.add("hidden");}
     }
   }
 
@@ -2926,8 +3052,9 @@
     syncEncephalonSourceMode();
     el("learningEncephalonAdminAddBookDialog")?.addEventListener("cancel",event=>{
       if(!encephalonUploadBusy)return;
-      event.preventDefault();toast("Upload PDF masih berlangsung. Tunggu hingga proses selesai atau gagal.","warning",5000);
+      event.preventDefault();void cancelEncephalonUpload();
     });
+    el("learningEncephalonBookUploadCancel")?.addEventListener("click",()=>{void cancelEncephalonUpload();});
     el("learningEncephalonOpenCreatedBook")?.addEventListener("click",event=>{
       const bookId=event.currentTarget.dataset.bookId;
       el("learningEncephalonAdminAddBookDialog")?.close();

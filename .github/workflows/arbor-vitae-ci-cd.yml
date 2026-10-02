@@ -127,6 +127,7 @@ jobs:
           node tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB06_R2_UPLOAD_runtime.mjs
+          node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB07_RESUME_runtime.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
@@ -283,6 +284,8 @@ jobs:
             learning-companion-direct-mode \
             requestLearningDocumentDrive \
             admin-upload/start \
+            admin-upload/status \
+            cancelEncephalonUpload \
             uploadEncephalonPdfToR2
           do
             if ! grep -q "$marker" /tmp/arbor-learning-live.js; then
@@ -290,5 +293,6 @@ jobs:
               exit 1
             fi
           done
+          grep -q 'learningEncephalonBookUploadCancel' /tmp/arbor-vitae-live.html
           node --check /tmp/arbor-learning-live.js
           echo "Production HTML, Learning 018 CSS/JavaScript, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."

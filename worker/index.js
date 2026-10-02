@@ -20,7 +20,7 @@ import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistr
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
-import { startR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
+import { startR2LibraryUpload, statusR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, cleanupStaleR2LibraryUploads, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1677,6 +1677,8 @@ function librarySourceErrorResponse(error){
     LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
     LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
     LIBRARY_UPLOAD_PART_FAILED:"Bagian PDF belum dapat disimpan ke R2.",
+    LIBRARY_UPLOAD_MANIFEST_FAILED:"Bagian PDF tersimpan, tetapi manifest resume belum dapat dicatat.",
+    LIBRARY_UPLOAD_FINGERPRINT_MISMATCH:"File PDF yang dipilih tidak cocok dengan sesi upload.",
     LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
     LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
     LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih.",
@@ -1728,6 +1730,8 @@ function directAdminLibraryErrorResponse(error){
     LIBRARY_UPLOAD_PART_INVALID:"Bagian upload PDF tidak valid.",
     LIBRARY_UPLOAD_PART_SIZE_INVALID:"Ukuran bagian upload PDF tidak sesuai.",
     LIBRARY_UPLOAD_PART_FAILED:"Bagian PDF belum dapat disimpan ke R2.",
+    LIBRARY_UPLOAD_MANIFEST_FAILED:"Bagian PDF tersimpan, tetapi manifest resume belum dapat dicatat.",
+    LIBRARY_UPLOAD_FINGERPRINT_MISMATCH:"File PDF yang dipilih tidak cocok dengan sesi upload.",
     LIBRARY_UPLOAD_PARTS_INVALID:"Daftar bagian PDF belum lengkap.",
     LIBRARY_UPLOAD_COMPLETE_FAILED:"R2 belum dapat menyelesaikan upload PDF.",
     LIBRARY_UPLOAD_SIZE_MISMATCH:"Ukuran PDF selesai tidak sama dengan file yang dipilih."
@@ -1787,30 +1791,34 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
 }
 
 async function handleLearningLibraryR2Upload(request,env,action){
-  const methodByAction={start:"POST",part:"PUT",complete:"POST",abort:"POST"};
+  const methodByAction={start:"POST",status:"GET",part:"PUT",complete:"POST",abort:"POST"};
   if(request.method!==methodByAction[action])return fail("METHOD_NOT_ALLOWED",`Gunakan ${methodByAction[action]}.`,405);
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
   if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
   try{
     if(action==="start"){
       const body=await readBoundedJson(request,4000);
-      const upload=await startR2LibraryUpload(env,{actorUserId:auth.user.id,totalBytes:body?.total_bytes});
+      const upload=await startR2LibraryUpload(env,{actorUserId:auth.user.id,totalBytes:body?.total_bytes,fileFingerprint:body?.file_fingerprint});
       return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,upload},201,{"Cache-Control":"private, no-store, max-age=0"});
     }
     const url=new URL(request.url),bookId=cleanLibraryBookId(url.searchParams.get("book_id"));
     if(!bookId)return fail("LIBRARY_UPLOAD_INVALID","ID upload PDF tidak valid.",400);
+    const fileFingerprint=String(request.headers.get("X-Arbor-Upload-Fingerprint")||"");
+    if(action==="status"){
+      const upload=await statusR2LibraryUpload(env,{bookId,actorUserId:auth.user.id,fileFingerprint});
+      return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,upload},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }
     if(action==="part"){
       const partNumber=Number(url.searchParams.get("part_number")||0);
       const declaredBytes=Number(request.headers.get("Content-Length")||0)||0;
-      const part=await uploadR2LibraryPart(env,{bookId,actorUserId:auth.user.id,partNumber,body:request.body,declaredBytes});
+      const part=await uploadR2LibraryPart(env,{bookId,actorUserId:auth.user.id,fileFingerprint,partNumber,body:request.body,declaredBytes});
       return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,part},200,{"Cache-Control":"private, no-store, max-age=0"});
     }
     if(action==="complete"){
-      const body=await readBoundedJson(request,65536);
-      const upload=await completeR2LibraryUpload(env,{bookId,actorUserId:auth.user.id,parts:body?.parts});
+      const upload=await completeR2LibraryUpload(env,{bookId,actorUserId:auth.user.id,fileFingerprint});
       return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,upload},200,{"Cache-Control":"private, no-store, max-age=0"});
     }
-    await abortR2LibraryUpload(env,{bookId,actorUserId:auth.user.id});
+    await abortR2LibraryUpload(env,{bookId,actorUserId:auth.user.id,fileFingerprint});
     return json({ok:true,work_package:LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE,aborted:true},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return directAdminLibraryErrorResponse(error);}
 }
@@ -4087,6 +4095,7 @@ export default {
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-upload/start") return handleLearningLibraryR2Upload(request,env,"start");
+    if (url.pathname === "/api/learning/library/admin-upload/status") return handleLearningLibraryR2Upload(request,env,"status");
     if (url.pathname === "/api/learning/library/admin-upload/part") return handleLearningLibraryR2Upload(request,env,"part");
     if (url.pathname === "/api/learning/library/admin-upload/complete") return handleLearningLibraryR2Upload(request,env,"complete");
     if (url.pathname === "/api/learning/library/admin-upload/abort") return handleLearningLibraryR2Upload(request,env,"abort");
@@ -4150,7 +4159,18 @@ export default {
   async scheduled(controller,env,ctx){
     const cron=String(controller?.cron||"");
     if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));return;}
+    if(cron==="23 * * * *"){
+      ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
+        const source=await readLibrarySource(env,session.book_id);
+        return source?.provider==="r2_object"&&source.locator===session.object_key;
+      }}));
+      return;
+    }
     ctx.waitUntil(purgeExpiredTemporaryMedia(env));
+    ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
+      const source=await readLibrarySource(env,session.book_id);
+      return source?.provider==="r2_object"&&source.locator===session.object_key;
+    }}));
     ctx.waitUntil(runPaymentRetentionCleanup(env,{method:"AUTO_RETENTION_30D"}));
     ctx.waitUntil(cleanupRewardPayoutProofs(env));
     ctx.waitUntil(runAmiChatRetentionCleanup(env));

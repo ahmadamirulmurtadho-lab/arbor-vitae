@@ -12,6 +12,7 @@ import {
 const MIB=1024*1024,GIB=1024*MIB;
 const actor="22222222-2222-4222-8222-222222222222";
 const bookId="11111111-1111-4111-8111-111111111111";
+const fingerprint="sha256:"+"a".repeat(64);
 
 class FakeR2 {
   constructor(){this.objects=new Map();this.uploads=new Map();}
@@ -39,7 +40,11 @@ class FakeR2 {
     };
   }
   async head(key){const object=this.objects.get(key);return object?{...object}:null;}
-  async delete(key){this.objects.delete(key);}
+  async delete(key){for(const item of Array.isArray(key)?key:[key])this.objects.delete(item);}
+  async list({prefix="",cursor}={}){
+    const objects=[...this.objects.values()].filter(object=>object.key.startsWith(prefix)).map(object=>({key:object.key,size:object.size,customMetadata:object.customMetadata}));
+    return {objects,truncated:false,cursor};
+  }
   createMultipartUpload(key,options={}){
     const uploadId="upload-"+crypto.randomUUID();
     const state={key,uploadId,parts:new Map(),options};
@@ -80,12 +85,12 @@ assert.equal(LIBRARY_R2_UPLOAD_MAX_BYTES,GIB);
 
 {
   const env={ACMS_USER_ASSETS:new FakeR2()};
-  const started=await startR2LibraryUpload(env,{actorUserId:actor,totalBytes:GIB,bookId});
+  const started=await startR2LibraryUpload(env,{actorUserId:actor,totalBytes:GIB,bookId,fileFingerprint:fingerprint});
   assert.equal(started.total_bytes,GIB);
   assert.equal(started.part_size,8*MIB);
   assert.equal(started.part_count,128);
   await assert.rejects(
-    startR2LibraryUpload(env,{actorUserId:actor,totalBytes:GIB+1,bookId:"33333333-3333-4333-8333-333333333333"}),
+    startR2LibraryUpload(env,{actorUserId:actor,totalBytes:GIB+1,bookId:"33333333-3333-4333-8333-333333333333",fileFingerprint:fingerprint}),
     error=>error?.code==="LIBRARY_SOURCE_TOO_LARGE"&&error?.status===413
   );
 }
@@ -93,14 +98,14 @@ console.log("PASS ARCH-LB06 exact 1 GiB contract uses 8 MiB multipart chunks and
 
 const bucket=new FakeR2(),env={ACMS_USER_ASSETS:bucket};
 const total=13*MIB;
-const start=await startR2LibraryUpload(env,{actorUserId:actor,totalBytes:total,bookId});
+const start=await startR2LibraryUpload(env,{actorUserId:actor,totalBytes:total,bookId,fileFingerprint:fingerprint});
 assert.equal(start.part_count,2);
 const firstBytes=new Uint8Array(8*MIB);firstBytes.fill(32);firstBytes.set(new TextEncoder().encode("%PDF-1.7\n"),0);
 const secondBytes=new Uint8Array(5*MIB);secondBytes.fill(32);
 const p1=await uploadR2LibraryPart(env,{bookId,actorUserId:actor,partNumber:1,body:new Blob([firstBytes]).stream(),declaredBytes:firstBytes.byteLength});
 const p2=await uploadR2LibraryPart(env,{bookId,actorUserId:actor,partNumber:2,body:new Blob([secondBytes]).stream(),declaredBytes:secondBytes.byteLength});
 assert.equal(p1.partNumber,1);assert.equal(p2.partNumber,2);
-const completed=await completeR2LibraryUpload(env,{bookId,actorUserId:actor,parts:[p1,p2]});
+const completed=await completeR2LibraryUpload(env,{bookId,actorUserId:actor});
 assert.equal(completed.ready,true);assert.equal(completed.total_bytes,total);
 const ready=await takeReadyR2LibraryUpload(env,{bookId,actorUserId:actor});
 assert.equal(ready.total_bytes,total);
