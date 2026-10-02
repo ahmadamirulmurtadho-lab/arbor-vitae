@@ -12,7 +12,7 @@ const source={
   book_id:"11111111-1111-4111-8111-111111111111",
   provider:"google_drive",
   locator:"drive-file",
-  total_bytes:20*MIB,
+  total_bytes:200*MIB,
   updated_at:"2026-10-02T00:00:00.000Z"
 };
 const actor="22222222-2222-4222-8222-222222222222";
@@ -20,7 +20,7 @@ const rangeHeader="bytes=0-65535";
 const body=new Uint8Array(65536);
 const responseHeaders=new Headers({
   "Content-Type":"application/pdf",
-  "Content-Range":`bytes 0-65535/${20*MIB}`
+  "Content-Range":`bytes 0-65535/${200*MIB}`
 });
 
 class FakeR2{

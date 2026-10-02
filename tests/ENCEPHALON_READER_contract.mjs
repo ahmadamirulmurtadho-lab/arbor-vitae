@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-028d";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-028d&amp;library=003/);
+assert.match(reader,/const VERSION="arbor-document-reader-028e";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-028e&amp;library=003/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -25,7 +25,7 @@ assert.doesNotMatch(bytesFallback,/\.arrayBuffer\(\)/);
 assert.doesNotMatch(bytesFallback,/1024\*1024\*1024/);
 const readerLibraryOpen=reader.slice(reader.indexOf("async function openLibraryBook"),reader.indexOf("async function extract"));
 assert.match(readerLibraryOpen,/requestLearningLibraryContentInfo/);
-assert.match(readerLibraryOpen,/contentInfo\?\.fullBufferAllowed/);
+assert.match(readerLibraryOpen,/recoveryInfo\?\.fullBufferAllowed/);
 assert.match(readerLibraryOpen,/LIBRARY_FULL_BUFFER_FORBIDDEN/);
 assert.match(readerLibraryOpen,/attempt<=2/);
 assert.match(readerLibraryOpen,/pdfjs\(\{retry:true\}\)/);
@@ -40,7 +40,7 @@ for(const behavior of ["toggleFullscreen","fullscreenSnapshot","fullscreenFallba
   assert.ok(reader.includes(behavior),`missing canonical ${behavior}`);
 }
 assert.match(reader,/sourceMode="library-pdfjs"/);
-assert.match(reader,/disableRange:false,disableStream:true,disableAutoFetch:true/);
+assert.match(reader,/disableRange:false,disableStream:true,disableAutoFetch:!allowProgressiveAutoFetch/);
 console.log("PASS canonical Reader adapter and existing controls remain present (source contract)");
 
 const original=globalThis.fetch;

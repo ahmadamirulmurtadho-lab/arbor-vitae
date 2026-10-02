@@ -17,7 +17,8 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
-import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
 import { startR2LibraryUpload, statusR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, cleanupStaleR2LibraryUploads, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
@@ -1855,6 +1856,28 @@ async function handleLearningLibraryContent(request,env,bookId,ctx){
   }catch(error){return librarySourceErrorResponse(error);}
 }
 
+async function handleLearningLibraryWarm(request,env,bookId){
+  if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
+  let body;try{body=await readBoundedJson(request,1200);}catch{return fail("INVALID_ARGUMENT","Payload warming tidak valid.",400);}
+  const action=String(body?.action||"step").toLowerCase();
+  if(!["step","touch","stop"].includes(action))return fail("INVALID_ARGUMENT","Aksi warming tidak valid.",400);
+  try{
+    const source=await readLibrarySource(env,bookId);
+    if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
+    if(action==="stop"){
+      await touchEphemeralLibrarySession(env,{actorUserId:visible.user.id,bookId,state:"closed"});
+      return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,state:"closed"},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }
+    if(action==="touch"){
+      await touchEphemeralLibrarySession(env,{actorUserId:visible.user.id,bookId,state:"open"});
+      return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,state:"open"},200,{"Cache-Control":"private, no-store, max-age=0"});
+    }
+    const warm=await warmLibraryPdfSegments(env,{source,actorUserId:visible.user.id,offset:Number(body?.offset)||0,maxSegments:2});
+    return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,warm},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return librarySourceErrorResponse(error);}
+}
 async function handleLearningLibraryBooks(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
@@ -4103,6 +4126,7 @@ export default {
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId,ctx);}}
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/warm$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryWarm(request,env,bookId);}}
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);
     if (url.pathname === "/api/payment/config") return handlePaymentConfig(request,env);
@@ -4158,7 +4182,7 @@ export default {
   },
   async scheduled(controller,env,ctx){
     const cron=String(controller?.cron||"");
-    if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));return;}
+    if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));return;}
     if(cron==="23 * * * *"){
       ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
         const source=await readLibrarySource(env,session.book_id);

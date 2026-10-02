@@ -1,4 +1,4 @@
-import { isEphemeralLibraryChunkRequest, readEphemeralLibraryChunk, writeEphemeralLibraryChunk, LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES } from "./learning-library-buffer.js";
+import { isEphemeralLibraryChunkRequest, readEphemeralLibraryChunk, writeEphemeralLibraryChunk, hasEphemeralLibraryChunk, inspectEphemeralLibraryBudget, touchEphemeralLibrarySession, LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES } from "./learning-library-buffer.js";
 
 const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
 const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
@@ -6,6 +6,7 @@ const MIB=1024*1024;
 const GIB=1024*MIB;
 const LIBRARY_MAX_BOOK_BYTES=1*GIB;
 const LIBRARY_ACTIVE_SOURCE_MAX_BYTES=LIBRARY_MAX_BOOK_BYTES;
+export const LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=500*MIB;
 // ARCH-LB03: activate the Founder-approved 1 GiB Encephalon source ceiling.
 // Browser full-file recovery remains independently bounded at 100 MiB by ARCH-LB02.
 const BOOK_ID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -320,6 +321,42 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
   return new Response(upstream.body,{status:upstream.status===206?206:200,headers:responseHeaders});
 }
 
+export async function warmLibraryPdfSegments(env,{source,actorUserId,offset=0,maxSegments=2,now=Date.now()}={}){
+  const locator=cleanStoredLibraryDriveFileId(source?.locator),total=Number(source?.total_bytes||0)||0;
+  if(source?.provider!=="google_drive"||!locator||total<LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES||total>LIBRARY_ACTIVE_SOURCE_MAX_BYTES){
+    return {eligible:false,total_bytes:total,next_offset:0,complete:false,warmed_segments:0,skipped_segments:0,budget_full:false};
+  }
+  const limit=Math.max(1,Math.min(4,Number(maxSegments)||2));
+  let cursor=Math.max(0,Math.min(total,Math.floor((Number(offset)||0)/LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES)*LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES));
+  let warmed=0,skipped=0;
+  await touchEphemeralLibrarySession(env,{actorUserId,bookId:source.book_id,now,state:"open"});
+  for(let index=0;index<limit&&cursor<total;index+=1){
+    const start=cursor,end=Math.min(total-1,start+LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES-1),length=end-start+1;
+    const rangeHeader=`bytes=${start}-${end}`;
+    if(await hasEphemeralLibraryChunk(env,{source,actorUserId,rangeHeader,now})){skipped+=1;cursor=end+1;continue;}
+    let budget;
+    try{budget=await inspectEphemeralLibraryBudget(env);}catch{return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"budget_unavailable"};}
+    if(!budget.available||budget.remaining_bytes<length)return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:true};
+    let upstream;
+    try{upstream=await fetch(driveDownloadUrl(locator).toString(),{method:"GET",redirect:"follow",headers:{Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1",Range:rangeHeader}});}
+    catch{return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_unavailable"};}
+    if(upstream.status!==206)return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_range_unavailable"};
+    const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+    const upstreamTotal=contentTotalBytes(upstream.headers);
+    if(type==="text/html"||type==="application/xhtml+xml"||(type&&type!=="application/pdf"&&type!=="application/octet-stream")||upstreamTotal!==total){
+      try{await upstream.body?.cancel?.();}catch{}
+      return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_changed"};
+    }
+    const responseHeaders=libraryPdfResponseHeaders();
+    for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);}
+    let bytes;
+    try{bytes=await readLibraryRangeBody(upstream.body);}catch{return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"origin_body_failed"};}
+    const stored=await writeEphemeralLibraryChunk(env,{source,actorUserId,rangeHeader,body:bytes,responseHeaders,now}).catch(()=>false);
+    if(!stored)return {eligible:true,total_bytes:total,next_offset:cursor,complete:false,warmed_segments:warmed,skipped_segments:skipped,budget_full:false,paused_reason:"cache_write_skipped"};
+    warmed+=1;cursor=end+1;
+  }
+  return {eligible:true,total_bytes:total,next_offset:cursor,complete:cursor>=total,warmed_segments:warmed,skipped_segments:skipped,budget_full:false};
+}
 async function proxyR2LibraryPdf(request,source,env){
   const id=cleanLibraryBookId(source?.book_id),key=cleanStoredLibraryR2Key(source?.locator,id),total=Number(source?.total_bytes||0)||0;
   if(!id||!key||!env?.ACMS_USER_ASSETS||total<1||total>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);

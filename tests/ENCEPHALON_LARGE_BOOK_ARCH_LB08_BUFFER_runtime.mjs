@@ -11,7 +11,7 @@ const bookId="11111111-1111-4111-8111-111111111111";
 const actorA="22222222-2222-4222-8222-222222222222";
 const actorB="33333333-3333-4333-8333-333333333333";
 const driveId="1AbCdEfGhIjKlMnOpQrStUvWxYz";
-const totalBytes=20*MIB;
+const totalBytes=200*MIB;
 const source={
   version:"arbor-vitae.library-source.v2",book_id:bookId,provider:"google_drive",locator:driveId,
   total_bytes:totalBytes,updated_at:"2026-10-02T00:00:00.000Z"
