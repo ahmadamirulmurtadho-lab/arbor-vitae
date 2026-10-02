@@ -1,0 +1,51 @@
+name: Encephalon ARCH-LB05 Large Book Benchmark
+
+on:
+  pull_request:
+    paths:
+      - "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB05_browser_benchmark.cjs"
+      - "docs/ARCH_LB05_REAL_LARGE_BOOK_BENCHMARK.md"
+      - "scripts/prepare-pdfjs-runtime.mjs"
+      - ".github/workflows/encephalon-large-book-arch-lb05.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  large-book-benchmark:
+    name: Sparse 100 MiB–1 GiB canonical Reader benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Prepare pinned PDF.js same-origin runtime
+        run: |
+          node scripts/prepare-pdfjs-runtime.mjs
+          node --check public/assets/vendor/pdfjs/pdf.min.mjs
+          node --check public/assets/vendor/pdfjs/pdf.worker.min.mjs
+      - name: Install isolated Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/arch-lb05-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/arch-lb05-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run ARCH-LB05 large-book benchmark
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/arch-lb05-browser/node_modules/playwright
+        run: node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB05_browser_benchmark.cjs
+      - name: Preserve ARCH-LB05 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-lb05-large-book-benchmark
+          path: qa-local/arch-lb05/
+          if-no-files-found: ignore
