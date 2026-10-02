@@ -3124,6 +3124,8 @@
     });
   }
 
+  const LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES=100*1024*1024;
+
   async function requestLearningLibraryDocument(bookId,load){
     const id=String(bookId||"").toLowerCase();
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))throw new Error("ID buku tidak valid.");
@@ -3144,9 +3146,9 @@
         const data=await response.json().catch(()=>null);
         throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
       }
-      if(Number(response.headers.get("Content-Length")||0)>100*1024*1024)throw Object.assign(new Error("LIBRARY_SOURCE_TOO_LARGE"),{code:"LIBRARY_SOURCE_TOO_LARGE"});
+      if(Number(response.headers.get("Content-Length")||0)>LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES)throw Object.assign(new Error("LIBRARY_SOURCE_TOO_LARGE"),{code:"LIBRARY_SOURCE_TOO_LARGE"});
       const bytes=await response.arrayBuffer();
-      if(!bytes.byteLength||bytes.byteLength>100*1024*1024)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
+      if(!bytes.byteLength||bytes.byteLength>LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
       const first=new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength));
       let pdf=false;for(let index=0;index<=first.length-5;index++){if(String.fromCharCode(...first.subarray(index,index+5))==="%PDF-"){pdf=true;break;}}
       if(!pdf)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
