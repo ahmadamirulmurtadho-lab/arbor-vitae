@@ -151,11 +151,16 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
       const overlay=await page.evaluate(()=>({
         hidden:document.getElementById("learningDocumentSearchHighlightLayer")?.hidden??true,
         marks:document.querySelectorAll("#learningDocumentSearchHighlightLayer .learning-document-search-highlight-mark").length,
-        cachePages:window.ArborDocumentReader.getState().searchTextCachePages
+        cachePages:window.ArborDocumentReader.getState().searchTextCachePages,
+        scanCount:window.ArborDocumentReader.getState().searchScanCount,
+        decisive:window.ArborDocumentReader.getState().searchDecisive
       }));
       assert.equal(overlay.hidden,false,"word highlight overlay must be visible");
       assert.ok(overlay.marks>=1,"word highlight overlay must render at least one visible mark");
-      if(query==="acromionama")assert.ok(overlay.cachePages<=2,"decisive typo must resolve without scanning the full document");
+      if(query==="acromionama"){
+        assert.equal(overlay.decisive,true,"acromionama -> acromion must be classified as a decisive typo");
+        assert.ok(overlay.scanCount<=2,"decisive typo must resolve without scanning the full document: "+JSON.stringify(overlay));
+      }
     }
     result.text_pdf.search_highlight=result.text_pdf.typo_search[0];
     assert.match(result.text_pdf.search_highlight.evidence,/Proteinuria edema hypoalbuminemia hyperlipidemia/i);
