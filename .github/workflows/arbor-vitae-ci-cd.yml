@@ -239,7 +239,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "$LIVE_URL" -o /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}?smoke=${GITHUB_SHA}" -o /tmp/arbor-vitae-live.html
           grep -qi "Arbor Vitae" /tmp/arbor-vitae-live.html
           grep -q 'learningMenuNeuroScribe' /tmp/arbor-vitae-live.html
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
@@ -277,13 +277,22 @@ jobs:
           node --check /tmp/arbor-document-reader-live.js
           APP_SRC="$(python -c 'import html,re; s=open("/tmp/arbor-vitae-live.html",encoding="utf-8").read(); m=re.search(r"src=[\\\"\\\x27](\\./assets/app\\.js[^\\\"\\\x27]*)[\\\"\\\x27]",s); print(html.unescape(m.group(1)).replace("./","",1) if m else "")')"
           test -n "$APP_SRC"
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}${APP_SRC}" -o /tmp/arbor-learning-live.js
-          grep -q 'learningNeuroScribePanel' /tmp/arbor-learning-live.js
-          grep -q 'learningBlockPreferenceKey' /tmp/arbor-learning-live.js
-          grep -q 'openLearningCompanion' /tmp/arbor-learning-live.js
-          grep -q 'learning-companion-direct-mode' /tmp/arbor-learning-live.js
-          grep -q 'requestLearningDocumentDrive' /tmp/arbor-learning-live.js
-          grep -q 'admin-upload/start' /tmp/arbor-learning-live.js
-          grep -q 'uploadEncephalonPdfToR2' /tmp/arbor-learning-live.js
+          APP_SEP='?'
+          case "$APP_SRC" in *\?*) APP_SEP='&' ;; esac
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}${APP_SRC}${APP_SEP}smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.js
+          for marker in \
+            learningNeuroScribePanel \
+            learningBlockPreferenceKey \
+            openLearningCompanion \
+            learning-companion-direct-mode \
+            requestLearningDocumentDrive \
+            admin-upload/start \
+            uploadEncephalonPdfToR2
+          do
+            if ! grep -q "$marker" /tmp/arbor-learning-live.js; then
+              echo "::error::Production app.js is missing expected marker: $marker"
+              exit 1
+            fi
+          done
           node --check /tmp/arbor-learning-live.js
           echo "Production HTML, Learning 018 CSS/JavaScript, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."
