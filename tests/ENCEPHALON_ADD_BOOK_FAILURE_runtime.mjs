@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import {neonConfig} from "@neondatabase/serverless";
 import {createDirectAdminLibraryBook,cleanDirectAdminBookDraft,validateLibraryDbUrl} from "../worker/learning-library-direct-admin.js";
-import {writeLibrarySource,deleteLibrarySourceForRollback} from "../worker/learning-library-source.js";
+import {cleanLibraryBookId,writeLibrarySource,deleteLibrarySourceForRollback} from "../worker/learning-library-source.js";
 import {readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback} from "../worker/learning-library-cover.js";
 
 const worker=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
@@ -35,9 +35,16 @@ const context=vm.createContext({
   crypto:{randomUUID:()=>id},
   console:{error:value=>logs.push(JSON.parse(value))},
   authorizedMaintainerUser:async()=>({user:{id:actor}}),
+  sameOriginAllowed:()=>true,
+  cleanLibraryBookId,
   readBoundedJson:request=>request.json(),cleanDirectAdminBookDraft,
   readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback,
-  writeLibrarySource,deleteLibrarySourceForRollback,createDirectAdminLibraryBook,
+  writeLibrarySource,deleteLibrarySourceForRollback,
+  takeReadyR2LibraryUpload:async()=>{throw new Error("unexpected R2 path");},
+  writeR2LibrarySource:async()=>{throw new Error("unexpected R2 path");},
+  releaseReadyR2LibraryUploadSession:async()=>true,
+  deleteR2LibraryObjectForRollback:async()=>true,
+  createDirectAdminLibraryBook,
   LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE:"ENCEPHALON-LIBRARY-2D-A1",
   json:(value,status,headers)=>Response.json(value,{status,headers}),
   fail:(code,message,status)=>Response.json({code,message},{status}),
