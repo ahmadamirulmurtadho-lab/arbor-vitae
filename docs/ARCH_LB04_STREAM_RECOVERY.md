@@ -69,9 +69,13 @@ Required gates:
 - Wrangler production dry-run.
 - Production deploy and smoke test after merge.
 
+## Deployment smoke correction
+
+The first post-merge deployment successfully uploaded Reader 028d, but the production smoke script still asserted the historical Reader 028c JavaScript cache token. That caused the smoke job to fail after deployment even though the Worker deployment itself succeeded. The smoke assertions were updated to 028d; the Reader CSS token remains 028c because its stylesheet did not change.
+
 ## Rollback
 
-Revert the ARCH-LB04 merge commit. No database migration, R2 migration, or stored metadata rewrite is required.
+Revert the ARCH-LB04 merge commit and the associated smoke-check alignment commit. No database migration, R2 migration, or stored metadata rewrite is required.
 
 ## Next work package
 
