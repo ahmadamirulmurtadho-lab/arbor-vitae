@@ -92,7 +92,7 @@ assert.match(reader,/renderCachePages:/);
 
 assert.match(reader,/function buildSearchEvidence/);
 assert.match(reader,/function paintSearchHighlight/);
-assert.match(reader,/rgba\(255,216,38,.38\)/);
+assert.match(reader,/rgba\(255,226,64,.46\)/);
 assert.match(reader,/kalimat disorot/);
 assert.match(reader,/searchHighlightRects:/);
 assert.match(reader,/scrollSearchHighlightIntoView/);
