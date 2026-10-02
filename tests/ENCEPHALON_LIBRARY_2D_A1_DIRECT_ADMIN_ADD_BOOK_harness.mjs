@@ -35,11 +35,11 @@ test("minimal Add Book form lives directly inside Encephalon",()=>{
   assert.match(html,/id="learningEncephalonBookSubmit"/);
 });
 
-test("Add Book UI is shown only when current access says Administrator",()=>{
+test("Add Book UI is shown only when the catalog grants management permission",()=>{
   const sync=segment(app,"function syncEncephalonAdminPanel","async function submitEncephalonAdminBook");
-  assert.match(sync,/state\.access\?\.administrator!==true/);
+  assert.match(sync,/state\.libraryCanManage!==true/);
   const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
-  assert.match(submit,/state\.access\?\.administrator!==true/);
+  assert.match(submit,/state\.libraryCanManage!==true/);
 });
 
 test("direct Administrator flow does not request System Maintainer password or unlock",()=>{
