@@ -134,12 +134,12 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     };
     result.text_pdf.typo_search=[];
     for(const [query,expected] of [
+      ["acromionama","acromion"],
       ["Proteinuroa","Proteinuria"],
       ["pediatro","Pediatri"],
       ["onkologia","onkologi"],
       ["feminini","feminina"],
-      ["neuorlogi","neurologi"],
-      ["acromionama","acromion"]
+      ["neuorlogi","neurologi"]
     ]){
       const found=await searchCase(query,expected);
       result.text_pdf.typo_search.push({query,expected,...found});
