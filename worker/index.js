@@ -19,6 +19,7 @@ import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateShared
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
 import { cleanLibraryBookId, writeLibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
+import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
 import { REWARD_PAYOUT_WORK_PACKAGE, REWARD_PAYOUT_PROOF_RETENTION_DAYS, REWARD_PAYOUT_PROOF_MAX_BYTES, REWARD_PAYOUT_PROOF_TYPES, readRewardPayoutPolicy, writeRewardPayoutPolicy, rewardPayoutSummary, requestRewardPayout, cancelRewardPayoutByUser, requestRewardConversion, cancelRewardConversionByUser, adminReviewRewardConversion, completeRewardConversion, adminTransitionRewardPayout, listRewardPayoutsForAdministrator, listRewardConversionsForAdministrator, payoutProofKey, payoutProofExt, validPayoutProofMagic, rewardPayoutProofRecord, deleteRewardPayoutProof, cleanupRewardPayoutProofs } from "./reward-payout.js";
 import { handleBackgroundReminderRequest, ACMSBackgroundReminderScheduler } from "./background-reminder.js";
@@ -1661,6 +1662,7 @@ function librarySourceErrorResponse(error){
     LIBRARY_BOOK_NOT_FOUND:"Buku tidak ditemukan atau belum diterbitkan.",
     LIBRARY_SOURCE_INVALID:"Masukkan link file Google Drive yang valid.",
     LIBRARY_SOURCE_UNAVAILABLE:"Sumber buku belum tersedia.",
+    LIBRARY_COVER_UNAVAILABLE:"Sampul buku belum tersedia.",
     LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file ini.",
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 100 MB.",
@@ -1691,6 +1693,11 @@ function directAdminLibraryErrorResponse(error){
   const messages={
     LIBRARY_BOOK_ARGUMENT_INVALID:"Identitas buku atau Administrator tidak valid.",
     LIBRARY_BOOK_METADATA_INVALID:"Metadata buku tidak valid.",
+    LIBRARY_COVER_MISSING:"Pilih kembali file sampul AVIF atau WebP.",
+    LIBRARY_COVER_EMPTY:"File sampul kosong.",
+    LIBRARY_COVER_TOO_LARGE:"Ukuran sampul melebihi 2 MiB.",
+    LIBRARY_COVER_TYPE_INVALID:"Format sampul harus AVIF atau WebP.",
+    LIBRARY_COVER_FORMAT_INVALID:"Isi file sampul tidak sesuai dengan format AVIF atau WebP.",
     LIBRARY_BOOK_ID_CONFLICT:"ID buku bertabrakan. Silakan coba lagi.",
     LIBRARY_DB_BRIDGE_UNAVAILABLE:"Jalur penulisan Library ke Neon belum dikonfigurasi.",
     LIBRARY_DB_WRITE_FAILED:"Neon belum dapat membuat buku General Library.",
@@ -1707,26 +1714,35 @@ function directAdminLibraryErrorResponse(error){
 async function handleLearningLibraryDirectAdminBooks(request,env){
   if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
   const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
-  let body;try{body=await readBoundedJson(request,12000);}catch(error){return fail(error?.code||"INVALID_ARGUMENT","Form buku tidak valid.",400);}
+  let body,cover;
+  try{({body,cover}=await readLibraryBookForm(request,readBoundedJson));}catch(error){return directAdminLibraryErrorResponse(error);}
   const sourceInput=String(body?.source||"").trim();
   if(!sourceInput)return fail("LIBRARY_SOURCE_REQUIRED","Link Google Drive PDF wajib diisi.",400);
   const bookId=crypto.randomUUID(),draft=cleanDirectAdminBookDraft(body);
+  let stage="source";
+  let coverAttempted=false;
   try{
     const source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id});
-    let book;
-    try{
-      book=await createDirectAdminLibraryBook(env,{bookId,actorUserId:auth.user.id,draft});
-    }catch(error){
-      await deleteLibrarySourceForRollback(env,{bookId,actorUserId:auth.user.id,reason:String(error?.code||"DB_WRITE_FAILED")});
-      throw error;
-    }
+    if(cover){stage="cover";coverAttempted=true;await writeLibraryCover(env,bookId,cover);}
+    stage="database";
+    const book=await createDirectAdminLibraryBook(env,{bookId,actorUserId:auth.user.id,draft,coverVersion:cover?.version||0});
     return json({
       ok:true,
       work_package:LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE,
       book,
       source:{configured:true,provider:"google_drive",total_bytes:source.total_bytes||0}
     },201,{"Cache-Control":"private, no-store, max-age=0"});
-  }catch(error){return directAdminLibraryErrorResponse(error);}
+  }catch(error){
+    console.error(JSON.stringify({event:"learning_library_create_failed",stage,book_id:bookId}));
+    let cleaned=false;
+    try{cleaned=await deleteLibrarySourceForRollback(env,{bookId,actorUserId:auth.user.id,reason:"CREATE_FAILED"});}catch{}
+    if(!cleaned)console.error(JSON.stringify({event:"learning_library_cleanup_failed",book_id:bookId}));
+    if(coverAttempted){
+      try{await deleteLibraryCoverForRollback(env,bookId,cover);}
+      catch{console.error(JSON.stringify({event:"learning_library_cover_cleanup_failed",book_id:bookId}));}
+    }
+    return directAdminLibraryErrorResponse(error);
+  }
 }
 
 async function handleLearningLibrarySourceAdmin(request,env){
@@ -1758,6 +1774,20 @@ async function handleLearningLibraryContent(request,env,bookId){
     const source=await readLibrarySource(env,bookId);
     if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
     return await proxyLibraryPdf(request,source);
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+
+async function handleLearningLibraryCover(request,env,bookId){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
+  try{
+    const url=new URL(`${String(env.ACMS_NEON_DATA_API_URL).replace(/\/+$/,"")}/av_library_books`);
+    url.searchParams.set("id",`eq.${bookId}`);url.searchParams.set("status","eq.published");
+    url.searchParams.set("select","id,status,cover_version");url.searchParams.set("limit","1");
+    const response=await fetch(url,{headers:{Authorization:`Bearer ${visible.token}`,Accept:"application/json"},cache:"no-store"});
+    if(!response.ok)return fail("LIBRARY_DATA_API_UNAVAILABLE","Sampul belum dapat dimuat.",503);
+    const rows=await response.json();
+    return await serveLibraryCover(request,env,Array.isArray(rows)?rows[0]:null);
   }catch(error){return librarySourceErrorResponse(error);}
 }
 
@@ -3960,6 +3990,7 @@ export default {
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId);}}
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);

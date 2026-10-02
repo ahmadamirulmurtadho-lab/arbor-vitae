@@ -370,9 +370,13 @@
     </div>
     <label for="learningEncephalonBookDescription">Deskripsi (opsional)</label>
     <textarea id="learningEncephalonBookDescription" rows="3" maxlength="5000"></textarea>
+    <label for="learningEncephalonBookCover">Sampul Buku (opsional)</label>
+    <input id="learningEncephalonBookCover" type="file" accept="image/avif,image/webp,.avif,.webp" aria-describedby="learningEncephalonBookCoverHelp"/>
+    <p class="field-help" id="learningEncephalonBookCoverHelp">Format AVIF atau WebP. Maksimal 2 MiB.</p>
     <div class="settings-actions"><button class="button primary" id="learningEncephalonBookSubmit" type="submit">Tambahkan Buku</button></div>
   </form>
   <p class="field-help" id="learningEncephalonBookStatus" aria-live="polite">Buku baru akan langsung berstatus Published.</p>
+  <button class="button hidden" id="learningEncephalonOpenCreatedBook" type="button">Buka Buku</button>
 </dialog>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
 <header class="arbor-learning-panel-header encephalon-library-header">
@@ -2598,7 +2602,7 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031a"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=016&amp;fees=019&amp;drivepdf=025&amp;encephalon=031b"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
@@ -2658,7 +2662,7 @@
 <script defer="" src="./assets/system-maintainer-account-policy.js?v=sys-maint-003-global-hard-pause&amp;ami-vault=001"></script>
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-028c&amp;library=001"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>

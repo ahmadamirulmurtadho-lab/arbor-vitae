@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {proxyLibraryPdf} from "../worker/learning-library-source.js";
+
+const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",import.meta.url),"utf8");
+const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
+const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+const id="11111111-1111-4111-8111-111111111111";
+
+assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
+assert.match(reader,/openLibraryBook,/);
+assert.match(reader,/module\.getDocument\(\{url:url\.href,httpHeaders:options\.httpHeaders/);
+assert.match(app,/\/api\/learning\/library\/books\/\$\{id\}\/content/);
+assert.doesNotMatch(reader.slice(reader.indexOf("async function openLibraryBook"),reader.indexOf("async function extract")),/iframe|drive\.google|usercontent|createElement\("canvas"\)/i);
+for(const control of ["PrevPage","NextPage","PageInput","PageCount","ZoomIn","ZoomOut","FitMode","FlowMode","SidebarToggle","OutlineTab","PagesTab","ExtractText","OcrPage","Download","Fullscreen"]){
+  assert.ok(html.includes(`id="learningDocument${control}"`),`missing canonical ${control}`);
+}
+for(const behavior of ["toggleFullscreen","fullscreenSnapshot","fullscreenFallback","navigate","handleWheel","keyboardHandler","setSidebarTab","prepareDocumentNavigation","ocr","extract","download"]){
+  assert.ok(reader.includes(behavior),`missing canonical ${behavior}`);
+}
+assert.match(reader,/sourceMode="library-pdfjs"/);
+assert.match(reader,/disableRange:false,disableStream:true,disableAutoFetch:true/);
+console.log("PASS canonical Reader adapter and existing controls remain present (source contract)");
+
+const original=globalThis.fetch;
+let captured;
+try{
+  globalThis.fetch=async(url,options)=>{
+    captured={url:String(url),range:options.headers.Range||null};
+    const partial=Boolean(captured.range);
+    const headers={"Content-Type":"application/pdf","Accept-Ranges":"bytes","Content-Length":partial?"65536":"27113895"};
+    if(partial)headers["Content-Range"]="bytes 131072-196607/27113895";
+    return new Response(new Uint8Array(partial?65536:8),{status:partial?206:200,headers});
+  };
+  const source={provider:"google_drive",locator:"fixture_pdf_123456"};
+  const partial=await proxyLibraryPdf(new Request(`https://fixture.invalid/api/learning/library/books/${id}/content`,{headers:{Range:"bytes=131072-196607"}}),source);
+  assert.equal(partial.status,206);
+  assert.equal(captured.range,"bytes=131072-196607");
+  assert.equal(partial.headers.get("Content-Range"),"bytes 131072-196607/27113895");
+  assert.equal(partial.headers.get("Accept-Ranges"),"bytes");
+  assert.equal(partial.headers.get("Content-Length"),"65536");
+  assert.equal(partial.headers.get("Content-Type"),"application/pdf");
+  assert.equal(partial.headers.get("X-Content-Type-Options"),"nosniff");
+  assert.doesNotMatch(JSON.stringify([...partial.headers]),/fixture_pdf|drive\.google|__learning/);
+  const initial=await proxyLibraryPdf(new Request(`https://fixture.invalid/api/learning/library/books/${id}/content`),source);
+  assert.equal(initial.status,200);
+  assert.equal(captured.range,null);
+  assert.equal(initial.headers.get("Content-Length"),"27113895");
+  await assert.rejects(proxyLibraryPdf(new Request("https://fixture.invalid/content",{headers:{Range:"bytes=garbage"}}),source),{status:416});
+  console.log("PASS protected PDF proxy forwards Range and preserves 206/Content-Range/Accept-Ranges (mocked upstream)");
+}finally{globalThis.fetch=original;}
