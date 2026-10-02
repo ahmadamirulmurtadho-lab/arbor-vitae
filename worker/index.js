@@ -1777,6 +1777,33 @@ async function handleLearningLibraryContent(request,env,bookId){
   }catch(error){return librarySourceErrorResponse(error);}
 }
 
+async function handleLearningLibraryBooks(request,env){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka General Library.",403);
+    const base=String(env?.ACMS_NEON_DATA_API_URL||"").trim().replace(/\/+$/,"");
+    if(!/^https:\/\/[^\s]+\/rest\/v1$/i.test(base))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+    const url=new URL(`${base}/av_library_books`);
+    url.searchParams.set("status","eq.published");
+    url.searchParams.set("select","id,title,author_text,edition,description,status,cover_version,published_at");
+    url.searchParams.set("order","published_at.desc");
+    url.searchParams.set("limit","100");
+    const response=await fetch(url,{headers:{Authorization:`Bearer ${bearerToken(request)}`,Accept:"application/json"},cache:"no-store"});
+    if(!response.ok)return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+    const rows=await response.json().catch(()=>null);
+    if(!Array.isArray(rows))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
+    const books=rows.filter(row=>row?.status==="published"&&cleanLibraryBookId(row.id)).map(row=>({
+      id:cleanLibraryBookId(row.id),title:String(row.title||"").slice(0,240),
+      author_text:String(row.author_text||"").slice(0,300),edition:String(row.edition||"").slice(0,80),
+      description:String(row.description||"").slice(0,5000),cover_version:Number(row.cover_version)||0,
+      published_at:String(row.published_at||"").slice(0,40)
+    }));
+    return json({ok:true,books},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch{return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);}
+}
+
 async function handleLearningLibraryCover(request,env,bookId){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
@@ -3989,6 +4016,7 @@ export default {
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
+    if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId);}}

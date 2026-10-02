@@ -451,31 +451,64 @@ async function openLibraryBook(bookId){
   reset();
   const serial=renderSerial;
   status("Memuat buku Encephalon…","working");
+  let loaded=null,module=null,loadError=null;
   try{
     const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryDocument;
     if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
-    const module=await pdfjs();
+    module=await pdfjs();
     if(serial!==renderSerial)return false;
-    const loaded=await request(bookId,async options=>{
+    loaded=await request(bookId,async options=>{
       if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
       const url=new URL(options.url,location.origin);
       if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
       if(libraryLoadTask)await libraryLoadTask.destroy();
       if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
       libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
-      return libraryLoadTask.promise;
+      let timer;
+      try{
+        return await Promise.race([
+          libraryLoadTask.promise,
+          new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("LIBRARY_LOAD_TIMEOUT")),25000);})
+        ]);
+      }finally{clearTimeout(timer);}
     });
-    if(serial!==renderSerial){await loaded.destroy();return false;}
-    libraryLoadTask=null;
-    pdfDoc=loaded;
-    sourceMode="library-pdfjs";
-    el("learningDocumentDownload").disabled=false;
+  }catch(error){loadError=error;}
+  if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
+  if(!loaded){
+    if(libraryLoadTask){await libraryLoadTask.destroy().catch(()=>{});libraryLoadTask=null;}
+    status("Mencoba memuat PDF lengkap melalui jalur terlindungi…","working");
+    try{
+      const fetchBytes=window.ACMS_APP_BRIDGE?.requestLearningLibraryPdfBytes;
+      if(typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
+      const bytes=await fetchBytes(bookId);
+      if(serial!==renderSerial)return false;
+      module=module||await pdfjs();
+      loaded=await module.getDocument({data:new Uint8Array(bytes)}).promise;
+    }catch(error){loadError=error;}
+  }
+  if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
+  if(!loaded){
+    const code=String(loadError?.code||"").toUpperCase();
+    const message=code==="LIBRARY_BOOK_NOT_FOUND"||code==="LIBRARY_SOURCE_UNAVAILABLE"?"Buku atau sumber PDF belum dapat diakses.":
+      code==="LIBRARY_SOURCE_NOT_PUBLIC"?"PDF Google Drive tidak lagi dapat dibaca. Hubungi Administrator.":
+      code==="LIBRARY_SOURCE_TYPE_INVALID"?"Sumber buku tidak mengembalikan PDF yang valid.":
+      code==="LIBRARY_DATA_API_UNAVAILABLE"?"Verifikasi akses katalog sedang tidak tersedia.":
+      Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
+      "PDF buku belum dapat dimuat. Coba kembali atau hubungi Administrator.";
+    reset();status(message,"error");return false;
+  }
+  libraryLoadTask=null;
+  pdfDoc=loaded;
+  sourceMode="library-pdfjs";
+  el("learningDocumentDownload").disabled=false;
+  try{
     await prepareDocumentNavigation();
     await render(1);
+    if(pdfDoc!==loaded)return false;
     status("Buku Encephalon dibuka di Arbor Vitae.");
     return true;
   }catch{
-    if(serial===renderSerial){reset();status("Buku belum dapat dibuka. Periksa sesi login dan akses buku, lalu coba lagi.","error");}
+    if(pdfDoc===loaded){reset();status("Halaman PDF gagal dirender. Coba buka buku kembali.","error");}
     return false;
   }
 }
