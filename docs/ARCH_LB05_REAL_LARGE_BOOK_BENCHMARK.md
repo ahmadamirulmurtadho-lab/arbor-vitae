@@ -72,9 +72,38 @@ Existing production contracts remain unchanged:
 - `.github/workflows/encephalon-large-book-arch-lb05.yml`
 - this document
 
-## Initial status
+## Measured CI result
 
-Implementation prepared. Early benchmark iterations correctly exposed that a synthetic PDF with document objects scattered hundreds of MiB apart caused PDF.js recovery scanning and was therefore a poor fixture for isolating the transport-size question. The fixture was revised to remain structurally valid and compact while preserving the 100 MiB–1 GiB logical HTTP address space. Final measured values are recorded only after the revised CI browser benchmark passes.
+Final benchmark head: `21e1a92f226b32edaf744ae570f0bc4713c62320`  
+GitHub Actions benchmark run: `36975957196`  
+Browser: Google Chrome 154.0.8037.57  
+Reader: `arbor-document-reader-028d`  
+Result: **PASS**
+
+| Logical PDF | TTFP | Page 3 jump | Range requests | Range bytes | JS heap delta to first page | JS heap delta page 1 → 3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 MiB | 337 ms | 63 ms | 2 | 131,072 B | +1,555,856 B | +234,840 B |
+| 350 MiB | 143 ms | 42 ms | 3 | 196,608 B | +136,124 B | +222,408 B |
+| 700 MiB | 170 ms | 54 ms | 2 | 131,072 B | +122,964 B | +217,716 B |
+| 1 GiB | 175 ms | 45 ms | 3 | 196,608 B | -438,248 B* | +289,068 B |
+
+\* A negative JavaScript heap delta reflects garbage collection / heap timing and must not be interpreted as the Reader consuming negative memory. The heap values are diagnostic proxies, not total browser RSS.
+
+Forced 700 MiB upstream-failure case:
+
+- elapsed to safe failure: **560 ms**
+- protected requests: **2**
+- Range requests completed: **0**
+- browser full-buffer calls: **0**
+- final UX explicitly states that full-file download was not attempted in order to protect device memory.
+
+### Evidence interpretation
+
+The transport-size benchmark shows that a large logical `Content-Length` by itself does **not** force PDF.js to download the complete book. For the structurally compact sparse fixtures, first-page plus page-3 access required only 128–192 KiB of Range payload and the canonical Reader remained bounded through 1 GiB.
+
+This is evidence **against introducing the Arbor Ephemeral Book Buffer solely because the book ceiling is 1 GiB**. It is not evidence that every real 1 GiB textbook will behave this efficiently. Scanned books, non-linearized PDFs, unusual object placement, Drive-origin latency, and real mobile devices remain separate variables.
+
+Early benchmark iterations intentionally remain part of the engineering history: scattering PDF objects hundreds of MiB apart caused PDF.js recovery scanning, demonstrating that **PDF internal layout can dominate logical file size**. The fixture was then corrected so ARCH-LB05 could isolate transport-size behavior rather than benchmark an artificially pathological PDF.
 
 ## Decision gate after benchmark
 
@@ -82,12 +111,12 @@ ARCH-LB05 is intended to answer whether the next architecture step needs an **Ar
 
 The decision must be based on measured Range traffic and latency, not on the logical PDF size alone.
 
-Possible outcomes:
+Measured outcome for this phase:
 
-1. **Range-only remains sufficient** — defer buffer and keep architecture simpler.
-2. **Origin latency dominates repeated page access** — proceed to bounded ephemeral chunk cache.
-3. **Range request count is excessive** — benchmark adaptive chunk size before introducing storage complexity.
-4. **Browser memory rises materially despite bounded Range** — investigate Reader rendering/navigation before adding cache.
+- **Range-only remains sufficient for the logical-size / transport benchmark.**
+- The 5 GiB Arbor Ephemeral Book Buffer remains a later, evidence-gated optimization rather than an immediate requirement.
+- ARCH-LB06 may focus on the independent 1 GiB upload path without coupling upload support to a cache architecture.
+- Before any buffer implementation, perform a field benchmark with sanitized representative large/scanned documents and real origin latency. If repeated Range traffic or latency is materially high there, the buffer can be justified with measured evidence.
 
 ## Rollback
 
