@@ -1,3 +1,5 @@
+import { isEphemeralLibraryChunkRequest, readEphemeralLibraryChunk, writeEphemeralLibraryChunk, LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES } from "./learning-library-buffer.js";
+
 const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
 const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
 const MIB=1024*1024;
@@ -254,11 +256,42 @@ function parseLibraryRange(value,totalBytes){
   return {offset:start,length:end-start+1,end};
 }
 
-async function proxyDriveLibraryPdf(request,source){
+function libraryPdfResponseHeaders(){
+  return new Headers({
+    "Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"arbor-vitae-library.pdf\"",
+    "Cache-Control":"private, no-store, max-age=0","Vary":"Authorization","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin"
+  });
+}
+
+async function readLibraryRangeBody(body){
+  const reader=body?.getReader?.();
+  if(!reader)throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source response is unavailable.",502);
+  const chunks=[];let total=0;
+  for(;;){
+    const part=await reader.read();if(part.done)break;
+    const bytes=part.value instanceof Uint8Array?part.value:new Uint8Array(part.value||0);
+    total+=bytes.byteLength;
+    if(total>LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES){try{await reader.cancel();}catch{}throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive range response exceeded the buffer limit.",502);}
+    chunks.push(bytes);
+  }
+  const merged=new Uint8Array(total);let offset=0;
+  for(const bytes of chunks){merged.set(bytes,offset);offset+=bytes.byteLength;}
+  return merged;
+}
+
+async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
   const locator=cleanStoredLibraryDriveFileId(source?.locator);
   if(!source||source.provider!=="google_drive"||!locator)throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
   const range=String(request.headers.get("Range")||"").trim();
   if(range&&!RANGE_RE.test(range))throw libraryError("LIBRARY_RANGE_INVALID","Invalid PDF byte range.",416);
+  const bufferRequest={source,actorUserId:bufferContext.actorUserId,rangeHeader:range};
+  const cached=await readEphemeralLibraryChunk(env,bufferRequest);
+  if(cached){
+    const headers=libraryPdfResponseHeaders();
+    headers.set("Accept-Ranges","bytes");headers.set("Content-Length",String(cached.bytes));headers.set("Content-Range",cached.content_range);
+    if(cached.etag)headers.set("ETag",cached.etag);if(cached.last_modified)headers.set("Last-Modified",cached.last_modified);
+    return new Response(cached.body,{status:206,headers});
+  }
   const headers={Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1"};
   if(range)headers.Range=range;
   let upstream;
@@ -274,11 +307,16 @@ async function proxyDriveLibraryPdf(request,source){
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is no longer a PDF.",415);
   const totalBytes=contentTotalBytes(upstream.headers);
   if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
-  const responseHeaders=new Headers({
-    "Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"arbor-vitae-library.pdf\"",
-    "Cache-Control":"private, no-store, max-age=0","Vary":"Authorization","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin"
-  });
+  const responseHeaders=libraryPdfResponseHeaders();
   for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);}
+  if(upstream.status===206&&isEphemeralLibraryChunkRequest(bufferRequest)){
+    let bytes;
+    try{bytes=await readLibraryRangeBody(upstream.body);}
+    catch{throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source response failed.",502);}
+    const persist=writeEphemeralLibraryChunk(env,{...bufferRequest,body:bytes,responseHeaders}).catch(()=>false);
+    if(typeof bufferContext.waitUntil==="function")bufferContext.waitUntil(persist);else await persist;
+    return new Response(bytes,{status:206,headers:responseHeaders});
+  }
   return new Response(upstream.body,{status:upstream.status===206?206:200,headers:responseHeaders});
 }
 
@@ -305,8 +343,8 @@ async function proxyR2LibraryPdf(request,source,env){
   return new Response(object.body,{status:200,headers});
 }
 
-export async function proxyLibraryPdf(request,source,env){
-  if(source?.provider==="google_drive")return proxyDriveLibraryPdf(request,source);
+export async function proxyLibraryPdf(request,source,env,bufferContext){
+  if(source?.provider==="google_drive")return proxyDriveLibraryPdf(request,source,env,bufferContext);
   if(source?.provider==="r2_object")return proxyR2LibraryPdf(request,source,env);
   throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
 }

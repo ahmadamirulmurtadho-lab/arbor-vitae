@@ -131,14 +131,14 @@ await test("worker routes enforce learning.manage, tab unlock, visibility, and i
   assert.match(worker,/visibleLibraryBookExists\(env,auth\.token,target\)/);
   assert.match(worker,/requireVisibleLearningLibraryBook\(request,env,bookId\)/);
   assert.match(worker,/readLibrarySource\(env,bookId\)/);
-  assert.match(worker,/proxyLibraryPdf\(request,source,env\)/);
+  assert.match(worker,/proxyLibraryPdf\(request,source,env,\{actorUserId:visible\.user\.id/);
   assert.match(worker,/\/api\/learning\/library\/admin-source/);
   assert.ok(worker.includes("url.pathname.match(/^\\/api\\/learning\\/library\\/books\\/([0-9a-f-]{36})\\/content$/i)"));
   assert.doesNotMatch(worker,/\/api\/learning\/library\/admin-source-validate/);
 });
 
 await test("source implementation has one validation call per save and never emits a Drive redirect",async()=>{
-  const writer=source.match(/export async function writeLibrarySource[\s\S]*?return \{book_id:id,provider:"google_drive"[\s\S]*?\};\n\}/)?.[0]||"";
+  const writer=source.match(/export async function writeLibrarySource[\s\S]*?return \{book_id:id,provider:"google_drive"[\s\S]*?\};\r?\n\}/)?.[0]||"";
   assert.ok(writer);
   assert.equal((writer.match(/validateLibrarySourceInput\(sourceInput\)/g)||[]).length,1);
   assert.ok(writer.indexOf("validateLibrarySourceInput(sourceInput)")<writer.indexOf("ACMS_USER_ASSETS.put(sourceKey(id)"));

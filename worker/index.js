@@ -1845,13 +1845,13 @@ async function handleLearningLibrarySourceAdmin(request,env){
     return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return librarySourceErrorResponse(error);}
 }
-async function handleLearningLibraryContent(request,env,bookId){
+async function handleLearningLibraryContent(request,env,bookId,ctx){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
   try{
     const source=await readLibrarySource(env,bookId);
     if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
-    return await proxyLibraryPdf(request,source,env);
+    return await proxyLibraryPdf(request,source,env,{actorUserId:visible.user.id,waitUntil:promise=>ctx.waitUntil(promise)});
   }catch(error){return librarySourceErrorResponse(error);}
 }
 
@@ -4102,7 +4102,7 @@ export default {
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
-    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId);}}
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId,ctx);}}
     if (url.pathname === "/api/learning/activate") return handleLearningActivation(request,env);
     if (url.pathname === "/api/maintainer-learning") return handleMaintainerLearning(request,env);
     if (url.pathname === "/api/payment/config") return handlePaymentConfig(request,env);
