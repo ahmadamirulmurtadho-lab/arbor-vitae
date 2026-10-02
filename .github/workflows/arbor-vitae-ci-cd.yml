@@ -310,25 +310,50 @@ jobs:
           node --check /tmp/pdf.min.mjs
           node --check /tmp/pdf.worker.min.mjs
           node --check /tmp/arbor-document-reader-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/app.js?smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.js
-          for marker in \
-            learningNeuroScribePanel \
-            learningBlockPreferenceKey \
-            openLearningCompanion \
-            learning-companion-direct-mode \
-            requestLearningDocumentDrive \
-            requestLearningLibraryWarm \
-            requestLearningLibraryOfflineRange \
-            admin-upload/start \
-            admin-upload/status \
-            cancelEncephalonUpload \
-            uploadEncephalonPdfToR2
-          do
-            if ! grep -q "$marker" /tmp/arbor-learning-live.js; then
-              echo "::error::Production app.js is missing expected marker: $marker"
-              exit 1
+          verify_production_tail() {
+            local attempt="$1"
+            curl --retry 3 --retry-delay 2 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}?smoke=${GITHUB_SHA}&tail_attempt=${attempt}" -o /tmp/arbor-vitae-live-tail.html
+            curl --retry 3 --retry-delay 2 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/app.js?smoke=${GITHUB_SHA}&tail_attempt=${attempt}" -o /tmp/arbor-learning-live.js
+            local missing=0
+            for marker in \
+              learningNeuroScribePanel \
+              learningBlockPreferenceKey \
+              openLearningCompanion \
+              learning-companion-direct-mode \
+              requestLearningDocumentDrive \
+              requestLearningLibraryWarm \
+              requestLearningLibraryOfflineRange \
+              admin-upload/start \
+              admin-upload/status \
+              cancelEncephalonUpload \
+              uploadEncephalonPdfToR2
+            do
+              if ! grep -q "$marker" /tmp/arbor-learning-live.js; then
+                echo "Production app.js not yet consistent on attempt ${attempt}: missing ${marker}"
+                missing=1
+              fi
+            done
+            if ! grep -q 'learningEncephalonBookUploadCancel' /tmp/arbor-vitae-live-tail.html; then
+              echo "Production HTML not yet consistent on attempt ${attempt}: missing learningEncephalonBookUploadCancel"
+              missing=1
             fi
+            if [ "$missing" -ne 0 ]; then
+              return 1
+            fi
+            node --check /tmp/arbor-learning-live.js
+          }
+
+          smoke_tail_ok=0
+          for attempt in 1 2 3 4 5 6 7 8
+          do
+            if verify_production_tail "$attempt"; then
+              smoke_tail_ok=1
+              break
+            fi
+            sleep 5
           done
-          grep -q 'learningEncephalonBookUploadCancel' /tmp/arbor-vitae-live.html
-          node --check /tmp/arbor-learning-live.js
+          if [ "$smoke_tail_ok" -ne 1 ]; then
+            echo "::error::Production app.js/index.html did not converge to the deployed marker set after retries."
+            exit 1
+          fi
           echo "Production HTML, Learning 018 CSS/JavaScript, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."
