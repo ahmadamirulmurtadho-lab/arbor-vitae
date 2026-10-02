@@ -2,10 +2,9 @@ const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
 const MIB=1024*1024;
 const GIB=1024*MIB;
 const LIBRARY_MAX_BOOK_BYTES=1*GIB;
-const LIBRARY_ACTIVE_SOURCE_MAX_BYTES=100*MIB;
-// ARCH-LB01: the Founder-approved 1 GiB product ceiling is separated from the
-// current 100 MiB runtime gate. The larger ceiling is activated only after
-// large-book Reader safety is hardened in the next work package.
+const LIBRARY_ACTIVE_SOURCE_MAX_BYTES=LIBRARY_MAX_BOOK_BYTES;
+// ARCH-LB03: activate the Founder-approved 1 GiB Encephalon source ceiling.
+// Browser full-file recovery remains independently bounded at 100 MiB by ARCH-LB02.
 const BOOK_ID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DRIVE_ID_RE=/^[A-Za-z0-9_-]{10,200}$/;
 const RANGE_RE=/^bytes=\d*-\d*$/i;
@@ -249,6 +248,6 @@ export async function proxyLibraryPdf(request,source){
 export const LEARNING_LIBRARY_SOURCE_WORK_PACKAGE="ENCEPHALON-LIBRARY-2B";
 export const LEARNING_LIBRARY_MAX_BOOK_BYTES=LIBRARY_MAX_BOOK_BYTES;
 export const LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES=LIBRARY_ACTIVE_SOURCE_MAX_BYTES;
-// Backward-compatible export for existing Stage 2B tests/consumers. It remains
-// the active runtime gate until ARCH-LB02/03 deliberately activate 1 GiB.
+// Backward-compatible export for existing Stage 2B tests/consumers. It now
+// resolves to the active 1 GiB Encephalon source ceiling.
 export const LEARNING_LIBRARY_MAX_PDF_BYTES=LIBRARY_ACTIVE_SOURCE_MAX_BYTES;
