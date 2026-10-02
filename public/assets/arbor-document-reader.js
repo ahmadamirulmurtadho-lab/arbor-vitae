@@ -481,11 +481,16 @@ async function openLibraryBook(bookId){
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
   if(!loaded){
     if(libraryLoadTask){void libraryLoadTask.destroy().catch(()=>{});libraryLoadTask=null;}
-    status("Mencoba memuat PDF lengkap melalui jalur terlindungi…","working");
+    status("Memeriksa jalur pemulihan aman untuk buku ini…","working");
     try{
+      const inspect=window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo;
       const fetchBytes=window.ACMS_APP_BRIDGE?.requestLearningLibraryPdfBytes;
-      if(typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
-      const bytes=await fetchBytes(bookId);
+      if(typeof inspect!=="function"||typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
+      const contentInfo=await inspect(bookId);
+      if(serial!==renderSerial)return false;
+      if(!contentInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN",totalBytes:Number(contentInfo?.totalBytes||0)||0});
+      status("Mencoba memuat PDF lengkap melalui jalur terlindungi…","working");
+      const bytes=await fetchBytes(bookId,{contentInfo});
       if(serial!==renderSerial)return false;
       module=module||await bounded(pdfjs({retry:true}),15000,"PDFJS_LOAD_TIMEOUT");
       loaded=await bounded(module.getDocument({data:new Uint8Array(bytes)}).promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
@@ -499,6 +504,7 @@ async function openLibraryBook(bookId){
       code==="LIBRARY_SOURCE_TYPE_INVALID"?"Sumber buku tidak mengembalikan PDF yang valid.":
       code==="LIBRARY_DATA_API_UNAVAILABLE"?"Verifikasi akses katalog sedang tidak tersedia.":
       code==="LIBRARY_CONTENT_TIMEOUT"?"Pengambilan PDF melewati batas waktu. Periksa koneksi lalu coba kembali.":
+      code==="LIBRARY_FULL_BUFFER_FORBIDDEN"||code==="LIBRARY_FULL_BUFFER_UNAVAILABLE"?"Buku ini harus dibaca melalui streaming. Mode pemulihan file penuh dinonaktifkan untuk melindungi memori perangkat. Muat ulang lalu coba kembali.":
       code==="PDFJS_LOAD_TIMEOUT"?"Mesin PDF belum berhasil dimuat. Muat ulang halaman lalu buka buku kembali.":
       Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
       "PDF buku belum dapat dimuat. Coba kembali atau hubungi Administrator.";
