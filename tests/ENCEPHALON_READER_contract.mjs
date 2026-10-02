@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-031d";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-031d&amp;library=007/);
+assert.match(reader,/const VERSION="arbor-document-reader-031e";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-031e&amp;library=007/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId,book\|\|\{\}\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -106,3 +106,13 @@ assert.match(reader,/scrollSearchHighlightIntoView/);
 
 assert.match(reader,/fillStyle="rgba\(255,226,64,.46\)"/);
 assert.match(reader,/strokeStyle="rgba\(214,156,0,.92\)"/);
+
+assert.match(reader,/function textItemSeparator/);
+assert.match(reader,/function buildSearchWordIndex/);
+assert.match(reader,/function searchHighlightFragments/);
+assert.match(reader,/function decisiveTypoPair/);
+assert.match(reader,/function ensureSearchHighlightLayer/);
+assert.match(reader,/function renderSearchHighlightOverlay/);
+assert.match(reader,/candidate\.decisive/);
+assert.match(reader,/searchTextCachePages:/);
+assert.match(html,/arbor-document-reader\.css\?v=document-reader-031b/);
