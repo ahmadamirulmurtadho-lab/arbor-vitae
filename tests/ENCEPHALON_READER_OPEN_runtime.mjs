@@ -39,7 +39,7 @@ async function run({
   const context=vm.createContext({
     location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,Object,Number,Error,
     setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
-    renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryContentBytes:0,
+    renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryCurrentBookId:"",libraryContentBytes:0,
     LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES:100*1024*1024,LIBRARY_CLOUDFLARE_WARM_MIN_BYTES:500*1024*1024,
     open:()=>calls.push("open"),reset:()=>{context.renderSerial++;calls.push("reset");},
     status:(message,kind)=>statuses.push({message,kind}),
@@ -51,6 +51,7 @@ async function run({
       return module;
     },
     prepareDocumentNavigation:async()=>calls.push("navigation"),
+    refreshOfflineUi:async()=>calls.push("offline-ui"),
     startLibraryWarmSession:()=>calls.push("warm-start"),
     render:async page=>{assert.equal(page,1);context.renderSerial++;calls.push("render");},
     window:{ACMS_APP_BRIDGE:{
@@ -74,7 +75,7 @@ async function run({
 
 const ranged=await run();
 assert.equal(ranged.success,true);
-assert.deepEqual(ranged.calls,["open","reset","size-probe","pdfjs-primary","range-1","navigation","render"]);
+assert.deepEqual(ranged.calls,["open","reset","size-probe","pdfjs-primary","range-1","navigation","render","offline-ui"]);
 assert.equal(ranged.context.sourceMode,"library-pdfjs");
 assert.equal(ranged.context.pdfDoc.numPages,12);
 
@@ -83,7 +84,7 @@ assert.equal(transientRetry.success,true);
 assert.deepEqual(transientRetry.calls,[
   "open","reset","size-probe","pdfjs-primary",
   "range-1","destroy-range-1",
-  "range-2","navigation","render"
+  "range-2","navigation","render","offline-ui"
 ]);
 assert.ok(transientRetry.statuses.some(item=>/menyambungkan ulang/i.test(item.message)));
 
@@ -93,13 +94,13 @@ assert.deepEqual(fallback.calls,[
   "open","reset","size-probe","pdfjs-primary",
   "range-1","destroy-range-1",
   "range-2","destroy-range-2",
-  "protected-fetch","bytes","navigation","render"
+  "protected-fetch","bytes","navigation","render","offline-ui"
 ]);
 assert.equal(fallback.context.sourceMode,"library-pdfjs");
 
 const moduleRetry=await run({moduleHangsFirst:true});
 assert.equal(moduleRetry.success,true);
-assert.deepEqual(moduleRetry.calls,["open","reset","size-probe","pdfjs-primary","pdfjs-retry","range-1","navigation","render"]);
+assert.deepEqual(moduleRetry.calls,["open","reset","size-probe","pdfjs-primary","pdfjs-retry","range-1","navigation","render","offline-ui"]);
 assert.equal(moduleRetry.context.sourceMode,"library-pdfjs");
 
 const moduleFailure=await run({moduleHangsAlways:true});
