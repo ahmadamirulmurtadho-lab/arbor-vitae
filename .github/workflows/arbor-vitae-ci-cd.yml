@@ -254,7 +254,7 @@ jobs:
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
           grep -q 'arbor-learning-dashboard.css?v=encephalon-general-library-stage1' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-028c' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.js?v=document-reader-029a' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.js?v=document-reader-030a' /tmp/arbor-vitae-live.html
           grep -q 'drivepdf=025' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
@@ -270,8 +270,8 @@ jobs:
           grep -q "arbor-library-offline-001" /tmp/arbor-library-offline-live.js
           grep -q "PDFDataRangeTransport" /tmp/arbor-library-offline-live.js
           node --check /tmp/arbor-library-offline-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-029a" -o /tmp/arbor-document-reader-live.js
-          grep -q 'arbor-document-reader-029a' /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-030a" -o /tmp/arbor-document-reader-live.js
+          grep -q 'arbor-document-reader-030a' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js
           grep -q 'learningDocumentFullscreen' /tmp/arbor-vitae-live.html
@@ -280,6 +280,9 @@ jobs:
           ! grep -q 'pinchGesture' /tmp/arbor-document-reader-live.js
           grep -q 'touch-action:pinch-zoom' /tmp/arbor-document-reader-live.css
           grep -q 'getOutline' /tmp/arbor-document-reader-live.js
+          grep -q 'PAGE_RENDER_CACHE_MAX_ENTRIES_OFFLINE=5' /tmp/arbor-document-reader-live.js
+          grep -q 'scheduleAdjacentPagePreRender' /tmp/arbor-document-reader-live.js
+          grep -q 'paintPageRenderEntry' /tmp/arbor-document-reader-live.js
           grep -q '/assets/vendor/pdfjs/pdf.min.mjs' /tmp/arbor-document-reader-live.js
           grep -q '/assets/vendor/pdfjs/pdf.worker.min.mjs' /tmp/arbor-document-reader-live.js
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205" -o /tmp/pdf.min.mjs
