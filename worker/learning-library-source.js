@@ -1,5 +1,11 @@
 const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
-const LIBRARY_MAX_PDF_BYTES=100*1024*1024;
+const MIB=1024*1024;
+const GIB=1024*MIB;
+const LIBRARY_MAX_BOOK_BYTES=1*GIB;
+const LIBRARY_ACTIVE_SOURCE_MAX_BYTES=100*MIB;
+// ARCH-LB01: the Founder-approved 1 GiB product ceiling is separated from the
+// current 100 MiB runtime gate. The larger ceiling is activated only after
+// large-book Reader safety is hardened in the next work package.
 const BOOK_ID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DRIVE_ID_RE=/^[A-Za-z0-9_-]{10,200}$/;
 const RANGE_RE=/^bytes=\d*-\d*$/i;
@@ -72,7 +78,7 @@ async function validateDrivePdf(fileId){
   if(type==="text/html"||type==="application/xhtml+xml")throw libraryError("LIBRARY_SOURCE_NOT_PUBLIC","Drive returned HTML instead of the document.",409);
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is not a PDF.",415);
   const totalBytes=contentTotalBytes(upstream.headers);
-  if(totalBytes>LIBRARY_MAX_PDF_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
+  if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
   const reader=upstream.body?.getReader?.();
   if(!reader)throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source body is unavailable.",415);
   const first=await reader.read();
@@ -223,7 +229,7 @@ export async function proxyLibraryPdf(request,source){
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is no longer a PDF.",415);
 
   const totalBytes=contentTotalBytes(upstream.headers);
-  if(totalBytes>LIBRARY_MAX_PDF_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
+  if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
 
   const responseHeaders=new Headers({
     "Content-Type":"application/pdf",
@@ -241,4 +247,8 @@ export async function proxyLibraryPdf(request,source){
 }
 
 export const LEARNING_LIBRARY_SOURCE_WORK_PACKAGE="ENCEPHALON-LIBRARY-2B";
-export const LEARNING_LIBRARY_MAX_PDF_BYTES=LIBRARY_MAX_PDF_BYTES;
+export const LEARNING_LIBRARY_MAX_BOOK_BYTES=LIBRARY_MAX_BOOK_BYTES;
+export const LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES=LIBRARY_ACTIVE_SOURCE_MAX_BYTES;
+// Backward-compatible export for existing Stage 2B tests/consumers. It remains
+// the active runtime gate until ARCH-LB02/03 deliberately activate 1 GiB.
+export const LEARNING_LIBRARY_MAX_PDF_BYTES=LIBRARY_ACTIVE_SOURCE_MAX_BYTES;

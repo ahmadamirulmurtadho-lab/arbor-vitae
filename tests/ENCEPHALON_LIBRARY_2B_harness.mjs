@@ -10,6 +10,8 @@ import {
   visibleLibraryBookExists,
   proxyLibraryPdf,
   LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,
+  LEARNING_LIBRARY_MAX_BOOK_BYTES,
+  LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES,
   LEARNING_LIBRARY_MAX_PDF_BYTES
 } from "../worker/learning-library-source.js";
 
@@ -30,9 +32,12 @@ const bookId="11111111-1111-4111-8111-111111111111";
 const driveId="1AbCdEfGhIjKlMnOpQrStUvWxYz";
 const driveUrl=`https://drive.google.com/file/d/${driveId}/view?usp=sharing`;
 
-await test("work package is focused Stage 2B",async()=>{
+await test("work package preserves Stage 2B while separating the 1 GiB product ceiling from the active runtime gate",async()=>{
   assert.equal(LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,"ENCEPHALON-LIBRARY-2B");
-  assert.equal(LEARNING_LIBRARY_MAX_PDF_BYTES,100*1024*1024);
+  assert.equal(LEARNING_LIBRARY_MAX_BOOK_BYTES,1024*1024*1024);
+  assert.equal(LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES,100*1024*1024);
+  assert.equal(LEARNING_LIBRARY_MAX_PDF_BYTES,LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES);
+  assert.ok(LEARNING_LIBRARY_MAX_BOOK_BYTES>LEARNING_LIBRARY_ACTIVE_SOURCE_MAX_BYTES);
 });
 
 await test("book IDs and Drive URLs are normalized narrowly",async()=>{
