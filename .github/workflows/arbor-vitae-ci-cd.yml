@@ -124,6 +124,7 @@ jobs:
           node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs
           node tests/ENCEPHALON_READER_OPEN_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs
+          node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
