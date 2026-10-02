@@ -47,28 +47,28 @@ function sparsePdf(totalBytes){
   const offsets={};
   const segments=[];
   let prefix=Buffer.from("%PDF-1.7\n% Arbor Vitae ARCH-LB05 sparse fixture\n","ascii");
-  offsets[1]=prefix.length;
-  const catalog=makeObject(1,"<< /Type /Catalog /Pages 2 0 R >>");
-  prefix=Buffer.concat([prefix,catalog]);
-  offsets[2]=prefix.length;
-  const pages=makeObject(2,"<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>");
-  prefix=Buffer.concat([prefix,pages]);
+  const appendObject=(id,body)=>{
+    offsets[id]=prefix.length;
+    prefix=Buffer.concat([prefix,makeObject(id,body)]);
+  };
+
+  // Keep the document structure compact at the front so opening the document
+  // itself does not require traversing sparse filler. Only page content streams
+  // are deliberately placed far apart to exercise true random Range access.
+  appendObject(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  appendObject(2,"<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>");
+  appendObject(3,pageObject(6));
+  appendObject(4,pageObject(7));
+  appendObject(5,pageObject(8));
   segments.push({start:0,buffer:prefix});
 
-  function pageSegment(base,pageId,contentsId,label){
-    let buffer=Buffer.alloc(0);
-    offsets[pageId]=base+buffer.length;
-    const page=makeObject(pageId,pageObject(contentsId));
-    buffer=Buffer.concat([buffer,page]);
-    offsets[contentsId]=base+buffer.length;
-    const contents=makeObject(contentsId,streamObject(label));
-    buffer=Buffer.concat([buffer,contents]);
-    segments.push({start:base,buffer});
+  function contentSegment(base,id,label){
+    offsets[id]=base;
+    segments.push({start:base,buffer:makeObject(id,streamObject(label))});
   }
-
-  pageSegment(align(totalBytes*0.08),3,6,"ARCH-LB05 PAGE ONE");
-  pageSegment(align(totalBytes*0.50),4,7,"ARCH-LB05 PAGE TWO");
-  pageSegment(align(totalBytes*0.85),5,8,"ARCH-LB05 PAGE THREE");
+  contentSegment(align(totalBytes*0.08),6,"ARCH-LB05 PAGE ONE");
+  contentSegment(align(totalBytes*0.50),7,"ARCH-LB05 PAGE TWO");
+  contentSegment(align(totalBytes*0.85),8,"ARCH-LB05 PAGE THREE");
 
   const buildTail=xrefOffset=>Buffer.from([
     "xref",
@@ -82,9 +82,6 @@ function sparsePdf(totalBytes){
     "%%EOF",
     ""
   ].join("\n"),"ascii");
-  // Keep %%EOF at the real logical end. PDF readers are permitted to inspect
-  // only the final ~1 KiB for startxref/%%EOF before falling back to expensive
-  // whole-file recovery scanning.
   let xrefOffset=totalBytes-1024,tail=buildTail(totalBytes-1024);
   for(let attempt=0;attempt<8;attempt++){
     const nextOffset=totalBytes-tail.length;
