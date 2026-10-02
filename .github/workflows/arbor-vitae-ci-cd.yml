@@ -288,6 +288,7 @@ jobs:
             learning-companion-direct-mode \
             requestLearningDocumentDrive \
             requestLearningLibraryWarm \
+            requestLearningLibraryOfflineRange \
             admin-upload/start \
             admin-upload/status \
             cancelEncephalonUpload \
