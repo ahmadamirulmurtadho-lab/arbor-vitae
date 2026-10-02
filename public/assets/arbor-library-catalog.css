@@ -49,12 +49,17 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 #learningWorkspaceView #learningEncephalonPanel .button:not(.primary){color:#34473e!important;border-color:#7c8d94!important;background:#fff!important}
 #learningWorkspaceView #learningEncephalonPanel .button.primary{background:#087965!important;color:#fff!important;border-color:#087965!important}
 #learningWorkspaceView #learningEncephalonPanel :is(button,summary,select):focus-visible{outline:2px solid #087965;outline-offset:3px}
-.library-book-editor,#learningEncephalonAdminAddBookDialog{width:min(620px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:#24343c;background:#fff;border:1px solid #7c8d94;border-radius:14px;padding:24px}
+.library-book-editor,#learningEncephalonAdminAddBookDialog{width:min(620px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:#24343c!important;background:#fff!important;border:1px solid #7c8d94!important;border-radius:14px;padding:24px;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 .library-book-editor::backdrop,#learningEncephalonAdminAddBookDialog::backdrop{background:#17221f66}
 .library-book-editor label{display:grid;gap:6px;margin:12px 0;font-size:.9rem}
 .library-book-editor label:has(input[type=checkbox]){display:flex;align-items:center}
 .library-book-editor :is(input:not([type=checkbox]),textarea){width:100%;min-height:44px;color:#24343c!important;background:#fff!important;border:1px solid #7c8d94!important;border-radius:7px;padding:8px;font:inherit;box-shadow:none!important}
 .library-book-editor button{min-height:44px}
+.library-book-editor .button,#learningEncephalonAdminAddBookDialog .button{background:#fff!important;color:#34473e!important;border:1px solid #7c8d94!important;box-shadow:none!important}
+.library-book-editor .button.primary,#learningEncephalonAdminAddBookDialog .button.primary{background:#087965!important;color:#fff!important;border-color:#087965!important}
+.library-book-editor .button.danger{background:#a82e2e!important;color:#fff!important;border-color:#a82e2e!important}
+#learningEncephalonAdminAddBookDialog :is(input:not([type=checkbox]):not([type=radio]),textarea){color:#24343c!important;background:#fff!important;border:1px solid #7c8d94!important;box-shadow:none!important}
+.library-book-editor :is(label,p,h2),#learningEncephalonAdminAddBookDialog :is(label,p,h3,legend){color:#24343c!important}
 .library-book-editor :focus-visible{outline:2px solid #087965;outline-offset:3px}
 #learningWorkspaceView:has(#learningEncephalonPanel:not(.hidden)) .learning-rg-search-wrap{display:none}
 @media(min-width:520px){#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}}

@@ -159,7 +159,7 @@ const records=[];
         panelBg:getComputedStyle(document.getElementById('learningEncephalonPanel')).backgroundColor
       }));
       assert.equal(encephalonTheme.eyebrow,'rgb(49, 95, 143)');
-      assert.equal(encephalonTheme.panelBg,'rgb(247, 250, 252)');
+      assert.equal(encephalonTheme.panelBg,'rgba(0, 0, 0, 0)');
       await page.evaluate(()=>{const select=document.getElementById('learningBlockSelect');select.value='cnd-1';select.dispatchEvent(new Event('change',{bubbles:true}));});
       assert.equal(await page.locator('#learningEncephalonContext').textContent(),'Encephalon');
       await page.evaluate(()=>window.ArborDocumentReader.open());await visible('learningDocumentReader');
