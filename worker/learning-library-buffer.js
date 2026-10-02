@@ -232,35 +232,36 @@ export async function touchEphemeralLibrarySession(env,{actorUserId,bookId,now=D
 }
 
 async function deletePrefix(bucket,prefix){
-  let deleted=0,cursor="";
-  do{
-    const options={prefix,limit:1000};if(cursor)options.cursor=cursor;
-    const page=await bucket.list(options),keys=(Array.isArray(page?.objects)?page.objects:[]).map(object=>String(object?.key||"")).filter(Boolean);
-    if(keys.length){await bucket.delete(keys);deleted+=keys.length;}
-    if(!page?.truncated)break;
-    const next=String(page?.cursor||"");if(!next||next===cursor)break;cursor=next;
-  }while(true);
+  let deleted=0;
+  for(;;){
+    const page=await bucket.list({prefix,limit:1000});
+    const keys=(Array.isArray(page?.objects)?page.objects:[]).map(object=>String(object?.key||"")).filter(Boolean);
+    if(!keys.length)break;
+    await bucket.delete(keys);deleted+=keys.length;
+  }
   return deleted;
 }
 
 export async function cleanupIdleEphemeralLibrarySessions(env,{now=Date.now()}={}){
   const bucket=env?.ACMS_USER_ASSETS;if(!bucket)return {sessions:0,deleted_objects:0};
-  let cursor="",sessions=0,deletedObjects=0;
+  const sessionKeys=[];let cursor="";
   do{
     const options={prefix:BUFFER_SESSION_PREFIX,limit:1000};if(cursor)options.cursor=cursor;
     const page=await bucket.list(options);
-    for(const item of Array.isArray(page?.objects)?page.objects:[]){
-      let record=null;
-      try{const object=await bucket.get(item.key);record=object?JSON.parse(await object.text()):null;}catch{}
-      const actorId=cleanId(record?.actor_id),bookId=cleanId(record?.book_id),deleteAfter=Date.parse(String(record?.delete_after||""));
-      if(!actorId||!bookId||!Number.isFinite(deleteAfter)){try{await bucket.delete(item.key);}catch{}continue;}
-      if(deleteAfter>now)continue;
-      deletedObjects+=await deletePrefix(bucket,bookBufferPrefix(actorId,bookId));
-      await bucket.delete(item.key);sessions+=1;
-    }
+    sessionKeys.push(...(Array.isArray(page?.objects)?page.objects:[]).map(item=>String(item?.key||"")).filter(Boolean));
     if(!page?.truncated)break;
     const next=String(page?.cursor||"");if(!next||next===cursor)break;cursor=next;
   }while(true);
+  let sessions=0,deletedObjects=0;
+  for(const key of sessionKeys){
+    let record=null;
+    try{const object=await bucket.get(key);record=object?JSON.parse(await object.text()):null;}catch{}
+    const actorId=cleanId(record?.actor_id),bookId=cleanId(record?.book_id),deleteAfter=Date.parse(String(record?.delete_after||""));
+    if(!actorId||!bookId||!Number.isFinite(deleteAfter)){try{await bucket.delete(key);}catch{}continue;}
+    if(deleteAfter>now)continue;
+    deletedObjects+=await deletePrefix(bucket,bookBufferPrefix(actorId,bookId));
+    await bucket.delete(key);sessions+=1;
+  }
   return {sessions,deleted_objects:deletedObjects};
 }
 export const LEARNING_LIBRARY_EPHEMERAL_BUFFER_WORK_PACKAGE="ARCH-LB08";
