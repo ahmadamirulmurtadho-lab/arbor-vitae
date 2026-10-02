@@ -94,6 +94,17 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
 
     result.text_pdf.page_count=await page.evaluate(()=>window.ArborDocumentReader?.getState?.().pageCount||0);
     assert.ok(result.text_pdf.page_count>=3);
+    await page.waitForFunction(()=>{
+      const state=window.ArborDocumentReader?.getState?.();
+      return Number(state?.renderCacheEntries||0)>=2&&Array.isArray(state?.renderCachePages)&&state.renderCachePages.includes(1)&&state.renderCachePages.includes(2);
+    },{timeout:15000});
+    result.text_pdf.render_cache=await page.evaluate(()=>({
+      entries:window.ArborDocumentReader.getState().renderCacheEntries,
+      pages:window.ArborDocumentReader.getState().renderCachePages,
+      pixels:window.ArborDocumentReader.getState().renderCachePixels
+    }));
+    assert.ok(result.text_pdf.render_cache.entries<=3,"online render cache must remain bounded");
+    assert.ok(result.text_pdf.render_cache.pixels<=20_000_000,"render cache pixel budget must remain bounded");
 
     const zoomSnapshot=async()=>page.evaluate(()=>{
       const stage=document.getElementById("learningDocumentStage"),canvas=document.getElementById("learningDocumentCanvas");

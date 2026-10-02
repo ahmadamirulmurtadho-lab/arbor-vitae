@@ -6,8 +6,8 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-029a";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-029a&amp;library=004/);
+assert.match(reader,/const VERSION="arbor-document-reader-030a";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-030a&amp;library=005/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -78,3 +78,14 @@ assert.match(reader,/document\.activeElement!==pageInput/);
 assert.match(reader,/sourceMode="library-offline"/);
 assert.match(reader,/libraryOfflineAction/);
 assert.match(html,/arbor-library-offline\.js\?v=offline-books-001/);
+
+assert.match(reader,/PAGE_RENDER_CACHE_MAX_ENTRIES_OFFLINE=5/);
+assert.match(reader,/PAGE_RENDER_CACHE_MAX_ENTRIES_ONLINE=3/);
+assert.match(reader,/PAGE_RENDER_CACHE_MAX_PIXELS=20_000_000/);
+assert.match(reader,/function buildPageRenderEntry/);
+assert.match(reader,/const staging=document\.createElement\("canvas"\)/);
+assert.match(reader,/function paintPageRenderEntry/);
+assert.match(reader,/context\.drawImage\(entry\.bitmap\|\|entry\.canvas/);
+assert.match(reader,/sourceMode==="library-offline"\?\[1,-1,2,-2\]:\[1,-1\]/);
+assert.match(reader,/scheduleAdjacentPagePreRender/);
+assert.match(reader,/renderCachePages:/);
