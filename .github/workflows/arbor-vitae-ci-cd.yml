@@ -132,6 +132,7 @@ jobs:
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB08_BUFFER_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB09_BUDGET_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs
+          node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs
           node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs
           node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs
           node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs
