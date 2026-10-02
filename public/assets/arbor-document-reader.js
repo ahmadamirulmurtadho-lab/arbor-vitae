@@ -3,8 +3,9 @@
 
 const VERSION="arbor-document-reader-028c";
 const PDFJS_VERSION="5.6.205";
-const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION;
-const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION;
+const PDFJS_RUNTIME_REVISION="library-003";
+const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
+const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 const MAX_LOCAL_BYTES=100*1024*1024;
 const MAX_CANVAS_PIXELS=18_000_000;
@@ -14,6 +15,7 @@ const FLOW_MODES=new Set(["vertical","horizontal"]);
 const el=id=>document.getElementById(id);
 
 let pdfjsPromise=null;
+let pdfjsRetryPromise=null;
 let tesseractPromise=null;
 let pdfDoc=null;
 let libraryLoadTask=null;
@@ -96,18 +98,20 @@ function normalizeRemote(value){
     : {kind:"direct",preview:url.toString(),download:url.toString(),url:url.toString(),frameSafe:likelyPdf};
 }
 
-async function pdfjs(){
-  if(pdfjsPromise)return pdfjsPromise;
+async function pdfjs({retry=false}={}){
+  if(retry&&pdfjsRetryPromise)return pdfjsRetryPromise;
+  if(!retry&&pdfjsPromise)return pdfjsPromise;
   status("Memuat mesin PDF…","working");
-  pdfjsPromise=import(PDFJS_MODULE_URL).then(module=>{
+  const loading=(retry?import(PDFJS_MODULE_URL+"&retry=1"):import(PDFJS_MODULE_URL)).then(module=>{
     if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
     module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
     return module;
   }).catch(error=>{
-    pdfjsPromise=null;
+    if(retry)pdfjsRetryPromise=null;else pdfjsPromise=null;
     throw error;
   });
-  return pdfjsPromise;
+  if(retry)pdfjsRetryPromise=loading;else pdfjsPromise=loading;
+  return loading;
 }
 
 async function tess(){
@@ -450,12 +454,16 @@ async function openLibraryBook(bookId){
   open();
   reset();
   const serial=renderSerial;
-  status("Memuat buku Encephalon…","working");
+  status("Memuat buku Encephalon melalui sumber terlindungi…","working");
+  const bounded=(promise,ms,code)=>{
+    let timer;
+    return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(code),{code})),ms);})]).finally(()=>clearTimeout(timer));
+  };
   let loaded=null,module=null,loadError=null;
   try{
     const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryDocument;
     if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
-    module=await pdfjs();
+    module=await bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
     if(serial!==renderSerial)return false;
     loaded=await request(bookId,async options=>{
       if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
@@ -466,24 +474,21 @@ async function openLibraryBook(bookId){
       libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
       let timer;
       try{
-        return await Promise.race([
-          libraryLoadTask.promise,
-          new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("LIBRARY_LOAD_TIMEOUT")),25000);})
-        ]);
+        return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),25000);})]);
       }finally{clearTimeout(timer);}
     });
   }catch(error){loadError=error;}
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
   if(!loaded){
-    if(libraryLoadTask){await libraryLoadTask.destroy().catch(()=>{});libraryLoadTask=null;}
+    if(libraryLoadTask){void libraryLoadTask.destroy().catch(()=>{});libraryLoadTask=null;}
     status("Mencoba memuat PDF lengkap melalui jalur terlindungi…","working");
     try{
       const fetchBytes=window.ACMS_APP_BRIDGE?.requestLearningLibraryPdfBytes;
       if(typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
       const bytes=await fetchBytes(bookId);
       if(serial!==renderSerial)return false;
-      module=module||await pdfjs();
-      loaded=await module.getDocument({data:new Uint8Array(bytes)}).promise;
+      module=module||await bounded(pdfjs({retry:true}),15000,"PDFJS_LOAD_TIMEOUT");
+      loaded=await bounded(module.getDocument({data:new Uint8Array(bytes)}).promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
     }catch(error){loadError=error;}
   }
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
@@ -493,6 +498,8 @@ async function openLibraryBook(bookId){
       code==="LIBRARY_SOURCE_NOT_PUBLIC"?"PDF Google Drive tidak lagi dapat dibaca. Hubungi Administrator.":
       code==="LIBRARY_SOURCE_TYPE_INVALID"?"Sumber buku tidak mengembalikan PDF yang valid.":
       code==="LIBRARY_DATA_API_UNAVAILABLE"?"Verifikasi akses katalog sedang tidak tersedia.":
+      code==="LIBRARY_CONTENT_TIMEOUT"?"Pengambilan PDF melewati batas waktu. Periksa koneksi lalu coba kembali.":
+      code==="PDFJS_LOAD_TIMEOUT"?"Mesin PDF belum berhasil dimuat. Muat ulang halaman lalu buka buku kembali.":
       Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
       "PDF buku belum dapat dimuat. Coba kembali atau hubungi Administrator.";
     reset();status(message,"error");return false;

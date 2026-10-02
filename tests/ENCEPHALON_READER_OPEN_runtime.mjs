@@ -9,19 +9,22 @@ assert.ok(start>=0&&end>start);
 const openLibraryBook=source.slice(start,end);
 const id="11111111-1111-4111-8111-111111111111";
 
-async function run({urlFails=false,bytesFail=false}={}){
+async function run({urlFails=false,bytesFail=false,moduleHangsFirst=false}={}){
   const statuses=[],calls=[];
+  let moduleLoads=0;
   const document={numPages:12,destroy:async()=>{}};
+  const module={getDocument:options=>{
+    calls.push(options.url?"range":"bytes");
+    return {promise:options.url?(urlFails?Promise.reject(Error("RANGE_FAILED")):Promise.resolve(document)):Promise.resolve(document),destroy:async()=>{calls.push("destroy-task");}};
+  }};
   const context=vm.createContext({
-    location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,setTimeout,clearTimeout,
+    location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,
+    setTimeout:moduleHangsFirst?(callback=>setTimeout(callback,0)):setTimeout,clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",
     open:()=>calls.push("open"),reset:()=>{context.renderSerial++;calls.push("reset");},
     status:(message,kind)=>statuses.push({message,kind}),
     el:()=>({disabled:true}),
-    pdfjs:async()=>({getDocument:options=>{
-      calls.push(options.url?"range":"bytes");
-      return {promise:options.url?(urlFails?Promise.reject(Error("RANGE_FAILED")):Promise.resolve(document)):Promise.resolve(document),destroy:async()=>{calls.push("destroy-task");}};
-    }}),
+    pdfjs:async()=>{moduleLoads++;if(moduleHangsFirst&&moduleLoads===1)return new Promise(()=>{});return module;},
     prepareDocumentNavigation:async()=>calls.push("navigation"),
     render:async page=>{assert.equal(page,1);context.renderSerial++;calls.push("render");},
     window:{ACMS_APP_BRIDGE:{
@@ -44,6 +47,11 @@ const fallback=await run({urlFails:true});
 assert.equal(fallback.success,true);
 assert.deepEqual(fallback.calls,["open","reset","range","destroy-task","protected-fetch","bytes","navigation","render"]);
 assert.equal(fallback.context.sourceMode,"library-pdfjs");
+
+const moduleRetry=await run({moduleHangsFirst:true});
+assert.equal(moduleRetry.success,true);
+assert.deepEqual(moduleRetry.calls,["open","reset","protected-fetch","bytes","navigation","render"]);
+assert.equal(moduleRetry.context.sourceMode,"library-pdfjs");
 
 const failed=await run({urlFails:true,bytesFail:true});
 assert.equal(failed.success,false);
