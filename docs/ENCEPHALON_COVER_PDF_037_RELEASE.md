@@ -39,4 +39,6 @@ Release uses repository QA → Wrangler production deploy → production smoke. 
 
 ## Changelog
 
+Release gate correction: main workflow #406 correctly blocked deployment when the picker test's mocked `image/webp` blob contained invalid text bytes and image visibility became timing-dependent. Replace that mock with the existing valid WebP fixture and await actual decoding before visibility assertion. This changes test data/synchronization only, keeps all assertions, and does not modify product code. Two focused reruns passed before submitting the follow-up PR.
+
 1.6.2 candidate (2026-10-04): explicit selectable PDF cover preview/save; bounded actor-scoped Drive draft preview; remove Reader metadata startup wait and hidden automatic file fetching; preserve staged first-ten rendering.
