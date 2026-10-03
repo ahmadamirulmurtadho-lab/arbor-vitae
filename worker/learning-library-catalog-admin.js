@@ -31,7 +31,7 @@ export async function cleanupDeletedLibraryBooks(env,onlyKey=null){
         continue;
       }
       if(rows[0]?.present!==false)continue;
-      for(const prefix of [`__learning/library/covers/${id}/`,`__learning/library/books/${id}/`]){
+      for(const prefix of [`__learning/library/covers/${id}/`,`__learning/library/books/${id}/`,`__learning/library/source-revisions/${id}/`]){
         let cursor;
         do{
           const page=await bucket.list({prefix,limit:1000,...(cursor?{cursor}:{})});

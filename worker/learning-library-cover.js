@@ -129,13 +129,40 @@ function key(bookId,version,extension){
 }
 export async function writeLibraryCover(env,bookId,cover){
   if(!env?.ACMS_USER_ASSETS)throw error("LIBRARY_STORE_UNAVAILABLE",503);
-  await env.ACMS_USER_ASSETS.put(key(bookId,cover.version,cover.extension),cover.bytes,{
+  for(let attempt=0;attempt<32;attempt++){
+  const counterKey=key(bookId,1,'webp').replace(/v1\.webp$/,'version-counter.json');
+  const counter=await env.ACMS_USER_ASSETS.get?.(counterKey);
+  let previous=0;
+  if(counter){try{previous=JSON.parse(await counter.text()).version;}catch{throw error('LIBRARY_COVER_UNAVAILABLE',503);}if(!Number.isSafeInteger(previous)||previous<0)throw error('LIBRARY_COVER_UNAVAILABLE',503);}
+  const version=Math.max(cover.version+attempt,previous+1);
+  if(version>2147483647)break;
+  const reserved=await env.ACMS_USER_ASSETS.put(counterKey,JSON.stringify({version}),{onlyIf:counter?{etagMatches:counter.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+  if(!reserved)continue;
+  const objectKey=key(bookId,version,cover.extension),claimKey=key(bookId,version,'webp').replace(/\.webp$/,'.claim.json');
+  const claim=await env.ACMS_USER_ASSETS.put(claimKey,JSON.stringify({extension:cover.extension}),{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+  if(!claim)continue;
+  const written=await env.ACMS_USER_ASSETS.put(objectKey,cover.bytes,{
+    onlyIf:{etagDoesNotMatch:'*'},
     httpMetadata:{contentType:cover.contentType,cacheControl:"private, no-cache"},
-    customMetadata:{record_type:"learning_library_cover",book_id:bookId,cover_version:String(cover.version),content_type:cover.contentType}
+    customMetadata:{record_type:"learning_library_cover",book_id:bookId,cover_version:String(version),content_type:cover.contentType,origin:cover.origin==='AUTO'?'AUTO':'MANUAL',...(cover.origin==='AUTO'?{source_revision:String(cover.sourceRevision||''),page:String(cover.page||1)}:{})}
   });
+  if(!written)continue;
+  return {...cover,version};
+  }
+  throw error('LIBRARY_COVER_BUSY',503);
+}
+export async function inspectLibraryAutoCover(env,book,sourceRevision){
+  if(!sourceRevision)return {actionable:false};
+  if(!book.cover_version)return {actionable:true};
+  for(const extension of ['avif','webp']){
+    const object=await env.ACMS_USER_ASSETS.head(key(book.id,book.cover_version,extension));
+    if(!object)continue;
+    return {actionable:object.customMetadata?.origin==='AUTO'&&object.customMetadata.source_revision!==sourceRevision};
+  }
+  return {actionable:true};
 }
 export async function deleteLibraryCoverForRollback(env,bookId,cover){
-  if(cover)await env.ACMS_USER_ASSETS.delete(key(bookId,cover.version,cover.extension));
+  if(cover){await env.ACMS_USER_ASSETS.delete(key(bookId,cover.version,cover.extension));await env.ACMS_USER_ASSETS.delete(key(bookId,cover.version,'webp').replace(/\.webp$/,'.claim.json'));}
 }
 export async function serveLibraryCover(request,env,book){
   if(!book||book.status!=="published"||!Number.isInteger(book.cover_version)||book.cover_version<1)throw error("LIBRARY_COVER_UNAVAILABLE",404);

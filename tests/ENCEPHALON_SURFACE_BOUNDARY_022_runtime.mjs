@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {resolveEncephalonCapabilities} from '../worker/learning-library-ownership.js';
+const worker=readFileSync(new URL('../worker/index.js',import.meta.url),'utf8'),reader=readFileSync(new URL('../public/assets/arbor-document-reader.js',import.meta.url),'utf8');
+const block=name=>{const start=worker.indexOf(`async function ${name}(`),end=worker.indexOf('\nasync function ',start+1);assert.ok(start>=0,name);return worker.slice(start,end<0?undefined:end);};
+const A='11111111-1111-4111-8111-111111111111';
+const capability=resolveEncephalonCapabilities({user:{id:A},hasLearningAccess:true});
+const fail=(code,message,status)=>Response.json({ok:false,code,message},{status});
+const context=vm.createContext({Request,Response,fail,sameOriginAllowed:()=>true,maintainerFounderId:()=> '99999999-9999-4999-8999-999999999999',bearerToken:()=> 'fixture',authenticatedRequestUser:async()=>({user:{id:A}}),resolveAdministratorActor:async()=>({authorized:false,is_founder:false}),administratorHasPermission:()=>false});
+for(const name of ['authorizedMaintainerUser','handleMaintainerLearning','handleLearningCatalog','handleLearningDriveDocument'])vm.runInContext(block(name),context);
+let passed=0;
+async function test(name,run){await run();passed++;console.log('PASS '+name);}
+for(const surface of ['Ruang Sinaps','Area 17','block materials','NeuroScribe','NeuroMetric'])await test(`${surface} catalog management remains denied after Encephalon contribution`,async()=>{assert.equal(capability.canAddDriveBook,true);const request=new Request('https://fixture.invalid/api/maintainer-learning',{method:'POST',headers:{Authorization:'Bearer fixture','Content-Type':'application/json'},body:JSON.stringify({action:'SAVE_CATALOG',surface,role:'admin',learning_manage:true,can_add_drive_book:true,created_by_user_id:A})});assert.equal((await context.handleMaintainerLearning(request,{ACMS_USER_ASSETS:{}})).status,403);});
+await test('generic Learning catalog remains read-only for mutation verbs',async()=>{for(const method of ['POST','PATCH','DELETE'])assert.equal((await context.handleLearningCatalog(new Request('https://fixture.invalid/api/learning/catalog',{method}),{})).status,405);});
+await test('other Drive document surface remains read-only for mutation verbs',async()=>{for(const method of ['POST','PATCH','DELETE'])assert.equal((await context.handleLearningDriveDocument(new Request('https://fixture.invalid/api/learning/document/drive',{method}),{})).status,405);});
+await test('Encephalon contributor capability has no global mutation permission',()=>{assert.deepEqual(Object.keys(capability).sort(),['actorUserId','canAddDriveBook','canUploadPdf','isAdmin'].sort());assert.equal(capability.canUploadPdf,false);assert.equal(capability.isAdmin,false);});
+await test('canonical Reader consumes only document read and warming bridge methods',()=>{const consumed=[...reader.matchAll(/ACMS_APP_BRIDGE\?\.([A-Za-z0-9_]+)/g)].map(match=>match[1]);assert.ok(consumed.length>0);const allowed=new Set(['requestLearningLibraryWarm','requestLearningLibraryContentInfo','requestLearningDocumentDrive','requestLearningLibraryDocument','requestLearningLibraryPdfBytes']);for(const name of consumed)assert.ok(allowed.has(name),name);assert.doesNotMatch(reader,/admin-books|admin-upload|admin-source|cover-job|can_add_drive_book|can_change_source|method\s*:\s*["'](?:PATCH|DELETE)["']/);});
+await test('canonical Reader public API contains no catalog management action',()=>{const exported=reader.slice(reader.indexOf('window.ArborDocumentReader=Object.freeze({'));assert.match(exported,/openLibraryBook/);assert.doesNotMatch(exported,/addBook|editBook|deleteBook|changeSource|publishBook|uploadPdf|setOwner/);});
+console.log(`Encephalon surface boundary: ${passed} PASS, 0 FAIL (actual route guards with fixture identity; Reader source contract).`);

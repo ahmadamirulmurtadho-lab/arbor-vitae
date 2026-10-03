@@ -1,0 +1,286 @@
+{
+  "date": "2026-10-03",
+  "version": "1.6.1",
+  "state": "NOT DEPLOYED",
+  "baseline": "d8d6c3b319a63dc4366b145046dee2d855d6feaf",
+  "branch": "feature/scenic-encephalon-ownership-autocover-021-023",
+  "files": [
+    ".github/workflows/arbor-vitae-ci-cd.yml",
+    "CURRENT_RELEASE.md",
+    "database/ACMS_ENCEPHALON_OWNERSHIP_022_AUTO_COVER_023.sql",
+    "database/ACMS_ENCEPHALON_OWNERSHIP_022_AUTO_COVER_023_ROLLBACK.sql",
+    "docs/ACMS_STATE.md",
+    "docs/ENCEPHALON_021_022_023_QA.json",
+    "docs/ENCEPHALON_021_022_023_RELEASE.md",
+    "docs/ENCEPHALON_FRONTEND_022_023.md",
+    "docs/LEARNING_SCENIC_UI_021_RELEASE.md",
+    "public/assets/app.js",
+    "public/assets/arbor-learning-dashboard.css",
+    "public/assets/arbor-library-auto-cover.js",
+    "public/assets/arbor-library-catalog.js",
+    "public/assets/learning/learning-scenic-sakura-dawn.webp",
+    "public/index.html",
+    "tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs",
+    "tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs",
+    "tests/ENCEPHALON_ADD_BOOK_FAILURE_runtime.mjs",
+    "tests/ENCEPHALON_AUTO_COVER_023_browser.cjs",
+    "tests/ENCEPHALON_COVER_runtime.mjs",
+    "tests/ENCEPHALON_DESKTOP_LIBRARY_001_browser.cjs",
+    "tests/ENCEPHALON_DESKTOP_LIBRARY_001_runtime.mjs",
+    "tests/ENCEPHALON_LIBRARY_2B_harness.mjs",
+    "tests/ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK_harness.mjs",
+    "tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs",
+    "tests/ENCEPHALON_OWNERSHIP_022_database.mjs",
+    "tests/ENCEPHALON_OWNERSHIP_022_database.sql",
+    "tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs",
+    "tests/ENCEPHALON_OWNERSHIP_022_routes.mjs",
+    "tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs",
+    "tests/ENCEPHALON_SOURCE_REVISION_023_runtime.mjs",
+    "tests/ENCEPHALON_SURFACE_BOUNDARY_022_runtime.mjs",
+    "tests/LEARNING_SCENIC_UI_021_harness.mjs",
+    "worker/index.js",
+    "worker/learning-library-catalog-admin.js",
+    "worker/learning-library-cover.js",
+    "worker/learning-library-ownership.js",
+    "worker/learning-library-source.js"
+  ],
+  "regression": {
+    "pass": 43,
+    "fail": 0,
+    "suites": [
+      {
+        "file": "tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/AUTH_ACCESS_LAUNCHER_014_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_PLANNING_001_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_PLANNING_002_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_PLANNING_003_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ARBOR_VITAE_ACCOUNT_REGISTRATION_010_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LIBRARY_2A_DB_CORE_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LIBRARY_2B_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_ADD_BOOK_FAILURE_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_COVER_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_READER_contract.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/LEARNING_SCENIC_UI_021_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_OWNERSHIP_022_routes.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_SOURCE_REVISION_023_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_SURFACE_BOUNDARY_022_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_READER_OPEN_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB06_R2_UPLOAD_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB07_RESUME_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB08_BUFFER_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB09_BUDGET_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_DESKTOP_LIBRARY_001_runtime.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/COMPANION_AMI_DOCUMENT_018_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ADMIN_FEES_019_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_STYLE_021_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_STYLE_022_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/FINANCE_STYLE_023_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/AMI_ACCURACY_010_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/AMI_EVIDENCE_ORCHESTRATION_011_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/AMI_MEDICAL_PROVENANCE_001_harness.mjs",
+        "pass": true
+      },
+      {
+        "file": "tests/ENCEPHALON_OWNERSHIP_022_database.mjs",
+        "pass": true
+      }
+    ]
+  },
+  "syntax": {
+    "pass": 30,
+    "fail": 0
+  },
+  "guards": {
+    "secret": true,
+    "size": true
+  },
+  "security": {
+    "pass": 67,
+    "fail": 0,
+    "identity": "fixtures",
+    "database": "mocked route bridge plus separately executed SQL"
+  },
+  "sql": {
+    "assertions": 30,
+    "fail": 0,
+    "fixtureRollback": true,
+    "activePointerRollbackGuard": true,
+    "migrationRollback": true,
+    "runtime": "PostgreSQL via PGlite 0.5.8"
+  },
+  "browser": {
+    "learning": 244,
+    "catalog": 84,
+    "autoCover": 19,
+    "financeAdminFees": 76,
+    "fail": 0,
+    "viewports": [
+      "1440x900",
+      "1024x768",
+      "390x844",
+      "360x640"
+    ],
+    "identity": "fixtures"
+  },
+  "coverBenchmark": {
+    "width": 600,
+    "height": 900,
+    "bytes": 1552,
+    "milliseconds": 195,
+    "type": "image/webp",
+    "canvases": 0,
+    "reader": false
+  },
+  "readerOcrBenchmark": {
+    "pass": true,
+    "fixtureKind": "synthetic",
+    "resultFile": "qa-local/document-reader-018-benchmark.json"
+  },
+  "wranglerDryRun": {
+    "pass": true,
+    "deploy": false
+  },
+  "limitations": [
+    "No production migration or authenticated production mutation tested",
+    "No live Drive/R2 cover benchmark",
+    "Browser must stay open for cover jobs",
+    "Private SQL pointer lookup per content request",
+    "Ambiguous failures can retain unreferenced assets for operator cleanup"
+  ]
+}

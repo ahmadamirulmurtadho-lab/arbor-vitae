@@ -38,7 +38,7 @@ const records=[];
   const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--use-gl=angle','--use-angle=swiftshader']});
   try{
     for(const width of [360,390,430,768,1024,1440]){
-      const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+      const context=await browser.newContext({viewport:{width,height:width===360?640:width===390?844:width===1024?768:900},serviceWorkers:'block',reducedMotion:'reduce'});
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
       const access=()=>({allowed,status:allowed?'ACTIVE':'PAYMENT_REQUIRED',administrator,display_name:administrator?'Administrator QA':'Mahasiswa QA',services:{acms:{allowed},learning:{allowed:sinaps}}});
@@ -80,7 +80,7 @@ const records=[];
       page.on('pageerror',e=>{errors.push(e.message);console.error('BROWSER_PAGEERROR',e.stack||e.message);});
       page.on('response',r=>{if(r.status()===404)missing.push(new URL(r.url()).pathname);});
       const visible=(id,timeout=30000)=>page.locator('#'+id).waitFor({state:'visible',timeout});
-      const record=name=>records.push({width,name,status:'PASS'});
+      const record=name=>records.push({width,height:width===360?640:width===390?844:width===1024?768:900,name,status:'PASS'});
       const login=async(password='Local-fixture-password!')=>{
         await visible('loginView');await page.locator('#loginEmail').fill(user.email);await page.locator('#loginPassword').fill(password);await page.locator('#loginButton').click();
       };
@@ -166,7 +166,8 @@ const records=[];
       assert.equal(approvedLearningUi.thumbnailDecoded,true,'permanent recommendation thumbnail WebP must decode');
       assert.equal(approvedLearningUi.topEncephalon,approvedLearningUi.cardEncephalon,'top and card Encephalon icons must match');
       assert.equal(approvedLearningUi.sidebarCompanion,approvedLearningUi.cardCompanion,'sidebar and card Companion icons must match');
-      assert.match(approvedLearningUi.heroBackground,/gradient/,'Learning hero must use calm pastel gradients');
+      assert.match(approvedLearningUi.heroBackground,/learning-scenic-sakura-dawn\.webp/,'Learning hero must use approved scenic WebP');
+      assert.equal(await page.locator('#learningWorkspaceBackButton').count(),0);
       assert.notEqual(approvedLearningUi.heroTitleColor,'rgb(255, 255, 255)','pastel header title should use readable dark ink');
       if(width>=1024)assert.match(approvedLearningUi.companionBackground,/rgba\(/,'desktop Companion sidebar icon should use the lighter translucent treatment');
       await page.locator('#learningCharacterButton').click();
@@ -288,7 +289,7 @@ const records=[];
       await visible('learningSinapsUnlockedState');record('valid fixture token uses existing activation endpoint and returns to Sinaps');
       for(const [button,panel] of [['learningMenuBimbel','learningBimbelPanel'],['learningMenuNeurometric','learningNeurometricPanel']]){
         await page.locator('#'+button).click();await visible(panel);await bounds(panel);
-        await page.locator('#learningWorkspaceBackButton').click();await visible('learningSinapsPanel');record(button+' opens and back restores Sinaps');
+        await page.goBack();await visible('learningSinapsPanel');record(button+' opens and browser back restores Sinaps');
       }
       await home();await page.locator('#learningDashboardNeurometric').click();await visible('learningNeurometricPanel');
       await page.goBack();await visible('learningSinapsPanel');await page.goBack();await visible('learningHomePanel');record('dashboard NeuroMetric preserves nested history');
@@ -302,7 +303,7 @@ const records=[];
       record('Learning surface remains readable under all launcher appearances');
       await page.locator('#learningMenuNeuroScribe').click();await page.reload({waitUntil:'domcontentloaded',timeout:30000});await visible('launcherView',30000);record('refresh restores session through existing launcher gate');
       await page.locator('#openLearningWorkspaceButton').click();await visible('learningHomePanel');
-      await page.locator('#learningWorkspaceBackButton').click();await visible('launcherView');record('Learning back opens launcher');
+      await page.goBack();await visible('launcherView');record('Learning browser back opens launcher');
       await page.evaluate(()=>window.__learningQA.mockVault());await page.locator('#openAcmsWorkspaceButton').click();await visible('appView');
       assert.deepEqual(await page.evaluate(()=>window.__learningQA.counters()),{data:1,vault:1});record('Finance opens through existing vault/data calls (fixtures)');
       const financeThemeBefore=await page.locator('#personalThemeKey').inputValue();

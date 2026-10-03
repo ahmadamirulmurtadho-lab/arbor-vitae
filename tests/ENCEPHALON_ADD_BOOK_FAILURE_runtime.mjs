@@ -3,7 +3,8 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import {neonConfig} from "@neondatabase/serverless";
 import {createDirectAdminLibraryBook,cleanDirectAdminBookDraft,validateLibraryDbUrl} from "../worker/learning-library-direct-admin.js";
-import {cleanLibraryBookId,writeLibrarySource,deleteLibrarySourceForRollback} from "../worker/learning-library-source.js";
+import {mutateEncephalonBook,lookupEncephalonSourceRevision} from '../worker/learning-library-ownership.js';
+import {cleanLibraryBookId,writeLibrarySource,deleteLibrarySourceForRollback,deleteStagedLibrarySource} from "../worker/learning-library-source.js";
 import {readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback} from "../worker/learning-library-cover.js";
 
 const worker=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
@@ -19,12 +20,15 @@ neonConfig.fetchFunction=async(_url,options)=>{
   dbCalls++;
   assert.equal(options.headers["Neon-Connection-String"],secret);
   const statement=JSON.parse(options.body);
-  assert.match(statement.query,/library_create_book_v1/);
-  assert.equal(statement.params.length,dbExpectedCover?7:6);
-  if(dbExpectedCover)assert.equal(statement.params[6],"1");
-  if(dbFailure)return new Response(JSON.stringify({message:"fixture database failure",code:"42501"}),{status:400});
+  if(statement.query.includes('library_source_revision_v3'))return Response.json({fields:[{name:'source_revision',dataTypeID:2950}],rows:[[null]]});
+  assert.match(statement.query,/library_mutate_book_v3/);
+  assert.equal(statement.params.length,10);
+  assert.equal(statement.params[6],null);
+  if(dbExpectedCover)assert.equal(statement.params[5],"1");
+  if(dbFailure)return new Response(JSON.stringify({message:"fixture database failure",code:"XX000"}),{status:400});
   const row={id,title:"Test book",author_text:"",edition:"",description:"",status:"published",published_at:"2026-10-02T00:00:00Z",created_at:"2026-10-02T00:00:00Z",updated_at:"2026-10-02T00:00:00Z"};
-  return Response.json({fields:Object.keys(row).map(name=>({name,dataTypeID:25})),rows:[Object.values(row)]});
+  row.cover_version=dbExpectedCover;
+  return Response.json({fields:[{name:'book',dataTypeID:3802}],rows:[[JSON.stringify(row)]]});
 };
 globalThis.fetch=async url=>{
   assert.equal(new URL(url).hostname,"drive.usercontent.google.com","must not call management API with the existing database secret");
@@ -45,6 +49,8 @@ const context=vm.createContext({
   releaseReadyR2LibraryUploadSession:async()=>true,
   deleteR2LibraryObjectForRollback:async()=>true,
   createDirectAdminLibraryBook,
+  mutateEncephalonBook,deleteStagedLibrarySource,
+  cleanupUncommittedEncephalonSource:async(env,bookId,revision)=>{if(await lookupEncephalonSourceRevision(env,bookId)===revision)return false;return deleteStagedLibrarySource(env,bookId,revision);},
   LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE:"ENCEPHALON-LIBRARY-2D-A1",
   json:(value,status,headers)=>Response.json(value,{status,headers}),
   fail:(code,message,status)=>Response.json({code,message},{status}),
@@ -54,7 +60,7 @@ vm.runInContext(handler,context);
 async function run({auditFailure=false,cleanupFailure=false,cover}={}){
   const objects=new Map();
   const env={ACMS_NEON_RECOVERY_DATABASE_URL:secret,ACMS_USER_ASSETS:{
-    put:async(key,value)=>{if(auditFailure&&key.includes("/audit/"))throw Object.assign(new Error("private fixture error"),{code:"AUDIT_FAILED"});objects.set(key,value);},
+    put:async(key,value)=>{if(auditFailure&&key.includes("/audit/"))throw Object.assign(new Error("private fixture error"),{code:"AUDIT_FAILED"});objects.set(key,value);return {etag:'fixture-etag'};},
     delete:async key=>{if(cleanupFailure)throw new Error("private cleanup error");objects.delete(key);}
   }};
   let body=JSON.stringify(draft);
@@ -76,19 +82,19 @@ try{
     assert.equal((await covered.result.json()).book.cover_version,1);
     assert.ok([...covered.objects.keys()].some(key=>key.endsWith(`/v1.${format}`)));
   }
-  console.log("PASS AVIF/WebP Add Book uses seven-argument database function (mocked upstreams)");
+  console.log("PASS AVIF/WebP Add Book uses private v3 ownership/source function (mocked upstreams)");
   dbExpectedCover=0;
   dbFailure=true;
   const failed=await run();
   assert.equal((await failed.result.json()).code,"LIBRARY_DB_WRITE_FAILED");
-  assert.equal([...failed.objects.keys()].some(key=>key.includes("/sources/")),false);
+  assert.equal([...failed.objects.keys()].some(key=>key.includes("/sources/")||key.includes('/source-revisions/')),false);
   console.log("PASS DB failure removes provisional source");
   dbFailure=false;
   const callsBefore=dbCalls;
   const audit=await run({auditFailure:true});
   assert.equal((await audit.result.json()).code,"AUDIT_FAILED");
   assert.equal(dbCalls,callsBefore);
-  assert.equal([...audit.objects.keys()].some(key=>key.includes("/sources/")),false);
+  assert.equal([...audit.objects.keys()].some(key=>key.includes("/sources/")||key.includes('/source-revisions/')),false);
   console.log("PASS audit failure after source write removes provisional source and skips DB");
   const cleanup=await run({auditFailure:true,cleanupFailure:true});
   assert.equal((await cleanup.result.json()).code,"AUDIT_FAILED");

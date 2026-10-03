@@ -62,7 +62,7 @@ await test("source save validates Drive exactly once, then stores locator privat
     return new Response(body,{status:206,headers:{"Content-Type":"application/pdf","Content-Range":`bytes 0-${body.length-1}/${body.length}`,"Accept-Ranges":"bytes"}});
   };
   try{
-    const env={ACMS_USER_ASSETS:{put:async(key,value,options)=>{puts.push({key,value:String(value),options});}}};
+    const env={ACMS_USER_ASSETS:{put:async(key,value,options)=>{puts.push({key,value:String(value),options});return {etag:'fixture-source-etag'};}}};
     const result=await writeLibrarySource(env,{bookId,sourceInput:driveUrl,actorUserId:"22222222-2222-4222-8222-222222222222"});
     assert.equal(fetchCount,1);
     assert.equal(puts.length,2);
@@ -130,7 +130,8 @@ await test("worker routes enforce learning.manage, tab unlock, visibility, and i
   assert.match(worker,/validateMaintainerUnlock\(request,env,auth\)/);
   assert.match(worker,/visibleLibraryBookExists\(env,auth\.token,target\)/);
   assert.match(worker,/requireVisibleLearningLibraryBook\(request,env,bookId\)/);
-  assert.match(worker,/readLibrarySource\(env,bookId\)/);
+  assert.match(worker,/readCommittedEncephalonSource\(env,bookId\)/);
+  assert.match(worker,/readLibrarySource\(env,bookId,await lookupEncephalonSourceRevision\(env,bookId\)\)/);
   assert.match(worker,/proxyLibraryPdf\(request,source,env,\{actorUserId:visible\.user\.id/);
   assert.match(worker,/\/api\/learning\/library\/admin-source/);
   assert.ok(worker.includes("url.pathname.match(/^\\/api\\/learning\\/library\\/books\\/([0-9a-f-]{36})\\/content$/i)"));
@@ -138,10 +139,12 @@ await test("worker routes enforce learning.manage, tab unlock, visibility, and i
 });
 
 await test("source implementation has one validation call per save and never emits a Drive redirect",async()=>{
-  const writer=source.match(/export async function writeLibrarySource[\s\S]*?return \{book_id:id,provider:"google_drive"[\s\S]*?\};\r?\n\}/)?.[0]||"";
+  const start=source.indexOf('export async function writeLibrarySource(');
+  const end=source.indexOf('\nexport async function ',start+1);
+  const writer=source.slice(start,end);
   assert.ok(writer);
   assert.equal((writer.match(/validateLibrarySourceInput\(sourceInput\)/g)||[]).length,1);
-  assert.ok(writer.indexOf("validateLibrarySourceInput(sourceInput)")<writer.indexOf("ACMS_USER_ASSETS.put(sourceKey(id)"));
+  assert.ok(writer.indexOf("validateLibrarySourceInput(sourceInput)")<writer.indexOf("ACMS_USER_ASSETS.put(sourceKey(id,sourceRevision)"));
   assert.doesNotMatch(source,/headers\.set\(["']Location["']/);
   assert.doesNotMatch(source,/return\s+Response\.redirect/);
 });

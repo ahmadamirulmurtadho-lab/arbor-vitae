@@ -30,14 +30,15 @@ function cleanStoredLibraryDriveFileId(value){
 export function extractLibraryDriveFileId(value){
   let url;
   try{url=new URL(String(value||"").trim());}catch{return "";}
-  if(url.protocol!=="https:"||String(url.hostname||"").toLowerCase()!=="drive.google.com")return "";
-  const pathMatch=url.pathname.match(/\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|$)/);
+  if(url.protocol!=="https:"||String(url.hostname||"").toLowerCase()!=="drive.google.com"||url.username||url.password||url.port)return "";
+  const pathMatch=url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/(?:view|preview|edit))?\/?$/);
   if(pathMatch&&DRIVE_ID_RE.test(pathMatch[1]))return pathMatch[1];
+  if(!/^\/(?:open|uc)\/?$/.test(url.pathname))return "";
   const queryId=String(url.searchParams.get("id")||"").trim();
   return DRIVE_ID_RE.test(queryId)?queryId:"";
 }
 
-function sourceKey(bookId){return `__learning/library/sources/${bookId}.json`;}
+function sourceKey(bookId,revision=null){return revision?`__learning/library/source-revisions/${bookId}/${revision}.json`:`__learning/library/sources/${bookId}.json`;}
 function r2BookKey(bookId){return `__learning/library/books/${bookId}/v1.pdf`;}
 function cleanStoredLibraryR2Key(value,bookId){const key=String(value||"").trim();return key===r2BookKey(bookId)?key:"";}
 function sourceAuditKey(){return `__system_maintainer/audit/learning-library/${Date.now()}-source-${crypto.randomUUID()}.json`;}
@@ -83,12 +84,12 @@ async function validateDrivePdf(fileId){
   if(type==="text/html"||type==="application/xhtml+xml")throw libraryError("LIBRARY_SOURCE_NOT_PUBLIC","Drive returned HTML instead of the document.",409);
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is not a PDF.",415);
   const totalBytes=contentTotalBytes(upstream.headers);
+  if(!Number.isSafeInteger(totalBytes)||totalBytes<1||(upstream.status===206&&!/\/\d+$/.test(upstream.headers.get("Content-Range")||"")))throw libraryError("LIBRARY_SOURCE_SIZE_UNKNOWN","PDF size could not be verified.",409);
   if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
   const reader=upstream.body?.getReader?.();
   if(!reader)throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source body is unavailable.",415);
-  const first=await reader.read();
-  try{await reader.cancel();}catch{}
-  const bytes=first?.value instanceof Uint8Array?first.value:new Uint8Array();
+  const bytes=new Uint8Array(Math.min(4096,totalBytes));let count=0;
+  try{while(count<bytes.length){const part=await reader.read();if(part.done)break;const take=Math.min(part.value.length,bytes.length-count);bytes.set(part.value.subarray(0,take),count);count+=take;}}finally{try{await reader.cancel();}catch{}}
   if(!containsPdfMagic(bytes))throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source does not contain a PDF signature.",415);
   return {file_id:fileId,total_bytes:totalBytes,content_type:"application/pdf"};
 }
@@ -100,9 +101,10 @@ export async function validateLibrarySourceInput(sourceInput){
   return {provider:"google_drive",file_id:validated.file_id,total_bytes:validated.total_bytes,content_type:validated.content_type};
 }
 
-export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}){
+export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId,expectedEtag=null,sourceRevision=null}={}){
   const id=cleanLibraryBookId(bookId);
   if(!id)throw libraryError("LIBRARY_BOOK_INVALID","Library book ID is invalid.",400);
+  if(sourceRevision!==null&&!cleanLibraryBookId(sourceRevision))throw libraryError('LIBRARY_SOURCE_INVALID','Source revision invalid.',400);
   if(!env?.ACMS_USER_ASSETS)throw libraryError("LIBRARY_STORE_UNAVAILABLE","Library source store is unavailable.",503);
 
   const validated=await validateLibrarySourceInput(sourceInput);
@@ -116,10 +118,12 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}
     updated_at:now,
     updated_by:String(actorUserId||"")
   };
-  await env.ACMS_USER_ASSETS.put(sourceKey(id),JSON.stringify(record),{
+  const saved=await env.ACMS_USER_ASSETS.put(sourceKey(id,sourceRevision),JSON.stringify(record),{
+    ...(sourceRevision?{onlyIf:{etagDoesNotMatch:'*'}}:expectedEtag?{onlyIf:{etagMatches:expectedEtag}}:{}),
     httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
     customMetadata:{record_type:"learning_library_source",book_id:id,version:LIBRARY_SOURCE_VERSION}
   });
+  if(!saved)throw libraryError("LIBRARY_BOOK_CONFLICT","Source changed.",409);
   await env.ACMS_USER_ASSETS.put(sourceAuditKey(),JSON.stringify({
     schema_version:"arbor-vitae.library-source-audit.v1",
     changed_at:now,
@@ -131,12 +135,29 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId}={}
     httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
     customMetadata:{purpose:"system-maintainer-audit",record_type:"learning_library_source_audit"}
   });
-  return {book_id:id,provider:"google_drive",configured:true,updated_at:now,total_bytes:validated.total_bytes||0};
+  return Object.defineProperty({book_id:id,provider:"google_drive",configured:true,updated_at:now,total_bytes:validated.total_bytes||0},'storedEtag',{value:saved.etag});
 }
 
-export async function writeR2LibrarySource(env,{bookId,objectKey,totalBytes,etag="",actorUserId}={}){
+export async function librarySourceRevision(source){
+  if(!source)return null;
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([source.provider,source.locator,source.updated_at,source.etag||'',source.total_bytes])));
+  return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
+export async function snapshotLibrarySource(env,bookId){
+  const object=await env.ACMS_USER_ASSETS.get(sourceKey(cleanLibraryBookId(bookId)));
+  return object?{text:await object.text(),etag:object.etag}:null;
+}
+
+export async function restoreLibrarySource(env,bookId,snapshot,expectedEtag){
+  if(!snapshot||!expectedEtag)return false;
+  return Boolean(await env.ACMS_USER_ASSETS.put(sourceKey(cleanLibraryBookId(bookId)),snapshot.text,{onlyIf:{etagMatches:expectedEtag},httpMetadata:{contentType:'application/json',cacheControl:'private, no-store, max-age=0'},customMetadata:{record_type:'learning_library_source',book_id:bookId,version:LIBRARY_SOURCE_VERSION}}));
+}
+
+export async function writeR2LibrarySource(env,{bookId,objectKey,totalBytes,etag="",actorUserId,sourceRevision=null}={}){
   const id=cleanLibraryBookId(bookId),key=cleanStoredLibraryR2Key(objectKey,id),size=Number(totalBytes||0)||0;
   if(!id||!key)throw libraryError("LIBRARY_BOOK_INVALID","Library book or object identity is invalid.",400);
+  if(sourceRevision!==null&&!cleanLibraryBookId(sourceRevision))throw libraryError('LIBRARY_SOURCE_INVALID','Source revision invalid.',400);
   if(!env?.ACMS_USER_ASSETS)throw libraryError("LIBRARY_STORE_UNAVAILABLE","Library source store is unavailable.",503);
   if(!Number.isSafeInteger(size)||size<1||size>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
   const object=await env.ACMS_USER_ASSETS.head(key);
@@ -146,10 +167,12 @@ export async function writeR2LibrarySource(env,{bookId,objectKey,totalBytes,etag
     version:LIBRARY_SOURCE_VERSION,book_id:id,provider:"r2_object",locator:key,total_bytes:size,
     etag:String(etag||object.httpEtag||object.etag||"").slice(0,256),updated_at:now,updated_by:String(actorUserId||"")
   };
-  await env.ACMS_USER_ASSETS.put(sourceKey(id),JSON.stringify(record),{
+  const saved=await env.ACMS_USER_ASSETS.put(sourceKey(id,sourceRevision),JSON.stringify(record),{
+    ...(sourceRevision?{onlyIf:{etagDoesNotMatch:'*'}}:{}),
     httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
     customMetadata:{record_type:"learning_library_source",book_id:id,version:LIBRARY_SOURCE_VERSION}
   });
+  if(sourceRevision&&!saved)throw libraryError('LIBRARY_BOOK_CONFLICT','Source revision already exists.',409);
   await env.ACMS_USER_ASSETS.put(sourceAuditKey(),JSON.stringify({
     schema_version:"arbor-vitae.library-source-audit.v1",changed_at:now,actor_user_id:String(actorUserId||""),
     book_id:id,provider:"r2_object",action:"SAVE_SOURCE"
@@ -182,10 +205,11 @@ export async function deleteLibrarySourceForRollback(env,{bookId,actorUserId,rea
   }catch{return false;}
 }
 
-export async function readLibrarySource(env,bookId){
+export async function readLibrarySource(env,bookId,sourceRevision=null){
   const id=cleanLibraryBookId(bookId);
   if(!id||!env?.ACMS_USER_ASSETS)return null;
-  const object=await env.ACMS_USER_ASSETS.get(sourceKey(id));
+  if(sourceRevision!==null&&!cleanLibraryBookId(sourceRevision))return null;
+  const object=await env.ACMS_USER_ASSETS.get(sourceKey(id,sourceRevision));
   if(!object)return null;
   try{
     const value=JSON.parse(await object.text());
@@ -204,6 +228,10 @@ export async function readLibrarySource(env,bookId){
     }
     return null;
   }catch{return null;}
+}
+export async function deleteStagedLibrarySource(env,bookId,revision){
+  if(!cleanLibraryBookId(bookId)||!cleanLibraryBookId(revision))return false;
+  await env.ACMS_USER_ASSETS.delete(sourceKey(bookId,revision));return true;
 }
 
 export async function librarySourceStatus(env,bookId){

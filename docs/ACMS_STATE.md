@@ -1,4 +1,19 @@
-# ARBOR VITAE PROJECT STATE — LEARNING PASTEL UI 020
+# ARBOR VITAE PROJECT STATE — UI-021 / OWNERSHIP-022 / AUTO-COVER-023
+
+Updated: 2026-10-03. Candidate version 1.6.1. Actual main baseline:
+`d8d6c3b319a63dc4366b145046dee2d855d6feaf`.
+Branch: `feature/scenic-encephalon-ownership-autocover-021-023`.
+
+Approved scenic header, scoped shared Encephalon contributions/owner management,
+automatic first-page WebP covers and incremental Administrator legacy backfill.
+Two scoped DB columns/private v3 functions are proposed for source/cover consistency.
+No production database migration, merge or deployment has occurred.
+Full audit, QA boundaries and rollback: `docs/ENCEPHALON_021_022_023_RELEASE.md`.
+Status: **NOT DEPLOYED — candidate awaiting separate Founder release approval**.
+
+---
+
+# HISTORICAL CANDIDATE STATE — LEARNING PASTEL UI 020
 
 Updated: 2026-10-03. Parent main: `1241d5944f4f805cde0016460788cf586ea7ddcf`. Draft PR: #76.
 
