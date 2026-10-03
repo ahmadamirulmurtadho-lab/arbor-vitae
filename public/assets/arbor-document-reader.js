@@ -1778,8 +1778,8 @@ function updateFullscreenUi(){
   reader?.classList.toggle("is-fullscreen",active);
   const button=el("learningDocumentFullscreen");
   if(button){
-    button.textContent=active?"Keluar layar penuh":"Layar penuh";
-    button.setAttribute('aria-label',button.textContent);
+    button.textContent=active?"Keluar":"Layar penuh";
+    button.setAttribute('aria-label',active?'Keluar layar penuh':'Layar penuh');
     button.setAttribute("aria-pressed",String(active));
   }
   if(!active&&fullscreenSnapshot){

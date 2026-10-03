@@ -152,7 +152,16 @@ const server=http.createServer((req,res)=>{
     await page.evaluate(()=>{document.getElementById('learningDocumentReaderTitle').textContent='(ID) Ganongs Review of Medical Physiology 24th Ed (1).pdf';});
     check(await page.locator('.learning-document-toolbar').evaluate(node=>node.scrollWidth<=node.clientWidth),'mobile toolbar fits '+width);
     check(await page.locator('#learningDocumentReaderTitle').evaluate(node=>node.getBoundingClientRect().height<=42),'title limited to two lines '+width);
+    check(await page.locator('.learning-document-toolbar').evaluate(node=>getComputedStyle(node).backgroundColor==='rgb(255, 255, 255)'),'white navigation header '+width);
+    check(await page.locator('.learning-document-toolbar').evaluate(node=>{
+      const ids=['SidebarToggle','PrevPage','NextPage','SearchToggle','ZoomOut','ZoomIn','Fullscreen'];
+      const sizes=ids.map(id=>document.getElementById('learningDocument'+id).getBoundingClientRect());
+      return sizes.every(rect=>rect.height===44)&&Math.max(...sizes.map(rect=>rect.width))-Math.min(...sizes.map(rect=>rect.width))<=1;
+    }),'navigation controls equal height and width '+width);
   }
+  check(await page.locator('#learningDocumentSidebarToggle').textContent()==='Isi','Isi text retained');
+  check(await page.locator('#learningDocumentSidebarToggle').evaluate(node=>getComputedStyle(node,'::before').content==='none'),'Isi has no list glyph');
+  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>getComputedStyle(node).backgroundColor==='rgba(255, 255, 255, 0.85)'),'white translucent fullscreen button');
   check(await page.locator('#learningDocumentPageCount').textContent()==='/ …','unknown count uses ellipsis');
   check(await page.locator('#learningDocumentFullscreen').evaluate(node=>node.parentElement.classList.contains('learning-document-toolbar')),'mobile fullscreen in toolbar');
   await page.locator('.av-reader-mobile-menu summary').click();
@@ -172,6 +181,10 @@ const server=http.createServer((req,res)=>{
   await page.locator('#learningDocumentFullscreen').click();
   await page.waitForFunction(()=>Boolean(document.fullscreenElement));
   check(await page.locator('#learningDocumentFullscreen').isVisible(),'mobile fullscreen exit remains visible');
+  check(await page.locator('#learningDocumentFullscreen').textContent()==='Keluar','fullscreen exit text only');
+  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>getComputedStyle(node,'::before').content==='none'&&getComputedStyle(node).backgroundColor==='rgba(255, 255, 255, 0.85)'),'fullscreen exit white without icon');
+  check(await page.locator('.learning-document-workspace').evaluate(node=>node.getBoundingClientRect().top<=1),'fullscreen keeps document area to top');
+  if(process.env.QA_OUTPUT_DIR)await page.screenshot({path:path.join(process.env.QA_OUTPUT_DIR,'reader-fullscreen-mobile.png')});
   await page.locator('#learningDocumentFullscreen').click();
   await page.waitForFunction(()=>!document.fullscreenElement&&document.getElementById('learningDocumentFullscreen').parentElement.classList.contains('learning-document-toolbar'));
   check(await page.locator('#learningDocumentFullscreen').isVisible(),'mobile fullscreen restores toolbar');
