@@ -276,9 +276,11 @@ jobs:
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.js?v=desktop-library-001" -o /tmp/arbor-library-catalog-live.js
           grep -q 'arbor-library-catalog-001' /tmp/arbor-library-catalog-live.js
           node --check /tmp/arbor-library-catalog-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=desktop-library-002" -o /tmp/arbor-library-catalog-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=desktop-library-002&smoke=${GITHUB_SHA}" -o /tmp/arbor-library-catalog-live.css
           grep -q 'library-book-cover' /tmp/arbor-library-catalog-live.css
           grep -q 'ENCEPHALON-DESKTOP-CLEAN-002' /tmp/arbor-library-catalog-live.css
+          grep -q 'ENCEPHALON-DESKTOP-CLEAN-003' /tmp/arbor-library-catalog-live.css
+          grep -q 'clip-path:inset(50%)!important' /tmp/arbor-library-catalog-live.css
           grep -q 'library-anime-senja-sidebar.webp' /tmp/arbor-library-catalog-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/anime/encephalon/library-anime-senja-sidebar.webp?smoke=${GITHUB_SHA}" -o /tmp/arbor-library-anime-senja.webp
           test "$(wc -c < /tmp/arbor-library-anime-senja.webp)" -gt 10000
