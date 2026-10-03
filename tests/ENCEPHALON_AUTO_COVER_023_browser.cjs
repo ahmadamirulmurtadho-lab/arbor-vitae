@@ -53,6 +53,7 @@ function runCanonicalRangeContract(){
   const start=app.indexOf('  async function requestLearningLibraryOfflineRange('),end=app.indexOf('  async function readLearningLibraryPdfBytesBounded(',start);
   assert.ok(start>=0&&end>start,'canonical range callback must exist');
   const source=app.slice(start,end);
+  assert.match(source,/response\.body\?\.cancel/,'non-206 Range response must be cancelled without buffering');
   const makeContext=fetchImpl=>{
     const context={AbortController,setTimeout,clearTimeout,Number,Object,Error,Uint8Array,fetch:fetchImpl,requestLearningLibraryDocument:async(_id,load)=>load({url:'https://fixture.invalid/content',httpHeaders:{Authorization:'Bearer fixture'}}),LEARNING_LIBRARY_OFFLINE_CHUNK_BYTES:16*MiB,LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS:120000};
     vm.createContext(context);vm.runInContext(source,context);return context;
