@@ -347,7 +347,8 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
   if(type&&type!=="application/pdf"&&type!=="application/octet-stream")throw libraryError("LIBRARY_SOURCE_TYPE_INVALID","Drive source is no longer a PDF.",415);
   const totalBytes=contentTotalBytes(upstream.headers);
   if(totalBytes>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError("LIBRARY_SOURCE_TOO_LARGE","PDF exceeds the Library size limit.",413);
-  const requestedRange=range?parseLibraryRange(range,Number(source?.total_bytes||0)||0):null;
+  const expectedTotal=Number(source?.total_bytes||0)||Number(totalBytes||0)||0;
+  const requestedRange=range?parseLibraryRange(range,expectedTotal):null;
   if(range){
     if(upstream.status!==206){
       try{await upstream.body?.cancel?.();}catch{}
@@ -357,7 +358,7 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
     const actualStart=Number(match?.[1]),actualEnd=Number(match?.[2]),actualTotal=Number(match?.[3]);
     const declared=Number(upstream.headers.get("Content-Length")||0);
     if(!requestedRange||actualStart!==requestedRange.offset||actualEnd!==requestedRange.end||
-      !Number.isSafeInteger(actualTotal)||actualTotal!==Number(source.total_bytes)||
+      !Number.isSafeInteger(actualTotal)||actualTotal!==expectedTotal||
       declared&&declared!==requestedRange.length){
       try{await upstream.body?.cancel?.();}catch{}
       throw libraryError("LIBRARY_RANGE_INVALID","Drive returned an invalid PDF byte range.",502);
