@@ -105,7 +105,7 @@ const server=http.createServer((req,res)=>{
 });
 (async()=>{
   const canonicalChecks=await runCanonicalRangeContract();
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1':+server.address().port;
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});let passed=canonicalChecks;
   const check=(a,b)=>{assert.deepEqual(a,b);passed++;};
   try{
@@ -127,7 +127,7 @@ const server=http.createServer((req,res)=>{
     const benchmark=[];
     for(const size of [100*MiB,200*MiB,500*MiB,GiB-64*1024]){
       const url=base+`/virtual.pdf?size=${size}&kind=native&benchmark=1`;
-      const result=await runRender(url,'benchmark-'+size);check(result.totalBytes,size);check(result.uniqueRaneBytes<16*MiB,true);benchmark.push({sizeBytes:size,rangeCount:result.rangeCount,rangeBytes:result.rangeBytes,uniqueRangeBytes:result.uniqueRangeBytes,milliseconds:result.milliseconds,webpBytes:result.bytes});
+      const result=await runRender(url,'benchmark-'+size);check(result.totalBytes,size);check(result.uniqueRangeBytes<16*MiB,true);benchmark.push({sizeBytes:size,rangeCount:result.rangeCount,rangeBytes:result.rangeBytes,uniqueRangeBytes:result.uniqueRangeBytes,milliseconds:result.milliseconds,webpBytes:result.bytes});
     }
 
     await page.evaluate(()=>{window.jobs=[];window.writes=[];window.coverEvents=[];addEventListener('arbor-library-cover-generated',event=>coverEvents.push(event.detail));const c=canonicalCallbacks(location.origin+'/virtual.pdf?size=104857600&kind=native&queue=1');ArborLibraryAutoCover.update({userId:'fixture-owner',admin:false,books:[{id:'other',needs_auto_cover:true,can_edit:false,updated_at:'1'},{id:'manual',needs_auto_cover:false,can_edit:true,updated_at:'1'},{id:'own',needs_auto_cover:true,can_edit:true,updated_at:'1'}],contentInfo:c.info,range:c.range,request:async(url,options)=>{if(!options){jobs.push(url);return {actionable:true,expected_updated_at:'1',cover_version:0,source_revision:'opaque',page:1};}writes.push({url,metadata:JSON.parse(options.body.get('metadata')),type:options.body.get('cover').type});},reload:async()=>{}});});
