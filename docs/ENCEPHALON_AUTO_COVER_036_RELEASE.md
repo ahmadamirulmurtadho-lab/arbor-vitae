@@ -18,8 +18,8 @@ Scoped repair of Encephalon first-page automatic cover generation for large PDF 
 
 - Use PDF.js `PDFDataRangeTransport` with the existing authenticated canonical HEAD and exact-Range callbacks.
 - Mark the initial 256 KiB data as `progressiveDone=true`: auto-cover supplies no progressive stream after that initial chunk, only explicit ranges. With `false`, PDF.js 5.6.205 can leave its full-reader waiting for progressive data and the synthetic xref-at-end test stalls. `PDFDataTransportStream` owns `transportReady()` after its listeners are attached; auto-cover no longer calls it early/redundantly.
-- 256 KiB Range chunks; Range response remains subject to the app callback's exact `206` and `Content-Range` validation.
-- Stall timeout: 135 s, reset only after non-empty Range bytes are received.
+- 256 KiB Range chunks; Range response remains subject to the app callback's exact `206` and `Content-Range` validation. A non-`206` response is cancelled without buffering its body.
+- Stall timeout: 135 s, reset only after non-empty Range bytes are received. Auto-cover requests a scoped 140 s canonical Range deadline so the cover stall policy, not the pre-existing 120 s offline-download default, remains authoritative for this flow.
 - Hard deadline: 10 min.
 - Range budget: at most 256 MiB unique intervals **and** at most 256 MiB transferred bytes, preventing repeated/overlapping requests from bypassing the cap.
 - Reader activation, logout/user change, and activity-epoch changes abort the active HEAD/Range/PDF/render work without recording a normal retry failure.
