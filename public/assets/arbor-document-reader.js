@@ -2127,11 +2127,13 @@ function initMobileToolbar(){
   const media=window.matchMedia('(max-width:720px)');
   const sync=()=>{
     menu.open=false;
-    for(const id of ids){const node=el(id);if(media.matches)content.append(node);else homes.get(id).after(node);}
-    if(media.matches&&!nativeFullscreenActive())toolbar.append(el('learningDocumentFullscreen'));else homes.get('learningDocumentFullscreen').after(el('learningDocumentFullscreen'));
+    const compact=media.matches&&reader.classList.contains('library-reading-view');
+    for(const id of ids){const node=el(id);if(compact)content.append(node);else homes.get(id).after(node);}
+    if(compact&&!nativeFullscreenActive())toolbar.append(el('learningDocumentFullscreen'));else homes.get('learningDocumentFullscreen').after(el('learningDocumentFullscreen'));
   };
   media.addEventListener('change',sync);sync();
   document.addEventListener('fullscreenchange',sync);
+  new MutationObserver(sync).observe(reader,{attributes:true,attributeFilter:['class']});
   menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();menu.open=false;menu.querySelector('summary').focus();}});
   document.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
 }

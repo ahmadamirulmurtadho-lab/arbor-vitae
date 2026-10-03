@@ -176,6 +176,10 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>!document.fullscreenElement&&document.getElementById('learningDocumentFullscreen').parentElement.classList.contains('learning-document-toolbar'));
   check(await page.locator('#learningDocumentFullscreen').isVisible(),'mobile fullscreen restores toolbar');
   await page.evaluate(()=>ArborDocumentReader.close());
+  await page.evaluate(()=>ArborDocumentReader.open());
+  await page.waitForFunction(()=>document.getElementById('learningDocumentDownload').parentElement.classList.contains('learning-document-toolbar'));
+  check(await page.locator('#learningDocumentDownload').isVisible(),'generic mobile Reader retains download in toolbar');
+  await page.evaluate(()=>ArborDocumentReader.close());
   console.log('READER_UX_033_browser PASS '+count+' assertions');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close();});
