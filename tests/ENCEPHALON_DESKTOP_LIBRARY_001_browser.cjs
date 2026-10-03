@@ -53,7 +53,7 @@ const records=[];
         if(url.pathname==='/api/access/status')return reply({ok:true,access:access()});
         if(url.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{},policy:{}});
         if(url.pathname==='/api/learning/catalog')return reply({ok:true,catalog:{version:'arbor-vitae.learning-catalog.v1',blocks:[]}});
-        if(url.pathname==='/api/learning/library/books')return reply({ok:true,books:books.map((book,index)=>({...book,can_edit:administrator||index===0,can_delete:administrator||index===0,can_change_source:administrator||index===0})),can_manage:administrator,can_add_drive_book:true,can_upload_pdf:administrator,labels:[{id:'22222222-2222-4222-8222-222222222222',name:'Atlas'}]});
+        if(url.pathname==='/api/learning/library/books')return reply({ok:true,books:books.map((book,index)=>({...book,can_edit:administrator||index===0,can_delete:administrator||index===0,can_change_source:administrator||index===0})),can_manage:administrator,can_add_drive_book:true,can_upload_pdf:administrator,labels:administrator?[{id:'22222222-2222-4222-8222-222222222222',name:'Atlas'}]:[]});
         if(url.pathname.endsWith('/cover')){coverRequests++;assert.equal(req.headers().authorization,'Bearer qa-token');return route.fulfill({status:url.search||url.pathname.includes(books[2]?.id)?404:200,contentType:'image/webp',body:image});}
         if(url.pathname.endsWith('/content')){
           contentRequests++;assert.equal(req.headers().authorization,'Bearer qa-token');
@@ -67,6 +67,7 @@ const records=[];
           if(req.headers()['content-type']?.includes('multipart/form-data')){
             const form=await new Response(req.postDataBuffer(),{headers:{'Content-Type':req.headers()['content-type']}}).formData();data=JSON.parse(form.get('metadata'));cover=form.get('cover');assert.equal(cover.type,'image/webp');
           }else data=req.postDataJSON();
+          if(!administrator)assert.deepEqual(data.labels,['Atlas'],'owner metadata edit must retain existing book labels absent from truncated taxonomy');
           if(req.method()==='DELETE'){assert.equal(data.confirm_book_id,id);books=books.filter(book=>book.id!==id);return reply({ok:true,book:{id,deleted:true}});}
           const book=books.find(book=>book.id===id);Object.assign(book,data,{updated_at:'2026-10-02T01:00:00Z',labels:data.labels.map((name,index)=>({id:'33333333-3333-4333-8333-'+String(index+1).padStart(12,'0'),name}))});if(cover)book.cover_version++;if(data.remove_cover)book.cover_version=0;
           return reply({ok:true,book});

@@ -190,7 +190,8 @@ function openEditor(book,field='title'){
   const form=el('learningEncephalonEditForm');form.reset();
   for(const key of ['title','subtitle','author_text','edition','publisher','publication_year','description'])form.elements.namedItem(key).value=book[key]||'';
   form.elements.namedItem('labels').value=labels(book).map(label=>label.name).join(', ');
-  const existing=form.elements.namedItem('existing_labels');existing.replaceChildren(...(options.labels||[]).map(label=>{const option=node('option','',label.name);option.value=label.name;option.selected=labels(book).some(value=>value.id===label.id);return option;}));existing.classList.toggle('hidden',options.canManage===true);
+  const availableLabels=[...new Map([...(options.labels||[]),...labels(book)].map(label=>[label.id,label])).values()];
+  const existing=form.elements.namedItem('existing_labels');existing.replaceChildren(...availableLabels.map(label=>{const option=node('option','',label.name);option.value=label.name;option.selected=labels(book).some(value=>value.id===label.id);return option;}));existing.classList.toggle('hidden',options.canManage===true);
   form.elements.namedItem('labels').closest('label').classList.toggle('hidden',options.canManage!==true);
   form.elements.namedItem('source').disabled=!options.canManage&&book.can_change_source!==true;
   el('learningEncephalonEditStatus').textContent='';el('learningEncephalonEditDialog').showModal();form.elements.namedItem(field)?.focus();
