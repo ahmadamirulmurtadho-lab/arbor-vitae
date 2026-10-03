@@ -75,3 +75,80 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 }
 @media(min-width:1500px){#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book-list{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#learningWorkspaceView #learningEncephalonPanel .library-book-cover{transition:none;transform:none!important}}
+
+
+/* ENCEPHALON-DESKTOP-CLEAN-002 — Founder-approved clean General Library shell. */
+@media (min-width:1024px){
+  #learningWorkspaceView[data-learning-section="encephalon"] .arbor-learning-public-shell{
+    row-gap:0;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-rg-hero{
+    display:none!important;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .arbor-learning-content{
+    grid-column:2;
+    grid-row:1 / span 2;
+    align-self:start;
+    padding:0!important;
+    margin:0!important;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel{
+    min-height:calc(100dvh - 36px);
+    padding:8px 0 32px!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header{
+    padding:0 0 18px;
+    align-items:flex-start;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel h2{
+    font-size:clamp(2rem,2.6vw,2.65rem);
+    line-height:1.05;
+    letter-spacing:-.035em;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav{
+    position:sticky;
+    top:18px;
+    min-height:calc(100dvh - 36px);
+    padding-bottom:clamp(300px,44vh,420px);
+    overflow:hidden;
+    isolation:isolate;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
+    content:"";
+    position:absolute;
+    z-index:0;
+    left:0;
+    right:0;
+    bottom:0;
+    height:clamp(300px,44vh,420px);
+    background:
+      linear-gradient(to bottom,rgba(255,255,255,.98) 0%,rgba(255,255,255,.44) 12%,rgba(255,255,255,0) 27%),
+      url("./anime/encephalon/library-anime-senja-sidebar.webp") center bottom / cover no-repeat;
+    border-radius:0 0 21px 21px;
+    pointer-events:none;
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav>button{
+    position:relative;
+    z-index:2;
+  }
+}
+
+@media (min-width:1280px){
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav{
+    padding-bottom:clamp(330px,46vh,440px);
+  }
+
+  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
+    height:clamp(330px,46vh,440px);
+  }
+}
