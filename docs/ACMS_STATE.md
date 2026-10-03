@@ -1,3 +1,27 @@
+# ARBOR VITAE PROJECT STATE — LEARNING PASTEL UI 020
+
+Updated: 2026-10-03. Parent main: `1241d5944f4f805cde0016460788cf586ea7ddcf`. Draft PR: #76.
+
+Scope: Founder-approved visual refinement of Arbor Vitae Learning. The approved Anime Senja desktop sidebar is locked/preserved. Header uses a calm pastel treatment; header logo avatar is replaced by a locally persisted selectable male/female character; approved runtime character assets are WebP; the recommendation empty state permanently retains the approved pastel books/window thumbnail; Encephalon and Companion glyphs are made consistent across their duplicate entry points.
+
+IMPLEMENTATION:
+- Branch: `feature/learning-pastel-character-ui-020`.
+- Device-local character preference key: `arbor_vitae_learning_character_v1` storing only `male` or `female`.
+- No database migration, RLS, auth, payment, PDF Reader, Encephalon data model, Ruang Sinaps entitlement, Companion routing, or Cloudflare configuration change.
+- Sidebar Anime Senja asset and canonical owner were not modified.
+
+QA STATUS:
+- Candidate CI is running for the current PR head.
+- Until the final head is green: **NOT VALIDATED / NOT DEPLOYED / NOT BASELINE**.
+- Existing browser suite now asserts WebP decoding, character selection/persistence, permanent thumbnail, icon consistency, pastel header, responsive bounds, and continued Anime Senja sidebar presence.
+
+ROLLBACK:
+- Revert PR #76 / UI 020 commits to parent main. Code/assets only; no database rollback required.
+
+See `docs/LEARNING_PASTEL_UI_020_RELEASE.md`.
+
+---
+
 # ARBOR VITAE PROJECT STATE — FINANCE STYLE 021
 
 Updated: 2026-09-25. Production merge: `28390fd9d3a33fd20aa08cbead0c21e48443e0cd`.
