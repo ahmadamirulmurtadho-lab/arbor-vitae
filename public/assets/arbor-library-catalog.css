@@ -125,14 +125,14 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
   #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
     content:"";
     position:absolute;
-    z-index:0;
+    z-index:1;
     left:0;
     right:0;
     bottom:0;
     height:clamp(300px,44vh,420px);
     background:
-      linear-gradient(to bottom,rgba(255,255,255,.98) 0%,rgba(255,255,255,.44) 12%,rgba(255,255,255,0) 27%),
-      url("./anime/encephalon/library-anime-senja-sidebar.webp") center bottom / cover no-repeat;
+      linear-gradient(to bottom,rgba(255,255,255,.98) 0%,rgba(255,255,255,.52) 20%,rgba(255,255,255,0) 44%) top / 100% 48% no-repeat,
+      url("./anime/encephalon/library-anime-senja-sidebar.webp") center bottom / 100% auto no-repeat;
     border-radius:0 0 21px 21px;
     pointer-events:none;
   }
@@ -154,41 +154,24 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 }
 
 
-/* ENCEPHALON-DESKTOP-CLEAN-003 — remove the final visible General Library title row. */
+/* ENCEPHALON-DESKTOP-TITLE-004 — restore General Library as the local page title only. */
 @media (min-width:1024px){
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header{
-    min-height:0;
-    margin:0 0 10px;
-    padding:0;
+    min-height:auto;
+    margin:0;
+    padding:0 0 14px;
     border:0;
     background:transparent;
-    justify-content:flex-end;
+    justify-content:space-between;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header>div{
-    position:absolute!important;
-    width:1px!important;
-    height:1px!important;
-    padding:0!important;
-    margin:-1px!important;
-    overflow:hidden!important;
-    clip-path:inset(50%)!important;
-    white-space:normal!important;
-  }
-  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header>div :is(h2,p){
-    width:1px!important;
-    max-width:1px!important;
-    height:1px!important;
-    margin:0!important;
-    padding:0!important;
-    overflow:hidden!important;
-    font-size:0!important;
-    line-height:0!important;
-    white-space:normal!important;
+    position:static;
+    width:auto;
+    height:auto;
+    margin:0;
+    overflow:visible;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel #learningEncephalonAdminAddBookButton{
     margin-left:auto;
-  }
-  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-toolbar{
-    margin-top:0;
   }
 }
