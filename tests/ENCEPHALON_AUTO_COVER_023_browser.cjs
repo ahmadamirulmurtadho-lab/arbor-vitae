@@ -54,6 +54,7 @@ function runCanonicalRangeContract(){
   assert.ok(start>=0&&end>start,'canonical range callback must exist');
   const source=app.slice(start,end);
   assert.match(source,/response\.body\?\.cancel/,'non-206 Range response must be cancelled without buffering');
+  assert.match(source,/timeoutMs=LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS/,'canonical Range callback must allow a scoped timeout override');
   const makeContext=fetchImpl=>{
     const context={AbortController,setTimeout,clearTimeout,Number,Object,Error,Uint8Array,fetch:fetchImpl,requestLearningLibraryDocument:async(_id,load)=>load({url:'https://fixture.invalid/content',httpHeaders:{Authorization:'Bearer fixture'}}),LEARNING_LIBRARY_OFFLINE_CHUNK_BYTES:16*MiB,LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS:120000};
     vm.createContext(context);vm.runInContext(source,context);return context;
@@ -65,7 +66,7 @@ function runCanonicalRangeContract(){
     await assert.rejects(context.requestLearningLibraryOfflineRange('book',{start:0,end:3}),error=>error?.code==='OFFLINE_RANGE_INVALID');
     context=makeContext(async()=>new Response(new Uint8Array(4),{status:206,headers:{'Content-Range':'bytes 0-3/10','Content-Length':'4'}}));
     const good=await context.requestLearningLibraryOfflineRange('book',{start:0,end:3});assert.equal(good.totalBytes,10);assert.equal(good.bytes.byteLength,4);
-    return 3;
+    return 4;
   });
 }
 
