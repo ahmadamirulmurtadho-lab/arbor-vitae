@@ -294,8 +294,8 @@ jobs:
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
           grep -q 'arbor-learning-dashboard.css?v=learning-ui-021' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.css?v=document-reader-033' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-document-reader.js?v=document-reader-033' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.css?v=document-reader-034' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-document-reader.js?v=document-reader-034' /tmp/arbor-vitae-live.html
           grep -q 'library=008' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
@@ -341,14 +341,14 @@ jobs:
           done
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-033" -o /tmp/arbor-document-reader-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-034" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
           grep -q 'learning-document-search-highlight-mark' /tmp/arbor-document-reader-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-offline.js?v=offline-books-001" -o /tmp/arbor-library-offline-live.js
           grep -q "arbor-library-offline-001" /tmp/arbor-library-offline-live.js
           grep -q "PDFDataRangeTransport" /tmp/arbor-library-offline-live.js
           node --check /tmp/arbor-library-offline-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-033" -o /tmp/arbor-document-reader-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.js?v=document-reader-034" -o /tmp/arbor-document-reader-live.js
           grep -q 'arbor-document-reader-033' /tmp/arbor-document-reader-live.js
           grep -q 'requestLearningDocumentDrive' /tmp/arbor-document-reader-live.js
           grep -q 'drive-pdfjs' /tmp/arbor-document-reader-live.js

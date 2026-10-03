@@ -141,12 +141,44 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>ArborDocumentReader.getState().firstPageVisible);count++;
   await page.locator('#learningDocumentLibraryBack').click();
   check(await page.evaluate(()=>ArborDocumentReader.getState().nativeTextSpans===0&&!ArborDocumentReader.getState().pdfLoaded),'close clears text/document');
+  await page.waitForTimeout(300);
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>{window.__defer=true;void ArborDocumentReader.openLibraryBook('11111111-1111-4111-8111-111111111111');});
   await page.waitForFunction(()=>ArborDocumentReader.getState().libraryOpening);
   check(await page.locator('#learningDocumentCatLoader').isVisible(),'mobile loader visible');
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile shell no horizontal overflow');
+  for(const width of [360,390,430,720]){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(()=>{document.getElementById('learningDocumentReaderTitle').textContent='(ID) Ganongs Review of Medical Physiology 24th Ed (1).pdf';});
+    check(await page.locator('.learning-document-toolbar').evaluate(node=>node.scrollWidth<=node.clientWidth),'mobile toolbar fits '+width);
+    check(await page.locator('#learningDocumentReaderTitle').evaluate(node=>node.getBoundingClientRect().height<=42),'title limited to two lines '+width);
+  }
+  check(await page.locator('#learningDocumentPageCount').textContent()==='/ …','unknown count uses ellipsis');
+  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>node.parentElement.classList.contains('learning-document-toolbar')),'mobile fullscreen in toolbar');
+  await page.locator('.av-reader-mobile-menu summary').click();
+  check(await page.locator('#learningDocumentDownload').isVisible(),'offline reachable in mobile menu during loading');
+  await page.locator('.av-reader-mobile-menu summary').press('Escape');
+  check(!await page.locator('#learningDocumentDownload').isVisible(),'Escape closes mobile menu');
+  await page.setViewportSize({width:1440,height:900});
+  await page.waitForFunction(()=>document.getElementById('learningDocumentDownload').parentElement.classList.contains('learning-document-toolbar'));
+  check(await page.locator('#learningDocumentDownload').evaluate(node=>node.parentElement.classList.contains('learning-document-toolbar')),'desktop offline placement restored');
+  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>node.parentElement.classList.contains('learning-document-reader-header-actions')),'desktop fullscreen placement restored');
+  await page.setViewportSize({width:390,height:844});
+  check(await page.locator('#learningDocumentReader').isVisible(),'reader remains visible after responsive changes');
+  await page.waitForFunction(()=>document.getElementById('learningDocumentFullscreen').parentElement.classList.contains('learning-document-toolbar'));
   if(process.env.QA_OUTPUT_DIR)await page.screenshot({path:path.join(process.env.QA_OUTPUT_DIR,'reader-cat-mobile.png')});
+  await page.evaluate(()=>{window.__defer=false;window.__release();});
+  await page.waitForFunction(()=>ArborDocumentReader.getState().firstPageVisible);
+  await page.locator('#learningDocumentFullscreen').click();
+  await page.waitForFunction(()=>Boolean(document.fullscreenElement));
+  check(await page.locator('#learningDocumentFullscreen').isVisible(),'mobile fullscreen exit remains visible');
+  await page.locator('#learningDocumentFullscreen').click();
+  await page.waitForFunction(()=>!document.fullscreenElement&&document.getElementById('learningDocumentFullscreen').parentElement.classList.contains('learning-document-toolbar'));
+  check(await page.locator('#learningDocumentFullscreen').isVisible(),'mobile fullscreen restores toolbar');
+  await page.evaluate(()=>ArborDocumentReader.close());
+  await page.evaluate(()=>ArborDocumentReader.open());
+  await page.waitForFunction(()=>document.getElementById('learningDocumentDownload').parentElement.classList.contains('learning-document-toolbar'));
+  check(await page.locator('#learningDocumentDownload').isVisible(),'generic mobile Reader retains download in toolbar');
   await page.evaluate(()=>ArborDocumentReader.close());
   console.log('READER_UX_033_browser PASS '+count+' assertions');
  }finally{await browser.close();server.close();}
