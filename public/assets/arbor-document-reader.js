@@ -189,7 +189,7 @@ function stopLibraryWarmSession({notifyServer=true}={}){
 }
 
 function startLibraryWarmSession(bookId,totalBytes){
-  if(!(Number(totalBytes)>=LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES))return;
+  if(!(Number(totalBytes)>LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES))return;
   const warm=window.ACMS_APP_BRIDGE?.requestLearningLibraryWarm;
   if(typeof warm!=="function")return;
   libraryActiveBookId=String(bookId||"");libraryContentBytes=Number(totalBytes)||0;
@@ -1106,10 +1106,8 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
   if(serial!==renderSerial||!entry)return;
   if(!preview||preview.key!==entry.key)paintPageRenderEntry(entry);
   prunePageRenderCache(targetPage);
-  if(targetPage===1&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline"))markLibraryFirstPageVisible();
-
   updateCurrentPageUi();
-  requestAnimationFrame(()=>{
+  const afterPaint=new Promise(resolve=>requestAnimationFrame(()=>{
     if(stageAnchor)restoreStageAnchor(stageAnchor);
     else if(preserveScroll)restoreStagePosition(position);
     else if(stage){
@@ -1122,7 +1120,10 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
       }
     }
     scrollSearchHighlightIntoView();
-  });
+    if(targetPage===1&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline"))markLibraryFirstPageVisible();
+    resolve();
+  }));
+  if(targetPage===1&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline"))await afterPaint;
   status("Halaman "+pageNumber+" dari "+pdfDoc.numPages+" siap.");
   scheduleLibraryReadAhead(pageNumber);
 }
@@ -1313,11 +1314,13 @@ async function openLibraryBook(bookId,metadata={}){
     : Promise.resolve(null);
   const primaryModulePromise=bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
   try{
-    contentInfo=await contentInfoPromise;
+    let firstModuleError=null;
+    await Promise.all([
+      primaryModulePromise.then(value=>{module=value;}).catch(error=>{firstModuleError=error;}),
+      contentInfoPromise.then(value=>{contentInfo=value;})
+    ]);
     libraryContentBytes=Number(contentInfo?.totalBytes||0)||0;
-    try{
-      module=await primaryModulePromise;
-    }catch(firstModuleError){
+    if(!module&&firstModuleError){
       if(serial!==renderSerial)return false;
       status("Mesin PDF belum siap. Mencoba memuat ulang sekali…","working");
       try{
@@ -1402,7 +1405,7 @@ async function openLibraryBook(bookId,metadata={}){
     scheduleDocumentNavigation(loaded);
     await refreshOfflineUi(libraryCurrentBookId);
     status("Buku Encephalon dibuka di Arbor Vitae.");
-    if(libraryContentBytes>=LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
+    if(libraryContentBytes>LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
     return true;
   }catch{
     if(pdfDoc===loaded){publishLibraryReaderActivity(false);reset();status("Halaman PDF gagal dirender. Coba buka buku kembali.","error");}
@@ -1505,6 +1508,7 @@ async function buildOutline(){
 
 async function renderThumbnail(pageNo,host){
   if(!pdfDoc||host.dataset.rendered==="true"||host.dataset.rendered==="loading")return;
+  if(pagePreRenderTask||pagePreRenderTimer){setTimeout(()=>void renderThumbnail(pageNo,host),300);return;}
   host.dataset.rendered="loading";
   try{
     const page=await pdfDoc.getPage(pageNo);
