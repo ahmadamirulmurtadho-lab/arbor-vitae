@@ -5,7 +5,7 @@ let now=1000000,activity,requests=0,writes=0,fail=true,pauseDuringRender=false,r
 const storage=new Map(),events=[];
 const context={console,Date:class extends Date{static now(){return now;}},setTimeout:()=>1,clearTimeout(){},sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},document:{hidden:false},FormData:class{append(){}},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},window:{addEventListener:(name,fn)=>{if(name==='arbor-document-reader-activity')activity=fn;},dispatchEvent:event=>events.push(event)},__render:async()=>{renderCalls++;if(pauseDuringRender)activity({detail:{active:true}});if(fail)throw Error('network');return {blob:'fixture',width:600,height:900,bytes:1000,rangeCount:2,rangeBytes:1024,uniqueRangeBytes:1024,totalBytes:100000};}};
 vm.createContext(context);
-let source=fs.readFileSync(new URL('./arbor-library-auto-cover.js',import.meta.url),'utf8');
+let source=fs.readFileSync(new URL('../public/assets/arbor-library-auto-cover.js',import.meta.url),'utf8');
 source=source.replace('await renderFirstPage(book.id,current.contentInfo,current.range,activityToken)','await __render()').replace('window.ArborLibraryAutoCover=','window.__coverQA={drain,attempts:()=>attempts,addedUniqueBytes,insertInterval};window.ArborLibraryAutoCover=');
 vm.runInContext(source,context);
 const api=context.window.ArborLibraryAutoCover,qa=context.window.__coverQA;
