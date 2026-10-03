@@ -113,7 +113,11 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     letter-spacing:-.035em;
   }
 
-  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav{
+}
+
+/* LEARNING-DESKTOP-SIDEBAR-005 — shared Anime Senja shell for every desktop Learning section. */
+@media (min-width:1024px){
+  #learningWorkspaceView .learning-bottom-nav{
     position:sticky;
     top:18px;
     min-height:calc(100dvh - 36px);
@@ -122,7 +126,7 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     isolation:isolate;
   }
 
-  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
+  #learningWorkspaceView .learning-bottom-nav::after{
     content:"";
     position:absolute;
     z-index:1;
@@ -137,18 +141,18 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     pointer-events:none;
   }
 
-  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav>button{
+  #learningWorkspaceView .learning-bottom-nav>button{
     position:relative;
     z-index:2;
   }
 }
 
 @media (min-width:1280px){
-  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav{
+  #learningWorkspaceView .learning-bottom-nav{
     padding-bottom:clamp(330px,46vh,440px);
   }
 
-  #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
+  #learningWorkspaceView .learning-bottom-nav::after{
     height:clamp(330px,46vh,440px);
   }
 }
