@@ -270,13 +270,18 @@ jobs:
           grep -q 'learningEncephalonBookFile' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonSourceModeUpload' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-catalog.js?v=desktop-library-001' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-library-catalog.css?v=desktop-library-002' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonEditDialog' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentLibraryBack' /tmp/arbor-vitae-live.html
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.js?v=desktop-library-001" -o /tmp/arbor-library-catalog-live.js
           grep -q 'arbor-library-catalog-001' /tmp/arbor-library-catalog-live.js
           node --check /tmp/arbor-library-catalog-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=desktop-library-001" -o /tmp/arbor-library-catalog-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=desktop-library-002" -o /tmp/arbor-library-catalog-live.css
           grep -q 'library-book-cover' /tmp/arbor-library-catalog-live.css
+          grep -q 'ENCEPHALON-DESKTOP-CLEAN-002' /tmp/arbor-library-catalog-live.css
+          grep -q 'library-anime-senja-sidebar.webp' /tmp/arbor-library-catalog-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/anime/encephalon/library-anime-senja-sidebar.webp?smoke=${GITHUB_SHA}" -o /tmp/arbor-library-anime-senja.webp
+          test "$(wc -c < /tmp/arbor-library-anime-senja.webp)" -gt 10000
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
