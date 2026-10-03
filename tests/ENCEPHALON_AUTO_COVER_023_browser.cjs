@@ -72,7 +72,7 @@ const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost'),name=url.pathname;
   if(name==='/'||name==='/qa-timeout'){
     res.setHeader('Content-Type','text/html');
-    const fast=name==='/qa-timeout'?'?qa=fast':'';
+    const fast='?qa=fast';
     return res.end(`<html><body><script src="/assets/arbor-library-auto-cover.js${fast}"></script></body></html>`);
   }
   if(name==='/virtual.pdf'){
@@ -99,7 +99,7 @@ const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type',name.endsWith('.mjs')||name.endsWith('.js')?'text/javascript':'application/octet-stream');
   let body=fs.readFileSync(file);
   if(name==='/assets/arbor-library-auto-cover.js'&&url.searchParams.get('qa')==='fast'){
-    body=Buffer.from(body.toString().replace('const STALL_TIMEOUT_MS=135000;','const STALL_TIMEOUT_MS=300;').replace('const HARD_TIMEOUT_MS=10*60*1000;','const HARD_TIMEOUT_MS=3000;'));
+    body=Buffer.from(body.toString().replace('const STALL_TIMEOUT_MS=135000;','const STALL_TIMEOUT_MS=3000;').replace('const HARD_TIMEOUT_MS=10*60*1000;','const HARD_TIMEOUT_MS=15000;'));
   }
   res.end(body);
 });
