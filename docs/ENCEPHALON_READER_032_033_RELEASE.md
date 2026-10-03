@@ -29,7 +29,7 @@ Temporary Cloudflare buffer is private ephemeral R2 storage, not virtual RAM. R2
 
 ## Benchmarks and limitations
 
-Generated native-text and scan-like 12-page PDFs at 20/50/90/100/120 MiB used unused padding to exercise file-size/range handling. Three network profiles compared 64 KiB baseline and 256/512/1024 KiB candidates. In the initial sequential size sweep, 256 KiB won among requested candidates in four of five sizes; 512 KiB won for 90 MiB. The simple first-page objects favored 64 KiB baseline. Later runs under concurrent local browser workload were noisier. There is no universal speedup claim.
+Generated native-text and scan-like 12-page PDFs at 20/50/90/100/120 MiB used unused padding to exercise file-size/range handling. Three network profiles compared 64 KiB baseline and 256/512/1024 KiB candidates. In the initial sequential size sweep, 256 KiB won among requested candidates in four of five sizes; 512 KiB won for 20 MiB. The simple first-page objects favored 64 KiB baseline. Later runs under concurrent local browser workload were noisier. There is no universal speedup claim.
 
 Reports record click-to-first-page, first-ten readiness, requests and bytes. The ten rendered pages occupy about 19.98 MB in the synthetic desktop fixture, within the 96 MiB budget. Fixtures do not model complex medical scans. No real production corpus, authenticated live Drive/R2 before-after, browser heap measurement or 100-user load test was performed. Existing route harnesses exercise actual Drive validation/proxy and R2 helpers using controlled mocks.
 

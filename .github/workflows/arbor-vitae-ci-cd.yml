@@ -307,7 +307,7 @@ jobs:
           grep -q 'learningEncephalonEditDialog' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentLibraryBack' /tmp/arbor-vitae-live.html
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.js?v=arbor-library-catalog-033" -o /tmp/arbor-library-catalog-live.js
-          grep -q 'arbor-library-catalog-001' /tmp/arbor-library-catalog-live.js
+          grep -q 'arbor-library-catalog-033' /tmp/arbor-library-catalog-live.js
           node --check /tmp/arbor-library-catalog-live.js
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=arbor-library-catalog-033&smoke=${GITHUB_SHA}" -o /tmp/arbor-library-catalog-live.css
           grep -q 'library-book-cover' /tmp/arbor-library-catalog-live.css
