@@ -61,7 +61,7 @@ async function drain(){
     await current.reload?.();
   }catch(error){
     if(serial===epoch&&error?.code!=='COVER_PAUSED'&&!readerActive&&activityToken===activityEpoch){const count=(attempts[book.id]?.count||0)+1;attempts[book.id]={count:error?.status===403?3:count,next:Date.now()+Math.min(60000,5000*2**(count-1)),revision:book.updated_at};persist();}
-  }finally{busy=false;schedule(readerActive?1500:1500);}
+  }finally{busy=false;schedule(1500);}
 }
 function update(next){
   if(actor!==next.userId){epoch++;actor=next.userId||'';attempts={};restore();if(timer)clearTimeout(timer);timer=null;}
@@ -71,7 +71,7 @@ window.addEventListener('arbor-document-reader-activity',event=>{
   readerActive=event?.detail?.active===true;
   activityEpoch+=1;
   if(readerActive){
-    try{void activeTask?.destroy?.().catch?.(()=>{});}catch{}
+    try{const pending=activeTask?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
   }else schedule(600);
 });
 window.ArborLibraryAutoCover=Object.freeze({update,renderFirstPage});
