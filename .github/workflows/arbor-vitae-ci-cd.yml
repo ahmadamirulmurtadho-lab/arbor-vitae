@@ -302,13 +302,21 @@ jobs:
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonBookFile' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonSourceModeUpload' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-library-catalog.js?v=arbor-library-catalog-033' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-library-catalog.js?v=arbor-library-catalog-036' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-library-auto-cover.js?v=encephalon-auto-cover-036' /tmp/arbor-vitae-live.html
           grep -q 'arbor-library-catalog.css?v=arbor-library-catalog-033' /tmp/arbor-vitae-live.html
           grep -q 'learningEncephalonEditDialog' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentLibraryBack' /tmp/arbor-vitae-live.html
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.js?v=arbor-library-catalog-033" -o /tmp/arbor-library-catalog-live.js
-          grep -q 'arbor-library-catalog-033' /tmp/arbor-library-catalog-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-catalog.js?v=arbor-library-catalog-036" -o /tmp/arbor-library-catalog-live.js
+          grep -q 'arbor-library-catalog-036' /tmp/arbor-library-catalog-live.js
+          grep -q 'arbor-library-cover-missing' /tmp/arbor-library-catalog-live.js
           node --check /tmp/arbor-library-catalog-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-auto-cover.js?v=encephalon-auto-cover-036" -o /tmp/arbor-library-auto-cover-live.js
+          grep -q 'encephalon-auto-cover-036' /tmp/arbor-library-auto-cover-live.js
+          grep -q 'PDFDataRangeTransport' /tmp/arbor-library-auto-cover-live.js
+          grep -q 'COVER_RANGE_STALLED' /tmp/arbor-library-auto-cover-live.js
+          grep -q 'MAX_RANGE_BYTES=256\*1024\*1024' /tmp/arbor-library-auto-cover-live.js
+          node --check /tmp/arbor-library-auto-cover-live.js
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-library-catalog.css?v=arbor-library-catalog-033&smoke=${GITHUB_SHA}" -o /tmp/arbor-library-catalog-live.css
           grep -q 'library-book-cover' /tmp/arbor-library-catalog-live.css
           grep -q 'LEARNING-DESKTOP-SIDEBAR-005' /tmp/arbor-library-catalog-live.css
@@ -387,7 +395,9 @@ jobs:
               learning-companion-direct-mode \
               requestLearningDocumentDrive \
               requestLearningLibraryWarm \
+              requestLearningLibraryContentInfo \
               requestLearningLibraryOfflineRange \
+              arbor-library-cover-missing \
               admin-upload/start \
               admin-upload/status \
               cancelEncephalonUpload \
@@ -421,4 +431,4 @@ jobs:
             echo "::error::Production app.js/index.html did not converge to the deployed marker set after retries."
             exit 1
           fi
-          echo "Production HTML, Learning 018 CSS/JavaScript, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."
+          echo "Production HTML, Learning assets, auto-cover 036 Range transport, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."
