@@ -104,7 +104,10 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     transport=new pdfjs.PDFDataRangeTransport(totalBytes,initialData,true);
     let rangeQueue=Promise.resolve();
     const failTransport=reason=>{
-      if(!terminalError)terminalError=reason?.code?reason:error('COVER_RANGE_UNAVAILABLE');
+      if(!terminalError){
+        terminalError=reason?.code?reason:error('COVER_RANGE_UNAVAILABLE');
+        try{terminalReject?.(terminalError);}catch{}
+      }
       try{controller.abort();}catch{}
       try{const pending=task?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
     };
