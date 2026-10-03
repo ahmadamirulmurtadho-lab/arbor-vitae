@@ -141,11 +141,62 @@ const records=[];
       const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
       assert.equal(columns,width<600?3:5);
       record('medical block selector changes subject data; search filters active block; bottom navigation present');
+      const homeShell=await page.evaluate(async()=>{
+        const nav=document.querySelector('#learningWorkspaceView .learning-bottom-nav');
+        const hero=document.querySelector('#learningWorkspaceView .learning-rg-hero');
+        const pseudo=nav?getComputedStyle(nav,'::after'):null;
+        let animeDecoded=false;
+        if(innerWidth>=1024){
+          try{
+            const probe=new Image();
+            probe.src=new URL('./assets/anime/encephalon/library-anime-senja-sidebar.webp',location.href).href;
+            await probe.decode();
+            animeDecoded=probe.naturalWidth>0&&probe.naturalHeight>0;
+          }catch{}
+        }
+        return {
+          navHeight:nav?.getBoundingClientRect().height||0,
+          animeBackground:pseudo?.backgroundImage||'none',
+          heroDisplay:hero?getComputedStyle(hero).display:'none',
+          animeDecoded,
+          overflow:document.documentElement.scrollWidth>innerWidth
+        };
+      });
+      assert.equal(homeShell.overflow,false);
+      if(width>=1024){
+        assert.ok(homeShell.navHeight>700,'desktop Learning sidebar should be near full viewport height');
+        assert.match(homeShell.animeBackground,/library-anime-senja-sidebar\.webp/);
+        assert.equal(homeShell.animeDecoded,true,'shared Anime Senja asset must decode on desktop Home');
+        assert.notEqual(homeShell.heroDisplay,'none','Home must retain the Arbor Vitae Learning hero');
+      }else{
+        assert.equal(homeShell.animeBackground,'none','mobile/tablet bottom navigation must not receive desktop sidebar artwork');
+      }
+      record(`shared Learning sidebar shell verified on Home at ${width}px`);
       await bounds('home');await page.screenshot({path:path.join(out,`learning-home-${width}.png`),fullPage:true});
       for(const [button,panel,section] of [['learningMenuEncephalon','learningEncephalonPanel','encephalon'],['learningMenuArea17','learningArea17Panel','area17'],['learningMenuNeuroScribe','learningNeuroScribePanel','neuroscribe']]){
         await page.locator('#'+button).click();await visible(panel);
         assert.equal(await page.locator('#'+button).getAttribute('aria-current'),'page');
         assert.equal(await page.locator('#'+panel+' h2').evaluate(n=>n===document.activeElement),true);
+        if(width===1440&&(section==='encephalon'||section==='area17')){
+          const sectionShell=await page.evaluate(()=>{
+            const nav=document.querySelector('#learningWorkspaceView .learning-bottom-nav');
+            const hero=document.querySelector('#learningWorkspaceView .learning-rg-hero');
+            const title=document.querySelector('#learningEncephalonPanel .encephalon-library-header h2');
+            return {
+              animeBackground:nav?getComputedStyle(nav,'::after').backgroundImage:'none',
+              heroDisplay:hero?getComputedStyle(hero).display:'none',
+              titleVisible:title?title.getBoundingClientRect().width>1&&title.getBoundingClientRect().height>1:false
+            };
+          });
+          assert.match(sectionShell.animeBackground,/library-anime-senja-sidebar\.webp/);
+          if(section==='encephalon'){
+            assert.equal(sectionShell.heroDisplay,'none','Encephalon keeps the global Learning hero hidden');
+            assert.equal(sectionShell.titleVisible,true,'General Library remains visible as Encephalon local title');
+          }else{
+            assert.notEqual(sectionShell.heroDisplay,'none','non-Encephalon sections retain their existing Learning hero');
+          }
+          record(section+' uses shared desktop Anime Senja sidebar without changing content hierarchy');
+        }
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
