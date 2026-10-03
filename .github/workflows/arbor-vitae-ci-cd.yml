@@ -260,7 +260,7 @@ jobs:
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-learning-dashboard.css?v=desktop-library-001' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-learning-dashboard.css?v=learning-ui-020' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-031b' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-031e' /tmp/arbor-vitae-live.html
           grep -q 'library=007' /tmp/arbor-vitae-live.html
@@ -291,7 +291,18 @@ jobs:
           test "$(wc -c < /tmp/arbor-library-anime-senja.webp)" -gt 10000
           test "$(head -c 4 /tmp/arbor-library-anime-senja.webp)" = "RIFF"
           test "$(dd if=/tmp/arbor-library-anime-senja.webp bs=1 skip=8 count=4 status=none)" = "WEBP"
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" -o /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=learning-ui-020&smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.css
+          grep -q 'LEARNING-PASTEL-UI-020' /tmp/arbor-learning-live.css
+          grep -q 'learning-character-picker' /tmp/arbor-vitae-live.html
+          grep -q 'learningCharacterAvatar' /tmp/arbor-vitae-live.html
+          grep -q 'learning-video-default-thumbnail.webp' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/anime/learning/learning-character-male.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-character-male.webp
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/anime/learning/learning-character-female-hijab.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-character-female.webp
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/learning/learning-video-default-thumbnail.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-video-default-thumbnail.webp
+          for asset in /tmp/learning-character-male.webp /tmp/learning-character-female.webp /tmp/learning-video-default-thumbnail.webp; do
+            test "$(head -c 4 "$asset")" = "RIFF"
+            test "$(dd if="$asset" bs=1 skip=8 count=4 status=none)" = "WEBP"
+          done
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-031b" -o /tmp/arbor-document-reader-live.css
