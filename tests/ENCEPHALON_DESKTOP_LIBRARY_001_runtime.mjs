@@ -66,11 +66,12 @@ async function run({method='PATCH',allowed=true,origin=true,draft={title:'Edited
   if(priorCleanup)objects.set(`__learning/library/deletion-queue/${id}.json`,'previous committed cleanup');
   const env={ACMS_USER_ASSETS:{put:async(key,value)=>objects.set(key,value),delete:async key=>objects.delete(key)}};
   const ctx=vm.createContext({crypto:webcrypto,Uint32Array,Number,String,Object,Array,console,
-    authorizedMaintainerUser:async(_request,_env,options)=>{assert.equal(options.permission,'learning.manage');return allowed?{user:{id:actor}}:{error:Response.json({code:'FORBIDDEN'},{status:403})};},
+    authorizeEncephalon:async(_request,_env,bookId,action)=>{assert.equal(bookId,id);assert.equal(action,method==='DELETE'?'delete':'edit');return allowed?{user:{id:actor},token:'fixture-token',capability:{isAdmin:false}}:{error:Response.json({code:'FORBIDDEN'},{status:403})};},
+    encephalonVisibleMetadata:async()=>({id,updated_at:expected,cover_version:1}),
     sameOriginAllowed:()=>origin,readLibraryBookForm,readBoundedJson:request=>request.json(),validateCatalogMetadata,writeLibraryCover,deleteLibraryCoverForRollback,
     queueLibraryBookCleanup,
     cleanupDeletedLibraryBooks:async()=>pending.push('cleanup'),
-    mutateLibraryBook:async(_env,args)=>{calls.push(args);if(conflict)throw Object.assign(Error('private SQL details'),{code:'LIBRARY_BOOK_CONFLICT',status:409});if(unavailable)throw Object.assign(Error('connection acknowledgement lost'),{code:'LIBRARY_DB_WRITE_FAILED',status:503});return {id,title:args.metadata.title,cover_version:args.coverVersion};},
+    mutateEncephalonBook:async(_env,args)=>{calls.push(args);assert.equal(args.isAdmin,false);if(conflict)throw Object.assign(Error('private SQL details'),{code:'LIBRARY_BOOK_CONFLICT',status:409});if(unavailable)throw Object.assign(Error('connection acknowledgement lost'),{code:'LIBRARY_DB_WRITE_FAILED',status:503});return {id,title:args.metadata.title,cover_version:args.coverVersion};},
     json:(body,status,headers)=>Response.json(body,{status,headers}),fail:(code,message,status)=>Response.json({code,message},{status})
   });
   vm.runInContext(handler,ctx);
@@ -84,7 +85,7 @@ result=await run({origin:false});assert.equal(result.response.status,403);assert
 result=await run({draft:{title:'x'.repeat(241)}});assert.equal(result.response.status,400);assert.equal(result.calls.length,0);
 result=await run();assert.equal(result.response.status,200);assert.equal(result.calls[0].action,'edit');assert.equal(result.calls[0].actorUserId,actor);
 result=await run({cover:true});assert.equal(result.response.status,200);assert.ok(result.calls[0].coverVersion>0);assert.ok(result.objects.has('old-cover'));
-result=await run({cover:true,conflict:true});assert.equal(result.response.status,409);assert.equal(result.objects.size,1);assert.doesNotMatch(JSON.stringify(result.data),/private SQL/);
+result=await run({cover:true,conflict:true});assert.equal(result.response.status,409);assert.ok(result.objects.has('old-cover'));assert.equal([...result.objects.keys()].filter(key=>/\.(webp|avif)$/.test(key)||key.endsWith('.claim.json')).length,0);assert.ok([...result.objects.keys()].some(key=>key.endsWith('/version-counter.json')));assert.doesNotMatch(JSON.stringify(result.data),/private SQL/);
 result=await run({draft:{title:'Edited',labels:[],remove_cover:true,expected_updated_at:expected}});assert.equal(result.calls[0].coverVersion,0);
 result=await run({method:'DELETE',draft:{confirm_book_id:'wrong',expected_updated_at:expected}});assert.equal(result.response.status,400);assert.equal(result.calls.length,0);
 result=await run({method:'DELETE',draft:{confirm_book_id:id,expected_updated_at:expected}});assert.equal(result.response.status,200);assert.equal(result.calls[0].action,'delete');assert.ok(result.pending.length);

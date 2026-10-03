@@ -35,11 +35,13 @@ test("minimal Add Book form lives directly inside Encephalon",()=>{
   assert.match(html,/id="learningEncephalonBookSubmit"/);
 });
 
-test("Add Book UI is shown only when the catalog grants management permission",()=>{
+test("Add Book UI uses scoped Drive capability while PDF upload remains Administrator-only",()=>{
   const sync=segment(app,"function syncEncephalonAdminPanel","async function submitEncephalonAdminBook");
-  assert.match(sync,/state\.libraryCanManage!==true/);
+  assert.match(sync,/state\.libraryCanAddDrive!==true/);
+  assert.match(sync,/upload\.disabled=state\.libraryCanUploadPdf!==true/);
   const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
-  assert.match(submit,/state\.libraryCanManage!==true/);
+  assert.match(submit,/state\.libraryCanAddDrive!==true/);
+  assert.match(submit,/mode==="upload"/);
 });
 
 test("direct Administrator flow does not request System Maintainer password or unlock",()=>{
@@ -57,7 +59,7 @@ test("backend reuses existing Arbor Vitae Administrator authorization",()=>{
 
 test("form posts only through authenticated same-origin application API",()=>{
   const submit=segment(app,"async function submitEncephalonAdminBook","function syncLearningContextLabels");
-  assert.match(submit,/accessControlRequest\("\/api\/learning\/library\/admin-books",\{method:"POST",body:payload\}\)/);
+  assert.match(submit,/accessControlRequest\("\/api\/learning\/library\/books",\{method:"POST",body:payload\}\)/);
   assert.doesNotMatch(submit,/rawRestRequest|av_library_books|postgres|neon\.tech/);
 });
 
@@ -73,10 +75,10 @@ test("Drive and direct R2 sources remain private behind one authenticated Add Bo
 test("failed database creation rolls provisional source back",()=>{
   const handler=segment(worker,"async function handleLearningLibraryDirectAdminBooks","async function handleLearningLibrarySourceAdmin");
   const sourcePos=handler.indexOf("writeLibrarySource(");
-  const dbPos=handler.indexOf("createDirectAdminLibraryBook(");
-  const rollbackPos=handler.indexOf("deleteLibrarySourceForRollback(");
+  const dbPos=handler.indexOf("mutateEncephalonBook(");
+  const rollbackPos=handler.indexOf("cleanupUncommittedEncephalonSource(");
   assert.ok(sourcePos>=0&&dbPos>sourcePos&&rollbackPos>dbPos);
-  assert.match(source,/export async function deleteLibrarySourceForRollback/);
+  assert.match(source,/export async function deleteStagedLibrarySource/);
 });
 
 

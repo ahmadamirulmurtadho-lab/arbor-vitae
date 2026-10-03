@@ -37,7 +37,7 @@ const pdf=pdfFixture(),image=Buffer.from(JSON.parse(fs.readFileSync(path.join(ro
 const records=[];
 (async()=>{
   fs.mkdirSync(out,{recursive:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const base='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true});
+  const base='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
   try{
     for(const width of [390,768,1440]){
       let administrator=false,contentRequests=0,coverRequests=0;
@@ -53,7 +53,7 @@ const records=[];
         if(url.pathname==='/api/access/status')return reply({ok:true,access:access()});
         if(url.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{},policy:{}});
         if(url.pathname==='/api/learning/catalog')return reply({ok:true,catalog:{version:'arbor-vitae.learning-catalog.v1',blocks:[]}});
-        if(url.pathname==='/api/learning/library/books')return reply({ok:true,books,can_manage:administrator});
+        if(url.pathname==='/api/learning/library/books')return reply({ok:true,books:books.map((book,index)=>({...book,can_edit:administrator||index===0,can_delete:administrator||index===0,can_change_source:administrator||index===0})),can_manage:administrator,can_add_drive_book:true,can_upload_pdf:administrator,labels:[{id:'22222222-2222-4222-8222-222222222222',name:'Atlas'}]});
         if(url.pathname.endsWith('/cover')){coverRequests++;assert.equal(req.headers().authorization,'Bearer qa-token');return route.fulfill({status:url.search||url.pathname.includes(books[2]?.id)?404:200,contentType:'image/webp',body:image});}
         if(url.pathname.endsWith('/content')){
           contentRequests++;assert.equal(req.headers().authorization,'Bearer qa-token');
@@ -61,8 +61,8 @@ const records=[];
           return route.fulfill({status:match?206:200,contentType:'application/pdf',headers:{'Accept-Ranges':'bytes','Content-Length':String(end-start+1),...(match?{'Content-Range':`bytes ${start}-${end}/${pdf.length}`}:{})},body:pdf.subarray(start,end+1)});
         }
         if(/^\/api\/learning\/library\/books\/[0-9a-f-]+$/.test(url.pathname)){
-          if(!administrator)return reply({ok:false},403);
           const id=url.pathname.split('/').pop();
+          if(!administrator&&id!==books[0]?.id)return reply({ok:false},403);
           let data,cover;
           if(req.headers()['content-type']?.includes('multipart/form-data')){
             const form=await new Response(req.postDataBuffer(),{headers:{'Content-Type':req.headers()['content-type']}}).formData();data=JSON.parse(form.get('metadata'));cover=form.get('cover');assert.equal(cover.type,'image/webp');
@@ -79,8 +79,9 @@ const records=[];
       await page.goto(base,{waitUntil:'load'});await page.locator('#loginEmail').fill(user.email);await page.locator('#loginPassword').fill('QA-local-password!');await page.locator('#loginButton').click();
       await page.locator('#openLearningWorkspaceButton').click();await page.locator('[data-learning-section=encephalon]').first().click();
       await page.waitForFunction(()=>document.querySelectorAll('.library-book-card').length===30);
-      assert.equal(await page.locator('#learningEncephalonAdminAddBookButton').isVisible(),false);
-      assert.equal(await page.locator('.library-book-menu-actions').getByText('Edit buku',{exact:true}).count(),0);pass('non-admin actions hidden');
+      assert.equal(await page.locator('#learningEncephalonAdminAddBookButton').isVisible(),true);
+      assert.equal(await page.locator('.library-book-menu-actions').getByText('Edit buku',{exact:true}).count(),1);pass('non-admin owns one editable book; other-user actions absent');
+      await page.locator('#learningEncephalonAdminAddBookButton').click();assert.equal(await page.locator('#learningEncephalonSourceModeDrive').isChecked(),true);assert.equal(await page.locator('#learningEncephalonSourceModeUpload').isDisabled(),true);assert.equal(await page.locator('#learningEncephalonBookExistingLabels').isVisible(),true);await page.keyboard.press('Escape');pass('contributor Drive-only existing-label form');
       await page.waitForFunction(()=>document.querySelector('.library-book-cover img'));
       assert.ok(coverRequests>0);assert.equal(await page.locator('.library-book-card').first().locator('img').count(),0);pass('protected cover, title, author, placeholder');
       const geometry=await page.locator('#learningEncephalonBookList').evaluate(list=>({columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,overflow:document.documentElement.scrollWidth>innerWidth,covers:[...list.querySelectorAll('.library-book-cover')].slice(0,5).map(cover=>{const r=cover.getBoundingClientRect();return r.width/r.height;})}));
@@ -148,6 +149,8 @@ const records=[];
       const priorRequests=contentRequests;await card.locator('.encephalon-library-book').click();await page.waitForFunction(()=>window.ArborDocumentReader.getState().sourceMode==='library-offline');assert.equal(contentRequests,priorRequests);pass('OPFS local-first opens without a network probe');
       await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('#learningDocumentReader').classList.contains('hidden'));pass('Escape closes Reader');
       await page.screenshot({path:path.join(out,`library-catalog-${width}.png`),fullPage:true});
+      await page.locator('#learningEncephalonSearchInput').fill('');await page.locator('#learningEncephalonSort').selectOption('az');
+      const ownCard=page.locator('[data-library-book-id="'+books[0].id+'"]');await ownCard.locator('summary').click();await ownCard.getByRole('button',{name:'Edit buku',exact:true}).click();assert.equal(await page.locator('#learningEncephalonEditForm [name=source]').inputValue(),'');assert.equal(await page.locator('#learningEncephalonEditForm [name=existing_labels]').isVisible(),true);assert.equal(await page.locator('#learningEncephalonEditForm [name=labels]').isVisible(),false);await page.locator('#learningEncephalonEditForm [name=description]').fill('Owner changed description');await page.locator('#learningEncephalonEditForm [name=source]').fill('https://drive.google.com/file/d/fixture-owner-source/view');await page.locator('#learningEncephalonEditForm button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#learningEncephalonEditDialog').open);assert.equal(books[0].description,'Owner changed description');assert.equal(books[0].source,'https://drive.google.com/file/d/fixture-owner-source/view');delete books[0].source;pass('owner edit and source mutation use existing labels without source prefill');
       administrator=true;await page.locator('#learningBottomHome').click();await page.waitForFunction(()=>document.querySelector('#learningWorkspaceView').dataset.learningSection==='home');await page.locator('[data-learning-section=encephalon]').first().click();await page.waitForFunction(()=>!document.querySelector('#learningEncephalonAdminAddBookButton').classList.contains('hidden'));
       await page.locator('#learningEncephalonAdminAddBookButton').click();assert.equal(await page.locator('#learningEncephalonSourceModeUpload').isChecked(),true);await page.keyboard.press('Escape');pass('direct admin add dialog defaults to upload');
       await page.locator('.library-book-card').first().locator('summary').click();await page.locator('.library-book-card').first().getByRole('button',{name:'Edit buku',exact:true}).click();await page.locator('#learningEncephalonEditForm [name=title]').fill('QA edited book');await page.locator('#learningEncephalonEditForm [name=description]').fill('QA updated description');await page.locator('#learningEncephalonEditForm [name=labels]').fill('QA category, QA anatomy');await page.locator('#learningEncephalonEditForm button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#learningEncephalonEditDialog').open===false);await page.locator('#learningEncephalonSearchInput').fill('QA edited book');await page.waitForFunction(()=>document.querySelectorAll('.library-book-card').length===1);assert.match(await page.locator('.library-book-labels').textContent(),/QA anatomy/);pass('metadata description label edit reflects committed catalog');

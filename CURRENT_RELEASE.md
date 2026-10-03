@@ -1,4 +1,14 @@
-# CURRENT PRODUCTION RELEASE: FINANCE STYLE 021
+# CANDIDATE RELEASE 1.6.1: LEARNING UI-021 / OWNERSHIP-022 / AUTO-COVER-023
+
+Date: 2026-10-03. **NOT DEPLOYED**. Baseline main:
+`d8d6c3b319a63dc4366b145046dee2d855d6feaf`.
+Branch: `feature/scenic-encephalon-ownership-autocover-021-023`.
+See [candidate audit, validation and rollback](docs/ENCEPHALON_021_022_023_RELEASE.md).
+Production migration, merge and deployment require separate Founder authorization.
+
+---
+
+# HISTORICAL PRODUCTION RELEASE: FINANCE STYLE 021
 
 - Version: `1.6.0-alpha.6.21`, dated 2026-09-25.
 - Build: `ARBOR-VITAE-FINANCE-STYLE-021-20260925`.

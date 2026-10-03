@@ -103,6 +103,8 @@ jobs:
           node --check worker/learning-library-source.js
           node --check worker/learning-library-buffer.js
           node --check worker/learning-library-cover.js
+          node --check worker/learning-library-ownership.js
+          node --check public/assets/arbor-library-auto-cover.js
           node --check worker/learning-library-direct-admin.js
           node --check worker/learning-library-catalog-admin.js
           node --check worker/learning-library-r2-upload.js
@@ -127,6 +129,12 @@ jobs:
           node tests/ENCEPHALON_COVER_runtime.mjs
           node tests/ENCEPHALON_READER_contract.mjs
           node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs
+          node tests/LEARNING_SCENIC_UI_021_harness.mjs
+          node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs
+          node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs
+          node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs
+          node tests/ENCEPHALON_SOURCE_REVISION_023_runtime.mjs
+          node tests/ENCEPHALON_SURFACE_BOUNDARY_022_runtime.mjs
           node tests/ENCEPHALON_READER_OPEN_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs
@@ -149,6 +157,13 @@ jobs:
           node tests/AMI_EVIDENCE_ORCHESTRATION_011_harness.mjs
           node tests/AMI_MEDICAL_PROVENANCE_001_harness.mjs
 
+      - name: Isolated Encephalon SQL regression
+        env:
+          PGLITE_MODULE: ${{ runner.temp }}/encephalon-sql/node_modules/@electric-sql/pglite
+        run: |
+          npm install --prefix "$RUNNER_TEMP/encephalon-sql" --no-audit --no-fund @electric-sql/pglite@0.5.8
+          node tests/ENCEPHALON_OWNERSHIP_022_database.mjs
+
       - name: Learning browser regression setup
         run: |
           npm install --prefix "$RUNNER_TEMP/learning-browser" --no-audit --no-fund playwright@1.62.1
@@ -163,6 +178,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/PRODUCTION_PDFJS_BROWSER_PROBE_026A.cjs
+
+      - name: Encephalon automatic cover browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/ENCEPHALON_AUTO_COVER_023_browser.cjs
 
       - name: Encephalon desktop library and offline Reader browser regression
         env:
@@ -260,7 +280,7 @@ jobs:
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-learning-dashboard.css?v=learning-ui-020' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-learning-dashboard.css?v=learning-ui-021' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-031b' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-031e' /tmp/arbor-vitae-live.html
           grep -q 'library=007' /tmp/arbor-vitae-live.html
@@ -291,7 +311,9 @@ jobs:
           test "$(wc -c < /tmp/arbor-library-anime-senja.webp)" -gt 10000
           test "$(head -c 4 /tmp/arbor-library-anime-senja.webp)" = "RIFF"
           test "$(dd if=/tmp/arbor-library-anime-senja.webp bs=1 skip=8 count=4 status=none)" = "WEBP"
-          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=learning-ui-020&smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=learning-ui-021&smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.css
+          grep -q 'learning-scenic-sakura-dawn.webp' /tmp/arbor-learning-live.css
+          if grep -q 'id="learningWorkspaceBackButton"' /tmp/arbor-vitae-live.html; then exit 1; fi
           grep -q 'LEARNING-PASTEL-UI-020' /tmp/arbor-learning-live.css
           grep -q 'learning-character-picker' /tmp/arbor-vitae-live.html
           grep -q 'learningCharacterAvatar' /tmp/arbor-vitae-live.html
@@ -299,7 +321,8 @@ jobs:
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/anime/learning/learning-character-male.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-character-male.webp
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/anime/learning/learning-character-female-hijab.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-character-female.webp
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/learning/learning-video-default-thumbnail.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-video-default-thumbnail.webp
-          for asset in /tmp/learning-character-male.webp /tmp/learning-character-female.webp /tmp/learning-video-default-thumbnail.webp; do
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/learning/learning-scenic-sakura-dawn.webp?smoke=${GITHUB_SHA}" -o /tmp/learning-scenic-sakura-dawn.webp
+          for asset in /tmp/learning-character-male.webp /tmp/learning-character-female.webp /tmp/learning-video-default-thumbnail.webp /tmp/learning-scenic-sakura-dawn.webp; do
             test "$(head -c 4 "$asset")" = "RIFF"
             test "$(dd if="$asset" bs=1 skip=8 count=4 status=none)" = "WEBP"
           done

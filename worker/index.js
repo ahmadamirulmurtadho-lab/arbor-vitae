@@ -20,7 +20,9 @@ import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistr
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
-import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover } from "./learning-library-cover.js";
+import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover } from "./learning-library-cover.js";
+import {librarySourceRevision,deleteStagedLibrarySource} from './learning-library-source.js';
+import {resolveEncephalonCapabilities,lookupEncephalonBookPermissions,requireEncephalonBookPermission,mutateEncephalonBook,lookupEncephalonSourceRevision} from './learning-library-ownership.js';
 import {queueLibraryBookCleanup,cleanupDeletedLibraryBooks} from "./learning-library-catalog-admin.js";
 import { startR2LibraryUpload, statusR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, cleanupStaleR2LibraryUploads, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
 import { handleReferralRequest, readReferralRewardPolicy, writeReferralRewardPolicy, referralPaymentContext, prepareConfirmedPaymentReward, awardConfirmedPaymentReward, normalizeConfirmedPaymentIdr, repairLegacyReferralSignupBonusBypass, applyRegistrationReferralBonusAfterPayment } from "./referral.js";
@@ -1700,6 +1702,42 @@ async function requireVisibleLearningLibraryBook(request,env,bookId){
     return {user:auth.user,token};
   }catch(error){return {error:librarySourceErrorResponse(error)};}
 }
+async function authorizeEncephalon(request,env,bookId=null,action=null){
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth;
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    let isAdministrator=false;
+    try{isAdministrator=administratorHasPermission(await resolveAdministratorActor(env,auth.user),'learning.manage');}catch{}
+    const capability=resolveEncephalonCapabilities({user:auth.user,hasLearningAccess:access?.allowed===true,isAdministrator});
+    if(bookId&&action){const rows=await lookupEncephalonBookPermissions(env,{bookIds:[bookId],actorUserId:capability.actorUserId,isAdmin:capability.isAdmin});requireEncephalonBookPermission(rows[0],action);}
+    return {...auth,capability,token:bearerToken(request)};
+  }catch(error){return {error:librarySourceErrorResponse(error)};}
+}
+async function encephalonVisibleMetadata(env,token,bookId){
+  const url=new URL(`${String(env.ACMS_NEON_DATA_API_URL).replace(/\/+$/,'')}/av_library_books`);
+  url.searchParams.set('id',`eq.${bookId}`);url.searchParams.set('status','eq.published');url.searchParams.set('select','id,title,subtitle,author_text,edition,publisher,publication_year,description,status,cover_version,cover_needs_generation,updated_at,av_library_book_labels(av_library_labels(name,active))');url.searchParams.set('limit','1');
+  const response=await fetch(url,{headers:{Authorization:`Bearer ${token}`,Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw Object.assign(Error('LIBRARY_DATA_API_UNAVAILABLE'),{code:'LIBRARY_DATA_API_UNAVAILABLE',status:503});
+  const book=(await response.json())?.[0];if(!book)throw Object.assign(Error('LIBRARY_BOOK_NOT_FOUND'),{code:'LIBRARY_BOOK_NOT_FOUND',status:404});book.labels=(book.av_library_book_labels||[]).map(item=>item.av_library_labels).filter(label=>label?.active).map(label=>label.name);delete book.av_library_book_labels;return book;
+}
+async function readCommittedEncephalonSource(env,bookId){return readLibrarySource(env,bookId,await lookupEncephalonSourceRevision(env,bookId));}
+async function cleanupUncommittedEncephalonSource(env,bookId,revision){
+  try{if(await lookupEncephalonSourceRevision(env,bookId)===revision)return false;return await deleteStagedLibrarySource(env,bookId,revision);}catch{return false;}
+}
+async function handleEncephalonContribution(request,env){
+  const auth=await authorizeEncephalon(request,env);if(auth.error)return auth.error;
+  if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
+  let bookId=null,cover=null,sourceRevision=null,coverWritten=false;
+  try{
+    const original=request.clone(),form=await readLibraryBookForm(request,readBoundedJson);cover=form.cover;const body=form.body;
+    if(body?.upload_book_id){if(!auth.capability.canUploadPdf)return fail('LIBRARY_FORBIDDEN','Upload PDF langsung hanya untuk Administrator.',403);return handleLearningLibraryDirectAdminBooks(original,env);}
+    const metadata=validateCatalogMetadata(body);bookId=crypto.randomUUID();sourceRevision=crypto.randomUUID();
+    await writeLibrarySource(env,{bookId,sourceInput:body?.source,actorUserId:auth.user.id,sourceRevision});
+    if(cover){cover=await writeLibraryCover(env,bookId,cover);coverWritten=true;}
+    const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'create',metadata,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
+    return json({ok:true,book},201,{'Cache-Control':'private, no-store'});
+  }catch(error){if(bookId){await cleanupUncommittedEncephalonSource(env,bookId,sourceRevision);if(coverWritten&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,cover).catch(()=>{});}return directAdminLibraryErrorResponse(error);}
+}
 function directAdminLibraryErrorResponse(error){
   const code=String(error?.code||"LIBRARY_BOOK_CREATE_FAILED");
   const explicit=Number(error?.status||0);
@@ -1749,7 +1787,7 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
   const sourceInput=String(body?.source||"").trim();
   const uploadBookId=cleanLibraryBookId(body?.upload_book_id);
   if(Boolean(sourceInput)===Boolean(uploadBookId))return fail("LIBRARY_SOURCE_REQUIRED","Pilih tepat satu sumber PDF: Google Drive atau upload langsung.",400);
-  const bookId=uploadBookId||crypto.randomUUID(),draft={...cleanDirectAdminBookDraft(body),subtitle:body?.subtitle,publisher:body?.publisher,publication_year:body?.publication_year,labels:body?.labels};
+  const bookId=uploadBookId||crypto.randomUUID(),sourceRevision=crypto.randomUUID(),draft={...cleanDirectAdminBookDraft(body),subtitle:body?.subtitle,publisher:body?.publisher,publication_year:body?.publication_year,labels:body?.labels};
   let stage=uploadBookId?"r2-source":"source";
   let coverAttempted=false;
   let provider="google_drive";
@@ -1758,14 +1796,14 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
     let source;
     if(uploadBookId){
       const ready=await takeReadyR2LibraryUpload(env,{bookId,actorUserId:auth.user.id});
-      source=await writeR2LibrarySource(env,{bookId,objectKey:ready.object_key,totalBytes:ready.total_bytes,etag:ready.etag,actorUserId:auth.user.id});
+      source=await writeR2LibrarySource(env,{bookId,objectKey:ready.object_key,totalBytes:ready.total_bytes,etag:ready.etag,actorUserId:auth.user.id,sourceRevision});
       provider="r2_object";
     }else{
-      source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id});
+      source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id,sourceRevision});
     }
-    if(cover){stage="cover";coverAttempted=true;await writeLibraryCover(env,bookId,cover);}
+    if(cover){stage="cover";cover=await writeLibraryCover(env,bookId,cover);coverAttempted=true;}
     stage="database";
-    const book=await createDirectAdminLibraryBook(env,{bookId,actorUserId:auth.user.id,draft,coverVersion:cover?.version||0});
+    const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:true,action:'create',metadata:draft,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
     if(uploadBookId){
       try{await releaseReadyR2LibraryUploadSession(env,{bookId,actorUserId:auth.user.id});}
       catch{console.error(JSON.stringify({event:"learning_library_upload_session_release_failed",book_id:bookId}));}
@@ -1779,13 +1817,15 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
   }catch(error){
     console.error(JSON.stringify({event:"learning_library_create_failed",stage,book_id:bookId}));
     let cleaned=false;
-    try{cleaned=await deleteLibrarySourceForRollback(env,{bookId,actorUserId:auth.user.id,reason:"CREATE_FAILED"});}catch{}
+    try{cleaned=stage!=='database'?await deleteStagedLibrarySource(env,bookId,sourceRevision):await cleanupUncommittedEncephalonSource(env,bookId,sourceRevision);}catch{}
     if(!cleaned)console.error(JSON.stringify({event:"learning_library_cleanup_failed",book_id:bookId}));
-    if(uploadBookId){
+    let published=false;
+    if(uploadBookId)try{published=await visibleLibraryBookExists(env,auth.token||bearerToken(request),bookId);}catch{published=true;}
+    if(uploadBookId&&cleaned&&!published){
       const objectCleaned=await deleteR2LibraryObjectForRollback(env,{bookId}).catch(()=>false);
       if(!objectCleaned)console.error(JSON.stringify({event:"learning_library_r2_cleanup_failed",book_id:bookId}));
     }
-    if(coverAttempted){
+    if(coverAttempted&&cleaned){
       try{await deleteLibraryCoverForRollback(env,bookId,cover);}
       catch{console.error(JSON.stringify({event:"learning_library_cover_cleanup_failed",book_id:bookId}));}
     }
@@ -1834,7 +1874,8 @@ async function handleLearningLibrarySourceAdmin(request,env){
     if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
     try{
       if(!(await visibleLibraryBookExists(env,auth.token,bookId)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404);
-      return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,book_id:bookId,source:await librarySourceStatus(env,bookId)},200,{"Cache-Control":"private, no-store, max-age=0"});
+      const source=await readCommittedEncephalonSource(env,bookId);
+      return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,book_id:bookId,source:source?{configured:true,provider:source.provider,updated_at:source.updated_at,total_bytes:source.total_bytes}:{configured:false}},200,{"Cache-Control":"private, no-store, max-age=0"});
     }catch(error){return librarySourceErrorResponse(error);}
   }
   if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
@@ -1844,15 +1885,20 @@ async function handleLearningLibrarySourceAdmin(request,env){
   if(!target)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);
   try{
     if(!(await visibleLibraryBookExists(env,auth.token,target)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404);
-    const source=await writeLibrarySource(env,{bookId:target,sourceInput:body?.source,actorUserId:auth.user.id});
-    return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source},200,{"Cache-Control":"private, no-store, max-age=0"});
+    const current=await encephalonVisibleMetadata(env,auth.token,target);
+    const headers=new Headers(request.headers);headers.set('Content-Type','application/json');headers.delete('Content-Length');
+    const mutation=new Request(request.url,{method:'PATCH',headers,body:JSON.stringify({...current,source:body?.source,expected_updated_at:body?.expected_updated_at||current.updated_at})});
+    const response=await handleLearningLibraryBookMutation(mutation,env,target,{waitUntil:promise=>promise.catch(()=>{})});
+    if(!response.ok)return response;
+    const source=await readCommittedEncephalonSource(env,target);
+    return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source:source?{configured:true,provider:source.provider,updated_at:source.updated_at,total_bytes:source.total_bytes}:{configured:false}},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleLearningLibraryContent(request,env,bookId,ctx){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
   try{
-    const source=await readLibrarySource(env,bookId);
+    const source=await readCommittedEncephalonSource(env,bookId);
     if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
     return await proxyLibraryPdf(request,source,env,{actorUserId:visible.user.id,waitUntil:promise=>ctx.waitUntil(promise)});
   }catch(error){return librarySourceErrorResponse(error);}
@@ -1866,7 +1912,7 @@ async function handleLearningLibraryWarm(request,env,bookId){
   const action=String(body?.action||"step").toLowerCase();
   if(!["step","touch","stop"].includes(action))return fail("INVALID_ARGUMENT","Aksi warming tidak valid.",400);
   try{
-    const source=await readLibrarySource(env,bookId);
+    const source=await readCommittedEncephalonSource(env,bookId);
     if(!source)return fail("LIBRARY_SOURCE_UNAVAILABLE","Sumber buku belum tersedia.",404);
     if(action==="stop"){
       await touchEphemeralLibrarySession(env,{actorUserId:visible.user.id,bookId,state:"closed"});
@@ -1882,9 +1928,9 @@ async function handleLearningLibraryWarm(request,env,bookId){
 }
 async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
   if(!["PATCH","DELETE"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan PATCH atau DELETE.",405);
-  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  const auth=await authorizeEncephalon(request,env,bookId,request.method==='DELETE'?'delete':'edit');if(auth.error)return auth.error;
   if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
-  let body,cover,provisional=null,cleanupKey=null;
+  let body,cover,provisional=null,cleanupKey=null,stagedRevision=null,needsCover=null;
   try{
     ({body,cover}=await readLibraryBookForm(request,readBoundedJson));
     if(!body||typeof body!=="object"||Array.isArray(body))return fail("INVALID_ARGUMENT","Perubahan tidak valid.",400);
@@ -1892,21 +1938,35 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
     if(action==="delete"&&cover)return fail("INVALID_ARGUMENT","Penghapusan tidak menerima sampul.",400);
     if(action==="delete"&&body.confirm_book_id!==bookId)return fail("INVALID_ARGUMENT","Konfirmasi buku tidak sesuai.",400);
     if(action==="edit")validateCatalogMetadata(body);
+    const current=await encephalonVisibleMetadata(env,auth.token,bookId);
+    if(current.updated_at!==body.expected_updated_at)return fail('LIBRARY_BOOK_CONFLICT','Buku telah berubah. Muat ulang sebelum menyimpan.',409);
+    if(body.remove_cover!=null&&typeof body.remove_cover!=="boolean")return fail("INVALID_ARGUMENT","Perubahan sampul tidak valid.",400);
+    if(cover&&body.remove_cover)return fail("INVALID_ARGUMENT","Pilih satu perubahan sampul.",400);
+    if(body.source!==undefined){
+      if(action!=='edit'||typeof body.source!=='string')return fail('INVALID_ARGUMENT','Sumber tidak valid.',400);
+      stagedRevision=crypto.randomUUID();
+      await writeLibrarySource(env,{bookId,sourceInput:body.source,actorUserId:auth.user.id,sourceRevision:stagedRevision});
+      needsCover=(await inspectLibraryAutoCover(env,{id:bookId,cover_version:current.cover_version},await librarySourceRevision(await readLibrarySource(env,bookId,stagedRevision)))).actionable;
+    }
     if(body.remove_cover!=null&&typeof body.remove_cover!=="boolean")return fail("INVALID_ARGUMENT","Perubahan sampul tidak valid.",400);
     if(cover&&body.remove_cover)return fail("INVALID_ARGUMENT","Pilih satu perubahan sampul.",400);
     let coverVersion=body.remove_cover?0:null;
     if(cover){
-      coverVersion=1+(crypto.getRandomValues(new Uint32Array(1))[0]%2147483646);
-      provisional={...cover,version:coverVersion};
-      await writeLibraryCover(env,bookId,provisional);
+      coverVersion=Number(current.cover_version)+1;
+      if(coverVersion>2147483647)throw Object.assign(Error('LIBRARY_BOOK_CONFLICT'),{code:'LIBRARY_BOOK_CONFLICT',status:409});
+      const candidate={...cover,version:coverVersion};
+      provisional=await writeLibraryCover(env,bookId,candidate);coverVersion=provisional.version;
     }
     // Queue before commit; cleanup checks canonical deletion before removing owned objects.
     if(action==="delete")cleanupKey=await queueLibraryBookCleanup(env,bookId);
-    const book=await mutateLibraryBook(env,{bookId,actorUserId:auth.user.id,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at});
+    if(cover)needsCover=false;else if(body.remove_cover)needsCover=true;
+    const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at,sourceRevision:stagedRevision,coverNeedsGeneration:needsCover});
+    if(coverVersion!==null&&current.cover_version>0&&coverVersion!==current.cover_version)for(const extension of ['avif','webp'])await deleteLibraryCoverForRollback(env,bookId,{version:current.cover_version,extension}).catch(()=>{});
     if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
     return json({ok:true,book},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
-    if(provisional)await deleteLibraryCoverForRollback(env,bookId,provisional).catch(()=>{});
+    if(stagedRevision)await cleanupUncommittedEncephalonSource(env,bookId,stagedRevision);
+    if(provisional&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,provisional).catch(()=>{});
     if(cleanupKey){
       if(Number(error?.status)<500)await env.ACMS_USER_ASSETS?.delete(cleanupKey).catch(()=>{});
       else ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
@@ -1917,6 +1977,7 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
 }
 
 async function handleLearningLibraryBooks(request,env){
+  if(request.method==='POST')return handleEncephalonContribution(request,env);
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
   try{
@@ -1926,7 +1987,7 @@ async function handleLearningLibraryBooks(request,env){
     if(!/^https:\/\/[^\s]+\/rest\/v1$/i.test(base))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
     const url=new URL(`${base}/av_library_books`);
     url.searchParams.set("status","eq.published");
-    url.searchParams.set("select","id,title,subtitle,author_text,edition,publisher,publication_year,description,status,cover_version,published_at,created_at,updated_at,av_library_book_labels(av_library_labels(id,name,active))");
+    url.searchParams.set("select","id,title,subtitle,author_text,edition,publisher,publication_year,description,status,cover_version,cover_needs_generation,published_at,created_at,updated_at,av_library_book_labels(av_library_labels(id,name,active))");
     url.searchParams.set("order","published_at.desc,id.asc");
     url.searchParams.set("limit","100");
     const rows=[];
@@ -1943,18 +2004,26 @@ async function handleLearningLibraryBooks(request,env){
     const books=rows.filter(row=>row?.status==="published"&&cleanLibraryBookId(row.id)).map(row=>({
       id:cleanLibraryBookId(row.id),title:String(row.title||"").slice(0,240),
       author_text:String(row.author_text||"").slice(0,300),edition:String(row.edition||"").slice(0,80),
-      description:String(row.description||"").slice(0,5000),cover_version:Number(row.cover_version)||0,
+      description:String(row.description||"").slice(0,5000),cover_version:Number(row.cover_version)||0,needs_auto_cover:row.cover_needs_generation===true||Number(row.cover_version)===0,
       subtitle:String(row.subtitle||"").slice(0,300),publisher:String(row.publisher||"").slice(0,240),publication_year:Number(row.publication_year)||null,
       labels:(row.av_library_book_labels||[]).map(mapping=>mapping?.av_library_labels).filter(label=>label?.active&&cleanLibraryBookId(label.id)).map(label=>({id:cleanLibraryBookId(label.id),name:String(label.name||"").slice(0,80)})),
       published_at:String(row.published_at||"").slice(0,40),created_at:String(row.created_at||row.published_at||"").slice(0,40),updated_at:String(row.updated_at||row.published_at||"").slice(0,40)
     }));
     let canManage=false;
     try{canManage=administratorHasPermission(await resolveAdministratorActor(env,auth.user),"learning.manage");}catch{}
-    return json({ok:true,books,can_manage:canManage},200,{"Cache-Control":"private, no-store, max-age=0"});
+    const permissions=await lookupEncephalonBookPermissions(env,{bookIds:books.map(book=>book.id),actorUserId:auth.user.id,isAdmin:canManage});
+    const byId=new Map(permissions.map(row=>[row.id,row]));
+    for(const book of books){Object.assign(book,byId.get(book.id)||{can_edit:false,can_delete:false,can_change_source:false});book.needs_auto_cover=book.can_edit&&book.needs_auto_cover;}
+    const labelsUrl=new URL(`${base}/av_library_labels`);labelsUrl.searchParams.set('select','id,name');labelsUrl.searchParams.set('active','eq.true');labelsUrl.searchParams.set('order','name.asc');labelsUrl.searchParams.set('limit','1000');
+    const labelsResponse=await fetch(labelsUrl,{headers:{Authorization:`Bearer ${bearerToken(request)}`,Accept:'application/json'},cache:'no-store'});
+    if(!labelsResponse.ok)return fail('LIBRARY_DATA_API_UNAVAILABLE','Label buku belum tersedia.',503);
+    const labels=(await labelsResponse.json()).filter(label=>cleanLibraryBookId(label?.id)).map(label=>({id:cleanLibraryBookId(label.id),name:String(label.name||'').slice(0,80)}));
+    return json({ok:true,books,labels,can_manage:canManage,can_add_drive_book:true,can_upload_pdf:canManage},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch{return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);}
 }
 
 async function handleLearningLibraryCover(request,env,bookId){
+  if(request.method==='POST')return handleEncephalonAutoCover(request,env,bookId);
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
   const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
   try{
@@ -1966,6 +2035,34 @@ async function handleLearningLibraryCover(request,env,bookId){
     const rows=await response.json();
     return await serveLibraryCover(request,env,Array.isArray(rows)?rows[0]:null);
   }catch(error){return librarySourceErrorResponse(error);}
+}
+async function handleEncephalonCoverJob(request,env,bookId){
+  if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);
+  const auth=await authorizeEncephalon(request,env,bookId,'cover');if(auth.error)return auth.error;
+  try{
+    const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId),revision=await librarySourceRevision(source);
+    const state=await inspectLibraryAutoCover(env,book,revision);
+    return json({ok:true,actionable:state.actionable,expected_updated_at:book.updated_at,cover_version:book.cover_version,source_revision:revision,page:1},200,{'Cache-Control':'private, no-store'});
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+async function handleEncephalonAutoCover(request,env,bookId){
+  const auth=await authorizeEncephalon(request,env,bookId,'cover');if(auth.error)return auth.error;
+  if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
+  let written=null;
+  try{
+    const {body,cover}=await readLibraryBookForm(request,readBoundedJson);
+    if(!cover||cover.contentType!=='image/webp'||body?.page!==1)return fail('LIBRARY_COVER_FORMAT_INVALID','Sampul otomatis harus WebP halaman pertama.',400);
+    const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId),revision=await librarySourceRevision(source);
+    if(book.updated_at!==body.expected_updated_at||book.cover_version!==body.expected_cover_version||!revision||revision!==body.source_revision)return fail('LIBRARY_BOOK_CONFLICT','Buku telah berubah. Muat ulang sebelum menyimpan.',409);
+    if(!(await inspectLibraryAutoCover(env,book,revision)).actionable)return fail('LIBRARY_COVER_PRESERVED','Sampul buku yang tersedia dipertahankan.',409);
+    const version=Number(book.cover_version)+1;
+    if(version>2147483647)return fail('LIBRARY_BOOK_CONFLICT','Versi sampul tidak tersedia.',409);
+    const generated={...cover,version,origin:'AUTO',sourceRevision:revision,page:1};
+    written=await writeLibraryCover(env,bookId,generated);
+    if(await librarySourceRevision(await readCommittedEncephalonSource(env,bookId))!==revision)throw Object.assign(Error('LIBRARY_BOOK_CONFLICT'),{code:'LIBRARY_BOOK_CONFLICT',status:409});
+    const updated=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'cover',coverVersion:written.version,expectedCoverVersion:book.cover_version,expectedUpdatedAt:book.updated_at});
+    return json({ok:true,book:updated},200,{'Cache-Control':'private, no-store'});
+  }catch(error){if(written&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,written).catch(()=>{});return directAdminLibraryErrorResponse(error);}
 }
 
 function learningTokenKey(tokenHash){return `__learning/tokens/${String(tokenHash||"")}.json`;}
@@ -4174,6 +4271,7 @@ export default {
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryBookMutation(request,env,bookId,ctx);}}
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover-job$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail('INVALID_ARGUMENT','ID buku tidak valid.',400);return handleEncephalonCoverJob(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId,ctx);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/warm$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryWarm(request,env,bookId);}}
@@ -4236,14 +4334,14 @@ export default {
     if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));return;}
     if(cron==="23 * * * *"){
       ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
-        const source=await readLibrarySource(env,session.book_id);
+        const source=await readCommittedEncephalonSource(env,session.book_id);
         return source?.provider==="r2_object"&&source.locator===session.object_key;
       }}));
       return;
     }
     ctx.waitUntil(purgeExpiredTemporaryMedia(env));
     ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
-      const source=await readLibrarySource(env,session.book_id);
+      const source=await readCommittedEncephalonSource(env,session.book_id);
       return source?.provider==="r2_object"&&source.locator===session.object_key;
     }}));
     ctx.waitUntil(runPaymentRetentionCleanup(env,{method:"AUTO_RETENTION_30D"}));

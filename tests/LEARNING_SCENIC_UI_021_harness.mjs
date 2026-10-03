@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const root = new URL('../', import.meta.url);
+const read = name => fs.readFileSync(new URL(name, root));
+const html = read('public/index.html').toString();
+const css = read('public/assets/arbor-learning-dashboard.css').toString();
+const image = read('public/assets/learning/learning-scenic-sakura-dawn.webp');
+let checks = 0;
+function check(value) { assert.ok(value); checks++; }
+check(!html.includes('id="learningWorkspaceBackButton"'));
+check(!html.includes('id="learningBackLabel"'));
+check(html.includes('arbor-learning-dashboard.css?v=learning-ui-021'));
+check(image.subarray(0, 4).toString() === 'RIFF' && image.subarray(8, 12).toString() === 'WEBP');
+check(image.length < 100_000);
+check(css.includes('learning-scenic-sakura-dawn.webp?v=learning-ui-021'));
+check(!css.includes('radial-gradient(circle at 91% 10%'));
+check(html.includes('id="learningCharacterButton"') && html.includes('data-learning-character="female"'));
+check(html.includes('learning-video-default-thumbnail.webp'));
+check(css.includes('.learning-rg-search-wrap:focus-within'));
+console.log(`UI-021 static contracts: ${checks} PASS, 0 FAIL (browser QA separate).`);

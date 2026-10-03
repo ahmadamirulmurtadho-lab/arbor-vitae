@@ -750,17 +750,25 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   position:relative;
   overflow:visible;
   color:#18394c;
-  background:
-    radial-gradient(circle at 88% 12%,rgba(255,214,226,.78) 0,rgba(255,214,226,0) 29%),
-    radial-gradient(circle at 11% 18%,rgba(194,244,234,.86) 0,rgba(194,244,234,0) 35%),
-    radial-gradient(circle at 62% 100%,rgba(229,220,252,.78) 0,rgba(229,220,252,0) 38%),
-    linear-gradient(116deg,#d9f5ef 0%,#ddecfb 43%,#e8e0fb 72%,#fae5e5 100%);
+  background-color:#e3edf6;
+  background-image:
+    linear-gradient(90deg,rgba(247,251,252,.82),rgba(247,251,252,.72)),
+    url("./learning/learning-scenic-sakura-dawn.webp?v=learning-ui-021");
+  background-size:cover;
+  background-position:center 62%;
+  background-repeat:no-repeat;
   border:1px solid rgba(255,255,255,.72);
   box-shadow:0 10px 28px rgba(78,112,139,.10);
 }
 #learningWorkspaceView .learning-rg-name-row h1,
 #learningWorkspaceView #learningProfileName{color:#18394c}
-#learningWorkspaceView #learningProfileMeta{color:#557287}
+#learningWorkspaceView #learningProfileMeta{color:#365568}
+#learningWorkspaceView .learning-rg-access-badge{
+  background:#e4f5ee;color:#145844;border-color:#9bc7b5;
+}
+#learningWorkspaceView .learning-rg-access-badge[data-kind="administrator"]{
+  background:#eee8fb;color:#49337b;border-color:#c9bae8;
+}
 #learningWorkspaceView .learning-rg-exit{
   color:#285e86;
   background:rgba(255,255,255,.42);
@@ -772,6 +780,11 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   background:rgba(255,255,255,.91);
   border:1px solid rgba(255,255,255,.82);
   box-shadow:0 5px 16px rgba(72,104,136,.09);
+}
+#learningWorkspaceView .learning-rg-search-wrap input::placeholder{color:#586872}
+#learningWorkspaceView .learning-rg-search-wrap:focus-within{
+  outline:3px solid #285e86;
+  outline-offset:2px;
 }
 
 #learningWorkspaceView .learning-character-picker{position:relative;flex:none;z-index:8}
@@ -865,11 +878,7 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
 
 @media (min-width:1024px){
   #learningWorkspaceView .learning-rg-hero{
-    background:
-      radial-gradient(circle at 91% 10%,rgba(255,214,226,.82) 0,rgba(255,214,226,0) 27%),
-      radial-gradient(circle at 10% 20%,rgba(190,245,233,.9) 0,rgba(190,245,233,0) 34%),
-      radial-gradient(circle at 62% 112%,rgba(226,216,252,.82) 0,rgba(226,216,252,0) 42%),
-      linear-gradient(116deg,#d8f5ee 0%,#dcecfb 45%,#e9e0fb 73%,#fae4e5 100%);
+    background-position:center 62%;
   }
   #learningWorkspaceView .learning-companion-orb{
     background:rgba(219,247,240,.72);

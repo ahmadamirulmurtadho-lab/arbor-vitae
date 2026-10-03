@@ -37,7 +37,7 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=learning-ui-020&amp;catalog=001&amp;upload=lb07" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07" rel="stylesheet"/>
 <link href="./assets/arbor-document-reader.css?v=document-reader-031b" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -318,7 +318,6 @@
         <small id="learningProfileMeta">Belajar · Memahami · Bertumbuh</small>
       </div>
     </div>
-    <button class="arbor-learning-back learning-rg-exit" id="learningWorkspaceBackButton" type="button" aria-label="Kembali ke pemilih layanan"><span aria-hidden="true">←</span><span id="learningBackLabel">Kembali</span></button>
   </div>
   <div class="learning-rg-search-wrap">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -367,7 +366,7 @@
 <dialog id="learningEncephalonAdminAddBookDialog" aria-labelledby="learningEncephalonAdminAddBookTitle">
   <form method="dialog" class="settings-actions"><button class="button" id="learningEncephalonAddBookCancelTop" type="submit">Tutup</button></form>
   <h3 id="learningEncephalonAdminAddBookTitle">Tambah Buku Encephalon</h3>
-  <p>Unggah PDF dan lengkapi identitas buku.</p>
+  <p>Tambahkan PDF melalui Google Drive dan lengkapi identitas buku.</p>
   <form id="learningEncephalonAddBookForm">
     <fieldset aria-label="Sumber PDF Encephalon">
       <legend>Sumber PDF</legend>
@@ -396,8 +395,9 @@
     <textarea id="learningEncephalonBookDescription" rows="3" maxlength="5000"></textarea>
     <label for="learningEncephalonBookCover">Sampul Buku (opsional)</label>
     <input id="learningEncephalonBookCover" type="file" accept="image/jpeg,image/png,image/avif,image/webp,.jpg,.jpeg,.png,.avif,.webp" aria-describedby="learningEncephalonBookCoverHelp"/>
-    <p class="field-help" id="learningEncephalonBookCoverHelp">JPG, PNG, WebP, atau AVIF. Maksimal 2 MiB.</p>
+    <p class="field-help" id="learningEncephalonBookCoverHelp">Halaman pertama digunakan otomatis sebagai sampul. Pilih gambar untuk menggantinya: JPG, PNG, WebP, atau AVIF, maksimal 2 MiB.</p>
     <label for="learningEncephalonBookLabels">Label (pisahkan dengan koma)<input id="learningEncephalonBookLabels" type="text" maxlength="1600"/></label>
+    <select class="hidden" id="learningEncephalonBookExistingLabels" multiple aria-label="Pilih label yang tersedia"></select>
     <div class="settings-actions"><button class="button primary" id="learningEncephalonBookSubmit" type="submit">Tambahkan Buku</button><button class="button hidden" id="learningEncephalonBookUploadCancel" type="button">Batalkan Upload</button></div>
   </form>
   <p class="field-help" id="learningEncephalonBookStatus" aria-live="polite">Buku baru akan langsung berstatus Published.</p>
@@ -447,6 +447,8 @@
     <div class="settings-form-grid"><label>Edisi<input name="edition" maxlength="80"/></label><label>Penerbit<input name="publisher" maxlength="240"/></label><label>Tahun terbit<input name="publication_year" type="number" min="1000" max="9999"/></label></div>
     <label>Deskripsi<textarea name="description" maxlength="5000" rows="4"></textarea></label>
     <label>Label (pisahkan dengan koma)<input name="labels" maxlength="1600"/></label>
+    <select class="hidden" name="existing_labels" multiple aria-label="Pilih label yang tersedia"></select>
+    <label>Ganti sumber Google Drive (opsional)<input name="source" type="url" maxlength="2048" autocomplete="off" placeholder="Link file PDF baru; kosongkan untuk mempertahankan sumber"/></label>
     <label>Ganti sampul<input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
     <label><input name="remove_cover" type="checkbox"/> Hapus sampul saat ini</label>
     <p class="field-help" role="status" id="learningEncephalonEditStatus"></p>
@@ -2655,9 +2657,10 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/arbor-library-catalog.js?v=desktop-library-001"></script>
+<script defer="" src="./assets/arbor-library-catalog.js?v=desktop-library-001&amp;ownership=022"></script>
+<script defer="" src="./assets/arbor-library-auto-cover.js?v=encephalon-auto-cover-023"></script>
 <link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=desktop-library-004"/>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=020&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=021&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001&amp;ownership=022&amp;cover=023"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
