@@ -1168,17 +1168,53 @@
     if(metricStatus)metricStatus.textContent=allowed?"Ruang Sinaps aktif":"Akses Ruang Sinaps";
     return allowed;
   }
-  function renderLearningCharacter(){
-    const host=el("learningCharacter");if(!host)return;
+  const LEARNING_CHARACTER_STORAGE_KEY="arbor_vitae_learning_character_v1";
+  const LEARNING_CHARACTER_ASSETS=Object.freeze({
+    male:"./assets/anime/learning/learning-character-male.webp?v=learning-ui-020",
+    female:"./assets/anime/learning/learning-character-female-hijab.webp?v=learning-ui-020"
+  });
+  function readLearningCharacterPreference(){
+    try{
+      const value=localStorage.getItem(LEARNING_CHARACTER_STORAGE_KEY);
+      return value==="male"||value==="female"?value:"";
+    }catch{return "";}
+  }
+  function defaultLearningCharacter(){
     const appearance=currentLauncherAppearance();
-    const character=appearance.background==="feminina"?"feminina":appearance.background==="masculina"?"masculina":appearance.anime;
-    if(character==="off"){host.replaceChildren();host.hidden=true;return;}
-    const src=launcherAnimeAsset(character);
-    if(host.firstElementChild?.getAttribute("src")===src){host.hidden=false;return;}
-    const image=document.createElement("img");
-    image.alt="";image.src=src;image.width=190;image.height=210;image.decoding="async";
-    image.addEventListener("error",()=>{host.hidden=true;},{once:true});
-    host.replaceChildren(image);host.hidden=false;
+    return appearance?.background==="feminina"||appearance?.anime==="feminina"?"female":"male";
+  }
+  function closeLearningCharacterMenu(){
+    const button=el("learningCharacterButton"),menu=el("learningCharacterMenu");
+    if(menu)menu.classList.add("hidden");
+    if(button)button.setAttribute("aria-expanded","false");
+  }
+  function renderLearningCharacter(){
+    const avatar=el("learningCharacterAvatar");if(!avatar)return;
+    const character=readLearningCharacterPreference()||defaultLearningCharacter();
+    const src=LEARNING_CHARACTER_ASSETS[character]||LEARNING_CHARACTER_ASSETS.male;
+    if(avatar.getAttribute("src")!==src)avatar.setAttribute("src",src);
+    avatar.dataset.learningCharacter=character;
+    all("[data-learning-character]",el("learningCharacterMenu")||document).forEach(option=>{
+      option.setAttribute("aria-checked",String(option.dataset.learningCharacter===character));
+    });
+  }
+  function setLearningCharacter(character,{persist=true}={}){
+    const next=character==="female"?"female":"male";
+    if(persist){try{localStorage.setItem(LEARNING_CHARACTER_STORAGE_KEY,next);}catch{}}
+    renderLearningCharacter();
+    closeLearningCharacterMenu();
+    return next;
+  }
+  function toggleLearningCharacterMenu(){
+    const button=el("learningCharacterButton"),menu=el("learningCharacterMenu");if(!button||!menu)return;
+    const opening=menu.classList.contains("hidden");
+    menu.classList.toggle("hidden",!opening);
+    button.setAttribute("aria-expanded",String(opening));
+    if(opening){
+      renderLearningCharacter();
+      const selected=menu.querySelector('[aria-checked="true"]')||menu.querySelector("[data-learning-character]");
+      selected?.focus({preventScroll:true});
+    }
   }
   function writeLearningSectionHistory(section,mode="replace"){
     const current=readArborNavigation();if(current?.screen!=="learning")return;
@@ -3050,6 +3086,10 @@
     el("learningEncephalonAddBookForm")?.addEventListener("submit",event=>{void submitEncephalonAdminBook(event);});
     el("learningCompanionFeatureButton")?.addEventListener("click",()=>{void openLearningCompanion();});
     el("learningBottomCompanion")?.addEventListener("click",()=>{void openLearningCompanion();});
+    el("learningCharacterButton")?.addEventListener("click",event=>{event.stopPropagation();toggleLearningCharacterMenu();});
+    all("[data-learning-character]",el("learningCharacterMenu")||document).forEach(option=>option.addEventListener("click",()=>{setLearningCharacter(option.dataset.learningCharacter);}));
+    document.addEventListener("click",event=>{const picker=el("learningCharacterButton")?.closest(".learning-character-picker");if(picker&&!picker.contains(event.target))closeLearningCharacterMenu();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!el("learningCharacterMenu")?.classList.contains("hidden")){closeLearningCharacterMenu();el("learningCharacterButton")?.focus({preventScroll:true});}});
     el("learningBottomActivation")?.addEventListener("click",openLearningActivationShortcut);
     el("learningOpenAdministratorButton")?.addEventListener("click",()=>{void openLearningAdministrator();});
     el("learningFocusBlockSettingsButton")?.addEventListener("click",()=>{setLearningSection("home");requestAnimationFrame(()=>el("learningBlockSelect")?.focus({preventScroll:false}));});
