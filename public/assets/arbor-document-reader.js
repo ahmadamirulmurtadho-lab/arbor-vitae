@@ -2115,6 +2115,7 @@ async function download(){
 function initMobileToolbar(){
   const reader=el('learningDocumentReader'),toolbar=reader.querySelector('.learning-document-toolbar');
   const actions=reader.querySelector('.learning-document-reader-header-actions');
+  if(!toolbar||!actions)return;
   const menu=document.createElement('details');menu.className='av-reader-mobile-menu';
   menu.innerHTML='<summary aria-label="Pilihan buku">⋮</summary><div class="av-reader-mobile-menu-content"></div>';
   actions.append(menu);
