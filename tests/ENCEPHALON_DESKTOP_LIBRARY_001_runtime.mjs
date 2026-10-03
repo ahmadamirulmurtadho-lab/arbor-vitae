@@ -8,6 +8,16 @@ import {cleanupDeletedLibraryBooks,queueLibraryBookCleanup} from '../worker/lear
 import {neonConfig} from '@neondatabase/serverless';
 
 const catalog=readFileSync(new URL('../public/assets/arbor-library-catalog.js',import.meta.url),'utf8');
+const dashboardCss=readFileSync(new URL('../public/assets/arbor-learning-dashboard.css',import.meta.url),'utf8');
+assert.match(dashboardCss,/ENCEPHALON-CLEAN-SENJA-001/);
+assert.match(dashboardCss,/#learningWorkspaceView\[data-learning-section="encephalon"\] \.learning-rg-hero\{display:none!important\}/);
+assert.match(dashboardCss,/\.encephalon-library-header>div\{display:none!important\}/);
+assert.match(dashboardCss,/\.learning-bottom-nav::after/);
+assert.match(dashboardCss,/data:image\/webp;base64,/);
+assert.match(dashboardCss,/@media \(min-width:1024px\)/);
+assert.doesNotMatch(dashboardCss,/#learningWorkspaceView \.learning-rg-hero\{display:none!important\}/);
+console.log('PASS Encephalon-only header removal and desktop Anime Senja sidebar treatment');
+
 const catalogCss=readFileSync(new URL('../public/assets/arbor-library-catalog.css',import.meta.url),'utf8');
 const libraryHtml=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const libraryAnime=readFileSync(new URL('../public/assets/anime/encephalon/library-anime-senja-sidebar.webp',import.meta.url));
