@@ -16,5 +16,15 @@ try{for(const width of [360,390,1024,1440]){
  await page.screenshot({path:path.join(root,'qa-local/catalog-normalized-'+width+'.png'),fullPage:true});
  await page.evaluate(()=>{window.refreshFixture={userId:'fixture',canManage:false,open:()=>{},books:[{id:'refresh',title:'Cover update',cover_version:0,labels:[]}]};ArborLibraryCatalog.render(refreshFixture);window.beforeCover=document.querySelector('.library-book-card');window.beforeHeight=beforeCover.getBoundingClientRect().height;ArborLibraryCatalog.render({...refreshFixture,books:[{...refreshFixture.books[0],cover_version:1,updated_at:'new'}]});});check(await page.evaluate(()=>beforeCover===document.querySelector('.library-book-card')),true);check(await page.evaluate(()=>beforeHeight===document.querySelector('.library-book-card').getBoundingClientRect().height),true);
  await page.close();}
- console.log(JSON.stringify({passed,failed:0,viewports:[360,390,1024,1440],limitations:'Standalone catalog DOM with actual catalog CSS, synthetic records; full application regression separate.'}));
+ const repairPage=await browser.newPage({viewport:{width:1024,height:768}});await repairPage.goto('http://127.0.0.1:'+server.address().port);await repairPage.waitForFunction(()=>window.ArborLibraryCatalog);
+ await repairPage.evaluate(()=>{window.missingCoverEvents=[];addEventListener('arbor-library-cover-missing',event=>missingCoverEvents.push(event.detail));});
+ await repairPage.evaluate(()=>ArborLibraryCatalog.render({userId:'owner',canManage:false,open:()=>{},coverRequest:async()=>{throw Object.assign(Error('missing'),{status:404});},books:[{id:'repair',title:'Repair cover',cover_version:7,can_edit:true,labels:[]}]}));
+ await repairPage.waitForFunction(()=>window.missingCoverEvents.length===1);
+ check(await repairPage.evaluate(()=>missingCoverEvents),[{bookId:'repair',coverVersion:7}]);
+ await repairPage.evaluate(()=>ArborLibraryCatalog.render({userId:'owner',canManage:false,open:()=>{},coverRequest:async()=>{throw Object.assign(Error('missing'),{status:404});},books:[{id:'repair',title:'Repair cover',cover_version:7,can_edit:true,labels:[]}]}));
+ await repairPage.waitForTimeout(300);check(await repairPage.evaluate(()=>missingCoverEvents.length),1);
+ await repairPage.evaluate(()=>ArborLibraryCatalog.render({userId:'viewer',canManage:false,open:()=>{},coverRequest:async()=>{throw Object.assign(Error('missing'),{status:404});},books:[{id:'viewer-book',title:'Viewer cover',cover_version:2,can_edit:false,labels:[]}]}));
+ await repairPage.waitForTimeout(300);check(await repairPage.evaluate(()=>missingCoverEvents.length),1);
+ await repairPage.close();
+ console.log(JSON.stringify({passed,failed:0,viewports:[360,390,1024,1440],coverRepair:'404 emits one owner/admin repair event per bookId:coverVersion; unauthorized viewer emits none.',limitations:'Standalone catalog DOM with actual catalog CSS, synthetic records; full application regression separate.'}));
 }finally{await browser.close();server.close();}})().catch(error=>{console.error(error);server.close();process.exitCode=1;});
