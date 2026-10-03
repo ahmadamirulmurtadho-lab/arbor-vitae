@@ -3489,8 +3489,8 @@
           credentials:"same-origin",cache:"no-store",signal:controller.signal
         });
         if(response.status!==206){
-          const data=await response.json().catch(()=>null);
-          throw Object.assign(new Error("OFFLINE_RANGE_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"OFFLINE_RANGE_UNAVAILABLE").slice(0,80)});
+          try{await response.body?.cancel?.();}catch{}
+          throw Object.assign(new Error("OFFLINE_RANGE_UNAVAILABLE"),{status:response.status,code:"OFFLINE_RANGE_UNAVAILABLE"});
         }
         const range=String(response.headers.get("Content-Range")||"");
         const match=range.match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
