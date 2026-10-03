@@ -98,9 +98,9 @@ try{
     "Content-Type":"application/pdf","Content-Range":`bytes 0-65535/${totalBytes}`,"Accept-Ranges":"bytes"
   }});
   const uncachedRequest=new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:"bytes=65536-131071"}});
-  await assert.rejects(proxyLibraryPdf(uncachedRequest,source,env,{actorUserId:actorA}),error=>error?.code==="LIBRARY_SOURCE_UPSTREAM_FAILED");
+  await assert.rejects(proxyLibraryPdf(uncachedRequest,source,env,{actorUserId:actorA}),error=>error?.code==="LIBRARY_RANGE_INVALID"&&error?.status===502);
   globalThis.fetch=mockedDriveFetch;
-  console.log("PASS ARCH-LB08 malformed oversized origin bodies are stopped at the 16 MiB Worker memory boundary");
+  console.log("PASS ARCH-LB08 malformed origin ranges fail before an oversized body can enter the Worker buffer");
 
   const firstKey=keys[0],firstObject=bucket.objects.get(firstKey);
   firstObject.customMetadata.expires_at=new Date(Date.now()-1000).toISOString();
