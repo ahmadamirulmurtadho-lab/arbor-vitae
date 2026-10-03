@@ -21,7 +21,7 @@ import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLib
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover } from "./learning-library-cover.js";
-import {librarySourceRevision,deleteStagedLibrarySource} from './learning-library-source.js';
+import {librarySourceRevision,deleteStagedLibrarySource,validateLibrarySourceInput} from './learning-library-source.js';
 import {resolveEncephalonCapabilities,lookupEncephalonBookPermissions,requireEncephalonBookPermission,mutateEncephalonBook,lookupEncephalonSourceRevision} from './learning-library-ownership.js';
 import {queueLibraryBookCleanup,cleanupDeletedLibraryBooks} from "./learning-library-catalog-admin.js";
 import { startR2LibraryUpload, statusR2LibraryUpload, uploadR2LibraryPart, completeR2LibraryUpload, takeReadyR2LibraryUpload, releaseReadyR2LibraryUploadSession, abortR2LibraryUpload, cleanupStaleR2LibraryUploads, deleteR2LibraryObjectForRollback, LEARNING_LIBRARY_R2_UPLOAD_WORK_PACKAGE } from "./learning-library-r2-upload.js";
@@ -2044,6 +2044,29 @@ async function handleEncephalonCoverJob(request,env,bookId){
     const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId),revision=await librarySourceRevision(source);
     const state=await inspectLibraryAutoCover(env,book,revision);
     return json({ok:true,actionable:state.actionable,expected_updated_at:book.updated_at,cover_version:book.cover_version,source_revision:revision,page:1},200,{'Cache-Control':'private, no-store'});
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+async function handleEncephalonCoverPreview(request,env,previewId=null){
+  const auth=await authorizeEncephalon(request,env);if(auth.error)return auth.error;
+  if(!auth.capability.canAddDriveBook)return fail('LIBRARY_FORBIDDEN','Akses tambah buku diperlukan.',403);
+  if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
+  const key=`__learning/library/cover-previews/${auth.user.id}.json`;
+  try{
+    if(request.method==='POST'&&!previewId){
+      const body=await readBoundedJson(request),validated=await validateLibrarySourceInput(body?.source),id=crypto.randomUUID();
+      await env.ACMS_USER_ASSETS.put(key,JSON.stringify({id,expires:Date.now()+15*60*1000,source:{book_id:id,provider:'google_drive',locator:validated.file_id,total_bytes:validated.total_bytes}}),{httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+      return json({ok:true,preview_id:id,totalBytes:validated.total_bytes},200,{'Cache-Control':'private, no-store'});
+    }
+    const record=JSON.parse(await (await env.ACMS_USER_ASSETS.get(key))?.text()||'null');
+    if(!record||record.id!==previewId)return fail('LIBRARY_PREVIEW_EXPIRED','Preview sudah kedaluwarsa. Coba lagi.',404);
+    if(record.expires<=Date.now()){await env.ACMS_USER_ASSETS.delete(key);return fail('LIBRARY_PREVIEW_EXPIRED','Preview sudah kedaluwarsa. Coba lagi.',404);}
+    if(request.method==='DELETE'){await env.ACMS_USER_ASSETS.delete(key);return json({ok:true});}
+    if(!['HEAD','GET'].includes(request.method))return fail('METHOD_NOT_ALLOWED','Metode tidak tersedia.',405);
+    if(request.method==='GET'){
+      const match=(request.headers.get('Range')||'').match(/^bytes=(\d+)-(\d+)$/),start=Number(match?.[1]),end=Number(match?.[2]);
+      if(!match||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>=record.source.total_bytes||end-start+1>16*1024*1024)return fail('LIBRARY_RANGE_INVALID','Gunakan byte range yang dibatasi.',416);
+    }
+    return await proxyLibraryPdf(request,record.source,env);
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleEncephalonAutoCover(request,env,bookId){
@@ -4270,6 +4293,8 @@ export default {
     if (url.pathname === "/api/learning/library/admin-upload/complete") return handleLearningLibraryR2Upload(request,env,"complete");
     if (url.pathname === "/api/learning/library/admin-upload/abort") return handleLearningLibraryR2Upload(request,env,"abort");
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
+    if (url.pathname === "/api/learning/library/cover-preview") return handleEncephalonCoverPreview(request,env);
+    {const match=url.pathname.match(/^\/api\/learning\/library\/cover-preview\/([0-9a-f-]{36})$/i);if(match){const id=cleanLibraryBookId(match[1]);if(!id)return fail('INVALID_ARGUMENT','ID preview tidak valid.',400);return handleEncephalonCoverPreview(request,env,id);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryBookMutation(request,env,bookId,ctx);}}
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover-job$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail('INVALID_ARGUMENT','ID buku tidak valid.',400);return handleEncephalonCoverJob(request,env,bookId);}}
