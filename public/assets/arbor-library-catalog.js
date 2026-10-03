@@ -1,11 +1,11 @@
 (()=>{
 'use strict';
-const VERSION='arbor-library-catalog-033';
+const VERSION='arbor-library-catalog-036';
 const el=id=>document.getElementById(id);
 const labels=book=>Array.isArray(book.labels)?book.labels:[];
 const fold=value=>String(value||'').toLocaleLowerCase('id');
 let options={},userId='',selected=new Set(),category='',offlineOnly=false,sort='az',editing=null,deleting=null;
-let offlineStates=new Map(),coverCache=new Map(),coverObserver=null,renderSerial=0,returnState=null;
+let offlineStates=new Map(),coverCache=new Map(),coverObserver=null,renderSerial=0,returnState=null,missingCoverEvents=new Set();
 
 function selectBooks(books,{query='',category='',selected=[],offlineOnly=false,sort='az',offlineStates=new Map()}={}){
   const normalized=fold(query).trim();
@@ -55,7 +55,16 @@ async function loadCover(book,cover){
     if(actor!==userId||!cover.isConnected||cover.dataset.coverKey!==key)return;
     const image=node('img');image.alt='';image.width=600;image.height=900;image.decoding='async';
     image.addEventListener('error',()=>image.remove(),{once:true});image.src=url;cover.appendChild(image);
-  }catch{coverCache.delete(key);}
+  }catch(error){
+    coverCache.delete(key);
+    if(error?.status===404&&(options.canManage||book.can_edit===true)&&book.cover_version){
+      const repairKey=book.id+':'+book.cover_version;
+      if(!missingCoverEvents.has(repairKey)){
+        missingCoverEvents.add(repairKey);
+        window.dispatchEvent(new CustomEvent('arbor-library-cover-missing',{detail:{bookId:book.id,coverVersion:book.cover_version}}));
+      }
+    }
+  }
 }
 
 function offlineText(status){
@@ -190,7 +199,7 @@ function render(next){
   if(userId!==next.userId){
     el('learningEncephalonInfoDialog')?.close();
     for(const promise of coverCache.values())void promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
-    coverCache.clear();offlineStates.clear();selected.clear();category='';offlineOnly=false;sort='az';
+    coverCache.clear();offlineStates.clear();missingCoverEvents.clear();selected.clear();category='';offlineOnly=false;sort='az';
     if(el('learningEncephalonSearchInput'))el('learningEncephalonSearchInput').value='';
     if(el('learningEncephalonSort'))el('learningEncephalonSort').value='az';
     if(el('learningEncephalonOfflineOnly'))el('learningEncephalonOfflineOnly').checked=false;
