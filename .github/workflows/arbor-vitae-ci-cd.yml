@@ -282,9 +282,11 @@ jobs:
           grep -q 'library-anime-senja-sidebar.webp' /tmp/arbor-library-catalog-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/anime/encephalon/library-anime-senja-sidebar.webp?smoke=${GITHUB_SHA}" -o /tmp/arbor-library-anime-senja.webp
           test "$(wc -c < /tmp/arbor-library-anime-senja.webp)" -gt 10000
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018" -o /tmp/arbor-learning-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}assets/arbor-learning-dashboard.css?v=1.3.0-companion-ami-document-018&smoke=${GITHUB_SHA}" -o /tmp/arbor-learning-live.css
           grep -q '#learningWorkspaceView' /tmp/arbor-learning-live.css
           grep -q '.learning-bottom-nav' /tmp/arbor-learning-live.css
+          grep -q 'ENCEPHALON-CLEAN-SENJA-001' /tmp/arbor-learning-live.css
+          grep -q 'data:image/webp;base64' /tmp/arbor-learning-live.css
           curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-document-reader.css?v=document-reader-031b" -o /tmp/arbor-document-reader-live.css
           grep -q '.learning-document-reader' /tmp/arbor-document-reader-live.css
           grep -q 'learning-document-search-highlight-mark' /tmp/arbor-document-reader-live.css
