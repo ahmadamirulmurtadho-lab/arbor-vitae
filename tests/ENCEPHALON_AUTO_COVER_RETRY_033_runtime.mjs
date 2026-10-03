@@ -15,7 +15,7 @@ const range=async()=>({bytes:new Uint8Array(1),totalBytes:100000});
 const request=async(_url,options)=>{requests++;if(options){writes++;return {};}return {actionable:true,expected_updated_at:'1',cover_version:0,source_revision:'opaque'};};
 const update=(books=[book],overrides={})=>api.update({userId:'fixture',books,request,contentInfo,range,...overrides});
 let passed=0;const check=(actual,expected)=>{assert.equal(actual,expected);passed++;};
-const intervals=[];check(qa.addedUniqueBytes(intervals,0,100),100);qa.insertInterval(intervals,0,100);check(qa.addedUniqueBytes(intervals,50,150),50);qa.insertInterval(intervals,50,150);check(qa.addedUniqueBytes(intervals,25,125),0);check(intervals.length,1);check(intervals[0][0],0);check(intervals[0][1],150);assert.match(source,/wireBytes\+expected>MAX_RANGE_BYTES/);passed++;assert.match(source,/PDFDataRangeTransport\(totalBytes,initialData,true\)/);passed++;assert.doesNotMatch(source,/transport\.transportReady\(\)/);passed++;
+const intervals=[];check(qa.addedUniqueBytes(intervals,0,100),100);qa.insertInterval(intervals,0,100);check(qa.addedUniqueBytes(intervals,50,150),50);qa.insertInterval(intervals,50,150);check(qa.addedUniqueBytes(intervals,25,125),0);check(intervals.length,1);check(intervals[0][0],0);check(intervals[0][1],150);assert.match(source,/wireBytes\+expected>MAX_RANGE_BYTES/);passed++;assert.match(source,/PDFDataRangeTransport\(totalBytes,initialData,true\)/);passed++;assert.doesNotMatch(source,/transport\.transportReady\(\)/);passed++;assert.match(source,/const STALL_TIMEOUT_MS=135000/);passed++;assert.match(source,/const HARD_TIMEOUT_MS=10\*60\*1000/);passed++;
 
 update();
 for(let i=0;i<3;i++){await qa.drain();now+=30000;}
