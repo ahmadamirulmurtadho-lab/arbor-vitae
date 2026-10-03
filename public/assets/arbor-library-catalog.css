@@ -172,7 +172,18 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     margin:-1px!important;
     overflow:hidden!important;
     clip-path:inset(50%)!important;
-    white-space:nowrap!important;
+    white-space:normal!important;
+  }
+  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header>div :is(h2,p){
+    width:1px!important;
+    max-width:1px!important;
+    height:1px!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    font-size:0!important;
+    line-height:0!important;
+    white-space:normal!important;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel #learningEncephalonAdminAddBookButton{
     margin-left:auto;
