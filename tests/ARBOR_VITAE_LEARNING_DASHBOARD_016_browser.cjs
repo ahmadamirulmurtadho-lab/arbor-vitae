@@ -141,6 +141,44 @@ const records=[];
       const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
       assert.equal(columns,width<600?3:5);
       record('medical block selector changes subject data; search filters active block; bottom navigation present');
+      const approvedLearningUi=await page.evaluate(async()=>{
+        const avatar=document.getElementById('learningCharacterAvatar');
+        const thumbnail=document.querySelector('.learning-rg-recommendation-thumbnail');
+        const topEncephalon=[...document.querySelectorAll('#learningMenuEncephalon svg path')].map(n=>n.getAttribute('d')).join('|');
+        const cardEncephalon=[...document.querySelectorAll('.arbor-learning-nav-card[data-learning-section="encephalon"] svg path')].map(n=>n.getAttribute('d')).join('|');
+        const sidebarCompanion=[...document.querySelectorAll('#learningBottomCompanion svg path')].map(n=>n.getAttribute('d')).join('|');
+        const cardCompanion=[...document.querySelectorAll('#learningCompanionFeatureButton svg path')].map(n=>n.getAttribute('d')).join('|');
+        await Promise.all([avatar,thumbnail].filter(Boolean).map(node=>node.complete&&node.naturalWidth?Promise.resolve():node.decode()));
+        return {
+          avatarSrc:avatar?.getAttribute('src')||'',
+          avatarDecoded:Boolean(avatar?.naturalWidth&&avatar?.naturalHeight),
+          thumbnailSrc:thumbnail?.getAttribute('src')||'',
+          thumbnailDecoded:Boolean(thumbnail?.naturalWidth&&thumbnail?.naturalHeight),
+          topEncephalon,cardEncephalon,sidebarCompanion,cardCompanion,
+          heroBackground:getComputedStyle(document.querySelector('.learning-rg-hero')).backgroundImage,
+          heroTitleColor:getComputedStyle(document.getElementById('learningWorkspaceTitle')).color,
+          companionBackground:getComputedStyle(document.querySelector('#learningBottomCompanion .learning-companion-orb')).backgroundColor
+        };
+      });
+      assert.match(approvedLearningUi.avatarSrc,/learning-character-(male|female-hijab)\.webp/);
+      assert.equal(approvedLearningUi.avatarDecoded,true,'approved Learning character WebP must decode');
+      assert.match(approvedLearningUi.thumbnailSrc,/learning-video-default-thumbnail\.webp/);
+      assert.equal(approvedLearningUi.thumbnailDecoded,true,'permanent recommendation thumbnail WebP must decode');
+      assert.equal(approvedLearningUi.topEncephalon,approvedLearningUi.cardEncephalon,'top and card Encephalon icons must match');
+      assert.equal(approvedLearningUi.sidebarCompanion,approvedLearningUi.cardCompanion,'sidebar and card Companion icons must match');
+      assert.match(approvedLearningUi.heroBackground,/gradient/,'Learning hero must use calm pastel gradients');
+      assert.notEqual(approvedLearningUi.heroTitleColor,'rgb(255, 255, 255)','pastel header title should use readable dark ink');
+      if(width>=1024)assert.match(approvedLearningUi.companionBackground,/rgba\(/,'desktop Companion sidebar icon should use the lighter translucent treatment');
+      await page.locator('#learningCharacterButton').click();
+      assert.equal(await page.locator('#learningCharacterMenu').isVisible(),true);
+      await page.locator('[data-learning-character="female"]').click();
+      assert.match(await page.locator('#learningCharacterAvatar').getAttribute('src'),/learning-character-female-hijab\.webp/);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('arbor_vitae_learning_character_v1')),'female');
+      await page.locator('#learningCharacterButton').click();
+      await page.locator('[data-learning-character="male"]').click();
+      assert.match(await page.locator('#learningCharacterAvatar').getAttribute('src'),/learning-character-male\.webp/);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('arbor_vitae_learning_character_v1')),'male');
+      record('approved pastel header, WebP character picker, permanent thumbnail and icon consistency');
       const homeShell=await page.evaluate(async()=>{
         const nav=document.querySelector('#learningWorkspaceView .learning-bottom-nav');
         const hero=document.querySelector('#learningWorkspaceView .learning-rg-hero');
