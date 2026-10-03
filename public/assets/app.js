@@ -735,10 +735,20 @@
     const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(!parts.length)return "AV";
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
+  function updateEncephalonAutoCover(){
+    window.ArborLibraryAutoCover?.update({books:state.libraryBooks,userId:state.user?.id||"",admin:state.libraryCanManage===true,request:accessControlRequest,read:requestLearningLibraryDocument,contentInfo:requestLearningLibraryContentInfo,range:requestLearningLibraryOfflineRange,reload:loadEncephalonBooks});
+  }
   function renderEncephalonLibraryShell(){
     window.ArborLibraryCatalog?.render({books:state.libraryBooks,labels:state.libraryLabels||[],error:state.libraryBooksError,userId:state.user?.id||"",canManage:state.libraryCanManage===true,request:accessControlRequest,coverRequest:requestLearningLibraryCover,reload:loadEncephalonBooks,open:openEncephalonBook});
-    window.ArborLibraryAutoCover?.update({books:state.libraryBooks,userId:state.user?.id||"",admin:state.libraryCanManage===true,request:accessControlRequest,read:requestLearningLibraryDocument,reload:loadEncephalonBooks});
+    updateEncephalonAutoCover();
   }
+  window.addEventListener("arbor-library-cover-missing",event=>{
+    const detail=event?.detail||{},book=(state.libraryBooks||[]).find(item=>item.id===detail.bookId);
+    if(!state.user?.id||!book||!(state.libraryCanManage===true||book.can_edit===true))return;
+    if(String(book.cover_version||0)!==String(detail.coverVersion||0))return;
+    if(book.needs_auto_cover!==true)book.needs_auto_cover=true;
+    updateEncephalonAutoCover();
+  });
   let libraryLoadSerial=0;
   async function loadEncephalonBooks(expectedBookId=""){
     const serial=++libraryLoadSerial;
@@ -3431,9 +3441,10 @@
     return Number(response?.headers?.get?.("Content-Length")||0)||0;
   }
 
-  async function requestLearningLibraryContentInfo(bookId){
+  async function requestLearningLibraryContentInfo(bookId,{signal=null}={}){
     return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_INFO_TIMEOUT_MS);
+      const controller=new AbortController(),relayAbort=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_INFO_TIMEOUT_MS);
+      if(signal?.aborted)controller.abort();else signal?.addEventListener?.("abort",relayAbort,{once:true});
       let response;
       try{
         response=await fetch(url,{
@@ -3453,8 +3464,12 @@
         });
       }catch(error){
         if(error?.code)throw error;
+        if(error?.name==="AbortError"&&signal?.aborted)throw error;
         throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});
-      }finally{clearTimeout(timer);}
+      }finally{
+        clearTimeout(timer);
+        signal?.removeEventListener?.("abort",relayAbort);
+      }
     });
   }
 
