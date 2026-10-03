@@ -8,6 +8,9 @@ import {cleanupDeletedLibraryBooks,queueLibraryBookCleanup} from '../worker/lear
 import {neonConfig} from '@neondatabase/serverless';
 
 const catalog=readFileSync(new URL('../public/assets/arbor-library-catalog.js',import.meta.url),'utf8');
+const catalogCss=readFileSync(new URL('../public/assets/arbor-library-catalog.css',import.meta.url),'utf8');
+const libraryHtml=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const libraryAnime=readFileSync(new URL('../public/assets/anime/encephalon/library-anime-senja-sidebar.webp',import.meta.url));
 const context=vm.createContext({window:{addEventListener(){}},document:{addEventListener(){}},Map,Set,Array,String,Object});
 vm.runInContext(catalog,context);
 const select=context.window.ArborLibraryCatalog.selectBooks;
@@ -30,6 +33,14 @@ assert.equal(ids(select(books,{sort:'author'})),'b,c,a');
 assert.equal(ids(select(books,{offlineOnly:true,offlineStates:new Map([['b',{completed:true}]])})),'b');
 assert.equal(select(books,{query:'missing'}).length,0);
 assert.doesNotMatch(catalog,/selectedBlock|learningBlockId/);
+assert.match(libraryHtml,/arbor-library-catalog\.css\?v=desktop-library-002/);
+assert.match(catalogCss,/ENCEPHALON-DESKTOP-CLEAN-002/);
+assert.match(catalogCss,/data-learning-section="encephalon"\] \.learning-rg-hero/);
+assert.match(catalogCss,/display:none!important/);
+assert.match(catalogCss,/library-anime-senja-sidebar\.webp/);
+assert.match(catalogCss,/min-height:calc\(100dvh - 36px\)/);
+assert.ok(libraryAnime.length>10000,'approved anime senja sidebar asset must be a real optimized image');
+console.log('PASS clean desktop Encephalon shell hides the Learning hero and uses the approved anime senja sidebar asset');
 console.log('PASS title/author/labels search, combined filters, all stable sorts, offline filter and empty results');
 
 for(const draft of [{title:'x'.repeat(241)},{publisher:42},{labels:['']},{labels:Array(21).fill('a')},{labels:[{}]},{publication_year:999},{publication_year:'2026'}])assert.throws(()=>validateCatalogMetadata(draft),{status:400});
