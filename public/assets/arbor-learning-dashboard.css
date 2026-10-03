@@ -757,7 +757,7 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
     padding-top:0!important;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header{
-    min-height:44px;
+    min-height:0;
     margin:0 0 8px;
     padding:0;
     border:0;
@@ -805,5 +805,12 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   }
   #learningWorkspaceView[data-learning-section="encephalon"] .learning-bottom-nav::after{
     height:140px;
+  }
+}
+
+@media (min-width:1024px){
+  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header:has(#learningEncephalonAdminAddBookButton.hidden){
+    display:none!important;
+    margin:0!important;
   }
 }
