@@ -165,15 +165,17 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     justify-content:flex-end;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header>div{
-    display:none!important;
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    padding:0!important;
+    margin:-1px!important;
+    overflow:hidden!important;
+    clip-path:inset(50%)!important;
+    white-space:nowrap!important;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel #learningEncephalonAdminAddBookButton{
     margin-left:auto;
-  }
-  #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-header:has(#learningEncephalonAdminAddBookButton.hidden){
-    display:none!important;
-    margin:0!important;
-    padding:0!important;
   }
   #learningWorkspaceView[data-learning-section="encephalon"] #learningEncephalonPanel .encephalon-library-toolbar{
     margin-top:0;
