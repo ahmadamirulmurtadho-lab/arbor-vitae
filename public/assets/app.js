@@ -3437,17 +3437,16 @@
       let response;
       try{
         response=await fetch(url,{
-          headers:{...httpHeaders,Accept:"application/pdf",Range:"bytes=0-0"},
+          method:"HEAD",
+          headers:{...httpHeaders,Accept:"application/pdf"},
           credentials:"same-origin",
           cache:"no-store",
           signal:controller.signal
         });
-        if(!response.ok&&response.status!==206){
-          const data=await response.json().catch(()=>null);
-          throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:String(data?.error?.code||data?.code||"LIBRARY_CONTENT_UNAVAILABLE").slice(0,80)});
+        if(!response.ok){
+          throw Object.assign(new Error("LIBRARY_CONTENT_UNAVAILABLE"),{status:response.status,code:"LIBRARY_CONTENT_UNAVAILABLE"});
         }
         const totalBytes=learningLibraryResponseTotalBytes(response);
-        try{await response.body?.cancel?.();}catch{}
         return Object.freeze({
           totalBytes,
           fullBufferAllowed:totalBytes>0&&totalBytes<=LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES
