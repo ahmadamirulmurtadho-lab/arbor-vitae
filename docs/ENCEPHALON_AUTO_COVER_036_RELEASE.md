@@ -17,7 +17,7 @@ Scoped repair of Encephalon first-page automatic cover generation for large PDF 
 ## Change
 
 - Use PDF.js `PDFDataRangeTransport` with the existing authenticated canonical HEAD and exact-Range callbacks.
-- Mark the initial 256 KiB data as `progressiveDone=true`: auto-cover supplies no progressive stream after that initial chunk, only explicit ranges. With `false`, PDF.js 5.6.205 can leave its full-reader waiting for progressive data and the synthetic xref-at-end test stalls. `PDFDataTransportStream` owns `transportReady()` after its listeners are attached; auto-cover no longer calls it early/redundantly.
+- Mark the initial 256 KiB data as `progressiveDone=true`: auto-cover supplies no progressive stream after that initial chunk, only explicit ranges. `PDFDataTransportStream` owns `transportReady()` after its listeners are attached; auto-cover does not call it early/redundantly.
 - 256 KiB Range chunks; Range response remains subject to the app callback's exact `206` and `Content-Range` validation. A non-`206` response is cancelled without buffering its body.
 - Stall timeout: 135 s, reset only after non-empty Range bytes are received. Auto-cover requests a scoped 140 s canonical Range deadline so the cover stall policy, not the pre-existing 120 s offline-download default, remains authoritative for this flow.
 - Hard deadline: 10 min.
@@ -35,6 +35,10 @@ The browser suite uses sparse/virtual, structurally valid PDFs whose xref/traile
 Additional contracts cover Range ignored/HTTP 200, wrong `Content-Range`, stalled Range, hard timeout, Reader pause/resume, retry after revision/cooldown, manual-cover protection, owner/admin versus viewer, session change, missing-cover repair, and canonical Drive/R2-style route mocks.
 
 **Limitations:** benchmarks are synthetic virtual/sparse fixtures. They do not constitute a production Google Drive/R2 benchmark, authenticated production-user exercise, or representative real scanned textbook benchmark. Any test not actually executed remains NOT TESTED.
+
+The first virtual fixture used large uncontained whitespace, causing parser scans and candidate CI #400 failure. Padding now belongs to a length-declared unused stream object; xref remains near EOF. Local synthetic benchmarks fetched 512 KiB for 100/200/500 MiB and 448 KiB near 1 GiB, using two Range requests and producing 1,552-byte native covers (600 x 900). Initial measured renders were 145–197 ms on the local test machine; these timings do not predict production Drive latency.
+
+Local focused validation after fixture repair: automatic-cover browser 51/51; retry/queue harness 29/29; catalog/404 repair browser 51/51; cover backend 21/21; ownership route matrix 26/26; 1 GiB source-limit harness PASS; JavaScript syntax and diff checks PASS; Wrangler dry-run PASS. Browser coverage includes asynchronous post-initial Range rejection, Reader interruption during HEAD, and logout during a pending Range.
 
 ## Database / security
 

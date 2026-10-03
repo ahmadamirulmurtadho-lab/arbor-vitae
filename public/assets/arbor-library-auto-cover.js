@@ -120,7 +120,6 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
         const bytes=await fetchExact(first,exclusiveEnd-1,totalBytes);
         verifyActive();
         transport.onDataRange(first,bytes);
-        try{transport.onDataProgress?.(uniqueBytes,totalBytes);}catch{}
       }).catch(failTransport);
     };
     transport.abort=()=>{try{controller.abort();}catch{}};
@@ -157,6 +156,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     throw cause;
   }finally{
     clearTimeout(stallTimer);clearTimeout(hardTimer);
+    try{controller.abort();}catch{}
     if(activeAbort===controller)activeAbort=null;
     if(activeRender===renderTask)activeRender=null;
     if(activeTask===task)activeTask=null;

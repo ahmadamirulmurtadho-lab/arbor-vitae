@@ -24,14 +24,22 @@ function virtualPdfLayout(totalSize,kind='native'){
   const parts=[Buffer.from('%PDF-1.7\n')],offsets=[];
   let cursor=parts[0].length;
   objects.forEach((obj,index)=>{offsets.push(cursor);const head=Buffer.from(`${index+1} 0 obj\n`),foot=Buffer.from('\nendobj\n');parts.push(head,obj,foot);cursor+=head.length+obj.length+foot.length;});
-  const prefix=Buffer.concat(parts);
-  const makeTail=xref=>Buffer.from(`xref\n0 ${objects.length+1}\n0000000000 65535 f \n${offsets.map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  let xrefOffset=totalSize-512,tail;
-  for(let i=0;i<8;i++){tail=makeTail(xrefOffset);xrefOffset=totalSize-tail.length;}
+  const paddingOffset=cursor;
+  offsets.push(paddingOffset);
+  let paddingLength=totalSize-cursor-600,paddingHeader,tail;
+  const paddingFooter=Buffer.from('\nendstream\nendobj\n');
+  const objectCount=objects.length+1;
+  const makeTail=xref=>Buffer.concat([paddingFooter,Buffer.from(`xref\n0 ${objectCount+1}\n0000000000 65535 f \n${offsets.map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${objectCount+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`)]);
+  let xrefOffset;
+  for(let i=0;i<8;i++){paddingHeader=Buffer.from(`${objectCount} 0 obj\n<< /Length ${paddingLength} >>\nstream\n`);xrefOffset=cursor+paddingHeader.length+paddingLength+paddingFooter.length;tail=makeTail(xrefOffset);paddingLength=totalSize-cursor-paddingHeader.length-tail.length;}
+  paddingHeader=Buffer.from(`${objectCount} 0 obj\n<< /Length ${paddingLength} >>\nstream\n`);
+  const prefix=Buffer.concat([...parts,paddingHeader]);
+  xrefOffset=prefix.length+paddingLength+paddingFooter.length;
   tail=makeTail(xrefOffset);
-  assert.equal(xrefOffset+tail.length,totalSize);
+  const tailOffset=xrefOffset-paddingFooter.length;
+  assert.equal(tailOffset+tail.length,totalSize);
   assert.ok(xrefOffset>prefix.length);
-  return {prefix,tail,xrefOffset,totalSize};
+  return {prefix,tail,xrefOffset:tailOffset,totalSize};
 }
 function virtualSlice(layout,first,last){
   const length=last-first+1,out=Buffer.alloc(length); // NUL is valid PDF white-space and keeps the fixture sparse/virtual.
@@ -127,6 +135,9 @@ const server=http.createServer((req,res)=>{
       const code=await bounded(page.evaluate(async({url,mode})=>{const c=canonicalCallbacks(url);try{await ArborLibraryAutoCover.renderFirstPage(mode,c.info,c.range);return 'unexpected';}catch(error){return error.code||error.message;}},{url:base+`/virtual.pdf?size=${100*MiB}&kind=native&mode=${mode}`,mode}),'failure:'+mode);
       check(code,mode==='ignored'?'OFFLINE_RANGE_UNAVAILABLE':'OFFLINE_RANGE_INVALID');
     }
+    const asynchronous=await bounded(page.evaluate(async url=>{const c=canonicalCallbacks(url);let count=0;try{await ArborLibraryAutoCover.renderFirstPage('async-failure',c.info,async(...args)=>{if(++count>1)throw Object.assign(Error('fixture Range rejection'),{code:'FIXTURE_RANGE_REJECTED'});return c.range(...args);});return 'unexpected';}catch(error){return error.code||error.message;}},base+`/virtual.pdf?size=${100*MiB}&kind=native&async=1`),'async-range-failure');check(asynchronous,'FIXTURE_RANGE_REJECTED');
+    const cancelled=await bounded(page.evaluate(async()=>{let entered;const ready=new Promise(resolve=>entered=resolve);const pending=ArborLibraryAutoCover.renderFirstPage('pending-head',async(_id,{signal})=>{entered();return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})),{once:true}));},async()=>{throw Error('unexpected');}).catch(error=>error.code||error.message);await ready;dispatchEvent(new CustomEvent('arbor-document-reader-activity',{detail:{active:true}}));const code=await pending;dispatchEvent(new CustomEvent('arbor-document-reader-activity',{detail:{active:false}}));return code;}),'reader-abort-head');check(cancelled,'COVER_PAUSED');
+    const sessionCancelled=await bounded(page.evaluate(async url=>{const c=canonicalCallbacks(url);let entered;const ready=new Promise(resolve=>entered=resolve);ArborLibraryAutoCover.update({userId:'fixture-old',books:[]});const pending=ArborLibraryAutoCover.renderFirstPage('pending-range',c.info,async(_id,{signal})=>{entered();return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Object.assign(Error('aborted'),{name:'AbortError'})),{once:true}));}).catch(error=>error.code||error.message);await ready;ArborLibraryAutoCover.update({userId:'',books:[]});return pending;},base+`/virtual.pdf?size=${100*MiB}&kind=native&session=1`),'session-abort-range');check(sessionCancelled,'COVER_PAUSED');
     const benchmark=[];
     for(const size of [100*MiB,200*MiB,500*MiB,GiB-64*1024]){
       const url=base+`/virtual.pdf?size=${size}&kind=native&benchmark=1`;
