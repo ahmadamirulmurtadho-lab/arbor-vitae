@@ -93,7 +93,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     const initialData=await fetchExact(0,initialLast,totalBytes);
     verifyActive();
 
-    transport=new pdfjs.PDFDataRangeTransport(totalBytes,initialData,false);
+    transport=new pdfjs.PDFDataRangeTransport(totalBytes,initialData,true);
     let rangeQueue=Promise.resolve();
     const failTransport=reason=>{
       if(!terminalError)terminalError=reason?.code?reason:error('COVER_RANGE_UNAVAILABLE');
@@ -124,7 +124,6 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
       isEvalSupported:false
     });
     activeTask=task;
-    transport.transportReady();
     try{doc=await task.promise;}catch(cause){if(terminalError)throw terminalError;throw cause;}
     verifyActive();
     page=await doc.getPage(1);
