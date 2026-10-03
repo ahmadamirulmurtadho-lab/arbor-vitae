@@ -11,12 +11,13 @@ const STALL_TIMEOUT_MS=135000;
 const HARD_TIMEOUT_MS=10*60*1000;
 const EXHAUSTED_RETRY_MS=6*60*60*1000;
 let options={},actor='',epoch=0,busy=false,timer=null,modulePromise=null,attempts={},readerActive=false,activityEpoch=0;
-let activeTask=null,activeRender=null,activeAbort=null;
+let activeTask=null,activeRender=null,activeAbort=null,activeCancel=null;
 
 function error(code){return Object.assign(new Error(code),{code});}
 function persist(){try{sessionStorage.setItem(KEY,JSON.stringify({actor,attempts}));}catch{}}
 function restore(){try{const value=JSON.parse(sessionStorage.getItem(KEY)||'null');if(value?.actor===actor&&value?.attempts&&typeof value.attempts==='object')attempts=value.attempts;}catch{}}
 function cancelActive(){
+  if(activeCancel){try{activeCancel('COVER_PAUSED');}catch{}return;}
   try{activeAbort?.abort?.();}catch{}
   try{activeRender?.cancel?.();}catch{}
   try{const pending=activeTask?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
@@ -54,16 +55,23 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
   const started=performance.now();
   const controller=new AbortController();
   activeAbort=controller;
-  let task=null,doc=null,page=null,canvas=null,renderTask=null,transport=null,stallTimer=null,hardTimer=null,terminalError=null;
+  let task=null,doc=null,page=null,canvas=null,renderTask=null,transport=null,stallTimer=null,hardTimer=null,terminalError=null,terminalReject=null;
   let uniqueBytes=0,wireBytes=0,rangeCount=0;
   const intervals=[];
+  const terminalPromise=new Promise((_,reject)=>{terminalReject=reject;});
+  void terminalPromise.catch(()=>{});
   const paused=()=>readerActive||activityToken!==activityEpoch;
   const stopWith=code=>{
-    if(!terminalError)terminalError=error(code);
+    if(!terminalError){
+      terminalError=error(code);
+      try{terminalReject?.(terminalError);}catch{}
+    }
     try{controller.abort();}catch{}
     try{renderTask?.cancel?.();}catch{}
     try{const pending=task?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
   };
+  activeCancel=stopWith;
+  const awaitActive=promise=>Promise.race([Promise.resolve(promise),terminalPromise]);
   const armStall=()=>{clearTimeout(stallTimer);stallTimer=setTimeout(()=>stopWith('COVER_RANGE_STALLED'),STALL_TIMEOUT_MS);};
   const noteRangeProgress=bytes=>{if(bytes>0)armStall();};
   const verifyActive=()=>{if(paused())throw error('COVER_PAUSED');if(terminalError)throw terminalError;};
@@ -72,7 +80,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<first||last>=totalBytes)throw error('COVER_RANGE_INVALID');
     const end=last+1,expected=end-first,added=addedUniqueBytes(intervals,first,end);
     if(uniqueBytes+added>MAX_RANGE_BYTES||wireBytes+expected>MAX_RANGE_BYTES)throw error('COVER_RANGE_BUDGET_EXCEEDED');
-    const value=await requestRange(bookId,{start:first,end:last,signal:controller.signal});
+    const value=await awaitActive(requestRange(bookId,{start:first,end:last,signal:controller.signal}));
     verifyActive();
     const bytes=normalizeBytes(value?.bytes);
     if(value?.totalBytes!==totalBytes||bytes.byteLength!==expected)throw error('COVER_RANGE_INVALID');
@@ -83,7 +91,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
 
   try{
     hardTimer=setTimeout(()=>stopWith('COVER_HARD_TIMEOUT'),HARD_TIMEOUT_MS);
-    const info=await contentInfo(bookId,{signal:controller.signal});
+    const info=await awaitActive(contentInfo(bookId,{signal:controller.signal}));
     verifyActive();
     const totalBytes=Number(info?.totalBytes);
     if(!Number.isSafeInteger(totalBytes)||totalBytes<=0||totalBytes>MAX_SOURCE_BYTES)throw error('COVER_SOURCE_SIZE_INVALID');
@@ -124,9 +132,9 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
       isEvalSupported:false
     });
     activeTask=task;
-    try{doc=await task.promise;}catch(cause){if(terminalError)throw terminalError;throw cause;}
+    try{doc=await awaitActive(task.promise);}catch(cause){if(terminalError)throw terminalError;throw cause;}
     verifyActive();
-    page=await doc.getPage(1);
+    page=await awaitActive(doc.getPage(1));
     verifyActive();
     const original=page.getViewport({scale:1});
     if(!Number.isFinite(original.width)||original.width<=0)throw error('COVER_ASPECT_LIMIT');
@@ -134,9 +142,9 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     if(!Number.isFinite(height)||height<1||height>6000)throw error('COVER_ASPECT_LIMIT');
     canvas=document.createElement('canvas');canvas.width=600;canvas.height=height;
     renderTask=page.render({canvasContext:canvas.getContext('2d'),viewport,background:'#ffffff'});activeRender=renderTask;
-    try{await renderTask.promise;}catch(cause){if(terminalError)throw terminalError;if(paused())throw error('COVER_PAUSED');throw cause;}
+    try{await awaitActive(renderTask.promise);}catch(cause){if(terminalError)throw terminalError;if(paused())throw error('COVER_PAUSED');throw cause;}
     verifyActive();
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));
+    const blob=await awaitActive(new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78)));
     verifyActive();
     if(!blob||blob.type!=='image/webp'||!blob.size||blob.size>2*1024*1024)throw error('COVER_ENCODING_FAILED');
     return {blob,width:canvas.width,height:canvas.height,bytes:blob.size,milliseconds:Math.round(performance.now()-started),rangeCount,rangeBytes:wireBytes,uniqueRangeBytes:uniqueBytes,totalBytes};
@@ -149,8 +157,12 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     if(activeAbort===controller)activeAbort=null;
     if(activeRender===renderTask)activeRender=null;
     if(activeTask===task)activeTask=null;
+    if(activeCancel===stopWith)activeCancel=null;
     try{page?.cleanup?.();}catch{}
-    try{if(doc)await doc.destroy();else if(task)await task.destroy();}catch{}
+    try{
+      const cleanup=doc?.destroy?.()||task?.destroy?.();
+      if(cleanup?.catch)void cleanup.catch(()=>{});
+    }catch{}
     if(canvas){canvas.width=0;canvas.height=0;}
   }
 }
