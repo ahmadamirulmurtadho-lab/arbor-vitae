@@ -40,8 +40,10 @@ async function run({
     location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,Object,Number,Error,
     setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryCurrentBookId:"",libraryContentBytes:0,
-    LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES:100*1024*1024,LIBRARY_CLOUDFLARE_WARM_MIN_BYTES:500*1024*1024,
+    LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES:100*1024*1024,LIBRARY_CLOUDFLARE_WARM_MIN_BYTES:100*1024*1024,LIBRARY_RANGE_CHUNK_BYTES:512*1024,
     open:()=>calls.push("open"),reset:()=>{context.renderSerial++;calls.push("reset");},
+    libraryFirstPageVisible:false,libraryFirstPageVisibleAt:0,
+    publishLibraryReaderActivity:active=>calls.push(active?"activity-on":"activity-off"),
     status:(message,kind)=>statuses.push({message,kind}),
     el:()=>({disabled:true}),
     pdfjs:async({retry=false}={})=>{
@@ -50,7 +52,7 @@ async function run({
       if(moduleHangsAlways||(moduleHangsFirst&&moduleLoads===1))return new Promise(()=>{});
       return module;
     },
-    prepareDocumentNavigation:async()=>calls.push("navigation"),
+    scheduleDocumentNavigation:()=>calls.push("navigation-scheduled"),
     refreshOfflineUi:async()=>calls.push("offline-ui"),
     startLibraryWarmSession:()=>calls.push("warm-start"),
     render:async page=>{assert.equal(page,1);context.renderSerial++;calls.push("render");},
@@ -75,32 +77,32 @@ async function run({
 
 const ranged=await run();
 assert.equal(ranged.success,true);
-assert.deepEqual(ranged.calls,["open","reset","size-probe","pdfjs-primary","range-1","navigation","render","offline-ui"]);
+assert.deepEqual(ranged.calls,["open","reset","activity-on","size-probe","pdfjs-primary","range-1","render","navigation-scheduled","offline-ui"]);
 assert.equal(ranged.context.sourceMode,"library-pdfjs");
 assert.equal(ranged.context.pdfDoc.numPages,12);
 
 const transientRetry=await run({rangeFailures:1});
 assert.equal(transientRetry.success,true);
 assert.deepEqual(transientRetry.calls,[
-  "open","reset","size-probe","pdfjs-primary",
+  "open","reset","activity-on","size-probe","pdfjs-primary",
   "range-1","destroy-range-1",
-  "range-2","navigation","render","offline-ui"
+  "range-2","render","navigation-scheduled","offline-ui"
 ]);
 assert.ok(transientRetry.statuses.some(item=>/menyambungkan ulang/i.test(item.message)));
 
 const fallback=await run({rangeFailures:2});
 assert.equal(fallback.success,true);
 assert.deepEqual(fallback.calls,[
-  "open","reset","size-probe","pdfjs-primary",
+  "open","reset","activity-on","size-probe","pdfjs-primary",
   "range-1","destroy-range-1",
   "range-2","destroy-range-2",
-  "protected-fetch","bytes","navigation","render","offline-ui"
+  "protected-fetch","bytes","render","navigation-scheduled","offline-ui"
 ]);
 assert.equal(fallback.context.sourceMode,"library-pdfjs");
 
 const moduleRetry=await run({moduleHangsFirst:true});
 assert.equal(moduleRetry.success,true);
-assert.deepEqual(moduleRetry.calls,["open","reset","size-probe","pdfjs-primary","pdfjs-retry","range-1","navigation","render","offline-ui"]);
+assert.deepEqual(moduleRetry.calls,["open","reset","activity-on","size-probe","pdfjs-primary","pdfjs-retry","range-1","render","navigation-scheduled","offline-ui"]);
 assert.equal(moduleRetry.context.sourceMode,"library-pdfjs");
 
 const moduleFailure=await run({moduleHangsAlways:true});
