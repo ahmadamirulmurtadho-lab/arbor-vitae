@@ -80,7 +80,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<first||last>=totalBytes)throw error('COVER_RANGE_INVALID');
     const end=last+1,expected=end-first,added=addedUniqueBytes(intervals,first,end);
     if(uniqueBytes+added>MAX_RANGE_BYTES||wireBytes+expected>MAX_RANGE_BYTES)throw error('COVER_RANGE_BUDGET_EXCEEDED');
-    const value=await awaitActive(requestRange(bookId,{start:first,end:last,signal:controller.signal}));
+    const value=await awaitActive(requestRange(bookId,{start:first,end:last,signal:controller.signal,timeoutMs:STALL_TIMEOUT_MS+5000}));
     verifyActive();
     const bytes=normalizeBytes(value?.bytes);
     if(value?.totalBytes!==totalBytes||bytes.byteLength!==expected)throw error('COVER_RANGE_INVALID');
