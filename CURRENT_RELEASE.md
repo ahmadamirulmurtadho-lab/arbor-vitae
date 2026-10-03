@@ -1,3 +1,10 @@
+# CANDIDATE RELEASE 1.6.2: ENCEPHALON READER 032/033
+
+Date: 2026-10-03. Main baseline: 204fd6bd31686e10a915783a4c4f8adc5b349d7f.
+Branch: feature/pdf-first-render-performance-032. PR #78. Founder authorizes release after QA. Production status awaits verified deployment. See docs/ENCEPHALON_READER_032_033_RELEASE.md. Previous UI-021/ownership-022/auto-cover-023 is deployed at the baseline; older entries below are historical.
+
+---
+
 # CANDIDATE RELEASE 1.6.1: LEARNING UI-021 / OWNERSHIP-022 / AUTO-COVER-023
 
 Date: 2026-10-03. **NOT DEPLOYED**. Baseline main:

@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='arbor-library-catalog-001';
+const VERSION='arbor-library-catalog-033';
 const el=id=>document.getElementById(id);
 const labels=book=>Array.isArray(book.labels)?book.labels:[];
 const fold=value=>String(value||'').toLocaleLowerCase('id');
@@ -45,13 +45,14 @@ async function processCover(file){
 
 async function loadCover(book,cover){
   const key=book.id+':'+book.cover_version,actor=userId;
+  cover.dataset.coverKey=key;
   if(!book.cover_version||!options.coverRequest)return;
   try{
     let promise=coverCache.get(key);
     if(!promise){promise=options.coverRequest(book.id).then(blob=>URL.createObjectURL(blob));coverCache.set(key,promise);}
     while(coverCache.size>96){const oldest=coverCache.keys().next().value;void coverCache.get(oldest).then(url=>URL.revokeObjectURL(url)).catch(()=>{});coverCache.delete(oldest);}
     const url=await promise;
-    if(actor!==userId||!cover.isConnected)return;
+    if(actor!==userId||!cover.isConnected||cover.dataset.coverKey!==key)return;
     const image=node('img');image.alt='';image.width=600;image.height=900;image.decoding='async';
     image.addEventListener('error',()=>image.remove(),{once:true});image.src=url;cover.appendChild(image);
   }catch{coverCache.delete(key);}
@@ -76,8 +77,18 @@ async function offlineAction(book,action){
     await refreshOffline(book.id);
   }catch{announce('Salinan offline belum dapat diperbarui. Coba lagi.');}
 }
+function openInfo(book){
+  closeMenus();
+  let dialog=el('learningEncephalonInfoDialog');
+  if(!dialog){dialog=node('dialog','library-book-editor');dialog.id='learningEncephalonInfoDialog';dialog.setAttribute('aria-labelledby','learningEncephalonInfoTitle');document.body.append(dialog);}
+  const title=node('h2','',book.title||'Buku tanpa judul');title.id='learningEncephalonInfoTitle';
+  const details=node('dl','library-book-info');
+  for(const [key,label] of [['subtitle','Subjudul'],['author_text','Penulis'],['edition','Edisi'],['publisher','Penerbit'],['publication_year','Tahun'],['language','Bahasa'],['description','Deskripsi']])if(book[key])details.append(node('dt','',label),node('dd','',String(book[key])));
+  if(labels(book).length)details.append(node('dt','','Label'),node('dd','',labels(book).map(value=>value.name).join(', ')));
+  dialog.replaceChildren(title,details,button('Tutup',()=>dialog.close()));dialog.showModal();
+}
 function populateMenu(book,actions){
-  actions.replaceChildren();
+  actions.replaceChildren(button('Info buku',()=>openInfo(book)),node('div','library-offline-status',offlineText(offlineStates.get(book.id))));
   const store=window.ArborLibraryOffline,status=offlineStates.get(book.id);
   if(store?.supported?.()){
     if(status?.state==='downloading'){
@@ -139,14 +150,12 @@ function draw(){
     const cover=node('span','library-book-cover');cover.dataset.bookId=book.id;
     cover.append(node('span','library-placeholder-title',book.title||'Buku tanpa judul'),node('span','library-placeholder-brand','Arbor Vitae'));
     primary.append(cover,node('strong','',book.title||'Buku tanpa judul'));
-    if(book.author_text)primary.append(node('span','library-book-author',book.author_text));
-    if(book.edition)primary.append(node('span','library-book-edition',book.edition));
     primary.addEventListener('click',()=>openBook(book,primary));card.append(primary);
-    const tags=node('div','library-book-labels');for(const label of labels(book).slice(0,3))tags.append(node('span','',label.name));card.append(tags);
-    card.append(node('div','library-offline-status',offlineText(offlineStates.get(book.id))));
+    const tags=node('div','library-book-labels');for(const label of labels(book).slice(0,2)){const tag=node('span','',label.name);tag.title=label.name;tags.append(tag);}if(labels(book).length>2){const overflow=node('span','library-book-label-overflow','+'+(labels(book).length-2));overflow.setAttribute('aria-label',(labels(book).length-2)+' label lainnya');tags.append(overflow);}card.append(tags);
+    const footer=node('div','library-book-footer');card.append(footer);
     const menu=node('details','library-book-menu'),summary=node('summary','','⋯');summary.setAttribute('aria-label','Pilihan '+(book.title||'buku'));
     const actions=node('div','library-book-menu-actions');menu.append(summary,actions);populateMenu(book,actions);
-    if(actions.childElementCount)card.append(menu);
+    if(actions.childElementCount)footer.append(menu);
     menu.addEventListener('toggle',()=>{if(menu.open)document.querySelectorAll('.library-book-menu[open]').forEach(other=>{if(other!==menu)other.open=false;});});
     list.appendChild(card);
     if(coverObserver)coverObserver.observe(cover);else void loadCover(book,cover);
@@ -170,7 +179,16 @@ function renderLabels(){
   }
 }
 function render(next){
+  const shape=book=>JSON.stringify(Object.fromEntries(Object.entries(book).filter(([key])=>!['cover_version','updated_at','needs_auto_cover','cover_needs_generation'].includes(key))));
+  if(userId===next.userId&&Array.isArray(options.books)&&Array.isArray(next.books)&&options.canManage===next.canManage&&options.error===next.error&&options.books.length===next.books.length&&options.books.some((book,index)=>book.cover_version!==next.books[index].cover_version)&&options.books.every((book,index)=>shape(book)===shape(next.books[index]))){
+    for(const [index,book] of options.books.entries()){
+      const changed=book.cover_version!==next.books[index].cover_version;Object.assign(book,next.books[index]);
+      if(changed){const cover=document.querySelector('[data-library-book-id="'+book.id+'"] .library-book-cover');if(cover){cover.querySelectorAll('img').forEach(image=>image.remove());void loadCover(book,cover);}}
+    }
+    next.books=options.books;options=next;return;
+  }
   if(userId!==next.userId){
+    el('learningEncephalonInfoDialog')?.close();
     for(const promise of coverCache.values())void promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
     coverCache.clear();offlineStates.clear();selected.clear();category='';offlineOnly=false;sort='az';
     if(el('learningEncephalonSearchInput'))el('learningEncephalonSearchInput').value='';

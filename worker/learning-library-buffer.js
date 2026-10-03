@@ -8,7 +8,7 @@ const BUFFER_SESSION_PREFIX="__learning/library/ephemeral-buffer-control/v1/sess
 
 export const LIBRARY_EPHEMERAL_BUFFER_VERSION="arbor-vitae.library-buffer.v1";
 export const LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES=16*MIB;
-export const LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES=100*MIB;
+export const LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES=50*MIB;
 export const LIBRARY_EPHEMERAL_BUFFER_TTL_MS=60*60*1000;
 export const LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS=5*60*1000;
 export const LIBRARY_EPHEMERAL_BUFFER_BUDGET_BYTES=5*GIB;
@@ -20,7 +20,7 @@ function sourceIdentity(source){
   const provider=String(source?.provider||"");
   const locator=String(source?.locator||"").trim();
   const totalBytes=Number(source?.total_bytes||0)||0;
-  if(!bookId||provider!=="google_drive"||!locator||!Number.isSafeInteger(totalBytes)||totalBytes<LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES||totalBytes>GIB)return null;
+  if(!bookId||provider!=="google_drive"||!locator||!Number.isSafeInteger(totalBytes)||totalBytes<=LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES||totalBytes>GIB)return null;
   return {
     bookId,provider,locator,totalBytes,
     updatedAt:String(source?.updated_at||"").slice(0,40),

@@ -43,24 +43,34 @@ class FakeR2{
 
 assert.equal(LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,"ARCH-LB13");
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
-assert.equal(LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,100*MIB);
-assert.equal(LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES,500*MIB);
+assert.equal(LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,50*MIB);
+assert.equal(LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES,100*MIB);
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS,5*60*1000);
 
-const small={book_id:bookId,provider:"google_drive",locator:"drive-small-12345",total_bytes:99*MIB,updated_at:"2026-10-02T00:00:00.000Z"};
+const small={book_id:bookId,provider:"google_drive",locator:"drive-small-12345",total_bytes:50*MIB,updated_at:"2026-10-02T00:00:00.000Z"};
 assert.equal(isEphemeralLibraryChunkRequest({source:small,actorUserId:actor,rangeHeader:"bytes=0-65535"}),false);
-console.log("PASS ARCH-LB13 files below 100 MiB bypass the Cloudflare ephemeral cache");
+console.log("PASS ARCH-LB13 files at or below 50 MiB bypass the Cloudflare ephemeral cache");
 
 const medium={...small,locator:"drive-medium-12345",total_bytes:400*MIB};
 let originCalls=0;
 const originalFetch=globalThis.fetch;
-globalThis.fetch=async()=>{originCalls+=1;throw new Error("medium source should not warm");};
+globalThis.fetch=async(_url,options={})=>{
+  originCalls+=1;
+  const match=String(options?.headers?.Range||"").match(/^bytes=(\d+)-(\d+)$/);
+  assert.ok(match);
+  const start=Number(match[1]),end=Number(match[2]),bytes=new Uint8Array(end-start+1);
+  return new Response(bytes,{status:206,headers:{
+    "Content-Type":"application/pdf","Content-Length":String(bytes.length),
+    "Content-Range":`bytes ${start}-${end}/${medium.total_bytes}`,"Accept-Ranges":"bytes"
+  }});
+};
 try{
-  const mediumWarm=await warmLibraryPdfSegments({ACMS_USER_ASSETS:new FakeR2()},{source:medium,actorUserId:actor,offset:0,maxSegments:2,now});
-  assert.equal(mediumWarm.eligible,false);
-  assert.equal(originCalls,0);
+  const mediumWarm=await warmLibraryPdfSegments({ACMS_USER_ASSETS:new FakeR2()},{source:medium,actorUserId:actor,offset:0,maxSegments:1,now});
+  assert.equal(mediumWarm.eligible,true);
+  assert.equal(mediumWarm.warmed_segments,1);
+  assert.equal(originCalls,1);
 }finally{globalThis.fetch=originalFetch;}
-console.log("PASS ARCH-LB13 sub-500 MiB books do not trigger aggressive Cloudflare warming");
+console.log("PASS ARCH-LB13 books above 100 MiB are eligible for explicit post-first-paint warming");
 
 const large={...small,locator:"drive-large-12345",total_bytes:600*MIB};
 const bucket=new FakeR2(),env={ACMS_USER_ASSETS:bucket};
@@ -116,11 +126,11 @@ try{
   assert.equal(response.status,206);
   await response.arrayBuffer();
   await Promise.all(pending);
-  const segmentStart=Math.floor(jumpStart/(16*MIB))*(16*MIB),segmentEnd=segmentStart+16*MIB-1;
-  assert.equal([...hotBucket.objects.keys()].some(key=>key.endsWith(`/ranges/${segmentStart}-${segmentEnd}.bin`)),true);
-  assert.equal(originCalls,2);
+  const exactKeySuffix=`/ranges/${jumpStart}-${jumpEnd}.bin`;
+  assert.equal([...hotBucket.objects.keys()].some(key=>key.endsWith(exactKeySuffix)),true);
+  assert.equal(originCalls,1);
 }finally{globalThis.fetch=originalFetch;}
-console.log("PASS ARCH-LB13 random large-book jumps prioritize the containing 16 MiB hot region");
+console.log("PASS ARCH-LB13 foreground range fetch caches only requested bytes and does not start hidden warming");
 
 const cacheKeys=()=>[...bucket.objects.keys()].filter(key=>key.startsWith("__learning/library/ephemeral-buffer/v1/"));
 const sessionKeys=()=>[...bucket.objects.keys()].filter(key=>key.startsWith("__learning/library/ephemeral-buffer-control/v1/sessions/"));
@@ -141,13 +151,14 @@ const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",im
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const worker=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
 assert.match(reader,/LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES=100\*1024\*1024/);
-assert.match(reader,/LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=500\*1024\*1024/);
+assert.match(reader,/LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=100\*1024\*1024/);
 assert.match(reader,/setTimeout\(resolve,900\)/);
 assert.match(reader,/disableAutoFetch:!allowProgressiveAutoFetch/);
 assert.match(reader,/scheduleLibraryReadAhead/);
 assert.match(reader,/requestLearningLibraryWarm/);
 assert.match(app,/requestLearningLibraryWarm/);
 assert.match(worker,/\/warm\$\/i/);
+assert.match(worker,/maxSegments:1/);
 assert.match(worker,/cleanupIdleEphemeralLibrarySessions/);
 console.log("PASS ARCH-LB13 browser progressive strategy, warm bridge, and minute cleanup are wired");
 

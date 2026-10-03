@@ -33,7 +33,7 @@ assert.equal(ids(select(books,{sort:'author'})),'b,c,a');
 assert.equal(ids(select(books,{offlineOnly:true,offlineStates:new Map([['b',{completed:true}]])})),'b');
 assert.equal(select(books,{query:'missing'}).length,0);
 assert.doesNotMatch(catalog,/selectedBlock|learningBlockId/);
-assert.match(libraryHtml,/arbor-library-catalog\.css\?v=desktop-library-004/);
+assert.match(libraryHtml,/arbor-library-catalog\.css\?v=arbor-library-catalog-033/);
 assert.match(catalogCss,/LEARNING-DESKTOP-SIDEBAR-005/);
 assert.match(catalogCss,/ENCEPHALON-DESKTOP-CLEAN-002/);
 assert.match(catalogCss,/ENCEPHALON-DESKTOP-TITLE-004/);
@@ -98,13 +98,13 @@ const reader=readFileSync(new URL('../public/assets/arbor-document-reader.js',im
 assert.match(reader,/open\(\{\.\.\.metadata,id:bookId\}\)/);
 assert.match(reader,/shellBackground/);
 assert.match(reader,/arbor-library-reader-close/);
-assert.match(reader,/PAGE_RENDER_CACHE_MAX_ENTRIES_OFFLINE=5/);
-assert.match(reader,/scheduleAdjacentPagePreRender/);
+assert.match(reader,/PAGE_RENDER_CACHE_TARGET_ENTRIES=10/);
+assert.match(reader,/scheduleInitialPagePreRender/);
 assert.match(reader,/const staging=document.createElement\("canvas"\)/);
 assert.match(reader,/paintPageRenderEntry/);
 const offlineIndex=reader.indexOf('offlineStore.openDocument'),networkIndex=reader.indexOf('requestLearningLibraryContentInfo',reader.indexOf('async function openLibraryBook'));
 assert.ok(offlineIndex>0&&offlineIndex<networkIndex);
-console.log('PASS canonical Reader shell preserves double buffering, bounded cache, adjacent rendering and offline priority');
+console.log('PASS canonical Reader shell preserves double buffering, bounded ten-page cache, staged rendering and offline priority');
 
 const originalNeonFetch=neonConfig.fetchFunction;
 let present=true;

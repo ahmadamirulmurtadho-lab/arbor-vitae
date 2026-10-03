@@ -55,6 +55,16 @@ try{
   assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
   assert.equal(LIBRARY_EPHEMERAL_BUFFER_TTL_MS,60*60*1000);
 
+  for(const size of [50*MIB,50*MIB+1,75*MIB]){
+    const testBucket=new FakeR2(),testEnv={ACMS_USER_ASSETS:testBucket},tasks=[];
+    const candidate={...source,total_bytes:size};
+    globalThis.fetch=async(url,options)=>{const response=await mockedDriveFetch(url,options);response.headers.set("Content-Range",`bytes 0-65535/${size}`);return response;};
+    const response=await proxyLibraryPdf(new Request("https://arbor.test/content",{headers:{Range:"bytes=0-65535"}}),candidate,testEnv,{actorUserId:actorA,waitUntil:p=>tasks.push(p)});
+    await response.arrayBuffer();await Promise.all(tasks);
+    const cached=await readEphemeralLibraryChunk(testEnv,{source:candidate,actorUserId:actorA,rangeHeader:"bytes=0-65535"});
+    assert.equal(Boolean(cached),size>50*MIB);
+  }
+  globalThis.fetch=mockedDriveFetch;fetchCount=0;
   const bucket=new FakeR2(),env={ACMS_USER_ASSETS:bucket},pending=[];
   const request=()=>new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:"bytes=0-65535"}});
   const context={actorUserId:actorA,waitUntil:promise=>pending.push(promise)};
@@ -98,9 +108,9 @@ try{
     "Content-Type":"application/pdf","Content-Range":`bytes 0-65535/${totalBytes}`,"Accept-Ranges":"bytes"
   }});
   const uncachedRequest=new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:"bytes=65536-131071"}});
-  await assert.rejects(proxyLibraryPdf(uncachedRequest,source,env,{actorUserId:actorA}),error=>error?.code==="LIBRARY_SOURCE_UPSTREAM_FAILED");
+  await assert.rejects(proxyLibraryPdf(uncachedRequest,source,env,{actorUserId:actorA}),error=>error?.code==="LIBRARY_RANGE_INVALID"&&error?.status===502);
   globalThis.fetch=mockedDriveFetch;
-  console.log("PASS ARCH-LB08 malformed oversized origin bodies are stopped at the 16 MiB Worker memory boundary");
+  console.log("PASS ARCH-LB08 malformed origin ranges fail before an oversized body can enter the Worker buffer");
 
   const firstKey=keys[0],firstObject=bucket.objects.get(firstKey);
   firstObject.customMetadata.expires_at=new Date(Date.now()-1000).toISOString();

@@ -179,3 +179,15 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
     margin-left:auto;
   }
 }
+/* Fixed zones preserve card alignment while protected covers arrive. */
+#learningWorkspaceView #learningEncephalonPanel .library-book-card{display:grid;grid-template-rows:auto 2rem 44px;gap:6px}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book{display:grid;grid-template-rows:auto 2.8em;text-align:left;align-content:start}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.8em}
+#learningWorkspaceView #learningEncephalonPanel .library-book-labels{display:flex;flex-wrap:nowrap;align-items:center;overflow:hidden;margin:0;min-width:0}
+#learningWorkspaceView #learningEncephalonPanel .library-book-labels>span{min-width:0;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#learningWorkspaceView #learningEncephalonPanel .library-book-labels>.library-book-label-overflow{flex:none;max-width:none;color:#34473e}
+#learningWorkspaceView #learningEncephalonPanel .library-book-footer{display:flex;justify-content:flex-end;align-items:end;height:44px}
+#learningWorkspaceView #learningEncephalonPanel .library-book-menu{position:relative;bottom:auto;right:auto}
+#learningWorkspaceView #learningEncephalonPanel .library-offline-status{margin:0;padding:0 10px;min-height:0}
+.library-book-info dt{font-weight:600;margin-top:12px}.library-book-info dd{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#learningWorkspaceView #learningEncephalonPanel .library-book-cover .library-placeholder-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:4.05em}

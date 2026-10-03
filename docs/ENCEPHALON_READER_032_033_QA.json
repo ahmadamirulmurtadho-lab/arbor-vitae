@@ -1,0 +1,430 @@
+{
+  "product": "Arbor Vitae / Encephalon",
+  "baseline": "204fd6bd31686e10a915783a4c4f8adc5b349d7f",
+  "continuedHead": "d8f378f6a2fbcab10afec1d7aa42d99f594ef7f9",
+  "branch": "feature/pdf-first-render-performance-032",
+  "date": "2026-10-03",
+  "regression": {
+    "pass": 44,
+    "fail": 0
+  },
+  "syntax": {
+    "pass": 30,
+    "fail": 0
+  },
+  "browser": {
+    "learning": 244,
+    "catalogNormalization": 48,
+    "readerUX": 22,
+    "autoCover": 19,
+    "libraryViewports": [
+      390,
+      768,
+      1440
+    ]
+  },
+  "retryAssertions": 12,
+  "benchmark": {
+    "fixture_bytes": {
+      "native": 20976858,
+      "scan": 20976351
+    },
+    "benchmark": [
+      {
+        "kind": "native",
+        "profile": "fast",
+        "chunk_bytes": 65536,
+        "milliseconds": 187,
+        "range_requests": 2,
+        "range_bytes": 70874,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "fast",
+        "chunk_bytes": 262144,
+        "milliseconds": 185,
+        "range_requests": 2,
+        "range_bytes": 267482,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "fast",
+        "chunk_bytes": 524288,
+        "milliseconds": 187,
+        "range_requests": 2,
+        "range_bytes": 529626,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "fast",
+        "chunk_bytes": 1048576,
+        "milliseconds": 221,
+        "range_requests": 2,
+        "range_bytes": 1053914,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "balanced",
+        "chunk_bytes": 65536,
+        "milliseconds": 282,
+        "range_requests": 2,
+        "range_bytes": 70874,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "balanced",
+        "chunk_bytes": 262144,
+        "milliseconds": 310,
+        "range_requests": 2,
+        "range_bytes": 267482,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "balanced",
+        "chunk_bytes": 524288,
+        "milliseconds": 295,
+        "range_requests": 2,
+        "range_bytes": 529626,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "balanced",
+        "chunk_bytes": 1048576,
+        "milliseconds": 358,
+        "range_requests": 2,
+        "range_bytes": 1053914,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "constrained",
+        "chunk_bytes": 65536,
+        "milliseconds": 411,
+        "range_requests": 2,
+        "range_bytes": 70874,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "constrained",
+        "chunk_bytes": 262144,
+        "milliseconds": 462,
+        "range_requests": 2,
+        "range_bytes": 267482,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "constrained",
+        "chunk_bytes": 524288,
+        "milliseconds": 533,
+        "range_requests": 2,
+        "range_bytes": 529626,
+        "page_count": 12
+      },
+      {
+        "kind": "native",
+        "profile": "constrained",
+        "chunk_bytes": 1048576,
+        "milliseconds": 586,
+        "range_requests": 2,
+        "range_bytes": 1053914,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "fast",
+        "chunk_bytes": 65536,
+        "milliseconds": 187,
+        "range_requests": 2,
+        "range_bytes": 70367,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "fast",
+        "chunk_bytes": 262144,
+        "milliseconds": 223,
+        "range_requests": 2,
+        "range_bytes": 266975,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "fast",
+        "chunk_bytes": 524288,
+        "milliseconds": 208,
+        "range_requests": 2,
+        "range_bytes": 529119,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "fast",
+        "chunk_bytes": 1048576,
+        "milliseconds": 212,
+        "range_requests": 2,
+        "range_bytes": 1053407,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "balanced",
+        "chunk_bytes": 65536,
+        "milliseconds": 250,
+        "range_requests": 2,
+        "range_bytes": 70367,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "balanced",
+        "chunk_bytes": 262144,
+        "milliseconds": 280,
+        "range_requests": 2,
+        "range_bytes": 266975,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "balanced",
+        "chunk_bytes": 524288,
+        "milliseconds": 362,
+        "range_requests": 2,
+        "range_bytes": 529119,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "balanced",
+        "chunk_bytes": 1048576,
+        "milliseconds": 342,
+        "range_requests": 2,
+        "range_bytes": 1053407,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "constrained",
+        "chunk_bytes": 65536,
+        "milliseconds": 380,
+        "range_requests": 2,
+        "range_bytes": 70367,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "constrained",
+        "chunk_bytes": 262144,
+        "milliseconds": 427,
+        "range_requests": 2,
+        "range_bytes": 266975,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "constrained",
+        "chunk_bytes": 524288,
+        "milliseconds": 442,
+        "range_requests": 2,
+        "range_bytes": 529119,
+        "page_count": 12
+      },
+      {
+        "kind": "scan",
+        "profile": "constrained",
+        "chunk_bytes": 1048576,
+        "milliseconds": 564,
+        "range_requests": 2,
+        "range_bytes": 1053407,
+        "page_count": 12
+      }
+    ],
+    "reader": {
+      "first_visible_state": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 12,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": true,
+        "nativeTextSpans": 0,
+        "libraryOpening": false,
+        "renderCacheEntries": 1,
+        "renderCachePages": [
+          1
+        ],
+        "renderCachePixels": 499392,
+        "renderCacheBytes": 1997568,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": true,
+        "firstPageVisibleAt": 294,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      },
+      "click_to_first_page_ms": 239,
+      "navigation_state": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 2,
+        "pageCount": 12,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": true,
+        "nativeTextSpans": 0,
+        "libraryOpening": false,
+        "renderCacheEntries": 3,
+        "renderCachePages": [
+          1,
+          2,
+          3
+        ],
+        "renderCachePixels": 1498176,
+        "renderCacheBytes": 5992704,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": true,
+        "firstPageVisibleAt": 294,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      },
+      "prefetch_state": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 2,
+        "pageCount": 12,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": true,
+        "nativeTextSpans": 0,
+        "libraryOpening": false,
+        "renderCacheEntries": 10,
+        "renderCachePages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "renderCachePixels": 4993920,
+        "renderCacheBytes": 19975680,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": true,
+        "firstPageVisibleAt": 294,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      },
+      "click_to_first_ten_ready_ms": 1083,
+      "closed_state": {
+        "sourceMode": "none",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": false,
+        "nativeTextSpans": 0,
+        "libraryOpening": false,
+        "renderCacheEntries": 0,
+        "renderCachePages": [],
+        "renderCachePixels": 0,
+        "renderCacheBytes": 0,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": false,
+        "firstPageVisibleAt": 0,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      }
+    },
+    "limitations": [
+      "Benchmark uses generated native-text and scan-like PDFs with unused padding to exercise file-size/range handling; this does not represent complex real scans.",
+      "Drive and R2 authenticated production paths are not exercised by this local CI benchmark.",
+      "Real 20/50/90/100 MiB and >100 MiB book corpus remains a separate runtime benchmark requirement."
+    ],
+    "selected_chunk_bytes": 262144,
+    "synthetic_scores": [
+      {
+        "chunk_bytes": 65536,
+        "median_ms": 266,
+        "samples": 6
+      },
+      {
+        "chunk_bytes": 262144,
+        "median_ms": 295,
+        "samples": 6
+      },
+      {
+        "chunk_bytes": 524288,
+        "median_ms": 328.5,
+        "samples": 6
+      },
+      {
+        "chunk_bytes": 1048576,
+        "median_ms": 350,
+        "samples": 6
+      }
+    ],
+    "synthetic_winner_bytes": 65536,
+    "selection_matches_synthetic_winner": false,
+    "status": "PASS"
+  },
+  "limitations": [
+    "Synthetic padded fixtures do not represent real scan complexity",
+    "No production authenticated Drive/R2 writes or100user load test",
+    "96/48MiB bitmap estimates exclude PDF.js decoded objects and browser heap",
+    "Known <=100MiB automatic fetch may compete before first paint",
+    "Generated covers still require eligible owner/admin catalog open"
+  ]
+}

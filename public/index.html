@@ -38,7 +38,7 @@
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
 <link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07" rel="stylesheet"/>
-<link href="./assets/arbor-document-reader.css?v=document-reader-031b" rel="stylesheet"/>
+<link href="./assets/arbor-document-reader.css?v=document-reader-033" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -538,7 +538,7 @@
         <div class="learning-document-outline-panel" id="learningDocumentOutlinePanel" role="tabpanel"><div class="learning-document-outline-list" id="learningDocumentOutlineList"></div></div>
         <div class="learning-document-pages-panel hidden" id="learningDocumentPagesPanel" role="tabpanel"><div class="learning-document-page-list" id="learningDocumentPageList"></div></div>
       </aside>
-      <div class="learning-document-stage" id="learningDocumentStage" data-flow="vertical" tabindex="0"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden title="Preview PDF" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe><div class="learning-document-placeholder" id="learningDocumentPlaceholder"><strong>Belum ada dokumen terbuka</strong><span>PDF.js dan OCR dimuat hanya ketika diperlukan.</span></div></div>
+      <div class="learning-document-stage" id="learningDocumentStage" data-flow="vertical" tabindex="0"><canvas id="learningDocumentCanvas" hidden></canvas><div class="av-pdf-text-layer" id="learningDocumentTextLayer" hidden></div><div class="av-pdf-loading-state" id="learningDocumentLoadingState" hidden><div class="av-pdf-cat-loader" id="learningDocumentCatLoader" aria-hidden="true"><span class="av-pdf-cat-loader__segment" style="--segment:0"></span><span class="av-pdf-cat-loader__segment" style="--segment:1"></span><span class="av-pdf-cat-loader__segment" style="--segment:2"></span><span class="av-pdf-cat-loader__segment" style="--segment:3"></span><span class="av-pdf-cat-loader__segment" style="--segment:4"></span><span class="av-pdf-cat-loader__segment" style="--segment:5"></span><span class="av-pdf-cat-loader__segment" style="--segment:6"></span><span class="av-pdf-cat-loader__segment" style="--segment:7"></span><span class="av-pdf-cat-loader__segment" style="--segment:8"></span><span class="av-pdf-cat-loader__segment" style="--segment:9"></span><span class="av-pdf-cat-loader__segment" style="--segment:10"></span><span class="av-pdf-cat-loader__segment" style="--segment:11"></span><span class="av-pdf-cat-loader__segment" style="--segment:12"></span><span class="av-pdf-cat-loader__segment" style="--segment:13"></span><span class="av-pdf-cat-loader__segment" style="--segment:14"></span><span class="av-pdf-cat-loader__segment" style="--segment:15"></span><span class="av-pdf-cat-loader__segment" style="--segment:16"></span><span class="av-pdf-cat-loader__segment" style="--segment:17"></span><span class="av-pdf-cat-loader__segment" style="--segment:18"></span><span class="av-pdf-cat-loader__segment" style="--segment:19"></span><span class="av-pdf-cat-loader__segment" style="--segment:20"></span><span class="av-pdf-cat-loader__segment" style="--segment:21"></span><span class="av-pdf-cat-loader__segment" style="--segment:22"></span><span class="av-pdf-cat-loader__segment" style="--segment:23"></span><span class="av-pdf-cat-loader__segment" style="--segment:24"></span><span class="av-pdf-cat-loader__segment" style="--segment:25"></span><span class="av-pdf-cat-loader__segment" style="--segment:26"></span><span class="av-pdf-cat-loader__segment" style="--segment:27"></span><span class="av-pdf-cat-loader__segment" style="--segment:28"></span><span class="av-pdf-cat-loader__segment" style="--segment:29"></span></div><p id="learningDocumentLoadingText" role="status" aria-live="polite">Menyiapkan halaman pertama…</p><div id="learningDocumentLoadingActions" hidden><button class="button" id="learningDocumentRetry" type="button">Coba Lagi</button><button class="button" id="learningDocumentFailureBack" type="button">Kembali</button></div></div><iframe id="learningDocumentFrame" hidden title="Preview PDF" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-downloads"></iframe><div class="learning-document-placeholder" id="learningDocumentPlaceholder"><strong>Belum ada dokumen terbuka</strong><span>PDF.js dan OCR dimuat hanya ketika diperlukan.</span></div></div>
     </div>
     <section class="learning-document-text-panel hidden" id="learningDocumentTextPanel" aria-labelledby="learningDocumentTextTitle"><div><strong id="learningDocumentTextTitle">Teks halaman</strong><button class="button" id="learningDocumentCopyText" type="button">Salin</button></div><pre id="learningDocumentTextOutput"></pre></section>
   </div>
@@ -2657,9 +2657,9 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/arbor-library-catalog.js?v=desktop-library-001&amp;ownership=022"></script>
-<script defer="" src="./assets/arbor-library-auto-cover.js?v=encephalon-auto-cover-023"></script>
-<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=desktop-library-004"/>
+<script defer="" src="./assets/arbor-library-catalog.js?v=arbor-library-catalog-033"></script>
+<script defer="" src="./assets/arbor-library-auto-cover.js?v=encephalon-auto-cover-033"></script>
+<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=arbor-library-catalog-033"/>
 <script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=021&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001&amp;ownership=022&amp;cover=023"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
@@ -2721,7 +2721,7 @@
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
 <script defer="" src="./assets/arbor-library-offline.js?v=offline-books-001"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-031e&amp;library=007"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-033&amp;library=008"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>

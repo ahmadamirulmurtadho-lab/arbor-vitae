@@ -1672,6 +1672,7 @@ function librarySourceErrorResponse(error){
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_RANGE_INVALID:"Rentang byte PDF tidak valid.",
+    LIBRARY_RANGE_UNAVAILABLE:"Sumber PDF tidak menghormati permintaan byte range.",
     LIBRARY_STORE_UNAVAILABLE:"Penyimpanan sumber Library belum tersedia.",
     LIBRARY_UPLOAD_INVALID:"Identitas upload PDF tidak valid.",
     LIBRARY_UPLOAD_EMPTY:"File PDF kosong.",
@@ -1895,7 +1896,7 @@ async function handleLearningLibrarySourceAdmin(request,env){
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleLearningLibraryContent(request,env,bookId,ctx){
-  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  if(!["GET","HEAD"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan GET atau HEAD.",405);
   const visible=await requireVisibleLearningLibraryBook(request,env,bookId);if(visible.error)return visible.error;
   try{
     const source=await readCommittedEncephalonSource(env,bookId);
@@ -1922,7 +1923,7 @@ async function handleLearningLibraryWarm(request,env,bookId){
       await touchEphemeralLibrarySession(env,{actorUserId:visible.user.id,bookId,state:"open"});
       return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,state:"open"},200,{"Cache-Control":"private, no-store, max-age=0"});
     }
-    const warm=await warmLibraryPdfSegments(env,{source,actorUserId:visible.user.id,offset:Number(body?.offset)||0,maxSegments:2});
+    const warm=await warmLibraryPdfSegments(env,{source,actorUserId:visible.user.id,offset:Number(body?.offset)||0,maxSegments:1});
     return json({ok:true,work_package:LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,warm},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return librarySourceErrorResponse(error);}
 }
