@@ -86,6 +86,24 @@ const records=[];
       const geometry=await page.locator('#learningEncephalonBookList').evaluate(list=>({columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,overflow:document.documentElement.scrollWidth>innerWidth,covers:[...list.querySelectorAll('.library-book-cover')].slice(0,5).map(cover=>{const r=cover.getBoundingClientRect();return r.width/r.height;})}));
       assert.equal(geometry.columns,width===1440?5:width===768?3:2);assert.equal(geometry.overflow,false);assert.ok(geometry.covers.every(ratio=>Math.abs(ratio-2/3)<.01));pass('responsive cover grid');
       const styling=await page.locator('#learningEncephalonPanel').evaluate(panel=>({background:getComputedStyle(panel).backgroundColor,active:getComputedStyle(panel.querySelector('.encephalon-library-label.is-active')).backgroundColor,font:getComputedStyle(panel.querySelector('input')).fontFamily}));assert.equal(styling.background,'rgba(0, 0, 0, 0)');assert.equal(styling.active,'rgb(8, 121, 101)');assert.match(styling.font,/sans-serif/);pass('theme isolation and category contrast');
+      const shellVisual=await page.evaluate(()=>{
+        const hero=document.querySelector('#learningWorkspaceView .learning-rg-hero');
+        const nav=document.querySelector('#learningWorkspaceView .learning-bottom-nav');
+        const pseudo=nav?getComputedStyle(nav,'::after'):null;
+        return {
+          heroDisplay:hero?getComputedStyle(hero).display:'',
+          navHeight:nav?.getBoundingClientRect().height||0,
+          animeBackground:pseudo?.backgroundImage||''
+        };
+      });
+      if(width===1440){
+        assert.equal(shellVisual.heroDisplay,'none');
+        assert.ok(shellVisual.navHeight>700,'desktop General Library sidebar should extend toward full viewport height');
+        assert.match(shellVisual.animeBackground,/library-anime-senja-sidebar\.webp/);
+      }else{
+        assert.notEqual(shellVisual.heroDisplay,'none');
+      }
+      pass('clean desktop General Library shell and definitive anime senja sidebar');
       const before=await page.locator('.encephalon-library-book strong').allTextContents();await page.evaluate(()=>window.__libraryQA.block());assert.deepEqual(await page.locator('.encephalon-library-book strong').allTextContents(),before);pass('block-independent catalog');
       await page.locator('#learningEncephalonSearchInput').fill('special author');assert.equal(await page.locator('.library-book-card').count(),1);pass('author search');
       await page.locator('#learningEncephalonSearchInput').fill('no QA match');assert.equal(await page.locator('#learningEncephalonEmpty').isVisible(),true);pass('search empty state');
