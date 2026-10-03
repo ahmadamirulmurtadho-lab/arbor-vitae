@@ -250,18 +250,23 @@
   .av-reader-mobile-menu summary:focus-visible{outline:2px solid #087965;outline-offset:2px}
   .av-reader-mobile-menu-content{position:absolute;right:0;top:48px;z-index:8;min-width:190px;padding:8px;display:grid;gap:8px;background:#fff;border:1px solid #cad7de;border-radius:10px;box-shadow:0 8px 24px #19352c24}
   #learningDocumentReader.library-reading-view .av-reader-mobile-menu-content button{width:100%;font-size:.85rem;padding:8px}
-  #learningDocumentReader.library-reading-view .learning-document-toolbar{display:flex;flex-wrap:nowrap;gap:2px;padding:6px;background:#f3f6f4!important;overflow-x:auto;align-items:center}
-  #learningDocumentReader.library-reading-view .learning-document-toolbar :is(button,input){min-height:44px;min-width:32px;flex-shrink:0;padding:0 4px;border:0!important;background:#fff!important;color:#34473e!important;font-size:1rem}
+  #learningDocumentReader.library-reading-view .learning-document-toolbar{display:flex;flex-wrap:nowrap;gap:3px;padding:6px;background:#fff!important;border-bottom:1px solid #dbe4e0;overflow-x:auto;align-items:center}
+  #learningDocumentReader.library-reading-view .learning-document-toolbar :is(button,input){height:44px;min-height:44px;min-width:32px;padding:0 4px;border:1px solid #dbe4e0!important;border-radius:6px;background:rgba(255,255,255,.85)!important;color:#34473e!important;font-size:1rem}
+  #learningDocumentReader.library-reading-view .learning-document-toolbar button{flex:1 1 0;max-width:44px}
   #learningDocumentReader.library-reading-view .learning-document-page-jump{flex-shrink:0;gap:0}
   #learningDocumentReader.library-reading-view .learning-document-page-jump input{width:32px;min-width:32px;padding:0;text-align:center;font-size:.8rem;appearance:textfield}
   #learningDocumentReader.library-reading-view .learning-document-page-jump input::-webkit-inner-spin-button{appearance:none}
   #learningDocumentReader.library-reading-view .learning-document-page-count{min-width:34px;white-space:nowrap;font-size:.75rem}
   #learningDocumentReader.library-reading-view :is(.learning-document-page-label,.learning-document-zoom-value){display:none}
-  #learningDocumentReader.library-reading-view :is(#learningDocumentSidebarToggle,#learningDocumentSearchToggle,#learningDocumentFullscreen){font-size:0;min-width:40px}
-  #learningDocumentReader.library-reading-view #learningDocumentSidebarToggle::before{content:'☷';font-size:1.4rem}
-  #learningDocumentReader.library-reading-view #learningDocumentSearchToggle::before{content:'';display:block;width:15px;height:15px;border:2px solid currentColor;border-radius:50%;margin:auto;transform:translate(-2px,-2px)}
+  #learningDocumentReader.library-reading-view :is(#learningDocumentSidebarToggle,#learningDocumentSearchToggle,#learningDocumentFullscreen){font-size:0;min-width:32px}
+  #learningDocumentReader.library-reading-view #learningDocumentSidebarToggle{font-size:.8rem}
+  #learningDocumentReader.library-reading-view #learningDocumentSidebarToggle::before{content:none}
+  #learningDocumentReader.library-reading-view #learningDocumentSearchToggle::before{content:'';display:block;width:13px;height:13px;border:2px solid currentColor;border-radius:50%;margin:auto;transform:translate(-2px,-2px)}
   #learningDocumentReader.library-reading-view #learningDocumentSearchToggle{position:relative}
-  #learningDocumentReader.library-reading-view #learningDocumentSearchToggle::after{content:'';position:absolute;width:8px;height:2px;background:currentColor;transform:rotate(45deg);left:24px;top:29px}
-  #learningDocumentReader.library-reading-view #learningDocumentFullscreen::before{content:'⛶';font-size:1.5rem}
-  #learningDocumentReader.library-reading-view.is-fullscreen #learningDocumentFullscreen{font-size:.75rem;min-width:120px}
+  #learningDocumentReader.library-reading-view #learningDocumentSearchToggle::after{content:'';position:absolute;width:7px;height:2px;background:currentColor;transform:rotate(45deg);left:calc(50% + 4px);top:28px}
+  #learningDocumentReader.library-reading-view #learningDocumentFullscreen{background:rgba(255,255,255,.85)!important;color:#34473e!important;border:1px solid #dbe4e0!important}
+  #learningDocumentReader.library-reading-view #learningDocumentFullscreen::before{content:'⛶';font-size:1.25rem}
+  #learningDocumentReader.library-reading-view.is-fullscreen #learningDocumentFullscreen{height:44px;min-height:44px;min-width:76px;max-width:none;padding:0 12px;font-size:.85rem;background:rgba(255,255,255,.85)!important;border-radius:6px}
+  #learningDocumentReader.library-reading-view.is-fullscreen #learningDocumentFullscreen::before{content:none}
+  #learningDocumentReader.library-reading-view.is-fullscreen .av-reader-mobile-menu{display:none}
 }

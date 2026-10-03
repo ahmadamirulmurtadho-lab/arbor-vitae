@@ -1,0 +1,7 @@
+# Reader white controls 1.6.4 / UI-PDF-035
+2026-10-03. Baseline main c252880be7c58583104c36a4f72fe821caacfc9d.
+Founder approved normal white-header mockup and corrected fullscreen to floating text-only Keluar on document area, no white header strip. Prior authorization requests deploy after scoped QA.
+Change: mobile library toolbar white, equal44px-height buttons with adaptive equal widths capped44px, restrained borders/icons, textual Isi. Fullscreen control white/translucent in normal and fullscreen states; exit label Keluar, accessible label Keluar layar penuh. Fullscreen book area still reaches top and hides header menu. No PDF loading/cache/Worker/database changes.
+Files: Reader CSS/JS; index cache035; existing Reader browser/contract and cache-marker harness; production smoke query035; this note.
+Validation: scoped Reader browser54 assertions PASS (360/390/430/720 layouts, equal dimensions, white style, Isi, real fullscreen without icon or reserved bar, existing selection/zoom/offline), source contract PASS, JS syntax PASS, diff check PASS. Actual mobile and fullscreen screenshots visually reviewed. No unrelated local suites run. Existing CI remains intact.
+Rollback: revert PR frontend/cache markers together and redeploy. No database rollback.
