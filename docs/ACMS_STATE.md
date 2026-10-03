@@ -1,3 +1,10 @@
+# ARBOR VITAE STATE: COVER PDF 037
+
+Date: 2026-10-04. Baseline main: 24bfd153896c7af7fd2721997025e6495c0963b1.
+Branch: feature/canonical-cover-page-037. Candidate 1.6.2: selectable PDF cover preview/save and nonblocking Reader metadata load. No migration. Release awaiting exact-head CI and verified production deployment. See docs/ENCEPHALON_COVER_PDF_037_RELEASE.md. Entries below are historical.
+
+---
+
 # ARBOR VITAE STATE: ENCEPHALON READER 032/033
 
 Date: 2026-10-03. Main baseline: 204fd6bd31686e10a915783a4c4f8adc5b349d7f.

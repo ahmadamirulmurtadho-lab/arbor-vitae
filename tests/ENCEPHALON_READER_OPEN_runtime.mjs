@@ -16,6 +16,8 @@ async function run({
   bytesFail=false,
   moduleHangsFirst=false,
   moduleHangsAlways=false,
+  contentInfoHangs=false,
+  contentInfoDelay=0,
   contentBytes=50*1024*1024
 }={}){
   const statuses=[],calls=[];
@@ -23,6 +25,7 @@ async function run({
   const document={numPages:12,destroy:async()=>{}};
   const module={getDocument:options=>{
     if(options.url){
+      assert.equal(options.disableAutoFetch,true,'background full-file auto-fetch must stay off before first paint');
       rangeAttempts+=1;
       const attempt=rangeAttempts;
       calls.push(`range-${attempt}`);
@@ -62,6 +65,8 @@ async function run({
       requestLearningLibraryDocument:async(_id,load)=>load({url:`/api/learning/library/books/${id}/content`,httpHeaders:{Authorization:"Bearer fixture-token"}}),
       requestLearningLibraryContentInfo:async()=>{
         calls.push("size-probe");
+        if(contentInfoHangs)return new Promise(()=>{});
+        if(contentInfoDelay)await new Promise(resolve=>setTimeout(resolve,contentInfoDelay));
         return {totalBytes:contentBytes,fullBufferAllowed:contentBytes>0&&contentBytes<=FULL_BUFFER_LIMIT};
       },
       requestLearningLibraryPdfBytes:async(_id,{contentInfo}={})=>{
@@ -82,6 +87,16 @@ assert.equal(ranged.success,true);
 assert.deepEqual(ranged.calls,["open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","range-1","render","navigation-scheduled","offline-ui"]);
 assert.equal(ranged.context.sourceMode,"library-pdfjs");
 assert.equal(ranged.context.pdfDoc.numPages,12);
+
+const stalledMetadata=await run({contentInfoHangs:true});
+assert.equal(stalledMetadata.success,true);
+assert.ok(stalledMetadata.calls.includes('render'),'first page must not wait for metadata timeout');
+const lateMetadata=await run({contentInfoDelay:3,contentBytes:101*1024*1024});
+assert.equal(lateMetadata.success,true);
+await new Promise(resolve=>setTimeout(resolve,10));
+assert.equal(lateMetadata.context.libraryContentBytes,101*1024*1024);
+assert.equal(lateMetadata.calls.filter(call=>call==='warm-start').length,1);
+assert.ok(lateMetadata.calls.indexOf('warm-start')>lateMetadata.calls.indexOf('render'));
 
 const transientRetry=await run({rangeFailures:1});
 assert.equal(transientRetry.success,true);

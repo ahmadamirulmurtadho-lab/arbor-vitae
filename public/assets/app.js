@@ -736,6 +736,7 @@
     return parts.slice(0,2).map(part=>part.charAt(0).toUpperCase()).join("");
   }
   function updateEncephalonAutoCover(){
+    window.dispatchEvent(new CustomEvent('arbor-library-cover-picker-session',{detail:{userId:state.user?.id||''}}));
     window.ArborLibraryAutoCover?.update({books:state.libraryBooks,userId:state.user?.id||"",admin:state.libraryCanManage===true,request:accessControlRequest,read:requestLearningLibraryDocument,contentInfo:requestLearningLibraryContentInfo,range:requestLearningLibraryOfflineRange,reload:loadEncephalonBooks});
   }
   function renderEncephalonLibraryShell(){
@@ -1034,7 +1035,9 @@
     if(mode==="drive"&&!source){if(status)status.textContent="Link Google Drive PDF wajib diisi.";el("learningEncephalonBookSource")?.focus();return;}
     if(mode==="upload"&&!file){if(status)status.textContent="Pilih file PDF untuk diupload.";el("learningEncephalonBookFile")?.focus();return;}
     if(mode==="upload"&&file.size>LEARNING_LIBRARY_MAX_UPLOAD_BYTES){if(status)status.textContent="PDF melebihi batas 1 GiB.";el("learningEncephalonBookFile")?.focus();return;}
-    const cover=el("learningEncephalonBookCover")?.files?.[0];
+    let cover;
+    try{cover=window.ArborLibraryCoverPicker?.forForm(form)?.getCover()||el("learningEncephalonBookCover")?.files?.[0];}
+    catch{if(status)status.textContent='Tampilkan preview cover PDF sebelum menambahkan buku.';return;}
     if(cover){
       const message=!cover.size?"File sampul kosong. Pilih gambar lain.":cover.size>2*1024*1024?"Ukuran sampul melebihi 2 MiB.":!["image/jpeg","image/png","image/avif","image/webp"].includes(cover.type)?"Pilih sampul JPG, PNG, WebP, atau AVIF.":"";
       if(message){if(status)status.textContent=message;el("learningEncephalonBookCover")?.focus();return;}
@@ -3416,6 +3419,29 @@
       return response.blob();
     });
   }
+  let encephalonCoverPreviewPreparation=Promise.resolve();
+  async function requestLearningLibraryCoverPreview({bookId=null,source='',file=null,signal=null}={}){
+    const actor=state.user?.id;
+    const verifySession=()=>{if(!actor||state.user?.id!==actor||signal?.aborted)throw Error('COVER_PAUSED');};
+    verifySession();
+    if(file){
+      if(!state.libraryCanUploadPdf||!file.size||file.size>LEARNING_LIBRARY_MAX_UPLOAD_BYTES)throw Error('LIBRARY_FORBIDDEN');
+      return {id:'local-pdf',info:async()=>({totalBytes:file.size}),range:async(_id,{start,end,signal:rangeSignal})=>{if(rangeSignal?.aborted)throw Error('COVER_PAUSED');return {bytes:new Uint8Array(await file.slice(start,end+1).arrayBuffer()),totalBytes:file.size};},release:async()=>{}};
+    }
+    if(bookId&&!source)return {id:bookId,info:requestLearningLibraryContentInfo,range:requestLearningLibraryOfflineRange,release:async()=>{}};
+    const preparing=encephalonCoverPreviewPreparation.catch(()=>{}).then(()=>{verifySession();return accessControlRequest('/api/learning/library/cover-preview',{method:'POST',body:{source}});});
+    encephalonCoverPreviewPreparation=preparing.catch(()=>{});
+    const prepared=await preparing;
+    const id=prepared.preview_id,path='/api/learning/library/cover-preview/'+id;
+    if(signal?.aborted||state.user?.id!==actor){if(state.user?.id===actor)void accessControlRequest(path,{method:'DELETE'}).catch(()=>{});throw Error('COVER_PAUSED');}
+    return {id,info:async()=>({totalBytes:prepared.totalBytes}),range:async(_id,{start,end,signal:rangeSignal})=>state.api.withSessionRetry(async(session)=>{
+      verifySession();
+      const response=await fetch(path,{headers:{Authorization:`Bearer ${session.access_token}`,Range:`bytes=${start}-${end}`},credentials:'same-origin',cache:'no-store',signal:rangeSignal});
+      const match=String(response.headers.get('Content-Range')||'').match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
+      if(response.status!==206||Number(match?.[1])!==start||Number(match?.[2])!==end||Number(match?.[3])!==prepared.totalBytes){try{await response.body?.cancel?.();}catch{}throw Error('COVER_RANGE_INVALID');}
+      const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.byteLength!==end-start+1)throw Error('COVER_RANGE_INVALID');return {bytes,totalBytes:prepared.totalBytes};
+    }),release:()=>state.user?.id===actor?accessControlRequest(path,{method:'DELETE'}).catch(()=>{}):Promise.resolve()};
+  }
 
   async function requestLearningLibraryWarm(bookId,{action="step",offset=0}={}){
     const id=String(bookId||"").toLowerCase(),mode=String(action||"step").toLowerCase();
@@ -3595,6 +3621,7 @@
     requestLearningLibraryDocument,
     requestLearningLibraryWarm,
     requestLearningLibraryContentInfo,
+    requestLearningLibraryCoverPreview,
     requestLearningLibraryOfflineRange,
     requestLearningLibraryPdfBytes,
     requestAccountFeaturePolicy,

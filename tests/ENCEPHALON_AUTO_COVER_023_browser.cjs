@@ -21,6 +21,12 @@ function virtualPdfLayout(totalSize,kind='native'){
       Buffer.from(`<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`),
       Buffer.from('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
     ];
+  if(kind==='two-page'){
+    objects[1]=Buffer.from('<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>');
+    objects.push(Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 600] /Resources << >> /Contents 7 0 R >>'));
+    const second='0.9 0.3 0.2 rg 0 0 400 600 re f';
+    objects.push(Buffer.from(`<< /Length ${second.length} >>\nstream\n${second}\nendstream`));
+  }
   const parts=[Buffer.from('%PDF-1.7\n')],offsets=[];
   let cursor=parts[0].length;
   objects.forEach((obj,index)=>{offsets.push(cursor);const head=Buffer.from(`${index+1} 0 obj\n`),foot=Buffer.from('\nendobj\n');parts.push(head,obj,foot);cursor+=head.length+obj.length+foot.length;});
@@ -130,6 +136,13 @@ const server=http.createServer((req,res)=>{
     check(native.width,600);check(native.height,900);check(native.type,'image/webp');check(native.bytes<100000,true);check(native.canvases,0);check(native.uniqueRangeBytes<16*MiB,true);
     const scan=await runRender(base+'/virtual.pdf?size='+(100*MiB)+'&kind=scan&provider=r2','scan-r2');
     check(scan.width,600);check(scan.height,900);check(scan.type,'image/webp');check(scan.uniqueRangeBytes<16*MiB,true);
+    const selected=await page.evaluate(async url=>{
+      const c=canonicalCallbacks(url),result=await ArborLibraryAutoCover.previewPage('page-two',c.info,c.range,{pageNumber:2});
+      const bitmap=await createImageBitmap(result.blob),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);const color=Array.from(ctx.getImageData(20,20,1,1).data);bitmap.close();canvas.width=canvas.height=0;
+      return {page:result.pageNumber,pages:result.pageCount,color,bytes:result.bytes};
+    },base+`/virtual.pdf?size=${100*MiB}&kind=two-page`);
+    check(selected.page,2);check(selected.pages,2);check(selected.color[0]>selected.color[1]*2,true);check(selected.bytes<2*MiB,true);
+    const invalidPage=await page.evaluate(async url=>{const c=canonicalCallbacks(url);try{await ArborLibraryAutoCover.previewPage('bad-page',c.info,c.range,{pageNumber:3});return 'unexpected';}catch(e){return e.code;}},base+`/virtual.pdf?size=${100*MiB}&kind=two-page`);check(invalidPage,'COVER_PAGE_INVALID');
     const huge=await page.evaluate(async url=>{const c=canonicalCallbacks(url);try{await ArborLibraryAutoCover.renderFirstPage('huge',c.info,c.range);return 'unexpected';}catch(error){return error.code||error.message;}},base+'/virtual.pdf?size='+(4*MiB)+'&kind=oversized');check(huge,'COVER_ASPECT_LIMIT');
     for(const mode of ['ignored','wrong-range']){
       const code=await bounded(page.evaluate(async({url,mode})=>{const c=canonicalCallbacks(url);try{await ArborLibraryAutoCover.renderFirstPage(mode,c.info,c.range);return 'unexpected';}catch(error){return error.code||error.message;}},{url:base+`/virtual.pdf?size=${100*MiB}&kind=native&mode=${mode}`,mode}),'failure:'+mode);
