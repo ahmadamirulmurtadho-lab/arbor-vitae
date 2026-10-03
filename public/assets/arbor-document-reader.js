@@ -1086,7 +1086,7 @@ function reset(){
   }
   if(placeholder)placeholder.hidden=false;
   if(el("learningDocumentPageInput"))el("learningDocumentPageInput").value="1";
-  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari 0";
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="/ …";
   if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent="100%";
   if(el("learningDocumentDownload")){el("learningDocumentDownload").disabled=true;el("learningDocumentDownload").textContent="Unduh";}
   el("learningDocumentOfflineCancel")?.classList.add("hidden");
@@ -1147,7 +1147,7 @@ function updateCurrentPageUi(){
     pageInput.max=String(pdfDoc?.numPages||1);
     if(document.activeElement!==pageInput)pageInput.value=String(pageNumber);
   }
-  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+Number(pdfDoc?.numPages||0);
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="/ "+(pdfDoc?.numPages||"…");
   if(el("learningDocumentZoomValue"))el("learningDocumentZoomValue").textContent=Math.round(zoom*100)+"%";
   document.querySelectorAll("[data-document-page]").forEach(node=>{
     const active=Number(node.dataset.documentPage)===pageNumber;
@@ -1696,7 +1696,7 @@ function buildPageList(){
 
 async function prepareDocumentNavigation(){
   if(!pdfDoc)return;
-  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="dari "+pdfDoc.numPages;
+  if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="/ "+pdfDoc.numPages;
   buildPageList();
   void buildOutline();
 }
@@ -1779,6 +1779,7 @@ function updateFullscreenUi(){
   const button=el("learningDocumentFullscreen");
   if(button){
     button.textContent=active?"Keluar layar penuh":"Layar penuh";
+    button.setAttribute('aria-label',button.textContent);
     button.setAttribute("aria-pressed",String(active));
   }
   if(!active&&fullscreenSnapshot){
@@ -2111,11 +2112,36 @@ async function download(){
   anchor.remove();
 }
 
+function initMobileToolbar(){
+  const reader=el('learningDocumentReader'),toolbar=reader.querySelector('.learning-document-toolbar');
+  const actions=reader.querySelector('.learning-document-reader-header-actions');
+  const menu=document.createElement('details');menu.className='av-reader-mobile-menu';
+  menu.innerHTML='<summary aria-label="Pilihan buku">⋮</summary><div class="av-reader-mobile-menu-content"></div>';
+  actions.append(menu);
+  const content=menu.querySelector('div');
+  const ids=['learningDocumentDownload','learningDocumentOfflineCancel','learningDocumentOfflineProgress'];
+  const homes=new Map();
+  for(const id of [...ids,'learningDocumentFullscreen']){
+    const node=el(id),anchor=document.createComment(id+' position');node.before(anchor);homes.set(id,anchor);
+  }
+  const media=window.matchMedia('(max-width:720px)');
+  const sync=()=>{
+    menu.open=false;
+    for(const id of ids){const node=el(id);if(media.matches)content.append(node);else homes.get(id).after(node);}
+    if(media.matches&&!nativeFullscreenActive())toolbar.append(el('learningDocumentFullscreen'));else homes.get('learningDocumentFullscreen').after(el('learningDocumentFullscreen'));
+  };
+  media.addEventListener('change',sync);sync();
+  document.addEventListener('fullscreenchange',sync);
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();menu.open=false;menu.querySelector('summary').focus();}});
+  document.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
+}
+
 function init(){
   if(!el("learningDocumentReader"))return;
   readPreferences();
   applyPreferenceControls();
   reset();
+  initMobileToolbar();
 
   el("learningOpenDocumentReaderButton")?.addEventListener("click",open);
   el("learningDocumentReaderClose")?.addEventListener("click",close);

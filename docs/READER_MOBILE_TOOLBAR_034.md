@@ -1,0 +1,7 @@
+# Reader mobile toolbar 1.6.3 / UI-PDF-034
+Date: 2026-10-03. Baseline 2ab93237b34eb1ad3bc4ad71e8013fead43ddb43.
+Founder approved compact mobile header following supplied reference, including immediate deploy after QA.
+Mobile only: two-line title, one-line metadata, back and native details menu, compact single-row toolbar, unknown page count / ellipsis. Offline controls move into menu; same IDs/actions preserved. Fullscreen moves to toolbar and returns to header while active so exit remains reachable. Desktop placements restored on breakpoint change. Escape closes menu without closing Reader.
+Files: Reader JS/CSS, index cache034; contract/Reader browser tests; CI smoke asset query markers034. No Worker/DB/auth changes.
+Validation: Reader browser39 assertions PASS including 360/390/430/720 fit, desktop restore, offline before loading, fullscreen entry/exit, existing text/zoom/error flow. 44 regression suites PASS. JS syntax and Wrangler dry-run PASS. Mobile screenshot visually reviewed; no clipping. Scope retains existing typography/palette and accessible labels; no new asset/dependency.
+Rollback: revert this PR and index/smoke cache markers together, run QA and redeploy. No DB rollback.

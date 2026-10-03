@@ -38,7 +38,7 @@
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
 <link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07" rel="stylesheet"/>
-<link href="./assets/arbor-document-reader.css?v=document-reader-033" rel="stylesheet"/>
+<link href="./assets/arbor-document-reader.css?v=document-reader-034" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -519,12 +519,12 @@
     </header>
     <div class="learning-document-source-row"><label class="learning-document-file-button">Pilih PDF lokal<input id="learningDocumentFileInput" type="file" accept="application/pdf,.pdf"/></label><label class="learning-document-url-field"><span>Tautan HTTPS / Google Drive</span><input id="learningDocumentUrlInput" type="url" inputmode="url" placeholder="https://..."/></label><button class="button" id="learningDocumentOpenUrlButton" type="button">Buka tautan</button></div>
     <div class="learning-document-toolbar" aria-label="Kontrol PDF">
-      <button class="button" id="learningDocumentSidebarToggle" type="button" aria-controls="learningDocumentSidebar" aria-expanded="false">Isi</button>
+      <button class="button" id="learningDocumentSidebarToggle" aria-label="Daftar isi" type="button" aria-controls="learningDocumentSidebar" aria-expanded="false">Isi</button>
       <button class="button" id="learningDocumentPrevPage" type="button" aria-label="Halaman sebelumnya">‹</button>
-      <label class="learning-document-page-jump">Halaman <input id="learningDocumentPageInput" type="number" min="1" value="1" inputmode="numeric"/></label>
-      <span class="learning-document-page-count" id="learningDocumentPageCount">dari 0</span>
+      <label class="learning-document-page-jump"><span class="learning-document-page-label">Halaman</span> <input id="learningDocumentPageInput" aria-label="Nomor halaman" type="number" min="1" value="1" inputmode="numeric"/></label>
+      <span class="learning-document-page-count" id="learningDocumentPageCount">/ …</span>
       <button class="button" id="learningDocumentNextPage" type="button" aria-label="Halaman berikutnya">›</button>
-      <button class="button hidden" id="learningDocumentSearchToggle" type="button" aria-expanded="false" aria-controls="learningDocumentSearchForm">Cari</button>
+      <button class="button hidden" id="learningDocumentSearchToggle" aria-label="Cari dalam buku" type="button" aria-expanded="false" aria-controls="learningDocumentSearchForm">Cari</button>
       <button class="button" id="learningDocumentZoomOut" type="button" aria-label="Perkecil">−</button><span class="learning-document-zoom-value" id="learningDocumentZoomValue">100%</span><button class="button" id="learningDocumentZoomIn" type="button" aria-label="Perbesar">+</button>
       <label class="learning-document-select-label"><span>Tampilan</span><select id="learningDocumentFitMode" aria-label="Penyesuaian halaman"><option value="auto">Otomatis</option><option value="width">Lebar</option><option value="page">Halaman</option><option value="actual">100%</option></select></label>
       <label class="learning-document-select-label"><span>Arah</span><select id="learningDocumentFlowMode" aria-label="Arah perpindahan halaman"><option value="vertical">Vertikal ↕</option><option value="horizontal">Horizontal ↔</option></select></label>
@@ -2721,7 +2721,7 @@
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
 <script defer="" src="./assets/arbor-library-offline.js?v=offline-books-001"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-033&amp;library=008"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-034&amp;library=008"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
