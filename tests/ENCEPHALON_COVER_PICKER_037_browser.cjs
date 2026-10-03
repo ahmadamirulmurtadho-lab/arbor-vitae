@@ -20,6 +20,7 @@ const server=http.createServer((req,res)=>{
     await number.fill('2');await preview.click();await status.filter({hasText:'Halaman 2 dari 2'}).waitFor();
     check(await page.evaluate(()=>({page:renders.at(-1),type:picker.getCover().type,releases,requests:requests.length})),{page:2,type:'image/webp',releases:1,requests:1});
     check(await page.locator('.library-cover-picker img').isVisible(),true);
+    await page.evaluate(()=>{const title=document.createElement('input');title.name='title';document.querySelector('form').append(title);title.value='Updated metadata';title.dispatchEvent(new Event('input',{bubbles:true}));});check(await page.evaluate(()=>picker.getCover().type),'image/webp');
     const bounds=await page.locator('.library-cover-picker').boundingBox();check(bounds.width<=390,true);
     await number.fill('1');check(await page.evaluate(()=>{try{picker.getCover();return 'unexpected';}catch(e){return e.message;}}),'COVER_PREVIEW_REQUIRED');
     await number.fill('3');await preview.click();await status.filter({hasText:'Nomor halaman tidak tersedia'}).waitFor();

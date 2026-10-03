@@ -22,7 +22,7 @@ Branch: `feature/canonical-cover-page-037`. Founder approved the selectable PDF 
 
 ## Local QA
 
-- Preview routes: 24 assertions PASS; picker browser DOM: 19 assertions PASS (390 and 1440 px, mocked renderer/bridge).
+- Preview routes: 24 assertions PASS; application bridge: 17 assertions PASS; picker browser DOM: 20 assertions PASS (390 and 1440 px, mocked renderer/bridge).
 - Actual PDF.js cover browser: 57 assertions PASS, including selected page 2, actual decoded red page pixel, invalid page, Range failure/cancellation, large native/scan-like fixtures.
 - Retry harness: 29 PASS; ownership matrix: 26 PASS; ownership routes: 11 PASS; cover validation/storage: 21 PASS.
 - Reader open runtime incl stalled/late metadata, Reader contract, ephemeral buffer/warming regression PASS.

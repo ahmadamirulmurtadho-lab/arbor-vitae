@@ -16,15 +16,16 @@ function attach(form,resolveSource){
   controls.append(pageLabel,preview,status,image);region.append(legend,label,controls);
   const manual=form.querySelector('input[type=file][accept*="image"]'),remove=form.elements.namedItem('remove_cover');
   if(manual){const target=manual.closest('label')||manual;target.parentNode.insertBefore(region,target);}
-  let result=null,resultSource=null,url=null,controller=null,serial=0;
+  let result=null,resultSource=null,requestedSource=null,url=null,controller=null,serial=0;
   const signature=()=>{const value=resolveSource();return {bookId:value.bookId,source:value.source||'',file:value.file||null,page:Number(page.value)};};
   const equal=(a,b)=>a&&b&&a.bookId===b.bookId&&a.source===b.source&&a.file===b.file&&a.page===b.page;
-  function clear(){serial++;controller?.abort();controller=null;result=null;resultSource=null;if(url)URL.revokeObjectURL(url);url=null;image.removeAttribute('src');image.hidden=true;status.textContent='';preview.disabled=false;}
+  function clear(){serial++;controller?.abort();controller=null;result=null;resultSource=null;requestedSource=null;if(url)URL.revokeObjectURL(url);url=null;image.removeAttribute('src');image.hidden=true;status.textContent='';preview.disabled=false;}
   function sync(){clear();controls.hidden=!enabled.checked;if(manual)manual.disabled=enabled.checked;if(remove){remove.disabled=enabled.checked;if(enabled.checked)remove.checked=false;}}
   enabled.addEventListener('change',sync);page.addEventListener('input',clear);
-  form.addEventListener('input',event=>{if(!region.contains(event.target)&&event.target!==manual)clear();});
+  form.addEventListener('input',event=>{const previous=resultSource||requestedSource;if(!region.contains(event.target)&&previous&&!equal(previous,signature()))clear();});
   preview.addEventListener('click',async()=>{
     clear();const source=signature(),token=serial;controller=new AbortController();const signal=controller.signal;
+    requestedSource=source;
     if(!Number.isSafeInteger(source.page)||source.page<1){status.textContent='Masukkan nomor halaman mulai dari 1.';return;}
     preview.disabled=true;status.textContent='Menyiapkan preview halaman '+source.page+'…';let access;
     try{
