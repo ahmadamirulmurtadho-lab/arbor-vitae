@@ -3,6 +3,7 @@
 const MODULE='/assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205&runtime=library-003';
 const WORKER='/assets/vendor/pdfjs/pdf.worker.min.mjs?v=5.6.205&runtime=library-003';
 const KEY='arbor-vitae.encephalon-cover-retry.v1';
+const RETRY_COOLDOWN=15*60*1000;
 let options={},actor='',epoch=0,busy=false,timer=null,modulePromise=null,attempts={},readerActive=false,activityEpoch=0,activeTask=null;
 function persist(){try{sessionStorage.setItem(KEY,JSON.stringify({actor,attempts}));}catch{}}
 function restore(){try{const value=JSON.parse(sessionStorage.getItem(KEY)||'null');if(value?.actor===actor)attempts=value.attempts||{};}catch{}}
@@ -15,7 +16,7 @@ async function renderFirstPage(bookId,read,activityToken=activityEpoch){
     const started=performance.now();
     try{
       if(readerActive||activityToken!==activityEpoch)throw Object.assign(Error('COVER_PAUSED'),{code:'COVER_PAUSED'});
-      task=pdfjs.getDocument({url,httpHeaders,withCredentials:true,disableStream:true,disableAutoFetch:true,rangeChunkSize:512*1024,isEvalSupported:false});
+      task=pdfjs.getDocument({url,httpHeaders,withCredentials:true,disableStream:true,disableAutoFetch:true,rangeChunkSize:256*1024,isEvalSupported:false});
       activeTask=task;
       deadline=setTimeout(()=>{void task.destroy().catch(()=>{});},45000);
       doc=await task.promise;
@@ -44,28 +45,31 @@ function schedule(delay=1000){
 async function drain(){
   if(busy||!actor||!options.request||!options.read)return;
   if(readerActive){schedule(1500);return;}
-  const now=Date.now(),book=(options.books||[]).find(item=>item.needs_auto_cover===true&&(options.admin||item.can_edit===true)&&(attempts[item.id]?.count||0)<3&&(attempts[item.id]?.next||0)<=now);
-  if(!book){if((options.books||[]).some(item=>item.needs_auto_cover&&(options.admin||item.can_edit)&&attempts[item.id]?.count<3))schedule(10000);return;}
+  const now=Date.now();
+  for(const retry of Object.values(attempts))if(!retry.done&&retry.count>=3&&(retry.cycles||0)<1&&retry.next<=now){retry.count=0;retry.cycles=1;}
+  const book=(options.books||[]).find(item=>item.needs_auto_cover===true&&(options.admin||item.can_edit===true)&&!attempts[item.id]?.done&&(attempts[item.id]?.count||0)<3&&(attempts[item.id]?.next||0)<=now);
+  if(!book){if((options.books||[]).some(item=>item.needs_auto_cover&&(options.admin||item.can_edit)&&!attempts[item.id]?.done&&((attempts[item.id]?.count||0)<3||(attempts[item.id]?.cycles||0)<1)))schedule(10000);return;}
   busy=true;const serial=epoch,current=options,activityToken=activityEpoch;
   try{
     const job=await current.request('/api/learning/library/books/'+book.id+'/cover-job');
     if(serial!==epoch)return;
-    if(!job?.actionable){attempts[book.id]={count:3,next:0,revision:book.updated_at};persist();return;}
+    if(!job?.actionable){attempts[book.id]={count:3,next:0,done:true,revision:book.updated_at};persist();return;}
     const result=await renderFirstPage(book.id,current.read,activityToken);
-    if(serial!==epoch)return;
+    if(serial!==epoch||readerActive||activityToken!==activityEpoch)return;
     const body=new FormData();body.append('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:1}));body.append('cover',result.blob,'cover.webp');
     await current.request('/api/learning/library/books/'+book.id+'/cover',{method:'POST',body});
     if(serial!==epoch)return;
-    attempts[book.id]={count:3,next:0,revision:book.updated_at};persist();
+    attempts[book.id]={count:3,next:0,done:true,revision:book.updated_at};persist();
     window.dispatchEvent(new CustomEvent('arbor-library-cover-generated',{detail:{bookId:book.id,width:result.width,height:result.height,bytes:result.bytes,milliseconds:result.milliseconds}}));
     await current.reload?.();
   }catch(error){
-    if(serial===epoch&&error?.code!=='COVER_PAUSED'&&!readerActive&&activityToken===activityEpoch){const count=(attempts[book.id]?.count||0)+1;attempts[book.id]={count:error?.status===403?3:count,next:Date.now()+Math.min(60000,5000*2**(count-1)),revision:book.updated_at};persist();}
+    if(serial===epoch&&error?.code!=='COVER_PAUSED'&&!readerActive&&activityToken===activityEpoch){const previous=attempts[book.id],count=(previous?.count||0)+1;attempts[book.id]={count:error?.status===403?3:count,cycles:previous?.cycles||0,done:error?.status===403||count>=3&&(previous?.cycles||0)>=1,next:Date.now()+(count>=3?RETRY_COOLDOWN:Math.min(60000,5000*2**(count-1))),revision:book.updated_at};persist();if(error?.status===409)await current.reload?.().catch(()=>{});}
   }finally{busy=false;schedule(1500);}
 }
 function update(next){
-  if(actor!==next.userId){epoch++;actor=next.userId||'';attempts={};restore();if(timer)clearTimeout(timer);timer=null;}
-  options=next;for(const book of next.books||[])if(attempts[book.id]&&attempts[book.id].revision!==book.updated_at)delete attempts[book.id];if(actor)schedule();
+  if(actor!==next.userId){epoch++;activityEpoch++;try{void activeTask?.destroy?.().catch(()=>{});}catch{}actor=next.userId||'';attempts={};restore();if(timer)clearTimeout(timer);timer=null;}
+  options=next;for(const book of next.books||[]){const retry=attempts[book.id];if(retry&&retry.revision!==book.updated_at)delete attempts[book.id];else if(retry&&retry.count>=3&&!retry.done&&!retry.next){retry.next=Date.now()+RETRY_COOLDOWN;}}
+  persist();if(actor)schedule();
 }
 window.addEventListener('arbor-document-reader-activity',event=>{
   readerActive=event?.detail?.active===true;

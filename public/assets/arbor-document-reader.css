@@ -12,7 +12,10 @@
 .learning-document-url-field{display:grid;gap:5px;font-size:.82rem}
 .learning-document-url-field input,.learning-document-toolbar input,.learning-document-toolbar select{min-height:44px;border:1px solid #b9cdc3;border-radius:10px;padding:8px 10px;background:#fff;color:#17221f}
 .learning-document-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px;border:1px solid #dbe7e1;border-radius:12px;background:#f8fbf9}
-.learning-document-toolbar .button{min-width:44px;min-height:44px}\n.learning-document-toolbar .hidden{display:none!important}\n.learning-document-offline-progress{font-size:.76rem;line-height:1.25;color:#47635a;max-width:260px}\n.learning-document-offline-progress:not(.hidden){display:inline-flex;align-items:center;min-height:36px}
+.learning-document-toolbar .button{min-width:44px;min-height:44px}
+.learning-document-toolbar .hidden{display:none!important}
+.learning-document-offline-progress{font-size:.76rem;line-height:1.25;color:#47635a;max-width:260px}
+.learning-document-offline-progress:not(.hidden){display:inline-flex;align-items:center;min-height:36px}
 .learning-document-toolbar label{display:flex;align-items:center;gap:6px;font-size:.8rem}
 .learning-document-toolbar input{width:68px}
 .learning-document-page-count,.learning-document-zoom-value{font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -42,9 +45,18 @@
 .learning-document-page-thumb-preview canvas{display:block;max-width:100%;background:#fff;box-shadow:0 2px 8px rgba(32,56,47,.13)}
 .learning-document-page-thumb-label{font-size:.76rem;font-variant-numeric:tabular-nums}
 .learning-document-page-thumb.active{border-color:#2c6f5b;background:#e8f4ef;color:#174b3b}
-.learning-document-stage{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#e9efec;border:1px solid #cfddd6;border-radius:14px;padding:16px;touch-action:pinch-zoom;scroll-behavior:smooth}
+.learning-document-stage{position:relative;isolation:isolate;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;background:#e9efec;border:1px solid #cfddd6;border-radius:14px;padding:16px;touch-action:pinch-zoom;scroll-behavior:smooth}
 .learning-document-stage:focus-visible{outline:2px solid #2a755d;outline-offset:2px}
 .learning-document-stage canvas{display:block;max-width:none;background:#fff;box-shadow:0 8px 28px rgba(32,56,47,.16);transform-origin:center center}
+.av-pdf-text-layer{position:absolute;z-index:3;overflow:clip;line-height:1;text-align:initial;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;user-select:text;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
+.av-pdf-text-layer[hidden],.av-pdf-loading-state[hidden],#learningDocumentCatLoader[hidden],#learningDocumentLoadingActions[hidden]{display:none!important}
+.av-pdf-text-layer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0}
+.av-pdf-text-layer> :not(.markedContent),.av-pdf-text-layer .markedContent span:not(.markedContent){--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.av-pdf-text-layer .markedContent{display:contents}
+.av-pdf-text-layer ::selection{background:rgba(48,128,102,.3)}
+.av-pdf-loading-state{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:24px;text-align:center;background:#e9efec;color:#263b33}
+.av-pdf-loading-state p{max-width:32rem;margin:0;line-height:1.5}
+#learningDocumentLoadingActions{display:flex;gap:12px}
 .learning-document-search-highlight-layer{position:absolute;z-index:4;pointer-events:none;overflow:visible}
 .learning-document-search-highlight-layer[hidden]{display:none!important}
 .learning-document-search-highlight-mark{position:absolute;display:block;box-sizing:border-box;background:rgba(255,226,64,.58);border:2px solid rgba(214,156,0,.96);border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.28),0 2px 8px rgba(214,156,0,.24);mix-blend-mode:multiply}
@@ -167,4 +179,61 @@
   #learningDocumentExtractText,#learningDocumentOcrPage{grid-column:span 3}
   #learningDocumentDownload{grid-column:span 6}
 }
-\n@media (max-width:720px){.learning-document-offline-progress:not(.hidden){grid-column:span 3;max-width:none;font-size:.72rem}}\n
+
+@media (max-width:720px){.learning-document-offline-progress:not(.hidden){grid-column:span 3;max-width:none;font-size:.72rem}}
+
+.av-pdf-cat-loader {
+	margin: 0;
+	position: relative;
+	width: 16em;
+	height: 16em;
+	font-size: .6rem;
+}
+
+.av-pdf-cat-loader__segment {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 3em;
+	height: 2em;
+	transform: translate(-50%, -50%) rotate(calc(-20deg + var(--segment)*1.333333deg));
+}
+
+.av-pdf-cat-loader__segment:before {
+	animation: av-pdf-cat-loop 2s cubic-bezier(0.6, 0, 0.4, 1) infinite running;
+	background: linear-gradient(90deg, white 20%, #cee5db 20% 80%, white 80%);
+	border-radius: 0.25em;
+	content: "";
+	display: block;
+	will-change: transform;
+	width: 100%;
+	height: 100%;
+	animation-delay:calc(var(--segment)*.02s);
+	transform:translateX(6em);
+}
+
+.av-pdf-cat-loader__segment:first-of-type {
+	width: 4em;
+	height: 4em;
+	z-index: 1;
+}
+
+.av-pdf-cat-loader__segment:first-of-type:before {
+	background: radial-gradient(0.25em 0.25em at 1.25em 1.6em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(0.75em 0.75em at 1.25em 1.75em, #1a1a1a 48%, rgba(26, 26, 26, 0) 50%), radial-gradient(0.25em 0.25em at 2.75em 1.6em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(0.75em 0.75em at 2.75em 1.75em, #1a1a1a 48%, rgba(26, 26, 26, 0) 50%), radial-gradient(0.9em 0.8em at 1.5em 2.65em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(0.9em 0.8em at 2.5em 2.65em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(1em 0.8em at 1.6em 2.75em, #b5cec2 48%, rgba(204, 204, 204, 0) 50%), radial-gradient(1em 0.8em at 2.4em 2.75em, #cccccc 48%, rgba(204, 204, 204, 0) 50%), radial-gradient(0.75em 0.75em at 50% 2.5em, #e69999 48%, rgba(230, 153, 153, 0) 50%), radial-gradient(4em 3em at 50% 2em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(4em 3em at 50% 2.2em, #cccccc 48%, rgba(204, 204, 204, 0) 50%), radial-gradient(1em 3em at 0.75em 1.5em, #e69999 39%, white 40% 49%, rgba(255, 255, 255, 0) 50%), radial-gradient(1em 3em at 3.25em 1.5em, #e69999 39%, white 40% 49%, rgba(255, 255, 255, 0) 50%), radial-gradient(1em 2em at 0.5em 2.8em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(1em 2em at 0.5em 3em, #cccccc 48%, rgba(204, 204, 204, 0) 50%), radial-gradient(1em 2em at 3.5em 2.8em, white 48%, rgba(255, 255, 255, 0) 50%), radial-gradient(1em 2em at 3.5em 3em, #cccccc 48%, rgba(204, 204, 204, 0) 50%);
+	background-repeat: no-repeat;
+}
+
+.av-pdf-cat-loader__segment:last-of-type {
+	width: 3em;
+	height: 4em;
+}
+
+.av-pdf-cat-loader__segment:last-of-type:before {
+	background: linear-gradient(90deg, white 20%, #e6e6e6 20% 80%, white 80%) 0 1.5em/3em 0.5em, radial-gradient(3em 2em at top center, #e6e6e6 30%, white 31% 48%, rgba(255, 255, 255, 0) 50%) 0 2em/3em 2em, radial-gradient(1em 4em at 0.5em 0, white 48%, rgba(255, 255, 255, 0) 50%) 0 2em/3em 2em, radial-gradient(1em 4em at 2.5em 0, white 48%, rgba(255, 255, 255, 0) 50%) 0 2em/3em 2em;
+	background-repeat: no-repeat;
+}
+
+
+@keyframes av-pdf-cat-loop{from{transform:rotate(0) translateX(6em)}to{transform:rotate(-1turn) translateX(6em)}}
+@media(max-width:720px){.av-pdf-cat-loader{font-size:.45rem}}
+@media(prefers-reduced-motion:reduce){.av-pdf-cat-loader__segment:before{animation:none;will-change:auto}}

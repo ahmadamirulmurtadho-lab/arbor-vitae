@@ -8,7 +8,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const root=path.resolve(__dirname,"..");
 const MIB=1024*1024;
 const BOOK_ID="11111111-1111-4111-8111-111111111111";
-const CANDIDATES=[256*1024,512*1024,1024*1024];
+const FIXTURE_MIB=Number(process.env.PDF_FIXTURE_MIB||20);
+if(![20,50,90,100,120].includes(FIXTURE_MIB))throw Error("Unsupported fixture size");
+const CANDIDATES=[64*1024,256*1024,512*1024,1024*1024];
 const PROFILES={
   fast:{rtt:12,bps:40*MIB},
   balanced:{rtt:35,bps:12*MIB},
@@ -24,7 +26,7 @@ function streamObject(dict,data){
   ]);
 }
 
-function buildFixture({scan=false,paddingBytes=20*MIB}={}){
+function buildFixture({scan=false,paddingBytes=FIXTURE_MIB*MIB}={}){
   const pages=12;
   const pageIds=[],contentIds=[];
   let next=3;
@@ -160,7 +162,7 @@ function sendPdf(req,res,buffer,url){
 }
 
 function readerHtml(){
-  return \`<!doctype html><html><head><meta charset="utf-8"><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
   body{margin:0}.hidden{display:none!important}#learningDocumentReader{display:block}
   #learningDocumentStage{width:720px;height:820px;overflow:auto;padding:8px}
   #learningDocumentCanvas{display:block}.learning-document-page-thumb{display:block}
@@ -209,14 +211,14 @@ function readerHtml(){
   };
   </script>
   <script src="/assets/arbor-document-reader.js"></script>
-  </body></html>\`;
+  </body></html>`;
 }
 
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://127.0.0.1");
   if(url.pathname==="/reader-test"){res.setHeader("Content-Type","text/html");return res.end(readerHtml());}
   if(url.pathname==="/bench"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><html><body></body></html>");}
-  if(url.pathname===\`/api/learning/library/books/\${BOOK_ID}/content\`)return sendPdf(req,res,nativeFixture,url);
+  if(url.pathname===`/api/learning/library/books/${BOOK_ID}/content`)return sendPdf(req,res,nativeFixture,url);
   if(url.pathname==="/bench/native.pdf")return sendPdf(req,res,nativeFixture,url);
   if(url.pathname==="/bench/scan.pdf")return sendPdf(req,res,scanFixture,url);
   const file=path.join(root,"public",url.pathname);
@@ -237,7 +239,7 @@ function median(values){
   const base="http://127.0.0.1:"+server.address().port;
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const report={fixture_bytes:{native:nativeFixture.length,scan:scanFixture.length},benchmark:[],reader:{},limitations:[
-    "Benchmark uses deterministic generated native-text and scan-like PDFs, not Founder production books.",
+    "Benchmark uses generated native-text and scan-like PDFs with unused padding to exercise file-size/range handling; this does not represent complex real scans.",
     "Drive and R2 authenticated production paths are not exercised by this local CI benchmark.",
     "Real 20/50/90/100 MiB and >100 MiB book corpus remains a separate runtime benchmark requirement."
   ]};
@@ -275,10 +277,11 @@ function median(values){
 
     const readerPage=await browser.newPage();
     await readerPage.goto(base+"/reader-test");
-    await readerPage.waitForFunction(()=>window.ArborDocumentReader?.version==="arbor-document-reader-032a");
-    await readerPage.evaluate(id=>{window.__openPromise=window.ArborDocumentReader.openLibraryBook(id,{id,title:"Fixture",author_text:"QA"});},BOOK_ID);
+    await readerPage.waitForFunction(()=>window.ArborDocumentReader?.version==="arbor-document-reader-033");
+    await readerPage.evaluate(id=>{window.__readerClickAt=performance.now();window.__openPromise=window.ArborDocumentReader.openLibraryBook(id,{id,title:"Fixture",author_text:"QA"});},BOOK_ID);
     await readerPage.waitForFunction(()=>window.ArborDocumentReader.getState().firstPageVisible===true,{timeout:30000});
     report.reader.first_visible_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
+    report.reader.click_to_first_page_ms=await readerPage.evaluate(()=>Math.round(ArborDocumentReader.getState().firstPageVisibleAt-window.__readerClickAt));
     assert.equal(report.reader.first_visible_state.pageNumber,1);
     assert.equal(report.reader.first_visible_state.firstPageVisible,true);
     await readerPage.waitForTimeout(150);
@@ -290,6 +293,7 @@ function median(values){
       return [1,2,3,4,5,6,7,8,9,10].every(page=>state.renderCachePages.includes(page));
     },{timeout:30000});
     report.reader.prefetch_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
+    report.reader.click_to_first_ten_ready_ms=await readerPage.evaluate(()=>Math.round(performance.now()-window.__readerClickAt));
     assert.deepEqual(report.reader.prefetch_state.renderCachePages,[1,2,3,4,5,6,7,8,9,10]);
     assert.ok(report.reader.prefetch_state.renderCacheEntries<=10);
     assert.ok(report.reader.prefetch_state.renderCacheBytes<=report.reader.prefetch_state.renderCacheByteLimit);
@@ -309,7 +313,7 @@ function median(values){
     report.selection_matches_synthetic_winner=report.synthetic_winner_bytes===selected;
     report.status="PASS";
     fs.mkdirSync(path.join(root,"qa-local"),{recursive:true});
-    fs.writeFileSync(path.join(root,"qa-local/PDF_FIRST_RENDER_032.json"),JSON.stringify(report,null,2));
+    fs.writeFileSync(path.join(root,`qa-local/PDF_FIRST_RENDER_032_${FIXTURE_MIB}.json`),JSON.stringify(report,null,2));
     console.log("PDF_FIRST_RENDER_032_REPORT "+JSON.stringify(report));
   }finally{
     await browser.close();

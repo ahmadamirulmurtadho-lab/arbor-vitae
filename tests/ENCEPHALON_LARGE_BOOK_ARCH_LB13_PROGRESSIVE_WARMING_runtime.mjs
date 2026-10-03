@@ -43,13 +43,13 @@ class FakeR2{
 
 assert.equal(LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE,"ARCH-LB13");
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
-assert.equal(LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,100*MIB);
+assert.equal(LIBRARY_EPHEMERAL_BUFFER_MIN_SOURCE_BYTES,50*MIB);
 assert.equal(LEARNING_LIBRARY_CLOUDFLARE_WARM_MIN_BYTES,100*MIB);
 assert.equal(LIBRARY_EPHEMERAL_BUFFER_IDLE_DELETE_MS,5*60*1000);
 
-const small={book_id:bookId,provider:"google_drive",locator:"drive-small-12345",total_bytes:99*MIB,updated_at:"2026-10-02T00:00:00.000Z"};
+const small={book_id:bookId,provider:"google_drive",locator:"drive-small-12345",total_bytes:50*MIB,updated_at:"2026-10-02T00:00:00.000Z"};
 assert.equal(isEphemeralLibraryChunkRequest({source:small,actorUserId:actor,rangeHeader:"bytes=0-65535"}),false);
-console.log("PASS ARCH-LB13 files below 100 MiB bypass the Cloudflare ephemeral cache");
+console.log("PASS ARCH-LB13 files at or below 50 MiB bypass the Cloudflare ephemeral cache");
 
 const medium={...small,locator:"drive-medium-12345",total_bytes:400*MIB};
 let originCalls=0;

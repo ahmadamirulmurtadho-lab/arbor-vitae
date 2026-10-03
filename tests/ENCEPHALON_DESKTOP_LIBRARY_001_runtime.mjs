@@ -33,7 +33,7 @@ assert.equal(ids(select(books,{sort:'author'})),'b,c,a');
 assert.equal(ids(select(books,{offlineOnly:true,offlineStates:new Map([['b',{completed:true}]])})),'b');
 assert.equal(select(books,{query:'missing'}).length,0);
 assert.doesNotMatch(catalog,/selectedBlock|learningBlockId/);
-assert.match(libraryHtml,/arbor-library-catalog\.css\?v=desktop-library-004/);
+assert.match(libraryHtml,/arbor-library-catalog\.css\?v=arbor-library-catalog-033/);
 assert.match(catalogCss,/LEARNING-DESKTOP-SIDEBAR-005/);
 assert.match(catalogCss,/ENCEPHALON-DESKTOP-CLEAN-002/);
 assert.match(catalogCss,/ENCEPHALON-DESKTOP-TITLE-004/);

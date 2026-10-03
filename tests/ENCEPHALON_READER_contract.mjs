@@ -7,8 +7,8 @@ const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8"
 const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const readerCss=readFileSync(new URL("../public/assets/arbor-document-reader.css",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
-assert.match(reader,/const VERSION="arbor-document-reader-032a";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-032a&amp;library=008/);
+assert.match(reader,/const VERSION="arbor-document-reader-033";/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-033&amp;library=008/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId,book\|\|\{\}\)/);
 assert.match(reader,/openLibraryBook,/);
@@ -34,7 +34,7 @@ assert.match(readerLibraryOpen,/pdfjs\(\{retry:true\}\)/);
 assert.match(readerLibraryOpen,/LIBRARY_STREAM_RETRY_EXHAUSTED/);
 assert.match(readerLibraryOpen,/Streaming buku terputus\. Mencoba menyambungkan ulang sekali/);
 assert.match(readerLibraryOpen,/rangeChunkSize:LIBRARY_RANGE_CHUNK_BYTES/);
-assert.match(reader,/const LIBRARY_RANGE_CHUNK_BYTES=512\*1024;/);
+assert.match(reader,/const LIBRARY_RANGE_CHUNK_BYTES=256\*1024;/);
 assert.doesNotMatch(reader.slice(reader.indexOf("async function openLibraryBook"),reader.indexOf("async function extract")),/iframe|drive\.google|usercontent|createElement\("canvas"\)/i);
 for(const control of ["PrevPage","NextPage","PageInput","PageCount","ZoomIn","ZoomOut","FitMode","FlowMode","SidebarToggle","OutlineTab","PagesTab","ExtractText","OcrPage","Download","Fullscreen"]){
   assert.ok(html.includes(`id="learningDocument${control}"`),`missing canonical ${control}`);
@@ -136,7 +136,7 @@ assert.match(reader,/function ensureSearchHighlightLayer/);
 assert.match(reader,/function renderSearchHighlightOverlay/);
 assert.match(reader,/candidate\.decisive/);
 assert.match(reader,/searchTextCachePages:/);
-assert.match(html,/arbor-document-reader\.css\?v=document-reader-031b/);
+assert.match(html,/arbor-document-reader\.css\?v=document-reader-033/);
 assert.match(readerCss,/learning-document-search-highlight-layer/);
 assert.match(readerCss,/learning-document-search-highlight-mark/);
 assert.match(readerCss,/rgba\(255,226,64,.58\)/);

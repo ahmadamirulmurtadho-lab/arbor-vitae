@@ -55,6 +55,16 @@ try{
   assert.equal(LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES,16*MIB);
   assert.equal(LIBRARY_EPHEMERAL_BUFFER_TTL_MS,60*60*1000);
 
+  for(const size of [50*MIB,50*MIB+1,75*MIB]){
+    const testBucket=new FakeR2(),testEnv={ACMS_USER_ASSETS:testBucket},tasks=[];
+    const candidate={...source,total_bytes:size};
+    globalThis.fetch=async(url,options)=>{const response=await mockedDriveFetch(url,options);response.headers.set("Content-Range",`bytes 0-65535/${size}`);return response;};
+    const response=await proxyLibraryPdf(new Request("https://arbor.test/content",{headers:{Range:"bytes=0-65535"}}),candidate,testEnv,{actorUserId:actorA,waitUntil:p=>tasks.push(p)});
+    await response.arrayBuffer();await Promise.all(tasks);
+    const cached=await readEphemeralLibraryChunk(testEnv,{source:candidate,actorUserId:actorA,rangeHeader:"bytes=0-65535"});
+    assert.equal(Boolean(cached),size>50*MIB);
+  }
+  globalThis.fetch=mockedDriveFetch;fetchCount=0;
   const bucket=new FakeR2(),env={ACMS_USER_ASSETS:bucket},pending=[];
   const request=()=>new Request(`https://arbor.test/api/learning/library/books/${bookId}/content`,{headers:{Range:"bytes=0-65535"}});
   const context={actorUserId:actorA,waitUntil:promise=>pending.push(promise)};
