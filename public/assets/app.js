@@ -3473,7 +3473,7 @@
     });
   }
 
-  async function requestLearningLibraryOfflineRange(bookId,{start=0,end=0,signal=null}={}){
+  async function requestLearningLibraryOfflineRange(bookId,{start=0,end=0,signal=null,timeoutMs=LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS}={}){
     const first=Number(start),last=Number(end);
     if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<first||last-first+1>LEARNING_LIBRARY_OFFLINE_CHUNK_BYTES){
       throw Object.assign(new Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
@@ -3482,7 +3482,8 @@
       const controller=new AbortController();
       const relayAbort=()=>controller.abort();
       if(signal?.aborted)controller.abort();else signal?.addEventListener?.("abort",relayAbort,{once:true});
-      const timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS);
+      const requestedTimeout=Number(timeoutMs),effectiveTimeout=Number.isFinite(requestedTimeout)&&requestedTimeout>0?Math.min(requestedTimeout,10*60*1000):LEARNING_LIBRARY_OFFLINE_RANGE_TIMEOUT_MS;
+      const timer=setTimeout(()=>controller.abort(),effectiveTimeout);
       try{
         const response=await fetch(url,{
           headers:{...httpHeaders,Accept:"application/pdf",Range:`bytes=${first}-${last}`},
