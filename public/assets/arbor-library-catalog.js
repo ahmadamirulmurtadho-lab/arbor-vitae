@@ -215,6 +215,7 @@ function openEditor(book,field='title'){
   if(!options.canManage&&book.can_edit!==true)return;
   closeMenus();editing=book;
   const form=el('learningEncephalonEditForm');form.reset();
+  window.ArborLibraryCoverPicker?.attach(form,()=>({bookId:editing?.id,source:form.elements.namedItem('source').value.trim()}))?.reset();
   for(const key of ['title','subtitle','author_text','edition','publisher','publication_year','description'])form.elements.namedItem(key).value=book[key]||'';
   form.elements.namedItem('labels').value=labels(book).map(label=>label.name).join(', ');
   const availableLabels=[...new Map([...(options.labels||[]),...labels(book)].map(label=>[label.id,label])).values()];
@@ -234,11 +235,11 @@ async function saveEditor(event){
     data.labels=options.canManage?form.elements.namedItem('labels').value.split(',').map(value=>value.trim()).filter(Boolean):Array.from(form.elements.namedItem('existing_labels').selectedOptions).map(option=>option.value);
     const source=form.elements.namedItem('source').value.trim();if(source&&(options.canManage||book.can_change_source===true))data.source=source;
     data.remove_cover=form.elements.namedItem('remove_cover').checked;
-    const cover=await processCover(form.elements.namedItem('cover').files[0]);
+    const cover=window.ArborLibraryCoverPicker?.forForm(form)?.getCover()||await processCover(form.elements.namedItem('cover').files[0]);
     let body=data;if(cover){body=new FormData();body.append('metadata',JSON.stringify(data));body.append('cover',cover);}
     await options.request('/api/learning/library/books/'+book.id,{method:'PATCH',body});
     el('learningEncephalonEditDialog').close();editing=null;await options.reload();
-  }catch(error){status.textContent=error?.status===409?'Buku telah berubah. Tutup editor dan muat ulang koleksi.':!error?.status||error.status>=500?'Penyimpanan belum dapat dikonfirmasi. Tutup editor dan muat ulang koleksi.':'Perubahan belum tersimpan. Periksa isian dan coba lagi.';}
+  }catch(error){status.textContent=error?.message==='COVER_PREVIEW_REQUIRED'?'Tampilkan preview cover PDF sebelum menyimpan.':error?.status===409?'Buku telah berubah. Tutup editor dan muat ulang koleksi.':!error?.status||error.status>=500?'Penyimpanan belum dapat dikonfirmasi. Tutup editor dan muat ulang koleksi.':'Perubahan belum tersimpan. Periksa isian dan coba lagi.';}
   finally{submit.disabled=false;}
 }
 function openDelete(book){

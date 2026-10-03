@@ -8,7 +8,6 @@ const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&run
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 const MAX_LOCAL_BYTES=100*1024*1024;
-const LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES=100*1024*1024;
 const LIBRARY_RANGE_CHUNK_BYTES=256*1024;
 const LIBRARY_TEMP_BUFFER_MIN_BYTES=50*1024*1024;
 const LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=100*1024*1024;
@@ -1434,13 +1433,15 @@ async function openLibraryBook(bookId,metadata={}){
     ? bounded(inspect(bookId),15000,"LIBRARY_INFO_TIMEOUT").catch(()=>null)
     : Promise.resolve(null);
   const primaryModulePromise=bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
+  let firstPagePainted=false,openedDocument=null;
+  void contentInfoPromise.then(value=>{
+    if(serial!==renderSerial&&(!openedDocument||pdfDoc!==openedDocument))return;
+    contentInfo=value;libraryContentBytes=Number(value?.totalBytes||0)||0;
+    if(firstPagePainted&&pdfDoc===openedDocument&&libraryContentBytes>LIBRARY_TEMP_BUFFER_MIN_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
+  });
   try{
     let firstModuleError=null;
-    await Promise.all([
-      primaryModulePromise.then(value=>{module=value;}).catch(error=>{firstModuleError=error;}),
-      contentInfoPromise.then(value=>{contentInfo=value;})
-    ]);
-    libraryContentBytes=Number(contentInfo?.totalBytes||0)||0;
+    await primaryModulePromise.then(value=>{module=value;}).catch(error=>{firstModuleError=error;});
     if(!module&&firstModuleError){
       if(serial!==renderSerial)return false;
       status("Mesin PDF belum siap. Mencoba memuat ulang sekali…","working");
@@ -1460,8 +1461,7 @@ async function openLibraryBook(bookId,metadata={}){
         if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
         await destroyLibraryLoadTask();
         if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
-        const allowProgressiveAutoFetch=libraryContentBytes>0&&libraryContentBytes<=LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES;
-        libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:!allowProgressiveAutoFetch,rangeChunkSize:LIBRARY_RANGE_CHUNK_BYTES});
+        libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:LIBRARY_RANGE_CHUNK_BYTES});
         let timer;
         try{
           return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),25000);})]);
@@ -1518,11 +1518,13 @@ async function openLibraryBook(bookId,metadata={}){
   }
   libraryLoadTask=null;
   pdfDoc=loaded;
+  openedDocument=loaded;
   sourceMode="library-pdfjs";
   el("learningDocumentDownload").disabled=false;
   try{
     await renderLibraryFirstPage();
     if(pdfDoc!==loaded)return false;
+    firstPagePainted=true;
     scheduleDocumentNavigation(loaded);
     await refreshOfflineUi(libraryCurrentBookId);
     status("Buku Encephalon dibuka di Arbor Vitae.");

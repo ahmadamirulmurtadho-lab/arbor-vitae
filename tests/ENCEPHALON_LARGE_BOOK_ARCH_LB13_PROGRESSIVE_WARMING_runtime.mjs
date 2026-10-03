@@ -150,10 +150,10 @@ console.log("PASS ARCH-LB13 idle Reader cache is deleted after the 5-minute sess
 const reader=readFileSync(new URL("../public/assets/arbor-document-reader.js",import.meta.url),"utf8");
 const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8");
 const worker=readFileSync(new URL("../worker/index.js",import.meta.url),"utf8");
-assert.match(reader,/LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES=100\*1024\*1024/);
+assert.match(reader,/firstPagePainted/);
 assert.match(reader,/LIBRARY_CLOUDFLARE_WARM_MIN_BYTES=100\*1024\*1024/);
 assert.match(reader,/setTimeout\(resolve,900\)/);
-assert.match(reader,/disableAutoFetch:!allowProgressiveAutoFetch/);
+assert.match(reader,/disableAutoFetch:true/);
 assert.match(reader,/scheduleLibraryReadAhead/);
 assert.match(reader,/requestLearningLibraryWarm/);
 assert.match(app,/requestLearningLibraryWarm/);

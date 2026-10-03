@@ -105,6 +105,7 @@ jobs:
           node --check worker/learning-library-cover.js
           node --check worker/learning-library-ownership.js
           node --check public/assets/arbor-library-auto-cover.js
+          node --check public/assets/arbor-library-cover-picker.js
           node --check worker/learning-library-direct-admin.js
           node --check worker/learning-library-catalog-admin.js
           node --check worker/learning-library-r2-upload.js
@@ -128,6 +129,8 @@ jobs:
           node tests/ENCEPHALON_ADD_BOOK_FAILURE_runtime.mjs
           node tests/ENCEPHALON_COVER_runtime.mjs
           node tests/ENCEPHALON_AUTO_COVER_RETRY_033_runtime.mjs
+          node tests/ENCEPHALON_COVER_PICKER_037_routes.mjs
+          node tests/ENCEPHALON_COVER_PICKER_037_bridge.mjs
           node tests/ENCEPHALON_READER_contract.mjs
           node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs
           node tests/LEARNING_SCENIC_UI_021_harness.mjs
@@ -188,7 +191,9 @@ jobs:
       - name: Encephalon automatic cover browser regression
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
-        run: node tests/ENCEPHALON_AUTO_COVER_023_browser.cjs
+        run: |
+          node tests/ENCEPHALON_AUTO_COVER_023_browser.cjs
+          node tests/ENCEPHALON_COVER_PICKER_037_browser.cjs
 
       - name: Encephalon desktop library and offline Reader browser regression
         env:
@@ -296,7 +301,11 @@ jobs:
           grep -q 'arbor-learning-dashboard.css?v=learning-ui-021' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.css?v=document-reader-035' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-035' /tmp/arbor-vitae-live.html
-          grep -q 'library=008' /tmp/arbor-vitae-live.html
+          grep -q 'library=009' /tmp/arbor-vitae-live.html
+          grep -q 'arbor-library-cover-picker.js?v=cover-pdf-037' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-cover-picker.js?v=cover-pdf-037" -o /tmp/arbor-library-cover-picker-live.js
+          grep -q 'Gunakan cover PDF' /tmp/arbor-library-cover-picker-live.js
+          node --check /tmp/arbor-library-cover-picker-live.js
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
           grep -q 'learningDocumentReader' /tmp/arbor-vitae-live.html
           grep -q 'learningCompanionPortal' /tmp/arbor-vitae-live.html
