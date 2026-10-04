@@ -2,7 +2,7 @@
 
 Date: 2026-10-04. Production and remote main baseline before this release: `d701c4deded8ae08deb7f543d13b43d03d4cc9a6` (also the recorded rollback SHA).
 
-Candidate branch: `feature/pdf-reader-failure-matrix-039d`, draft PR #89. Candidate code commit: `27d13cb1c3547f2eba3916061d4e2c7396f79759`; subsequent documentation reconciliation is part of the combined candidate. PR #89 contains the incremental 039A / 039C parents (#87 / #88). It must be merged as one combined candidate after exact-head gates pass; do not merge old parents afterwards.
+Candidate branch: `feature/pdf-reader-failure-matrix-039d`, draft PR #89. Candidate code commit: `97f321d71cbc281426b388b9e6f48f144c18cfbd`; subsequent documentation reconciliation is part of the combined candidate. PR #89 contains the incremental 039A / 039C parents (#87 / #88). It must be merged as one combined candidate after exact-head gates pass; do not merge old parents afterwards.
 
 Status at this entry: **CANDIDATE ONLY / NOT DEPLOYED**. Founder has authorized merge/deploy conditionally after all required gates pass. CI #423 on `a57cef2f1ba179260a80af4f945af275347b4bc0` and benchmark #253 passed, including Reader UX, Admin fee and Wrangler dry-run. Final-head checks remain required because later stream-evidence/accessibility/doc commits exist. Production success is not inferred from dry-run or the temporary authenticated candidate overlay.
 
@@ -19,6 +19,8 @@ Deployment procedure: verify final PR head and unchanged main baseline; require 
 Live URL: `https://acms-companion-neon-preview.acmsreports.workers.dev/`. The release is incomplete until actual deployment and post-deploy smoke evidence is recorded.
 
 Final shared-budget Dorland validation: one stream load stopped at 90005 ms, then showed retry/back with the spinner hidden, no full-buffer option and no full-buffer attempt. Back settled cancellation. The large-book opening limitation remains INCONCLUSIVE in cause and is not represented as fixed. See `PDF_DORLAND_SHARED_BUDGET_039B.json`. No new critical/high Reader regression has been established by this pre-existing limitation.
+
+Authenticated offline validation opened the saved control from local OPFS without a content request. It exposed missing size telemetry: diagnostic/matrix bytes were 0 despite a verified 564466-byte file. The incremental fix now records the local verified size; desktop/offline browser assertions compare both fields against the actual synthetic PDF size on all tested widths.
 
 Entries below are historical and have not been overwritten.
 

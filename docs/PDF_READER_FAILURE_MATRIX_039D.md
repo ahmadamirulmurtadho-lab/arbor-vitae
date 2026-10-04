@@ -39,6 +39,8 @@ The final matrix additionally retains at most two allowlisted `streamFailures`, 
 
 ## Current deterministic validation
 
+Offline runtime validation exposed a missing size field (known local file reported as 0 bytes). Code `97f321d71cbc281426b388b9e6f48f144c18cfbd` copies only the verified local size into diagnostics/matrix, with a browser assertion against the actual OPFS fixture size. It does not add identity, content or source telemetry.
+
 - Original race reproduced: forced resize cancels render 1, stale completion returns success around 214 ms without visible paint. See `PDF_RENDER_RACE_039_BEFORE.json`.
 - Fixed original 30 s policy: 20 forced-resize repetitions correctly timed out; pre-039B slow-valid timeout evidence remains in `PDF_READER_039A_PREFIX_POLICY.json` and `PDF_RENDER_RACE_039_AFTER.json`.
 - 039B policy: 30 s soft processing state, 90 s hard first-page-render ceiling; valid 31.5 s render succeeds. Twenty sequential forced-resize repetitions passed (`PDF_RENDER_RACE_039B_AFTER.json`). No arbitrary progress percentage is displayed.
