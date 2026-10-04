@@ -56,7 +56,7 @@ export function getDocument(){
               }catch{}
               resolve();
             };
-            if(scenario!=="hung")timer=setTimeout(finish,delay);
+            if(scenario!=="hung"&&scenario!=="parse-then-hung")timer=setTimeout(finish,delay);
           });
           return {
             promise,
@@ -75,7 +75,13 @@ export function getDocument(){
     async getOutline(){return [];},
     async destroy(){destroyed=true;}
   };
-  return {promise:Promise.resolve(doc),async destroy(){destroyed=true;}};
+  let parseTimer=null,parseReject=null;
+  const promise=["parse-slow","parse-hung","parse-then-hung"].includes(scenario)?new Promise((resolve,reject)=>{
+    parseReject=reject;
+    if(scenario==="parse-slow")parseTimer=setTimeout(()=>resolve(doc),31500);
+    if(scenario==="parse-then-hung")parseTimer=setTimeout(()=>resolve(doc),60000);
+  }):Promise.resolve(doc);
+  return {promise,async destroy(){destroyed=true;clearTimeout(parseTimer);parseReject?.(cancelled());}};
 }
 `;
 
@@ -113,13 +119,13 @@ function readerHtml(){
     <aside id="learningDocumentSidebar" class="hidden"><div id="learningDocumentOutlineList"></div><div id="learningDocumentPageList"></div></aside>
     <div id="learningDocumentOutlinePanel"></div><div id="learningDocumentPagesPanel"></div>
     <div id="learningDocumentStage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden></iframe><div id="learningDocumentPlaceholder"></div></div>
-    <div id="learningDocumentLoadingState" hidden><div id="learningDocumentCatLoader"></div><p id="learningDocumentLoadingText"></p><div id="learningDocumentLoadingActions" hidden></div><code id="learningDocumentDiagnosticCode" hidden></code></div>
+    <div id="learningDocumentLoadingState" hidden><div id="learningDocumentCatLoader"></div><p id="learningDocumentLoadingText"></p><div id="learningDocumentLoadingActions" hidden></div><code id="learningDocumentDiagnosticCode" hidden></code><div id="learningDocumentRecoveryConsent" hidden><strong id="learningDocumentRecoveryTitle"></strong><p id="learningDocumentRecoveryMessage"></p><button id="learningDocumentRecoveryFull"></button><button id="learningDocumentRecoveryRetry"></button><button id="learningDocumentRecoveryBack"></button></div></div>
     <div id="learningDocumentStatus"></div><div id="learningDocumentOfflineProgress"></div>
     <div id="learningDocumentTextPanel" class="hidden"><pre id="learningDocumentTextOutput"></pre></div>
   </div>
   <script>
   window.ArborLibraryOffline={
-    getStatus:async()=>({supported:true,completed:false,state:"idle",totalBytes:67108864,downloadedBytes:0}),
+    getStatus:async()=>window.__PDF039Scenario==="offline-status-hung"?new Promise(()=>{}):({supported:true,completed:false,state:"idle",totalBytes:67108864,downloadedBytes:0}),
     pause:async()=>{},
     remove:async()=>{}
   };

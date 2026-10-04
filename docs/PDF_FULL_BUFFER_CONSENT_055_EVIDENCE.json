@@ -1,0 +1,151 @@
+{
+  "work_package": "039D+UX-PDF-055",
+  "cases": {
+    "normal_stream": "PASS",
+    "eligible_consent": "PASS",
+    "eligible_back_without_full_fetch": "PASS",
+    "cancel_full_fetch": "PASS",
+    "oversized_no_force": "PASS",
+    "unknown_size_no_force": "PASS",
+    "stream_failures_preserved": "PASS",
+    "retry_without_full_fetch": "PASS",
+    "text_resize_200": "PASS"
+  },
+  "status": "PASS",
+  "matrix": {
+    "version": "pdf-reader-failure-matrix-039d",
+    "result": "success",
+    "failureClass": "",
+    "elapsedMs": 16,
+    "totalBytes": 67108864,
+    "streamAttempts": 1,
+    "streamRetries": 0,
+    "streamFailures": [],
+    "fullBufferEligible": true,
+    "fullBufferConsentShown": false,
+    "fullBufferAttempted": false,
+    "fullBufferDecision": "",
+    "stageMarksMs": {
+      "readerOpen": 0,
+      "contentInfoReady": 0,
+      "pdfjsModuleReady": 0,
+      "streamAttempt1Started": 0,
+      "streamAttempt1Ready": 0,
+      "documentParseReady": 0,
+      "pageGetStarted": 0,
+      "pageGetReady": 1,
+      "pageRenderStarted": 1,
+      "pageRenderReady": 13,
+      "canvasPaint": 14,
+      "firstPageVisible": 16,
+      "completed": 16
+    }
+  },
+  "layouts": [
+    {
+      "width": 360,
+      "status": "PASS",
+      "buttons": [
+        {
+          "id": "learningDocumentRecoveryFull",
+          "height": 44,
+          "width": 282
+        },
+        {
+          "id": "learningDocumentRecoveryRetry",
+          "height": 44,
+          "width": 282
+        },
+        {
+          "id": "learningDocumentRecoveryBack",
+          "height": 44,
+          "width": 282
+        }
+      ],
+      "contrast": [
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "status": "PASS",
+      "buttons": [
+        {
+          "id": "learningDocumentRecoveryFull",
+          "height": 44,
+          "width": 312
+        },
+        {
+          "id": "learningDocumentRecoveryRetry",
+          "height": 44,
+          "width": 312
+        },
+        {
+          "id": "learningDocumentRecoveryBack",
+          "height": 44,
+          "width": 312
+        }
+      ],
+      "contrast": [
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 9.678301617828378,
+          "boundary": 4.755767464182373
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "status": "PASS",
+      "buttons": [
+        {
+          "id": "learningDocumentRecoveryFull",
+          "height": 44,
+          "width": 195.140625
+        },
+        {
+          "id": "learningDocumentRecoveryRetry",
+          "height": 44,
+          "width": 171.328125
+        },
+        {
+          "id": "learningDocumentRecoveryBack",
+          "height": 44,
+          "width": 86.515625
+        }
+      ],
+      "contrast": [
+        {
+          "text": 12.871913512852348,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 12.871913512852348,
+          "boundary": 4.755767464182373
+        },
+        {
+          "text": 12.871913512852348,
+          "boundary": 4.755767464182373
+        }
+      ]
+    }
+  ]
+}

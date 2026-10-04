@@ -1,0 +1,388 @@
+{
+  "commit": "3d9f2d458e2f3d557becfd43e8a1112afe434b12",
+  "secretGuard": "PASS",
+  "oversizedGuard": "PASS",
+  "cases": [
+    {
+      "command": "node --check public/assets/app.js",
+      "status": "PASS",
+      "elapsedMs": 118
+    },
+    {
+      "command": "node --check public/assets/transaction-admin-fees.js",
+      "status": "PASS",
+      "elapsedMs": 68
+    },
+    {
+      "command": "node --check public/assets/finance-style-controller.js",
+      "status": "PASS",
+      "elapsedMs": 73
+    },
+    {
+      "command": "node --check public/assets/anime-package-r7b-hotfix7b.js",
+      "status": "PASS",
+      "elapsedMs": 70
+    },
+    {
+      "command": "node --check public/assets/anime-settings-hotfix7b.js",
+      "status": "PASS",
+      "elapsedMs": 67
+    },
+    {
+      "command": "node --check public/assets/privacy-vault.js",
+      "status": "PASS",
+      "elapsedMs": 87
+    },
+    {
+      "command": "node --check public/assets/demo-mode.js",
+      "status": "PASS",
+      "elapsedMs": 66
+    },
+    {
+      "command": "node --check public/assets/finance-planning.js",
+      "status": "PASS",
+      "elapsedMs": 68
+    },
+    {
+      "command": "node --check public/assets/companion-finance-query.js",
+      "status": "PASS",
+      "elapsedMs": 63
+    },
+    {
+      "command": "node --check public/assets/companion-core-financial-write.js",
+      "status": "PASS",
+      "elapsedMs": 69
+    },
+    {
+      "command": "node --check public/assets/companion-chat-actions.js",
+      "status": "PASS",
+      "elapsedMs": 72
+    },
+    {
+      "command": "node --check public/assets/companion-capability-registry.js",
+      "status": "PASS",
+      "elapsedMs": 76
+    },
+    {
+      "command": "node --check public/assets/companion-fifi-generic-engine.js",
+      "status": "PASS",
+      "elapsedMs": 69
+    },
+    {
+      "command": "node --check worker/recovery-auth.js",
+      "status": "PASS",
+      "elapsedMs": 81
+    },
+    {
+      "command": "node --check public/assets/system-maintainer-payment.js",
+      "status": "PASS",
+      "elapsedMs": 80
+    },
+    {
+      "command": "node --check public/assets/system-maintainer-learning.js",
+      "status": "PASS",
+      "elapsedMs": 80
+    },
+    {
+      "command": "node --check public/assets/arbor-library-offline.js",
+      "status": "PASS",
+      "elapsedMs": 74
+    },
+    {
+      "command": "node --check public/assets/arbor-library-catalog.js",
+      "status": "PASS",
+      "elapsedMs": 68
+    },
+    {
+      "command": "node --check public/assets/arbor-document-reader.js",
+      "status": "PASS",
+      "elapsedMs": 79
+    },
+    {
+      "command": "node --check worker/learning-library-source.js",
+      "status": "PASS",
+      "elapsedMs": 78
+    },
+    {
+      "command": "node --check worker/learning-library-buffer.js",
+      "status": "PASS",
+      "elapsedMs": 64
+    },
+    {
+      "command": "node --check worker/learning-library-cover.js",
+      "status": "PASS",
+      "elapsedMs": 62
+    },
+    {
+      "command": "node --check worker/learning-library-ownership.js",
+      "status": "PASS",
+      "elapsedMs": 63
+    },
+    {
+      "command": "node --check public/assets/arbor-library-auto-cover.js",
+      "status": "PASS",
+      "elapsedMs": 64
+    },
+    {
+      "command": "node --check public/assets/arbor-library-cover-picker.js",
+      "status": "PASS",
+      "elapsedMs": 64
+    },
+    {
+      "command": "node --check worker/learning-library-direct-admin.js",
+      "status": "PASS",
+      "elapsedMs": 67
+    },
+    {
+      "command": "node --check worker/learning-library-catalog-admin.js",
+      "status": "PASS",
+      "elapsedMs": 63
+    },
+    {
+      "command": "node --check worker/learning-library-r2-upload.js",
+      "status": "PASS",
+      "elapsedMs": 63
+    },
+    {
+      "command": "node --check worker/index.js",
+      "status": "PASS",
+      "elapsedMs": 78
+    },
+    {
+      "command": "node tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 98
+    },
+    {
+      "command": "node tests/AUTH_ACCESS_LAUNCHER_014_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 249
+    },
+    {
+      "command": "node tests/FINANCE_PLANNING_001_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 88
+    },
+    {
+      "command": "node tests/FINANCE_PLANNING_002_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 79
+    },
+    {
+      "command": "node tests/FINANCE_PLANNING_003_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 77
+    },
+    {
+      "command": "node tests/ARBOR_VITAE_ACCOUNT_REGISTRATION_010_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 81
+    },
+    {
+      "command": "node tests/ARBOR_VITAE_HIERARCHICAL_BACK_008_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 76
+    },
+    {
+      "command": "node tests/ARBOR_VITAE_LEARNING_EXPERIENCE_011_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 98
+    },
+    {
+      "command": "node tests/ENCEPHALON_LIBRARY_2A_DB_CORE_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 75
+    },
+    {
+      "command": "node tests/ENCEPHALON_LIBRARY_2B_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 138
+    },
+    {
+      "command": "node tests/ENCEPHALON_LIBRARY_2D_A1_DIRECT_ADMIN_ADD_BOOK_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 103
+    },
+    {
+      "command": "node tests/ENCEPHALON_ADD_BOOK_FAILURE_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 156
+    },
+    {
+      "command": "node tests/ENCEPHALON_COVER_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 201
+    },
+    {
+      "command": "node tests/ENCEPHALON_AUTO_COVER_RETRY_033_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 99
+    },
+    {
+      "command": "node tests/ENCEPHALON_COVER_THUMBNAIL_038_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 116
+    },
+    {
+      "command": "node tests/ENCEPHALON_COVER_PICKER_037_routes.mjs",
+      "status": "PASS",
+      "elapsedMs": 135
+    },
+    {
+      "command": "node tests/ENCEPHALON_COVER_PICKER_037_bridge.mjs",
+      "status": "PASS",
+      "elapsedMs": 117
+    },
+    {
+      "command": "node tests/ENCEPHALON_READER_contract.mjs",
+      "status": "PASS",
+      "elapsedMs": 166
+    },
+    {
+      "command": "node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 136
+    },
+    {
+      "command": "node tests/LEARNING_SCENIC_UI_021_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 79
+    },
+    {
+      "command": "node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 155
+    },
+    {
+      "command": "node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs",
+      "status": "PASS",
+      "elapsedMs": 163
+    },
+    {
+      "command": "node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs",
+      "status": "PASS",
+      "elapsedMs": 238
+    },
+    {
+      "command": "node tests/ENCEPHALON_SOURCE_REVISION_023_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 130
+    },
+    {
+      "command": "node tests/ENCEPHALON_SURFACE_BOUNDARY_022_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 144
+    },
+    {
+      "command": "node tests/ENCEPHALON_READER_OPEN_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 225
+    },
+    {
+      "command": "node tests/PDF_FULL_BUFFER_ABORT_055_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 76
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 114
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 115
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB06_R2_UPLOAD_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 174
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB07_RESUME_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 184
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB08_BUFFER_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 179
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB09_BUDGET_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 156
+    },
+    {
+      "command": "node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB13_PROGRESSIVE_WARMING_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 181
+    },
+    {
+      "command": "node tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 175
+    },
+    {
+      "command": "node tests/ENCEPHALON_DESKTOP_LIBRARY_001_runtime.mjs",
+      "status": "PASS",
+      "elapsedMs": 192
+    },
+    {
+      "command": "node tests/FIN_EQ_001_equity_actual_snapshot_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 105
+    },
+    {
+      "command": "node tests/TREASURY_SLIDE_HEADER_CLEANUP_001_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 91
+    },
+    {
+      "command": "node tests/TREASURY_SLIDE_HEADING_REMOVE_001_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 92
+    },
+    {
+      "command": "node tests/COMPANION_AMI_DOCUMENT_018_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 105
+    },
+    {
+      "command": "node tests/ADMIN_FEES_019_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 99
+    },
+    {
+      "command": "node tests/FINANCE_STYLE_021_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 77
+    },
+    {
+      "command": "node tests/FINANCE_STYLE_022_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 77
+    },
+    {
+      "command": "node tests/FINANCE_STYLE_023_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 73
+    },
+    {
+      "command": "node tests/AMI_ACCURACY_010_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 181
+    },
+    {
+      "command": "node tests/AMI_EVIDENCE_ORCHESTRATION_011_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 139
+    },
+    {
+      "command": "node tests/AMI_MEDICAL_PROVENANCE_001_harness.mjs",
+      "status": "PASS",
+      "elapsedMs": 171
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,61 @@
+{
+  "status": "FAIL",
+  "cases": {},
+  "classification": "CONFIRMED",
+  "before": {
+    "state": {
+      "result": {
+        "settled": false
+      },
+      "matrix": {
+        "version": "pdf-reader-failure-matrix-039d",
+        "result": "pending",
+        "failureClass": "",
+        "elapsedMs": 50405,
+        "totalBytes": 67108864,
+        "streamAttempts": 2,
+        "streamRetries": 1,
+        "streamFailures": [
+          {
+            "attempt": 1,
+            "stage": "DOCUMENT_PARSE",
+            "code": "LIBRARY_LOAD_TIMEOUT",
+            "elapsedMs": 25020
+          },
+          {
+            "attempt": 2,
+            "stage": "DOCUMENT_PARSE",
+            "code": "LIBRARY_LOAD_TIMEOUT",
+            "elapsedMs": 50374
+          }
+        ],
+        "fullBufferEligible": true,
+        "fullBufferConsentShown": true,
+        "fullBufferAttempted": false,
+        "fullBufferDecision": "",
+        "stageMarksMs": {
+          "readerOpen": 0,
+          "contentInfoReady": 2,
+          "pdfjsModuleReady": 10,
+          "streamAttempt1Started": 10,
+          "streamAttempt1Failed": 25020,
+          "streamAttempt2Started": 25021,
+          "streamAttempt2Failed": 50374,
+          "recoveryInfoReady": 50379
+        }
+      },
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "content_info",
+        "result": "pending",
+        "elapsedMs": 50405,
+        "totalBytes": 67108864,
+        "page": 1,
+        "errorCode": "",
+        "errorName": ""
+      },
+      "firstPageVisible": false
+    },
+    "observation": "Valid 31.5s parse cancelled twice at 25s, then consent shown instead of paint."
+  }
+}

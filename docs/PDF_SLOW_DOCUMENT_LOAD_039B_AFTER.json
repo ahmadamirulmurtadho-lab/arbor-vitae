@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "cases": {
+    "valid_slow_parse": {
+      "result": {
+        "value": true,
+        "wallMs": 31601.59999999404,
+        "settled": true
+      },
+      "matrix": {
+        "version": "pdf-reader-failure-matrix-039d",
+        "result": "success",
+        "failureClass": "",
+        "elapsedMs": 31575,
+        "totalBytes": 67108864,
+        "streamAttempts": 1,
+        "streamRetries": 0,
+        "streamFailures": [],
+        "fullBufferEligible": true,
+        "fullBufferConsentShown": false,
+        "fullBufferAttempted": false,
+        "fullBufferDecision": "",
+        "stageMarksMs": {
+          "readerOpen": 0,
+          "contentInfoReady": 4,
+          "pdfjsModuleReady": 11,
+          "streamAttempt1Started": 12,
+          "firstPageSoftThreshold": 30006,
+          "streamAttempt1Ready": 31516,
+          "documentParseReady": 31516,
+          "pageGetStarted": 31519,
+          "pageGetReady": 31519,
+          "pageRenderStarted": 31519,
+          "pageRenderReady": 31555,
+          "canvasPaint": 31563,
+          "firstPageVisible": 31574,
+          "completed": 31575
+        }
+      },
+      "firstPageVisible": true
+    },
+    "cancel_pending_preflight": "PASS",
+    "superseded_pending_document": "PASS",
+    "cancel_pending_document": "PASS",
+    "bounded_hung_document": {
+      "matrix": {
+        "version": "pdf-reader-failure-matrix-039d",
+        "result": "pending",
+        "failureClass": "",
+        "elapsedMs": 90026,
+        "totalBytes": 67108864,
+        "streamAttempts": 1,
+        "streamRetries": 0,
+        "streamFailures": [
+          {
+            "attempt": 1,
+            "stage": "DOCUMENT_PARSE",
+            "code": "LIBRARY_LOAD_TIMEOUT",
+            "elapsedMs": 90001
+          }
+        ],
+        "fullBufferEligible": true,
+        "fullBufferConsentShown": true,
+        "fullBufferAttempted": false,
+        "fullBufferDecision": "",
+        "stageMarksMs": {
+          "readerOpen": 0,
+          "contentInfoReady": 4,
+          "pdfjsModuleReady": 11,
+          "streamAttempt1Started": 11,
+          "firstPageSoftThreshold": 30002,
+          "streamAttempt1Failed": 90001,
+          "recoveryInfoReady": 90007
+        }
+      },
+      "spinnerHidden": true
+    },
+    "shared_parse_render_ceiling": {
+      "result": {
+        "value": false,
+        "wallMs": 90025.80000001192,
+        "settled": true
+      },
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "page_render",
+        "result": "timeout",
+        "elapsedMs": 90002,
+        "totalBytes": 67108864,
+        "page": 1,
+        "errorCode": "LIBRARY_FIRST_PAGE_TIMEOUT",
+        "errorName": "ERROR"
+      }
+    }
+  }
+}

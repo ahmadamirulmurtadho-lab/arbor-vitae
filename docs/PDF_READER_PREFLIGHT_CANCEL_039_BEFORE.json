@@ -1,0 +1,19 @@
+{
+  "classification": "CONFIRMED",
+  "testOnly": "getStatus returns a deliberately pending Promise, close called immediately",
+  "observation": "UI/diagnostic cancels, but openLibraryBook Promise remains unsettled after close",
+  "runtime": {
+    "openingPromiseSettled": false,
+    "readerHidden": true,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "pdfjs_module",
+      "result": "cancelled",
+      "elapsedMs": 2,
+      "totalBytes": 0,
+      "page": 1,
+      "errorCode": "LIBRARY_LOAD_CANCELLED",
+      "errorName": "ABORTERROR"
+    }
+  }
+}

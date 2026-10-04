@@ -141,6 +141,7 @@ jobs:
           node tests/ENCEPHALON_SOURCE_REVISION_023_runtime.mjs
           node tests/ENCEPHALON_SURFACE_BOUNDARY_022_runtime.mjs
           node tests/ENCEPHALON_READER_OPEN_runtime.mjs
+          node tests/PDF_FULL_BUFFER_ABORT_055_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_BUFFER_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_SOURCE_LIMIT_runtime.mjs
           node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB06_R2_UPLOAD_runtime.mjs
@@ -209,6 +210,7 @@ jobs:
           node tests/PDF_READER_RELIABILITY_039A_browser.cjs
           PDF039_ITERATIONS=20 node tests/PDF_RENDER_RACE_039_browser.cjs
           node tests/PDF_SLOW_RECOVERY_039B_browser.cjs
+          node tests/PDF_SLOW_DOCUMENT_LOAD_039B_browser.cjs
           node tests/PDF_FULL_BUFFER_CONSENT_055_browser.cjs
           node tests/ENCEPHALON_CATALOG_NORMALIZATION_browser.cjs
 

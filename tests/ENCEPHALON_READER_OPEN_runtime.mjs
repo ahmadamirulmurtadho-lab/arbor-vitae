@@ -13,6 +13,10 @@ const eligibilityStart=source.indexOf("function libraryFullBufferEligible(");
 const eligibilityEnd=source.indexOf("function requestLibraryRecoveryDecision(",eligibilityStart);
 assert.ok(eligibilityStart>=0&&eligibilityEnd>eligibilityStart);
 const eligibilitySource=source.slice(eligibilityStart,eligibilityEnd);
+const budgetStart=source.indexOf("function beginLibraryFirstPageBudget(");
+const budgetEnd=source.indexOf("async function renderLibraryFirstPage(",budgetStart);
+assert.ok(budgetStart>=0&&budgetEnd>budgetStart);
+const budgetSource=source.slice(budgetStart,budgetEnd);
 
 async function run({
   rangeFailures=0,
@@ -44,7 +48,9 @@ async function run({
     return {promise:Promise.resolve(document),destroy:async()=>{calls.push("destroy-bytes");}};
   }};
   const context=vm.createContext({
-    location:{origin:"https://arbor.test"},URL,Uint8Array,ArrayBuffer,Promise,Object,Number,Error,MAX_LOCAL_BYTES:FULL_BUFFER_LIMIT,
+    location:{origin:"https://arbor.test"},URL,Uint8Array,ArrayBuffer,Promise,Object,Number,Error,AbortController,performance,MAX_LOCAL_BYTES:FULL_BUFFER_LIMIT,
+    LIBRARY_FIRST_PAGE_SOFT_MS:30000,LIBRARY_FIRST_PAGE_HARD_MS:90000,libraryFirstPageBudgetSerial:0,libraryFirstPageDeadlineAt:0,libraryFirstPageSoftTimer:0,libraryRecoveryDecisionResolver:null,
+    libraryOpeningController:null,
     setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryCurrentBookId:"",libraryContentBytes:0,
     libraryDiagnostic:null,
@@ -93,7 +99,7 @@ async function run({
       }
     }}
   });
-  vm.runInContext(eligibilitySource+openLibraryBook,context);
+  vm.runInContext(eligibilitySource+budgetSource+openLibraryBook,context);
   const success=await context.openLibraryBook(id);
   return {success,calls,statuses,context};
 }

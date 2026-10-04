@@ -3585,11 +3585,13 @@
     return merged.buffer;
   }
 
-  async function requestLearningLibraryPdfBytes(bookId,{contentInfo=null}={}){
-    const info=contentInfo&&typeof contentInfo==="object"?contentInfo:await requestLearningLibraryContentInfo(bookId);
+  async function requestLearningLibraryPdfBytes(bookId,{contentInfo=null,signal=null}={}){
+    if(signal?.aborted)throw Object.assign(new Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED"});
+    const info=contentInfo&&typeof contentInfo==="object"?contentInfo:await requestLearningLibraryContentInfo(bookId,{signal});
     if(!info?.fullBufferAllowed)throw Object.assign(new Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
     return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_FULL_FETCH_TIMEOUT_MS);
+      const controller=new AbortController(),relayAbort=()=>controller.abort(),timer=setTimeout(()=>controller.abort(),LEARNING_LIBRARY_FULL_FETCH_TIMEOUT_MS);
+      if(signal?.aborted)controller.abort();else signal?.addEventListener?.("abort",relayAbort,{once:true});
       try{
         const response=await fetch(url,{headers:{...httpHeaders,Accept:"application/pdf"},credentials:"same-origin",cache:"no-store",signal:controller.signal});
         if(!response.ok){
@@ -3602,9 +3604,10 @@
         if(!pdf)throw Object.assign(new Error("LIBRARY_SOURCE_TYPE_INVALID"),{code:"LIBRARY_SOURCE_TYPE_INVALID"});
         return bytes;
       }catch(error){
+        if(signal?.aborted)throw Object.assign(new Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED",name:"AbortError"});
         if(error?.code)throw error;
         throw Object.assign(new Error(error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"),{code:error?.name==="AbortError"?"LIBRARY_CONTENT_TIMEOUT":"LIBRARY_CONTENT_UNAVAILABLE"});
-      }finally{clearTimeout(timer);}
+      }finally{clearTimeout(timer);signal?.removeEventListener?.("abort",relayAbort);}
     });
   }
 

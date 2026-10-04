@@ -34,6 +34,10 @@ let libraryRetryBook=null;
 let queuedOfflineBookId="";
 let libraryOpening=false;
 let libraryFirstPageWaiter=null;
+let libraryFirstPageDeadlineAt=0;
+let libraryFirstPageSoftTimer=0;
+let libraryFirstPageBudgetSerial=0;
+let libraryOpeningController=null;
 let offlineDownloadActive=false;
 
 let pdfjsPromise=null;
@@ -94,7 +98,7 @@ const LIBRARY_DIAGNOSTIC_ERROR_CODES=new Set([
   "LIBRARY_BOOK_NOT_FOUND","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_CONTENT_INVALID","LIBRARY_CONTENT_TIMEOUT","LIBRARY_CONTENT_UNAVAILABLE",
   "LIBRARY_DATA_API_UNAVAILABLE","LIBRARY_DOCUMENT_PARSE_TIMEOUT","LIBRARY_FIRST_PAGE_TIMEOUT","LIBRARY_FORBIDDEN",
   "LIBRARY_FULL_BUFFER_FORBIDDEN","LIBRARY_FULL_BUFFER_UNAVAILABLE","LIBRARY_INFO_TIMEOUT","LIBRARY_LOAD_CANCELLED","LIBRARY_LOAD_TIMEOUT",
-  "LIBRARY_OFFLINE_PARSE_TIMEOUT","LIBRARY_RANGE_INVALID","LIBRARY_RANGE_UNAVAILABLE","LIBRARY_RECOVERY_CANCELLED","LIBRARY_RECOVERY_RETRY",
+  "LIBRARY_OFFLINE_PARSE_TIMEOUT","LIBRARY_OFFLINE_STATUS_TIMEOUT","LIBRARY_OFFLINE_OPEN_TIMEOUT","LIBRARY_FULL_BUFFER_TIMEOUT","LIBRARY_RANGE_INVALID","LIBRARY_RANGE_UNAVAILABLE","LIBRARY_RECOVERY_CANCELLED","LIBRARY_RECOVERY_RETRY",
   "LIBRARY_SOURCE_INVALID","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_SIZE_UNKNOWN","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_SOURCE_TYPE_INVALID",
   "LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_UPSTREAM_FAILED","LIBRARY_STORE_UNAVAILABLE","LIBRARY_STREAM_RETRY_EXHAUSTED",
   "OFFLINE_BOOK_INVALID","OFFLINE_BRIDGE_UNAVAILABLE","OFFLINE_DOWNLOAD_FAILED","OFFLINE_FILE_INVALID","OFFLINE_RANGE_INVALID",
@@ -226,7 +230,7 @@ function libraryFailureClassFor(error,stage=""){
   if(["LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_BOOK_NOT_FOUND"].includes(code))return "SOURCE_FAILURE";
   if(["LIBRARY_RANGE_INVALID","LIBRARY_RANGE_UNAVAILABLE","OFFLINE_RANGE_INVALID","OFFLINE_RANGE_UNAVAILABLE"].includes(code))return "RANGE_FAILURE";
   if(["LIBRARY_DOCUMENT_PARSE_TIMEOUT","LIBRARY_OFFLINE_PARSE_TIMEOUT"].includes(code))return "DOCUMENT_PARSE_FAILURE";
-  if(code==="LIBRARY_FIRST_PAGE_TIMEOUT")return "TIMEOUT_POLICY_FAILURE";
+  if(code==="LIBRARY_FIRST_PAGE_TIMEOUT"||code==="LIBRARY_LOAD_TIMEOUT")return "TIMEOUT_POLICY_FAILURE";
   if(at==="PAGE_GET")return "PAGE_GET_FAILURE";
   if(at==="PAGE_RENDER")return "PAGE_RENDER_FAILURE";
   if(at==="CANVAS_PAINT")return "CANVAS_PAINT_FAILURE";
@@ -420,26 +424,35 @@ function failLibraryOpening(bookId){
   if(queued===libraryCurrentBookId)void libraryOfflineAction();
 }
 
+function beginLibraryFirstPageBudget(){
+  clearTimeout(libraryFirstPageSoftTimer);
+  const budget=++libraryFirstPageBudgetSerial;
+  libraryFirstPageDeadlineAt=performance.now()+LIBRARY_FIRST_PAGE_HARD_MS;
+  libraryFirstPageSoftTimer=setTimeout(()=>{
+    if(budget!==libraryFirstPageBudgetSerial||!libraryOpening||libraryFirstPageVisible||libraryRecoveryDecisionResolver||libraryDiagnostic?.result!=="pending")return;
+    noteLibraryFailureMatrixMark("firstPageSoftThreshold");
+    setLoadingState("slow");
+  },LIBRARY_FIRST_PAGE_SOFT_MS);
+}
+
+function remainingLibraryFirstPageMs(){
+  return libraryFirstPageDeadlineAt?Math.max(0,libraryFirstPageDeadlineAt-performance.now()):LIBRARY_FIRST_PAGE_HARD_MS;
+}
+
 async function renderLibraryFirstPage(){
   const doc=pdfDoc;
-  let timer,softTimer,waiter;
+  let timer,waiter;
   const painted=new Promise((resolve,reject)=>{waiter={doc,resolve,reject};});
   libraryFirstPageWaiter=waiter;
   try{
     const completion=Promise.race([painted,new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_FIRST_PAGE_TIMEOUT"),{code:"LIBRARY_FIRST_PAGE_TIMEOUT"})),LIBRARY_FIRST_PAGE_HARD_MS);
+      timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_FIRST_PAGE_TIMEOUT"),{code:"LIBRARY_FIRST_PAGE_TIMEOUT"})),remainingLibraryFirstPageMs());
     })]);
-    softTimer=setTimeout(()=>{
-      if(libraryFirstPageWaiter!==waiter||pdfDoc!==doc||libraryFirstPageVisible)return;
-      noteLibraryFailureMatrixMark("firstPageSoftThreshold");
-      setLoadingState("slow");
-    },LIBRARY_FIRST_PAGE_SOFT_MS);
     void render(1).catch(error=>{if(libraryFirstPageWaiter===waiter)waiter.reject(error);});
     await completion;
     if(pdfDoc!==doc||!libraryFirstPageVisible)throw Object.assign(Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED"});
   }finally{
     clearTimeout(timer);
-    clearTimeout(softTimer);
     if(libraryFirstPageWaiter===waiter)libraryFirstPageWaiter=null;
   }
 }
@@ -1314,6 +1327,7 @@ function publishLibraryReaderActivity(active,extra={}){
 function markLibraryFirstPageVisible(){
   if(libraryFirstPageVisible||!libraryCurrentBookId)return;
   libraryFirstPageVisible=true;
+  clearTimeout(libraryFirstPageSoftTimer);
   if(libraryFirstPageWaiter?.doc===pdfDoc)libraryFirstPageWaiter.resolve();
   noteLibraryFailureMatrixMark("firstPageVisible");
   finishLibraryDiagnostic("success",null,"ready");
@@ -1324,6 +1338,11 @@ function markLibraryFirstPageVisible(){
 }
 
 function reset(){
+  libraryOpeningController?.abort();
+  libraryOpeningController=null;
+  libraryFirstPageBudgetSerial++;
+  clearTimeout(libraryFirstPageSoftTimer);
+  libraryFirstPageDeadlineAt=0;
   libraryFirstPageWaiter?.reject(Object.assign(Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED",name:"AbortError"}));
   libraryFirstPageWaiter=null;
   settleLibraryRecoveryDecision("back");
@@ -1684,13 +1703,19 @@ async function openLibraryBook(bookId,metadata={}){
   noteLibraryFailureMatrixMark("readerOpen");
   libraryRetryBook={bookId,metadata};
   libraryOpening=true;
+  beginLibraryFirstPageBudget();
+  const openingBudget=libraryFirstPageBudgetSerial;
+  const openingController=new AbortController();
+  libraryOpeningController=openingController;
+  const cancelled=new Promise((_,reject)=>openingController.signal.addEventListener("abort",()=>reject(Object.assign(Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED",name:"AbortError"})),{once:true}));
+  void cancelled.catch(()=>{});
   setLoadingState("loading");
   el("learningDocumentPlaceholder").hidden=true;
   const serial=renderSerial;
   status("Memuat buku...","working");
   const bounded=(promise,ms,code)=>{
     let timer;
-    return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(code),{code})),ms);})]).finally(()=>clearTimeout(timer));
+    return Promise.race([promise,cancelled,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error(code),{code})),Math.min(ms,remainingLibraryFirstPageMs()));})]).finally(()=>clearTimeout(timer));
   };
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const codeOf=error=>String(error?.code||"").toUpperCase();
@@ -1726,17 +1751,21 @@ async function openLibraryBook(bookId,metadata={}){
   let contentInfo=null,loaded=null,module=null,loadError=null;
   const offlineStore=window.ArborLibraryOffline;
   try{
-    const saved=await offlineStore?.getStatus?.(libraryCurrentBookId);
+    const saved=await bounded(offlineStore?.getStatus?.(libraryCurrentBookId),15000,"LIBRARY_OFFLINE_STATUS_TIMEOUT");
+    if(serial!==renderSerial)return false;
     if(saved?.completed){
       status("Membuka salinan offline dari perangkat…","working");
       module=await bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
+      if(serial!==renderSerial)return false;
       noteLibraryDiagnostic("document_parse");
-      const local=await offlineStore.openDocument(libraryCurrentBookId,module);
+      const offlineOpen=Promise.resolve(offlineStore.openDocument(libraryCurrentBookId,module));
+      void offlineOpen.then(value=>{if(openingController.signal.aborted)void value?.task?.destroy?.().catch?.(()=>{});},()=>{});
+      const local=await bounded(offlineOpen,15000,"LIBRARY_OFFLINE_OPEN_TIMEOUT");
       if(local?.task){
         libraryLoadTask=local.task;
         loaded=await bounded(local.task.promise,30000,"LIBRARY_OFFLINE_PARSE_TIMEOUT");
         noteLibraryFailureMatrixMark("documentParseReady");
-        libraryLoadTask=null;
+        if(libraryLoadTask===local.task)libraryLoadTask=null;
         if(serial!==renderSerial){await loaded?.destroy?.().catch(()=>{});return false;}
         pdfDoc=loaded;
         sourceMode="library-offline";
@@ -1745,18 +1774,19 @@ async function openLibraryBook(bookId,metadata={}){
         await renderLibraryFirstPage();
         if(pdfDoc!==loaded)return false;
         scheduleDocumentNavigation(loaded);
-        await refreshOfflineUi(libraryCurrentBookId);
+        void refreshOfflineUi(libraryCurrentBookId);
         status("Buku dibuka langsung dari penyimpanan offline Arbor Vitae.");
         return true;
       }
     }
   }catch(error){
+    if(serial!==renderSerial)return false;
     loadError=error;
     await destroyLibraryLoadTask();
   }
   const inspect=window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo;
   const contentInfoPromise=typeof inspect==="function"
-    ? bounded(inspect(bookId),15000,"LIBRARY_INFO_TIMEOUT").catch(()=>null)
+    ? bounded(inspect(bookId,{signal:openingController.signal}),15000,"LIBRARY_INFO_TIMEOUT").catch(()=>null)
     : Promise.resolve(null);
   const primaryModulePromise=bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
   let firstPagePainted=false,openedDocument=null;
@@ -1770,12 +1800,13 @@ async function openLibraryBook(bookId,metadata={}){
   });
   try{
     let firstModuleError=null;
-    await primaryModulePromise.then(value=>{module=value;noteLibraryFailureMatrixMark("pdfjsModuleReady");noteLibraryDiagnostic("document_parse");}).catch(error=>{firstModuleError=error;});
+    await primaryModulePromise.then(value=>{if(serial!==renderSerial)return;module=value;noteLibraryFailureMatrixMark("pdfjsModuleReady");noteLibraryDiagnostic("document_parse");}).catch(error=>{firstModuleError=error;});
     if(!module&&firstModuleError){
       if(serial!==renderSerial)return false;
       status("Mesin PDF belum siap. Mencoba memuat ulang sekali…","working");
       try{
         module=await bounded(pdfjs({retry:true}),15000,"PDFJS_RETRY_TIMEOUT");
+        if(serial!==renderSerial)return false;
         noteLibraryFailureMatrixMark("pdfjsModuleReady");
         noteLibraryDiagnostic("document_parse");
       }catch(secondModuleError){
@@ -1788,6 +1819,7 @@ async function openLibraryBook(bookId,metadata={}){
       if(typeof request!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
       const loadRange=()=>request(bookId,async options=>{
         if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
+        if(openingBudget!==libraryFirstPageBudgetSerial||remainingLibraryFirstPageMs()<=0)throw Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"});
         const url=new URL(options.url,location.origin);
         if(url.origin!==location.origin||!/^\/api\/learning\/library\/books\/[0-9a-f-]{36}\/content$/i.test(url.pathname)||url.search||url.hash)throw Error("LIBRARY_CONTENT_INVALID");
         await destroyLibraryLoadTask();
@@ -1796,10 +1828,10 @@ async function openLibraryBook(bookId,metadata={}){
         libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:LIBRARY_RANGE_CHUNK_BYTES});
         let timer;
         try{
-          return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),25000);})]);
+          return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),remainingLibraryFirstPageMs());})]);
         }finally{clearTimeout(timer);}
       });
-      for(let attempt=1;attempt<=2&&!loaded;attempt++){
+      for(let attempt=1;attempt<=2&&!loaded&&remainingLibraryFirstPageMs()>0;attempt++){
         updateLibraryFailureMatrix({streamAttempts:attempt,streamRetries:Math.max(0,attempt-1)});
         noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Started");
         try{
@@ -1808,7 +1840,8 @@ async function openLibraryBook(bookId,metadata={}){
             await wait(350);
             if(serial!==renderSerial)return false;
           }
-          loaded=await loadRange();
+          loaded=await bounded(loadRange(),remainingLibraryFirstPageMs(),"LIBRARY_LOAD_TIMEOUT");
+          if(serial!==renderSerial){await loaded?.destroy?.().catch?.(()=>{});return false;}
           if(loaded)noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Ready");
           if(loaded)noteLibraryFailureMatrixMark("documentParseReady");
         }catch(error){
@@ -1834,7 +1867,7 @@ async function openLibraryBook(bookId,metadata={}){
       const fetchBytes=window.ACMS_APP_BRIDGE?.requestLearningLibraryPdfBytes;
       if(typeof inspect!=="function"||typeof fetchBytes!=="function")throw Error("LIBRARY_BRIDGE_UNAVAILABLE");
       noteLibraryDiagnostic("content_info");
-      const recoveryInfo=contentInfo||await inspect(bookId);
+      const recoveryInfo=contentInfo||await contentInfoPromise||{totalBytes:0,fullBufferAllowed:false};
       updateLibraryDiagnosticTotalBytes(recoveryInfo?.totalBytes);
       updateLibraryFailureMatrix({totalBytes:Number(recoveryInfo?.totalBytes||0)||0,fullBufferEligible:libraryFullBufferEligible(recoveryInfo||{})});
       noteLibraryFailureMatrixMark("recoveryInfoReady");
@@ -1861,16 +1894,23 @@ async function openLibraryBook(bookId,metadata={}){
       }
       if(!libraryFullBufferEligible(recoveryInfo||{}))throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
 
+      beginLibraryFirstPageBudget();
+
       updateLibraryFailureMatrix({fullBufferAttempted:true});
       noteLibraryFailureMatrixMark("fullBufferStarted");
       setLoadingState("loading");
       status("Memuat seluruh PDF ke memori perangkat sesuai pilihan Anda…","working");
-      const bytes=await fetchBytes(bookId,{contentInfo:recoveryInfo});
+      const bytes=await bounded(fetchBytes(bookId,{contentInfo:recoveryInfo,signal:openingController.signal}),LIBRARY_FIRST_PAGE_HARD_MS,"LIBRARY_FULL_BUFFER_TIMEOUT");
+      if(serial!==renderSerial)return false;
       if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>MAX_LOCAL_BYTES)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
       noteLibraryFailureMatrixMark("fullBufferReady");
       if(serial!==renderSerial)return false;
       noteLibraryDiagnostic("document_parse");
-      loaded=await bounded(module.getDocument({data:new Uint8Array(bytes)}).promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
+      const fullTask=module.getDocument({data:new Uint8Array(bytes)});
+      libraryLoadTask=fullTask;
+      loaded=await bounded(fullTask.promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
+      if(libraryLoadTask===fullTask)libraryLoadTask=null;
+      if(serial!==renderSerial){await loaded?.destroy?.().catch?.(()=>{});return false;}
       if(loaded)noteLibraryFailureMatrixMark("documentParseReady");
     }catch(error){loadError=error;}
   }
@@ -1901,7 +1941,7 @@ async function openLibraryBook(bookId,metadata={}){
     if(pdfDoc!==loaded)return false;
     firstPagePainted=true;
     scheduleDocumentNavigation(loaded);
-    await refreshOfflineUi(libraryCurrentBookId);
+    void refreshOfflineUi(libraryCurrentBookId);
     status("Buku Encephalon dibuka di Arbor Vitae.");
     if(libraryContentBytes>LIBRARY_TEMP_BUFFER_MIN_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
     return true;

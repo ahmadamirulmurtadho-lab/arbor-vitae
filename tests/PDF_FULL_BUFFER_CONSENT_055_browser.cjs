@@ -69,7 +69,7 @@ function html(){
     window.ACMS_APP_BRIDGE={
       requestLearningLibraryDocument:async(_id,load)=>load({url:"/api/learning/library/books/22222222-2222-4222-8222-222222222222/content",httpHeaders:{Authorization:"Bearer SECRET_NEVER_SHOW"}}),
       requestLearningLibraryContentInfo:async()=>({...globalThis.__CONSENT_INFO}),
-      requestLearningLibraryPdfBytes:async()=>{globalThis.__CONSENT_FULL_FETCHES++;return new ArrayBuffer(32);},
+      requestLearningLibraryPdfBytes:async(_id,{signal}={})=>{globalThis.__CONSENT_FULL_FETCHES++;if(globalThis.__CONSENT_SCENARIO==="full-hung")return new Promise((_,reject)=>signal.addEventListener("abort",()=>{globalThis.__CONSENT_ABORTED=true;reject(Object.assign(Error("cancelled"),{name:"AbortError"}));},{once:true}));return new ArrayBuffer(32);},
       requestLearningLibraryWarm:async()=>({ok:true,warm:{eligible:false}})
     };
   </script>
@@ -139,6 +139,17 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
     assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
     report.cases.eligible_back_without_full_fetch="PASS";
+
+    await page.evaluate(()=>{globalThis.__CONSENT_SCENARIO="full-hung";globalThis.__CONSENT_ABORTED=false;globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"cancel full recovery"});});
+    await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);
+    assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
+    await page.click("#learningDocumentRecoveryFull");
+    await page.waitForFunction(()=>globalThis.__CONSENT_FULL_FETCHES===1);
+    await page.click("#learningDocumentLibraryBack");
+    assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
+    assert.equal(await page.evaluate(()=>globalThis.__CONSENT_ABORTED),true);
+    assert.equal(await page.evaluate(()=>window.ArborDocumentReader.getState().libraryDiagnostic.result),"cancelled");
+    report.cases.cancel_full_fetch="PASS";
 
     await page.evaluate(()=>{window.ArborDocumentReader.close();globalThis.__CONSENT_SCENARIO="range-fail";globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__CONSENT_INFO={totalBytes:150*1024*1024,fullBufferAllowed:true};globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"oversized inconsistent eligibility"});});
     await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);
@@ -211,7 +222,7 @@ const server=http.createServer((req,res)=>{
       await page.screenshot({path:path.join(out,"PDF_CONSENT_055_"+width+".png")});
       await page.locator("#learningDocumentRecoveryBack").focus();
       assert.ok(await page.locator("#learningDocumentRecoveryBack").evaluate(button=>parseFloat(getComputedStyle(button).outlineWidth)>=2));
-      await page.keyboard.press("Enter");
+      await page.keyboard.press(width===390?"Escape":"Enter");
       assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
       assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
       report.layouts.push({width,status:"PASS",buttons:layout.buttons,contrast});
