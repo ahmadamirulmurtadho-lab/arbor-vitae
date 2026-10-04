@@ -35,7 +35,7 @@ export function getDocument(options={}){
 `;
 
 function html(){
-  return `<!doctype html><html><body>
+  return `<!doctype html><html><head><meta charset="utf-8"></head><body>
   <div id="learningDocumentReader" class="hidden" aria-hidden="true">
     <h1 id="learningDocumentReaderTitle"></h1><div id="learningDocumentReaderSubtitle"></div>
     <button id="learningDocumentLibraryBack"></button><button id="learningDocumentSearchToggle"></button>
@@ -158,6 +158,11 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
     assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
     report.cases.unknown_size_no_force="PASS";
+
+    const failures=await page.evaluate(()=>window.ArborDocumentReader.getFailureMatrixSnapshot().streamFailures);
+    assert.equal(failures.length,2);
+    assert.ok(failures.every(failure=>failure.code==="SYNTHETIC_RANGE_FAILURE"&&failure.stage==="DOCUMENT_PARSE"));
+    report.cases.stream_failures_preserved="PASS";
 
     await page.evaluate(()=>{globalThis.__CONSENT_SCENARIO="range-fail";globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__CONSENT_INFO={totalBytes:64*1024*1024,fullBufferAllowed:true};globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"retry"});});
     await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);

@@ -191,6 +191,7 @@ function startLibraryFailureMatrix(){
     totalBytes:0,
     streamAttempts:0,
     streamRetries:0,
+    streamFailures:[],
     fullBufferEligible:null,
     fullBufferConsentShown:false,
     fullBufferAttempted:false,
@@ -254,6 +255,7 @@ function libraryFailureMatrixSnapshot(){
     totalBytes:Number(libraryFailureMatrix.totalBytes)||0,
     streamAttempts:Number(libraryFailureMatrix.streamAttempts)||0,
     streamRetries:Number(libraryFailureMatrix.streamRetries)||0,
+    streamFailures:Object.freeze(libraryFailureMatrix.streamFailures.map(entry=>Object.freeze({...entry}))),
     fullBufferEligible:libraryFailureMatrix.fullBufferEligible,
     fullBufferConsentShown:Boolean(libraryFailureMatrix.fullBufferConsentShown),
     fullBufferAttempted:Boolean(libraryFailureMatrix.fullBufferAttempted),
@@ -1799,6 +1801,7 @@ async function openLibraryBook(bookId,metadata={}){
       });
       for(let attempt=1;attempt<=2&&!loaded;attempt++){
         updateLibraryFailureMatrix({streamAttempts:attempt,streamRetries:Math.max(0,attempt-1)});
+        noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Started");
         try{
           if(attempt>1){
             status("Streaming buku terputus. Mencoba menyambungkan ulang sekali…","working");
@@ -1806,9 +1809,16 @@ async function openLibraryBook(bookId,metadata={}){
             if(serial!==renderSerial)return false;
           }
           loaded=await loadRange();
+          if(loaded)noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Ready");
           if(loaded)noteLibraryFailureMatrixMark("documentParseReady");
         }catch(error){
           loadError=error;
+          if(serial!==renderSerial)return false;
+          if(libraryFailureMatrix?.result==="pending"&&libraryFailureMatrix.streamFailures.length<2){
+            const code=cleanLibraryDiagnosticToken(error?.code);
+            libraryFailureMatrix.streamFailures.push({attempt,stage:"DOCUMENT_PARSE",code:LIBRARY_DIAGNOSTIC_ERROR_CODES.has(code)?code:"UNCLASSIFIED_ERROR",elapsedMs:Math.max(0,Math.round(performance.now()-libraryFailureMatrix.startedAt))});
+            noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Failed");
+          }
           await destroyLibraryLoadTask();
           if(!retryableRangeError(error))break;
         }
