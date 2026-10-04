@@ -21,8 +21,20 @@ check("Wrangler dry-run precedes deploy job", () => {
   assert.ok(workflow.indexOf("Wrangler production dry-run") < workflow.indexOf("Deploy Worker with Wrangler"));
 });
 check("production smoke test exists", () => assert.match(workflow,/Production smoke test/));
+check("cover picker smoke version matches the shipped HTML", () => {
+  const html = fs.readFileSync("public/index.html", "utf8");
+  const asset = html.match(/arbor-library-cover-picker\.js\?v=[\w-]+/)?.[0];
+  assert.ok(asset, "cover picker script remains present");
+  const smoke = workflow.slice(workflow.indexOf("- name: Production smoke test"));
+  assert.ok(smoke.includes(`grep -q '${asset}'`), "smoke checks the actual shipped version");
+  assert.ok(smoke.includes(`assets/${asset}`), "smoke fetches the actual shipped version");
+});
 check("secret-like tracked files are blocked", () => assert.match(workflow,/Secret-file guard/));
-check("oversized files are blocked", () => assert.match(workflow,/Oversized-file guard/));
+check("oversized files are blocked", () => {
+  assert.match(workflow,/Oversized tracked-file guard/);
+  assert.match(workflow,/if \[ "\$size" -gt 99614720 \]; then/);
+  assert.match(workflow,/Tracked files larger than 95 MB detected/);
+});
 
 console.log(`GITHUB_CICD_001_HARNESS_PASS ${checks.length}/${checks.length}`);
 for (const name of checks) console.log(`PASS: ${name}`);
