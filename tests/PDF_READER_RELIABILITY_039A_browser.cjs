@@ -152,7 +152,9 @@ function assertSafeDiagnostic(diag){
   assert.doesNotMatch(serialized,/TEST_TOKEN|Bearer|drive\.google|usercontent|__learning\/library|sourceUrl|bookId|userId/i);
 }
 
-(async()=>{
+module.exports={readerHtml,fakePdfJs,typeFor,BOOK_ID,assertSafeDiagnostic};
+
+if(require.main===module)(async()=>{
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port;
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
@@ -247,6 +249,7 @@ function assertSafeDiagnostic(diag){
     assert.equal(slowState.libraryDiagnostic.result,"timeout");
     assert.equal(slowState.libraryDiagnostic.stage,"page_render");
     assert.equal(slowState.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
+    assert.ok(slowState.libraryDiagnostic.elapsedMs>=29500,"diagnostic elapsed time must include the pending render wait");
     const slowDiagnosticCode=await page.evaluate(()=>window.ArborDocumentReader.getDiagnosticReport());
     assert.match(slowDiagnosticCode,/^AVPDF039C\|/);
     assert.match(slowDiagnosticCode,/result=TIMEOUT/);

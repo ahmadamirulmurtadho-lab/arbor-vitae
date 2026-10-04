@@ -64,7 +64,7 @@
 .learning-document-recovery-consent strong{font-size:1rem;color:#22382f}
 .learning-document-recovery-consent p{max-width:none;margin:0;color:#52655d;font-size:.88rem;line-height:1.55}
 .learning-document-recovery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.learning-document-recovery-actions .button{min-height:42px}
+.learning-document-recovery-actions .button{min-height:44px}
 @media(max-width:720px){.learning-document-recovery-consent{padding:14px}.learning-document-recovery-actions{display:grid;grid-template-columns:1fr}.learning-document-recovery-actions .button{width:100%}}
 .learning-document-search-highlight-layer{position:absolute;z-index:4;pointer-events:none;overflow:visible}
 .learning-document-search-highlight-layer[hidden]{display:none!important}

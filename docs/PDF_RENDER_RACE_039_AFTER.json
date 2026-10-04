@@ -1,0 +1,270 @@
+{
+  "classification": "REGRESSION_PASS",
+  "iterations": 20,
+  "results": [
+    {
+      "iteration": 1,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30120.59999999404,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 2,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30028.59999999404,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 3,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30031.80000001192,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 4,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30036.40000000596,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 5,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30045.90000000596,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 6,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30047.5,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 7,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30039.69999998808,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 8,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30037.79999998212,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 9,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30027.29999998212,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 10,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30029.5,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 11,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30142.09999999404,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 12,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30198.19999998808,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 13,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30082.90000000596,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 14,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30058.40000000596,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 15,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30068.80000001192,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 16,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30073.100000023842,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 17,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30786.40000000596,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 18,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30163,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 19,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30513.59999999404,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    },
+    {
+      "iteration": 20,
+      "prematureSettled": false,
+      "renderCount": 2,
+      "cancelCount": 1,
+      "wallMs": 30034.30000001192,
+      "result": "timeout",
+      "code": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "firstPageVisible": false
+    }
+  ],
+  "trace": [
+    {
+      "event": "render-enter",
+      "at": 224.30000001192093,
+      "renderSerial": 2,
+      "sourceMode": "library-pdfjs",
+      "libraryOpening": true,
+      "firstPageVisible": false,
+      "next": 1
+    },
+    {
+      "event": "resize-callback",
+      "at": 239.10000002384186,
+      "renderSerial": 3,
+      "sourceMode": "library-pdfjs",
+      "libraryOpening": true,
+      "firstPageVisible": false
+    },
+    {
+      "event": "render-enter",
+      "at": 363,
+      "renderSerial": 3,
+      "sourceMode": "library-pdfjs",
+      "libraryOpening": true,
+      "firstPageVisible": false,
+      "next": 1
+    },
+    {
+      "event": "render-cancelled",
+      "at": 364.60000002384186,
+      "renderSerial": 4,
+      "sourceMode": "library-pdfjs",
+      "libraryOpening": true,
+      "firstPageVisible": false
+    },
+    {
+      "event": "entry-return",
+      "at": 364.80000001192093,
+      "renderSerial": 4,
+      "sourceMode": "library-pdfjs",
+      "libraryOpening": true,
+      "firstPageVisible": false,
+      "serial": 3,
+      "entry": false
+    },
+    {
+      "event": "render-cancelled",
+      "at": 30226.30000001192,
+      "renderSerial": 5,
+      "sourceMode": "library-loading",
+      "libraryOpening": false,
+      "firstPageVisible": false
+    },
+    {
+      "event": "entry-return",
+      "at": 30226.40000000596,
+      "renderSerial": 5,
+      "sourceMode": "library-loading",
+      "libraryOpening": false,
+      "firstPageVisible": false,
+      "serial": 4,
+      "entry": false
+    }
+  ]
+}

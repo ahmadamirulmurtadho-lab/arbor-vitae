@@ -77,14 +77,23 @@ function html(){
   </body></html>`;
 }
 
+function layoutHtml(){
+  const raw=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
+  const start=raw.indexOf('<section class="learning-document-reader hidden"');
+  const end=raw.indexOf('</section>',start)+10;
+  assert.ok(start>=0&&end>start);
+  const bridge=html().slice(html().indexOf("  <script>"));
+  return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}.hidden{display:none!important}*{box-sizing:border-box}.button{padding:10px 14px;background:#fff;color:#24343c;border:1px solid #72877c;border-radius:8px;font:inherit}.button:focus-visible{outline:2px solid #2a755d;outline-offset:2px}</style><link rel="stylesheet" href="/assets/arbor-document-reader.css"></head><body>'+raw.slice(start,end)+bridge;
+}
+
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://127.0.0.1");
-  if(url.pathname==="/test"){res.setHeader("Content-Type","text/html");return res.end(html());}
+  if(url.pathname==="/test"){res.setHeader("Content-Type","text/html");return res.end(layoutHtml());}
   if(url.pathname==="/assets/vendor/pdfjs/pdf.min.mjs"){res.setHeader("Content-Type","text/javascript");res.setHeader("Cache-Control","no-store");return res.end(fakePdfJs);}
   if(url.pathname==="/assets/vendor/pdfjs/pdf.worker.min.mjs"){res.setHeader("Content-Type","text/javascript");return res.end("export {};");}
   const file=path.join(root,"public",url.pathname);
   if(!file.startsWith(path.join(root,"public")+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
-  res.setHeader("Content-Type",file.endsWith(".js")?"text/javascript":"text/plain");
+  res.setHeader("Content-Type",file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":"text/plain");
   res.setHeader("Cache-Control","no-store");
   res.end(fs.readFileSync(file));
 });
@@ -124,6 +133,13 @@ const server=http.createServer((req,res)=>{
     assert.equal(state.libraryFailureMatrix.streamAttempts,2);
     report.cases.eligible_consent="PASS";
 
+    await page.evaluate(()=>{window.ArborDocumentReader.close();globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"eligible back"});});
+    await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);
+    await page.click("#learningDocumentRecoveryBack");
+    assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
+    assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
+    report.cases.eligible_back_without_full_fetch="PASS";
+
     await page.evaluate(()=>{window.ArborDocumentReader.close();globalThis.__CONSENT_SCENARIO="range-fail";globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__CONSENT_INFO={totalBytes:150*1024*1024,fullBufferAllowed:false};globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"oversized"});});
     await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);
     assert.equal(await page.evaluate(()=>document.getElementById("learningDocumentRecoveryFull").hidden),true);
@@ -146,6 +162,27 @@ const server=http.createServer((req,res)=>{
     const serialized=JSON.stringify(matrix);
     assert.doesNotMatch(serialized,/SECRET_NEVER_SHOW|Bearer|bookId|sourceUrl|22222222/i);
     report.matrix=matrix;
+    report.layouts=[];
+    for(const width of [360,390,1440]){
+      await page.setViewportSize({width,height:900});
+      await page.evaluate(()=>{window.ArborDocumentReader.close();globalThis.__CONSENT_SCENARIO="range-fail";globalThis.__CONSENT_INFO={totalBytes:64*1024*1024,fullBufferAllowed:true};globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"consent layout"});});
+      await page.waitForFunction(()=>!document.getElementById("learningDocumentRecoveryConsent").hidden);
+      const layout=await page.evaluate(()=>{
+        const panel=document.getElementById("learningDocumentRecoveryConsent");
+        const rect=panel.getBoundingClientRect();
+        return {width:innerWidth,panel:{left:rect.left,right:rect.right,bottom:rect.bottom},buttons:[...panel.querySelectorAll("button")].map(button=>({id:button.id,height:button.getBoundingClientRect().height,width:button.getBoundingClientRect().width})),text:panel.textContent};
+      });
+      assert.ok(layout.panel.left>=0&&layout.panel.right<=width&&layout.panel.bottom<=900);
+      assert.ok(layout.buttons.every(button=>button.height>=44&&button.width>=44));
+      assert.doesNotMatch(layout.text,/SECRET_NEVER_SHOW|Bearer|22222222|sourceUrl|userId|drive\.google|r2_key/i);
+      assert.match(layout.text,/RAM.*lebih besar/);
+      await page.screenshot({path:path.join(out,"PDF_CONSENT_055_"+width+".png")});
+      await page.locator("#learningDocumentRecoveryBack").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
+      assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
+      report.layouts.push({width,status:"PASS",buttons:layout.buttons});
+    }
     report.status="PASS";
     fs.writeFileSync(path.join(out,"PDF_FULL_BUFFER_CONSENT_055.json"),JSON.stringify(report,null,2));
     console.log("PDF_FULL_BUFFER_CONSENT_055_PASS "+JSON.stringify(report));
