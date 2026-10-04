@@ -38,6 +38,12 @@ export function getDocument(){
               if(settled)return;
               settled=true;
               if(scenario==="render-cancelled"){reject(cancelled());return;}
+              if(scenario==="privacy-error"){
+                const error=new Error("private PDF content SECRET_TOKEN");
+                error.code="TOKEN_PRIVATE_SOURCE_URL_11111111";
+                error.name="SECRET_TOKEN_USER_ID_R2_KEY";
+                reject(error);return;
+              }
               if(scenario==="render-error"){
                 const error=new Error("synthetic render failure");
                 error.code="SYNTHETIC_RENDER_FAILURE";
@@ -214,6 +220,13 @@ if(require.main===module)(async()=>{
     const clipboardText=await page.evaluate(()=>navigator.clipboard.readText());
     assert.equal(clipboardText,diagnosticUi.code);
     report.cases.render_error={...renderErrorState.libraryDiagnostic,shareCode:diagnosticUi.code,copy:"PASS"};
+
+    await loadScenario("privacy-error");
+    assert.equal(await open(),false);
+    const privateError=await page.evaluate(()=>window.ArborDocumentReader.getDiagnosticReport());
+    assert.match(privateError,/code=UNCLASSIFIED_ERROR\|name=ERROR/);
+    assert.doesNotMatch(privateError,/SECRET_TOKEN|PRIVATE_SOURCE|USER_ID|R2_KEY|11111111/);
+    report.cases.untrusted_error_privacy="PASS";
 
     await loadScenario("cancel");
     await page.evaluate(id=>{

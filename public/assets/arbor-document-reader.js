@@ -90,6 +90,19 @@ let libraryFirstPageVisibleAt=0;
 const LIBRARY_DIAGNOSTIC_VERSION="pdf-reader-reliability-039a";
 const LIBRARY_DIAGNOSTIC_STAGES=new Set(["pdfjs_module","content_info","document_parse","page_get","page_render","canvas_paint","ready"]);
 const LIBRARY_FAILURE_MATRIX_VERSION="pdf-reader-failure-matrix-039d";
+const LIBRARY_DIAGNOSTIC_ERROR_CODES=new Set([
+  "LIBRARY_BOOK_NOT_FOUND","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_CONTENT_INVALID","LIBRARY_CONTENT_TIMEOUT","LIBRARY_CONTENT_UNAVAILABLE",
+  "LIBRARY_DATA_API_UNAVAILABLE","LIBRARY_DOCUMENT_PARSE_TIMEOUT","LIBRARY_FIRST_PAGE_TIMEOUT","LIBRARY_FORBIDDEN",
+  "LIBRARY_FULL_BUFFER_FORBIDDEN","LIBRARY_FULL_BUFFER_UNAVAILABLE","LIBRARY_INFO_TIMEOUT","LIBRARY_LOAD_CANCELLED","LIBRARY_LOAD_TIMEOUT",
+  "LIBRARY_OFFLINE_PARSE_TIMEOUT","LIBRARY_RANGE_INVALID","LIBRARY_RANGE_UNAVAILABLE","LIBRARY_RECOVERY_CANCELLED","LIBRARY_RECOVERY_RETRY",
+  "LIBRARY_SOURCE_INVALID","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_SIZE_UNKNOWN","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_SOURCE_TYPE_INVALID",
+  "LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_UPSTREAM_FAILED","LIBRARY_STORE_UNAVAILABLE","LIBRARY_STREAM_RETRY_EXHAUSTED",
+  "OFFLINE_BOOK_INVALID","OFFLINE_BRIDGE_UNAVAILABLE","OFFLINE_DOWNLOAD_FAILED","OFFLINE_FILE_INVALID","OFFLINE_RANGE_INVALID",
+  "OFFLINE_RANGE_TIMEOUT","OFFLINE_RANGE_UNAVAILABLE","OFFLINE_SIZE_INVALID","OFFLINE_STORAGE_INSUFFICIENT","OFFLINE_STORAGE_UNSUPPORTED",
+  "OFFLINE_USER_UNAVAILABLE","PDFJS_INVALID_MODULE","PDFJS_LOAD_TIMEOUT","PDFJS_RETRY_TIMEOUT","PDF_BYTES_EMPTY",
+  "CANVAS_PAINT_UNAVAILABLE","SYNTHETIC_RENDER_FAILURE","SYNTHETIC_RANGE_FAILURE"
+]);
+const LIBRARY_DIAGNOSTIC_ERROR_NAMES=new Set(["ERROR","TYPEERROR","RANGEERROR","ABORTERROR","RENDERINGCANCELLEDEXCEPTION","INVALIDPDFEXCEPTION","MISSINGPDFEXCEPTION","UNEXPECTEDRESPONSEEXCEPTION","UNKNOWNERROREXCEPTION","PASSWORDEXCEPTION"]);
 let libraryDiagnostic=null;
 let libraryFailureMatrix=null;
 let libraryRecoveryDecisionResolver=null;
@@ -149,8 +162,9 @@ function finishLibraryDiagnostic(result,error=null,stage=null){
   if(stage&&LIBRARY_DIAGNOSTIC_STAGES.has(stage))noteLibraryDiagnostic(stage);
   libraryDiagnostic.elapsedMs=libraryDiagnosticElapsed();
   libraryDiagnostic.result=["success","timeout","cancelled","error"].includes(result)?result:"error";
-  libraryDiagnostic.errorCode=error?cleanLibraryDiagnosticToken(error?.code,"UNCLASSIFIED_ERROR"):"";
-  libraryDiagnostic.errorName=error?cleanLibraryDiagnosticToken(error?.name,"ERROR"):"";
+  const code=cleanLibraryDiagnosticToken(error?.code),name=cleanLibraryDiagnosticToken(error?.name);
+  libraryDiagnostic.errorCode=error?(LIBRARY_DIAGNOSTIC_ERROR_CODES.has(code)?code:"UNCLASSIFIED_ERROR"):"";
+  libraryDiagnostic.errorName=error?(LIBRARY_DIAGNOSTIC_ERROR_NAMES.has(name)?name:"ERROR"):"";
   finishLibraryFailureMatrix(libraryDiagnostic.result,error,libraryDiagnostic.stage);
 }
 
@@ -290,13 +304,20 @@ function settleLibraryRecoveryDecision(choice){
   if(resolver)resolver(String(choice||"back"));
 }
 
+function libraryFullBufferEligible({totalBytes=0,fullBufferAllowed=false}={}){
+  return fullBufferAllowed===true&&Number.isSafeInteger(totalBytes)&&totalBytes>0&&totalBytes<=MAX_LOCAL_BYTES;
+}
+
 function requestLibraryRecoveryDecision({totalBytes=0,fullBufferAllowed=false}={}){
+  fullBufferAllowed=libraryFullBufferEligible({totalBytes,fullBufferAllowed});
   settleLibraryRecoveryDecision("back");
   const title=el("learningDocumentRecoveryTitle"),message=el("learningDocumentRecoveryMessage"),full=el("learningDocumentRecoveryFull");
-  if(title)title.textContent=fullBufferAllowed?"Streaming buku belum berhasil":"Buku terlalu besar untuk pemulihan penuh";
+  const oversized=Number(totalBytes)>MAX_LOCAL_BYTES;
+  if(title)title.textContent=fullBufferAllowed?"Streaming buku belum berhasil":oversized?"Buku terlalu besar untuk pemulihan penuh":"Pemulihan penuh belum tersedia";
   if(message)message.textContent=fullBufferAllowed
     ?`Arbor Vitae dapat mencoba memuat seluruh file (${formatLibraryBytes(totalBytes)}) ke memori perangkat. Penggunaan RAM dapat lebih besar dari ukuran PDF. Lanjutkan hanya jika perangkat Anda cukup kuat.`
-    :`Streaming belum berhasil. PDF berukuran ${formatLibraryBytes(totalBytes)} dan melewati batas aman pemulihan file penuh. Arbor Vitae tidak akan memaksa seluruh file masuk ke memori perangkat.`;
+    :oversized?`Streaming belum berhasil. PDF berukuran ${formatLibraryBytes(totalBytes)} dan melewati batas aman pemulihan file penuh. Arbor Vitae tidak akan memaksa seluruh file masuk ke memori perangkat.`
+    :"Streaming belum berhasil. Ukuran atau kelayakan file untuk pemulihan penuh belum dapat dipastikan. Coba streaming lagi atau kembali ke perpustakaan.";
   if(full)full.hidden=!fullBufferAllowed;
   setLoadingState("recovery");
   updateLibraryFailureMatrix({totalBytes:Number(totalBytes)||0,fullBufferEligible:Boolean(fullBufferAllowed),fullBufferConsentShown:true});
@@ -1741,7 +1762,7 @@ async function openLibraryBook(bookId,metadata={}){
     if(serial!==renderSerial&&(!openedDocument||pdfDoc!==openedDocument))return;
     contentInfo=value;libraryContentBytes=Number(value?.totalBytes||0)||0;
     updateLibraryDiagnosticTotalBytes(libraryContentBytes);
-    updateLibraryFailureMatrix({totalBytes:libraryContentBytes,fullBufferEligible:value?.fullBufferAllowed===true});
+    updateLibraryFailureMatrix({totalBytes:libraryContentBytes,fullBufferEligible:libraryFullBufferEligible(value||{})});
     noteLibraryFailureMatrixMark("contentInfoReady");
     if(firstPagePainted&&pdfDoc===openedDocument&&libraryContentBytes>LIBRARY_TEMP_BUFFER_MIN_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
   });
@@ -1805,7 +1826,7 @@ async function openLibraryBook(bookId,metadata={}){
       noteLibraryDiagnostic("content_info");
       const recoveryInfo=contentInfo||await inspect(bookId);
       updateLibraryDiagnosticTotalBytes(recoveryInfo?.totalBytes);
-      updateLibraryFailureMatrix({totalBytes:Number(recoveryInfo?.totalBytes||0)||0,fullBufferEligible:recoveryInfo?.fullBufferAllowed===true});
+      updateLibraryFailureMatrix({totalBytes:Number(recoveryInfo?.totalBytes||0)||0,fullBufferEligible:libraryFullBufferEligible(recoveryInfo||{})});
       noteLibraryFailureMatrixMark("recoveryInfoReady");
       if(serial!==renderSerial)return false;
 
@@ -1828,13 +1849,14 @@ async function openLibraryBook(bookId,metadata={}){
         close();
         return false;
       }
-      if(!recoveryInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN",totalBytes:Number(recoveryInfo?.totalBytes||0)||0});
+      if(!libraryFullBufferEligible(recoveryInfo||{}))throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
 
       updateLibraryFailureMatrix({fullBufferAttempted:true});
       noteLibraryFailureMatrixMark("fullBufferStarted");
       setLoadingState("loading");
       status("Memuat seluruh PDF ke memori perangkat sesuai pilihan Anda…","working");
       const bytes=await fetchBytes(bookId,{contentInfo:recoveryInfo});
+      if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>MAX_LOCAL_BYTES)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN"});
       noteLibraryFailureMatrixMark("fullBufferReady");
       if(serial!==renderSerial)return false;
       noteLibraryDiagnostic("document_parse");

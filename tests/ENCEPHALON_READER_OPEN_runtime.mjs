@@ -9,6 +9,10 @@ assert.ok(start>=0&&end>start);
 const openLibraryBook=source.slice(start,end);
 const id="11111111-1111-4111-8111-111111111111";
 const FULL_BUFFER_LIMIT=100*1024*1024;
+const eligibilityStart=source.indexOf("function libraryFullBufferEligible(");
+const eligibilityEnd=source.indexOf("function requestLibraryRecoveryDecision(",eligibilityStart);
+assert.ok(eligibilityStart>=0&&eligibilityEnd>eligibilityStart);
+const eligibilitySource=source.slice(eligibilityStart,eligibilityEnd);
 
 async function run({
   rangeFailures=0,
@@ -40,7 +44,7 @@ async function run({
     return {promise:Promise.resolve(document),destroy:async()=>{calls.push("destroy-bytes");}};
   }};
   const context=vm.createContext({
-    location:{origin:"https://arbor.test"},URL,Uint8Array,Promise,Object,Number,Error,
+    location:{origin:"https://arbor.test"},URL,Uint8Array,ArrayBuffer,Promise,Object,Number,Error,MAX_LOCAL_BYTES:FULL_BUFFER_LIMIT,
     setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryCurrentBookId:"",libraryContentBytes:0,
     libraryDiagnostic:null,
@@ -89,7 +93,7 @@ async function run({
       }
     }}
   });
-  vm.runInContext(openLibraryBook,context);
+  vm.runInContext(eligibilitySource+openLibraryBook,context);
   const success=await context.openLibraryBook(id);
   return {success,calls,statuses,context};
 }

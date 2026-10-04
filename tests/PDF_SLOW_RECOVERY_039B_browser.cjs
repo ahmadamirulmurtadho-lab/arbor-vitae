@@ -11,6 +11,13 @@ const out=path.resolve(__dirname,"../qa-local");
   const report={status:"FAIL",cases:{}};
   const start=async scenario=>{
     const page=await browser.newPage();
+    if(scenario==="paint-error")await page.addInitScript(()=>{
+      const original=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(...args){
+        if(this.id==="learningDocumentCanvas")return {drawImage(){throw Object.assign(Error("synthetic canvas failure"),{code:"CANVAS_PAINT_UNAVAILABLE"});}};
+        return original.apply(this,args);
+      };
+    });
     await page.goto(base+"/reader-test?scenario="+scenario);
     await page.evaluate(id=>{
       const started=performance.now();
@@ -19,7 +26,7 @@ const out=path.resolve(__dirname,"../qa-local");
         window.__openingResult={settled:true,result,wallMs:performance.now()-started};return result;
       });
     },BOOK_ID);
-    await page.waitForFunction(()=>window.ArborDocumentReader.getState().libraryDiagnostic.stage==="page_render");
+    await page.waitForFunction(()=>window.ArborDocumentReader.getState().libraryDiagnostic.stage==="page_render"||window.__openingResult.settled);
     return page;
   };
   try{
@@ -30,11 +37,7 @@ const out=path.resolve(__dirname,"../qa-local");
     assert.ok(activeCancelResult.result.wallMs<2000);
     report.cases.active_render_cancelled=activeCancelResult;
     await activeCancel.close();
-    const paintFailure=await start("success");
-    await paintFailure.evaluate(()=>{
-      const canvas=document.getElementById("learningDocumentCanvas");
-      canvas.getContext=()=>({drawImage(){throw Object.assign(Error("synthetic canvas failure"),{code:"CANVAS_PAINT_UNAVAILABLE"});}});
-    });
+    const paintFailure=await start("paint-error");
     assert.equal(await paintFailure.evaluate(()=>window.__openingPromise),false);
     assert.equal(await paintFailure.evaluate(()=>window.ArborDocumentReader.getState().libraryDiagnostic.stage),"canvas_paint");
     report.cases.canvas_paint_error="PASS";
