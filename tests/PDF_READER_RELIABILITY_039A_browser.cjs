@@ -85,7 +85,7 @@ function readerHtml(){
   <div id="learningDocumentReader" class="hidden" aria-hidden="true">
     <h1 id="learningDocumentReaderTitle"></h1><div id="learningDocumentReaderSubtitle"></div>
     <button id="learningDocumentLibraryBack"></button><button id="learningDocumentSearchToggle"></button>
-    <button id="learningDocumentReaderClose"></button><button id="learningDocumentRetry"></button><button id="learningDocumentFailureBack"></button>
+    <button id="learningDocumentReaderClose"></button><button id="learningDocumentRetry"></button><button id="learningDocumentFailureBack"></button><button id="learningDocumentCopyDiagnostic" hidden></button>
     <button id="learningDocumentPrevPage"></button><button id="learningDocumentNextPage"></button>
     <button id="learningDocumentZoomIn"></button><button id="learningDocumentZoomOut"></button>
     <button id="learningDocumentFullscreen"></button><button id="learningDocumentSidebarToggle"></button>
@@ -104,7 +104,7 @@ function readerHtml(){
     <aside id="learningDocumentSidebar" class="hidden"><div id="learningDocumentOutlineList"></div><div id="learningDocumentPageList"></div></aside>
     <div id="learningDocumentOutlinePanel"></div><div id="learningDocumentPagesPanel"></div>
     <div id="learningDocumentStage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden></iframe><div id="learningDocumentPlaceholder"></div></div>
-    <div id="learningDocumentLoadingState" hidden><div id="learningDocumentCatLoader"></div><p id="learningDocumentLoadingText"></p><div id="learningDocumentLoadingActions" hidden></div></div>
+    <div id="learningDocumentLoadingState" hidden><div id="learningDocumentCatLoader"></div><p id="learningDocumentLoadingText"></p><div id="learningDocumentLoadingActions" hidden></div><code id="learningDocumentDiagnosticCode" hidden></code></div>
     <div id="learningDocumentStatus"></div><div id="learningDocumentOfflineProgress"></div>
     <div id="learningDocumentTextPanel" class="hidden"><pre id="learningDocumentTextOutput"></pre></div>
   </div>
@@ -160,6 +160,7 @@ function assertSafeDiagnostic(diag){
   ]};
   try{
     const context=await browser.newContext({serviceWorkers:"block"});
+    await context.grantPermissions(["clipboard-read","clipboard-write"],{origin:base});
     let page=null;
     const loadScenario=async scenario=>{
       if(page)await page.close();
@@ -190,7 +191,24 @@ function assertSafeDiagnostic(diag){
     assert.equal(renderErrorState.libraryDiagnostic.result,"error");
     assert.equal(renderErrorState.libraryDiagnostic.stage,"page_render");
     assert.equal(renderErrorState.libraryDiagnostic.errorCode,"SYNTHETIC_RENDER_FAILURE");
-    report.cases.render_error=renderErrorState.libraryDiagnostic;
+    const diagnosticUi=await page.evaluate(()=>({
+      report:window.ArborDocumentReader.getDiagnosticReport(),
+      code:document.getElementById("learningDocumentDiagnosticCode")?.textContent||"",
+      codeHidden:document.getElementById("learningDocumentDiagnosticCode")?.hidden,
+      copyHidden:document.getElementById("learningDocumentCopyDiagnostic")?.hidden
+    }));
+    assert.equal(diagnosticUi.codeHidden,false);
+    assert.equal(diagnosticUi.copyHidden,false);
+    assert.equal(diagnosticUi.report,diagnosticUi.code);
+    assert.match(diagnosticUi.code,/^AVPDF039C\|/);
+    assert.match(diagnosticUi.code,/stage=PAGE_RENDER/);
+    assert.match(diagnosticUi.code,/result=ERROR/);
+    assert.match(diagnosticUi.code,/code=SYNTHETIC_RENDER_FAILURE/);
+    assert.doesNotMatch(diagnosticUi.code,/TEST_TOKEN|Bearer|drive\.google|usercontent|__learning\/library|sourceUrl|bookId|userId|11111111/i);
+    await page.click("#learningDocumentCopyDiagnostic");
+    const clipboardText=await page.evaluate(()=>navigator.clipboard.readText());
+    assert.equal(clipboardText,diagnosticUi.code);
+    report.cases.render_error={...renderErrorState.libraryDiagnostic,shareCode:diagnosticUi.code,copy:"PASS"};
 
     await loadScenario("cancel");
     await page.evaluate(id=>{
@@ -221,9 +239,19 @@ function assertSafeDiagnostic(diag){
     assert.equal(slowState.libraryDiagnostic.result,"timeout");
     assert.equal(slowState.libraryDiagnostic.stage,"page_render");
     assert.equal(slowState.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
+    const slowDiagnosticCode=await page.evaluate(()=>window.ArborDocumentReader.getDiagnosticReport());
+    assert.match(slowDiagnosticCode,/^AVPDF039C\|/);
+    assert.match(slowDiagnosticCode,/result=TIMEOUT/);
+    assert.match(slowDiagnosticCode,/code=LIBRARY_FIRST_PAGE_TIMEOUT/);
+    assert.doesNotMatch(slowDiagnosticCode,/TEST_TOKEN|Bearer|11111111/i);
     assert.ok(slowElapsed>=29500,"slow fixture must cross the production 30 s first-page ceiling");
     assert.ok(slowElapsed<36000,"slow fixture must fail at the bounded Reader timeout rather than wait for its 31.5 s valid completion");
-    report.cases.slow_valid_reproduction={...slowState.libraryDiagnostic,wallMs:slowElapsed,expected_baseline_behavior:"TIMEOUT_REPRODUCED"};
+    report.cases.slow_valid_reproduction={...slowState.libraryDiagnostic,wallMs:slowElapsed,diagnosticCode:slowDiagnosticCode,expected_baseline_behavior:"TIMEOUT_REPRODUCED"};
+    report.production_diagnostic_readiness={
+      status:"PASS",
+      format:"AVPDF039C",
+      privacy:"No bookId, source URL, auth token, Drive locator, R2 key, user identity, or PDF content is included."
+    };
 
     report.status="PASS";
     fs.writeFileSync(path.join(out,"PDF_READER_RELIABILITY_039A.json"),JSON.stringify(report,null,2));
