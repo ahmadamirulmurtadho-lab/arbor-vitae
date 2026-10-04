@@ -6,6 +6,7 @@ const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-003";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
+const PDFJS_DECODER_URL="/assets/vendor/pdfjs/wasm/";
 const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 const MAX_LOCAL_BYTES=100*1024*1024;
 const LIBRARY_RANGE_CHUNK_BYTES=256*1024;
@@ -104,7 +105,7 @@ const LIBRARY_DIAGNOSTIC_ERROR_CODES=new Set([
   "OFFLINE_BOOK_INVALID","OFFLINE_BRIDGE_UNAVAILABLE","OFFLINE_DOWNLOAD_FAILED","OFFLINE_FILE_INVALID","OFFLINE_RANGE_INVALID",
   "OFFLINE_RANGE_TIMEOUT","OFFLINE_RANGE_UNAVAILABLE","OFFLINE_SIZE_INVALID","OFFLINE_STORAGE_INSUFFICIENT","OFFLINE_STORAGE_UNSUPPORTED",
   "OFFLINE_USER_UNAVAILABLE","PDFJS_INVALID_MODULE","PDFJS_LOAD_TIMEOUT","PDFJS_RETRY_TIMEOUT","PDF_BYTES_EMPTY",
-  "CANVAS_PAINT_UNAVAILABLE","SYNTHETIC_RENDER_FAILURE","SYNTHETIC_RANGE_FAILURE"
+  "CANVAS_PAINT_UNAVAILABLE","LIBRARY_IMAGE_DECODE_FAILED","SYNTHETIC_RENDER_FAILURE","SYNTHETIC_RANGE_FAILURE"
 ]);
 const LIBRARY_DIAGNOSTIC_ERROR_NAMES=new Set(["ERROR","TYPEERROR","RANGEERROR","ABORTERROR","RENDERINGCANCELLEDEXCEPTION","INVALIDPDFEXCEPTION","MISSINGPDFEXCEPTION","UNEXPECTEDRESPONSEEXCEPTION","UNKNOWNERROREXCEPTION","PASSWORDEXCEPTION"]);
 let libraryDiagnostic=null;
@@ -519,7 +520,9 @@ async function pdfjs({retry=false}={}){
   const loading=(retry?import(PDFJS_MODULE_URL+"&retry=1"):import(PDFJS_MODULE_URL)).then(module=>{
     if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
     module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
-    return module;
+    // The pinned JS decoder works under our existing script-src 'self' CSP.
+    // Supply it to streaming, full-buffer and offline loads through the same API.
+    return Object.freeze({...module,getDocument:options=>module.getDocument({...options,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false})});
   }).catch(error=>{
     if(retry)pdfjsRetryPromise=null;else pdfjsPromise=null;
     throw error;
@@ -690,11 +693,33 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0,preview=fal
   staging.width=Math.max(1,Math.ceil(renderViewport.width));
   staging.height=Math.max(1,Math.ceil(renderViewport.height));
   const context=staging.getContext("2d",{alpha:false});
-  const task=page.render({canvasContext:context,viewport:renderViewport});
+  const imageDependencies=new Set();
+  let task;
+  task=page.render({canvasContext:context,viewport:renderViewport,operationsFilter(index){
+    // PDF.js 5.6.205 resolves a failed image dependency to null and still
+    // resolves render(). Track executed image paints, including repeated images.
+    // Hidden optional content and genuinely empty pages are valid.
+    const internal=task?._internalRenderTask;
+    const operation=internal?.operatorList?.fnArray[index];
+    if((operation===85||operation===88)&&internal?.gfx?.contentVisible!==false){
+      const objectId=internal.operatorList.argsArray[index]?.[0];
+      if(typeof objectId==="string")imageDependencies.add(objectId);
+    }
+    return true;
+  }});
   if(background)pagePreRenderTask=task;
   else renderTask=task;
   try{
     await task.promise;
+    if(pdfDoc===doc&&(background?token===pagePreRenderSerial:serial===renderSerial)){
+      const internal=task._internalRenderTask;
+      for(const objectId of imageDependencies){
+        const objects=objectId.startsWith("g_")?internal.commonObjs:internal.objs;
+        if(objects?.has?.(objectId)&&objects.get(objectId)==null){
+          throw Object.assign(Error("LIBRARY_IMAGE_DECODE_FAILED"),{code:"LIBRARY_IMAGE_DECODE_FAILED"});
+        }
+      }
+    }
     if(diagnoseFirstPage&&pdfDoc===doc&&serial===renderSerial)noteLibraryFailureMatrixMark("pageRenderReady");
   }catch(error){
     staging.width=1;staging.height=1;

@@ -212,6 +212,7 @@ jobs:
           node tests/PDF_SLOW_RECOVERY_039B_browser.cjs
           node tests/PDF_SLOW_DOCUMENT_LOAD_039B_browser.cjs
           node tests/PDF_FULL_BUFFER_CONSENT_055_browser.cjs
+          node tests/PDF_JPX_DECODER_039_browser.cjs
           node tests/ENCEPHALON_CATALOG_NORMALIZATION_browser.cjs
 
       - name: Preserve Learning browser evidence

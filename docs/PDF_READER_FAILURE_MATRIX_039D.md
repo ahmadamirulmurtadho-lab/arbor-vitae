@@ -4,6 +4,18 @@ Status: **CANDIDATE RUNTIME TESTED / RELEASE GATES PENDING**
 
 ## Authenticated candidate runtime update, 2026-10-04
 
+### Abbas white-page decoder investigation
+
+Founder reported Imunologi Dasar Abbas displaying only white. The untouched production baseline and the prior combined candidate both reproduced this: page 38 had 266 native text spans but zero non-white pixels among 40808 opaque sampled pixels. The candidate page 1 also reported SUCCESS despite an all-white canvas. This is VERIFIED_CURRENT_FAILURE, not evidence of a corrupted source.
+
+A test-only fake-worker probe exposed the actual pinned PDF.js warnings: missing `wasmUrl`, an invalid `nullopenjpeg_nowasm_fallback.js` import, and OpenJPEG initialization failure. The valid synthetic JPEG2000 fixture independently reproduced the same false success before implementation. Missing JPX decoder resources are CONFIRMED for this failure. No causal Cloudflare or browser-memory evidence was obtained.
+
+The incremental fix bundles the same-version 5.6.205 OpenJPEG JavaScript fallback and its licenses, verifies the decoder SHA-256 during preparation, and supplies a same-origin decoder directory with `useWasm:false` to all Reader document loads, including offline. CSP remains unchanged. A pinned render adapter checks executed visible image dependencies for PDF.js's null failure result before accepting a painted page. It does not use a white-pixel heuristic: valid empty pages and hidden optional images still succeed. Missing decoder tests now fail as PAGE_RENDER / ERROR / LIBRARY_IMAGE_DECODE_FAILED and PAGE_RENDER_FAILURE.
+
+Authenticated A/B validation retained the same 123789473-byte, 357-page Abbas PDF and normal PDF worker. Only the candidate Reader and the public pinned decoder response were supplied temporarily in the test browser. Page 1 then painted 41182 non-white samples of 42179; page 38 painted 13748 of 40808 and retained 266 native text spans. One Reader stream attempt, zero retries, no consent and no full-buffer attempt. The measured first paint at 31267 ms includes time waiting for the test decoder response and must not be treated as production performance. This establishes successful decoding for the tested pages, not whole-book integrity. See `PDF_ABBAS_DECODER_039_RUNTIME.json` and `PDF_JPX_DECODER_039.json`.
+
+These are candidate observations, NOT DEPLOYED. CI #427 and benchmark #257 passed on predecessor `b3c9410648d099d73ac788d61013115b83a912a3`; merge was held for Abbas. The decoder candidate must pass all exact-head release gates and receive a fresh production smoke test.
+
 ### Shared first-page budget update
 
 Code `27d13cb1c3547f2eba3916061d4e2c7396f79759` replaces the separate 25 s stream deadline with ONE 90 s budget from Reader opening to active first-page paint. The soft state appears at 30 s during loading or rendering. A retry consumes the same budget; explicit full-buffer consent starts a new bounded recovery budget. Waiting for the decision displays actionable controls with no spinner. Preflight, module and offline-operation deadlines remain bounded within this budget. Close/back also aborts the actual full-buffer fetch.
