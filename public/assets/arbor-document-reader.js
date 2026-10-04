@@ -1761,13 +1761,41 @@ async function openLibraryBook(bookId,metadata={}){
       noteLibraryDiagnostic("content_info");
       const recoveryInfo=contentInfo||await inspect(bookId);
       updateLibraryDiagnosticTotalBytes(recoveryInfo?.totalBytes);
+      updateLibraryFailureMatrix({totalBytes:Number(recoveryInfo?.totalBytes||0)||0,fullBufferEligible:recoveryInfo?.fullBufferAllowed===true});
+      noteLibraryFailureMatrixMark("recoveryInfoReady");
       if(serial!==renderSerial)return false;
-      if(!recoveryInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_STREAM_RETRY_EXHAUSTED"),{code:"LIBRARY_STREAM_RETRY_EXHAUSTED",totalBytes:Number(recoveryInfo?.totalBytes||0)||0});
-      status("Streaming belum pulih. Mencoba pemulihan file penuh yang dibatasi memori…","working");
+
+      const recoveryDecision=await requestLibraryRecoveryDecision({
+        totalBytes:Number(recoveryInfo?.totalBytes||0)||0,
+        fullBufferAllowed:recoveryInfo?.fullBufferAllowed===true
+      });
+      if(serial!==renderSerial)return false;
+      updateLibraryFailureMatrix({fullBufferDecision:recoveryDecision});
+
+      if(recoveryDecision==="retry"){
+        finishLibraryDiagnostic("cancelled",{code:"LIBRARY_RECOVERY_RETRY",name:"AbortError"});
+        setLoadingState("loading");
+        status("Mencoba streaming buku kembali…","working");
+        setTimeout(()=>{if(libraryRetryBook?.bookId===bookId)void openLibraryBook(bookId,metadata);},0);
+        return null;
+      }
+      if(recoveryDecision!=="full"){
+        finishLibraryDiagnostic("cancelled",{code:"LIBRARY_RECOVERY_CANCELLED",name:"AbortError"});
+        close();
+        return false;
+      }
+      if(!recoveryInfo?.fullBufferAllowed)throw Object.assign(Error("LIBRARY_FULL_BUFFER_FORBIDDEN"),{code:"LIBRARY_FULL_BUFFER_FORBIDDEN",totalBytes:Number(recoveryInfo?.totalBytes||0)||0});
+
+      updateLibraryFailureMatrix({fullBufferAttempted:true});
+      noteLibraryFailureMatrixMark("fullBufferStarted");
+      setLoadingState("loading");
+      status("Memuat seluruh PDF ke memori perangkat sesuai pilihan Anda…","working");
       const bytes=await fetchBytes(bookId,{contentInfo:recoveryInfo});
+      noteLibraryFailureMatrixMark("fullBufferReady");
       if(serial!==renderSerial)return false;
       noteLibraryDiagnostic("document_parse");
       loaded=await bounded(module.getDocument({data:new Uint8Array(bytes)}).promise,30000,"LIBRARY_DOCUMENT_PARSE_TIMEOUT");
+      if(loaded)noteLibraryFailureMatrixMark("documentParseReady");
     }catch(error){loadError=error;}
   }
   if(serial!==renderSerial){if(loaded)await loaded.destroy().catch(()=>{});return false;}
@@ -2490,6 +2518,9 @@ function init(){
   el("learningDocumentRetry")?.addEventListener("click",()=>{if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});
   el("learningDocumentFailureBack")?.addEventListener("click",close);
   el("learningDocumentCopyDiagnostic")?.addEventListener("click",()=>void copyLibraryDiagnostic());
+  el("learningDocumentRecoveryFull")?.addEventListener("click",()=>settleLibraryRecoveryDecision("full"));
+  el("learningDocumentRecoveryRetry")?.addEventListener("click",()=>settleLibraryRecoveryDecision("retry"));
+  el("learningDocumentRecoveryBack")?.addEventListener("click",()=>settleLibraryRecoveryDecision("back"));
   el("learningDocumentDownload")?.addEventListener("click",download);
   el("learningDocumentOfflineCancel")?.addEventListener("click",()=>void cancelLibraryOffline());
   window.addEventListener("arbor-library-offline-change",event=>{if(String(event?.detail?.bookId||"")===libraryCurrentBookId)void refreshOfflineUi(libraryCurrentBookId);});
