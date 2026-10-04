@@ -44,14 +44,20 @@ async function run({
     setTimeout:(callback,ms)=>setTimeout(callback,Math.min(Number(ms)||0,5)),clearTimeout,
     renderSerial:0,libraryLoadTask:null,pdfDoc:null,sourceMode:"none",libraryCurrentBookId:"",libraryContentBytes:0,
     libraryDiagnostic:null,
+    libraryFailureMatrix:null,
     finishLibraryDiagnostic:()=>{},
     startLibraryDiagnostic:()=>{},
+    startLibraryFailureMatrix:()=>{},
     updateLibraryDiagnosticTotalBytes:()=>{},
+    updateLibraryFailureMatrix:()=>{},
     noteLibraryDiagnostic:()=>{},
+    noteLibraryFailureMatrixMark:()=>{},
     libraryDiagnosticResultForError:error=>String(error?.code||"").includes("TIMEOUT")?"timeout":"error",
+    requestLibraryRecoveryDecision:async({fullBufferAllowed}={})=>{calls.push(fullBufferAllowed?"consent-full":"consent-no-full");return fullBufferAllowed?"full":"back";},
     LIBRARY_BROWSER_AUTOFETCH_MAX_BYTES:100*1024*1024,LIBRARY_CLOUDFLARE_WARM_MIN_BYTES:100*1024*1024,LIBRARY_RANGE_CHUNK_BYTES:256*1024,LIBRARY_TEMP_BUFFER_MIN_BYTES:50*1024*1024,libraryRetryBook:null,libraryOpening:false,queuedOfflineBookId:"",
     setLoadingState:()=>{},failLibraryOpening:()=>{context.pdfDoc=null;context.libraryOpening=false;},
     open:()=>calls.push("open"),reset:()=>{context.renderSerial++;calls.push("reset");},
+    close:()=>{calls.push("close");context.renderSerial++;context.pdfDoc=null;context.libraryOpening=false;},
     libraryFirstPageVisible:false,libraryFirstPageVisibleAt:0,
     publishLibraryReaderActivity:active=>calls.push(active?"activity-on":"activity-off"),
     status:(message,kind)=>statuses.push({message,kind}),
@@ -119,7 +125,7 @@ assert.deepEqual(fallback.calls,[
   "open","reset","offline-ui","activity-on","size-probe","pdfjs-primary",
   "range-1","destroy-range-1",
   "range-2","destroy-range-2",
-  "protected-fetch","bytes","render","navigation-scheduled","offline-ui"
+  "consent-full","protected-fetch","bytes","render","navigation-scheduled","offline-ui"
 ]);
 assert.equal(fallback.context.sourceMode,"library-pdfjs");
 
@@ -139,16 +145,16 @@ assert.equal(large.success,false);
 assert.equal(large.context.pdfDoc,null);
 assert.equal(large.calls.filter(call=>call.startsWith("range-")).length,2);
 assert.ok(large.calls.includes("size-probe"));
+assert.ok(large.calls.includes("consent-no-full"));
+assert.ok(large.calls.includes("close"));
 assert.equal(large.calls.includes("protected-fetch"),false);
 assert.equal(large.calls.includes("bytes"),false);
-assert.match(large.statuses.at(-1).message,/percobaan ulang/i);
-assert.match(large.statuses.at(-1).message,/memori/i);
-assert.equal(large.statuses.at(-1).kind,"error");
 
 const unknownSize=await run({rangeFailures:2,contentBytes:0});
 assert.equal(unknownSize.success,false);
+assert.ok(unknownSize.calls.includes("consent-no-full"));
+assert.ok(unknownSize.calls.includes("close"));
 assert.equal(unknownSize.calls.includes("protected-fetch"),false);
-assert.match(unknownSize.statuses.at(-1).message,/percobaan ulang/i);
 
 const authError=Object.assign(Error("AUTH_DENIED"),{status:403});
 const nonRetryable=await run({rangeFailures:2,rangeError:authError});
@@ -163,4 +169,4 @@ assert.equal(failed.context.pdfDoc,null);
 assert.match(failed.statuses.at(-1).message,/Google Drive/);
 assert.equal(failed.statuses.at(-1).kind,"error");
 
-console.log("PASS Encephalon retries PDF.js and Range once, keeps bounded small fallback, and blocks unsafe large-book recovery");
+console.log("PASS Encephalon retries PDF.js/Range once, requires consent for bounded full-buffer fallback, and blocks unsafe large-book recovery");
