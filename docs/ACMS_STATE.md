@@ -18,6 +18,8 @@ Deployment procedure: verify final PR head and unchanged main baseline; require 
 
 Live URL: `https://acms-companion-neon-preview.acmsreports.workers.dev/`. The release is incomplete until actual deployment and post-deploy smoke evidence is recorded.
 
+Final shared-budget Dorland validation: one stream load stopped at 90005 ms, then showed retry/back with the spinner hidden, no full-buffer option and no full-buffer attempt. Back settled cancellation. The large-book opening limitation remains INCONCLUSIVE in cause and is not represented as fixed. See `PDF_DORLAND_SHARED_BUDGET_039B.json`. No new critical/high Reader regression has been established by this pre-existing limitation.
+
 Entries below are historical and have not been overwritten.
 
 ---
