@@ -86,7 +86,10 @@ let libraryFirstPageVisibleAt=0;
 
 const LIBRARY_DIAGNOSTIC_VERSION="pdf-reader-reliability-039a";
 const LIBRARY_DIAGNOSTIC_STAGES=new Set(["pdfjs_module","content_info","document_parse","page_get","page_render","canvas_paint","ready"]);
+const LIBRARY_FAILURE_MATRIX_VERSION="pdf-reader-failure-matrix-039d";
 let libraryDiagnostic=null;
+let libraryFailureMatrix=null;
+let libraryRecoveryDecisionResolver=null;
 
 function cleanLibraryDiagnosticToken(value,fallback=""){
   const token=String(value||"").toUpperCase().replace(/[^A-Z0-9_.-]+/g,"_").slice(0,80);
@@ -145,6 +148,7 @@ function finishLibraryDiagnostic(result,error=null,stage=null){
   libraryDiagnostic.elapsedMs=libraryDiagnosticElapsed();
   libraryDiagnostic.errorCode=error?cleanLibraryDiagnosticToken(error?.code,"UNCLASSIFIED_ERROR"):"";
   libraryDiagnostic.errorName=error?cleanLibraryDiagnosticToken(error?.name,"ERROR"):"";
+  finishLibraryFailureMatrix(libraryDiagnostic.result,error,libraryDiagnostic.stage);
 }
 
 function libraryDiagnosticSnapshot(){
@@ -158,6 +162,84 @@ function libraryDiagnosticSnapshot(){
     page:Number(libraryDiagnostic.page)||1,
     errorCode:libraryDiagnostic.errorCode,
     errorName:libraryDiagnostic.errorName
+  });
+}
+
+function startLibraryFailureMatrix(){
+  libraryFailureMatrix={
+    version:LIBRARY_FAILURE_MATRIX_VERSION,
+    startedAt:performance.now(),
+    result:"pending",
+    failureClass:"",
+    totalBytes:0,
+    rangeAttempts:0,
+    rangeRetries:0,
+    fullBufferEligible:null,
+    fullBufferConsentShown:false,
+    fullBufferAttempted:false,
+    fullBufferDecision:"",
+    stageMarksMs:{}
+  };
+}
+
+function noteLibraryFailureMatrixMark(name){
+  if(!libraryFailureMatrix||libraryFailureMatrix.result!=="pending")return;
+  const key=String(name||"");
+  if(!/^[a-z][a-zA-Z0-9]{1,40}$/.test(key)||libraryFailureMatrix.stageMarksMs[key]!==undefined)return;
+  libraryFailureMatrix.stageMarksMs[key]=Math.max(0,Math.round(performance.now()-libraryFailureMatrix.startedAt));
+}
+
+function updateLibraryFailureMatrix(patch={}){
+  if(!libraryFailureMatrix||libraryFailureMatrix.result!=="pending"||!patch||typeof patch!=="object")return;
+  if(Number.isSafeInteger(Number(patch.totalBytes))&&Number(patch.totalBytes)>0)libraryFailureMatrix.totalBytes=Number(patch.totalBytes);
+  for(const key of ["rangeAttempts","rangeRetries"]){
+    if(Number.isSafeInteger(Number(patch[key]))&&Number(patch[key])>=0)libraryFailureMatrix[key]=Number(patch[key]);
+  }
+  for(const key of ["fullBufferEligible","fullBufferConsentShown","fullBufferAttempted"]){
+    if(typeof patch[key]==="boolean"||patch[key]===null)libraryFailureMatrix[key]=patch[key];
+  }
+  if(patch.fullBufferDecision!==undefined)libraryFailureMatrix.fullBufferDecision=cleanLibraryDiagnosticToken(patch.fullBufferDecision);
+}
+
+function libraryFailureClassFor(error,stage=""){
+  const code=cleanLibraryDiagnosticToken(error?.code);
+  const at=cleanLibraryDiagnosticToken(stage);
+  if(code==="LIBRARY_LOAD_CANCELLED"||code.startsWith("LIBRARY_RECOVERY_")||cleanLibraryDiagnosticToken(error?.name)==="ABORTERROR")return "USER_CANCELLED";
+  if(["LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_BOOK_NOT_FOUND"].includes(code))return "SOURCE_FAILURE";
+  if(["LIBRARY_RANGE_INVALID","LIBRARY_RANGE_UNAVAILABLE","OFFLINE_RANGE_INVALID","OFFLINE_RANGE_UNAVAILABLE"].includes(code))return "RANGE_FAILURE";
+  if(["LIBRARY_DOCUMENT_PARSE_TIMEOUT","LIBRARY_OFFLINE_PARSE_TIMEOUT"].includes(code))return "DOCUMENT_PARSE_FAILURE";
+  if(code==="LIBRARY_FIRST_PAGE_TIMEOUT")return "TIMEOUT_POLICY_FAILURE";
+  if(at==="PAGE_GET")return "PAGE_GET_FAILURE";
+  if(at==="PAGE_RENDER")return "PAGE_RENDER_FAILURE";
+  if(at==="CANVAS_PAINT")return "CANVAS_PAINT_FAILURE";
+  return "INCONCLUSIVE";
+}
+
+function finishLibraryFailureMatrix(result,error=null,stage=""){
+  if(!libraryFailureMatrix||libraryFailureMatrix.result!=="pending")return;
+  libraryFailureMatrix.result=["success","timeout","cancelled","error"].includes(result)?result:"error";
+  libraryFailureMatrix.failureClass=result==="success"?"":libraryFailureClassFor(error,stage);
+  noteLibraryFailureMatrixMark("completed");
+}
+
+function libraryFailureMatrixSnapshot(){
+  if(!libraryFailureMatrix)return null;
+  const elapsed=libraryFailureMatrix.result==="pending"
+    ?Math.max(0,Math.round(performance.now()-libraryFailureMatrix.startedAt))
+    :Math.max(0,Number(libraryFailureMatrix.stageMarksMs.completed)||0);
+  return Object.freeze({
+    version:libraryFailureMatrix.version,
+    result:libraryFailureMatrix.result,
+    failureClass:libraryFailureMatrix.failureClass,
+    elapsedMs:elapsed,
+    totalBytes:Number(libraryFailureMatrix.totalBytes)||0,
+    rangeAttempts:Number(libraryFailureMatrix.rangeAttempts)||0,
+    rangeRetries:Number(libraryFailureMatrix.rangeRetries)||0,
+    fullBufferEligible:libraryFailureMatrix.fullBufferEligible,
+    fullBufferConsentShown:Boolean(libraryFailureMatrix.fullBufferConsentShown),
+    fullBufferAttempted:Boolean(libraryFailureMatrix.fullBufferAttempted),
+    fullBufferDecision:libraryFailureMatrix.fullBufferDecision,
+    stageMarksMs:Object.freeze({...libraryFailureMatrix.stageMarksMs})
   });
 }
 
@@ -191,6 +273,31 @@ function updateLibraryDiagnosticShareUi(state=""){
   if(copyButton)copyButton.hidden=!code;
 }
 
+function formatLibraryBytes(value){
+  const bytes=Math.max(0,Number(value)||0);
+  if(!bytes)return "ukuran belum diketahui";
+  return (bytes/(1024*1024)).toLocaleString("id-ID",{maximumFractionDigits:1})+" MiB";
+}
+
+function settleLibraryRecoveryDecision(choice){
+  const resolver=libraryRecoveryDecisionResolver;
+  libraryRecoveryDecisionResolver=null;
+  if(resolver)resolver(String(choice||"back"));
+}
+
+function requestLibraryRecoveryDecision({totalBytes=0,fullBufferAllowed=false}={}){
+  settleLibraryRecoveryDecision("back");
+  const title=el("learningDocumentRecoveryTitle"),message=el("learningDocumentRecoveryMessage"),full=el("learningDocumentRecoveryFull");
+  if(title)title.textContent=fullBufferAllowed?"Streaming buku belum berhasil":"Buku terlalu besar untuk pemulihan penuh";
+  if(message)message.textContent=fullBufferAllowed
+    ?`Arbor Vitae dapat mencoba memuat seluruh file (${formatLibraryBytes(totalBytes)}) ke memori perangkat. Penggunaan RAM dapat lebih besar dari ukuran PDF. Lanjutkan hanya jika perangkat Anda cukup kuat.`
+    :`Streaming belum berhasil. PDF berukuran ${formatLibraryBytes(totalBytes)} dan melewati batas aman pemulihan file penuh. Arbor Vitae tidak akan memaksa seluruh file masuk ke memori perangkat.`;
+  if(full)full.hidden=!fullBufferAllowed;
+  setLoadingState("recovery");
+  updateLibraryFailureMatrix({totalBytes:Number(totalBytes)||0,fullBufferEligible:Boolean(fullBufferAllowed),fullBufferConsentShown:true});
+  return new Promise(resolve=>{libraryRecoveryDecisionResolver=resolve;});
+}
+
 async function copyLibraryDiagnostic(){
   const code=libraryDiagnosticShareCode();
   if(!code){
@@ -209,15 +316,19 @@ async function copyLibraryDiagnostic(){
 
 function setLoadingState(state){
   clearTimeout(loadingHintTimer);
-  const node=el("learningDocumentLoadingState"),cat=el("learningDocumentCatLoader"),text=el("learningDocumentLoadingText"),actions=el("learningDocumentLoadingActions");
+  const node=el("learningDocumentLoadingState"),cat=el("learningDocumentCatLoader"),text=el("learningDocumentLoadingText"),actions=el("learningDocumentLoadingActions"),recovery=el("learningDocumentRecoveryConsent");
   if(!node)return;
   node.hidden=!state;
-  cat.hidden=state!=="loading";
-  actions.hidden=state!=="error";
+  if(cat)cat.hidden=state!=="loading";
+  if(actions)actions.hidden=state!=="error";
+  if(recovery)recovery.hidden=state!=="recovery";
   updateLibraryDiagnosticShareUi(state);
-  text.textContent=state==="error"?"Buku belum berhasil dibuka.":"Menyiapkan halaman pertama…";
+  if(text){
+    text.hidden=state==="recovery";
+    text.textContent=state==="error"?"Buku belum berhasil dibuka.":"Menyiapkan halaman pertama…";
+  }
   if(state==="loading")loadingHintTimer=setTimeout(()=>{
-    if(!node.hidden&&!cat.hidden)text.textContent="Buku cukup besar. Arbor Vitae sedang mengambil bagian yang diperlukan terlebih dahulu.";
+    if(!node.hidden&&cat&&!cat.hidden&&text)text.textContent="Buku cukup besar. Arbor Vitae sedang mengambil bagian yang diperlukan terlebih dahulu.";
   },8000);
 }
 
