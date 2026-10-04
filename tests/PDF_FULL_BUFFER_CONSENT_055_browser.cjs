@@ -191,12 +191,30 @@ const server=http.createServer((req,res)=>{
       assert.ok(layout.buttons.every(button=>button.height>=44&&button.width>=44));
       assert.doesNotMatch(layout.text,/SECRET_NEVER_SHOW|Bearer|22222222|sourceUrl|userId|drive\.google|r2_key/i);
       assert.match(layout.text,/RAM.*lebih besar/);
+      const contrast=await page.evaluate(()=>{
+        const luminance=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
+        const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+        return [...document.querySelectorAll("#learningDocumentRecoveryConsent button")].map(button=>{const s=getComputedStyle(button);return {text:ratio(s.color,s.backgroundColor),boundary:ratio(s.borderColor,"rgb(255,255,255)")};});
+      });
+      assert.ok(contrast.every(pair=>pair.text>=4.5&&pair.boundary>=3));
+      if(width===360){
+        await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
+        const enlarged=await page.locator("#learningDocumentRecoveryConsent").evaluate(panel=>{const r=panel.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height};});
+        fs.writeFileSync(path.join(out,"PDF_CONSENT_055_TEXT_200.json"),JSON.stringify(enlarged,null,2));
+        assert.ok(enlarged.left>=0&&enlarged.right<=width&&enlarged.top>=0&&enlarged.bottom<=900,"consent must fit with 200% text size");
+        await page.locator("#learningDocumentRecoveryBack").focus();
+        const lastAction=await page.locator("#learningDocumentRecoveryBack").boundingBox();
+        assert.ok(lastAction.y>=enlarged.top&&lastAction.y+lastAction.height<=enlarged.bottom,"last consent action must remain reachable at 200% text size");
+        await page.evaluate(()=>{document.documentElement.style.fontSize="";});
+        report.cases.text_resize_200="PASS";
+      }
       await page.screenshot({path:path.join(out,"PDF_CONSENT_055_"+width+".png")});
       await page.locator("#learningDocumentRecoveryBack").focus();
+      assert.ok(await page.locator("#learningDocumentRecoveryBack").evaluate(button=>parseFloat(getComputedStyle(button).outlineWidth)>=2));
       await page.keyboard.press("Enter");
       assert.equal(await page.evaluate(()=>globalThis.__openPromise),false);
       assert.equal(await page.evaluate(()=>globalThis.__CONSENT_FULL_FETCHES),0);
-      report.layouts.push({width,status:"PASS",buttons:layout.buttons});
+      report.layouts.push({width,status:"PASS",buttons:layout.buttons,contrast});
     }
     report.status="PASS";
     fs.writeFileSync(path.join(out,"PDF_FULL_BUFFER_CONSENT_055.json"),JSON.stringify(report,null,2));
