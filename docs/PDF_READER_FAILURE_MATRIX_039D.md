@@ -66,7 +66,7 @@ No book ID, title, source URL, Drive locator, R2 key, auth token, user ID, or PD
 Tracked fields:
 
 - total bytes when available
-- Range attempts and retry count
+- Reader-level stream/document-load attempts and retry count
 - full-buffer eligibility
 - whether informed consent was shown
 - user recovery decision
@@ -76,6 +76,8 @@ Tracked fields:
 - stage-derived failure class
 
 The matrix deliberately does **not** claim Cloudflare failure or browser memory pressure on inference alone.
+
+Important telemetry boundary: `streamAttempts` / `streamRetries` count Reader-level PDF.js document-load attempts. They are **not** HTTP Range-request counts. Actual network Range-request count, HTTP Range statuses, and unique Range bytes require authenticated browser/network instrumentation and remain NOT TESTED in this package.
 
 ## UX-PDF-055 behavior
 
