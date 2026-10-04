@@ -1881,7 +1881,9 @@ async function openLibraryBook(bookId,metadata={}){
             noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Failed");
           }
           await destroyLibraryLoadTask();
-          if(!retryableRangeError(error))break;
+          // Deadline timers can fire just before the fractional deadline.
+          // A budget timeout is terminal even if the clock reports a remainder.
+          if(codeOf(error)==="LIBRARY_LOAD_TIMEOUT"||!retryableRangeError(error))break;
         }
       }
     }
