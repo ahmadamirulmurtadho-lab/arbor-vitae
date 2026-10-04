@@ -51,6 +51,49 @@ function driveDownloadUrl(fileId){
   return url;
 }
 
+function driveThumbnailUrl(fileId,width=600){
+  const url=new URL("https://drive.google.com/thumbnail");
+  url.searchParams.set("id",fileId);
+  url.searchParams.set("sz",`w${Math.max(1,Math.min(1200,Number(width)||600))}`);
+  return url;
+}
+
+function validLibraryThumbnail(bytes,type){
+  const value=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes||0);
+  if(type==="image/png")return value.length>=8&&value[0]===0x89&&value[1]===0x50&&value[2]===0x4e&&value[3]===0x47&&value[4]===0x0d&&value[5]===0x0a&&value[6]===0x1a&&value[7]===0x0a;
+  if(type==="image/jpeg")return value.length>=3&&value[0]===0xff&&value[1]===0xd8&&value[2]===0xff;
+  if(type==="image/webp")return value.length>=12&&String.fromCharCode(...value.subarray(0,4))==="RIFF"&&String.fromCharCode(...value.subarray(8,12))==="WEBP";
+  return false;
+}
+
+export async function fetchLibraryFirstPageThumbnail(source,{maxBytes=2*MIB,width=600}={}){
+  const locator=cleanStoredLibraryDriveFileId(source?.locator),limit=Math.max(1,Math.min(2*MIB,Number(maxBytes)||2*MIB));
+  if(source?.provider!=="google_drive"||!locator)throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);let upstream;
+  try{upstream=await fetch(driveThumbnailUrl(locator,width).toString(),{method:"GET",redirect:"follow",headers:{Accept:"image/webp,image/png,image/jpeg;q=0.9,*/*;q=0.1"},signal:controller.signal});}
+  catch{throw libraryError("LIBRARY_THUMBNAIL_UPSTREAM_FAILED","PDF thumbnail request failed.",502);}
+  finally{clearTimeout(timer);}
+  if(!upstream.ok){try{await upstream.body?.cancel?.();}catch{}throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);}
+  const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
+  const declared=Number(upstream.headers.get("Content-Length")||0)||0;
+  if(!["image/png","image/jpeg","image/webp"].includes(type)||declared>limit){try{await upstream.body?.cancel?.();}catch{}throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);}
+  const reader=upstream.body?.getReader?.();
+  if(!reader)throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
+  const chunks=[];let total=0;
+  try{
+    for(;;){
+      const part=await reader.read();if(part.done)break;
+      const bytes=part.value instanceof Uint8Array?part.value:new Uint8Array(part.value||0);
+      total+=bytes.byteLength;
+      if(total>limit)throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
+      chunks.push(bytes);
+    }
+  }catch(error){try{await reader.cancel();}catch{}throw error;}
+  const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  if(!validLibraryThumbnail(bytes,type))throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
+  return {bytes,contentType:type};
+}
+
 function contentTotalBytes(headers){
   const range=String(headers.get("Content-Range")||"");
   const match=range.match(/\/([0-9]+)$/);
