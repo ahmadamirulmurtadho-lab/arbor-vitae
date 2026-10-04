@@ -31,6 +31,7 @@ export function getDocument(){
           const delay=scenario==="slow"?31500:scenario==="cancel"?10000:20;
           globalThis.__PDF039RenderScenario=scenario;
           globalThis.__PDF039RenderDelay=delay;
+          globalThis.__PDF039RenderCount=(globalThis.__PDF039RenderCount||0)+1;
           const promise=new Promise((resolve,reject)=>{
             rejecter=reject;
             const finish=()=>{
@@ -54,6 +55,7 @@ export function getDocument(){
             promise,
             cancel(){
               if(settled)return;
+              globalThis.__PDF039CancelCount=(globalThis.__PDF039CancelCount||0)+1;
               settled=true;
               clearTimeout(timer);
               rejecter(cancelled());
@@ -230,9 +232,15 @@ function assertSafeDiagnostic(diag){
       pageScenario:window.__PDF039Scenario,
       moduleScenario:window.__PDF039ModuleScenario,
       renderScenario:window.__PDF039RenderScenario,
-      renderDelay:window.__PDF039RenderDelay
+      renderDelay:window.__PDF039RenderDelay,
+      renderCount:window.__PDF039RenderCount||0,
+      cancelCount:window.__PDF039CancelCount||0
     }));
-    assert.deepEqual(slowFixture,{pageScenario:"slow",moduleScenario:"slow",renderScenario:"slow",renderDelay:31500});
+    console.log("PDF039_SLOW_TRACE "+JSON.stringify({slow,slowElapsed,slowFixture}));
+    assert.equal(slowFixture.pageScenario,"slow");
+    assert.equal(slowFixture.moduleScenario,"slow");
+    assert.equal(slowFixture.renderScenario,"slow");
+    assert.equal(slowFixture.renderDelay,31500);
     assert.equal(slow,false);
     const slowState=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assertSafeDiagnostic(slowState.libraryDiagnostic);
