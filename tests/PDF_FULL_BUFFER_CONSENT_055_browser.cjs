@@ -121,7 +121,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(state.libraryFailureMatrix.fullBufferConsentShown,true);
     assert.equal(state.libraryFailureMatrix.fullBufferAttempted,true);
     assert.equal(state.libraryFailureMatrix.fullBufferDecision,"FULL");
-    assert.equal(state.libraryFailureMatrix.rangeAttempts,2);
+    assert.equal(state.libraryFailureMatrix.streamAttempts,2);
     report.cases.eligible_consent="PASS";
 
     await page.evaluate(()=>{window.ArborDocumentReader.close();globalThis.__CONSENT_SCENARIO="range-fail";globalThis.__CONSENT_FULL_FETCHES=0;globalThis.__CONSENT_INFO={totalBytes:150*1024*1024,fullBufferAllowed:false};globalThis.__openPromise=window.ArborDocumentReader.openLibraryBook("22222222-2222-4222-8222-222222222222",{title:"oversized"});});
