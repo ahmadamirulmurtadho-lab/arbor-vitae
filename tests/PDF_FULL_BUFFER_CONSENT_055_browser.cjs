@@ -9,7 +9,7 @@ const BOOK_ID="22222222-2222-4222-8222-222222222222";
 const out=path.resolve(root,"qa-local");
 fs.mkdirSync(out,{recursive:true});
 
-const fakePdfJs=String.raw\`
+const fakePdfJs=String.raw`
 export const GlobalWorkerOptions={workerSrc:""};
 function page(){
   return {
@@ -32,10 +32,10 @@ export function getDocument(options={}){
   }
   return {promise:Promise.resolve(doc()),async destroy(){}};
 }
-\`;
+`;
 
 function html(){
-  return \`<!doctype html><html><body>
+  return `<!doctype html><html><body>
   <div id="learningDocumentReader" class="hidden" aria-hidden="true">
     <h1 id="learningDocumentReaderTitle"></h1><div id="learningDocumentReaderSubtitle"></div>
     <button id="learningDocumentLibraryBack"></button><button id="learningDocumentSearchToggle"></button>
@@ -74,7 +74,7 @@ function html(){
     };
   </script>
   <script src="/assets/arbor-document-reader.js"></script>
-  </body></html>\`;
+  </body></html>`;
 }
 
 const server=http.createServer((req,res)=>{
