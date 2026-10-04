@@ -1,5 +1,11 @@
 # ARCH-LB05 — Encephalon Real Large-Book Benchmark
 
+## Reader 039 reconciliation, 2026-10-04
+
+CI benchmark #11 stopped at its stale `028d` version assertion. The recorded production baseline `d701c4deded8ae08deb7f543d13b43d03d4cc9a6` already declares `arbor-document-reader-033`; the assertion now checks that exact current version. The oversized failure case also follows approved UX-PDF-055: it verifies the pending decision, truthful size/memory warning, absent full-recovery action and zero full fetch before Back, then retains the existing false-opening, zero-full-fetch and Authorization assertions. The older automatic failure-return/message expectation no longer describes the consent interface. No production behavior or security assertion was weakened for this reconciliation.
+
+The updated local browser benchmark passed 100 MiB, 350 MiB, 700 MiB and 1 GiB sparse fixtures, each using two Range requests and 524288 transferred bytes. The forced 700 MiB failure displayed the protected decision and ended after Back with zero full-buffer calls. These are synthetic transport measurements, not evidence that Dorland or arbitrary large scans open. Exact-head CI remains required. Earlier benchmark history below is retained.
+
 Date: 2026-10-02  
 Baseline: `209f4e200d11d684ad8560553c5b96fee3898041`  
 Workstream: Encephalon / Arbor Vitae Learning — Large Book 1 GiB

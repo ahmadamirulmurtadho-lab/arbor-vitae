@@ -267,7 +267,7 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
     await page.locator("#learningMenuEncephalon").click();
     await page.locator("#learningEncephalonPanel").waitFor({state:"visible"});
     result.reader_version=await page.evaluate(()=>window.ArborDocumentReader?.version||"");
-    assert.match(result.reader_version,/028d$/);
+    assert.equal(result.reader_version,"arbor-document-reader-033");
 
     const sizes=Object.fromEntries([...BOOKS,FAILURE].map(book=>[book.id,book.bytes]));
     await page.evaluate(({sizes})=>{
@@ -354,14 +354,28 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
 
     await page.evaluate(()=>window.ArborDocumentReader.close());
     const failAt=Date.now();
-    const failureOpened=await page.evaluate(id=>window.ArborDocumentReader.openLibraryBook(id),FAILURE.id);
+    await page.evaluate(id=>{
+      window.__archLB05FailureResult={settled:false};
+      window.ArborDocumentReader.openLibraryBook(id).then(opened=>{
+        window.__archLB05FailureResult={settled:true,opened};
+      });
+    },FAILURE.id);
+    await page.locator("#learningDocumentRecoveryConsent").waitFor({state:"visible",timeout:15000});
+    assert.equal(await page.evaluate(()=>window.__archLB05FailureResult.settled),false,"oversized recovery must await a user decision");
+    assert.equal(await page.locator("#learningDocumentRecoveryFull").isVisible(),false,"700 MiB failure must not offer forced full recovery");
+    const failureMessage=await page.locator("#learningDocumentRecoveryMessage").textContent();
+    assert.match(String(failureMessage||""),/Streaming belum berhasil/i);
+    assert.match(String(failureMessage||""),/melewati batas aman/i);
+    assert.match(String(failureMessage||""),/tidak akan memaksa seluruh file masuk ke memori/i);
+    assert.equal(await page.evaluate(()=>window.__archLB05FullBufferCalls||0),0,"decision UI must not fetch the whole file");
+    await page.locator("#learningDocumentRecoveryBack").click();
+    await page.waitForFunction(()=>window.__archLB05FailureResult.settled,{},{timeout:5000});
+    const failureOpened=await page.evaluate(()=>window.__archLB05FailureResult.opened);
     const failureMs=Date.now()-failAt;
-    const failureMessage=await page.locator("#learningDocumentStatus").textContent();
     const failureStats=fixtureStats(FAILURE.id);
     const failureFullBufferCalls=await page.evaluate(()=>window.__archLB05FullBufferCalls||0);
     assert.equal(failureOpened,false,"forced upstream failure must fail closed");
     assert.equal(failureFullBufferCalls,0,"large failure must never enter full-file recovery");
-    assert.match(String(failureMessage||""),/Streaming buku gagal|File penuh tidak diunduh|percobaan ulang/i);
     assert.equal(failureStats.authMissing,0,"failure path must retain Authorization");
     result.failure_case={
       name:FAILURE.name,
@@ -370,6 +384,7 @@ function delta(after,before){return Math.round((after||0)-(before||0));}
       requests:failureStats.requests,
       range_requests:failureStats.rangeRequests,
       full_buffer_calls:failureFullBufferCalls,
+      recovery_action:"back",
       final_message:String(failureMessage||"").trim()
     };
 
