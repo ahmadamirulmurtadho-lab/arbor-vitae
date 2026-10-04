@@ -1,0 +1,60 @@
+{
+  "work_package": "PDF-READER-RELIABILITY-039A+039C",
+  "cases": {
+    "success": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "ready",
+      "result": "success",
+      "elapsedMs": 64,
+      "totalBytes": 67108864,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "render_error": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "page_render",
+      "result": "error",
+      "elapsedMs": 35,
+      "totalBytes": 67108864,
+      "page": 1,
+      "errorCode": "SYNTHETIC_RENDER_FAILURE",
+      "errorName": "ERROR",
+      "shareCode": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=PAGE_RENDER|result=ERROR|elapsed_ms=35|bytes=67108864|page=1|code=SYNTHETIC_RENDER_FAILURE|name=ERROR",
+      "copy": "PASS"
+    },
+    "cancelled": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "page_render",
+      "result": "cancelled",
+      "elapsedMs": 15,
+      "totalBytes": 67108864,
+      "page": 1,
+      "errorCode": "LIBRARY_LOAD_CANCELLED",
+      "errorName": "ABORTERROR"
+    },
+    "slow_valid_reproduction": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "page_render",
+      "result": "timeout",
+      "elapsedMs": 30021,
+      "totalBytes": 67108864,
+      "page": 1,
+      "errorCode": "LIBRARY_FIRST_PAGE_TIMEOUT",
+      "errorName": "ERROR",
+      "wallMs": 30043,
+      "diagnosticCode": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=PAGE_RENDER|result=TIMEOUT|elapsed_ms=30021|bytes=67108864|page=1|code=LIBRARY_FIRST_PAGE_TIMEOUT|name=ERROR",
+      "expected_baseline_behavior": "TIMEOUT_REPRODUCED"
+    }
+  },
+  "limitations": [
+    "The >30 s case is a deterministic PDF.js document/page contract fixture, not a production textbook.",
+    "This test proves Reader timeout/error classification and the current 30 s false-failure boundary; it does not identify the production blank-book root cause."
+  ],
+  "production_diagnostic_readiness": {
+    "status": "PASS",
+    "format": "AVPDF039C",
+    "privacy": "No bookId, source URL, auth token, Drive locator, R2 key, user identity, or PDF content is included."
+  },
+  "status": "PASS"
+}

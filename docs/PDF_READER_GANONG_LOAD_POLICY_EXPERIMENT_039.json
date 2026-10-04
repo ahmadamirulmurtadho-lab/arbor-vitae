@@ -1,0 +1,73 @@
+{
+  "baseCodeCommit": "3d9f2d458e2f3d557becfd43e8a1112afe434b12",
+  "testOnlyChange": "Single document-load deadline 25s -> 90s in temporary tab overlay, no repository behavior change",
+  "classification": "CONFIRMED timeout-policy contribution",
+  "title": "Ganongs Review of Medical Physiology 24th Ed (1).pdf",
+  "runtime": {
+    "sourceMode": "library-pdfjs",
+    "pageNumber": 1,
+    "pageCount": 763,
+    "libraryOpening": false,
+    "pdfLoaded": true,
+    "firstPageVisible": true,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "ready",
+      "result": "success",
+      "elapsedMs": 48789,
+      "totalBytes": 27113895,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "success",
+      "failureClass": "",
+      "elapsedMs": 48789,
+      "totalBytes": 27113895,
+      "streamAttempts": 1,
+      "streamRetries": 0,
+      "streamFailures": [],
+      "fullBufferEligible": true,
+      "fullBufferConsentShown": false,
+      "fullBufferAttempted": false,
+      "fullBufferDecision": "",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 29,
+        "streamAttempt1Started": 30,
+        "contentInfoReady": 255,
+        "streamAttempt1Ready": 48665,
+        "documentParseReady": 48665,
+        "pageGetStarted": 48665,
+        "pageGetReady": 48666,
+        "pageRenderStarted": 48666,
+        "pageRenderReady": 48697,
+        "canvasPaint": 48698,
+        "firstPageVisible": 48788,
+        "completed": 48789
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=48789|bytes=27113895|page=1|code=NONE|name=NONE",
+    "canvas": {
+      "width": 603,
+      "height": 817,
+      "hidden": false
+    },
+    "cacheBytes": 19684332,
+    "cachePages": 10,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "network": {
+    "rangeRequests": 27,
+    "completed": 26,
+    "readBytes": 6666663,
+    "nonRangeGetBytes": 0
+  },
+  "observation": "First-page paint at 48.789s, one load, no consent, no full buffer. Normal candidate had aborted tail requests at 25s twice. This establishes policy contribution on this browser/backend run, not general Cloudflare causality."
+}

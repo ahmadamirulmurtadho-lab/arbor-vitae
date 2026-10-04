@@ -1,0 +1,135 @@
+{
+  "candidate": "819bbb67bc755f87b72f1b9654b00a9ab7fc140d",
+  "mode": "authenticated temporary frontend overlay; NOT deployed",
+  "title": "Kamus Dorland",
+  "classification": "VERIFIED_CURRENT_FAILURE",
+  "causalClassification": "INCONCLUSIVE",
+  "beforeDecision": {
+    "sourceMode": "library-loading",
+    "pageNumber": 1,
+    "pageCount": 0,
+    "libraryOpening": true,
+    "pdfLoaded": false,
+    "firstPageVisible": false,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "content_info",
+      "result": "pending",
+      "elapsedMs": 142583,
+      "totalBytes": 297284065,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "pending",
+      "failureClass": "",
+      "elapsedMs": 142583,
+      "totalBytes": 297284065,
+      "streamAttempts": 1,
+      "streamRetries": 0,
+      "streamFailures": [
+        {
+          "attempt": 1,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 90005
+        }
+      ],
+      "fullBufferEligible": false,
+      "fullBufferConsentShown": true,
+      "fullBufferAttempted": false,
+      "fullBufferDecision": "",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 60,
+        "streamAttempt1Started": 61,
+        "contentInfoReady": 2361,
+        "firstPageSoftThreshold": 30004,
+        "streamAttempt1Failed": 90006,
+        "recoveryInfoReady": 90034
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=PENDING|elapsed_ms=142583|bytes=297284065|page=1|code=NONE|name=NONE",
+    "canvas": {
+      "width": 629,
+      "height": 817,
+      "hidden": true
+    },
+    "cacheBytes": 0,
+    "cachePages": 0,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "controls": {
+    "consentVisible": true,
+    "fullOptionHidden": true,
+    "spinnerHidden": true
+  },
+  "afterBack": {
+    "sourceMode": "none",
+    "pageNumber": 1,
+    "pageCount": 0,
+    "libraryOpening": false,
+    "pdfLoaded": false,
+    "firstPageVisible": false,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "content_info",
+      "result": "cancelled",
+      "elapsedMs": 143083,
+      "totalBytes": 297284065,
+      "page": 1,
+      "errorCode": "LIBRARY_RECOVERY_CANCELLED",
+      "errorName": "ABORTERROR"
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "cancelled",
+      "failureClass": "USER_CANCELLED",
+      "elapsedMs": 143083,
+      "totalBytes": 297284065,
+      "streamAttempts": 1,
+      "streamRetries": 0,
+      "streamFailures": [
+        {
+          "attempt": 1,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 90005
+        }
+      ],
+      "fullBufferEligible": false,
+      "fullBufferConsentShown": true,
+      "fullBufferAttempted": false,
+      "fullBufferDecision": "BACK",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 60,
+        "streamAttempt1Started": 61,
+        "contentInfoReady": 2361,
+        "firstPageSoftThreshold": 30004,
+        "streamAttempt1Failed": 90006,
+        "recoveryInfoReady": 90034,
+        "completed": 143083
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=CANCELLED|elapsed_ms=143083|bytes=297284065|page=1|code=LIBRARY_RECOVERY_CANCELLED|name=ABORTERROR",
+    "canvas": {
+      "width": 629,
+      "height": 817,
+      "hidden": true
+    },
+    "cacheBytes": 0,
+    "cachePages": 0,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  }
+}

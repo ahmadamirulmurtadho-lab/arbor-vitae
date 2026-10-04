@@ -1,0 +1,68 @@
+{
+  "codeSnapshot": "shared 30s soft / 90s hard first-page budget implementation, before code commit",
+  "title": "Ganongs Review of Medical Physiology 24th Ed (1).pdf",
+  "mode": "authenticated production backend, candidate tab overlay, fetch timing/read wrapper retained",
+  "classification": "VERIFIED_CURRENT_SUCCESS",
+  "runtime": {
+    "sourceMode": "library-pdfjs",
+    "pageNumber": 1,
+    "pageCount": 763,
+    "libraryOpening": false,
+    "pdfLoaded": true,
+    "firstPageVisible": true,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "ready",
+      "result": "success",
+      "elapsedMs": 60575,
+      "totalBytes": 27113895,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "success",
+      "failureClass": "",
+      "elapsedMs": 60575,
+      "totalBytes": 27113895,
+      "streamAttempts": 1,
+      "streamRetries": 0,
+      "streamFailures": [],
+      "fullBufferEligible": true,
+      "fullBufferConsentShown": false,
+      "fullBufferAttempted": false,
+      "fullBufferDecision": "",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 98,
+        "streamAttempt1Started": 99,
+        "contentInfoReady": 746,
+        "firstPageSoftThreshold": 30017,
+        "streamAttempt1Ready": 60342,
+        "documentParseReady": 60342,
+        "pageGetStarted": 60344,
+        "pageGetReady": 60345,
+        "pageRenderStarted": 60345,
+        "pageRenderReady": 60441,
+        "canvasPaint": 60452,
+        "firstPageVisible": 60574,
+        "completed": 60575
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=60575|bytes=27113895|page=1|code=NONE|name=NONE",
+    "canvas": {
+      "width": 603,
+      "height": 817,
+      "hidden": false
+    },
+    "cacheBytes": 19684332,
+    "cachePages": 10,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "observation": "One stream load, first page at 60.575s, soft threshold at 30.017s, no consent and no full-buffer helper. Prior 25s load policy failed twice. No PDF contents/identity/locator retained."
+}

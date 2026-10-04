@@ -1,0 +1,85 @@
+{
+  "codeCommit": "3d9f2d458e2f3d557becfd43e8a1112afe434b12",
+  "title": "Ganongs Review of Medical Physiology 24th Ed (1).pdf",
+  "mode": "authenticated candidate overlay with test-only fetch/read wrapper",
+  "classification": "VERIFIED_CURRENT_SUCCESS",
+  "runtime": {
+    "sourceMode": "library-pdfjs",
+    "pageNumber": 1,
+    "pageCount": 763,
+    "libraryOpening": false,
+    "pdfLoaded": true,
+    "firstPageVisible": true,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "ready",
+      "result": "success",
+      "elapsedMs": 189330,
+      "totalBytes": 27113895,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "success",
+      "failureClass": "",
+      "elapsedMs": 189330,
+      "totalBytes": 27113895,
+      "streamAttempts": 2,
+      "streamRetries": 1,
+      "streamFailures": [
+        {
+          "attempt": 1,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 25008
+        },
+        {
+          "attempt": 2,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 50372
+        }
+      ],
+      "fullBufferEligible": true,
+      "fullBufferConsentShown": true,
+      "fullBufferAttempted": true,
+      "fullBufferDecision": "FULL",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 4,
+        "streamAttempt1Started": 4,
+        "contentInfoReady": 339,
+        "streamAttempt1Failed": 25008,
+        "streamAttempt2Started": 25009,
+        "streamAttempt2Failed": 50372,
+        "recoveryInfoReady": 50373,
+        "fullBufferStarted": 160136,
+        "fullBufferReady": 189063,
+        "documentParseReady": 189128,
+        "pageGetStarted": 189129,
+        "pageGetReady": 189131,
+        "pageRenderStarted": 189131,
+        "pageRenderReady": 189234,
+        "canvasPaint": 189239,
+        "firstPageVisible": 189330,
+        "completed": 189330
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=189330|bytes=27113895|page=1|code=NONE|name=NONE",
+    "canvas": {
+      "width": 603,
+      "height": 817,
+      "hidden": false
+    },
+    "cacheBytes": 19684332,
+    "cachePages": 10,
+    "dpr": 1.0000000298023224,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  "observation": "Initial stream attempts time out at 25 s; first-byte ranges complete, tail ranges abort at policy deadline; explicit full recovery succeeds 29.2 s after consent. Cause beyond policy deadline remains INCONCLUSIVE."
+}

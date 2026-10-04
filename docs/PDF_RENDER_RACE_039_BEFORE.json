@@ -1,0 +1,122 @@
+{
+  "classification": "CONFIRMED",
+  "iterations": [
+    {
+      "result": {
+        "settled": true,
+        "value": true,
+        "wallMs": 214.40000000596046
+      },
+      "state": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 1,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": true,
+        "nativeTextSpans": 0,
+        "libraryOpening": true,
+        "libraryDiagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "page_render",
+          "result": "pending",
+          "elapsedMs": 445,
+          "totalBytes": 67108864,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "libraryFailureMatrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "pending",
+          "failureClass": "",
+          "elapsedMs": 445,
+          "totalBytes": 67108864,
+          "streamAttempts": 1,
+          "streamRetries": 0,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "contentInfoReady": 3,
+            "pdfjsModuleReady": 29,
+            "documentParseReady": 30,
+            "pageGetStarted": 31,
+            "pageGetReady": 31,
+            "pageRenderStarted": 31
+          }
+        },
+        "renderCacheEntries": 0,
+        "renderCachePages": [],
+        "renderCachePixels": 0,
+        "renderCacheBytes": 0,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": false,
+        "firstPageVisibleAt": 0,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      },
+      "trace": [
+        {
+          "event": "render-enter",
+          "at": 155.19999998807907,
+          "renderSerial": 2,
+          "sourceMode": "library-pdfjs",
+          "libraryOpening": true,
+          "firstPageVisible": false,
+          "next": 1
+        },
+        {
+          "event": "resize-callback",
+          "at": 166.40000000596046,
+          "renderSerial": 3,
+          "sourceMode": "library-pdfjs",
+          "libraryOpening": true,
+          "firstPageVisible": false
+        },
+        {
+          "event": "render-enter",
+          "at": 289.5,
+          "renderSerial": 3,
+          "sourceMode": "library-pdfjs",
+          "libraryOpening": true,
+          "firstPageVisible": false,
+          "next": 1
+        },
+        {
+          "event": "render-cancelled",
+          "at": 290.40000000596046,
+          "renderSerial": 4,
+          "sourceMode": "library-pdfjs",
+          "libraryOpening": true,
+          "firstPageVisible": false
+        },
+        {
+          "event": "entry-return",
+          "at": 291.09999999403954,
+          "renderSerial": 4,
+          "sourceMode": "library-pdfjs",
+          "libraryOpening": true,
+          "firstPageVisible": false,
+          "serial": 3,
+          "entry": false
+        }
+      ],
+      "renderCount": 2,
+      "cancelCount": 1
+    }
+  ]
+}

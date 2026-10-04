@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "pin": "5.6.205",
+  "csp": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'",
+  "cases": {
+    "jpx_strict_csp": {
+      "status": "PASS",
+      "painted": {
+        "nonWhite": 414736,
+        "red": 207368,
+        "blue": 207368,
+        "width": 716,
+        "height": 716
+      },
+      "decoderRequests": [
+        "/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+        "/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+        "/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js"
+      ]
+    },
+    "valid_blank_page": "PASS",
+    "missing_decoder_error": {
+      "status": "PASS",
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "page_render",
+        "result": "error",
+        "elapsedMs": 229,
+        "totalBytes": 1085,
+        "page": 1,
+        "errorCode": "LIBRARY_IMAGE_DECODE_FAILED",
+        "errorName": "ERROR"
+      }
+    },
+    "hidden_optional_image": "PASS"
+  }
+}
