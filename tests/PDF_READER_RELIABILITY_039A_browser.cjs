@@ -19,6 +19,7 @@ function cancelled(){
 export function getDocument(){
   let destroyed=false;
   const scenario=String(globalThis.__PDF039Scenario||"success");
+  globalThis.__PDF039ModuleScenario=scenario;
   const doc={
     numPages:1,
     async getPage(){
@@ -27,6 +28,9 @@ export function getDocument(){
         getViewport({scale=1}={}){return {width:600*scale,height:800*scale,scale,transform:[scale,0,0,-scale,0,800*scale]};},
         render({canvasContext,viewport}){
           let timer=null,rejecter=null,settled=false;
+          const delay=scenario==="slow"?31500:scenario==="cancel"?10000:20;
+          globalThis.__PDF039RenderScenario=scenario;
+          globalThis.__PDF039RenderDelay=delay;
           const promise=new Promise((resolve,reject)=>{
             rejecter=reject;
             const finish=()=>{
@@ -44,7 +48,6 @@ export function getDocument(){
               }catch{}
               resolve();
             };
-            const delay=scenario==="slow"?31500:scenario==="cancel"?10000:20;
             timer=setTimeout(finish,delay);
           });
           return {
@@ -157,11 +160,15 @@ function assertSafeDiagnostic(diag){
   ]};
   try{
     const context=await browser.newContext({serviceWorkers:"block"});
-    const page=await context.newPage();
-    page.setDefaultTimeout(45000);
+    let page=null;
     const loadScenario=async scenario=>{
+      if(page)await page.close();
+      page=await context.newPage();
+      page.setDefaultTimeout(45000);
       await page.goto(base+"/reader-test?scenario="+encodeURIComponent(scenario),{waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>window.ArborDocumentReader?.openLibraryBook);
+      const pageScenario=await page.evaluate(()=>window.__PDF039Scenario);
+      assert.equal(pageScenario,scenario,"fresh Reader document must receive the requested 039A scenario");
     };
     const open=async()=>page.evaluate(async id=>window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A fixture",author_text:"QA"}),BOOK_ID);
 
@@ -201,6 +208,13 @@ function assertSafeDiagnostic(diag){
     const slowStarted=Date.now();
     const slow=await open();
     const slowElapsed=Date.now()-slowStarted;
+    const slowFixture=await page.evaluate(()=>({
+      pageScenario:window.__PDF039Scenario,
+      moduleScenario:window.__PDF039ModuleScenario,
+      renderScenario:window.__PDF039RenderScenario,
+      renderDelay:window.__PDF039RenderDelay
+    }));
+    assert.deepEqual(slowFixture,{pageScenario:"slow",moduleScenario:"slow",renderScenario:"slow",renderDelay:31500});
     assert.equal(slow,false);
     const slowState=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assertSafeDiagnostic(slowState.libraryDiagnostic);
