@@ -161,6 +161,52 @@ function libraryDiagnosticSnapshot(){
   });
 }
 
+function libraryDiagnosticShareCode(){
+  const snapshot=libraryDiagnosticSnapshot();
+  if(!snapshot)return "";
+  const safe=(value,fallback="NONE")=>cleanLibraryDiagnosticToken(value,fallback);
+  return [
+    "AVPDF039C",
+    "reader="+safe(VERSION),
+    "diag="+safe(snapshot.version),
+    "stage="+safe(snapshot.stage),
+    "result="+safe(snapshot.result),
+    "elapsed_ms="+Math.max(0,Math.round(Number(snapshot.elapsedMs)||0)),
+    "bytes="+Math.max(0,Math.round(Number(snapshot.totalBytes)||0)),
+    "page="+Math.max(1,Math.round(Number(snapshot.page)||1)),
+    "code="+safe(snapshot.errorCode),
+    "name="+safe(snapshot.errorName)
+  ].join("|");
+}
+
+function updateLibraryDiagnosticShareUi(state=""){
+  const codeNode=el("learningDocumentDiagnosticCode");
+  const copyButton=el("learningDocumentCopyDiagnostic");
+  const shareable=state==="error"&&libraryDiagnostic&&libraryDiagnostic.result!=="pending"&&libraryDiagnostic.result!=="success";
+  const code=shareable?libraryDiagnosticShareCode():"";
+  if(codeNode){
+    codeNode.textContent=code;
+    codeNode.hidden=!code;
+  }
+  if(copyButton)copyButton.hidden=!code;
+}
+
+async function copyLibraryDiagnostic(){
+  const code=libraryDiagnosticShareCode();
+  if(!code){
+    status("Kode diagnosis belum tersedia.","error");
+    return false;
+  }
+  try{
+    await navigator.clipboard.writeText(code);
+    status("Kode diagnosis disalin.");
+    return true;
+  }catch{
+    status("Penyalinan otomatis ditolak browser. Kode diagnosis tetap tampil.","error");
+    return false;
+  }
+}
+
 function setLoadingState(state){
   clearTimeout(loadingHintTimer);
   const node=el("learningDocumentLoadingState"),cat=el("learningDocumentCatLoader"),text=el("learningDocumentLoadingText"),actions=el("learningDocumentLoadingActions");
@@ -168,6 +214,7 @@ function setLoadingState(state){
   node.hidden=!state;
   cat.hidden=state!=="loading";
   actions.hidden=state!=="error";
+  updateLibraryDiagnosticShareUi(state);
   text.textContent=state==="error"?"Buku belum berhasil dibuka.":"Menyiapkan halaman pertama…";
   if(state==="loading")loadingHintTimer=setTimeout(()=>{
     if(!node.hidden&&!cat.hidden)text.textContent="Buku cukup besar. Arbor Vitae sedang mengambil bagian yang diperlukan terlebih dahulu.";
@@ -2314,6 +2361,7 @@ function init(){
   el("learningDocumentOcrPage")?.addEventListener("click",()=>void ocr());
   el("learningDocumentRetry")?.addEventListener("click",()=>{if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});
   el("learningDocumentFailureBack")?.addEventListener("click",close);
+  el("learningDocumentCopyDiagnostic")?.addEventListener("click",()=>void copyLibraryDiagnostic());
   el("learningDocumentDownload")?.addEventListener("click",download);
   el("learningDocumentOfflineCancel")?.addEventListener("click",()=>void cancelLibraryOffline());
   window.addEventListener("arbor-library-offline-change",event=>{if(String(event?.detail?.bookId||"")===libraryCurrentBookId)void refreshOfflineUi(libraryCurrentBookId);});
@@ -2362,6 +2410,7 @@ window.ArborDocumentReader=Object.freeze({
   openLibraryBook,
   close,
   normalizeRemote,
+  getDiagnosticReport:libraryDiagnosticShareCode,
   getState:()=>Object.freeze({
     sourceMode,
     pageNumber,
