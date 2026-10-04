@@ -88,7 +88,7 @@ function layoutHtml(){
 
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,"http://127.0.0.1");
-  if(url.pathname==="/test"){res.setHeader("Content-Type","text/html");return res.end(layoutHtml());}
+  if(url.pathname==="/test"){res.setHeader("Content-Type","text/html; charset=utf-8");return res.end(layoutHtml());}
   if(url.pathname==="/assets/vendor/pdfjs/pdf.min.mjs"){res.setHeader("Content-Type","text/javascript");res.setHeader("Cache-Control","no-store");return res.end(fakePdfJs);}
   if(url.pathname==="/assets/vendor/pdfjs/pdf.worker.min.mjs"){res.setHeader("Content-Type","text/javascript");return res.end("export {};");}
   const file=path.join(root,"public",url.pathname);
@@ -198,6 +198,7 @@ const server=http.createServer((req,res)=>{
         const rect=panel.getBoundingClientRect();
         return {width:innerWidth,panel:{left:rect.left,right:rect.right,bottom:rect.bottom},buttons:[...panel.querySelectorAll("button")].map(button=>({id:button.id,height:button.getBoundingClientRect().height,width:button.getBoundingClientRect().width})),text:panel.textContent};
       });
+      assert.equal(await page.locator("#learningDocumentLibraryBack").textContent(),"←","fixture must preserve the production HTML UTF-8 controls");
       assert.ok(layout.panel.left>=0&&layout.panel.right<=width&&layout.panel.bottom<=900);
       assert.ok(layout.buttons.every(button=>button.height>=44&&button.width>=44));
       assert.doesNotMatch(layout.text,/SECRET_NEVER_SHOW|Bearer|22222222|sourceUrl|userId|drive\.google|r2_key/i);
