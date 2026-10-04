@@ -154,7 +154,7 @@ function assertSafeDiagnostic(diag){
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port;
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
-  const report={work_package:"PDF-READER-RELIABILITY-039A",cases:{},limitations:[
+  const report={work_package:"PDF-READER-RELIABILITY-039A+039C",cases:{},limitations:[
     "The >30 s case is a deterministic PDF.js document/page contract fixture, not a production textbook.",
     "This test proves Reader timeout/error classification and the current 30 s false-failure boundary; it does not identify the production blank-book root cause."
   ]};
