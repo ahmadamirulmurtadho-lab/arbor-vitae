@@ -116,6 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           node tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs
+          node tests/GITHUB_CICD_001_harness.mjs
           node tests/AUTH_ACCESS_LAUNCHER_014_harness.mjs
           node tests/FINANCE_PLANNING_001_harness.mjs
           node tests/FINANCE_PLANNING_002_harness.mjs
@@ -311,8 +312,8 @@ jobs:
           grep -q 'arbor-document-reader.css?v=document-reader-035' /tmp/arbor-vitae-live.html
           grep -q 'arbor-document-reader.js?v=document-reader-035' /tmp/arbor-vitae-live.html
           grep -q 'library=009' /tmp/arbor-vitae-live.html
-          grep -q 'arbor-library-cover-picker.js?v=cover-pdf-037' /tmp/arbor-vitae-live.html
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-cover-picker.js?v=cover-pdf-037" -o /tmp/arbor-library-cover-picker-live.js
+          grep -q 'arbor-library-cover-picker.js?v=cover-preview-038' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/arbor-library-cover-picker.js?v=cover-preview-038" -o /tmp/arbor-library-cover-picker-live.js
           grep -q 'Gunakan cover PDF' /tmp/arbor-library-cover-picker-live.js
           node --check /tmp/arbor-library-cover-picker-live.js
           grep -q 'arbor-library-offline.js?v=offline-books-001' /tmp/arbor-vitae-live.html
