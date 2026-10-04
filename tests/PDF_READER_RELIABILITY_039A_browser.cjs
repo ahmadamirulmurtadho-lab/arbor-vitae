@@ -18,11 +18,11 @@ function cancelled(){
 }
 export function getDocument(){
   let destroyed=false;
+  const scenario=String(globalThis.__PDF039Scenario||"success");
   const doc={
     numPages:1,
     async getPage(){
       if(destroyed)throw cancelled();
-      const scenario=String(globalThis.__PDF039Scenario||"success");
       return {
         getViewport({scale=1}={}){return {width:600*scale,height:800*scale,scale,transform:[scale,0,0,-scale,0,800*scale]};},
         render({canvasContext,viewport}){
@@ -112,6 +112,7 @@ function readerHtml(){
     remove:async()=>{}
   };
   const id="11111111-1111-4111-8111-111111111111";
+  window.__PDF039Scenario=new URLSearchParams(location.search).get("scenario")||"success";
   window.ACMS_APP_BRIDGE={
     requestLearningLibraryDocument:async(_id,load)=>load({url:"/api/learning/library/books/"+id+"/content",httpHeaders:{Authorization:"Bearer TEST_TOKEN_MUST_NEVER_ENTER_DIAGNOSTICS"}}),
     requestLearningLibraryContentInfo:async()=>({totalBytes:67108864,fullBufferAllowed:true}),
@@ -158,15 +159,14 @@ function assertSafeDiagnostic(diag){
     const context=await browser.newContext({serviceWorkers:"block"});
     const page=await context.newPage();
     page.setDefaultTimeout(45000);
-    await page.goto(base+"/reader-test",{waitUntil:"domcontentloaded"});
-    await page.waitForFunction(()=>window.ArborDocumentReader?.openLibraryBook);
+    const loadScenario=async scenario=>{
+      await page.goto(base+"/reader-test?scenario="+encodeURIComponent(scenario),{waitUntil:"domcontentloaded"});
+      await page.waitForFunction(()=>window.ArborDocumentReader?.openLibraryBook);
+    };
+    const open=async()=>page.evaluate(async id=>window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A fixture",author_text:"QA"}),BOOK_ID);
 
-    const open=async scenario=>page.evaluate(async({id,scenario})=>{
-      globalThis.__PDF039Scenario=scenario;
-      return window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A fixture",author_text:"QA"});
-    },{id:BOOK_ID,scenario});
-
-    const success=await open("success");
+    await loadScenario("success");
+    const success=await open();
     assert.equal(success,true);
     const successState=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assertSafeDiagnostic(successState.libraryDiagnostic);
@@ -175,7 +175,8 @@ function assertSafeDiagnostic(diag){
     assert.equal(successState.libraryDiagnostic.totalBytes,67108864);
     report.cases.success=successState.libraryDiagnostic;
 
-    const renderError=await open("render-error");
+    await loadScenario("render-error");
+    const renderError=await open();
     assert.equal(renderError,false);
     const renderErrorState=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assertSafeDiagnostic(renderErrorState.libraryDiagnostic);
@@ -184,10 +185,10 @@ function assertSafeDiagnostic(diag){
     assert.equal(renderErrorState.libraryDiagnostic.errorCode,"SYNTHETIC_RENDER_FAILURE");
     report.cases.render_error=renderErrorState.libraryDiagnostic;
 
-    await page.evaluate(({id})=>{
-      globalThis.__PDF039Scenario="cancel";
+    await loadScenario("cancel");
+    await page.evaluate(id=>{
       globalThis.__pdf039CancelPromise=window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A cancel",author_text:"QA"});
-    },{id:BOOK_ID});
+    },BOOK_ID);
     await page.waitForFunction(()=>window.ArborDocumentReader.getState().libraryDiagnostic?.stage==="page_render");
     await page.evaluate(()=>window.ArborDocumentReader.close());
     const cancelState=await page.evaluate(()=>window.ArborDocumentReader.getState());
@@ -196,8 +197,9 @@ function assertSafeDiagnostic(diag){
     assert.equal(cancelState.libraryDiagnostic.errorCode,"LIBRARY_LOAD_CANCELLED");
     report.cases.cancelled=cancelState.libraryDiagnostic;
 
+    await loadScenario("slow");
     const slowStarted=Date.now();
-    const slow=await open("slow");
+    const slow=await open();
     const slowElapsed=Date.now()-slowStarted;
     assert.equal(slow,false);
     const slowState=await page.evaluate(()=>window.ArborDocumentReader.getState());
