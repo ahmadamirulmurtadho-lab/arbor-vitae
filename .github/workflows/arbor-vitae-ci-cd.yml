@@ -206,6 +206,7 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: |
           node tests/READER_UX_033_browser.cjs
+          node tests/PDF_READER_RELIABILITY_039A_browser.cjs
           node tests/ENCEPHALON_CATALOG_NORMALIZATION_browser.cjs
 
       - name: Preserve Learning browser evidence

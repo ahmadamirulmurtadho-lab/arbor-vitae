@@ -1,0 +1,226 @@
+const fs=require("node:fs");
+const path=require("node:path");
+const http=require("node:http");
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+
+const root=path.resolve(__dirname,"..");
+const BOOK_ID="11111111-1111-4111-8111-111111111111";
+const out=path.resolve(root,"qa-local");
+fs.mkdirSync(out,{recursive:true});
+
+const fakePdfJs=`
+export const GlobalWorkerOptions={workerSrc:""};
+function cancelled(){
+  const error=new Error("cancelled");
+  error.name="RenderingCancelledException";
+  return error;
+}
+export function getDocument(){
+  let destroyed=false;
+  const doc={
+    numPages:1,
+    async getPage(){
+      if(destroyed)throw cancelled();
+      const scenario=String(globalThis.__PDF039Scenario||"success");
+      return {
+        getViewport({scale=1}={}){return {width:600*scale,height:800*scale,scale,transform:[scale,0,0,-scale,0,800*scale]};},
+        render({canvasContext,viewport}){
+          let timer=null,rejecter=null,settled=false;
+          const promise=new Promise((resolve,reject)=>{
+            rejecter=reject;
+            const finish=()=>{
+              if(settled)return;
+              settled=true;
+              if(scenario==="render-error"){
+                const error=new Error("synthetic render failure");
+                error.code="SYNTHETIC_RENDER_FAILURE";
+                reject(error);
+                return;
+              }
+              try{
+                canvasContext.fillStyle="#fff";
+                canvasContext.fillRect(0,0,Math.max(1,viewport.width),Math.max(1,viewport.height));
+              }catch{}
+              resolve();
+            };
+            const delay=scenario==="slow"?31500:scenario==="cancel"?10000:20;
+            timer=setTimeout(finish,delay);
+          });
+          return {
+            promise,
+            cancel(){
+              if(settled)return;
+              settled=true;
+              clearTimeout(timer);
+              rejecter(cancelled());
+            }
+          };
+        },
+        streamTextContent(){return new ReadableStream({start(controller){controller.close();}});}
+      };
+    },
+    async getOutline(){return [];},
+    async destroy(){destroyed=true;}
+  };
+  return {promise:Promise.resolve(doc),async destroy(){destroyed=true;}};
+}
+`;
+
+function typeFor(name){
+  if(name.endsWith(".js")||name.endsWith(".cjs")||name.endsWith(".mjs"))return "text/javascript";
+  if(name.endsWith(".css"))return "text/css";
+  return "application/octet-stream";
+}
+
+function readerHtml(){
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  body{margin:0}.hidden{display:none!important}#learningDocumentReader{display:block}
+  #learningDocumentStage{width:720px;height:820px;overflow:auto;padding:8px}
+  #learningDocumentCanvas{display:block}
+  </style></head><body>
+  <div id="learningDocumentReader" class="hidden" aria-hidden="true">
+    <h1 id="learningDocumentReaderTitle"></h1><div id="learningDocumentReaderSubtitle"></div>
+    <button id="learningDocumentLibraryBack"></button><button id="learningDocumentSearchToggle"></button>
+    <button id="learningDocumentReaderClose"></button><button id="learningDocumentRetry"></button><button id="learningDocumentFailureBack"></button>
+    <button id="learningDocumentPrevPage"></button><button id="learningDocumentNextPage"></button>
+    <button id="learningDocumentZoomIn"></button><button id="learningDocumentZoomOut"></button>
+    <button id="learningDocumentFullscreen"></button><button id="learningDocumentSidebarToggle"></button>
+    <button id="learningDocumentSidebarClose"></button><button id="learningDocumentOutlineTab"></button>
+    <button id="learningDocumentPagesTab"></button><button id="learningDocumentExtractText"></button>
+    <button id="learningDocumentOcrPage"></button><button id="learningDocumentDownload"></button>
+    <button id="learningDocumentOfflineCancel"></button><button id="learningDocumentCopyText"></button>
+    <input id="learningDocumentFileInput" type="file"><input id="learningDocumentUrlInput">
+    <button id="learningDocumentOpenUrlButton"></button>
+    <input id="learningDocumentPageInput" value="1"><span id="learningDocumentPageCount"></span>
+    <span id="learningDocumentZoomValue"></span>
+    <select id="learningDocumentFitMode"><option value="auto">auto</option></select>
+    <select id="learningDocumentFlowMode"><option value="vertical">vertical</option></select>
+    <form id="learningDocumentSearchForm" class="hidden"><input id="learningDocumentSearchInput"></form>
+    <div id="learningDocumentSearchResult"></div>
+    <aside id="learningDocumentSidebar" class="hidden"><div id="learningDocumentOutlineList"></div><div id="learningDocumentPageList"></div></aside>
+    <div id="learningDocumentOutlinePanel"></div><div id="learningDocumentPagesPanel"></div>
+    <div id="learningDocumentStage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden></iframe><div id="learningDocumentPlaceholder"></div></div>
+    <div id="learningDocumentLoadingState" hidden><div id="learningDocumentCatLoader"></div><p id="learningDocumentLoadingText"></p><div id="learningDocumentLoadingActions" hidden></div></div>
+    <div id="learningDocumentStatus"></div><div id="learningDocumentOfflineProgress"></div>
+    <div id="learningDocumentTextPanel" class="hidden"><pre id="learningDocumentTextOutput"></pre></div>
+  </div>
+  <script>
+  window.ArborLibraryOffline={
+    getStatus:async()=>({supported:true,completed:false,state:"idle",totalBytes:67108864,downloadedBytes:0}),
+    pause:async()=>{},
+    remove:async()=>{}
+  };
+  const id="11111111-1111-4111-8111-111111111111";
+  window.ACMS_APP_BRIDGE={
+    requestLearningLibraryDocument:async(_id,load)=>load({url:"/api/learning/library/books/"+id+"/content",httpHeaders:{Authorization:"Bearer TEST_TOKEN_MUST_NEVER_ENTER_DIAGNOSTICS"}}),
+    requestLearningLibraryContentInfo:async()=>({totalBytes:67108864,fullBufferAllowed:true}),
+    requestLearningLibraryPdfBytes:async()=>new ArrayBuffer(0),
+    requestLearningLibraryWarm:async()=>({ok:true,warm:{eligible:false}})
+  };
+  </script>
+  <script src="/assets/arbor-document-reader.js"></script>
+  </body></html>`;
+}
+
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,"http://127.0.0.1");
+  if(url.pathname==="/reader-test"){res.setHeader("Content-Type","text/html");return res.end(readerHtml());}
+  if(url.pathname==="/assets/vendor/pdfjs/pdf.min.mjs"){res.setHeader("Content-Type","text/javascript");res.setHeader("Cache-Control","no-store");return res.end(fakePdfJs);}
+  if(url.pathname==="/assets/vendor/pdfjs/pdf.worker.min.mjs"){res.setHeader("Content-Type","text/javascript");return res.end("export {};");}
+  if(url.pathname.startsWith("/api/learning/library/books/")){
+    if(req.method==="HEAD"){res.writeHead(200,{"Content-Type":"application/pdf","Content-Length":"67108864","Accept-Ranges":"bytes"});return res.end();}
+    res.writeHead(206,{"Content-Type":"application/pdf","Content-Range":"bytes 0-0/67108864","Content-Length":"1","Accept-Ranges":"bytes"});return res.end("%");
+  }
+  const file=path.join(root,"public",url.pathname);
+  if(!file.startsWith(path.join(root,"public")+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
+  res.setHeader("Content-Type",typeFor(file));
+  res.setHeader("Cache-Control","no-store");
+  res.end(fs.readFileSync(file));
+});
+
+function assertSafeDiagnostic(diag){
+  assert.ok(diag&&typeof diag==="object");
+  assert.deepEqual(Object.keys(diag).sort(),["elapsedMs","errorCode","errorName","page","result","stage","totalBytes","version"].sort());
+  const serialized=JSON.stringify(diag);
+  assert.doesNotMatch(serialized,/TEST_TOKEN|Bearer|drive\.google|usercontent|__learning\/library|sourceUrl|bookId|userId/i);
+}
+
+(async()=>{
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  const base="http://127.0.0.1:"+server.address().port;
+  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+  const report={work_package:"PDF-READER-RELIABILITY-039A",cases:{},limitations:[
+    "The >30 s case is a deterministic PDF.js document/page contract fixture, not a production textbook.",
+    "This test proves Reader timeout/error classification and the current 30 s false-failure boundary; it does not identify the production blank-book root cause."
+  ]};
+  try{
+    const context=await browser.newContext({serviceWorkers:"block"});
+    const page=await context.newPage();
+    page.setDefaultTimeout(45000);
+    await page.goto(base+"/reader-test",{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>window.ArborDocumentReader?.openLibraryBook);
+
+    const open=async scenario=>page.evaluate(async({id,scenario})=>{
+      globalThis.__PDF039Scenario=scenario;
+      return window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A fixture",author_text:"QA"});
+    },{id:BOOK_ID,scenario});
+
+    const success=await open("success");
+    assert.equal(success,true);
+    const successState=await page.evaluate(()=>window.ArborDocumentReader.getState());
+    assertSafeDiagnostic(successState.libraryDiagnostic);
+    assert.equal(successState.libraryDiagnostic.result,"success");
+    assert.equal(successState.libraryDiagnostic.stage,"ready");
+    assert.equal(successState.libraryDiagnostic.totalBytes,67108864);
+    report.cases.success=successState.libraryDiagnostic;
+
+    const renderError=await open("render-error");
+    assert.equal(renderError,false);
+    const renderErrorState=await page.evaluate(()=>window.ArborDocumentReader.getState());
+    assertSafeDiagnostic(renderErrorState.libraryDiagnostic);
+    assert.equal(renderErrorState.libraryDiagnostic.result,"error");
+    assert.equal(renderErrorState.libraryDiagnostic.stage,"page_render");
+    assert.equal(renderErrorState.libraryDiagnostic.errorCode,"SYNTHETIC_RENDER_FAILURE");
+    report.cases.render_error=renderErrorState.libraryDiagnostic;
+
+    await page.evaluate(({id})=>{
+      globalThis.__PDF039Scenario="cancel";
+      globalThis.__pdf039CancelPromise=window.ArborDocumentReader.openLibraryBook(id,{id,title:"039A cancel",author_text:"QA"});
+    },{id:BOOK_ID});
+    await page.waitForFunction(()=>window.ArborDocumentReader.getState().libraryDiagnostic?.stage==="page_render");
+    await page.evaluate(()=>window.ArborDocumentReader.close());
+    const cancelState=await page.evaluate(()=>window.ArborDocumentReader.getState());
+    assertSafeDiagnostic(cancelState.libraryDiagnostic);
+    assert.equal(cancelState.libraryDiagnostic.result,"cancelled");
+    assert.equal(cancelState.libraryDiagnostic.errorCode,"LIBRARY_LOAD_CANCELLED");
+    report.cases.cancelled=cancelState.libraryDiagnostic;
+
+    const slowStarted=Date.now();
+    const slow=await open("slow");
+    const slowElapsed=Date.now()-slowStarted;
+    assert.equal(slow,false);
+    const slowState=await page.evaluate(()=>window.ArborDocumentReader.getState());
+    assertSafeDiagnostic(slowState.libraryDiagnostic);
+    assert.equal(slowState.libraryDiagnostic.result,"timeout");
+    assert.equal(slowState.libraryDiagnostic.stage,"page_render");
+    assert.equal(slowState.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
+    assert.ok(slowElapsed>=29500,"slow fixture must cross the production 30 s first-page ceiling");
+    assert.ok(slowElapsed<36000,"slow fixture must fail at the bounded Reader timeout rather than wait for its 31.5 s valid completion");
+    report.cases.slow_valid_reproduction={...slowState.libraryDiagnostic,wallMs:slowElapsed,expected_baseline_behavior:"TIMEOUT_REPRODUCED"};
+
+    report.status="PASS";
+    fs.writeFileSync(path.join(out,"PDF_READER_RELIABILITY_039A.json"),JSON.stringify(report,null,2));
+    console.log("PDF_READER_RELIABILITY_039A_PASS "+JSON.stringify(report));
+    await context.close();
+  }finally{
+    await browser.close();
+    server.close();
+  }
+})().catch(error=>{
+  const failure={status:"FAIL",message:String(error?.message||error),stack:String(error?.stack||"")};
+  fs.writeFileSync(path.join(out,"PDF_READER_RELIABILITY_039A_failure.json"),JSON.stringify(failure,null,2));
+  console.error("PDF_READER_RELIABILITY_039A_FAIL",failure);
+  server.close();
+  process.exitCode=1;
+});
