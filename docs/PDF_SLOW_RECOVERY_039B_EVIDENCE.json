@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "cases": {
+    "superseded_open": "PASS",
+    "cancel_during_grace": {
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "page_render",
+        "result": "cancelled",
+        "elapsedMs": 30118,
+        "totalBytes": 67108864,
+        "page": 1,
+        "errorCode": "LIBRARY_LOAD_CANCELLED",
+        "errorName": "ABORTERROR"
+      },
+      "result": {
+        "settled": true,
+        "result": false,
+        "wallMs": 30135.100000023842
+      }
+    },
+    "bounded_hung": {
+      "result": {
+        "settled": true,
+        "result": false,
+        "wallMs": 90036.20000001788
+      },
+      "state": {
+        "sourceMode": "library-loading",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "zoom": 1,
+        "fitMode": "auto",
+        "effectiveFitMode": "page",
+        "flowMode": "vertical",
+        "fullscreen": false,
+        "pdfLoaded": false,
+        "nativeTextSpans": 0,
+        "libraryOpening": false,
+        "libraryDiagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "page_render",
+          "result": "timeout",
+          "elapsedMs": 90019,
+          "totalBytes": 67108864,
+          "page": 1,
+          "errorCode": "LIBRARY_FIRST_PAGE_TIMEOUT",
+          "errorName": "ERROR"
+        },
+        "libraryFailureMatrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "timeout",
+          "failureClass": "TIMEOUT_POLICY_FAILURE",
+          "elapsedMs": 90019,
+          "totalBytes": 67108864,
+          "streamAttempts": 1,
+          "streamRetries": 0,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "contentInfoReady": 2,
+            "pdfjsModuleReady": 10,
+            "documentParseReady": 11,
+            "pageGetStarted": 12,
+            "pageGetReady": 12,
+            "pageRenderStarted": 12,
+            "firstPageSoftThreshold": 30024,
+            "completed": 90019
+          }
+        },
+        "renderCacheEntries": 0,
+        "renderCachePages": [],
+        "renderCachePixels": 0,
+        "renderCacheBytes": 0,
+        "renderCacheByteLimit": 100663296,
+        "rangeChunkBytes": 262144,
+        "firstPageVisible": false,
+        "firstPageVisibleAt": 0,
+        "searchHighlightPage": 0,
+        "searchHighlightRects": 0,
+        "searchEvidence": "",
+        "searchMatchedText": "",
+        "searchMatchType": "",
+        "searchEditDistance": 0,
+        "searchTextCachePages": 0,
+        "searchScanCount": 0,
+        "searchDecisive": false
+      },
+      "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=PAGE_RENDER|result=TIMEOUT|elapsed_ms=90019|bytes=67108864|page=1|code=LIBRARY_FIRST_PAGE_TIMEOUT|name=ERROR"
+    }
+  }
+}

@@ -37,6 +37,7 @@ export function getDocument(){
             const finish=()=>{
               if(settled)return;
               settled=true;
+              if(scenario==="render-cancelled"){reject(cancelled());return;}
               if(scenario==="render-error"){
                 const error=new Error("synthetic render failure");
                 error.code="SYNTHETIC_RENDER_FAILURE";
@@ -49,7 +50,7 @@ export function getDocument(){
               }catch{}
               resolve();
             };
-            timer=setTimeout(finish,delay);
+            if(scenario!=="hung")timer=setTimeout(finish,delay);
           });
           return {
             promise,
@@ -152,7 +153,7 @@ function assertSafeDiagnostic(diag){
   assert.doesNotMatch(serialized,/TEST_TOKEN|Bearer|drive\.google|usercontent|__learning\/library|sourceUrl|bookId|userId/i);
 }
 
-module.exports={readerHtml,fakePdfJs,typeFor,BOOK_ID,assertSafeDiagnostic};
+module.exports={readerHtml,fakePdfJs,typeFor,BOOK_ID,assertSafeDiagnostic,server};
 
 if(require.main===module)(async()=>{
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -160,7 +161,7 @@ if(require.main===module)(async()=>{
   const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const report={work_package:"PDF-READER-RELIABILITY-039A+039C",cases:{},limitations:[
     "The >30 s case is a deterministic PDF.js document/page contract fixture, not a production textbook.",
-    "This test proves Reader timeout/error classification and the current 30 s false-failure boundary; it does not identify the production blank-book root cause."
+    "The pre-039B 30 s timeout is preserved as runtime evidence in docs/PDF_READER_039A_PREFIX_POLICY.json. The final policy must accept a valid 31.5 s render."
   ]};
   try{
     const context=await browser.newContext({serviceWorkers:"block"});
@@ -243,21 +244,21 @@ if(require.main===module)(async()=>{
     assert.equal(slowFixture.moduleScenario,"slow");
     assert.equal(slowFixture.renderScenario,"slow");
     assert.equal(slowFixture.renderDelay,31500);
-    assert.equal(slow,false);
+    assert.equal(slow,true);
     const slowState=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assertSafeDiagnostic(slowState.libraryDiagnostic);
-    assert.equal(slowState.libraryDiagnostic.result,"timeout");
-    assert.equal(slowState.libraryDiagnostic.stage,"page_render");
-    assert.equal(slowState.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
-    assert.ok(slowState.libraryDiagnostic.elapsedMs>=29500,"diagnostic elapsed time must include the pending render wait");
+    assert.equal(slowState.libraryDiagnostic.result,"success");
+    assert.equal(slowState.libraryDiagnostic.stage,"ready");
+    assert.equal(slowState.libraryDiagnostic.errorCode,"");
+    assert.equal(slowState.firstPageVisible,true);
+    assert.ok(slowState.libraryDiagnostic.elapsedMs>=31500,"diagnostic elapsed time must include the complete valid render");
+    assert.ok(slowState.libraryFailureMatrix.stageMarksMs.firstPageSoftThreshold>=29500);
     const slowDiagnosticCode=await page.evaluate(()=>window.ArborDocumentReader.getDiagnosticReport());
     assert.match(slowDiagnosticCode,/^AVPDF039C\|/);
-    assert.match(slowDiagnosticCode,/result=TIMEOUT/);
-    assert.match(slowDiagnosticCode,/code=LIBRARY_FIRST_PAGE_TIMEOUT/);
+    assert.match(slowDiagnosticCode,/result=SUCCESS/);
     assert.doesNotMatch(slowDiagnosticCode,/TEST_TOKEN|Bearer|11111111/i);
-    assert.ok(slowElapsed>=29500,"slow fixture must cross the production 30 s first-page ceiling");
-    assert.ok(slowElapsed<36000,"slow fixture must fail at the bounded Reader timeout rather than wait for its 31.5 s valid completion");
-    report.cases.slow_valid_reproduction={...slowState.libraryDiagnostic,wallMs:slowElapsed,diagnosticCode:slowDiagnosticCode,expected_baseline_behavior:"TIMEOUT_REPRODUCED"};
+    assert.ok(slowElapsed>=31500&&slowElapsed<38000,"valid slow fixture must paint after crossing the soft threshold");
+    report.cases.slow_valid_recovery={...slowState.libraryDiagnostic,wallMs:slowElapsed,diagnosticCode:slowDiagnosticCode,firstPageVisible:true};
     report.production_diagnostic_readiness={
       status:"PASS",
       format:"AVPDF039C",

@@ -68,10 +68,11 @@ const server=http.createServer((req,res)=>{
       await page.waitForFunction(()=>window.__openResult.settled,{},{timeout:35000});
       const final=await page.evaluate(()=>({result:window.__openResult,state:window.ArborDocumentReader.getState(),trace:window.__raceTrace}));
       report.iterations[i].final=final;
-      assert.equal(final.result.value,false);
-      assert.equal(final.state.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
-      assert.ok(final.result.wallMs>=29500&&final.result.wallMs<35000);
-      assert.equal(final.state.firstPageVisible,false);
+      assert.equal(final.result.value,true);
+      assert.equal(final.state.libraryDiagnostic.result,"success");
+      assert.equal(final.state.libraryDiagnostic.errorCode,"");
+      assert.ok(final.result.wallMs>=31500&&final.result.wallMs<38000);
+      assert.equal(final.state.firstPageVisible,true);
       await page.close();
       console.log("PDF_RENDER_RACE_039 iteration "+(i+1)+" PASS");
     }
