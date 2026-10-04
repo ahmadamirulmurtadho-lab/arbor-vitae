@@ -1,0 +1,898 @@
+{
+  "testedAt": "2026-10-04T08:33:07.096Z",
+  "candidateCodeCommit": "a57cef2f1ba179260a80af4f945af275347b4bc0",
+  "productionBaseline": "d701c4deded8ae08deb7f543d13b43d03d4cc9a6",
+  "mode": "Temporary frontend overlay; production backend; not a production deployment",
+  "device": {
+    "os": "Windows",
+    "installedRamGiB": 8,
+    "browser": "Codex in-app Chromium",
+    "provider": "same-origin authenticated proxy; upstream category unverified"
+  },
+  "privacy": "No tokens, locators, IDs, identity or PDF contents retained",
+  "rows": [
+    {
+      "title": "Kode Etik Kedokteran Indonesia",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_SUCCESS",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 80,
+        "libraryOpening": false,
+        "pdfLoaded": true,
+        "firstPageVisible": true,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "ready",
+          "result": "success",
+          "elapsedMs": 7042,
+          "totalBytes": 564466,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "success",
+          "failureClass": "",
+          "elapsedMs": 7042,
+          "totalBytes": 564466,
+          "streamAttempts": 1,
+          "streamRetries": 0,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 36,
+            "contentInfoReady": 951,
+            "documentParseReady": 6916,
+            "pageGetStarted": 6917,
+            "pageGetReady": 6919,
+            "pageRenderStarted": 6919,
+            "pageRenderReady": 6962,
+            "canvasPaint": 6964,
+            "firstPageVisible": 7042,
+            "completed": 7042
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=7042|bytes=564466|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 410,
+          "height": 644,
+          "hidden": false
+        },
+        "cacheBytes": 5282200,
+        "cachePages": 10,
+        "dpr": 1.5,
+        "viewport": {
+          "width": 319,
+          "height": 524
+        }
+      },
+      "http": [
+        {
+          "category": "other-book-endpoint",
+          "method": "GET",
+          "range": "",
+          "status": 200,
+          "contentRange": "",
+          "failed": false,
+          "encodedBytes": 17174
+        },
+        {
+          "category": "pdf-content",
+          "method": "HEAD",
+          "range": "",
+          "status": 200,
+          "contentRange": "",
+          "failed": true
+        },
+        {
+          "category": "pdf-content",
+          "method": "GET",
+          "range": "",
+          "status": 200,
+          "contentRange": "",
+          "failed": true
+        },
+        {
+          "category": "pdf-content",
+          "method": "GET",
+          "range": "bytes=0-262143",
+          "status": 206,
+          "contentRange": "bytes 0-262143/564466",
+          "failed": true
+        },
+        {
+          "category": "pdf-content",
+          "method": "GET",
+          "range": "bytes=524288-564465",
+          "status": 206,
+          "contentRange": "bytes 524288-564465/564466",
+          "failed": true
+        },
+        {
+          "category": "pdf-content",
+          "method": "GET",
+          "range": "bytes=262144-524287",
+          "status": 206,
+          "contentRange": "bytes 262144-524287/564466",
+          "failed": true
+        }
+      ],
+      "httpLimit": "Scoped to selected book; response ranges are observed, delivered unique bytes unavailable. Browser abort events do not alone prove transport failure."
+    },
+    {
+      "title": "DENGUE GUIDELINE WHO",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_SUCCESS",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 160,
+        "libraryOpening": false,
+        "pdfLoaded": true,
+        "firstPageVisible": true,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "ready",
+          "result": "success",
+          "elapsedMs": 9418,
+          "totalBytes": 1527661,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "success",
+          "failureClass": "",
+          "elapsedMs": 9418,
+          "totalBytes": 1527661,
+          "streamAttempts": 1,
+          "streamRetries": 0,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 4,
+            "contentInfoReady": 280,
+            "documentParseReady": 9208,
+            "pageGetStarted": 9208,
+            "pageGetReady": 9209,
+            "pageRenderStarted": 9209,
+            "pageRenderReady": 9405,
+            "canvasPaint": 9405,
+            "firstPageVisible": 9418,
+            "completed": 9418
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=9418|bytes=1527661|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 410,
+          "height": 614,
+          "hidden": false
+        },
+        "cacheBytes": 5026612,
+        "cachePages": 10,
+        "dpr": 1.5,
+        "viewport": {
+          "width": 319,
+          "height": 524
+        }
+      },
+      "httpLimit": "Network collector binding was corrected after this run; exact HTTP counts unavailable."
+    },
+    {
+      "title": "Pemeriksaan Fisik FK UI",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_SUCCESS",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 178,
+        "libraryOpening": false,
+        "pdfLoaded": true,
+        "firstPageVisible": true,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "ready",
+          "result": "success",
+          "elapsedMs": 9773,
+          "totalBytes": 2186227,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "success",
+          "failureClass": "",
+          "elapsedMs": 9773,
+          "totalBytes": 2186227,
+          "streamAttempts": 1,
+          "streamRetries": 0,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 3,
+            "contentInfoReady": 312,
+            "documentParseReady": 9556,
+            "pageGetStarted": 9556,
+            "pageGetReady": 9557,
+            "pageRenderStarted": 9557,
+            "pageRenderReady": 9744,
+            "canvasPaint": 9747,
+            "firstPageVisible": 9773,
+            "completed": 9773
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=9773|bytes=2186227|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 539,
+          "height": 790,
+          "hidden": false
+        },
+        "cacheBytes": 8514188,
+        "cachePages": 10,
+        "dpr": 1.5,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      "http": {
+        "requests": [
+          {
+            "category": "book-metadata",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "finished",
+            "encodedBytes": 26666
+          },
+          {
+            "category": "pdf-content",
+            "method": "HEAD",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": 206,
+            "contentRange": "bytes 0-262143/2186227",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=2097152-2186226",
+            "status": 206,
+            "contentRange": "bytes 2097152-2186226/2186227",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=1835008-2097151",
+            "status": 206,
+            "contentRange": "bytes 1835008-2097151/2186227",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=1572864-1835007",
+            "status": 206,
+            "contentRange": "bytes 1572864-1835007/2186227",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          }
+        ],
+        "truncated": false
+      },
+      "httpLimit": "Response headers measured; ERR_ABORTED appears even for successfully rendered pages. Delivered unique bytes unavailable."
+    },
+    {
+      "title": "Ganongs Review of Medical Physiology 24th Ed (1).pdf",
+      "attempt": "streaming before consent decision",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "INCONCLUSIVE",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-loading",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "libraryOpening": true,
+        "pdfLoaded": false,
+        "firstPageVisible": false,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "content_info",
+          "result": "pending",
+          "elapsedMs": 84701,
+          "totalBytes": 27113895,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "pending",
+          "failureClass": "",
+          "elapsedMs": 84701,
+          "totalBytes": 27113895,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": true,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 27,
+            "contentInfoReady": 283,
+            "recoveryInfoReady": 50399
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=PENDING|elapsed_ms=84701|bytes=27113895|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 539,
+          "height": 790,
+          "hidden": true
+        },
+        "cacheBytes": 0,
+        "cachePages": 0,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "http": {
+        "requests": [
+          {
+            "category": "book-metadata",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "finished",
+            "encodedBytes": 519638
+          },
+          {
+            "category": "pdf-content",
+            "method": "HEAD",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          }
+        ],
+        "truncated": false
+      },
+      "observation": "Two document-load attempts reached the existing 25s parse/load timeout each; recovery consent displayed. No first-page render occurred. No full-buffer attempt before click."
+    },
+    {
+      "title": "Ganongs Review of Medical Physiology 24th Ed (1).pdf",
+      "attempt": "explicit full recovery",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_SUCCESS",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 763,
+        "libraryOpening": false,
+        "pdfLoaded": true,
+        "firstPageVisible": true,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "ready",
+          "result": "success",
+          "elapsedMs": 112164,
+          "totalBytes": 27113895,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "success",
+          "failureClass": "",
+          "elapsedMs": 112164,
+          "totalBytes": 27113895,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": true,
+          "fullBufferAttempted": true,
+          "fullBufferDecision": "FULL",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 27,
+            "contentInfoReady": 283,
+            "recoveryInfoReady": 50399,
+            "fullBufferStarted": 85156,
+            "fullBufferReady": 109302,
+            "documentParseReady": 111707,
+            "pageGetStarted": 111707,
+            "pageGetReady": 111708,
+            "pageRenderStarted": 111708,
+            "pageRenderReady": 111872,
+            "canvasPaint": 111873,
+            "firstPageVisible": 112164,
+            "completed": 112164
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=112164|bytes=27113895|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 603,
+          "height": 817,
+          "hidden": false
+        },
+        "cacheBytes": 19684332,
+        "cachePages": 10,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "http": {
+        "requests": [
+          {
+            "category": "book-metadata",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "finished",
+            "encodedBytes": 519638
+          },
+          {
+            "category": "pdf-content",
+            "method": "HEAD",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          }
+        ],
+        "truncated": false
+      },
+      "observation": "Full recovery only after click; 27,113,895 bytes; first-page success 27.0s after consent. Initial stream failure cause remains INCONCLUSIVE."
+    },
+    {
+      "title": "Advanced Trauma Life Support",
+      "attempt": "streaming before consent decision",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "INCONCLUSIVE",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-loading",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "libraryOpening": true,
+        "pdfLoaded": false,
+        "firstPageVisible": false,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "content_info",
+          "result": "pending",
+          "elapsedMs": 82270,
+          "totalBytes": 14754243,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "pending",
+          "failureClass": "",
+          "elapsedMs": 82270,
+          "totalBytes": 14754243,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": true,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 4,
+            "contentInfoReady": 853,
+            "recoveryInfoReady": 50393
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=PENDING|elapsed_ms=82270|bytes=14754243|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 663,
+          "height": 898,
+          "hidden": true
+        },
+        "cacheBytes": 0,
+        "cachePages": 0,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "http": {
+        "requests": [
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "pending"
+          }
+        ],
+        "truncated": true
+      },
+      "observation": "Existing 25s document-load timeout twice; eligible consent displayed; fullBufferAttempted false."
+    },
+    {
+      "title": "Advanced Trauma Life Support",
+      "attempt": "explicit full recovery",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_SUCCESS",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-pdfjs",
+        "pageNumber": 1,
+        "pageCount": 474,
+        "libraryOpening": false,
+        "pdfLoaded": true,
+        "firstPageVisible": true,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "ready",
+          "result": "success",
+          "elapsedMs": 92912,
+          "totalBytes": 14754243,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "success",
+          "failureClass": "",
+          "elapsedMs": 92912,
+          "totalBytes": 14754243,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": true,
+          "fullBufferConsentShown": true,
+          "fullBufferAttempted": true,
+          "fullBufferDecision": "FULL",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 4,
+            "contentInfoReady": 853,
+            "recoveryInfoReady": 50393,
+            "fullBufferStarted": 82703,
+            "fullBufferReady": 92431,
+            "documentParseReady": 92750,
+            "pageGetStarted": 92750,
+            "pageGetReady": 92751,
+            "pageRenderStarted": 92751,
+            "pageRenderReady": 92893,
+            "canvasPaint": 92898,
+            "firstPageVisible": 92912,
+            "completed": 92912
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=READY|result=SUCCESS|elapsed_ms=92912|bytes=14754243|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 629,
+          "height": 817,
+          "hidden": false
+        },
+        "cacheBytes": 20533076,
+        "cachePages": 10,
+        "dpr": 1.0000000298023224,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "http": {
+        "requests": [
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "bytes=0-262143",
+            "status": null,
+            "contentRange": "",
+            "terminal": "pending"
+          },
+          {
+            "category": "pdf-content",
+            "method": "GET",
+            "range": "",
+            "status": 200,
+            "contentRange": "",
+            "terminal": "failed",
+            "cancelled": true,
+            "networkCode": "net::ERR_ABORTED"
+          }
+        ],
+        "truncated": true
+      },
+      "observation": "Explicit consent recovery first-page success 10.2s after click. Scoped network buffer truncated; no exact request/byte count claim."
+    },
+    {
+      "title": "Kamus Dorland",
+      "attempt": "first attempt cancelled before readiness",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "INCONCLUSIVE",
+      "provider": "INCONCLUSIVE",
+      "runtime": {
+        "sourceMode": "none",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "libraryOpening": false,
+        "pdfLoaded": false,
+        "firstPageVisible": false,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "document_parse",
+          "result": "cancelled",
+          "elapsedMs": 26958,
+          "totalBytes": 297284065,
+          "page": 1,
+          "errorCode": "LIBRARY_LOAD_CANCELLED",
+          "errorName": "ABORTERROR"
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "cancelled",
+          "failureClass": "USER_CANCELLED",
+          "elapsedMs": 26958,
+          "totalBytes": 297284065,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": false,
+          "fullBufferConsentShown": false,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 4,
+            "contentInfoReady": 305,
+            "completed": 26958
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=DOCUMENT_PARSE|result=CANCELLED|elapsed_ms=26958|bytes=297284065|page=1|code=LIBRARY_LOAD_CANCELLED|name=ABORTERROR",
+        "canvas": {
+          "width": 629,
+          "height": 817,
+          "hidden": true
+        },
+        "cacheBytes": 0,
+        "cachePages": 0,
+        "dpr": 1.5,
+        "viewport": {
+          "width": 360,
+          "height": 800
+        }
+      },
+      "observation": "Current measured size 297,284,065 bytes; full-buffer eligibility false. Opening cancelled at 26.96s; initiating action not observed, no cause claim."
+    },
+    {
+      "title": "Kamus Dorland",
+      "attempt": "second streaming attempt and safety prompt",
+      "environment": "authenticated production backend with tab-only candidate frontend",
+      "classification": "VERIFIED_CURRENT_FAILURE",
+      "provider": "INCONCLUSIVE (same-origin proxy)",
+      "runtime": {
+        "sourceMode": "library-loading",
+        "pageNumber": 1,
+        "pageCount": 0,
+        "libraryOpening": true,
+        "pdfLoaded": false,
+        "firstPageVisible": false,
+        "diagnostic": {
+          "version": "pdf-reader-reliability-039a",
+          "stage": "content_info",
+          "result": "pending",
+          "elapsedMs": 107079,
+          "totalBytes": 297284065,
+          "page": 1,
+          "errorCode": "",
+          "errorName": ""
+        },
+        "matrix": {
+          "version": "pdf-reader-failure-matrix-039d",
+          "result": "pending",
+          "failureClass": "",
+          "elapsedMs": 107079,
+          "totalBytes": 297284065,
+          "streamAttempts": 2,
+          "streamRetries": 1,
+          "fullBufferEligible": false,
+          "fullBufferConsentShown": true,
+          "fullBufferAttempted": false,
+          "fullBufferDecision": "",
+          "stageMarksMs": {
+            "readerOpen": 0,
+            "pdfjsModuleReady": 5,
+            "contentInfoReady": 355,
+            "recoveryInfoReady": 50543
+          }
+        },
+        "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=PENDING|elapsed_ms=107079|bytes=297284065|page=1|code=NONE|name=NONE",
+        "canvas": {
+          "width": 629,
+          "height": 817,
+          "hidden": true
+        },
+        "cacheBytes": 0,
+        "cachePages": 0,
+        "dpr": 1.5,
+        "viewport": {
+          "width": 360,
+          "height": 800
+        }
+      },
+      "http": {
+        "requests": [],
+        "truncated": true
+      },
+      "observation": "No first page after two 25s loads. Oversized safety PASS: full recovery absent, fullBufferAttempted false, retry/back available. Failure cause INCONCLUSIVE; no Cloudflare/OOM evidence."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "codeCommit": "3d9f2d458e2f3d557becfd43e8a1112afe434b12",
+  "mode": "authenticated temporary candidate overlay; test-only fetch timing/read wrapper",
+  "title": "Kamus Dorland",
+  "runtime": {
+    "sourceMode": "library-loading",
+    "pageNumber": 1,
+    "pageCount": 0,
+    "libraryOpening": true,
+    "pdfLoaded": false,
+    "firstPageVisible": false,
+    "diagnostic": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "content_info",
+      "result": "pending",
+      "elapsedMs": 143625,
+      "totalBytes": 297284065,
+      "page": 1,
+      "errorCode": "",
+      "errorName": ""
+    },
+    "matrix": {
+      "version": "pdf-reader-failure-matrix-039d",
+      "result": "pending",
+      "failureClass": "",
+      "elapsedMs": 143625,
+      "totalBytes": 297284065,
+      "streamAttempts": 2,
+      "streamRetries": 1,
+      "streamFailures": [
+        {
+          "attempt": 1,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 25020
+        },
+        {
+          "attempt": 2,
+          "stage": "DOCUMENT_PARSE",
+          "code": "LIBRARY_LOAD_TIMEOUT",
+          "elapsedMs": 50495
+        }
+      ],
+      "fullBufferEligible": false,
+      "fullBufferConsentShown": true,
+      "fullBufferAttempted": false,
+      "fullBufferDecision": "",
+      "stageMarksMs": {
+        "readerOpen": 0,
+        "pdfjsModuleReady": 8,
+        "streamAttempt1Started": 8,
+        "contentInfoReady": 494,
+        "streamAttempt1Failed": 25020,
+        "streamAttempt2Started": 25106,
+        "streamAttempt2Failed": 50495,
+        "recoveryInfoReady": 50606
+      }
+    },
+    "code": "AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=CONTENT_INFO|result=PENDING|elapsed_ms=143625|bytes=297284065|page=1|code=NONE|name=NONE",
+    "canvas": {
+      "width": 300,
+      "height": 150,
+      "hidden": true
+    },
+    "cacheBytes": 0,
+    "cachePages": 0,
+    "dpr": 1.5,
+    "viewport": {
+      "width": 360,
+      "height": 800
+    }
+  },
+  "directRangeProbe": {
+    "pending": false,
+    "status": 206,
+    "byteLength": 262144,
+    "elapsedMs": 739,
+    "contentRange": "bytes 0-262143/297284065"
+  },
+  "rangeMeasurement": {
+    "rangeRequests": 2270,
+    "completedRanges": 516,
+    "readBytes": 109952985,
+    "uniqueCompletedRangeBytes": 71053793,
+    "fullGetReadBytes": 0
+  },
+  "limitation": "Only completed response ranges contribute to uniqueCompletedRangeBytes; partial reads retained only in readBytes. Reader attempts remain distinct. No full-buffer helper was invoked. This run shows high range fanout, not its structural root cause or OOM."
+}

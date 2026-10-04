@@ -1,6 +1,53 @@
 # PDF Reader Reliability 039D — Real-Book Failure Matrix
 
-Status: **HARNESS READY / PRODUCTION RUNTIME NOT TESTED**
+Status: **CANDIDATE RUNTIME TESTED / RELEASE GATES PENDING**
+
+## Authenticated candidate runtime update, 2026-10-04
+
+### Shared first-page budget update
+
+Code `27d13cb1c3547f2eba3916061d4e2c7396f79759` replaces the separate 25 s stream deadline with ONE 90 s budget from Reader opening to active first-page paint. The soft state appears at 30 s during loading or rendering. A retry consumes the same budget; explicit full-buffer consent starts a new bounded recovery budget. Waiting for the decision displays actionable controls with no spinner. Preflight, module and offline-operation deadlines remain bounded within this budget. Close/back also aborts the actual full-buffer fetch.
+
+The old document-load policy was independently reproduced with a valid 31.5 s parse fixture before this change (`PDF_SLOW_DOCUMENT_LOAD_039B_BEFORE.json`). The final fixture passes slow parsing, hung parsing, pending preflight cancellation, superseded parsing, and a 60 s parse followed by hung rendering that terminates at 90 s total, rather than 150 s (`PDF_SLOW_DOCUMENT_LOAD_039B_AFTER.json`). Existing assertions were retained. An authenticated Ganong 25-to-90 s test-only experiment painted at 48789 ms without full buffer. With the shared-budget implementation Ganong painted at 60575 ms and Advanced Trauma at 44379 ms, one stream attempt each, no consent/full fetch. See `PDF_READER_GANONG_LOAD_POLICY_EXPERIMENT_039.json` and `PDF_READER_GANONG_SHARED_BUDGET_039B.json`. These are temporary-candidate observations, not deployed runtime claims.
+
+The table immediately below preserves the earlier render-only 039B / 25 s document-load observations. Final shared-budget Dorland and deployment results are recorded separately when verified.
+
+Founder supplied a browser session directly. No credentials were copied into the repository, CI, chat, or evidence. These tests used the production backend with a temporary candidate Reader overlay in one browser tab, not a deployed candidate. The original DOM was preserved; the existing mobile-toolbar initializer was reused to avoid duplicate observers. A discarded earlier overlay detached controls and is not evidence of a book failure.
+
+Detailed sanitized stage marks, diagnostic codes, device/viewport, consent decisions and observed HTTP headers are in `PDF_READER_REAL_BOOK_039_RUNTIME.json`. The table below records current candidate observations. The older sections below retain historical context and the initial pre-test state.
+
+| Title | Current bytes | First-page result | Load attempts / retries | Consent / full buffer | Classification |
+| --- | ---: | --- | --- | --- | --- |
+| Kode Etik Kedokteran Indonesia | 564466 | visible at 7042 ms | 1 / 0 | neither | VERIFIED_CURRENT_SUCCESS, CONTROL |
+| DENGUE GUIDELINE WHO | 1527661 | visible at 9418 ms | 1 / 0 | neither | VERIFIED_CURRENT_SUCCESS, CONTROL |
+| Pemeriksaan Fisik FK UI | 2186227 | visible at 9773 ms | 1 / 0 | neither | VERIFIED_CURRENT_SUCCESS, CONTROL |
+| Ganongs Review of Medical Physiology 24th Ed (1).pdf | 27113895 | visible after explicit recovery, about 27 s after click | 2 / 1 | shown / explicitly used | VERIFIED_CURRENT_SUCCESS; original stream cause INCONCLUSIVE |
+| Advanced Trauma Life Support | 14754243 | visible after explicit recovery, about 10.2 s after click | 2 / 1 | shown / explicitly used | VERIFIED_CURRENT_SUCCESS; original stream cause INCONCLUSIVE |
+| Kamus Dorland | 297284065 | no first page after two bounded streaming loads | 2 / 1 | safety prompt / no full buffer | VERIFIED_CURRENT_FAILURE for opening; oversized safety PASS; cause INCONCLUSIVE |
+
+Ganong and Advanced Trauma success elapsed times include time awaiting the explicit consent decision. Their page renders themselves took about 164 ms and 142 ms. They do not reproduce the historical 44 s or >180 s first-page observations on this run. Ganong page 2 navigation, 110% zoom, native text layer (58 spans) and available OCR entry were also observed without recording document text.
+
+Dorland also failed to display page 1 on the untouched production baseline, documented in `PDF_READER_DORLAND_BASELINE_039.json`. This establishes an observed pre-existing limitation, not its root cause. An initial candidate Dorland attempt was cancelled at about 27 s with an unobserved initiating action; that attempt is INCONCLUSIVE and is retained separately.
+
+Provider category remains INCONCLUSIVE: requests used the authenticated same-origin proxy and private source metadata was not exported. Several measured Range responses were HTTP 206 on controls. Browser debugger events also reported ERR_ABORTED even for successfully rendered pages; those events cannot establish a transport failure. Some event buffers were truncated. Exact HTTP counts and unique delivered range bytes are therefore unavailable for those rows. No Cloudflare-causal or browser-memory-causal claim is made.
+
+A separate final-candidate Dorland retry used a test-only fetch response/read wrapper, which retained no URL, header values or PDF data. It directly counted 2270 HTTP Range requests across two Reader loads, 516 completed ranges, 109952985 bytes read including partial/repeated reads, and 71053793 unique bytes covered by completed ranges. The non-range initial GET bodies contributed zero bytes. A separate bounded 256 KiB range probe returned HTTP 206 with exactly 262144 bytes in 739 ms. See `PDF_READER_DORLAND_RANGE_039.json`. These are measured network counts and are not `streamAttempts`. High fanout is CONTRIBUTING; structural cause, Cloudflare pressure and browser memory causality remain INCONCLUSIVE. The original broad telemetry limitation above still applies to the earlier runs.
+
+The final matrix additionally retains at most two allowlisted `streamFailures`, with attempt, fixed stage, safe code and elapsed time, plus attempt timing marks. This preserves a failed load's evidence while the user decides on consent. These remain document-load attempts, not HTTP request counts.
+
+## Current deterministic validation
+
+- Original race reproduced: forced resize cancels render 1, stale completion returns success around 214 ms without visible paint. See `PDF_RENDER_RACE_039_BEFORE.json`.
+- Fixed original 30 s policy: 20 forced-resize repetitions correctly timed out; pre-039B slow-valid timeout evidence remains in `PDF_READER_039A_PREFIX_POLICY.json` and `PDF_RENDER_RACE_039_AFTER.json`.
+- 039B policy: 30 s soft processing state, 90 s hard first-page-render ceiling; valid 31.5 s render succeeds. Twenty sequential forced-resize repetitions passed (`PDF_RENDER_RACE_039B_AFTER.json`). No arbitrary progress percentage is displayed.
+- Active cancellation, cancel during grace, superseded opening, render error and canvas-paint error terminate correctly. A truly hung render fails at the 90 s ceiling (`PDF_SLOW_RECOVERY_039B_LOCAL.json`).
+- 055: no full-buffer request before click, explicit recovery, retry, back, oversized/inconsistent eligibility, unknown size, sanitized matrix, 360/390/1440 widths, keyboard activation, 200% text and contrast checks pass. Consent never overrides the 100 MiB ceiling.
+
+The earlier render-only 90 s ceiling and separate 25 s stream deadlines described in this historical run were superseded by the shared-budget update above. Full-buffer parse retains its 30 s sub-deadline within the new recovery budget. Waiting for explicit consent is a user decision state with retry/back controls, not an infinite spinner.
+
+---
+
+## Initial pre-runtime record (historical)
 
 This work package separates current facts, historical stress evidence, and untested hypotheses. It does not treat Reader failure as proof of Cloudflare, browser-memory, PDF.js, or source failure without stage-specific evidence.
 

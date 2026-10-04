@@ -1,3 +1,27 @@
+# ARBOR VITAE STATE: READER 039A / 039B / 039C / 039D / UX-PDF-055
+
+Date: 2026-10-04. Production and remote main baseline before this release: `d701c4deded8ae08deb7f543d13b43d03d4cc9a6` (also the recorded rollback SHA).
+
+Candidate branch: `feature/pdf-reader-failure-matrix-039d`, draft PR #89. Candidate code commit: `27d13cb1c3547f2eba3916061d4e2c7396f79759`; subsequent documentation reconciliation is part of the combined candidate. PR #89 contains the incremental 039A / 039C parents (#87 / #88). It must be merged as one combined candidate after exact-head gates pass; do not merge old parents afterwards.
+
+Status at this entry: **CANDIDATE ONLY / NOT DEPLOYED**. Founder has authorized merge/deploy conditionally after all required gates pass. CI #423 on `a57cef2f1ba179260a80af4f945af275347b4bc0` and benchmark #253 passed, including Reader UX, Admin fee and Wrangler dry-run. Final-head checks remain required because later stream-evidence/accessibility/doc commits exist. Production success is not inferred from dry-run or the temporary authenticated candidate overlay.
+
+Verified browser fixes: forced resize reproduced cancelled render resolving opening before paint. A document-scoped first-page paint waiter and generation checks prevent that false success. Twenty repetitions passed with the original 30 s timeout policy, then twenty with 039B accepting the valid 31.5 s render. The 30 s soft processing state and 90 s hard render ceiling preserve cancellation and terminate a hung render. Errors and stale/cancelled work do not become painted success. Diagnostic elapsed time no longer freezes when the final result is set.
+
+039C diagnostics use explicit code/name allowlists; hostile token/locator-like error fields are suppressed. 039D retains safe stage/attempt marks and at most two sanitized stream failures. Load attempts are not network Range counts. UX-PDF-055 requires a click before full-buffer recovery, rechecks positive known size and the existing 100 MiB ceiling, blocks inconsistent oversized eligibility, and offers truthful retry/back for unknown size. Browser consent QA covers normal/recovery/retry/back/oversized/privacy, 360/390/1440 px, keyboard/focus, 200% text and contrast.
+
+Authenticated temporary-candidate evidence: three control books opened without recovery. Initial Ganong and Advanced Trauma runs needed explicit consent after the old 25 s document-load policy. A controlled Ganong experiment and deterministic 31.5 s document-load fixture confirmed that policy prematurely cancelled valid loading. The final code shares one 90 s budget from opening through first paint, with a 30 s soft state during loading or rendering; retries do not restart it. Ganong then opened at 60575 ms and Advanced Trauma at 44379 ms with one stream load, no consent and no full-buffer fetch. The final Dorland budget is under validation; earlier 25 s failures also occurred on untouched production. Oversized safety remains enforced. Pending preflight cancellation now settles immediately, superseded load cleanup cannot cancel the new task, and full-buffer cancellation aborts the underlying fetch. No Worker/OOM evidence makes Cloudflare or browser memory causal. Provider category and whole-book decoder/structural compatibility remain INCONCLUSIVE. See `PDF_READER_FAILURE_MATRIX_039D.md`, its sanitized JSON evidence, and `PDF_READER_039_SECURITY_AND_ISSUE86.md`.
+
+Impact: no production database migration, database write, RLS change, auth change, customer-data mutation, secret/environment change, hosting change, framework migration or PDF.js upgrade. Existing R2 warming/offline storage remains storage, not virtual memory. Isolated SQL regression passes 30/30 assertions and cleanup/rollback checks. PDF.js 5.6.205 falls within CVE-2026-16633's affected range; the existing restrictive live CSP provides the upstream-documented mitigation. No unsafe-eval, wasm-unsafe-eval or remote runtime scripts were enabled. Development dependency audit findings are recorded for a controlled follow-up.
+
+Deployment procedure: verify final PR head and unchanged main baseline; require every QA gate and benchmark PASS; consolidate through PR #89 with expected-head protection; verify resulting main tree equals the approved combined candidate; let the existing GitHub CI/CD run exact-main QA and dry-run before its dependent Cloudflare deployment job. Record merge SHA, workflow, deployed version and live URL. Perform authenticated mobile/desktop PDF and ecosystem smoke without mutating customer data, then observe exceptions, source/token exposure and unintended full-buffer recovery. If deployment/runtime fails, restore the recorded baseline through the existing pipeline rather than issue uncontrolled hotfixes. No Cloudflare environment variables or secrets are changed manually.
+
+Live URL: `https://acms-companion-neon-preview.acmsreports.workers.dev/`. The release is incomplete until actual deployment and post-deploy smoke evidence is recorded.
+
+Entries below are historical and have not been overwritten.
+
+---
+
 # ARBOR VITAE STATE: COVER PDF 037
 
 Date: 2026-10-04. Baseline main: 24bfd153896c7af7fd2721997025e6495c0963b1.

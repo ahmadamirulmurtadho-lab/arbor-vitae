@@ -1,0 +1,15 @@
+{
+  "baseline": "d701c4deded8ae08deb7f543d13b43d03d4cc9a6",
+  "overlay": false,
+  "title": "Kamus Dorland",
+  "observedAfterMs": 133739,
+  "classification": "VERIFIED_CURRENT_FAILURE",
+  "runtime": {
+    "sourceMode": "library-loading",
+    "pdfLoaded": false,
+    "libraryOpening": false,
+    "firstPageVisible": false
+  },
+  "cause": "INCONCLUSIVE",
+  "observation": "Baseline also ends without first page; candidate did not introduce this observed inability to open. No OOM/Cloudflare causal claim."
+}
