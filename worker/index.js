@@ -17,7 +17,7 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
-import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
+import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, fetchLibraryFirstPageThumbnail, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
 import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover } from "./learning-library-cover.js";
@@ -2062,6 +2062,10 @@ async function handleEncephalonCoverPreview(request,env,previewId=null){
     if(record.expires<=Date.now()){await env.ACMS_USER_ASSETS.delete(key);return fail('LIBRARY_PREVIEW_EXPIRED','Preview sudah kedaluwarsa. Coba lagi.',404);}
     if(request.method==='DELETE'){await env.ACMS_USER_ASSETS.delete(key);return json({ok:true});}
     if(!['HEAD','GET'].includes(request.method))return fail('METHOD_NOT_ALLOWED','Metode tidak tersedia.',405);
+    if(request.method==='GET'&&new URL(request.url).searchParams.get('thumbnail')==='1'){
+      const thumbnail=await fetchLibraryFirstPageThumbnail(record.source);
+      return new Response(thumbnail.bytes,{status:200,headers:{'Content-Type':thumbnail.contentType,'Content-Length':String(thumbnail.bytes.byteLength),'Cache-Control':'private, no-store, max-age=0','Vary':'Authorization','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}});
+    }
     if(request.method==='GET'){
       const match=(request.headers.get('Range')||'').match(/^bytes=(\d+)-(\d+)$/),start=Number(match?.[1]),end=Number(match?.[2]);
       if(!match||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>=record.source.total_bytes||end-start+1>16*1024*1024)return fail('LIBRARY_RANGE_INVALID','Gunakan byte range yang dibatasi.',416);

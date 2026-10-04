@@ -129,6 +129,7 @@ jobs:
           node tests/ENCEPHALON_ADD_BOOK_FAILURE_runtime.mjs
           node tests/ENCEPHALON_COVER_runtime.mjs
           node tests/ENCEPHALON_AUTO_COVER_RETRY_033_runtime.mjs
+          node tests/ENCEPHALON_COVER_THUMBNAIL_038_runtime.mjs
           node tests/ENCEPHALON_COVER_PICKER_037_routes.mjs
           node tests/ENCEPHALON_COVER_PICKER_037_bridge.mjs
           node tests/ENCEPHALON_READER_contract.mjs

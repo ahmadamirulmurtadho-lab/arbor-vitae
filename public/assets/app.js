@@ -3434,7 +3434,14 @@
     const prepared=await preparing;
     const id=prepared.preview_id,path='/api/learning/library/cover-preview/'+id;
     if(signal?.aborted||state.user?.id!==actor){if(state.user?.id===actor)void accessControlRequest(path,{method:'DELETE'}).catch(()=>{});throw Error('COVER_PAUSED');}
-    return {id,info:async()=>({totalBytes:prepared.totalBytes}),range:async(_id,{start,end,signal:rangeSignal})=>state.api.withSessionRetry(async(session)=>{
+    return {id,info:async()=>({totalBytes:prepared.totalBytes}),thumbnail:async({signal:thumbnailSignal}={})=>state.api.withSessionRetry(async(session)=>{
+      verifySession();
+      const response=await fetch(path+'?thumbnail=1',{headers:{Authorization:`Bearer ${session.access_token}`,Accept:'image/webp,image/png,image/jpeg'},credentials:'same-origin',cache:'no-store',signal:thumbnailSignal});
+      if(response.status===404)return null;
+      const type=String(response.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase(),size=Number(response.headers.get('Content-Length')||0)||0;
+      if(!response.ok||!['image/webp','image/png','image/jpeg'].includes(type)||size>2*1024*1024){try{await response.body?.cancel?.();}catch{}return null;}
+      const blob=await response.blob();return blob.size>0&&blob.size<=2*1024*1024?blob:null;
+    }),range:async(_id,{start,end,signal:rangeSignal})=>state.api.withSessionRetry(async(session)=>{
       verifySession();
       const response=await fetch(path,{headers:{Authorization:`Bearer ${session.access_token}`,Range:`bytes=${start}-${end}`},credentials:'same-origin',cache:'no-store',signal:rangeSignal});
       const match=String(response.headers.get('Content-Range')||'').match(/^bytes\s+(\d+)-(\d+)\/(\d+)$/i);
