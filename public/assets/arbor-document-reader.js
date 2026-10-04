@@ -172,8 +172,8 @@ function startLibraryFailureMatrix(){
     result:"pending",
     failureClass:"",
     totalBytes:0,
-    rangeAttempts:0,
-    rangeRetries:0,
+    streamAttempts:0,
+    streamRetries:0,
     fullBufferEligible:null,
     fullBufferConsentShown:false,
     fullBufferAttempted:false,
@@ -192,7 +192,7 @@ function noteLibraryFailureMatrixMark(name){
 function updateLibraryFailureMatrix(patch={}){
   if(!libraryFailureMatrix||libraryFailureMatrix.result!=="pending"||!patch||typeof patch!=="object")return;
   if(Number.isSafeInteger(Number(patch.totalBytes))&&Number(patch.totalBytes)>0)libraryFailureMatrix.totalBytes=Number(patch.totalBytes);
-  for(const key of ["rangeAttempts","rangeRetries"]){
+  for(const key of ["streamAttempts","streamRetries"]){
     if(Number.isSafeInteger(Number(patch[key]))&&Number(patch[key])>=0)libraryFailureMatrix[key]=Number(patch[key]);
   }
   for(const key of ["fullBufferEligible","fullBufferConsentShown","fullBufferAttempted"]){
@@ -235,8 +235,8 @@ function libraryFailureMatrixSnapshot(){
     failureClass:libraryFailureMatrix.failureClass,
     elapsedMs:elapsed,
     totalBytes:Number(libraryFailureMatrix.totalBytes)||0,
-    rangeAttempts:Number(libraryFailureMatrix.rangeAttempts)||0,
-    rangeRetries:Number(libraryFailureMatrix.rangeRetries)||0,
+    streamAttempts:Number(libraryFailureMatrix.streamAttempts)||0,
+    streamRetries:Number(libraryFailureMatrix.streamRetries)||0,
     fullBufferEligible:libraryFailureMatrix.fullBufferEligible,
     fullBufferConsentShown:Boolean(libraryFailureMatrix.fullBufferConsentShown),
     fullBufferAttempted:Boolean(libraryFailureMatrix.fullBufferAttempted),
@@ -1733,7 +1733,7 @@ async function openLibraryBook(bookId,metadata={}){
         }finally{clearTimeout(timer);}
       });
       for(let attempt=1;attempt<=2&&!loaded;attempt++){
-        updateLibraryFailureMatrix({rangeAttempts:attempt,rangeRetries:Math.max(0,attempt-1)});
+        updateLibraryFailureMatrix({streamAttempts:attempt,streamRetries:Math.max(0,attempt-1)});
         try{
           if(attempt>1){
             status("Streaming buku terputus. Mencoba menyambungkan ulang sekali…","working");
