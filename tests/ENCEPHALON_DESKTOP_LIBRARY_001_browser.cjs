@@ -148,6 +148,8 @@ const records=[];
       assert.equal(await page.locator('#learningEncephalonSearchInput').inputValue(),'Anatomi');assert.equal(await page.locator('#learningEncephalonSort').inputValue(),'za');assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<3);pass('back restores query sort and scroll');
       const card=page.locator('.library-book-card').first();await card.locator('summary').click();await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.library-offline-status')?.textContent==='✓ Offline');
       const priorRequests=contentRequests;await card.locator('.encephalon-library-book').click();await page.waitForFunction(()=>window.ArborDocumentReader.getState().sourceMode==='library-offline');assert.equal(contentRequests,priorRequests);pass('OPFS local-first opens without a network probe');
+      const offlineBytes=await page.evaluate(()=>({diagnostic:window.ArborDocumentReader.getState().libraryDiagnostic.totalBytes,matrix:window.ArborDocumentReader.getFailureMatrixSnapshot().totalBytes}));
+      assert.equal(offlineBytes.diagnostic,pdf.length);assert.equal(offlineBytes.matrix,pdf.length);pass('offline diagnostics retain the verified local file size');
       await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('#learningDocumentReader').classList.contains('hidden'));pass('Escape closes Reader');
       await page.screenshot({path:path.join(out,`library-catalog-${width}.png`),fullPage:true});
       await page.locator('#learningEncephalonSearchInput').fill('');await page.locator('#learningEncephalonSort').selectOption('az');

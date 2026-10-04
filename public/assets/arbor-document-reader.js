@@ -1764,9 +1764,12 @@ async function openLibraryBook(bookId,metadata={}){
       if(local?.task){
         libraryLoadTask=local.task;
         loaded=await bounded(local.task.promise,30000,"LIBRARY_OFFLINE_PARSE_TIMEOUT");
-        noteLibraryFailureMatrixMark("documentParseReady");
         if(libraryLoadTask===local.task)libraryLoadTask=null;
         if(serial!==renderSerial){await loaded?.destroy?.().catch(()=>{});return false;}
+        libraryContentBytes=Number(local.totalBytes||saved.totalBytes||0)||0;
+        updateLibraryDiagnosticTotalBytes(libraryContentBytes);
+        updateLibraryFailureMatrix({totalBytes:libraryContentBytes});
+        noteLibraryFailureMatrixMark("documentParseReady");
         pdfDoc=loaded;
         sourceMode="library-offline";
         libraryContentBytes=Number(local.totalBytes||saved.totalBytes||0)||0;
