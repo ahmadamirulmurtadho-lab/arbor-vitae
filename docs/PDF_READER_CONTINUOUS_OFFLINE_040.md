@@ -4,11 +4,11 @@
 
 - Branch: `feature/pdf-reader-continuous-offline-040`.
 - PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/91 (Draft).
-- Current candidate: the GitHub PR head; this first commit contains the plan only.
-- Last completed milestone: 040A `a704181`, 040B `84510c4`; 040C stage-aware recovery and regression reconciliation locally tested, candidate CI next.
-- Tests: `PDF_CONTINUOUS_OFFLINE_040_baseline.cjs` PASS (baseline behavior assertions). Sanitized evidence: `docs/PDF_READER_040_BASELINE_REPRODUCTION.json`. Reader 039 results below are inherited release evidence, not new 040 tests.
-- Active blocker: none at this checkpoint. Merge/deploy prohibited until all new and existing gates pass.
-- Next exact action: fetch PR #91 exact-head workflow runs; require combined CI, Document Reader and ARCH-LB05 green. During CI, extend deterministic mobile-touch/rapid-scroll/storage-contention coverage and prepare authenticated candidate QA using public JS/CSS overlay only; no credentials or private PDF contents exported. Do not merge until all required runtime/gates pass.
+- Current candidate: GitHub PR head; last pushed/tested code before this checkpoint is `59ca42edd616fac2a6ea895bcbb6e04981608954`. Resolve the current exact SHA from PR #91 before running release gates.
+- Last completed milestone: 040A `a704181`, 040B `84510c4`, 040C `59ca42e`; extended native-touch, rapid-scroll, cross-book download contention and mid-download quota tests now PASS locally.
+- Tests: baseline reproductions, extended 040 browser suites, complete local core regression PASS. Document Reader #263 and ARCH-LB05 #14 PASS on `59ca42e`; combined CI #438 failed at a stale HTML cache-version assertion, corrected in this checkpoint. New exact-head combined CI remains required.
+- Active blocker: required combined CI, 20 render-race iterations and authenticated candidate QA not yet green/completed. Merge/deploy prohibited until all gates pass.
+- Next exact action: fetch exact-head workflow runs after this push; require combined CI, Document Reader and ARCH-LB05 green. Prepare authenticated candidate QA with intercepted public Reader JS/CSS/offline assets only, then test Abbas/control/text-layer at mobile 360/390 and desktop after candidate CI PASS. Never export credentials, private source locators or PDF contents. Disable interception before production verification.
 
 ## Verified baseline and rollback
 
@@ -57,9 +57,9 @@ Do not commit/log tokens, auth headers, private locators, Drive/R2 identifiers, 
 
 ## Gate ledger
 
-040 baseline reproduction / continuous desktop / mobile 360 / mobile 390 / virtualization / zoom / search / first-paint resize / pre-first-page offline / OPFS lifecycle / stage-aware UX / privacy: **NOT RUN**.
+040 baseline reproduction / continuous desktop / mobile 360 / mobile 390 / native touch / rapid-scroll cancellation / virtualization / zoom / pre-first-page offline / OPFS lifecycle / stage-aware UX / privacy: **PASS locally** (synthetic fixtures). Native text/search remains PASS in the Document Reader benchmark. One real-duration forced-resize iteration PASS locally; twenty iterations remain required on the combined candidate CI.
 
-039A/B/C/D / UX-PDF-055 / JPX / offline Reader / desktop library / first-render performance / cover / Companion / SQL / Admin fee / syntax / secret and oversized guards / Wrangler dry-run / Document Reader benchmark / ARCH-LB05 sparse 100/350/700 MiB and 1 GiB: **NOT RUN for 040**.
+Local PASS: UX-PDF-055, JPX, offline Reader, desktop library, first-render performance, full core (including Admin fee harness). Exact-head GitHub PASS on `59ca42e`: Document Reader benchmark #263, ARCH-LB05 #14 including sparse 100/350/700 MiB and 1 GiB. CI #438 syntax/secret/oversized/runtime setup PASS, core FAIL at stale asset contract; downstream gates did not run. All remaining combined CI gates must pass on the corrected head; no earlier pass substitutes for them.
 
 Candidate authenticated Abbas/control/text-book: **UNTESTED for 040**. Ganong and Dorland: **UNTESTED for 040**, Dorland optional. Deployment and new production smoke: **NOT RUN**.
 
@@ -84,3 +84,17 @@ Virtualization refinement: include all intersecting page shells plus bounded nei
 Cache-busting query `continuous=040` added to Reader JS/CSS and offline store in HTML, so previously cached 039 assets do not mix with 040. No PDF.js runtime upgrade or CSP change. CI now explicitly runs the three 040 browser gates; ARCH-LB05 is triggered by Reader/store changes. Full exact-head CI, twenty race iterations, extended touch/contention coverage, authenticated candidate and production QA are still pending.
 
 Release status: **CANDIDATE ONLY / NOT READY FOR PRODUCTION**.
+
+## Extended measurement and CI reconciliation checkpoint
+
+CI #438 ([run 37253133903](https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/actions/runs/37253133903)) failed because the Reader source contract expected `library=009`, while shipped HTML now has `library=010&continuous=040`. The contract now asserts the exact shipped version. The same outdated `library=009` production-smoke assertion was found before deployment and updated, with a new harness checking every Reader/offline HTML cache version against both the smoke assertion and fetched asset. No assertion was removed; no runtime failure was hidden.
+
+Benchmarks on `59ca42e`: Document Reader #263 [run 37253133894](https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/actions/runs/37253133894) PASS; ARCH-LB05 #14 [run 37253133893](https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/actions/runs/37253133893) PASS.
+
+Extended continuous-scroll evidence: `docs/PDF_READER_040_SCROLL_EXTENDED_SYNTHETIC.json`. Real CDP touch gestures scroll natively at 360/390. A visible page deliberately renders for 700 ms; a jump changes the viewport immediately (10/12/10 ms at 360/390/1280), before paint completes (711/722/717 ms). Rapid second jump cancels stale renders (2/2/1). Three or four canvases remain active, distant page canvas absent, raster counters 5.4–6.3 MiB below unchanged 48/96 MiB ceilings. Frame p95 approximately 16.7–16.8 ms in this headless synthetic run; this is not a physical-device or real-book FPS guarantee.
+
+Extended OPFS evidence: `docs/PDF_READER_040_OPFS_EXTENDED_SYNTHETIC.json`. One offline Range request active across two books; cancellation removes a queued download without waiting for another held request. Quota exhaustion during a 48 MiB save retains 32 MiB durably and resumes the final 16 MiB after quota is restored. Initial quota failure commits zero bytes. Transport interruption, nonpersistent-storage copy, close-independent download, explicit cancellation cleanup and completed 64 KiB initial local range open all PASS. No whole-file fetch or ArrayBuffer.
+
+Additional runtime changes in this checkpoint: background pre-render is suppressed while the retained failed opening document has no painted first page; actual QuotaExceededError is mapped to storage-insufficient feedback. Tests now use bounded polling that awaits asynchronous OPFS status, so a pending Promise cannot falsely satisfy the state assertion. Full local core regression and stage-aware browser test rerun PASS.
+
+Next exact gate: fetch workflow runs for the new PR head, inspect any failed assertion rather than retrying blindly, wait for all required gates, then perform authenticated candidate QA. Main still `b5b178f52051874f715e88323253d56f14659253`; no 040 merge or deploy has occurred.

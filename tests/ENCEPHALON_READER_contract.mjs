@@ -8,7 +8,7 @@ const html=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
 const readerCss=readFileSync(new URL("../public/assets/arbor-document-reader.css",import.meta.url),"utf8");
 const id="11111111-1111-4111-8111-111111111111";
 assert.match(reader,/const VERSION="arbor-document-reader-033";/);
-assert.match(html,/arbor-document-reader\.js\?v=document-reader-035&amp;library=009/);
+assert.match(html,/arbor-document-reader\.js\?v=document-reader-035&amp;library=010&amp;continuous=040/);
 
 assert.match(app,/ArborDocumentReader\?\.openLibraryBook\(bookId,book\|\|\{\}\)/);
 assert.match(reader,/openLibraryBook,/);

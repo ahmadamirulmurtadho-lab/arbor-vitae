@@ -1348,7 +1348,7 @@ function scheduleInitialPagePreRender(currentPage){
   clearTimeout(pagePreRenderTimer);pagePreRenderTimer=0;
   pagePreRenderTask?.cancel?.();pagePreRenderTask=null;
   const doc=pdfDoc;
-  if(!doc||offlineDownloadActive&&!continuousMode())return;
+  if(!doc||libraryShell&&!libraryFirstPageVisible||offlineDownloadActive&&!continuousMode())return;
   if(continuousMode()){
     const viewportTargets=continuousWindow();
     continuousWanted=new Set(viewportTargets[0]===Number(currentPage)?viewportTargets:[Number(currentPage),Number(currentPage)-1,Number(currentPage)+1].filter(n=>n>=1&&n<=doc.numPages));

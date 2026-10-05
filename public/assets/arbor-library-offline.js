@@ -234,6 +234,7 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
       }
       return notifyProgress(id,onProgress,manifest,offset);
     }catch(error){
+      if(error?.name==="QuotaExceededError")error=Object.assign(Error("OFFLINE_STORAGE_INSUFFICIENT"),{code:"OFFLINE_STORAGE_INSUFFICIENT"});
       if(task.mode==="paused"||error?.name==="AbortError"&&task.mode==="paused"){
         const size=await committedFileSize(id);
         manifest=writeManifest(id,{total_bytes:total,downloaded_bytes:Math.min(offset,size),completed:false,state:"paused",persistent,last_error:""});

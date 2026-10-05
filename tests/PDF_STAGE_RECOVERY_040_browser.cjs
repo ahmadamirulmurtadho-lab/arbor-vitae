@@ -35,7 +35,10 @@ const {server,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_039A_browser.
 
     await page.evaluate(id=>{ACMS_APP_BRIDGE.requestLearningLibraryDocument=async()=>{throw Object.assign(Error('synthetic range failure'),{code:'SYNTHETIC_RANGE_FAILURE'});};void ArborDocumentReader.openLibraryBook(id);},BOOK_ID);
     await page.locator('#learningDocumentRecoveryConsent').waitFor({state:'visible'});
-    assert.equal(await page.locator('#learningDocumentRecoveryOffline').isVisible(),true);assert.equal(await page.locator('#learningDocumentRecoveryRetry').textContent(),'');
+    assert.equal(await page.locator('#learningDocumentRecoveryOffline').isVisible(),true);
+    assert.equal(await page.locator('#learningDocumentRecoveryRetry').isVisible(),true);
+    assert.equal(await page.locator('#learningDocumentRecoveryRetry').isEnabled(),true);
+    assert.equal(await page.locator('#learningDocumentRecoveryBack').isVisible(),true);
     assert.equal(await page.locator('#learningDocumentRecoveryFull').isVisible(),false);
     await page.locator('#learningDocumentRecoveryOffline').click();await page.waitForFunction(()=>__offlineStarts===2);
     assert.equal(await page.evaluate(()=>__fullFetch),0);
