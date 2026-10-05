@@ -1,0 +1,70 @@
+{
+  "work_code": "REL-PDF-040-01C",
+  "date": "2026-10-05",
+  "evidence_class": "sanitized_candidate_runtime_and_exact_head_ci",
+  "runtime_code_candidate_sha": "87a1ba83c9b108c739503a72d79558820cad0dab",
+  "production_main_baseline_sha": "b5b178f52051874f715e88323253d56f14659253",
+  "overall_status": "PARTIAL_PASS_RELEASE_HOLD",
+  "automated_exact_head": {
+    "combined_ci_442": "PASS",
+    "document_reader_267": "PASS",
+    "arch_lb05_18": "PASS",
+    "production_dry_run": "PASS",
+    "deployment_job": "SKIPPED_DRAFT_PR"
+  },
+  "authenticated_candidate_runtime": {
+    "large_book_case": {
+      "first_page_visible_ms_approx": 37000,
+      "total_bytes": 123789473,
+      "offline_save_started_before_first_paint": true,
+      "first_durable_chunk_bytes": 16777216,
+      "pause_success": true,
+      "full_buffer_option_visible": false,
+      "pages_painted": [
+        1,
+        2,
+        3,
+        38
+      ],
+      "responsive_layout_widths_px": [
+        360,
+        390
+      ],
+      "desktop_layout": "PASS",
+      "active_canvas_bounded": true,
+      "zoom_anchor_preserved": true,
+      "physical_device_touch": "UNVERIFIED"
+    },
+    "authenticated_small_control_full_offline_cycle": "PARTIAL_NOT_RECORDED",
+    "large_book_partial_cleanup_after_runtime_test": "UNVERIFIED"
+  },
+  "deterministic_browser_evidence": {
+    "real_opfs_prepaint_pause_resume_complete_reopen": "PASS",
+    "interrupted_partial_resume": "PASS",
+    "cancel_cleanup": "PASS",
+    "quota_initial_and_mid_download": "PASS",
+    "cross_book_range_concurrency_bound": "PASS",
+    "session_owner_isolation": "PASS",
+    "continuous_scroll_360_390_1280": "PASS",
+    "native_text_search_highlight": "PASS",
+    "stage_recovery_no_forced_full_fetch": "PASS",
+    "render_race_20_iterations": "PASS",
+    "real_duration_90s_hung_render": "PASS",
+    "jpx_strict_csp": "PASS"
+  },
+  "privacy": {
+    "credentials": "NOT_RECORDED",
+    "auth_tokens": "NOT_RECORDED",
+    "private_source_locators": "NOT_RECORDED",
+    "pdf_content_or_text": "NOT_RECORDED",
+    "private_screenshots": "NOT_RECORDED",
+    "book_or_user_identifiers": "NOT_RECORDED"
+  },
+  "release_blockers": [
+    "Authenticated small/control-book full OPFS complete-reopen lifecycle is not yet recorded as real-session evidence.",
+    "Large-book partial-download cleanup after the authenticated runtime session is not yet recorded.",
+    "Physical-device touch remains unverified; synthetic Chromium touch passed but is not a physical-device claim.",
+    "Documentation-only canonicalization commits change PR head, so REL-PDF-040-01D must re-run exact-head release gates before merge."
+  ],
+  "release_status": "CANDIDATE_ONLY_NOT_READY_FOR_PRODUCTION"
+}
