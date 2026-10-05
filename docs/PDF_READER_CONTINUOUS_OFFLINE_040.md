@@ -1,14 +1,21 @@
 # Canonical PDF Reader 040: continuous scroll and offline recovery
 
-## Continuation checkpoint
+## Continuation checkpoint — REL-PDF-040-01C Evidence Canonicalization
 
 - Branch: `feature/pdf-reader-continuous-offline-040`.
 - PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/91 (Draft).
-- Current candidate: GitHub PR head; last pushed/tested code before this checkpoint is `59ca42edd616fac2a6ea895bcbb6e04981608954`. Resolve the current exact SHA from PR #91 before running release gates.
-- Last completed milestone: 040A `a704181`, 040B `84510c4`, 040C `59ca42e`, native-position correction `898f806`; extended native-touch, rapid-scroll, cross-book contention, quota and session-owner isolation PASS locally.
-- Tests: baseline reproductions, extended 040 browser suites, complete local core regression PASS. Document Reader #263 and ARCH-LB05 #14 PASS on `59ca42e`; combined CI #438 failed at a stale HTML cache-version assertion, corrected in this checkpoint. New exact-head combined CI remains required.
-- Active blocker: required combined CI, 20 render-race iterations and authenticated candidate QA not yet green/completed. Merge/deploy prohibited until all gates pass.
-- Next exact action: fetch exact-head workflow runs after this push; require combined CI, Document Reader and ARCH-LB05 green. Prepare authenticated candidate QA with intercepted public Reader JS/CSS/offline assets only, then test Abbas/control/text-layer at mobile 360/390 and desktop after candidate CI PASS. Never export credentials, private source locators or PDF contents. Disable interception before production verification.
+- Runtime code candidate verified before documentation-only canonicalization: `87a1ba83c9b108c739503a72d79558820cad0dab`.
+- Production/main baseline and immediate rollback: `b5b178f52051874f715e88323253d56f14659253`.
+- Exact runtime-code candidate gates PASS: combined Arbor Vitae CI/CD #442, Document Reader #267 and ARCH-LB05 #18. Combined CI includes 040/039/055/JPX, twenty real 31.5 s render-race iterations, real-duration 90 s hung-render coverage, core/SQL/Companion/library/cover/Admin and Wrangler production dry-run. Draft-PR production deployment was correctly skipped.
+- Authenticated candidate large-book runtime is PARTIAL PASS: first page became visible in approximately 37 s; offline saving began before first paint and committed one 16 MiB chunk before pause; the >100 MiB file did not expose whole-file RAM recovery; native continuous scrolling painted pages 1, 2, 3 and 38 on desktop and responsive 360/390 layouts; active canvas remained bounded and zoom anchor was preserved.
+- Physical-device touch remains **UNVERIFIED**. Synthetic Chromium/CDP touch is PASS but is not represented as physical-device evidence.
+- Authenticated small/control-book full OPFS complete/reopen lifecycle remains **PARTIAL / NOT RECORDED as real-session evidence** even though the exact-head real-browser OPFS fixture passes pre-paint save, pause/resume, complete, local-range reopen, interrupted resume, quota handling, cleanup and owner isolation.
+- Final cleanup of the authenticated large-book partial copy is **UNVERIFIED** in the retained runtime evidence.
+- Sanitized structured evidence: `docs/PDF_READER_040_AUTHENTICATED_CANDIDATE_QA.json`. It records no credentials, auth tokens, private source locators, PDF content/text, private screenshots, book IDs or user IDs.
+- Release status remains **CANDIDATE ONLY / NOT READY FOR PRODUCTION**. No Reader 040 merge or production deployment has occurred.
+- Because this canonicalization adds documentation-only commits, the PR head after this checkpoint is not the runtime-code SHA above. `REL-PDF-040-01D` must resolve the new exact PR head and re-run all required final-head release gates before any merge.
+
+Next exact action: `REL-PDF-040-01D — Final Candidate Gate`. Resolve PR #91 exact head after these documentation commits, verify main has not moved incompatibly, run/require combined CI + Document Reader + ARCH-LB05 on that exact head, and keep merge/deploy blocked on any failed gate. Do not rewrite Reader code merely to close evidence gaps.
 
 ## Verified baseline and rollback
 
