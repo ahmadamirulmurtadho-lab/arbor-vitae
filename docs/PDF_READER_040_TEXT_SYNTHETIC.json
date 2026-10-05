@@ -1,0 +1,21 @@
+{
+  "fixture": "generated three-page native-text PDF; real pinned PDF.js",
+  "before": {"neighborPage": 1, "textLayerRetained": false, "result": "CONFIRMED"},
+  "after": {
+    "result": "PASS",
+    "activePage": 2,
+    "textLayers": [
+      {"page": 1, "spans": 5, "uniqueBoxes": 5},
+      {"page": 2, "spans": 2, "uniqueBoxes": 2},
+      {"page": 3, "spans": 2, "uniqueBoxes": 2}
+    ],
+    "searchHighlight": true,
+    "zoom": true,
+    "horizontalMode": true,
+    "ocrFixture": true,
+    "activeCanvasCount": 3,
+    "rasterBytes": 5593056,
+    "rasterLimit": 100663296
+  },
+  "privatePdfContentsExported": false
+}

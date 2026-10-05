@@ -1,0 +1,93 @@
+{
+  "fixture": "synthetic 60-page PDF.js contract",
+  "profiles": [
+    {
+      "width": 360,
+      "activePage": 55,
+      "activeCanvasCount": 4,
+      "rasterBytes": 6124640,
+      "limit": 50331648,
+      "cachePages": [
+        54,
+        55,
+        56,
+        57
+      ],
+      "wanted": [
+        54,
+        55,
+        56,
+        57
+      ],
+      "offscreenCanvas": false,
+      "nativeTouchScrolled": true,
+      "slowVisibleInputMs": 36,
+      "paintScrollRewindPx": 0,
+      "slowVisiblePaintMs": 817,
+      "staleCancelled": 2,
+      "placeholderMovedBeforePaint": true,
+      "frameSamples": 77,
+      "frameP95Ms": 16.700000000000045,
+      "maxFrameMs": 16.799999999999955,
+      "zoomAnchorError": 0.0008714596949890296,
+      "nativeWheelPrevented": false
+    },
+    {
+      "width": 390,
+      "activePage": 55,
+      "activeCanvasCount": 3,
+      "rasterBytes": 5428512,
+      "limit": 50331648,
+      "cachePages": [
+        54,
+        55,
+        56
+      ],
+      "wanted": [
+        54,
+        55,
+        56
+      ],
+      "offscreenCanvas": false,
+      "nativeTouchScrolled": true,
+      "slowVisibleInputMs": 36,
+      "paintScrollRewindPx": 0,
+      "slowVisiblePaintMs": 820,
+      "staleCancelled": 1,
+      "placeholderMovedBeforePaint": true,
+      "frameSamples": 76,
+      "frameP95Ms": 16.700000000000045,
+      "maxFrameMs": 16.799999999999955,
+      "zoomAnchorError": 0.0008103638971932448,
+      "nativeWheelPrevented": false
+    },
+    {
+      "width": 1280,
+      "activePage": 55,
+      "activeCanvasCount": 3,
+      "rasterBytes": 6223392,
+      "limit": 100663296,
+      "cachePages": [
+        54,
+        55,
+        56
+      ],
+      "wanted": [
+        54,
+        55,
+        56
+      ],
+      "offscreenCanvas": false,
+      "slowVisibleInputMs": 37,
+      "paintScrollRewindPx": 0,
+      "slowVisiblePaintMs": 811,
+      "staleCancelled": 1,
+      "placeholderMovedBeforePaint": true,
+      "frameSamples": 79,
+      "frameP95Ms": 16.799999999999955,
+      "maxFrameMs": 33.299999999999955,
+      "zoomAnchorError": 0.00032484904073981635,
+      "nativeWheelPrevented": false
+    }
+  ]
+}

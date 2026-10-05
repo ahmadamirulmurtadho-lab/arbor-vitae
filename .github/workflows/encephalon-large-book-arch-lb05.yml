@@ -3,6 +3,9 @@ name: Encephalon ARCH-LB05 Large Book Benchmark
 on:
   pull_request:
     paths:
+      - "public/assets/arbor-document-reader.js"
+      - "public/assets/arbor-document-reader.css"
+      - "public/assets/arbor-library-offline.js"
       - "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB05_browser_benchmark.cjs"
       - "docs/ARCH_LB05_REAL_LARGE_BOOK_BENCHMARK.md"
       - "scripts/prepare-pdfjs-runtime.mjs"

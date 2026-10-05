@@ -29,6 +29,16 @@ check("cover picker smoke version matches the shipped HTML", () => {
   assert.ok(smoke.includes(`grep -q '${asset}'`), "smoke checks the actual shipped version");
   assert.ok(smoke.includes(`assets/${asset}`), "smoke fetches the actual shipped version");
 });
+check("Reader and offline smoke versions match the shipped HTML", () => {
+  const html = fs.readFileSync("public/index.html", "utf8");
+  const smoke = workflow.slice(workflow.indexOf("- name: Production smoke test"));
+  for (const pattern of [/arbor-document-reader\.css\?[^"']+/, /arbor-document-reader\.js\?[^"']+/, /arbor-library-offline\.js\?[^"']+/]) {
+    const asset = html.match(pattern)?.[0];
+    assert.ok(asset, "Reader/offline asset remains present");
+    assert.ok(smoke.includes(`grep -q '${asset}'`), "smoke asserts the exact shipped cache version");
+    assert.ok(smoke.includes(`assets/${asset.replaceAll('&amp;', '&')}`), "smoke fetches the exact shipped cache version");
+  }
+});
 check("secret-like tracked files are blocked", () => assert.match(workflow,/Secret-file guard/));
 check("oversized files are blocked", () => {
   assert.match(workflow,/Oversized tracked-file guard/);

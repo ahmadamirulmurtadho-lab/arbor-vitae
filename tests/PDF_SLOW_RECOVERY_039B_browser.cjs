@@ -2,7 +2,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
-const {server,BOOK_ID}=require("./PDF_READER_RELIABILITY_039A_browser.cjs");
+const {server,readerHtml,BOOK_ID}=require("./PDF_READER_RELIABILITY_039A_browser.cjs");
 const out=path.resolve(__dirname,"../qa-local");
 (async()=>{
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -11,6 +11,7 @@ const out=path.resolve(__dirname,"../qa-local");
   const report={status:"FAIL",cases:{}};
   const start=async scenario=>{
     const page=await browser.newPage();
+    await page.route('**/reader-test*',route=>route.fulfill({contentType:'text/html',body:readerHtml().replace('</head>','<link rel="stylesheet" href="/assets/arbor-document-reader.css"></head>').replace('id="learningDocumentStage"','id="learningDocumentStage" class="learning-document-stage"')}));
     if(scenario==="paint-error")await page.addInitScript(()=>{
       const original=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(...args){
@@ -75,7 +76,16 @@ const out=path.resolve(__dirname,"../qa-local");
     assert.equal(result.state.libraryDiagnostic.errorCode,"LIBRARY_FIRST_PAGE_TIMEOUT");
     assert.equal(result.state.libraryFailureMatrix.failureClass,"TIMEOUT_POLICY_FAILURE");
     assert.equal(result.state.firstPageVisible,false);
-    assert.equal(result.state.pdfLoaded,false);
+    // 040 retains the parsed document for an explicit render-only retry.
+    // The opening still fails, and no active canvas or spinner may survive.
+    assert.equal(result.state.pdfLoaded,true);
+    assert.equal(result.state.libraryOpening,false);
+    assert.equal(result.state.continuousPageShells,0);
+    assert.equal(result.state.activeCanvasCount,0);
+    assert.equal(await hung.locator('#learningDocumentCanvas').isVisible(),false);
+    assert.equal(await hung.locator('#learningDocumentCatLoader').isVisible(),false);
+    assert.equal(await hung.locator('#learningDocumentFailureOffline').isVisible(),true);
+    assert.equal(await hung.locator('#learningDocumentRetry').textContent(),'Coba render lagi');
     assert.match(result.code,/result=TIMEOUT/);
     assert.doesNotMatch(result.code,/TEST_TOKEN|Bearer|11111111/);
     report.cases.bounded_hung=result;

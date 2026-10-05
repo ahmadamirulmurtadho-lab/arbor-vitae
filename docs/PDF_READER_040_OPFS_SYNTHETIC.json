@@ -1,0 +1,48 @@
+{
+  "fixture": "synthetic bytes in real browser OPFS; no private PDF",
+  "cases": {
+    "control": {
+      "firstPageVisible": false,
+      "offline": {
+        "supported": true,
+        "state": "downloading",
+        "completed": false,
+        "totalBytes": 20971520,
+        "downloadedBytes": 16777216,
+        "percent": 80,
+        "persistent": false
+      },
+      "requests": 2,
+      "fullFetch": 0,
+      "completedOfflineOpen": true,
+      "initialBytes": 65536
+    },
+    "oversized": {
+      "offline": {
+        "supported": true,
+        "state": "paused",
+        "completed": false,
+        "totalBytes": 125829120,
+        "downloadedBytes": 16777216,
+        "percent": 13.3,
+        "persistent": false
+      },
+      "firstRangeBeforePaint": true,
+      "fullFetch": 0,
+      "cancelCleanup": true,
+      "closeIndependent": true
+    },
+    "interrupted": {
+      "retainedBytes": 16777216,
+      "resumed": true
+    },
+    "insufficientQuota": {
+      "downloadedBytes": 0,
+      "truthfulMessage": true
+    },
+    "bufferGuard": {
+      "fullFetch": 0,
+      "maxBufferBytes": 65536
+    }
+  }
+}

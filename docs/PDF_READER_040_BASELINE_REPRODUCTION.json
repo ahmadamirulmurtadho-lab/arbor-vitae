@@ -1,0 +1,32 @@
+{
+  "baseline": "b5b178f52051874f715e88323253d56f14659253",
+  "classification": "CONFIRMED",
+  "cases": {
+    "vertical": {
+      "before": 1,
+      "prevented": true,
+      "canvases": 1,
+      "after": 2,
+      "behavior": "single-page replacement"
+    },
+    "offlineBeforePaint": {
+      "starts": 0,
+      "firstPageVisible": false,
+      "message": "Penyimpanan offline dimulai setelah halaman pertama siap."
+    },
+    "timeoutRecovery": {
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "page_render",
+        "result": "timeout",
+        "elapsedMs": 1024,
+        "totalBytes": 67108864,
+        "page": 1,
+        "errorCode": "LIBRARY_FIRST_PAGE_TIMEOUT",
+        "errorName": "ERROR"
+      },
+      "offlineAction": false,
+      "retryLabel": ""
+    }
+  }
+}

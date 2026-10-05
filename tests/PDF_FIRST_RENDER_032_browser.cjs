@@ -162,9 +162,9 @@ function sendPdf(req,res,buffer,url){
 }
 
 function readerHtml(){
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/arbor-document-reader.css"><style>
   body{margin:0}.hidden{display:none!important}#learningDocumentReader{display:block}
-  #learningDocumentStage{width:720px;height:820px;overflow:auto;padding:8px}
+  #learningDocumentReader.library-reading-view #learningDocumentStage{width:720px;height:820px;overflow:auto;padding:8px;box-sizing:border-box}
   #learningDocumentCanvas{display:block}.learning-document-page-thumb{display:block}
   </style></head><body>
   <div id="learningDocumentReader" class="hidden" aria-hidden="true">
@@ -188,7 +188,7 @@ function readerHtml(){
     <div id="learningDocumentSearchResult"></div>
     <aside id="learningDocumentSidebar" class="hidden"><div id="learningDocumentOutlineList"></div><div id="learningDocumentPageList"></div></aside>
     <div id="learningDocumentOutlinePanel"></div><div id="learningDocumentPagesPanel"></div>
-    <div id="learningDocumentStage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden></iframe><div id="learningDocumentPlaceholder"></div></div>
+    <div id="learningDocumentStage" class="learning-document-stage"><canvas id="learningDocumentCanvas" hidden></canvas><iframe id="learningDocumentFrame" hidden></iframe><div id="learningDocumentPlaceholder"></div></div>
     <div id="learningDocumentStatus"></div><div id="learningDocumentOfflineProgress"></div>
     <div id="learningDocumentTextPanel" class="hidden"><pre id="learningDocumentTextOutput"></pre></div>
   </div>
@@ -290,13 +290,20 @@ function median(values){
     report.reader.navigation_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
     await readerPage.waitForFunction(()=>{
       const state=window.ArborDocumentReader.getState();
-      return [1,2,3,4,5,6,7,8,9,10].every(page=>state.renderCachePages.includes(page));
-    },{timeout:30000});
+      return [1,2,3].every(page=>state.renderCachePages.includes(page))&&state.viewportPagesWanted.every(page=>state.renderCachePages.includes(page));
+    },null,{timeout:30000}).catch(async error=>{
+      console.error('PDF_FIRST_RENDER_VIEWPORT_TRACE',await readerPage.evaluate(()=>{const s=ArborDocumentReader.getState();return {page:s.pageNumber,cachePages:s.renderCachePages,wanted:s.viewportPagesWanted,canvases:s.activeCanvasCount};}));
+      throw error;
+    });
     report.reader.prefetch_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
-    report.reader.click_to_first_ten_ready_ms=await readerPage.evaluate(()=>Math.round(performance.now()-window.__readerClickAt));
-    assert.deepEqual(report.reader.prefetch_state.renderCachePages,[1,2,3,4,5,6,7,8,9,10]);
-    assert.ok(report.reader.prefetch_state.renderCacheEntries<=10);
-    assert.ok(report.reader.prefetch_state.renderCacheBytes<=report.reader.prefetch_state.renderCacheByteLimit);
+    report.reader.click_to_viewport_neighbors_ready_ms=await readerPage.evaluate(()=>Math.round(performance.now()-window.__readerClickAt));
+    // 040 replaces eager pages 1-10 with intersecting shells and bounded neighbors.
+    // A partially intersecting third page also requires its next neighbor.
+    assert.equal(report.reader.prefetch_state.pageNumber,2);
+    assert.ok(report.reader.prefetch_state.renderCachePages.every(page=>report.reader.prefetch_state.viewportPagesWanted.includes(page)));
+    assert.ok(report.reader.prefetch_state.renderCacheEntries<=7);
+    assert.ok(report.reader.prefetch_state.activeCanvasCount<=report.reader.prefetch_state.viewportPagesWanted.length);
+    assert.ok(report.reader.prefetch_state.rasterBytes<=report.reader.prefetch_state.renderCacheByteLimit);
     await readerPage.evaluate(()=>window.ArborDocumentReader.close());
     await readerPage.waitForFunction(()=>window.ArborDocumentReader.getState().renderCacheEntries===0);
     report.reader.closed_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
