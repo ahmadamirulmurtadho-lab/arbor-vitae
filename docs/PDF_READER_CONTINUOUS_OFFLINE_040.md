@@ -3,12 +3,12 @@
 ## Continuation checkpoint
 
 - Branch: `feature/pdf-reader-continuous-offline-040`.
-- PR: pending creation immediately after this baseline commit is pushed.
+- PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/91 (Draft).
 - Current candidate: the GitHub PR head; this first commit contains the plan only.
-- Last completed milestone: fetched main and verified baseline, clean worktree, new branch.
-- Tests: 040 NOT RUN. Reader 039 results below are inherited release evidence, not new 040 tests.
+- Last completed milestone: baseline plan published as `2cd51ba1572b7dbd7ef98dceb6edb742c62cf67c`; all three pre-change reproductions CONFIRMED in Chromium.
+- Tests: `PDF_CONTINUOUS_OFFLINE_040_baseline.cjs` PASS (baseline behavior assertions). Sanitized evidence: `docs/PDF_READER_040_BASELINE_REPRODUCTION.json`. Reader 039 results below are inherited release evidence, not new 040 tests.
 - Active blocker: none at this checkpoint. Merge/deploy prohibited until all new and existing gates pass.
-- Next exact action: create Draft PR, then add deterministic baseline browser reproductions for vertical page flip, queued offline save, and missing stage-aware recovery. Commit and push those tests/evidence before changing runtime behavior.
+- Next exact action: implement bounded native vertical page shells in `public/assets/arbor-document-reader.js` and CSS, retaining horizontal rendering and first-paint generation guards; add post-change browser assertions before the next milestone push.
 
 ## Verified baseline and rollback
 
@@ -66,5 +66,7 @@ Candidate authenticated Abbas/control/text-book: **UNTESTED for 040**. Ganong an
 ## Changed files and milestones
 
 Baseline milestone: this document only. Runtime unchanged. Push after every stable milestone and update this checkpoint with exact next action, test results and workflow links.
+
+Reproduction milestone: `tests/PDF_CONTINUOUS_OFFLINE_040_baseline.cjs` and `docs/PDF_READER_040_BASELINE_REPRODUCTION.json`. Runtime still unchanged. Native boundary wheel is prevented and page 1 is replaced with page 2 while only one canvas exists. Offline click during a hung first render starts zero downloads and displays the queued message. Accelerated test-only hard deadline produces PAGE_RENDER timeout with no failure offline action. These are synthetic contract fixtures, not a new real-book measurement.
 
 Release status: **CANDIDATE ONLY / NOT READY FOR PRODUCTION**.
