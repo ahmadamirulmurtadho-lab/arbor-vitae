@@ -48,6 +48,9 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
         const box=await stage.boundingBox(),session=await page.context().newCDPSession(page),top=await stage.evaluate(n=>n.scrollTop);
         await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height-40}]});
         for(let i=1;i<=12;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height-40-i*30}]});await page.waitForTimeout(16);}
+        // Finish the pan with a stationary finger so its compositor fling does
+        // not overlap the separate wheel/rapid-scroll cancellation scenario.
+        await page.waitForTimeout(250);
         await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         await page.waitForFunction(previous=>document.getElementById('learningDocumentStage').scrollTop>previous+150,top);
         final.nativeTouchScrolled=true;await page.waitForTimeout(700);
@@ -56,6 +59,7 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===20);
       await page.waitForTimeout(50);
       const fastStart=Date.now();
+      await page.evaluate(()=>{window.__scrollWrites040=[];window.__scrollFrames040=[];const descriptor=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get:descriptor.get,set:function(value){if(this.id==='learningDocumentStage')__scrollWrites040.push({value,at:performance.now(),caller:new Error().stack});return descriptor.set.call(this,value);}});let count=0;const sample=()=>{__scrollFrames040.push(document.getElementById('learningDocumentStage').scrollTop);if(++count<90)requestAnimationFrame(sample);};requestAnimationFrame(sample);});
       await page.evaluate(()=>{document.getElementById('learningDocumentStage').scrollTop=document.querySelector('[data-reader-page="40"]').offsetTop;});
       await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===40);
       const responsiveness=await page.evaluate(()=>({painted:!!document.querySelector('[data-reader-page="40"]').dataset.painted,cancelled:__PDF039CancelCount||0,top:document.getElementById('learningDocumentStage').scrollTop}));
@@ -63,8 +67,13 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       assert.ok(responsiveness.cancelled>0,'rapid scrolling cancels stale render work');
       final.slowVisibleInputMs=Date.now()-fastStart;
       await page.waitForTimeout(100);
+      await page.evaluate(()=>{window.__nativeWheel040=[];document.getElementById('learningDocumentStage').addEventListener('wheel',event=>__nativeWheel040.push({delta:event.deltaY,prevented:event.defaultPrevented}),{passive:true});});
       await stage.hover();await page.mouse.wheel(0,65);
-      await page.waitForFunction(before=>document.getElementById('learningDocumentStage').scrollTop>before+40,responsiveness.top);
+      if(process.env.PDF040_TRACE){await page.waitForTimeout(150);console.log('PDF040_NATIVE_PENDING',await page.evaluate(before=>{const v=document.getElementById('learningDocumentStage'),s=ArborDocumentReader.getState(),shell=document.querySelector('[data-reader-page="40"]'),r=v.getBoundingClientRect();return {before,top:v.scrollTop,active:s.pageNumber,shellTop:shell.offsetTop,shellHeight:shell.offsetHeight,painted:!!shell.dataset.painted,touchAction:getComputedStyle(v).touchAction,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.tagName,hitId:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id,rect:{x:r.x,y:r.y,w:r.width,h:r.height},wheels:__nativeWheel040};},responsiveness.top));}
+      await page.waitForFunction(before=>document.getElementById('learningDocumentStage').scrollTop>before+40,responsiveness.top).catch(async error=>{
+        console.error('PDF040_WHEEL_DELIVERY_TRACE',await page.evaluate(before=>({before,top:document.getElementById('learningDocumentStage').scrollTop,page:ArborDocumentReader.getState().pageNumber,wheels:__nativeWheel040,bodyTop:document.scrollingElement.scrollTop,writes:__scrollWrites040,frames:__scrollFrames040}),responsiveness.top));
+        throw error;
+      });
       const latestNativeTop=await stage.evaluate(n=>n.scrollTop);
       await page.waitForFunction(()=>!!document.querySelector('[data-reader-page="40"]').dataset.painted);
       await page.waitForTimeout(60);
