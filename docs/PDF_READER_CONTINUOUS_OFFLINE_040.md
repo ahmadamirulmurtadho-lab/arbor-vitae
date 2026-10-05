@@ -1,0 +1,70 @@
+# Canonical PDF Reader 040: continuous scroll and offline recovery
+
+## Continuation checkpoint
+
+- Branch: `feature/pdf-reader-continuous-offline-040`.
+- PR: pending creation immediately after this baseline commit is pushed.
+- Current candidate: the GitHub PR head; this first commit contains the plan only.
+- Last completed milestone: fetched main and verified baseline, clean worktree, new branch.
+- Tests: 040 NOT RUN. Reader 039 results below are inherited release evidence, not new 040 tests.
+- Active blocker: none at this checkpoint. Merge/deploy prohibited until all new and existing gates pass.
+- Next exact action: create Draft PR, then add deterministic baseline browser reproductions for vertical page flip, queued offline save, and missing stage-aware recovery. Commit and push those tests/evidence before changing runtime behavior.
+
+## Verified baseline and rollback
+
+Main fetched and GitHub main ref independently verified on 2026-10-05:
+`b5b178f52051874f715e88323253d56f14659253`.
+Production version supplied by Founder: `6548dd41-1555-4d2a-bde6-704827dc68d2`.
+Live: https://acms-companion-neon-preview.acmsreports.workers.dev/.
+Immediate pre-040 rollback candidate: the baseline SHA above, through the existing pipeline.
+Historical rollback retained: `d701c4deded8ae08deb7f543d13b43d03d4cc9a6`.
+
+Reader 039A/B/C/D, UX-PDF-055, same-origin JPX decoder, CI #433 and focused Abbas production smoke previously passed. This package preserves that implementation and does not repeat the old audit.
+
+## Current user evidence
+
+User supplied this privacy-safe diagnosis from another device/session:
+
+```text
+AVPDF039C|reader=ARBOR-DOCUMENT-READER-033|diag=PDF-READER-RELIABILITY-039A|stage=PAGE_RENDER|result=TIMEOUT|elapsed_ms=90006|bytes=123789473|page=1|code=LIBRARY_FIRST_PAGE_TIMEOUT|name=ERROR
+```
+
+Classification: **VERIFIED_CURRENT_FAILURE (user observed), TIMEOUT_POLICY_FAILURE**.
+The document reached page render but did not finish within the 90-second hard budget.
+PDF corruption, Cloudflare causality and browser OOM remain INCONCLUSIVE; there is no causal evidence for them. Earlier Abbas success does not invalidate this later timeout. No timeout increase is planned.
+
+## Implementation plan and acceptance
+
+1. Deterministic baseline reproductions, with sanitized JSON evidence in docs.
+2. 040A: vertically stacked page shells with native scrolling; viewport-driven bounded rendering, cancellation and release. Preserve horizontal mode, active-page toolbar, jump, zoom anchor, text/search, fullscreen, keyboard and close. First page success requires active generation paint. Cache ceilings remain 48 MiB mobile/low-memory and 96 MiB desktop; account for displayed canvases as well as cache.
+3. 040B: reuse chunked OPFS store and PDFDataRangeTransport. Start offline saving once safe content size is known, independently of first-page render. Pause/resume/cancel, resumable failures, quota/persistence feedback and completed offline open remain available. Never assemble the whole file in RAM. Bound network concurrency and measure contention.
+4. 040C: stage-aware retry/offline/back actions. PAGE_RENDER timeout says processing was too slow, without calling the PDF corrupt or promising faster decoding offline. Whole-file RAM recovery remains secondary, explicit-consent only, and absent above the unchanged approximately 100 MiB safety ceiling. Abbas is 123789473 bytes and is ineligible for full-buffer RAM recovery.
+5. Focused synthetic tests at 360/390 px and desktop, scroll responsiveness/cache/network measurements, 20 render-race iterations, and all inherited Reader, ecosystem, dry-run and benchmark gates. No assertion bypass.
+6. Candidate CI and authenticated candidate QA, clean expected-head merge, main CI and existing production pipeline, public assets and authenticated production smoke. Roll back on actual deployment/runtime failure. Finance/Companion manual inspection remains Founder-deferred; automated regressions remain required.
+
+## UI direction and decisions
+
+Design read: a reading surface for Arbor Vitae learners, using the existing Reader visual identity; ENERGY 1 / RHYTHM 1 / MOTION 1. Native content movement is functional scrolling, not a decorative animation.
+Colors and fonts remain the existing product tokens for identity and readability. Vertical spacing separates pages and keeps the document the focal point. Existing toolbar patterns are reused for familiar navigation. Copy uses Indonesian actions and distinguishes device storage from RAM. Antislop applies DURING per repository Founder decision; delivery gate still required.
+
+## Security, data and privacy constraints
+
+PDF.js remains pinned at 5.6.205. The known CVE-2026-16633 affected-version limitation is retained for a separate controlled upgrade; strict CSP remains unchanged. No unsafe-eval, wasm-unsafe-eval or new remote PDF scripts. No database, RLS, Auth, secrets, Cloudflare environment, hosting or framework changes.
+
+OPFS is browser/device storage; rendering still needs bounded RAM for chunks, decoder, canvas and text layer. R2 is object storage. Reader streamAttempts/streamRetries count document-load attempts, not HTTP Range requests.
+
+Do not commit/log tokens, auth headers, private locators, Drive/R2 identifiers, book/user IDs, PDF text/content or private PDF screenshots. Runtime evidence contains only safe timings, bytes, numeric page/canvas/cache counts, storage state, diagnostic stage and result. Preserve historical documentation.
+
+## Gate ledger
+
+040 baseline reproduction / continuous desktop / mobile 360 / mobile 390 / virtualization / zoom / search / first-paint resize / pre-first-page offline / OPFS lifecycle / stage-aware UX / privacy: **NOT RUN**.
+
+039A/B/C/D / UX-PDF-055 / JPX / offline Reader / desktop library / first-render performance / cover / Companion / SQL / Admin fee / syntax / secret and oversized guards / Wrangler dry-run / Document Reader benchmark / ARCH-LB05 sparse 100/350/700 MiB and 1 GiB: **NOT RUN for 040**.
+
+Candidate authenticated Abbas/control/text-book: **UNTESTED for 040**. Ganong and Dorland: **UNTESTED for 040**, Dorland optional. Deployment and new production smoke: **NOT RUN**.
+
+## Changed files and milestones
+
+Baseline milestone: this document only. Runtime unchanged. Push after every stable milestone and update this checkpoint with exact next action, test results and workflow links.
+
+Release status: **CANDIDATE ONLY / NOT READY FOR PRODUCTION**.
