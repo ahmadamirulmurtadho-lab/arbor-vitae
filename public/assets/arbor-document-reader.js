@@ -56,6 +56,7 @@ let downloadUrl="";
 let sourceMode="none";
 let fitMode="auto";
 let flowMode="vertical";
+let nonLibraryFlowMode=null;
 let thumbnailObserver=null;
 let resizeObserver=null;
 let wheelAccumulator=0;
@@ -2644,7 +2645,15 @@ function keyboardHandler(event){
 
 function open(book=null){
   const reader=el("learningDocumentReader");
-  libraryShell=Boolean(book?.id);
+  const nextLibraryShell=Boolean(book?.id);
+  if(nextLibraryShell){
+    if(!libraryShell&&nonLibraryFlowMode===null)nonLibraryFlowMode=flowMode;
+    flowMode="vertical";
+  }else if(libraryShell&&FLOW_MODES.has(nonLibraryFlowMode)){
+    flowMode=nonLibraryFlowMode;
+    nonLibraryFlowMode=null;
+  }
+  libraryShell=nextLibraryShell;
   reader.classList.toggle('library-reading-view',libraryShell);
   el('learningDocumentReaderTitle').textContent=libraryShell?(book.title||'Buku tanpa judul'):'PDF Reader';
   el('learningDocumentReaderSubtitle').textContent=libraryShell?[book.author_text,book.edition].filter(Boolean).join(' · '):'Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.';
@@ -2682,6 +2691,9 @@ function close(){
   shellBackground.forEach(item=>{item.inert=false;});shellBackground=[];
   if(wasLibrary)document.body.style.overflow=shellBodyOverflow;
   libraryShell=false;reader.classList.remove('library-reading-view');
+  if(wasLibrary&&FLOW_MODES.has(nonLibraryFlowMode))flowMode=nonLibraryFlowMode;
+  if(wasLibrary)nonLibraryFlowMode=null;
+  applyPreferenceControls();
   status("Pilih PDF lokal atau masukkan tautan HTTPS.");
   if(wasLibrary)window.dispatchEvent(new CustomEvent('arbor-library-reader-close'));
   else el("learningOpenDocumentReaderButton")?.focus({preventScroll:true});
