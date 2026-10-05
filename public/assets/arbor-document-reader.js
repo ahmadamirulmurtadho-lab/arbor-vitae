@@ -1780,12 +1780,10 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
   const afterPaint=new Promise(resolve=>requestAnimationFrame(()=>{
     if(serial!==renderSerial||pdfDoc!==doc){resolve("stale");return;}
     if(stageAnchor)restoreStageAnchor(stageAnchor);
-    else if(preserveScroll)restoreStagePosition(position);
-    else if(stage&&continuousMode()){
-      const shell=continuousPages[targetPage-1];
-      stage.scrollTop=Math.max(0,shell.offsetTop+(edge==="end"?Math.max(0,shell.offsetHeight-stage.clientHeight):0));
-      stage.scrollLeft=0;
-    }else if(stage){
+    // Native scroll remains live while paint is pending. The requested page
+    // jump already happened before rendering; never rewind subsequent input.
+    else if(!continuousMode()&&preserveScroll)restoreStagePosition(position);
+    else if(stage&&!continuousMode()){
       if(edge==="end"){
         stage.scrollTop=Math.max(0,stage.scrollHeight-stage.clientHeight);
         stage.scrollLeft=Math.max(0,stage.scrollWidth-stage.clientWidth);

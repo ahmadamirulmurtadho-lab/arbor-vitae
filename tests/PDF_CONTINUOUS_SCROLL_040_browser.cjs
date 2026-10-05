@@ -62,7 +62,15 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       assert.equal(responsiveness.painted,false,'native viewport and toolbar must move while the slow page render is pending');
       assert.ok(responsiveness.cancelled>0,'rapid scrolling cancels stale render work');
       final.slowVisibleInputMs=Date.now()-fastStart;
+      await page.waitForTimeout(100);
+      await stage.hover();await page.mouse.wheel(0,65);
+      await page.waitForFunction(before=>document.getElementById('learningDocumentStage').scrollTop>before+40,responsiveness.top);
+      const latestNativeTop=await stage.evaluate(n=>n.scrollTop);
       await page.waitForFunction(()=>!!document.querySelector('[data-reader-page="40"]').dataset.painted);
+      await page.waitForTimeout(60);
+      const paintedNativeTop=await stage.evaluate(n=>n.scrollTop);
+      assert.ok(Math.abs(paintedNativeTop-latestNativeTop)<3,'finishing a render must not rewind native scrolling that happened while it was pending; rewind='+Math.abs(paintedNativeTop-latestNativeTop)+'px');
+      final.paintScrollRewindPx=Math.abs(paintedNativeTop-latestNativeTop);
       final.slowVisiblePaintMs=Date.now()-fastStart;final.staleCancelled=responsiveness.cancelled;
       final.placeholderMovedBeforePaint=true;
       report.profiles.push({width,...final,frameSamples:frames.length,frameP95Ms:frames[Math.floor(frames.length*.95)]||0,maxFrameMs:frames.at(-1)||0,zoomAnchorError:Math.abs(anchorBefore-anchorAfter),nativeWheelPrevented:prevented});
