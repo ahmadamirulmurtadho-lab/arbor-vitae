@@ -7,9 +7,11 @@ const {server,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_039A_browser.
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({headless:true});
+  const baseline=require('node:child_process').execFileSync('git',['show','b5b178f52051874f715e88323253d56f14659253:public/assets/arbor-document-reader.js']);
   const evidence={baseline:'b5b178f52051874f715e88323253d56f14659253',classification:'CONFIRMED',cases:{}};
   try{
     const page=await browser.newPage();
+    await page.route('**/assets/arbor-document-reader.js',route=>route.fulfill({contentType:'text/javascript',body:baseline}));
     await page.route('**/assets/vendor/pdfjs/pdf.min.mjs*',route=>route.fulfill({contentType:'text/javascript',body:fakePdfJs.replace('numPages:1','numPages:30')}));
     await page.goto('http://127.0.0.1:'+server.address().port+'/reader-test');
     assert.equal(await page.evaluate(id=>ArborDocumentReader.openLibraryBook(id),BOOK_ID),true);
@@ -27,6 +29,7 @@ const {server,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_039A_browser.
     await page.close();
 
     const slow=await browser.newPage();
+    await slow.route('**/assets/arbor-document-reader.js',route=>route.fulfill({contentType:'text/javascript',body:baseline}));
     await slow.addInitScript(()=>{
       const native=setTimeout.bind(window);
       window.setTimeout=(fn,ms,...args)=>native(fn,ms>80000?1000:ms,...args);

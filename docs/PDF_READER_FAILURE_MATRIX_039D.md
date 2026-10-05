@@ -1,3 +1,13 @@
+# PDF Reader failure matrix: 040 continuation
+
+2026-10-05: Reader 039 is deployed at main `b5b178f52051874f715e88323253d56f14659253`. Historical candidate and failure entries below remain preserved. Work package 040 is Draft PR #91 and is not yet deployed.
+
+New user-observed Abbas runtime: 123789473 bytes, page 1, PAGE_RENDER / TIMEOUT, elapsed 90006 ms, LIBRARY_FIRST_PAGE_TIMEOUT. Classification **VERIFIED_CURRENT_FAILURE (user observed), TIMEOUT_POLICY_FAILURE**. This does not establish PDF corruption, Cloudflare transport causality or browser OOM, and coexists with earlier focused production success. Native continuous scrolling and chunked offline-first recovery are the authorized 040 response; no hard-timeout increase.
+
+No new authenticated 040 real-book results yet. Abbas/control/text book: UNTESTED for this candidate. Ganong: UNTESTED for 040. Dorland: INCONCLUSIVE in cause historically, optional and UNTESTED for this release. Sanitized synthetic/runtime evidence and exact continuation actions are maintained in `PDF_READER_CONTINUOUS_OFFLINE_040.md`; streamAttempts/streamRetries remain document-load attempts, never HTTP Range counts.
+
+---
+
 # PDF Reader Reliability 039D — Real-Book Failure Matrix
 
 Status: **CANDIDATE RUNTIME TESTED / RELEASE GATES PENDING**

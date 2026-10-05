@@ -8,6 +8,21 @@ const CHUNK_BYTES=16*1024*1024;
 const MAX_BOOK_BYTES=1024*1024*1024;
 const STORAGE_MARGIN_BYTES=16*1024*1024;
 const activeDownloads=new Map();
+let rangeSlotBusy=false;
+const rangeSlotQueue=[];
+
+function acquireRangeSlot(signal){
+  return new Promise((resolve,reject)=>{
+    const cancelled=()=>{const i=rangeSlotQueue.indexOf(waiter);if(i>=0)rangeSlotQueue.splice(i,1);reject(Object.assign(Error("cancelled"),{name:"AbortError"}));};
+    const waiter=()=>{
+      signal.removeEventListener("abort",cancelled);rangeSlotBusy=true;
+      resolve(()=>{rangeSlotBusy=false;rangeSlotQueue.shift()?.();});
+    };
+    if(signal.aborted){cancelled();return;}
+    signal.addEventListener("abort",cancelled,{once:true});
+    if(rangeSlotBusy)rangeSlotQueue.push(waiter);else waiter();
+  });
+}
 
 function cleanBookId(value){
   const id=String(value||"").toLowerCase();
@@ -190,11 +205,14 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
         const controller=new AbortController();task.controller=controller;
         const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryOfflineRange;
         if(typeof request!=="function")throw Object.assign(Error("OFFLINE_BRIDGE_UNAVAILABLE"),{code:"OFFLINE_BRIDGE_UNAVAILABLE"});
-        const result=await request(id,{start:offset,end,signal:controller.signal});
-        if(task.mode!=="downloading")break;
-        const bytes=result?.bytes instanceof Uint8Array?result.bytes:new Uint8Array(result?.bytes||0);
-        if(bytes.byteLength!==expected)throw Object.assign(Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
-        await writeChunk(handle,offset,bytes,end+1);
+        const release=await acquireRangeSlot(controller.signal);
+        try{
+          const result=await request(id,{start:offset,end,signal:controller.signal});
+          if(task.mode!=="downloading")break;
+          const bytes=result?.bytes instanceof Uint8Array?result.bytes:new Uint8Array(result?.bytes||0);
+          if(bytes.byteLength!==expected)throw Object.assign(Error("OFFLINE_RANGE_INVALID"),{code:"OFFLINE_RANGE_INVALID"});
+          await writeChunk(handle,offset,bytes,end+1);
+        }finally{release();}
         offset=end+1;
         manifest=writeManifest(id,{total_bytes:total,downloaded_bytes:offset,completed:false,state:"downloading",persistent,last_error:""});
         notifyProgress(id,onProgress,manifest,offset);
@@ -297,6 +315,7 @@ window.ArborLibraryOffline=Object.freeze({
   start,
   pause,
   remove,
-  openDocument
+  openDocument,
+  getRuntimeStats:()=>Object.freeze({activeDownloads:activeDownloads.size,activeRangeRequests:rangeSlotBusy?1:0,queuedRangeRequests:rangeSlotQueue.length,chunkBytes:CHUNK_BYTES})
 });
 })();

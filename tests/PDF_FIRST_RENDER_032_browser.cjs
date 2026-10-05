@@ -290,13 +290,15 @@ function median(values){
     report.reader.navigation_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
     await readerPage.waitForFunction(()=>{
       const state=window.ArborDocumentReader.getState();
-      return [1,2,3,4,5,6,7,8,9,10].every(page=>state.renderCachePages.includes(page));
+      return [1,2,3].every(page=>state.renderCachePages.includes(page));
     },{timeout:30000});
     report.reader.prefetch_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());
-    report.reader.click_to_first_ten_ready_ms=await readerPage.evaluate(()=>Math.round(performance.now()-window.__readerClickAt));
-    assert.deepEqual(report.reader.prefetch_state.renderCachePages,[1,2,3,4,5,6,7,8,9,10]);
-    assert.ok(report.reader.prefetch_state.renderCacheEntries<=10);
-    assert.ok(report.reader.prefetch_state.renderCacheBytes<=report.reader.prefetch_state.renderCacheByteLimit);
+    report.reader.click_to_viewport_neighbors_ready_ms=await readerPage.evaluate(()=>Math.round(performance.now()-window.__readerClickAt));
+    // 040 replaces eager pages 1-10 with the visible page 2 and its bounded neighbors.
+    assert.deepEqual(report.reader.prefetch_state.renderCachePages,[1,2,3]);
+    assert.ok(report.reader.prefetch_state.renderCacheEntries<=3);
+    assert.ok(report.reader.prefetch_state.activeCanvasCount<=3);
+    assert.ok(report.reader.prefetch_state.rasterBytes<=report.reader.prefetch_state.renderCacheByteLimit);
     await readerPage.evaluate(()=>window.ArborDocumentReader.close());
     await readerPage.waitForFunction(()=>window.ArborDocumentReader.getState().renderCacheEntries===0);
     report.reader.closed_state=await readerPage.evaluate(()=>window.ArborDocumentReader.getState());

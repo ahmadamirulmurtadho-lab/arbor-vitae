@@ -154,6 +154,7 @@ function activateContinuousPage(target){
   const shell=continuousPages[target-1];if(!shell)return;
   const oldCanvas=el("learningDocumentCanvas"),oldLayer=el("learningDocumentTextLayer");
   if(oldCanvas?.parentElement!==shell){
+    const oldShell=oldCanvas?.parentElement;
     oldCanvas?.removeAttribute("id");oldLayer?.removeAttribute("id");
     let canvas=shell.querySelector("canvas");
     if(!canvas){canvas=document.createElement("canvas");canvas.hidden=true;shell.appendChild(canvas);}
@@ -163,6 +164,7 @@ function activateContinuousPage(target){
     shell._textTask?.cancel?.();shell._textTask=null;
     layer.id="learningDocumentTextLayer";
     if(oldCanvas?.parentElement===el("learningDocumentStage")){oldCanvas.remove();oldLayer?.remove();}
+    else if(oldShell?.dataset.readerPage&&!continuousWanted.has(Number(oldShell.dataset.readerPage)))releaseContinuousPage(oldShell);
   }
 }
 
@@ -175,13 +177,16 @@ function continuousWindow(){
   const top=stage.scrollTop,bottom=top+stage.clientHeight;
   let low=0,high=continuousPages.length-1;
   while(low<high){const mid=Math.floor((low+high)/2),s=continuousPages[mid];if(s.offsetTop+s.offsetHeight<top)low=mid+1;else high=mid;}
-  let dominant=low,best=-1;
-  for(let i=low;i<Math.min(continuousPages.length,low+6);i++){
+  let dominant=low,best=-1,distance=Infinity;
+  const visible=[];
+  for(let i=low;i<Math.min(continuousPages.length,low+7);i++){
     const s=continuousPages[i],area=Math.max(0,Math.min(bottom,s.offsetTop+s.offsetHeight)-Math.max(top,s.offsetTop));
-    if(area>best){dominant=i;best=area;}
+    const centerDistance=Math.abs(s.offsetTop+s.offsetHeight/2-(top+bottom)/2);
+    if(area>0)visible.push(i+1);
+    if(area>best||area===best&&centerDistance<distance){dominant=i;best=area;distance=centerDistance;}
     if(s.offsetTop>bottom)break;
   }
-  return [dominant+1,...[dominant,dominant+2].filter(n=>n>=1&&n<=continuousPages.length)];
+  return [...new Set([dominant+1,...visible,...[low,low+visible.length+1].filter(n=>n>=1&&n<=continuousPages.length)])].slice(0,7);
 }
 
 function requestContinuousViewport(){
@@ -767,7 +772,7 @@ function clearPageRenderCache(){
 }
 
 function renderCacheLimit(){
-  return continuousMode()?3:PAGE_RENDER_CACHE_TARGET_ENTRIES;
+  return continuousMode()?7:PAGE_RENDER_CACHE_TARGET_ENTRIES;
 }
 
 function renderCacheByteLimit(){
@@ -797,6 +802,12 @@ function pageRenderKey(pageNo,cssViewport,dpr){
 }
 
 function prunePageRenderCache(centerPage){
+  if(continuousMode()){
+    for(const [key,entry] of pageRenderCache){
+      if(continuousWanted.has(Number(entry.pageNumber))||Number(entry.pageNumber)===Number(centerPage))continue;
+      pageRenderCache.delete(key);pageRenderCachePixels-=entry.pixels;pageRenderCacheBytes-=entry.bytes;closePageRenderEntry(entry);
+    }
+  }
   const maxEntries=renderCacheLimit();
   const entries=[...pageRenderCache.entries()];
   entries.sort((a,b)=>{
@@ -1339,7 +1350,8 @@ function scheduleInitialPagePreRender(currentPage){
   const doc=pdfDoc;
   if(!doc||offlineDownloadActive&&!continuousMode())return;
   if(continuousMode()){
-    continuousWanted=new Set([Number(currentPage),Number(currentPage)-1,Number(currentPage)+1].filter(n=>n>=1&&n<=doc.numPages));
+    const viewportTargets=continuousWindow();
+    continuousWanted=new Set(viewportTargets[0]===Number(currentPage)?viewportTargets:[Number(currentPage),Number(currentPage)-1,Number(currentPage)+1].filter(n=>n>=1&&n<=doc.numPages));
     for(const shell of continuousPages){if(!continuousWanted.has(Number(shell.dataset.readerPage)))releaseContinuousPage(shell);}
   }
   const targets=initialPreRenderTargets(currentPage);
@@ -1584,6 +1596,7 @@ function reset(){
   const frameNode=el("learningDocumentFrame");
   const placeholder=el("learningDocumentPlaceholder");
   if(canvas){
+    canvas.width=1;canvas.height=1;
     canvas.hidden=true;
     canvas.style.removeProperty("width");
     canvas.style.removeProperty("height");
@@ -1647,8 +1660,8 @@ function computeCssScale(page){
 function renderDpr(cssViewport){
   const native=Math.max(1,Math.min(2,Number(window.devicePixelRatio)||1));
   const pixels=Math.max(1,cssViewport.width*cssViewport.height);
-  // Three displayed canvases, three cached surfaces and staging stay inside the raster budget.
-  const ceiling=continuousMode()?Math.min(MAX_CANVAS_PIXELS,Math.floor(renderCacheByteLimit()/4/9)):MAX_CANVAS_PIXELS;
+  // Seven displayed/cached surfaces plus staging and bitmap creation fit the raster budget.
+  const ceiling=continuousMode()?Math.min(MAX_CANVAS_PIXELS,Math.floor(renderCacheByteLimit()/4/18)):MAX_CANVAS_PIXELS;
   return Math.max(continuousMode()?.1:1,Math.min(native,Math.sqrt(ceiling/pixels)));
 }
 
@@ -2775,7 +2788,7 @@ function initMobileToolbar(){
   menu.innerHTML='<summary aria-label="Pilihan buku">⋮</summary><div class="av-reader-mobile-menu-content"></div>';
   actions.append(menu);
   const content=menu.querySelector('div');
-  const ids=['learningDocumentDownload','learningDocumentOfflineCancel','learningDocumentOfflineProgress'];
+  const ids=['learningDocumentDownload','learningDocumentOfflineOpen','learningDocumentOfflineCancel','learningDocumentOfflineProgress'];
   const homes=new Map();
   for(const id of [...ids,'learningDocumentFullscreen']){
     const node=el(id),anchor=document.createComment(id+' position');node.before(anchor);homes.set(id,anchor);
@@ -2797,9 +2810,10 @@ function initMobileToolbar(){
 function init(){
   for(const [id,host] of [["learningDocumentFailureOffline",el("learningDocumentLoadingActions")],["learningDocumentRecoveryOffline",el("learningDocumentRecoveryConsent")?.querySelector(".learning-document-recovery-actions")||el("learningDocumentRecoveryConsent")]]){
     if(!host||el(id))continue;
-    const button=document.createElement("button");button.id=id;button.type="button";button.className="button";button.textContent="Simpan offline";
+    const button=document.createElement("button");button.id=id;button.type="button";button.className=id==="learningDocumentRecoveryOffline"?"button primary":"button";button.textContent="Simpan offline";
     button.addEventListener("click",()=>void libraryOfflineAction());host.prepend(button);
   }
+  el("learningDocumentRecoveryFull")?.classList.remove("primary");
   const downloadButton=el("learningDocumentDownload");
   if(downloadButton&&!el("learningDocumentOfflineOpen")){
     const button=document.createElement("button");button.id="learningDocumentOfflineOpen";button.type="button";button.className="button";button.textContent="Buka salinan offline";button.hidden=true;
@@ -2958,6 +2972,7 @@ window.ArborDocumentReader=Object.freeze({
     displayedCanvasBytes:continuousCanvasBytes(),
     rasterBytes:pageRenderCacheBytes+continuousCanvasBytes(),
     viewportCancelledRenders:continuousCancelled,
+    viewportPagesWanted:[...continuousWanted].sort((a,b)=>a-b),
     rangeChunkBytes:LIBRARY_RANGE_CHUNK_BYTES,
     firstPageVisible:libraryFirstPageVisible,
     firstPageVisibleAt:libraryFirstPageVisibleAt,

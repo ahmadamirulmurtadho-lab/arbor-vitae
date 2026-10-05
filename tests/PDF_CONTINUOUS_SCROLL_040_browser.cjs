@@ -27,7 +27,7 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       await page.mouse.wheel(0,measured);
       await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===3);
       const after=await page.evaluate(()=>({state:ArborDocumentReader.getState(),top:document.getElementById('learningDocumentStage').scrollTop}));
-      assert.ok(after.top>0);assert.ok(after.state.activeCanvasCount<=3);
+      assert.ok(after.top>0);assert.ok(after.state.activeCanvasCount<=7);
       assert.ok(after.state.rasterBytes<=after.state.renderCacheByteLimit);
       assert.equal(await page.locator('#learningDocumentPageInput').inputValue(),'3');
       await page.locator('#learningDocumentPageInput').fill('38');await page.locator('#learningDocumentPageInput').dispatchEvent('change');
@@ -41,8 +41,8 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       await page.evaluate(()=>{const v=document.getElementById('learningDocumentStage');v.scrollTop=document.querySelector('[data-reader-page="55"]').offsetTop;});
       await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===55);
       await page.waitForTimeout(450);
-      const final=await page.evaluate(()=>{__running=false;const s=ArborDocumentReader.getState();return {activePage:s.pageNumber,activeCanvasCount:s.activeCanvasCount,rasterBytes:s.rasterBytes,limit:s.renderCacheByteLimit,cachePages:s.renderCachePages,frames:__frames,offscreenCanvas:!!document.querySelector('[data-reader-page="1"] canvas')};});
-      assert.equal(final.offscreenCanvas,false);assert.ok(final.activeCanvasCount<=3);assert.ok(final.rasterBytes<=final.limit);assert.ok(final.cachePages.length<=3);
+      const final=await page.evaluate(()=>{__running=false;const s=ArborDocumentReader.getState();return {activePage:s.pageNumber,activeCanvasCount:s.activeCanvasCount,rasterBytes:s.rasterBytes,limit:s.renderCacheByteLimit,cachePages:s.renderCachePages,wanted:s.viewportPagesWanted,frames:__frames,offscreenCanvas:!!document.querySelector('[data-reader-page="1"] canvas')};});
+      assert.equal(final.offscreenCanvas,false);assert.ok(final.activeCanvasCount<=7);assert.ok(final.activeCanvasCount<=final.wanted.length);assert.ok(final.rasterBytes<=final.limit);assert.ok(final.cachePages.length<=7);assert.ok(final.cachePages.every(n=>final.wanted.includes(n)));
       const frames=final.frames.sort((a,b)=>a-b);delete final.frames;
       report.profiles.push({width,...final,frameSamples:frames.length,frameP95Ms:frames[Math.floor(frames.length*.95)]||0,maxFrameMs:frames.at(-1)||0,zoomAnchorError:Math.abs(anchorBefore-anchorAfter),nativeWheelPrevented:prevented});
       await page.evaluate(()=>ArborDocumentReader.close());assert.equal(await page.locator('.learning-document-page-shell').count(),0);

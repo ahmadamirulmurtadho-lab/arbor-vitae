@@ -218,22 +218,15 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     await page.locator("#learningDocumentPageInput").press("Enter");
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===1);
     await page.waitForTimeout(450);
-    await page.locator("#learningDocumentStage").evaluate(node=>{
-      node.scrollTop=Math.max(0,node.scrollHeight-node.clientHeight);
-      node.scrollLeft=Math.max(0,node.scrollWidth-node.clientWidth);
-    });
-    await page.waitForFunction(()=>{
-      const node=document.getElementById("learningDocumentStage");
-      if(!node)return false;
-      const epsilon=3;
-      return node.scrollTop+node.clientHeight>=node.scrollHeight-epsilon;
-    });
+    const nativeDelta=await page.locator('[data-reader-page="2"]').evaluate(node=>node.offsetTop);
     await page.locator("#learningDocumentStage").hover();
-    await page.mouse.wheel(0,120);
+    await page.mouse.wheel(0,nativeDelta);
     await page.waitForFunction(()=>window.ArborDocumentReader?.getState?.().pageNumber===2,{timeout:15000});
     result.text_pdf.interaction_state=await page.evaluate(()=>window.ArborDocumentReader.getState());
     assert.equal(result.text_pdf.interaction_state.flowMode,"vertical");
     assert.equal(result.text_pdf.interaction_state.fitMode,"page");
+    assert.ok(result.text_pdf.interaction_state.activeCanvasCount<=3);
+    assert.ok(result.text_pdf.interaction_state.rasterBytes<=result.text_pdf.interaction_state.renderCacheByteLimit);
 
     started=Date.now();
     await page.locator("#learningDocumentUrlInput").fill("https://drive.google.com/file/d/1ArborVitaeDriveFixture00018/view?usp=sharing");

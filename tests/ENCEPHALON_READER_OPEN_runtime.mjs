@@ -106,7 +106,7 @@ async function run({
 
 const ranged=await run();
 assert.equal(ranged.success,true);
-assert.deepEqual(ranged.calls,["open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","range-1","render","navigation-scheduled","offline-ui"]);
+assert.deepEqual(ranged.calls,["open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","offline-ui","range-1","render","navigation-scheduled","offline-ui"]);
 assert.equal(ranged.context.sourceMode,"library-pdfjs");
 assert.equal(ranged.context.pdfDoc.numPages,12);
 
@@ -123,7 +123,7 @@ assert.ok(lateMetadata.calls.indexOf('warm-start')>lateMetadata.calls.indexOf('r
 const transientRetry=await run({rangeFailures:1});
 assert.equal(transientRetry.success,true);
 assert.deepEqual(transientRetry.calls,[
-  "open","reset","offline-ui","activity-on","size-probe","pdfjs-primary",
+  "open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","offline-ui",
   "range-1","destroy-range-1",
   "range-2","render","navigation-scheduled","offline-ui"
 ]);
@@ -132,7 +132,7 @@ assert.ok(transientRetry.statuses.some(item=>/menyambungkan ulang/i.test(item.me
 const fallback=await run({rangeFailures:2});
 assert.equal(fallback.success,true);
 assert.deepEqual(fallback.calls,[
-  "open","reset","offline-ui","activity-on","size-probe","pdfjs-primary",
+  "open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","offline-ui",
   "range-1","destroy-range-1",
   "range-2","destroy-range-2",
   "consent-full","protected-fetch","bytes","render","navigation-scheduled","offline-ui"
@@ -141,7 +141,7 @@ assert.equal(fallback.context.sourceMode,"library-pdfjs");
 
 const moduleRetry=await run({moduleHangsFirst:true});
 assert.equal(moduleRetry.success,true);
-assert.deepEqual(moduleRetry.calls,["open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","pdfjs-retry","range-1","render","navigation-scheduled","offline-ui"]);
+assert.deepEqual(moduleRetry.calls,["open","reset","offline-ui","activity-on","size-probe","pdfjs-primary","offline-ui","pdfjs-retry","range-1","render","navigation-scheduled","offline-ui"]);
 assert.equal(moduleRetry.context.sourceMode,"library-pdfjs");
 
 const moduleFailure=await run({moduleHangsAlways:true});
