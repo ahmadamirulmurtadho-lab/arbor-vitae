@@ -115,6 +115,10 @@ async function getStatus(bookId){
   const manifest=readManifest(id);
   if(!manifest)return progressState(null,0);
   const size=await committedFileSize(id);
+  const current=readManifest(id);
+  // A status read must not delete a manifest replaced while OPFS was awaited.
+  if(JSON.stringify(current)!==JSON.stringify(manifest))return progressState(current,await committedFileSize(id));
+  if(!size&&activeDownloads.has(id))return progressState(manifest,0);
   if(!size){removeManifest(id);return progressState(null,0);}
   if(manifest.completed&&size!==manifest.total_bytes){
     const aligned=Math.floor(Math.min(size,manifest.downloaded_bytes)/CHUNK_BYTES)*CHUNK_BYTES;
@@ -145,7 +149,7 @@ function notifyProgress(bookId,callback,manifest,fileSize){
   emit(bookId,state);
   return state;
 }
-async function start(bookId,{totalBytes,onProgress}={}){
+async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
   const id=cleanBookId(bookId),total=Number(totalBytes||0);
   if(!id)throw Object.assign(Error("OFFLINE_BOOK_INVALID"),{code:"OFFLINE_BOOK_INVALID"});
   if(!supported())throw Object.assign(Error("OFFLINE_STORAGE_UNSUPPORTED"),{code:"OFFLINE_STORAGE_UNSUPPORTED"});
@@ -179,6 +183,9 @@ async function start(bookId,{totalBytes,onProgress}={}){
     try{
       while(offset<total){
         if(task.mode!=="downloading")break;
+        await beforeChunk?.();
+        if(task.mode!=="downloading")break;
+        await ensureQuota(Math.max(0,total-offset));
         const end=Math.min(total-1,offset+CHUNK_BYTES-1),expected=end-offset+1;
         const controller=new AbortController();task.controller=controller;
         const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryOfflineRange;
@@ -191,6 +198,7 @@ async function start(bookId,{totalBytes,onProgress}={}){
         offset=end+1;
         manifest=writeManifest(id,{total_bytes:total,downloaded_bytes:offset,completed:false,state:"downloading",persistent,last_error:""});
         notifyProgress(id,onProgress,manifest,offset);
+        if(offset<total)await new Promise(resolve=>setTimeout(resolve,24));
       }
       if(task.mode==="paused"){
         manifest=writeManifest(id,{total_bytes:total,downloaded_bytes:offset,completed:false,state:"paused",persistent,last_error:""});

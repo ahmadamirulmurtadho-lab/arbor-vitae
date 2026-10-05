@@ -105,7 +105,8 @@ const server=http.createServer((req,res)=>{
   if(process.env.QA_OUTPUT_DIR){fs.mkdirSync(process.env.QA_OUTPUT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.QA_OUTPUT_DIR,'reader-cat-desktop.png')});}
   check(await page.locator('#learningDocumentDownload').isEnabled(),'offline enabled before document');
   await page.locator('#learningDocumentDownload').click();
-  check(await page.evaluate(()=>window.__offlineStarts===0),'offline queued while page1 waiting');
+  await page.waitForFunction(()=>window.__offlineStarts===1);
+  check(await page.evaluate(()=>window.__offlineStarts===1&&!ArborDocumentReader.getState().firstPageVisible),'offline starts while page1 waiting (040 replaces confirmed queued baseline)');
   await page.evaluate(()=>{window.__defer=false;window.__release();});
   await page.waitForFunction(()=>ArborDocumentReader.getState().firstPageVisible&&ArborDocumentReader.getState().nativeTextSpans>0);
   check(await page.evaluate(()=>ArborDocumentReader.getState().zoom===1&&ArborDocumentReader.getState().fitMode==='auto'),'opening zoom/fit preserved');

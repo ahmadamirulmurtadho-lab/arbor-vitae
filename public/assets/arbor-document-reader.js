@@ -32,7 +32,6 @@ let textLayerTask=null;
 let textLayerSerial=0;
 let loadingHintTimer=0;
 let libraryRetryBook=null;
-let queuedOfflineBookId="";
 let libraryOpening=false;
 let libraryFirstPageWaiter=null;
 let libraryFirstPageDeadlineAt=0;
@@ -40,6 +39,7 @@ let libraryFirstPageSoftTimer=0;
 let libraryFirstPageBudgetSerial=0;
 let libraryOpeningController=null;
 let offlineDownloadActive=false;
+let offlineStartPending="";
 
 let pdfjsPromise=null;
 let pdfjsRetryPromise=null;
@@ -486,12 +486,14 @@ function setLoadingState(state){
   if(cat)cat.hidden=state!=="loading"&&state!=="slow";
   if(actions)actions.hidden=state!=="error"&&state!=="slow";
   const retry=el("learningDocumentRetry");
-  if(retry)retry.hidden=state!=="error";
+  const renderFailure=["page_get","page_render","canvas_paint"].includes(libraryDiagnostic?.stage);
+  if(retry){retry.hidden=state!=="error";retry.textContent=renderFailure?"Coba render lagi":"Coba streaming lagi";}
+  const offline=el("learningDocumentFailureOffline");if(offline)offline.hidden=state!=="error"&&state!=="slow";
   if(recovery)recovery.hidden=state!=="recovery";
   updateLibraryDiagnosticShareUi(state);
   if(text){
     text.hidden=state==="recovery";
-    text.textContent=state==="error"?"Buku belum berhasil dibuka.":state==="slow"?"Halaman pertama masih diproses. Anda dapat menunggu sebentar lagi atau memilih Kembali untuk membatalkan.":"Menyiapkan halaman pertama…";
+    text.textContent=state==="error"?(renderFailure?"Dokumen sudah diterima, tetapi halaman belum selesai diproses. Simpan salinan offline atau coba render lagi. Salinan offline tetap memerlukan pemrosesan halaman.":"Streaming buku belum berhasil. Coba streaming lagi atau simpan salinan offline ke penyimpanan perangkat."):state==="slow"?"Halaman pertama masih diproses. Anda dapat menyimpan salinan offline sambil menunggu, atau memilih Kembali untuk membatalkan pembacaan.":"Menyiapkan halaman pertama…";
   }
   if(state==="loading")loadingHintTimer=setTimeout(()=>{
     if(!node.hidden&&cat&&!cat.hidden&&text)text.textContent="Buku cukup besar. Arbor Vitae sedang mengambil bagian yang diperlukan terlebih dahulu.";
@@ -540,20 +542,37 @@ async function renderNativeTextLayer(pageNo,serial){
 function finishLibraryOpening(){
   libraryOpening=false;
   setLoadingState("");
-  if(queuedOfflineBookId===libraryCurrentBookId){queuedOfflineBookId="";void libraryOfflineAction();}
 }
 
 function failLibraryOpening(bookId){
-  const retry=libraryRetryBook,queued=queuedOfflineBookId;
+  const retry=libraryRetryBook,bytes=libraryContentBytes;
+  const retained=["page_get","page_render","canvas_paint"].includes(libraryDiagnostic?.stage)?pdfDoc:null,mode=sourceMode;
+  if(retained)pdfDoc=null;
   reset();
+  if(retained){pdfDoc=retained;sourceMode=mode;}
   libraryRetryBook=retry;
   libraryCurrentBookId=String(bookId||"").toLowerCase();
-  sourceMode="library-loading";
+  libraryContentBytes=bytes;
+  if(!retained)sourceMode="library-loading";
   publishLibraryReaderActivity(false);
   setLoadingState("error");
   el("learningDocumentPlaceholder").hidden=true;
   void refreshOfflineUi(libraryCurrentBookId);
-  if(queued===libraryCurrentBookId)void libraryOfflineAction();
+}
+
+async function retryLibraryReader(){
+  const retry=libraryRetryBook,doc=pdfDoc;
+  if(!retry)return;
+  if(!doc||!["page_get","page_render","canvas_paint"].includes(libraryDiagnostic?.stage))return openLibraryBook(retry.bookId,retry.metadata);
+  startLibraryDiagnostic();startLibraryFailureMatrix();
+  updateLibraryDiagnosticTotalBytes(libraryContentBytes);updateLibraryFailureMatrix({totalBytes:libraryContentBytes,fullBufferEligible:libraryContentBytes>0&&libraryContentBytes<=MAX_LOCAL_BYTES});
+  noteLibraryFailureMatrixMark("documentParseReady");
+  libraryOpening=true;libraryFirstPageVisible=false;beginLibraryFirstPageBudget();setLoadingState("loading");
+  try{await renderLibraryFirstPage();return pdfDoc===doc&&libraryFirstPageVisible;}
+  catch(error){
+    if(pdfDoc!==doc)return false;
+    finishLibraryDiagnostic(libraryDiagnosticResultForError(error),error);failLibraryOpening(retry.bookId);return false;
+  }
 }
 
 function beginLibraryFirstPageBudget(){
@@ -1361,6 +1380,7 @@ function applyOfflineControls(state){
   const button=el("learningDocumentDownload"),cancel=el("learningDocumentOfflineCancel"),progress=el("learningDocumentOfflineProgress");
   if(!button)return;
   const libraryMode=libraryShell&&Boolean(libraryCurrentBookId);
+  const openOffline=el("learningDocumentOfflineOpen");if(openOffline)openOffline.hidden=!libraryMode||!state?.completed;
   if(!libraryMode){
     button.textContent="Unduh";
     cancel?.classList.add("hidden");
@@ -1376,27 +1396,27 @@ function applyOfflineControls(state){
     if(progress)progress.textContent="Browser ini belum menyediakan storage internal yang dibutuhkan.";
     return;
   }
-  button.disabled=false;
   const total=Number(state.totalBytes||libraryContentBytes||0),done=Number(state.downloadedBytes||0);
+  button.disabled=!Number.isSafeInteger(total)||total<=0;
   if(state.completed){
     button.textContent="Hapus Offline";
     cancel?.classList.add("hidden");
     progress?.classList.remove("hidden");
-    if(progress)progress.textContent="Tersimpan offline · "+formatOfflineBytes(total)+(state.persistent?" · persistent":"");
+    if(progress)progress.textContent="Tersimpan offline · "+formatOfflineBytes(total)+(state.persistent?"":" · Browser dapat menghapus salinan ini saat penyimpanan penuh.");
     return;
   }
   if(state.state==="downloading"){
     button.textContent="Jeda";
     cancel?.classList.remove("hidden");
     progress?.classList.remove("hidden");
-    if(progress)progress.textContent="Menyimpan "+Number(state.percent||0).toFixed(1)+"% · "+formatOfflineBytes(done)+" / "+formatOfflineBytes(total);
+    if(progress)progress.textContent="Download berjalan · "+Number(state.percent||0).toFixed(1)+"% · "+formatOfflineBytes(done)+" / "+formatOfflineBytes(total)+(state.persistent?"":" · Penyimpanan browser belum persistent.");
     return;
   }
-  if(["paused","partial","error"].includes(String(state.state||""))&&done>0){
+  if(["paused","partial","error"].includes(String(state.state||""))){
     button.textContent="Lanjutkan";
     cancel?.classList.remove("hidden");
     progress?.classList.remove("hidden");
-    if(progress)progress.textContent="Tersimpan "+Number(state.percent||0).toFixed(1)+"% · "+formatOfflineBytes(done)+" / "+formatOfflineBytes(total);
+    if(progress)progress.textContent=(state.state==="paused"?"Dijeda":"Download terputus")+" · "+formatOfflineBytes(done)+" / "+formatOfflineBytes(total)+(state.persistent?"":" · Penyimpanan browser belum persistent.");
     return;
   }
   button.textContent="Simpan Offline";
@@ -1433,13 +1453,7 @@ function offlineErrorMessage(error){
 async function libraryOfflineAction(){
   const id=libraryCurrentBookId,store=window.ArborLibraryOffline;
   if(!id||!store)return;
-  if(libraryOpening&&!libraryFirstPageVisible){
-    queuedOfflineBookId=id;
-    const progress=el("learningDocumentOfflineProgress");
-    progress?.classList.remove("hidden");
-    if(progress)progress.textContent="Penyimpanan offline dimulai setelah halaman pertama siap.";
-    return;
-  }
+  if(offlineStartPending===id)return;
   let state;
   try{state=await store.getStatus(id);}catch(error){status(offlineErrorMessage(error),"error");return;}
   if(!state?.supported){status("Browser ini belum mendukung penyimpanan offline internal Arbor Vitae.","error");return;}
@@ -1465,20 +1479,30 @@ async function libraryOfflineAction(){
     }catch(error){status("Ukuran buku belum dapat diverifikasi untuk penyimpanan offline.","error");return;}
   }
   status(state.downloadedBytes?"Melanjutkan penyimpanan offline…":"Menyiapkan penyimpanan offline…","working");
+  if(!Number.isSafeInteger(total)||total<=0){status("Ukuran buku belum dapat diverifikasi untuk penyimpanan offline.","error");return;}
+  offlineStartPending=id;
+  el("learningDocumentDownload").disabled=true;
   offlineDownloadActive=true;
   clearTimeout(pagePreRenderTimer);pagePreRenderTimer=0;
   pagePreRenderSerial++;pagePreRenderTask?.cancel?.();pagePreRenderTask=null;
   void store.start(id,{
     totalBytes:total,
-    onProgress:next=>{if(id===libraryCurrentBookId)applyOfflineControls(next);}
+    beforeChunk:()=>new Promise(resolve=>setTimeout(resolve,renderTask?40:0)),
+    onProgress:next=>{if(offlineStartPending===id)offlineStartPending="";if(id===libraryCurrentBookId)applyOfflineControls(next);}
   }).then(async finalState=>{
     if(id!==libraryCurrentBookId)return;
     applyOfflineControls(finalState);
     if(finalState?.completed)status(finalState.persistent?"Buku selesai disimpan offline di Arbor Vitae.":"Buku selesai disimpan offline. Browser belum memberi jaminan persistent storage.");
     else if(finalState?.state==="paused")status("Penyimpanan offline dijeda.");
   }).catch(async error=>{
-    if(id===libraryCurrentBookId){await refreshOfflineUi(id);status(offlineErrorMessage(error),"error");}
+    if(id===libraryCurrentBookId){
+      await refreshOfflineUi(id);
+      const message=offlineErrorMessage(error),progress=el("learningDocumentOfflineProgress");
+      progress?.classList.remove("hidden");if(progress)progress.textContent=message;
+      status(message,"error");
+    }
   }).finally(()=>{
+    if(offlineStartPending===id)offlineStartPending="";
     if(id!==libraryCurrentBookId)return;
     offlineDownloadActive=false;
     scheduleInitialPagePreRender(pageNumber);
@@ -1521,11 +1545,10 @@ function reset(){
   libraryFirstPageWaiter?.reject(Object.assign(Error("LIBRARY_LOAD_CANCELLED"),{code:"LIBRARY_LOAD_CANCELLED",name:"AbortError"}));
   libraryFirstPageWaiter=null;
   settleLibraryRecoveryDecision("back");
-  if(libraryCurrentBookId)void window.ArborLibraryOffline?.pause?.(libraryCurrentBookId)?.catch?.(()=>{});
   clearNativeTextLayer();
   clearContinuousPages();
   setLoadingState("");
-  libraryOpening=false;queuedOfflineBookId="";offlineDownloadActive=false;
+  libraryOpening=false;offlineDownloadActive=false;
   searchSerial++;
   searchHighlight=null;
   searchTextCache.clear();
@@ -1533,6 +1556,7 @@ function reset(){
   stopLibraryWarmSession();
   clearPageRenderCache();
   libraryCurrentBookId="";
+  libraryContentBytes=0;
   libraryFirstPageVisible=false;
   libraryFirstPageVisibleAt=0;
   offlineUiSerial++;
@@ -2000,6 +2024,7 @@ async function openLibraryBook(bookId,metadata={}){
     updateLibraryDiagnosticTotalBytes(libraryContentBytes);
     updateLibraryFailureMatrix({totalBytes:libraryContentBytes,fullBufferEligible:libraryFullBufferEligible(value||{})});
     noteLibraryFailureMatrixMark("contentInfoReady");
+    void refreshOfflineUi(libraryCurrentBookId);
     if(firstPagePainted&&pdfDoc===openedDocument&&libraryContentBytes>LIBRARY_TEMP_BUFFER_MIN_BYTES)startLibraryWarmSession(bookId,libraryContentBytes);
   });
   try{
@@ -2770,6 +2795,16 @@ function initMobileToolbar(){
 }
 
 function init(){
+  for(const [id,host] of [["learningDocumentFailureOffline",el("learningDocumentLoadingActions")],["learningDocumentRecoveryOffline",el("learningDocumentRecoveryConsent")?.querySelector(".learning-document-recovery-actions")||el("learningDocumentRecoveryConsent")]]){
+    if(!host||el(id))continue;
+    const button=document.createElement("button");button.id=id;button.type="button";button.className="button";button.textContent="Simpan offline";
+    button.addEventListener("click",()=>void libraryOfflineAction());host.prepend(button);
+  }
+  const downloadButton=el("learningDocumentDownload");
+  if(downloadButton&&!el("learningDocumentOfflineOpen")){
+    const button=document.createElement("button");button.id="learningDocumentOfflineOpen";button.type="button";button.className="button";button.textContent="Buka salinan offline";button.hidden=true;
+    button.addEventListener("click",()=>{if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});downloadButton.after(button);
+  }
   if(!el("learningDocumentReader"))return;
   readPreferences();
   applyPreferenceControls();
@@ -2842,7 +2877,7 @@ function init(){
 
   el("learningDocumentExtractText")?.addEventListener("click",()=>void extract());
   el("learningDocumentOcrPage")?.addEventListener("click",()=>void ocr());
-  el("learningDocumentRetry")?.addEventListener("click",()=>{if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});
+  el("learningDocumentRetry")?.addEventListener("click",()=>void retryLibraryReader());
   el("learningDocumentFailureBack")?.addEventListener("click",close);
   el("learningDocumentCopyDiagnostic")?.addEventListener("click",()=>void copyLibraryDiagnostic());
   el("learningDocumentRecoveryFull")?.addEventListener("click",()=>settleLibraryRecoveryDecision("full"));
