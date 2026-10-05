@@ -104,6 +104,30 @@ ACMS_APP_BRIDGE.requestLearningLibraryOfflineRange=async(_id,{start,end,signal})
     report.cases.networkContention={maxOfflineRangeRequests:1,queuedCancellation:true};report.cases.midDownloadQuota={retainedBytes:32*1024*1024,resumed:true};
     await page.evaluate(id=>ArborLibraryOffline.remove(id),BOOK_ID);
     assert.equal(await page.evaluate(()=>ArborLibraryOffline.getRuntimeStats().activeDownloads),0);
+    await page.evaluate(id=>{
+      window.__originalUser=ACMS_APP_BRIDGE.getCurrentUser;
+      window.__foreignManifestWrites=0;window.__storageWrite=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(String(key).startsWith('arbor-vitae.learning.offline-book.v1.')){
+          const owner=JSON.parse(value).user_id;
+          if(owner!==__originalUser().id)__foreignManifestWrites++;
+        }
+        return __storageWrite.call(this,key,value);
+      };
+      __size=48*1024*1024;__hold=true;__ranges=[];
+      window.__ownerSave=ArborLibraryOffline.start(id,{totalBytes:__size});
+    },BOOK_ID);
+    await page.waitForFunction(()=>__ranges.length===2);
+    await page.evaluate(()=>{ACMS_APP_BRIDGE.getCurrentUser=()=>({id:'00000000-0000-4000-8000-000000000102'});__hold=false;__releaseChunk();});
+    await page.waitForFunction(()=>ArborLibraryOffline.getRuntimeStats().activeDownloads===0);
+    assert.equal(await page.evaluate(()=>__foreignManifestWrites),0,'a background download must never write a manifest under a replacement session owner');
+    assert.equal(await page.evaluate(()=>__ranges.length),2,'session replacement must prevent a new offline Range request');
+    assert.equal(await page.evaluate(async id=>(await ArborLibraryOffline.getStatus(id)).state,BOOK_ID),'none','replacement owner must not see the previous owner partial state');
+    await page.evaluate(()=>{ACMS_APP_BRIDGE.getCurrentUser=__originalUser;Storage.prototype.setItem=__storageWrite;});
+    const ownPartial=await page.evaluate(id=>ArborLibraryOffline.getStatus(id),BOOK_ID);
+    assert.equal(ownPartial.downloadedBytes,16*1024*1024);assert.equal(ownPartial.state,'paused');
+    await page.evaluate(id=>ArborLibraryOffline.remove(id),BOOK_ID);
+    report.cases.ownerIsolation={foreignManifestWrites:0,newRangeAfterReplacement:false,ownerPartialRetainedBytes:16*1024*1024};
     assert.equal(guard.fullFetch,0);assert.ok(guard.maxBufferBytes<=16*1024*1024);report.cases.bufferGuard=guard;
     assert.doesNotMatch(JSON.stringify(report),/Bearer|token|drive\.google|bookId|userId|sourceUrl|11111111/);
     fs.mkdirSync(path.join(__dirname,'../qa-local'),{recursive:true});fs.writeFileSync(path.join(__dirname,'../qa-local/PDF_OFFLINE_BEFORE_PAINT_040.json'),JSON.stringify(report,null,2));

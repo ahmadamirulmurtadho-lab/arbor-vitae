@@ -48,6 +48,11 @@
       "retainedBytes": 33554432,
       "resumed": true
     },
+    "ownerIsolation": {
+      "foreignManifestWrites": 0,
+      "newRangeAfterReplacement": false,
+      "ownerPartialRetainedBytes": 16777216
+    },
     "bufferGuard": {
       "fullFetch": 0,
       "maxBufferBytes": 65536
