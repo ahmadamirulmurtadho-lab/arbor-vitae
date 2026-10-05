@@ -227,6 +227,17 @@ const session=()=>({access_token:"fixture-access",refresh_token:"fixture-refresh
     assert.equal(result.text_pdf.interaction_state.fitMode,"page");
     assert.ok(result.text_pdf.interaction_state.activeCanvasCount<=3);
     assert.ok(result.text_pdf.interaction_state.rasterBytes<=result.text_pdf.interaction_state.renderCacheByteLimit);
+    await page.waitForTimeout(350);
+    const pageTextLayers=await page.evaluate(()=>[1,2,3].map(number=>{
+      const shell=document.querySelector('[data-reader-page="'+number+'"]');
+      const spans=[...shell.querySelectorAll('.av-pdf-text-layer span')];
+      return {page:number,spans:spans.length,uniqueBoxes:new Set(spans.map(node=>[node.textContent,node.style.left,node.style.top].join(':'))).size};
+    }));
+    for(const layer of pageTextLayers){
+      assert.ok(layer.spans>0,'rendered neighboring page retains its native text layer: page '+layer.page);
+      assert.equal(layer.spans,layer.uniqueBoxes,'activating a cached neighbor must not duplicate text spans: page '+layer.page);
+    }
+    result.text_pdf.continuous_text_layers=pageTextLayers;
 
     started=Date.now();
     await page.locator("#learningDocumentUrlInput").fill("https://drive.google.com/file/d/1ArborVitaeDriveFixture00018/view?usp=sharing");

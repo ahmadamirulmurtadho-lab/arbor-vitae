@@ -1732,11 +1732,17 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
   if(!pdfDoc)return "cancelled";
   const doc=pdfDoc;
   const serial=++renderSerial;
-  clearNativeTextLayer();
   ensureContinuousPages();
   const targetPage=Math.max(1,Math.min(pdfDoc.numPages,Number(next)||1));
+  if(continuousMode()&&targetPage!==pageNumber){
+    const previous=continuousPages[pageNumber-1],layer=el("learningDocumentTextLayer");
+    // Completed neighboring text remains selectable. Pending/empty text is
+    // rebuilt from its cached surface when the page becomes a neighbor.
+    if(previous&&(textLayerTask||layer?.hidden||!layer?.childElementCount))delete previous.dataset.painted;
+  }
   pageNumber=targetPage;
   if(continuousMode())activateContinuousPage(targetPage);
+  clearNativeTextLayer();
   updateCurrentPageUi();
   const stage=el("learningDocumentStage");
   const position=preserveScroll?snapshotStagePosition():null;
