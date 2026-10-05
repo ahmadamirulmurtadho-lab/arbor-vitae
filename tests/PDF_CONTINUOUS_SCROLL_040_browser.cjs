@@ -11,10 +11,12 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
   try{
     for(const width of process.env.PDF040_WIDTH?[Number(process.env.PDF040_WIDTH)]:[360,390,1280]){
       const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<720});
+      await page.addInitScript(()=>localStorage.setItem('arbor-vitae.document-reader.027',JSON.stringify({fitMode:'auto',flowMode:'horizontal'})));
       await page.route('**/reader-test*',route=>route.fulfill({contentType:'text/html',body:readerHtml().replace('</head>','<link rel="stylesheet" href="/assets/arbor-document-reader.css"><style>#learningDocumentReader.library-reading-view{display:block;position:static;inset:auto;height:auto}#learningDocumentReader.library-reading-view #learningDocumentStage{width:100%;height:550px;box-sizing:border-box;padding:6px}.learning-document-page-shell{margin-bottom:16px}</style></head>').replace('id="learningDocumentStage"','id="learningDocumentStage" class="learning-document-stage"')}));
       await page.route('**/assets/vendor/pdfjs/pdf.min.mjs*',route=>route.fulfill({contentType:'text/javascript',body:fakePdfJs.replace('numPages:1','numPages:60').replace('async getPage(){','async getPage(pageNo){').replace('const delay=scenario===','const delay=globalThis.__slowPages&&pageNo>1?700:scenario===')}));
       await page.goto('http://127.0.0.1:'+server.address().port+'/reader-test');
       assert.equal(await page.evaluate(id=>ArborDocumentReader.openLibraryBook(id),BOOK_ID),true);
+      assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().flowMode),'vertical','library books must override a stale horizontal preference and enter native continuous vertical flow');
       await page.waitForTimeout(450);
       assert.equal(await page.locator('.learning-document-page-shell').count(),60);
       const initial=await page.evaluate(()=>({state:ArborDocumentReader.getState(),top:document.getElementById('learningDocumentStage').scrollTop,touch:getComputedStyle(document.getElementById('learningDocumentStage')).touchAction}));
@@ -84,6 +86,8 @@ const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_03
       final.placeholderMovedBeforePaint=true;
       report.profiles.push({width,...final,frameSamples:frames.length,frameP95Ms:frames[Math.floor(frames.length*.95)]||0,maxFrameMs:frames.at(-1)||0,zoomAnchorError:Math.abs(anchorBefore-anchorAfter),nativeWheelPrevented:prevented});
       await page.evaluate(()=>ArborDocumentReader.close());assert.equal(await page.locator('.learning-document-page-shell').count(),0);
+      assert.equal(await page.evaluate(()=>{ArborDocumentReader.open();return ArborDocumentReader.getState().flowMode;}),'horizontal','closing a library book must restore the pre-library preference for the standalone Reader');
+      await page.evaluate(()=>ArborDocumentReader.close());
       await page.close();console.log('PDF_CONTINUOUS_SCROLL_040 '+width+' PASS');
     }
     fs.mkdirSync(path.join(__dirname,'../qa-local'),{recursive:true});
