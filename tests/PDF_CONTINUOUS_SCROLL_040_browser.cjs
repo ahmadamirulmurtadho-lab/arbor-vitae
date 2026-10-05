@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {server,readerHtml,fakePdfJs,BOOK_ID}=require('./PDF_READER_RELIABILITY_039A_browser.cjs');
+
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({headless:true});
+  const report={fixture:'synthetic 60-page PDF.js contract',profiles:[]};
+  try{
+    for(const width of process.env.PDF040_WIDTH?[Number(process.env.PDF040_WIDTH)]:[360,390,1280]){
+      const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<720});
+      await page.route('**/reader-test*',route=>route.fulfill({contentType:'text/html',body:readerHtml().replace('</head>','<link rel="stylesheet" href="/assets/arbor-document-reader.css"><style>#learningDocumentReader.library-reading-view{display:block;position:static;inset:auto;height:auto}#learningDocumentReader.library-reading-view #learningDocumentStage{width:100%;height:550px;box-sizing:border-box;padding:6px}.learning-document-page-shell{margin-bottom:16px}</style></head>').replace('id="learningDocumentStage"','id="learningDocumentStage" class="learning-document-stage"')}));
+      await page.route('**/assets/vendor/pdfjs/pdf.min.mjs*',route=>route.fulfill({contentType:'text/javascript',body:fakePdfJs.replace('numPages:1','numPages:60').replace(':#fff',':#fff')}));
+      await page.goto('http://127.0.0.1:'+server.address().port+'/reader-test');
+      assert.equal(await page.evaluate(id=>ArborDocumentReader.openLibraryBook(id),BOOK_ID),true);
+      await page.waitForTimeout(450);
+      assert.equal(await page.locator('.learning-document-page-shell').count(),60);
+      const initial=await page.evaluate(()=>({state:ArborDocumentReader.getState(),top:document.getElementById('learningDocumentStage').scrollTop,touch:getComputedStyle(document.getElementById('learningDocumentStage')).touchAction}));
+      assert.ok(initial.touch==='manipulation'||initial.touch.includes('pan-y'),'CSS must permit native vertical touch scrolling');
+      const prevented=await page.evaluate(()=>{const event=new WheelEvent('wheel',{deltaY:100,cancelable:true});document.getElementById('learningDocumentStage').dispatchEvent(event);return event.defaultPrevented;});
+      assert.equal(prevented,false,'continuous mode must not consume vertical wheel');
+      const stage=page.locator('#learningDocumentStage');
+      await stage.hover();
+      const measured=await page.evaluate(()=>{window.__frames=[];window.__running=true;let last=performance.now();const step=now=>{__frames.push(now-last);last=now;if(__running)requestAnimationFrame(step);};requestAnimationFrame(step);return document.querySelector('[data-reader-page="3"]').offsetTop;});
+      await page.mouse.wheel(0,measured);
+      await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===3);
+      const after=await page.evaluate(()=>({state:ArborDocumentReader.getState(),top:document.getElementById('learningDocumentStage').scrollTop}));
+      assert.ok(after.top>0);assert.ok(after.state.activeCanvasCount<=3);
+      assert.ok(after.state.rasterBytes<=after.state.renderCacheByteLimit);
+      assert.equal(await page.locator('#learningDocumentPageInput').inputValue(),'3');
+      await page.locator('#learningDocumentPageInput').fill('38');await page.locator('#learningDocumentPageInput').dispatchEvent('change');
+      if(process.env.PDF040_TRACE){await page.waitForTimeout(500);console.log(await page.evaluate(()=>({state:ArborDocumentReader.getState(),top:document.getElementById('learningDocumentStage').scrollTop,height:document.getElementById('learningDocumentStage').clientHeight,p38:{top:document.querySelector('[data-reader-page="38"]').offsetTop,height:document.querySelector('[data-reader-page="38"]').offsetHeight,paint:document.querySelector('[data-reader-page="38"]').dataset.painted}})));}
+      await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===38&&document.querySelector('[data-reader-page="38"]').dataset.painted);
+      await page.waitForTimeout(200);
+      const anchorBefore=await page.evaluate(()=>{const s=document.querySelector('[data-reader-page="38"]'),v=document.getElementById('learningDocumentStage');return (v.scrollTop+v.clientHeight/2-s.offsetTop)/s.offsetHeight;});
+      await page.locator('#learningDocumentZoomIn').click();await page.waitForTimeout(400);
+      const anchorAfter=await page.evaluate(()=>{const s=document.querySelector('[data-reader-page="38"]'),v=document.getElementById('learningDocumentStage');return (v.scrollTop+v.clientHeight/2-s.offsetTop)/s.offsetHeight;});
+      assert.ok(Math.abs(anchorBefore-anchorAfter)<.02,'zoom must preserve page-relative reading anchor');
+      await page.evaluate(()=>{const v=document.getElementById('learningDocumentStage');v.scrollTop=document.querySelector('[data-reader-page="55"]').offsetTop;});
+      await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===55);
+      await page.waitForTimeout(450);
+      const final=await page.evaluate(()=>{__running=false;const s=ArborDocumentReader.getState();return {activePage:s.pageNumber,activeCanvasCount:s.activeCanvasCount,rasterBytes:s.rasterBytes,limit:s.renderCacheByteLimit,cachePages:s.renderCachePages,frames:__frames,offscreenCanvas:!!document.querySelector('[data-reader-page="1"] canvas')};});
+      assert.equal(final.offscreenCanvas,false);assert.ok(final.activeCanvasCount<=3);assert.ok(final.rasterBytes<=final.limit);assert.ok(final.cachePages.length<=3);
+      const frames=final.frames.sort((a,b)=>a-b);delete final.frames;
+      report.profiles.push({width,...final,frameSamples:frames.length,frameP95Ms:frames[Math.floor(frames.length*.95)]||0,maxFrameMs:frames.at(-1)||0,zoomAnchorError:Math.abs(anchorBefore-anchorAfter),nativeWheelPrevented:prevented});
+      await page.evaluate(()=>ArborDocumentReader.close());assert.equal(await page.locator('.learning-document-page-shell').count(),0);
+      await page.close();console.log('PDF_CONTINUOUS_SCROLL_040 '+width+' PASS');
+    }
+    fs.mkdirSync(path.join(__dirname,'../qa-local'),{recursive:true});
+    fs.writeFileSync(path.join(__dirname,'../qa-local/PDF_CONTINUOUS_SCROLL_040.json'),JSON.stringify(report,null,2));
+  }finally{await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

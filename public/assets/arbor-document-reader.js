@@ -91,6 +91,137 @@ let searchTextCache=new Map();
 let searchScanCount=0;
 let libraryFirstPageVisible=false;
 let libraryFirstPageVisibleAt=0;
+let continuousDoc=null;
+let continuousPages=[];
+let continuousFrame=0;
+let continuousWanted=new Set();
+let continuousScaleKey="";
+let continuousCancelled=0;
+
+function continuousMode(){return flowMode==="vertical"&&Boolean(pdfDoc);}
+
+function releaseContinuousPage(shell){
+  shell._textTask?.cancel?.();shell._textTask=null;
+  for(const node of [...shell.children]){
+    if(node.id==="learningDocumentCanvas"||node.id==="learningDocumentTextLayer")continue;
+    if(node.tagName==="CANVAS"){node.width=1;node.height=1;}
+    node.remove();
+  }
+  delete shell.dataset.painted;
+}
+
+function clearContinuousPages(){
+  cancelAnimationFrame(continuousFrame);continuousFrame=0;
+  const stage=el("learningDocumentStage");
+  for(const id of ["learningDocumentCanvas","learningDocumentTextLayer"]){
+    const node=el(id);if(node&&stage)stage.appendChild(node);
+  }
+  for(const shell of continuousPages){releaseContinuousPage(shell);shell.remove();}
+  continuousPages=[];continuousWanted.clear();continuousDoc=null;continuousScaleKey="";
+  if(stage)delete stage.dataset.continuous;
+}
+
+function resizeContinuousShell(shell){
+  const base=shell._base||{width:600,height:800};
+  const scale=computeCssScale({getViewport:()=>base});
+  shell.style.width=Math.ceil(base.width*scale)+"px";
+  shell.style.height=Math.ceil(base.height*scale)+"px";
+}
+
+function ensureContinuousPages(){
+  const stage=el("learningDocumentStage");
+  if(!continuousMode()||!stage){if(continuousPages.length)clearContinuousPages();return;}
+  if(continuousDoc!==pdfDoc){
+    clearContinuousPages();continuousDoc=pdfDoc;
+    const fragment=document.createDocumentFragment();
+    for(let i=1;i<=pdfDoc.numPages;i++){
+      const shell=document.createElement("section");
+      shell.className="learning-document-page-shell";shell.dataset.readerPage=String(i);
+      shell.setAttribute("aria-label","Halaman "+i);shell.setAttribute("aria-busy","true");
+      resizeContinuousShell(shell);continuousPages.push(shell);fragment.appendChild(shell);
+    }
+    stage.appendChild(fragment);stage.dataset.continuous="true";
+  }
+  const size=stageInnerSize(),key=[size.width,size.height,fitMode,zoom].join(":");
+  if(key!==continuousScaleKey){
+    continuousScaleKey=key;
+    for(const shell of continuousPages){releaseContinuousPage(shell);resizeContinuousShell(shell);}
+  }
+}
+
+function activateContinuousPage(target){
+  ensureContinuousPages();
+  const shell=continuousPages[target-1];if(!shell)return;
+  const oldCanvas=el("learningDocumentCanvas"),oldLayer=el("learningDocumentTextLayer");
+  if(oldCanvas?.parentElement!==shell){
+    oldCanvas?.removeAttribute("id");oldLayer?.removeAttribute("id");
+    let canvas=shell.querySelector("canvas");
+    if(!canvas){canvas=document.createElement("canvas");canvas.hidden=true;shell.appendChild(canvas);}
+    canvas.id="learningDocumentCanvas";
+    let layer=shell.querySelector(".av-pdf-text-layer");
+    if(!layer){layer=document.createElement("div");layer.className="av-pdf-text-layer";layer.hidden=true;shell.appendChild(layer);}
+    shell._textTask?.cancel?.();shell._textTask=null;
+    layer.id="learningDocumentTextLayer";
+    if(oldCanvas?.parentElement===el("learningDocumentStage")){oldCanvas.remove();oldLayer?.remove();}
+  }
+}
+
+function continuousCanvasBytes(){
+  return continuousPages.reduce((sum,shell)=>sum+[...shell.querySelectorAll("canvas")].reduce((n,canvas)=>n+canvas.width*canvas.height*4,0),0);
+}
+
+function continuousWindow(){
+  const stage=el("learningDocumentStage");if(!stage||!continuousPages.length)return [];
+  const top=stage.scrollTop,bottom=top+stage.clientHeight;
+  let low=0,high=continuousPages.length-1;
+  while(low<high){const mid=Math.floor((low+high)/2),s=continuousPages[mid];if(s.offsetTop+s.offsetHeight<top)low=mid+1;else high=mid;}
+  let dominant=low,best=-1;
+  for(let i=low;i<Math.min(continuousPages.length,low+6);i++){
+    const s=continuousPages[i],area=Math.max(0,Math.min(bottom,s.offsetTop+s.offsetHeight)-Math.max(top,s.offsetTop));
+    if(area>best){dominant=i;best=area;}
+    if(s.offsetTop>bottom)break;
+  }
+  return [dominant+1,...[dominant,dominant+2].filter(n=>n>=1&&n<=continuousPages.length)];
+}
+
+function requestContinuousViewport(){
+  if(continuousFrame||!continuousMode())return;
+  continuousFrame=requestAnimationFrame(()=>{
+    continuousFrame=0;
+    if(!continuousMode()||libraryOpening)return;
+    const targets=continuousWindow(),active=targets[0];if(!active)return;
+    continuousWanted=new Set(targets);
+    for(const shell of continuousPages){
+      if(!continuousWanted.has(Number(shell.dataset.readerPage)))releaseContinuousPage(shell);
+    }
+    if(active!==pageNumber){
+      continuousCancelled+=renderTask?1:0;
+      void render(active,{preserveScroll:true}).catch(()=>status("Halaman belum selesai diproses. Coba render lagi.","error"));
+    }else scheduleInitialPagePreRender(active);
+  });
+}
+
+async function paintContinuousNeighbor(entry,doc,token){
+  const shell=continuousPages[entry.pageNumber-1];
+  if(!shell||doc!==pdfDoc||token!==pagePreRenderSerial||!continuousWanted.has(entry.pageNumber)||entry.pageNumber===pageNumber)return;
+  if(shell.dataset.painted===entry.key)return;
+  releaseContinuousPage(shell);
+  const canvas=document.createElement("canvas");
+  canvas.width=entry.pixelWidth;canvas.height=entry.pixelHeight;
+  canvas.style.width=entry.cssWidth+"px";canvas.style.height=entry.cssHeight+"px";
+  canvas.getContext("2d",{alpha:false}).drawImage(entry.bitmap||entry.canvas,0,0);
+  shell.style.width=entry.cssWidth+"px";shell.style.height=entry.cssHeight+"px";
+  shell.appendChild(canvas);shell.dataset.painted=entry.key;shell.setAttribute("aria-busy","false");
+  const module=await pdfjs();
+  if(!module.TextLayer||doc!==pdfDoc||token!==pagePreRenderSerial||!continuousWanted.has(entry.pageNumber))return;
+  const page=await doc.getPage(entry.pageNumber);
+  if(doc!==pdfDoc||token!==pagePreRenderSerial||!continuousWanted.has(entry.pageNumber))return;
+  const layer=document.createElement("div");layer.className="av-pdf-text-layer";shell.appendChild(layer);
+  const viewport=page.getViewport({scale:computeCssScale(page)});
+  layer.style.setProperty("--total-scale-factor",String(viewport.scale));layer.style.setProperty("--scale-factor",String(viewport.scale));
+  shell._textTask=new module.TextLayer({textContentSource:page.streamTextContent(),container:layer,viewport});
+  try{await shell._textTask.render();}catch{}finally{shell._textTask=null;}
+}
 
 const LIBRARY_DIAGNOSTIC_VERSION="pdf-reader-reliability-039a";
 const LIBRARY_DIAGNOSTIC_STAGES=new Set(["pdfjs_module","content_info","document_parse","page_get","page_render","canvas_paint","ready"]);
@@ -617,7 +748,7 @@ function clearPageRenderCache(){
 }
 
 function renderCacheLimit(){
-  return PAGE_RENDER_CACHE_TARGET_ENTRIES;
+  return continuousMode()?3:PAGE_RENDER_CACHE_TARGET_ENTRIES;
 }
 
 function renderCacheByteLimit(){
@@ -654,7 +785,7 @@ function prunePageRenderCache(centerPage){
     if(da!==db)return db-da;
     return Number(a[1]?.usedAt||0)-Number(b[1]?.usedAt||0);
   });
-  while((pageRenderCache.size>maxEntries||pageRenderCacheBytes>renderCacheByteLimit())&&entries.length){
+  while((pageRenderCache.size>maxEntries||pageRenderCacheBytes+continuousCanvasBytes()>renderCacheByteLimit())&&entries.length){
     const [key,entry]=entries.shift();
     if(!pageRenderCache.has(key))continue;
     pageRenderCache.delete(key);
@@ -670,6 +801,10 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0,preview=fal
   const diagnoseFirstPage=!background&&Number(pageNo)===1&&libraryOpening&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline");
   if(diagnoseFirstPage){noteLibraryDiagnostic("page_get",{page:1});noteLibraryFailureMatrixMark("pageGetStarted");}
   const page=await doc.getPage(pageNo);
+  if(continuousMode()&&continuousPages[pageNo-1]){
+    continuousPages[pageNo-1]._base=page.getViewport({scale:1});
+    resizeContinuousShell(continuousPages[pageNo-1]);
+  }
   if(diagnoseFirstPage){noteLibraryFailureMatrixMark("pageGetReady");noteLibraryDiagnostic("page_render",{page:1});noteLibraryFailureMatrixMark("pageRenderStarted");}
   if(pdfDoc!==doc||!background&&serial!==renderSerial)return null;
   const cssScale=computeCssScale(page);
@@ -1143,6 +1278,7 @@ function clearSearchHighlight({repaint=false}={}){
 }
 
 function paintPageRenderEntry(entry){
+  if(continuousMode())activateContinuousPage(entry.pageNumber);
   const canvas=el("learningDocumentCanvas");
   if(!canvas||!entry)return false;
   if(Number(entry.pageNumber)===1&&libraryOpening&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline")){noteLibraryDiagnostic("canvas_paint",{page:1});noteLibraryFailureMatrixMark("canvasPaint");}
@@ -1151,6 +1287,11 @@ function paintPageRenderEntry(entry){
   canvas.height=entry.pixelHeight;
   canvas.style.width=entry.cssWidth+"px";
   canvas.style.height=entry.cssHeight+"px";
+  if(continuousMode()){
+    const shell=continuousPages[entry.pageNumber-1];
+    shell.style.width=entry.cssWidth+"px";shell.style.height=entry.cssHeight+"px";
+    shell.dataset.painted=entry.key;shell.setAttribute("aria-busy","false");
+  }
   canvas.style.removeProperty("transform");
   context.drawImage(entry.bitmap||entry.canvas,0,0,entry.pixelWidth,entry.pixelHeight);
   paintSearchHighlight(entry);
@@ -1163,6 +1304,7 @@ function paintPageRenderEntry(entry){
 
 function initialPreRenderTargets(currentPage){
   if(!pdfDoc)return [];
+  if(continuousMode())return [...continuousWanted].filter(n=>n!==Number(currentPage));
   const max=Math.min(PAGE_PRE_RENDER_TARGET,pdfDoc.numPages),current=Number(currentPage)||1;
   const targets=[];
   for(let page=2;page<=max;page+=1){
@@ -1176,7 +1318,11 @@ function scheduleInitialPagePreRender(currentPage){
   clearTimeout(pagePreRenderTimer);pagePreRenderTimer=0;
   pagePreRenderTask?.cancel?.();pagePreRenderTask=null;
   const doc=pdfDoc;
-  if(!doc||offlineDownloadActive)return;
+  if(!doc||offlineDownloadActive&&!continuousMode())return;
+  if(continuousMode()){
+    continuousWanted=new Set([Number(currentPage),Number(currentPage)-1,Number(currentPage)+1].filter(n=>n>=1&&n<=doc.numPages));
+    for(const shell of continuousPages){if(!continuousWanted.has(Number(shell.dataset.readerPage)))releaseContinuousPage(shell);}
+  }
   const targets=initialPreRenderTargets(currentPage);
   if(!targets.length)return;
   const token=++pagePreRenderSerial;
@@ -1186,7 +1332,11 @@ function scheduleInitialPagePreRender(currentPage){
     void (async()=>{
       for(const target of targets){
         if(token!==pagePreRenderSerial||pdfDoc!==doc)break;
-        try{await buildPageRenderEntry(target,{background:true,token,preview:true});}catch{}
+        try{
+          const entry=await buildPageRenderEntry(target,{background:true,token,preview:!continuousMode()});
+          if(entry&&continuousMode())await paintContinuousNeighbor(entry,doc,token);
+          prunePageRenderCache(currentPage);
+        }catch{}
         if(token!==pagePreRenderSerial||pdfDoc!==doc)break;
         await new Promise(resolve=>setTimeout(resolve,sourceMode==="library-offline"?24:60));
       }
@@ -1373,6 +1523,7 @@ function reset(){
   settleLibraryRecoveryDecision("back");
   if(libraryCurrentBookId)void window.ArborLibraryOffline?.pause?.(libraryCurrentBookId)?.catch?.(()=>{});
   clearNativeTextLayer();
+  clearContinuousPages();
   setLoadingState("");
   libraryOpening=false;queuedOfflineBookId="";offlineDownloadActive=false;
   searchSerial++;
@@ -1472,7 +1623,9 @@ function computeCssScale(page){
 function renderDpr(cssViewport){
   const native=Math.max(1,Math.min(2,Number(window.devicePixelRatio)||1));
   const pixels=Math.max(1,cssViewport.width*cssViewport.height);
-  return Math.max(1,Math.min(native,Math.sqrt(MAX_CANVAS_PIXELS/pixels)));
+  // Three displayed canvases, three cached surfaces and staging stay inside the raster budget.
+  const ceiling=continuousMode()?Math.min(MAX_CANVAS_PIXELS,Math.floor(renderCacheByteLimit()/4/9)):MAX_CANVAS_PIXELS;
+  return Math.max(continuousMode()?.1:1,Math.min(native,Math.sqrt(ceiling/pixels)));
 }
 
 function updateCurrentPageUi(){
@@ -1511,6 +1664,10 @@ function snapshotStagePosition(){
 function snapshotStageAnchor(){
   const stage=el("learningDocumentStage");
   if(!stage)return {x:.5,y:.5};
+  if(continuousMode()&&continuousPages[pageNumber-1]){
+    const shell=continuousPages[pageNumber-1];
+    return {page:pageNumber,x:(stage.scrollLeft+stage.clientWidth/2-shell.offsetLeft)/Math.max(1,shell.offsetWidth),y:(stage.scrollTop+stage.clientHeight/2-shell.offsetTop)/Math.max(1,shell.offsetHeight)};
+  }
   return {
     x:(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth),
     y:(stage.scrollTop+stage.clientHeight/2)/Math.max(1,stage.scrollHeight)
@@ -1520,6 +1677,12 @@ function snapshotStageAnchor(){
 function restoreStageAnchor(anchor){
   const stage=el("learningDocumentStage");
   if(!stage||!anchor)return;
+  if(anchor.page&&continuousMode()&&continuousPages[anchor.page-1]){
+    const shell=continuousPages[anchor.page-1];
+    stage.scrollTop=Math.max(0,shell.offsetTop+anchor.y*shell.offsetHeight-stage.clientHeight/2);
+    stage.scrollLeft=Math.max(0,shell.offsetLeft+anchor.x*shell.offsetWidth-stage.clientWidth/2);
+    return;
+  }
   const maxX=Math.max(0,stage.scrollWidth-stage.clientWidth);
   const maxY=Math.max(0,stage.scrollHeight-stage.clientHeight);
   const nextX=anchor.x*stage.scrollWidth-stage.clientWidth/2;
@@ -1533,10 +1696,18 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
   const doc=pdfDoc;
   const serial=++renderSerial;
   clearNativeTextLayer();
+  ensureContinuousPages();
   const targetPage=Math.max(1,Math.min(pdfDoc.numPages,Number(next)||1));
   pageNumber=targetPage;
+  if(continuousMode())activateContinuousPage(targetPage);
+  updateCurrentPageUi();
   const stage=el("learningDocumentStage");
   const position=preserveScroll?snapshotStagePosition():null;
+  if(continuousMode()&&stage&&!preserveScroll&&!stageAnchor){
+    const shell=continuousPages[targetPage-1];
+    stage.scrollTop=Math.max(0,shell.offsetTop+(edge==="end"?Math.max(0,shell.offsetHeight-stage.clientHeight):0));
+    stage.scrollLeft=0;
+  }
 
   clearTimeout(pagePreRenderTimer);pagePreRenderTimer=0;
   pagePreRenderSerial+=1;
@@ -1573,7 +1744,11 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
     if(serial!==renderSerial||pdfDoc!==doc){resolve("stale");return;}
     if(stageAnchor)restoreStageAnchor(stageAnchor);
     else if(preserveScroll)restoreStagePosition(position);
-    else if(stage){
+    else if(stage&&continuousMode()){
+      const shell=continuousPages[targetPage-1];
+      stage.scrollTop=Math.max(0,shell.offsetTop+(edge==="end"?Math.max(0,shell.offsetHeight-stage.clientHeight):0));
+      stage.scrollLeft=0;
+    }else if(stage){
       if(edge==="end"){
         stage.scrollTop=Math.max(0,stage.scrollHeight-stage.clientHeight);
         stage.scrollLeft=Math.max(0,stage.scrollWidth-stage.clientWidth);
@@ -1585,6 +1760,7 @@ async function render(next=pageNumber,{preserveScroll=false,edge="start",stageAn
     positionNativeTextLayer();
     scrollSearchHighlightIntoView();
     if(targetPage===1&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline"))markLibraryFirstPageVisible();
+    if(continuousMode())requestContinuousViewport();
     resolve("painted");
   }));
   if(targetPage===1&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline")){
@@ -2296,6 +2472,7 @@ function handleWheel(event){
     setZoom(zoom*factor,{defer:true,preserveScroll:true});
     return;
   }
+  if(flowMode==="vertical")return;
   const now=Date.now();
   if(now<wheelLockedUntil)return;
   const mainDelta=flowMode==="vertical"
@@ -2315,6 +2492,7 @@ function handleWheel(event){
 }
 
 function handlePointerDown(event){
+  if(flowMode==="vertical")return;
   if(event.target?.closest?.(".av-pdf-text-layer"))return;
   if(!pdfDoc||event.pointerType==="mouse"&&event.button!==0)return;
   if(event.pointerType==="touch"&&!event.isPrimary){
@@ -2340,6 +2518,7 @@ function handlePointerDown(event){
 }
 
 function handlePointerMove(event){
+  if(flowMode==="vertical")return;
   if(!pointerGesture||pointerGesture.id!==event.pointerId)return;
   const stage=el("learningDocumentStage");
   if(!stage)return;
@@ -2356,6 +2535,7 @@ function handlePointerMove(event){
 }
 
 function finishPointer(event){
+  if(flowMode==="vertical"){pointerGesture=null;return;}
   if(!pointerGesture||pointerGesture.id!==event.pointerId)return;
   const stage=el("learningDocumentStage");
   if(!stage){pointerGesture=null;return;}
@@ -2682,6 +2862,7 @@ function init(){
 
   const stage=el("learningDocumentStage");
   stage?.addEventListener("wheel",handleWheel,{passive:false});
+  stage?.addEventListener("scroll",requestContinuousViewport,{passive:true});
   stage?.addEventListener("pointerdown",handlePointerDown,{passive:false});
   stage?.addEventListener("pointermove",handlePointerMove,{passive:false});
   stage?.addEventListener("pointerup",finishPointer,{passive:false});
@@ -2737,6 +2918,11 @@ window.ArborDocumentReader=Object.freeze({
     renderCachePixels:pageRenderCachePixels,
     renderCacheBytes:pageRenderCacheBytes,
     renderCacheByteLimit:renderCacheByteLimit(),
+    continuousPageShells:continuousPages.length,
+    activeCanvasCount:continuousPages.reduce((n,s)=>n+s.querySelectorAll("canvas").length,0),
+    displayedCanvasBytes:continuousCanvasBytes(),
+    rasterBytes:pageRenderCacheBytes+continuousCanvasBytes(),
+    viewportCancelledRenders:continuousCancelled,
     rangeChunkBytes:LIBRARY_RANGE_CHUNK_BYTES,
     firstPageVisible:libraryFirstPageVisible,
     firstPageVisibleAt:libraryFirstPageVisibleAt,

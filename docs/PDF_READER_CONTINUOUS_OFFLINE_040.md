@@ -5,10 +5,10 @@
 - Branch: `feature/pdf-reader-continuous-offline-040`.
 - PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/91 (Draft).
 - Current candidate: the GitHub PR head; this first commit contains the plan only.
-- Last completed milestone: baseline plan published as `2cd51ba1572b7dbd7ef98dceb6edb742c62cf67c`; all three pre-change reproductions CONFIRMED in Chromium.
+- Last completed milestone: reproduction commit `22e0689`; 040A native page shells and bounded neighboring rendering implemented and locally tested.
 - Tests: `PDF_CONTINUOUS_OFFLINE_040_baseline.cjs` PASS (baseline behavior assertions). Sanitized evidence: `docs/PDF_READER_040_BASELINE_REPRODUCTION.json`. Reader 039 results below are inherited release evidence, not new 040 tests.
 - Active blocker: none at this checkpoint. Merge/deploy prohibited until all new and existing gates pass.
-- Next exact action: implement bounded native vertical page shells in `public/assets/arbor-document-reader.js` and CSS, retaining horizontal rendering and first-paint generation guards; add post-change browser assertions before the next milestone push.
+- Next exact action: implement 040B offline download independence and stage-aware recovery controls; run real OPFS lifecycle fixtures and existing UX/text/search regressions. Do not merge this milestone.
 
 ## Verified baseline and rollback
 
@@ -68,5 +68,7 @@ Candidate authenticated Abbas/control/text-book: **UNTESTED for 040**. Ganong an
 Baseline milestone: this document only. Runtime unchanged. Push after every stable milestone and update this checkpoint with exact next action, test results and workflow links.
 
 Reproduction milestone: `tests/PDF_CONTINUOUS_OFFLINE_040_baseline.cjs` and `docs/PDF_READER_040_BASELINE_REPRODUCTION.json`. Runtime still unchanged. Native boundary wheel is prevented and page 1 is replaced with page 2 while only one canvas exists. Offline click during a hung first render starts zero downloads and displays the queued message. Accelerated test-only hard deadline produces PAGE_RENDER timeout with no failure offline action. These are synthetic contract fixtures, not a new real-book measurement.
+
+040A milestone: Reader JS/CSS plus `tests/PDF_CONTINUOUS_SCROLL_040_browser.cjs`. Sixty lightweight page shells, native browser wheel/touch permissions, dominant viewport page plus two neighbors, distant canvas/text release, three cache entries maximum. Raster cap includes displayed canvases and cache; per-page resolution reserves staging headroom within existing 48/96 MiB ceilings. Page-relative zoom anchor, immediate placeholder jump, retained horizontal path and document-scoped first-paint waiter. PASS locally: 360/390/1280 px wheel through page 3, toolbar, jump 38, zoom anchor, jump 55/offscreen release/cache bounds/close; JPX strict CSP, missing-decoder failure, valid blank and hidden optional content; one full 31.5 s forced-resize 039 iteration. Twenty repetitions and full regression remain required. Performance JSON is synthetic browser measurement, not a physical-device FPS promise. Actual touch gestures, search/real text, background error UX and complete gates remain pending.
 
 Release status: **CANDIDATE ONLY / NOT READY FOR PRODUCTION**.
