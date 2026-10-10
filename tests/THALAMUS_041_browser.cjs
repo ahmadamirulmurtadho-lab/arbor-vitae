@@ -1,0 +1,98 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+const root=path.resolve(__dirname,"..");
+
+(async()=>{
+  const {defaultThalamusCatalog}=await import("../worker/thalamus.js");
+  const html=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
+  const panel=html.match(/<section class="arbor-learning-panel thalamus-panel hidden"[\s\S]*?<\/section>\s*<section class="arbor-learning-panel hidden" data-learning-panel="sinaps"/);
+  assert.ok(panel,"Thalamus panel exists");
+  const browser=await chromium.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:1280,height:800}});
+  const page=await context.newPage();
+  const fixture=`<!doctype html><html><body><main id="learningWorkspaceView"><section class="arbor-learning-panel thalamus-panel" ${panel[0].slice(panel[0].indexOf('data-learning-panel="thalamus"'),panel[0].lastIndexOf('<section class="arbor-learning-panel hidden" data-learning-panel="sinaps"'))}</main></body></html>`;
+  await context.route("http://thalamus.test/",route=>route.fulfill({status:200,contentType:"text/html",body:fixture}));
+  await context.route(/https:\/\/www\.(escardio|asco|eano|ean)\.(org|eu)\//,route=>route.fulfill({status:200,contentType:"text/html",body:"<title>Official site fixture</title>"}));
+  await page.goto("http://thalamus.test/");
+  await page.addStyleTag({path:path.join(root,"public/assets/arbor-learning-dashboard.css")});
+  await page.addStyleTag({path:path.join(root,"public/assets/thalamus.css")});
+  const catalog=defaultThalamusCatalog();
+  await page.evaluate(catalog=>{
+    window.__user="10000000-0000-4000-8000-000000000001";
+    window.__catalog=catalog;window.__favorites={};window.__canManage=false;window.__writes=[];
+    window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:window.__user}),requestThalamus:async(path,options={})=>{
+      if(path.endsWith("/catalog")){
+        if(options.method==="POST"){
+          if(!window.__canManage)throw Object.assign(new Error("Forbidden"),{status:403});
+          window.__catalog={...options.body.catalog,revision:"next"};return {catalog:window.__catalog,ok:true};
+        }
+        return {catalog:{...window.__catalog,resources:window.__canManage?window.__catalog.resources:window.__catalog.resources.filter(x=>x.published)},can_manage:window.__canManage,ok:true};
+      }
+      if(options.method==="POST"){
+        const ids=new Set(window.__favorites[window.__user]||[]);
+        if(options.body.favorite)ids.add(options.body.id);else ids.delete(options.body.id);
+        window.__favorites[window.__user]=[...ids];window.__writes.push({user:window.__user,id:options.body.id,favorite:options.body.favorite});
+      }
+      return {favorites:{ids:window.__favorites[window.__user]||[]},ok:true};
+    }};
+  },catalog);
+  await page.addScriptTag({path:path.join(root,"public/assets/thalamus.js")});
+  await page.evaluate(()=>window.ArborThalamus.onSectionChange("thalamus"));
+  await page.getByRole("heading",{name:"All Resources"}).waitFor();
+  assert.equal(await page.locator(".thalamus-card").count(),4);
+  assert.deepEqual(await page.locator(".thalamus-card h4").allTextContents(),["ESC Chat","ASCO Guidelines Assistant","EANO Guidelines","EAN Guidelines"]);
+
+  await page.getByRole("button",{name:"Oncology",exact:true}).click();
+  assert.deepEqual(await page.locator(".thalamus-card h4").allTextContents(),["ASCO Guidelines Assistant"]);
+  await page.getByRole("button",{name:"All",exact:true}).click();
+  await page.locator("#thalamusSearch").fill("neurology");
+  assert.deepEqual(await page.locator(".thalamus-card h4").allTextContents(),["EAN Guidelines"]);
+  await page.locator("#thalamusSearch").fill("");
+  await page.getByRole("button",{name:"Tambahkan ke favorit: EANO Guidelines"}).click();
+  await page.waitForFunction(()=>window.__writes.length===1);
+  assert.equal(await page.locator(".thalamus-section").first().locator(".thalamus-card h4").textContent(),"EANO Guidelines");
+  const popupPromise=context.waitForEvent("page");
+  await page.locator(".thalamus-section").first().getByRole("button",{name:"Buka situs"}).click();
+  const popup=await popupPromise;
+  assert.equal(popup.url(),"https://www.eano.eu/publications/eano-guidelines/");
+  await popup.close();
+  assert.equal(await page.locator("#thalamusSearch").inputValue(),"");
+
+  await page.evaluate(()=>{window.__user="20000000-0000-4000-8000-000000000002";window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:window.__user}}));});
+  await page.waitForFunction(()=>document.querySelector(".thalamus-section .thalamus-card")===null||document.querySelector(".thalamus-section .thalamus-card h4")?.textContent!=="EANO Guidelines");
+  assert.equal(await page.locator(".thalamus-section").first().locator(".thalamus-card").count(),0);
+  await page.evaluate(()=>{window.__user="10000000-0000-4000-8000-000000000001";window.__canManage=true;window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:window.__user}}));});
+  await page.getByRole("button",{name:"Kelola katalog"}).waitFor();
+  await page.getByRole("button",{name:"Kelola katalog"}).click();
+  await page.locator("#thalamusAdminSelect").selectOption("eano-guidelines");
+  await page.locator("#thalamusAdminDescription").fill("Verified guideline collection for neuro-oncology.");
+  await page.getByRole("button",{name:"Simpan katalog"}).click();
+  await page.getByText("Katalog tersimpan.").waitFor();
+  assert.equal(await page.locator("#thalamusAdminDescription").inputValue(),"Verified guideline collection for neuro-oncology.");
+  await page.getByRole("button",{name:"Tutup kurasi"}).click();
+
+  await page.reload();
+  await page.evaluate(()=>{
+    window.__user="10000000-0000-4000-8000-000000000001";
+    window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:window.__user}),requestThalamus:async()=>{throw new Error("offline");}};
+  });
+  await page.addStyleTag({path:path.join(root,"public/assets/arbor-learning-dashboard.css")});
+  await page.addStyleTag({path:path.join(root,"public/assets/thalamus.css")});
+  await page.addScriptTag({path:path.join(root,"public/assets/thalamus.js")});
+  await page.evaluate(()=>window.ArborThalamus.onSectionChange("thalamus"));
+  assert.equal(await page.locator(".thalamus-section").first().locator(".thalamus-card h4").textContent(),"EANO Guidelines");
+  await page.getByRole("button",{name:"Detail"}).first().click();
+  assert.equal(await page.locator("#thalamusDetailContent dt").count(),6);
+  await page.getByRole("button",{name:"Kembali ke daftar"}).click();
+
+  for(const width of [360,390,1280]){
+    await page.setViewportSize({width,height:800});
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
+    assert.equal(overflow,false,`no horizontal overflow at ${width}px`);
+  }
+  if(process.env.THALAMUS_SCREENSHOT_PATH)await page.screenshot({path:process.env.THALAMUS_SCREENSHOT_PATH,fullPage:true});
+  await browser.close();
+  console.log("THALAMUS_041_browser PASS: catalog, search, category, favorite, account isolation, admin, safe external open, offline cache, detail, 360/390/desktop");
+})().catch(error=>{console.error(error);process.exitCode=1;});

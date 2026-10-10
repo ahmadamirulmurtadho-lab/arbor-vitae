@@ -110,6 +110,8 @@ jobs:
           node --check worker/learning-library-catalog-admin.js
           node --check worker/learning-library-r2-upload.js
           node --check worker/index.js
+          node --check worker/thalamus.js
+          node --check public/assets/thalamus.js
 
       - name: Core regression gate
         shell: bash
@@ -136,6 +138,8 @@ jobs:
           node tests/ENCEPHALON_READER_contract.mjs
           node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs
           node tests/LEARNING_SCENIC_UI_021_harness.mjs
+          node --test tests/THALAMUS_041_runtime.mjs
+          node --test tests/THALAMUS_041_worker.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs
@@ -180,6 +184,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
+
+      - name: Thalamus catalog and responsive browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/THALAMUS_041_browser.cjs
 
       - name: Production PDF.js browser probe
         env:

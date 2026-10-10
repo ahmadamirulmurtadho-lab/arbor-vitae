@@ -134,12 +134,13 @@ const records=[];
       await page.locator('#learningSearchInput').fill('infeksi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),1);
       await page.locator('#learningSearchInput').fill('anatomi');assert.equal(await page.locator('#learningSubjectGrid .learning-subject-button').count(),0);assert.equal(await page.locator('#learningSubjectEmpty').isVisible(),true);
       await page.locator('#learningSearchInput').fill('');await page.locator('#learningBlockSelect').selectOption('foundation-medicine-1');
-      assert.equal(await page.locator('.arbor-learning-primary-nav > button').count(),5);
+      assert.equal(await page.locator('.arbor-learning-primary-nav > button').count(),6);
+      assert.equal(await page.locator('.arbor-learning-primary-nav > button[data-learning-section="thalamus"]').count(),1);
       assert.equal(await page.locator('.learning-bottom-nav > button').count(),5);
       assert.equal(await page.locator('#learningBottomCompanion .learning-companion-orb').count(),1);
       assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);
       const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,width<600?3:5);
+      assert.equal(columns,width<960?3:6);
       record('medical block selector changes subject data; search filters active block; bottom navigation present');
       const approvedLearningUi=await page.evaluate(async()=>{
         const avatar=document.getElementById('learningCharacterAvatar');

@@ -14,6 +14,7 @@ import { runMistral, mistralAdapterStatus } from "./ai/providers/mistral.js";
 import { cleanMediaPolicy, defaultMediaPolicy, executeMediaProviderRoute, mediaProviderStatus, publicMediaProviderDefinitions, MEDIA_CAPABILITIES, MEDIA_PROVIDER_ROUTER_VERSION, MEDIA_PROVIDER_WORK_PACKAGE, EPHEMERAL_MEDIA_WORK_PACKAGE } from "./ai/media-provider-router.js";
 import { credentialStatus, deleteProviderCredential, providerVaultReady, storeProviderCredential, supportedCredentialProviders, PROVIDER_CREDENTIAL_WORK_PACKAGE } from "./ai/provider-credential-vault.js";
 import { resolveAdministratorActor, administratorHasPermission, publicAdministratorActor, findPendingAdministratorInviteForUser, acceptAdministratorInvite, rejectAdministratorInvite, createAdministratorInvite, cancelAdministratorInvite, resendAdministratorInviteNotification, revokeDelegatedAdministrator, updateAdministratorReferralCommission, listAdministrators, listAdministratorInvites, ADMINISTRATOR_WORK_PACKAGE, ADMINISTRATOR_AUTHZ_WORK_PACKAGE } from "./administrator.js";
+import { THALAMUS_VERSION, readThalamusCatalog, saveThalamusCatalog, readThalamusFavorites, setThalamusFavorite, auditThalamusCatalog } from "./thalamus.js";
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
@@ -1607,6 +1608,48 @@ async function handleLearningCatalog(request,env){
     if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka katalog Learning.",403);
     return json({ok:true,version:LEARNING_CATALOG_VERSION,catalog:await readLearningCatalog(env,{includeInactive:false})},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){return fail("LEARNING_CATALOG_UNAVAILABLE","Katalog Learning belum dapat dimuat.",503);}
+}
+
+async function handleThalamus(request,env,kind){
+  if(!["GET","POST"].includes(request.method))return fail("METHOD_NOT_ALLOWED","Gunakan GET atau POST.",405);
+  if(request.method==="POST"&&!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  const auth=kind==="catalog"&&request.method==="POST"
+    ?await authorizedMaintainerUser(request,env,{permission:"learning.manage"})
+    :await authenticatedRequestUser(request,env);
+  if(auth.error)return auth.error;
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka Thalamus.",403);
+    if(!env.ACMS_USER_ASSETS)return fail("THALAMUS_STORE_UNAVAILABLE","Katalog Thalamus belum tersedia.",503);
+    if(kind==="catalog"){
+      if(request.method==="GET"){
+        const catalog=await readThalamusCatalog(env.ACMS_USER_ASSETS);
+        let canManage=false;
+        try{canManage=administratorHasPermission(await resolveAdministratorActor(env,auth.user),"learning.manage");}catch{}
+        return json({ok:true,version:THALAMUS_VERSION,catalog:canManage?catalog:{...catalog,resources:catalog.resources.filter(item=>item.published)},can_manage:canManage},200,{"Cache-Control":"private, no-store"});
+      }
+      const body=await request.json();
+      if(!body?.catalog||typeof body.expected_revision!=="string")return fail("INVALID_ARGUMENT","Katalog Thalamus tidak valid.",400);
+      const previous=await readThalamusCatalog(env.ACMS_USER_ASSETS);
+      if(String(previous.revision||"")!==body.expected_revision)return fail("CATALOG_CONFLICT","Katalog berubah. Muat ulang sebelum menyimpan.",409);
+      await auditThalamusCatalog(env.ACMS_USER_ASSETS,{actorId:auth.user.id,action:"SAVE_CATALOG"});
+      const catalog=await saveThalamusCatalog(env.ACMS_USER_ASSETS,body.catalog,body.expected_revision);
+      return json({ok:true,version:THALAMUS_VERSION,catalog,audit_logged:true},200,{"Cache-Control":"private, no-store"});
+    }
+    if(kind==="favorites"){
+      if(request.method==="GET")return json({ok:true,version:THALAMUS_VERSION,favorites:await readThalamusFavorites(env.ACMS_USER_ASSETS,auth.user.id)},200,{"Cache-Control":"private, no-store"});
+      const body=await request.json();
+      if(typeof body?.id!=="string"||typeof body?.favorite!=="boolean")return fail("INVALID_ARGUMENT","Favorit Thalamus tidak valid.",400);
+      const catalog=await readThalamusCatalog(env.ACMS_USER_ASSETS);
+      if(!catalog.resources.some(item=>item.id===body.id&&item.published))return fail("RESOURCE_NOT_FOUND","Sumber tidak tersedia.",404);
+      return json({ok:true,version:THALAMUS_VERSION,favorites:await setThalamusFavorite(env.ACMS_USER_ASSETS,auth.user.id,body.id,body.favorite)},200,{"Cache-Control":"private, no-store"});
+    }
+    return fail("NOT_FOUND","Tindakan tidak tersedia.",404);
+  }catch(error){
+    if(error?.message==="CATALOG_CONFLICT")return fail("CATALOG_CONFLICT","Katalog berubah. Muat ulang sebelum menyimpan.",409);
+    if(/^(?:INVALID_|DUPLICATE_|CATALOG_TOO_LARGE)/.test(String(error?.message||"")))return fail("INVALID_ARGUMENT","Data Thalamus tidak valid.",400);
+    return fail("THALAMUS_UNAVAILABLE","Thalamus belum dapat diproses.",503);
+  }
 }
 
 const LEARNING_DRIVE_DOCUMENT_MAX_BYTES=100*1024*1024;
@@ -4289,6 +4332,8 @@ export default {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
+    if (url.pathname === "/api/learning/thalamus/catalog") return handleThalamus(request,env,"catalog");
+    if (url.pathname === "/api/learning/thalamus/favorites") return handleThalamus(request,env,"favorites");
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);
     if (url.pathname === "/api/learning/library/admin-books") return handleLearningLibraryDirectAdminBooks(request,env);
     if (url.pathname === "/api/learning/library/admin-upload/start") return handleLearningLibraryR2Upload(request,env,"start");
