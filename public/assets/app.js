@@ -1175,7 +1175,7 @@
     }catch(error){reportError("arbor.learning.administrator",error);toast(safeErrorText("arbor.learning.administrator",error,"System Maintainer belum dapat dibuka."),"warning",6500);}
   }
   function openLearningActivationShortcut(){if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();}
-  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel","learningMorePanel"];}
+  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningThalamusPanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel","learningMorePanel"];}
   function syncLearningSinapsState(access=state.access||{}){
     const allowed=access?.services?.learning?.allowed===true,locked=el("learningSinapsLockedState"),unlocked=el("learningSinapsUnlockedState"),status=el("learningSinapsStatus"),welcome=el("learningSinapsWelcome"),entry=el("openLearningActivationButton");
     locked?.classList.toggle("hidden",allowed);unlocked?.classList.toggle("hidden",!allowed);
@@ -1242,7 +1242,7 @@
     catch(error){reportError("arbor.learning.history",error);}
   }
   function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
-    const allowed=new Set(["home","encephalon","area17","neuroscribe","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
+    const allowed=new Set(["home","encephalon","area17","neuroscribe","thalamus","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
     const sinapsAllowed=state.access?.services?.learning?.allowed===true;
     if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
     const current=readArborNavigation();
@@ -1273,6 +1273,7 @@
       heading?.focus({preventScroll:true});
     }
     try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}
+    if(next==="thalamus")window.ArborThalamus?.onSectionChange?.(next);
     return next;
   }
   function showLearningWorkspace(access=state.access||{},{historyMode="push",section="home"}={}){
@@ -3634,6 +3635,7 @@
     requestLearningLibraryCoverPreview,
     requestLearningLibraryOfflineRange,
     requestLearningLibraryPdfBytes,
+    requestThalamus:accessControlRequest,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,

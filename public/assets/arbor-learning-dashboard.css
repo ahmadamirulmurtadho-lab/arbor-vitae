@@ -408,13 +408,14 @@
   #learningWorkspaceView .learning-rg-subject-card{padding:20px}
   #learningWorkspaceView .learning-subject-icon{width:58px;height:58px}
   #learningWorkspaceView .learning-subject-button{font-size:.8rem}
-  #learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  #learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   #learningWorkspaceView .arbor-learning-nav-card{min-height:126px}
   #learningWorkspaceView .arbor-learning-submenu{grid-template-columns:repeat(2,minmax(0,1fr))}
   #learningWorkspaceView .arbor-learning-panel:not(#learningHomePanel){padding:28px}
   #learningWorkspaceView .learning-rg-exit #learningBackLabel{display:inline}
 }
 @media (min-width:960px){
+  #learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
   #learningWorkspaceView .arbor-learning-public-shell{padding:24px 30px 32px}
   #learningWorkspaceView .learning-rg-hero{padding:28px 32px 38px}
   #learningWorkspaceView .arbor-learning-content{padding:0 28px 26px}
@@ -519,7 +520,7 @@
   }
 
   #learningWorkspaceView .arbor-learning-primary-nav{
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(3,minmax(0,1fr));
     gap:11px;
   }
 

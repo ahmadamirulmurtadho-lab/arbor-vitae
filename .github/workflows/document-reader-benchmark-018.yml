@@ -8,6 +8,7 @@ on:
       - "public/index.html"
       - "tests/DOCUMENT_READER_018_browser_benchmark.cjs"
       - "scripts/prepare-pdfjs-runtime.mjs"
+      - "scripts/ci-evidence-summary.mjs"
       - ".github/workflows/document-reader-benchmark-018.yml"
   workflow_dispatch:
 
@@ -44,10 +45,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/document-browser/node_modules/playwright
         run: node tests/DOCUMENT_READER_018_browser_benchmark.cjs
-      - name: Preserve benchmark evidence
+      - name: Record benchmark evidence manifest
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: document-reader-018-benchmark
-          path: qa-local/
-          if-no-files-found: ignore
+        run: node scripts/ci-evidence-summary.mjs document-reader-benchmark qa-local

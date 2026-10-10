@@ -846,3 +846,7 @@ STATUS:
 - Encephalon / General Library product implementation: ACTIVE PRIORITY.
 - General Library database schema: PROPOSAL; may be implemented only as required by the Encephalon work package after focused validation.
 - STORAGE-004 accuracy update: PLANNED / DEFERRED.
+
+## Thalamus 041 candidate (2026-10-10)
+
+Founder approved Thalamus as the Arbor Vitae Learning gateway to external medical knowledge and subsequently authorized automatic merge and deployment after verification. The implementation starts from `main` SHA `b4ee7b9a3550e3a4220ce42069a5a65a447d969a` on branch `feature/thalamus-medical-resources-041`. See [THALAMUS_041.md](THALAMUS_041.md) for the exact seed, storage and authorization design, local test evidence, limitations, and release steps. This candidate does not alter database schema, RLS, Auth configuration, Reader runtime, Cloudflare secrets, or existing FM/CnD/DST Learning block data. Production status must be updated only after exact main CI, deployment, and authenticated runtime smoke complete.

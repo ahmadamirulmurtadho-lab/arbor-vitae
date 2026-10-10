@@ -110,6 +110,8 @@ jobs:
           node --check worker/learning-library-catalog-admin.js
           node --check worker/learning-library-r2-upload.js
           node --check worker/index.js
+          node --check worker/thalamus.js
+          node --check public/assets/thalamus.js
 
       - name: Core regression gate
         shell: bash
@@ -136,6 +138,8 @@ jobs:
           node tests/ENCEPHALON_READER_contract.mjs
           node tests/ENCEPHALON_LIBRARY_CATALOG_runtime.mjs
           node tests/LEARNING_SCENIC_UI_021_harness.mjs
+          node --test tests/THALAMUS_041_runtime.mjs
+          node --test tests/THALAMUS_041_worker.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs
@@ -181,6 +185,11 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
 
+      - name: Thalamus catalog and responsive browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/THALAMUS_041_browser.cjs
+
       - name: Production PDF.js browser probe
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
@@ -220,26 +229,18 @@ jobs:
           node tests/PDF_JPX_DECODER_039_browser.cjs
           node tests/ENCEPHALON_CATALOG_NORMALIZATION_browser.cjs
 
-      - name: Preserve Learning browser evidence
+      - name: Record Learning browser evidence manifest
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: learning-companion-017-browser-and-production-pdfjs-probe
-          path: qa-local/
-          if-no-files-found: ignore
+        run: node scripts/ci-evidence-summary.mjs learning-browser qa-local
 
       - name: Admin fee browser regression
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ADMIN_FEES_019_browser.cjs
 
-      - name: Preserve admin fee browser evidence
+      - name: Record admin fee browser evidence manifest
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: admin-fees-019-browser
-          path: qa-local/
-          if-no-files-found: ignore
+        run: node scripts/ci-evidence-summary.mjs admin-fees qa-local
 
       - name: Wrangler production dry-run
         run: npm run dry-run
@@ -308,6 +309,15 @@ jobs:
           curl --retry 8 --retry-delay 5 --retry-all-errors -H "Cache-Control: no-cache" -fsSL "${LIVE_URL}?smoke=${GITHUB_SHA}" -o /tmp/arbor-vitae-live.html
           grep -qi "Arbor Vitae" /tmp/arbor-vitae-live.html
           grep -q 'learningMenuNeuroScribe' /tmp/arbor-vitae-live.html
+          grep -q 'learningMenuThalamus' /tmp/arbor-vitae-live.html
+          grep -q 'learningThalamusPanel' /tmp/arbor-vitae-live.html
+          grep -q 'thalamus.js?v=thalamus-041' /tmp/arbor-vitae-live.html
+          grep -q 'thalamus.css?v=thalamus-041' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.js?v=thalamus-041" -o /tmp/thalamus-live.js
+          grep -q 'arbor.thalamus.v1.' /tmp/thalamus-live.js
+          node --check /tmp/thalamus-live.js
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.css?v=thalamus-041" -o /tmp/thalamus-live.css
+          grep -q '.thalamus-card' /tmp/thalamus-live.css
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html
           grep -q 'systemMaintainerLearningCatalogSave' /tmp/arbor-vitae-live.html

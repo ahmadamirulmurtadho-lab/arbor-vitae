@@ -9,6 +9,7 @@ on:
       - "tests/ENCEPHALON_LARGE_BOOK_ARCH_LB05_browser_benchmark.cjs"
       - "docs/ARCH_LB05_REAL_LARGE_BOOK_BENCHMARK.md"
       - "scripts/prepare-pdfjs-runtime.mjs"
+      - "scripts/ci-evidence-summary.mjs"
       - ".github/workflows/encephalon-large-book-arch-lb05.yml"
   workflow_dispatch:
 
@@ -49,10 +50,6 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/arch-lb05-browser/node_modules/playwright
         run: node tests/ENCEPHALON_LARGE_BOOK_ARCH_LB05_browser_benchmark.cjs
-      - name: Preserve ARCH-LB05 evidence
+      - name: Record ARCH-LB05 evidence manifest
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: arch-lb05-large-book-benchmark
-          path: qa-local/arch-lb05/
-          if-no-files-found: ignore
+        run: node scripts/ci-evidence-summary.mjs arch-lb05 qa-local/arch-lb05
