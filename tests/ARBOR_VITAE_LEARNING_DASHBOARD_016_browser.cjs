@@ -247,17 +247,17 @@ const records=[];
       }
       const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
-      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,root:document.querySelector('#learningWorkspaceView').getBoundingClientRect().width,shell:document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width};});
+      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector('#learningWorkspaceView').getBoundingClientRect().width,shell:document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width};});
       await page.goBack();await visible('learningHomePanel');
       await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
       await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();
       assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),thalamusCatalog.resources.filter(x=>x.published).length);
       assert.equal(await page.locator('#thalamusHeading').textContent(),'Thalamus');
       await bounds('thalamus');
-      const thalamusGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningThalamusPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,hero:getComputedStyle(document.querySelector('#learningWorkspaceView .learning-rg-hero')).display,font:getComputedStyle(document.querySelector('#thalamusSearch')).fontFamily,logo:document.querySelector('.thalamus-brand img').naturalWidth};});
+      const thalamusGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningThalamusPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector("#learningWorkspaceView").getBoundingClientRect().width,shell:document.querySelector("#learningWorkspaceView .arbor-learning-public-shell").getBoundingClientRect().width,hero:getComputedStyle(document.querySelector('#learningWorkspaceView .learning-rg-hero')).display,font:getComputedStyle(document.querySelector('#thalamusSearch')).fontFamily,logo:document.querySelector('.thalamus-brand img').naturalWidth};});
       assert.ok(thalamusGeometry.logo>0,'Thalamus logo decodes');
       assert.match(thalamusGeometry.font,/sans-serif/i);
-      if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key);assert.equal(thalamusGeometry.hero,'none');}
+      if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key+' '+JSON.stringify({referenceGeometry,thalamusGeometry}));assert.equal(thalamusGeometry.hero,'none');}
       await page.screenshot({path:path.join(out,`thalamus-042-full-${width}.png`),fullPage:false});
       assert.equal(await page.locator('#learningBlockSelect').inputValue(),blockBeforeThalamus);
       await page.goBack();await visible('learningHomePanel');record('Thalamus opens the curated published catalog without changing the active block, and browser back restores Home');
