@@ -32,6 +32,8 @@ const user = {id:'00000000-0000-4000-8000-000000000016',email:'learning-qa@examp
 const session = ()=>({access_token:'fixture-access',refresh_token:'fixture-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user});
 const records=[];
 (async()=>{
+  const {defaultThalamusCatalog}=await import('../worker/thalamus.js');
+  const thalamusCatalog=defaultThalamusCatalog();
   fs.mkdirSync(out,{recursive:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
@@ -67,6 +69,8 @@ const records=[];
           if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
           if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
           if(u.pathname==='/api/learning/catalog')return reply({ok:true,version:'arbor-vitae.learning-catalog.v1',catalog});
+          if(u.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,version:'thalamus-041',catalog:thalamusCatalog,can_manage:false});
+          if(u.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,version:'thalamus-041',favorites:{ids:[]}});
           if(u.pathname==='/api/learning/activate'){
             if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
             sinaps=true;return reply({ok:true,access:access()},201);
@@ -239,6 +243,13 @@ const records=[];
         }
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
+      const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
+      await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
+      await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();
+      assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),4);
+      assert.equal(await page.locator('#thalamusHeading').textContent(),'THALAMUS');
+      assert.equal(await page.locator('#learningBlockSelect').inputValue(),blockBeforeThalamus);
+      await page.goBack();await visible('learningHomePanel');record('Thalamus opens four published sources without changing the active block, and browser back restores Home');
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-library-scope'),'global');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-block-independent'),'true');
