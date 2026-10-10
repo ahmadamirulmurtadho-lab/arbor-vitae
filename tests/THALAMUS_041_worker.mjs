@@ -25,13 +25,15 @@ function call(path,token,{method="GET",body=null,origin="https://reader.test"}={
   return worker.fetch(request,env,{});
 }
 
-test("anonymous access is rejected and public catalog only returns four published seeds",async()=>{
+test("anonymous access is rejected and public catalog only returns verified published resources",async()=>{
   assert.equal((await call("/api/learning/thalamus/catalog",null)).status,401);
   const response=await call("/api/learning/thalamus/catalog","user");
   assert.equal(response.status,200);
   const data=await response.json();
   assert.equal(data.can_manage,false);
-  assert.deepEqual(data.catalog.resources.map(item=>item.id),["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"]);
+  assert.equal(data.catalog.resources.length,56);
+  assert.equal(data.catalog.resources.every(x=>x.published&&x.verification_status==="verified"),true);
+  assert.equal(data.catalog.resources.some(x=>x.id==="th-023"),false);
 });
 
 test("ordinary users cannot curate, and cross-origin mutation is rejected",async()=>{
@@ -61,3 +63,9 @@ test("founder can curate with an audit entry while unpublished resources disappe
 });
 
 process.on("exit",()=>{globalThis.fetch=originalFetch;});
+
+test("server refuses publication of a pending candidate",async()=>{
+ const current=(await (await call("/api/learning/thalamus/catalog","founder")).json()).catalog;
+ const next={...current,resources:current.resources.map(x=>x.id==="th-023"?{...x,published:true}:x)};
+ assert.equal((await call("/api/learning/thalamus/catalog","founder",{method:"POST",body:{catalog:next,expected_revision:current.revision||""}})).status,400);
+});

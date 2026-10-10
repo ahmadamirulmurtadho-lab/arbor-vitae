@@ -15,33 +15,36 @@ const USER_B="20000000-0000-4000-8000-000000000002";
 test("the four approved official resources are published once with stable IDs and access labels",async()=>{
   const store=bucket(),first=await readThalamusCatalog(store),second=await readThalamusCatalog(store);
   assert.deepEqual(first,second);
-  assert.deepEqual(first.resources.map(item=>item.id),["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"]);
-  assert.equal(first.resources.every(item=>item.published&&item.opening_mode==="smart"&&item.verified_at==="2026-10-10"),true);
-  assert.equal(first.resources[0].access,"login_required");
-  assert.equal(first.resources[1].access,"membership_required");
-  assert.equal(first.resources[2].access,"access_varies");
-  assert.equal(first.resources[3].access,"access_varies");
-  assert.deepEqual(first.resources.map(item=>new URL(item.url).hostname),["www.escardio.org","www.asco.org","www.eano.eu","www.ean.org"]);
+  assert.equal(first.resources.length,61);
+  assert.equal(first.resources.filter(x=>x.published).length,56);
+  const legacy=first.resources.filter(x=>["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"].includes(x.id));
+  assert.deepEqual(legacy.map(item=>item.id),["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"]);
+  assert.equal(legacy.every(item=>item.published&&item.opening_mode==="smart"&&item.verified_at==="2026-10-10"),true);
+  assert.equal(legacy[0].access,"login_required");
+  assert.equal(legacy[1].access,"membership_required");
+  assert.equal(legacy[2].access,"access_varies");
+  assert.equal(legacy[3].access,"access_varies");
+  assert.deepEqual(legacy.map(item=>new URL(item.url).hostname),["www.escardio.org","www.asco.org","www.eano.eu","www.ean.org"]);
 });
 
 test("catalog updates retain seed identity and do not touch favorites",async()=>{
   const store=bucket(),base=defaultThalamusCatalog();
   const saved=await saveThalamusCatalog(store,{categories:base.categories,resources:base.resources},"");
   await setThalamusFavorite(store,USER_A,"esc-chat",true);
-  assert.equal(saved.resources.length,4);
+  assert.equal(saved.resources.length,61);
   const edited={...saved,resources:saved.resources.map(item=>item.id==="esc-chat"?{...item,published:false}:item)};
   const updated=await saveThalamusCatalog(store,edited,saved.revision);
   assert.equal(updated.resources.find(item=>item.id==="esc-chat").published,false);
-  assert.equal((await readThalamusCatalog(store)).resources.length,4);
+  assert.equal((await readThalamusCatalog(store)).resources.length,61);
   assert.deepEqual((await readThalamusFavorites(store,USER_A)).ids,["esc-chat"]);
   await assert.rejects(()=>saveThalamusCatalog(store,edited,saved.revision),/CATALOG_CONFLICT/);
 });
 
 test("catalog categories are configurable while duplicate or unsafe records fail",()=>{
   const base=defaultThalamusCatalog();
-  const categories=[...base.categories,{id:"infectious-disease",name:"Infectious Disease",order:50}];
-  const resources=[...base.resources,{...base.resources[0],id:"new-reference",category_id:"infectious-disease",name:"New reference",order:50}];
-  assert.equal(cleanThalamusCatalog({categories,resources}).resources.length,5);
+  const categories=[...base.categories,{id:"custom-subject",name:"Infectious Disease",order:50}];
+  const resources=[...base.resources,{...base.resources[0],id:"new-reference",category_id:"custom-subject",name:"New reference",order:50}];
+  assert.equal(cleanThalamusCatalog({categories,resources}).resources.length,62);
   assert.throws(()=>cleanThalamusCatalog({categories,resources:[...resources,resources[0]]}),/DUPLICATE_RESOURCE/);
   assert.throws(()=>cleanThalamusCatalog({categories:base.categories,resources}),/INVALID_CATEGORY/);
 });
@@ -69,4 +72,41 @@ test("audit record omits raw actor ID and source URL",async()=>{
   assert.equal(audit.includes(USER_A),false);
   assert.equal(audit.includes("https://"),false);
   assert.equal(JSON.parse(audit).action,"SAVE_CATALOG");
+});
+
+test("042 migration preserves edits, unpublished state, favorites and verification history, and seeds idempotently",async()=>{
+  const {execFileSync}=await import("node:child_process");
+  const oldSource=execFileSync("git",["show","1c4908edd20dfa4e0f8a435f49624506d4552fac:worker/thalamus.js"],{encoding:"utf8"});
+  const old=await import("data:text/javascript;base64,"+Buffer.from(oldSource).toString("base64"));
+  const baseline=old.defaultThalamusCatalog();
+  baseline.resources[0].description="Administrator editorial change";baseline.resources[0].published=false;
+  baseline.resources[0].verification_history=[{date:"2026-10-09",url:baseline.resources[0].url,status:"verified",method:"previous-review"}];
+  const migrated=cleanThalamusCatalog(baseline,{seedMissing:true}),again=cleanThalamusCatalog(migrated,{seedMissing:true});
+  assert.deepEqual(migrated,again);assert.equal(migrated.resources.length,61);
+  assert.equal(migrated.resources.find(x=>x.id==="esc-chat").description,"Administrator editorial change");
+  assert.equal(migrated.resources.find(x=>x.id==="esc-chat").published,false);
+  assert.equal(migrated.resources.find(x=>x.id==="esc-chat").verification_history[0].method,"previous-review");
+  assert.equal(migrated.resources.find(x=>x.id==="eano-guidelines").url,"https://www.eano.eu/");
+  const custom={...defaultThalamusCatalog().resources.find(x=>x.id==="th-001"),id:"custom-ministry",candidate_ids:[]};
+  const deduped=cleanThalamusCatalog({categories:migrated.categories,resources:[custom]},{seedMissing:true});
+  assert.equal(deduped.resources.filter(x=>x.url===custom.url).length,1);
+  assert.deepEqual(deduped.resources.find(x=>x.id==="custom-ministry").candidate_ids,["th-001"]);
+  assert.equal(new Set(migrated.resources.flatMap(x=>x.candidate_ids)).size,61);
+});
+
+test("042 pending resources cannot be published without verification and all groups remain represented",()=>{
+ const c=defaultThalamusCatalog();assert.equal(new Set(c.resources.map(x=>x.group_id)).size,7);
+ assert.equal(c.resources.some(x=>x.jurisdiction==="Indonesia"),true);
+ const pending=c.resources.find(x=>x.verification_status==="pending");
+ assert.throws(()=>cleanThalamusCatalog({...c,resources:[{...pending,published:true}]}),/INVALID_VERIFICATION/);
+});
+
+test("existing published metadata remains readable without inventing verification",async()=>{
+ const store=bucket(),c=defaultThalamusCatalog();
+ const legacy={...c.resources[0],id:"legacy-custom",verification_status:"pending",verified_at:null,candidate_ids:[]};
+ store.items.set("__learning/thalamus/catalog.json",JSON.stringify({...c,resources:[legacy]}));
+ const read=await readThalamusCatalog(store);assert.equal(read.resources.find(x=>x.id==="legacy-custom").published,true);
+ assert.equal(read.resources.find(x=>x.id==="legacy-custom").verified_at,null);
+ await saveThalamusCatalog(store,read,"");
+ assert.equal((await readThalamusCatalog(store)).resources.find(x=>x.id==="legacy-custom").verification_status,"pending");
 });

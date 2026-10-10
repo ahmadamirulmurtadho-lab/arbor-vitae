@@ -1,47 +1,79 @@
-#learningWorkspaceView .thalamus-panel{--th-ink:#213b3a;--th-muted:#526a68;--th-line:#d7e4df;--th-surface:#fff;--th-wash:#f2f8f5;color:var(--th-ink);max-width:1120px;margin-inline:auto;padding-bottom:32px}
+#learningWorkspaceView .thalamus-panel{--th-ink:var(--learning-ink,#24343c);--th-muted:var(--learning-muted,#65737b);--th-line:var(--learning-line,#e2e8ee);--th-surface:var(--learning-surface,#fff);--th-wash:var(--learning-page,#f3f6f9);color:var(--th-ink);width:100%;min-width:0;padding-bottom:32px;font-family:inherit;font-size:1rem}
+#learningWorkspaceView .thalamus-panel .hidden{display:none!important}
 #learningWorkspaceView .thalamus-panel.hidden{display:none}
-#learningWorkspaceView .thalamus-heading{display:flex;justify-content:space-between;align-items:start;gap:16px;padding:8px 0 16px;border-bottom:1px solid var(--th-line)}
-#learningWorkspaceView .thalamus-heading h2{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:.055em;color:var(--th-ink);margin:2px 0}
-#learningWorkspaceView .thalamus-tagline{font-size:1rem;font-weight:700;margin:4px 0 2px}
-#learningWorkspaceView .thalamus-subtagline{font-size:.79rem;color:var(--th-muted);margin:0}
-#learningWorkspaceView .thalamus-status{font-size:.78rem;color:var(--th-muted);min-height:1.4em;margin:12px 0}
-#learningWorkspaceView .thalamus-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,230px);gap:12px;margin:16px 0}
-#learningWorkspaceView .thalamus-controls label,#learningWorkspaceView .thalamus-admin-grid label{display:grid;gap:5px;font-size:.75rem;font-weight:700;color:var(--th-ink)}
-#learningWorkspaceView .thalamus-panel :is(input,select,textarea){width:100%;min-height:44px;padding:9px 11px;border:1px solid #aebfba;border-radius:9px;background:var(--th-surface);color:var(--th-ink);font:inherit}
+#learningWorkspaceView #learningThalamusPanel .thalamus-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:0 0 14px;margin:0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-brand{display:flex;gap:10px;align-items:center;min-width:0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-brand>img{width:40px;height:40px;flex:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-heading h2{font-size:clamp(1.5rem,4vw,2.65rem);line-height:1.1;letter-spacing:-.035em;color:var(--th-ink);margin:0;text-transform:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-tagline{font-size:.875rem;line-height:1.4;color:var(--th-muted);margin:4px 0 0;overflow-wrap:anywhere}
+#learningWorkspaceView #learningThalamusPanel .thalamus-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+#learningWorkspaceView .thalamus-panel :is(button,input,select,textarea,summary){font-family:inherit;font-size:.875rem;line-height:1.4;box-sizing:border-box;letter-spacing:normal;text-transform:none}
+#learningWorkspaceView .thalamus-panel :is(button,summary){min-height:44px;cursor:pointer}
+#learningWorkspaceView .thalamus-panel .button{padding:9px 13px;min-height:44px;min-width:44px;white-space:normal}
+#learningWorkspaceView #thalamusManageToggle{background:transparent;color:var(--th-muted);border:0;box-shadow:none;padding-inline:8px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-settings{position:relative;color:var(--th-muted)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-settings summary{display:flex;align-items:center;padding:9px 8px;list-style:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-settings summary::-webkit-details-marker{display:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-settings summary:after{content:'\2304';margin-left:6px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-settings>label{position:absolute;right:0;z-index:5;width:min(250px,75vw);padding:12px;display:grid;gap:8px;border:1px solid var(--th-line);border-radius:10px;background:var(--th-surface);box-shadow:0 6px 18px #24343c18;font-size:.875rem}
+#learningWorkspaceView #learningThalamusPanel .thalamus-controls{margin:0 0 10px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-search-label{display:flex;align-items:center;gap:8px;border:1px solid var(--th-line);border-radius:10px;background:var(--th-surface);padding-left:12px;min-width:0;color:var(--th-muted)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-search-label svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+#learningWorkspaceView .thalamus-panel :is(input,select,textarea){width:100%;min-width:0;min-height:44px;padding:9px 11px;border:1px solid var(--th-line);border-radius:9px;background:var(--th-surface);color:var(--th-ink)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-search-label input{border:0;background:transparent;flex:1;width:0;padding-left:0;font-size:1rem}
+#learningWorkspaceView #learningThalamusPanel .thalamus-search-label input::-webkit-search-cancel-button{display:none}
+#learningWorkspaceView #thalamusSearchClear{flex:none;width:44px;border:0;background:transparent;color:var(--th-muted);font-size:1.3rem}
+#learningWorkspaceView #thalamusSearchClear[hidden]{display:none}
 #learningWorkspaceView .thalamus-panel textarea{resize:vertical}
-#learningWorkspaceView .thalamus-filters{display:flex;gap:7px;overflow:auto;padding:2px 0 10px;scrollbar-width:thin}
-#learningWorkspaceView .thalamus-filter{flex:none;min-height:44px;padding:7px 13px;border-radius:9px;border:1px solid var(--th-line);background:var(--th-surface);color:var(--th-ink);font-size:.77rem;font-weight:700;cursor:pointer}
-#learningWorkspaceView .thalamus-filter[aria-pressed="true"]{border-color:#0c705f;background:#e2f3ed;color:#07594c}
-#learningWorkspaceView .thalamus-section{margin:18px 0 24px}
-#learningWorkspaceView .thalamus-section h3{font-size:1.02rem;margin:0 0 10px;color:var(--th-ink)}
-#learningWorkspaceView .thalamus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#learningWorkspaceView .thalamus-card{min-width:0;border:1px solid var(--th-line);border-radius:14px;background:var(--th-surface);padding:15px;box-shadow:0 2px 8px rgba(28,70,60,.045)}
-#learningWorkspaceView .thalamus-card-main{display:flex;gap:12px;align-items:start}
-#learningWorkspaceView .thalamus-resource-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#e4f1ec;color:#0a6959;font-size:1.45rem;font-weight:700}
-#learningWorkspaceView .thalamus-card-body{min-width:0;flex:1}
-#learningWorkspaceView .thalamus-card-top{display:flex;align-items:start;justify-content:space-between;gap:8px}
-#learningWorkspaceView .thalamus-organization{font-size:.67rem;color:var(--th-muted);line-height:1.35}
-#learningWorkspaceView .thalamus-card h4{font-size:.96rem;line-height:1.3;margin:4px 0;color:var(--th-ink)}
-#learningWorkspaceView .thalamus-card-meta{font-size:.73rem;line-height:1.42;color:var(--th-muted);margin:4px 0}
-#learningWorkspaceView .thalamus-card-access{font-size:.72rem;font-weight:700;color:#0b6556;margin:9px 0 0}
-#learningWorkspaceView .thalamus-favorite{width:44px;height:44px;flex:none;border:1px solid var(--th-line);border-radius:9px;background:var(--th-surface);color:#845b16;font-size:1.25rem;cursor:pointer}
-#learningWorkspaceView .thalamus-favorite[aria-pressed="true"]{background:#fff4d6;border-color:#d5b66d}
-#learningWorkspaceView .thalamus-card-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-#learningWorkspaceView .thalamus-empty{margin:0;padding:18px;border:1px dashed var(--th-line);border-radius:10px;color:var(--th-muted);font-size:.82rem;grid-column:1/-1}
-#learningWorkspaceView .thalamus-detail,#learningWorkspaceView .thalamus-admin{padding:18px;margin:18px 0;border:1px solid var(--th-line);border-radius:14px;background:var(--th-surface)}
-#learningWorkspaceView .thalamus-detail.hidden,#learningWorkspaceView .thalamus-admin.hidden,#learningWorkspaceView .thalamus-list.hidden,#learningWorkspaceView .thalamus-filters.hidden{display:none}
-#learningWorkspaceView .thalamus-detail h3{font-size:1.3rem;margin:14px 0 8px}
-#learningWorkspaceView .thalamus-detail p{font-size:.85rem;line-height:1.55}
-#learningWorkspaceView .thalamus-detail-list{display:grid;grid-template-columns:minmax(115px,155px) minmax(0,1fr);gap:9px 12px;font-size:.81rem;overflow-wrap:anywhere}
-#learningWorkspaceView .thalamus-detail-list dt{font-weight:700;color:var(--th-muted)}
-#learningWorkspaceView .thalamus-detail-list dd{margin:0}
-#learningWorkspaceView .thalamus-admin h3{margin:0 0 5px;font-size:1.05rem}
-#learningWorkspaceView .thalamus-admin>p{font-size:.78rem;color:var(--th-muted)}
-#learningWorkspaceView .thalamus-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#learningWorkspaceView .thalamus-admin-wide{grid-column:1/-1}
-#learningWorkspaceView .thalamus-admin-grid .thalamus-admin-check{display:flex;align-items:center;gap:8px}
-#learningWorkspaceView .thalamus-admin-check input{width:20px;min-height:20px}
-#learningWorkspaceView .thalamus-admin-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#learningWorkspaceView #learningThalamusPanel .thalamus-browse{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-browse label{min-width:0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filter-wrap{position:relative;min-width:0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filters{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;width:100%;box-sizing:border-box;padding:3px 26px 7px 3px;margin:0;scrollbar-width:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filters::-webkit-scrollbar{display:none}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filter-hint{position:absolute;right:0;top:3px;display:grid;place-items:center;width:24px;height:44px;background:var(--th-wash);color:var(--th-muted);pointer-events:none;font-size:1.4rem}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filter{flex:none;min-height:44px;padding:7px 12px;border-radius:9px;border:1px solid var(--th-line);background:var(--th-surface);color:var(--th-ink);font-weight:600}
+#learningWorkspaceView #learningThalamusPanel .thalamus-filter[aria-pressed="true"]{border-color:var(--learning-darkgreen,#087965);background:#e2f3ed;color:#07594c}
+#learningWorkspaceView #learningThalamusPanel .thalamus-status{font-size:.875rem;color:var(--th-muted);line-height:1.45;margin:5px 0 14px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-section{margin:0 0 22px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-section h3{font-size:1rem;margin:0 0 10px;color:var(--th-ink)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-grid{display:grid;grid-template-columns:1fr;gap:10px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card{min-width:0;border:1px solid var(--th-line);border-radius:12px;background:var(--th-surface);padding:12px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-main{display:flex;gap:10px;align-items:start}
+#learningWorkspaceView #learningThalamusPanel .thalamus-resource-icon{width:2.5rem;height:2.5rem;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--th-wash);color:var(--th-muted);font-size:.875rem;font-weight:700}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-body{min-width:0;flex:1;overflow-wrap:anywhere}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-top{display:flex;align-items:start;justify-content:space-between;gap:6px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-organization{font-size:.875rem;color:var(--th-muted);line-height:1.4;margin:3px 0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card h4{font-size:1rem;line-height:1.35;margin:0;color:var(--th-ink);align-self:center}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-meta{font-size:.875rem;line-height:1.45;color:var(--th-muted);margin:4px 0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-access{font-size:.875rem;font-weight:700;color:var(--learning-darkgreen,#087965);margin:8px 0 0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-favorite{width:44px;height:44px;flex:none;border:1px solid var(--th-line);border-radius:9px;background:var(--th-surface);color:#765315;font-size:1.3rem!important}
+#learningWorkspaceView #learningThalamusPanel .thalamus-favorite[aria-pressed="true"]{background:#fff4d6;border-color:#b18a31}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#learningWorkspaceView #learningThalamusPanel .thalamus-card-actions .primary{background:var(--learning-darkgreen,#087965);border-color:var(--learning-darkgreen,#087965);color:#fff}
+#learningWorkspaceView #learningThalamusPanel .thalamus-empty{margin:0;padding:16px;border:1px dashed var(--th-line);border-radius:10px;color:var(--th-muted);font-size:.875rem;grid-column:1/-1}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail,#learningWorkspaceView #learningThalamusPanel .thalamus-admin{padding:16px;margin:16px 0;border:1px solid var(--th-line);border-radius:12px;background:var(--th-surface);overflow-wrap:anywhere}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail h3{font-size:1.3rem;margin:14px 0 8px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail p{font-size:1rem;line-height:1.55}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail-list{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.3fr);gap:9px 12px;font-size:.875rem;overflow-wrap:anywhere}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail-list dt{font-weight:700;color:var(--th-muted)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-detail-list dd{margin:0}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin h3{margin:0 0 5px;font-size:1.05rem}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin>p{font-size:.875rem;color:var(--th-muted)}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid{display:grid;grid-template-columns:1fr;gap:12px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid label{display:grid;gap:5px;font-size:.875rem;font-weight:600}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid .thalamus-admin-check{display:flex;align-items:center;gap:8px;min-height:44px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin-check input{width:20px;min-height:20px}
+#learningWorkspaceView #learningThalamusPanel .thalamus-admin-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 #learningWorkspaceView .thalamus-panel :focus-visible{outline:3px solid #126eae;outline-offset:2px}
-@media(min-width:1400px){#learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:650px){#learningWorkspaceView .thalamus-heading{align-items:stretch;flex-direction:column}#learningWorkspaceView .thalamus-controls{grid-template-columns:1fr}#learningWorkspaceView .thalamus-grid{grid-template-columns:1fr}#learningWorkspaceView .thalamus-admin-grid{grid-template-columns:1fr}#learningWorkspaceView .thalamus-admin-wide{grid-column:auto}}
+#learningWorkspaceView #learningThalamusPanel .thalamus-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:700px){#learningWorkspaceView #learningThalamusPanel .thalamus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-wide{grid-column:1/-1}#learningWorkspaceView #learningThalamusPanel .thalamus-browse{max-width:620px}}
+@media(min-width:1024px){
+ #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{row-gap:0!important}
+ #learningWorkspaceView[data-learning-section="thalamus"] .learning-rg-hero{display:none!important}
+ #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-content{grid-column:2;grid-row:1/span 2;align-self:start;padding:0!important;margin:0!important}
+ #learningWorkspaceView[data-learning-section="thalamus"] .thalamus-panel{min-height:calc(100dvh - 36px);padding:8px 0 32px!important;border-radius:0!important;box-shadow:none!important}
+ #learningWorkspaceView #learningThalamusPanel .thalamus-heading h2{font-size:clamp(2rem,2.6vw,2.65rem);line-height:1.05}
+ #learningWorkspaceView #learningThalamusPanel .thalamus-brand>img{width:48px;height:48px}
+}
+@media(min-width:1400px){#learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#learningWorkspaceView .thalamus-panel *{scroll-behavior:auto;transition:none;animation:none}}

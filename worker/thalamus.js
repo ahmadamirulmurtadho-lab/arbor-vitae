@@ -1,7 +1,8 @@
-export const THALAMUS_VERSION = "thalamus-041";
+import CURATED from "./thalamus-catalog-042.json" with {type:"json"};
+export const THALAMUS_VERSION = "thalamus-042";
 export const THALAMUS_CATALOG_KEY = "__learning/thalamus/catalog.json";
 const MAX_RESOURCES = 120;
-const MAX_CATEGORIES = 40;
+const MAX_CATEGORIES = 80;
 
 const SEED = Object.freeze([
   {
@@ -41,7 +42,7 @@ const INITIAL_CATEGORIES = Object.freeze([
   {id:"neuro-oncology",name:"Neuro-Oncology",order:40}
 ]);
 
-const ACCESS = new Set(["free","login_required","membership_required","paid","access_varies","unverified"]);
+const ACCESS = new Set(["free","login_required","membership_required","paid","access_varies","unverified","freemium"]);
 const ICONS = new Set(["cardiology","oncology","neurology","neuro-oncology","reference"]);
 const MODES = new Set(["smart","prefer_in_app","external"]);
 const ID = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
@@ -62,7 +63,7 @@ export function validateThalamusUrl(value){
   return parsed.toString();
 }
 
-export function cleanThalamusResource(input){
+export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={}){
   if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("INVALID_RESOURCE");
   const id=cleanId(input.id),name=cleanText(input.name,120),organization=cleanText(input.organization,140);
   const specialty=cleanText(input.specialty,80),type=cleanText(input.type,100),description=cleanText(input.description,700);
@@ -72,15 +73,24 @@ export function cleanThalamusResource(input){
   const category_id=cleanId(input.category_id||specialty.toLowerCase().replace(/[^a-z0-9]+/g,"-"));
   const opening_mode=MODES.has(input.opening_mode)?input.opening_mode:"smart";
   const verified_at=/^\d{4}-\d{2}-\d{2}$/.test(String(input.verified_at||""))?String(input.verified_at):null;
+  const verification_status=input.verification_status==="pending"?"pending":verified_at?"verified":"pending";
+  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished)throw new Error("INVALID_VERIFICATION");
+  const specialties=[...new Set((Array.isArray(input.specialties)?input.specialties:[specialty]).map(x=>cleanText(x,80)).filter(Boolean))].slice(0,12);
+  const candidate_ids=[...new Set((Array.isArray(input.candidate_ids)?input.candidate_ids:[]).map(cleanId))].slice(0,10);
+  const verification_history=(Array.isArray(input.verification_history)?input.verification_history:[]).slice(-20).map(x=>({date:cleanText(x.date,10),url:validateThalamusUrl(x.url),status:x.status==="verified"?"verified":"pending",method:cleanText(x.method,100)}));
   return {id,name,organization,specialty,type,description,access,url:validateThalamusUrl(input.url),icon,category_id,
-    opening_mode,verified_at,published:input.published===true,order:cleanOrder(input.order)};
+    opening_mode,verified_at,published:input.published===true,order:cleanOrder(input.order),specialties,candidate_ids,
+    group_id:cleanId(input.group_id||"other"),group_label:cleanText(input.group_label||"Lainnya",80),
+    jurisdiction:input.jurisdiction==="Indonesia"?"Indonesia":"International",featured:input.featured===true,
+    resource_type:cleanText(input.resource_type||"reference",80),verification_status,verification_note:cleanText(input.verification_note,700),verification_history,
+    logo_source:input.logo_source?validateThalamusUrl(input.logo_source):null,logo_license_or_usage:cleanText(input.logo_license_or_usage,300),logo_verified_at:/^\d{4}-\d{2}-\d{2}$/.test(String(input.logo_verified_at||""))?input.logo_verified_at:null};
 }
 
 export function defaultThalamusCatalog(){
-  return {version:THALAMUS_VERSION,revision:null,categories:INITIAL_CATEGORIES.map(x=>({...x})),resources:SEED.map(x=>cleanThalamusResource(x))};
+  return cleanThalamusCatalog({categories:[],resources:[]},{seedMissing:true});
 }
 
-export function cleanThalamusCatalog(input,{seedMissing=false}={}){
+export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}={}){
   if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("INVALID_CATALOG");
   const rawCategories=Array.isArray(input.categories)?input.categories:[];
   const rawResources=Array.isArray(input.resources)?input.resources:[];
@@ -91,15 +101,28 @@ export function cleanThalamusCatalog(input,{seedMissing=false}={}){
     if(!name||categoryIds.has(id))throw new Error("INVALID_CATEGORY");
     categoryIds.add(id);categories.push({id,name,order:cleanOrder(item.order)});
   }
-  if(seedMissing)for(const item of INITIAL_CATEGORIES)if(!categoryIds.has(item.id)){categoryIds.add(item.id);categories.push({...item});}
+  if(seedMissing)for(const item of [...INITIAL_CATEGORIES,...CURATED.categories])if(!categoryIds.has(item.id)){categoryIds.add(item.id);categories.push({...item});}
   const resources=[],resourceIds=new Set();
-  for(const item of rawResources){
-    const resource=cleanThalamusResource(item);
+  for(const original of rawResources){
+    let item=original;
+    const seed=CURATED.resources.find(x=>x.id===item.id),legacy=SEED.find(x=>x.id===item.id);
+    if(seedMissing&&seed&&!Array.isArray(item.candidate_ids)){
+      const untouched=legacy&&["name","organization","url","type","description"].every(key=>item[key]===legacy[key]);
+      item={...seed,...item,specialties:seed.specialties,group_id:seed.group_id,group_label:seed.group_label,jurisdiction:seed.jurisdiction,candidate_ids:seed.candidate_ids,verification_history:item.verification_history||(untouched?seed.verification_history:[])};
+      if(untouched)for(const key of ["name","url","type","description"])item[key]=seed[key];
+    }
+    const resource=cleanThalamusResource(item,{allowUnverifiedPublished:grandfathered.some(x=>x.id===item.id&&x.url===item.url)});
     if(resourceIds.has(resource.id))throw new Error("DUPLICATE_RESOURCE");
     if(!categoryIds.has(resource.category_id))throw new Error("INVALID_CATEGORY");
     resourceIds.add(resource.id);resources.push(resource);
   }
-  if(seedMissing)for(const item of SEED)if(!resourceIds.has(item.id))resources.push(cleanThalamusResource(item));
+  if(seedMissing)for(const item of CURATED.resources)if(!resourceIds.has(item.id)){
+    const existing=resources.find(x=>x.url===validateThalamusUrl(item.url));
+    if(existing){existing.candidate_ids=[...new Set([...existing.candidate_ids,...item.candidate_ids])];continue;}
+    const legacy=SEED.find(x=>x.id===item.id);
+    resources.push(cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} )}));resourceIds.add(item.id);
+  }
+  if(categories.length>MAX_CATEGORIES||resources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");
   categories.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
   resources.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
   return {version:THALAMUS_VERSION,revision:typeof input.revision==="string"?input.revision:null,categories,resources};
@@ -109,13 +132,14 @@ export async function readThalamusCatalog(bucket){
   if(!bucket)throw new Error("THALAMUS_STORE_UNAVAILABLE");
   const object=await bucket.get(THALAMUS_CATALOG_KEY);
   if(!object)return defaultThalamusCatalog();
-  return cleanThalamusCatalog(JSON.parse(await object.text()),{seedMissing:true});
+  const stored=JSON.parse(await object.text());
+  return cleanThalamusCatalog(stored,{seedMissing:true,grandfathered:(stored.resources||[]).filter(x=>x.published===true)});
 }
 
 export async function saveThalamusCatalog(bucket,input,expectedRevision){
   const current=await readThalamusCatalog(bucket);
   if(String(current.revision||"")!==String(expectedRevision||""))throw new Error("CATALOG_CONFLICT");
-  const next=cleanThalamusCatalog(input,{seedMissing:true});
+  const next=cleanThalamusCatalog(input,{seedMissing:true,grandfathered:current.resources.filter(x=>x.published&&x.verification_status==="pending")});
   next.revision=crypto.randomUUID();
   await bucket.put(THALAMUS_CATALOG_KEY,JSON.stringify(next),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store"}});
   return next;

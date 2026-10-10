@@ -18,3 +18,16 @@ Compact cards support comparison; access badges convey actual access status; the
 Original APK screenshots remain local because they contain account information. The approved catalog is preserved in `docs/evidence/THALAMUS_042_candidates.json`. Supplied SVG brand assets are original Founder-provided artwork; they are not anatomical teaching diagrams. Third-party logos are not fabricated.
 
 Current milestone: baseline inspected; branch created; full public URL checks and implementation in progress.
+
+## Milestone: integrated catalog and responsive discovery
+
+PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/94
+
+- All 61 supplied candidates are represented by stable IDs. 56 published; 5 pending (ASCO homepage, Yale MedCell, Layered Body Atlas, AnatomyTOOL, MedMosa). Counts by group and explicit reasons are in [catalog evidence](evidence/THALAMUS_042_catalog_summary.json). HTTP availability and editorial review are separate; access Unknown does not imply free. PERKI uses verified official inaheart.org.
+- EANO/EAN move to organization homepages while retaining existing favorite IDs. Existing edited descriptions, publication choices, verification history, and canonical-URL identity are preserved. New publication requires a verification date and status. Previously stored published records remain accessible even if verification is pending; they keep honest metadata.
+- Header/navigation use the supplied local anatomical SVG. Compact settings, search clear action, group/jurisdiction filters, multi-select subject chips, favorites-first ranking, and per-account return state reuse existing storage/API. Admin metadata editing retains new provenance fields. No third-party logo downloaded or rendered.
+- Desktop shares Encephalon content columns and existing sidebar; mobile wraps controls and text. Icons scale with text. Focus and 44 px actions remain available.
+- Local server tests: 12/12 PASS (migration, idempotency, pending publication, auth/admin gates, account isolation, audit privacy). Browser Thalamus PASS at 320/360/390/768/1280 and 200% text scaling, safe external tabs, bridge fallback/stub, favorites persistence, offline metadata, filters, detail and admin edit. Full Learning integration and CI remain in progress.
+- No DB/RLS/Auth/CSP/secret change. No new dependency. Android native bridge is exercised by a browser stub; no physical APK/device claim.
+
+Next action: finish full Learning geometry/regression tests, inspect mobile/desktop output, then run combined candidate CI. Merge and production verification remain pending.

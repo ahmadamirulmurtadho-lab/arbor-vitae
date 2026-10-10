@@ -39,7 +39,7 @@ const records=[];
   const base='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--use-gl=angle','--use-angle=swiftshader']});
   try{
-    for(const width of [360,390,430,768,1024,1440]){
+    for(const width of (process.env.LEARNING_QA_WIDTHS?process.env.LEARNING_QA_WIDTHS.split(",").map(Number):[360,390,430,768,1024,1440])){
       const context=await browser.newContext({viewport:{width,height:width===360?640:width===390?844:width===1024?768:900},serviceWorkers:'block',reducedMotion:'reduce'});
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
@@ -69,8 +69,8 @@ const records=[];
           if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
           if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
           if(u.pathname==='/api/learning/catalog')return reply({ok:true,version:'arbor-vitae.learning-catalog.v1',catalog});
-          if(u.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,version:'thalamus-041',catalog:thalamusCatalog,can_manage:false});
-          if(u.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,version:'thalamus-041',favorites:{ids:[]}});
+          if(u.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,version:'thalamus-042',catalog:thalamusCatalog,can_manage:false});
+          if(u.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,version:'thalamus-042',favorites:{ids:[]}});
           if(u.pathname==='/api/learning/activate'){
             if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
             sinaps=true;return reply({ok:true,access:access()},201);
@@ -244,12 +244,21 @@ const records=[];
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
       const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
+      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width};});
+      await page.goBack();await visible('learningHomePanel');
       await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
       await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();
-      assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),4);
-      assert.equal(await page.locator('#thalamusHeading').textContent(),'THALAMUS');
+      assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),thalamusCatalog.resources.filter(x=>x.published).length);
+      assert.equal(await page.locator('#thalamusHeading').textContent(),'Thalamus');
+      await bounds('thalamus');
+      const thalamusGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningThalamusPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,hero:getComputedStyle(document.querySelector('#learningWorkspaceView .learning-rg-hero')).display,font:getComputedStyle(document.querySelector('#thalamusSearch')).fontFamily,logo:document.querySelector('.thalamus-brand img').naturalWidth};});
+      assert.ok(thalamusGeometry.logo>0,'Thalamus logo decodes');
+      assert.match(thalamusGeometry.font,/sans-serif/i);
+      if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key);assert.equal(thalamusGeometry.hero,'none');}
+      await page.screenshot({path:path.join(out,`thalamus-042-full-${width}.png`),fullPage:false});
       assert.equal(await page.locator('#learningBlockSelect').inputValue(),blockBeforeThalamus);
-      await page.goBack();await visible('learningHomePanel');record('Thalamus opens four published sources without changing the active block, and browser back restores Home');
+      await page.goBack();await visible('learningHomePanel');record('Thalamus opens the curated published catalog without changing the active block, and browser back restores Home');
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-library-scope'),'global');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-block-independent'),'true');
