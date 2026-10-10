@@ -13,6 +13,7 @@ const hook = `
   window.__learningQA={
     learning:()=>openLearningWorkspace(),
     section:(name)=>setLearningSection(name),
+    sectionWithoutHistory:(name)=>setLearningSection(name,{historyMode:"none"}),
     counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
     resetCounters:()=>{qaDataCalls=0;qaVaultCalls=0;},
     mockVault:()=>{state.settings={period_start_day:1,base_date:localTodayISO(),report_note:"",...(state.settings||{})};window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
@@ -258,6 +259,17 @@ const records=[];
       assert.ok(thalamusGeometry.logo>0,'Thalamus logo decodes');
       assert.match(thalamusGeometry.font,/sans-serif/i);
       if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key+' '+JSON.stringify({referenceGeometry,thalamusGeometry}));assert.equal(thalamusGeometry.hero,'none');}
+      if(width===1440){
+        const snapshots=[];
+        const measure=()=>page.evaluate(()=>{const p=document.querySelector('#learningWorkspaceView [data-learning-panel]:not(.hidden)').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth};});
+        for(let iteration=0;iteration<20;iteration++){
+          await page.evaluate(()=>window.__learningQA.sectionWithoutHistory('encephalon'));const reference=await measure();
+          await page.evaluate(()=>window.__learningQA.sectionWithoutHistory('thalamus'));const candidate=await measure();
+          snapshots.push({iteration,reference,candidate});
+          for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(reference[key]-candidate[key])<2,'repeated desktop geometry '+JSON.stringify(snapshots.at(-1)));
+        }
+        fs.writeFileSync(path.join(out,'thalamus-042-geometry.json'),JSON.stringify(snapshots,null,2));record('20 immediate desktop section switches retain identical geometry');
+      }
       await page.screenshot({path:path.join(out,`thalamus-042-full-${width}.png`),fullPage:false});
       assert.equal(await page.locator('#learningBlockSelect').inputValue(),blockBeforeThalamus);
       await page.goBack();await visible('learningHomePanel');record('Thalamus opens the curated published catalog without changing the active block, and browser back restores Home');
