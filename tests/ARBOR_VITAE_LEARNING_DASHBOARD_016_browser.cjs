@@ -95,8 +95,10 @@ const records=[];
           for(const e of node.querySelectorAll('button,strong,small,h1,h2,h3,p')){
             if(!e.getClientRects().length)continue;
             const r=e.getBoundingClientRect();
-            if(r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1)bad.push({id:e.id||e.textContent.slice(0,40),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth,children:[...e.children].map(c=>({text:c.textContent,width:c.getBoundingClientRect().width,whiteSpace:getComputedStyle(c).whiteSpace}))});
-            if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))bad.push('small target '+e.id);
+            const scroller=e.closest('.thalamus-filters');
+            const containedChip=scroller&&getComputedStyle(scroller).overflowX==='auto'&&scroller.getBoundingClientRect().left>=0&&scroller.getBoundingClientRect().right<=innerWidth+1;
+            if((!containedChip&&(r.left<0||r.right>innerWidth+1))||e.scrollWidth>e.clientWidth+1)bad.push({id:e.id||e.textContent.slice(0,40),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth,children:[...e.children].map(c=>({text:c.textContent,width:c.getBoundingClientRect().width,whiteSpace:getComputedStyle(c).whiteSpace}))});
+            if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))bad.push('small target '+(e.id||e.className)+' '+r.width+'x'+r.height);
           }
           return bad;
         });

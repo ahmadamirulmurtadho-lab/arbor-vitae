@@ -31,3 +31,9 @@ PR: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/94
 - No DB/RLS/Auth/CSP/secret change. No new dependency. Android native bridge is exercised by a browser stub; no physical APK/device claim.
 
 Next action: finish full Learning geometry/regression tests, inspect mobile/desktop output, then run combined candidate CI. Merge and production verification remain pending.
+
+## CI correction checkpoint
+
+Candidate ee2fc6c49c50357aecaf80429064f59d11a0cb96: CI #454 / run 38059343547 failed in the new migration test because checkout fetch-depth 1 does not contain the historical baseline Git object. Its assertion was retained; the exact baseline catalog is now a committed fixture generated from baseline code, so the test needs no Git history. Document Reader benchmark #275 / run 38059343548 PASS.
+
+Full application checks also exposed inherited serif controls and a 43 px All chip; scoped sans-serif typography and a 44 px minimum were applied. The layout assertion now recognizes clipped children of the bounded native horizontal chip scroller while still enforcing page bounds, text bounds, and target size. Local 14 server tests PASS; local full Learning original matrix 250 checks PASS; new geometry/typography checks and full CI rerun remain pending.

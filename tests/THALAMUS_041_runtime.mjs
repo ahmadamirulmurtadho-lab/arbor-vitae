@@ -75,10 +75,8 @@ test("audit record omits raw actor ID and source URL",async()=>{
 });
 
 test("042 migration preserves edits, unpublished state, favorites and verification history, and seeds idempotently",async()=>{
-  const {execFileSync}=await import("node:child_process");
-  const oldSource=execFileSync("git",["show","1c4908edd20dfa4e0f8a435f49624506d4552fac:worker/thalamus.js"],{encoding:"utf8"});
-  const old=await import("data:text/javascript;base64,"+Buffer.from(oldSource).toString("base64"));
-  const baseline=old.defaultThalamusCatalog();
+  const {readFile}=await import("node:fs/promises");
+  const baseline=JSON.parse(await readFile(new URL("./fixtures/thalamus-041-catalog.json",import.meta.url),"utf8"));
   baseline.resources[0].description="Administrator editorial change";baseline.resources[0].published=false;
   baseline.resources[0].verification_history=[{date:"2026-10-09",url:baseline.resources[0].url,status:"verified",method:"previous-review"}];
   const migrated=cleanThalamusCatalog(baseline,{seedMissing:true}),again=cleanThalamusCatalog(migrated,{seedMissing:true});
