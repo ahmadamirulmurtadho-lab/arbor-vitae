@@ -45,3 +45,11 @@ The inherited centered grid sized the shell from content, so an empty Encephalon
 Anti-slop delivery review: supplied mark and established green action color give the existing Learning identity; consistent cards support comparison, monograms disclose the absence of licensed logos, stars act only as favorite toggles, and the search field remains the discovery focal point. No decorative statistics, fabricated medical claims, dead controls, dependency, remote scripts, or new theme were introduced. Keyboard/focus, responsive states, empty/error/offline states and 200% scaling were exercised. Muted text #65737b on white and action #087965 on white meet normal-text AA contrast. Physical Android Custom Tabs and third-party authentication are not claimed as tested.
 
 CI #455 / run 38059501612 passed core and SQL but failed the new desktop geometry assertion before the shared-shell correction. Assertions remain in place. Candidate must be repushed and all combined CI gates rerun.
+
+## Release candidate checklist
+
+Final migration review also normalizes www hostname aliases, trailing slashes and query ordering for canonical URL matching. It preserves existing custom IDs/favorites instead of adding duplicate seed cards, while keeping separate tool paths (ESC Chat/ASCO Assistant) distinct. The category ceiling is bounded at 80 to accommodate the new subjects alongside up to 40 pre-existing custom categories; the resource ceiling remains 120.
+
+Rollback remains baseline `1c4908edd20dfa4e0f8a435f49624506d4552fac` (previous deployment version `a5abd5bd-e041-4de2-80a0-d9115bc3004a`). Deploy only through the existing main pipeline after exact candidate CI PASS. Verify main tree equals approved candidate, capture workflow/version, hash live assets against Git blobs, check strict CSP and the production login/runtime. Founder performs final acceptance QA after deployment, including physical APK/browser navigation. Do not claim that acceptance QA as complete.
+
+Stable checkpoint: local 14 server tests PASS; focused Thalamus responsive/browser PASS; desktop 1440 geometry and full Learning focused run PASS (45 checks). Complete updated 1024/1440 run and exact combined CI remain in progress. Current SHA is the head of PR #94; latest completion/failure evidence will also be recorded on that GitHub PR.

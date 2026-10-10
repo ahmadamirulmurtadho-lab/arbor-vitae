@@ -85,7 +85,7 @@ test("042 migration preserves edits, unpublished state, favorites and verificati
   assert.equal(migrated.resources.find(x=>x.id==="esc-chat").published,false);
   assert.equal(migrated.resources.find(x=>x.id==="esc-chat").verification_history[0].method,"previous-review");
   assert.equal(migrated.resources.find(x=>x.id==="eano-guidelines").url,"https://www.eano.eu/");
-  const custom={...defaultThalamusCatalog().resources.find(x=>x.id==="th-001"),id:"custom-ministry",candidate_ids:[]};
+  const custom={...defaultThalamusCatalog().resources.find(x=>x.id==="th-001"),id:"custom-ministry",url:"https://www.kemkes.go.id/",candidate_ids:[]};
   const deduped=cleanThalamusCatalog({categories:migrated.categories,resources:[custom]},{seedMissing:true});
   assert.equal(deduped.resources.filter(x=>x.url===custom.url).length,1);
   assert.deepEqual(deduped.resources.find(x=>x.id==="custom-ministry").candidate_ids,["th-001"]);

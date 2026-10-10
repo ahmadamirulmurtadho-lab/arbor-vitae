@@ -63,6 +63,14 @@ export function validateThalamusUrl(value){
   return parsed.toString();
 }
 
+function canonicalResourceUrl(value){
+  const url=new URL(validateThalamusUrl(value));
+  url.hostname=url.hostname.replace(/^www\./,"");
+  url.pathname=url.pathname.replace(/\/$/,"")||"/";
+  url.searchParams.sort();
+  return url.toString();
+}
+
 export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={}){
   if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("INVALID_RESOURCE");
   const id=cleanId(input.id),name=cleanText(input.name,120),organization=cleanText(input.organization,140);
@@ -117,7 +125,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
     resourceIds.add(resource.id);resources.push(resource);
   }
   if(seedMissing)for(const item of CURATED.resources)if(!resourceIds.has(item.id)){
-    const existing=resources.find(x=>x.url===validateThalamusUrl(item.url));
+    const existing=resources.find(x=>canonicalResourceUrl(x.url)===canonicalResourceUrl(item.url));
     if(existing){existing.candidate_ids=[...new Set([...existing.candidate_ids,...item.candidate_ids])];continue;}
     const legacy=SEED.find(x=>x.id===item.id);
     resources.push(cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} )}));resourceIds.add(item.id);
