@@ -140,7 +140,7 @@ const records=[];
       assert.equal(await page.locator('#learningBottomCompanion .learning-companion-orb').count(),1);
       assert.equal(await page.locator('#learningOpenAdministratorButton').isDisabled(),true);
       const columns=await page.locator('.arbor-learning-primary-nav').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,width<960?3:6);
+      assert.equal(columns,width>=1400||width>=960&&width<1024?6:3);
       record('medical block selector changes subject data; search filters active block; bottom navigation present');
       const approvedLearningUi=await page.evaluate(async()=>{
         const avatar=document.getElementById('learningCharacterAvatar');

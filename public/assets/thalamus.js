@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id);
   const CACHE_PREFIX="arbor.thalamus.v1.";
   const ACCESS={free:"Free",login_required:"Login Required",membership_required:"Membership Required",paid:"Paid",access_varies:"Access Varies",unverified:"Unverified"};
-  const state={userId:"",catalog:null,favorites:new Set(),pending:new Map(),category:"all",query:"",detail:"",canManage:false,adminOpen:false,loaded:false,syncing:false,returnScroll:0};
+  const state={userId:"",catalog:null,favorites:new Set(),pending:new Map(),category:"all",query:"",detail:"",detailTrigger:null,canManage:false,adminOpen:false,loaded:false,syncing:false,returnScroll:0};
   const bridge=()=>window.ACMS_APP_BRIDGE;
   const request=(path,options)=>bridge()?.requestThalamus?.(path,options);
   const storageKey=()=>CACHE_PREFIX+state.userId;
@@ -111,7 +111,7 @@
     body.append(top,node("h4","",item.name),node("p","thalamus-card-meta",`${item.specialty} · ${item.type}`),node("p","thalamus-card-access",ACCESS[item.access]||"Unverified"));
     main.append(icon(item),body);
     const detail=node("button","button","Detail"),open=node("button","button primary","Buka situs");
-    detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id));open.addEventListener("click",()=>openExternal(item));
+    detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id,detail));open.addEventListener("click",()=>openExternal(item));
     actions.append(detail,open);root.append(main,actions);return root;
   }
   function section(title,items,empty){
@@ -134,8 +134,8 @@
     root.append(section("Favorites",favorites,"Belum ada sumber favorit dalam pilihan ini."),section("All Resources",others,matches.length?"Semua sumber dalam pilihan ini sudah menjadi favorit.":"Tidak ada sumber yang cocok."));
     if(state.detail)renderDetail();
   }
-  function showDetail(id){state.detail=id;state.returnScroll=window.scrollY||0;$("thalamusList")?.classList.add("hidden");$("thalamusFilters")?.classList.add("hidden");$("thalamusDetail")?.classList.remove("hidden");renderDetail();$("thalamusDetailTitle")?.focus();}
-  function hideDetail(){state.detail="";$("thalamusDetail")?.classList.add("hidden");$("thalamusList")?.classList.remove("hidden");$("thalamusFilters")?.classList.remove("hidden");requestAnimationFrame(()=>window.scrollTo({top:state.returnScroll,behavior:"auto"}));}
+  function showDetail(id,trigger){state.detail=id;state.detailTrigger=trigger||null;state.returnScroll=window.scrollY||0;$("thalamusList")?.classList.add("hidden");$("thalamusFilters")?.classList.add("hidden");$("thalamusDetail")?.classList.remove("hidden");renderDetail();$("thalamusDetailTitle")?.focus();}
+  function hideDetail(){state.detail="";$("thalamusDetail")?.classList.add("hidden");$("thalamusList")?.classList.remove("hidden");$("thalamusFilters")?.classList.remove("hidden");const target=state.detailTrigger;state.detailTrigger=null;requestAnimationFrame(()=>{window.scrollTo({top:state.returnScroll,behavior:"auto"});if(target?.isConnected)target.focus({preventScroll:true});else $("thalamusSearch")?.focus({preventScroll:true});});}
   function renderDetail(){
     const item=(state.catalog?.resources||[]).find(value=>value.id===state.detail&&value.published===true),root=$("thalamusDetailContent");
     if(!item||!root){hideDetail();return;}
@@ -207,13 +207,14 @@
   function mount(){
     $("thalamusSearch")?.addEventListener("input",event=>{state.query=event.target.value;render();});
     $("thalamusDetailBack")?.addEventListener("click",hideDetail);
+    $("learningThalamusPanel")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&state.detail){event.preventDefault();hideDetail();}});
     $("thalamusManageToggle")?.addEventListener("click",()=>toggleAdmin(!state.adminOpen));
     $("thalamusAdminSelect")?.addEventListener("change",fillAdminForm);
     $("thalamusAdminCategories")?.addEventListener("input",()=>syncAdminCategoryOptions());
     $("thalamusAdminSave")?.addEventListener("click",()=>void saveAdmin());
     $("thalamusAdminCancel")?.addEventListener("click",()=>toggleAdmin(false));
-    $("thalamusOpeningPreference").value=localStorage.getItem("arbor.thalamus.opening.v1")||"smart";
-    $("thalamusOpeningPreference").addEventListener("change",event=>localStorage.setItem("arbor.thalamus.opening.v1",event.target.value));
+    try{$("thalamusOpeningPreference").value=localStorage.getItem("arbor.thalamus.opening.v1")||"smart";}catch{}
+    $("thalamusOpeningPreference").addEventListener("change",event=>{try{localStorage.setItem("arbor.thalamus.opening.v1",event.target.value);}catch{}});
     window.addEventListener("acms:session-change",currentUserChanged);
     window.addEventListener("online",()=>{if(!$("learningThalamusPanel")?.classList.contains("hidden"))void refresh();});
     window.ArborThalamus=Object.freeze({onSectionChange:()=>{const userId=bridge()?.getCurrentUser?.()?.id||"";if(userId!==state.userId)resetForUser(userId);void refresh();requestAnimationFrame(()=>window.scrollTo({top:state.returnScroll,behavior:"auto"}));}});

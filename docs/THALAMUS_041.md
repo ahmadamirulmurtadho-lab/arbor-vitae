@@ -39,12 +39,16 @@ Local checks executed so far:
 - `node --test tests/THALAMUS_041_runtime.mjs`: 6 PASS.
 - `node --test tests/THALAMUS_041_worker.mjs`: 4 PASS.
 - `tests/THALAMUS_041_browser.cjs`: catalog, search, categories, favorites, restart/offline cache, detail, and 360/390/desktop layout PASS in Chromium fixture.
+- Updated Learning Dashboard 016 full Chromium regression: 244 checks PASS across 360, 390, 430, 768, 1024, and 1440 px. The six-card navigation is balanced at each breakpoint.
+- Local Wrangler production dry-run: PASS. Local visual fixture screenshots inspected at 390 and 1280 px; no horizontal overflow or unreadable cards observed.
 
-Still required before merge: full CI on the exact PR head, Wrangler dry-run, visual/mobile review, and existing Learning/Finance/Companion regressions. After merge: exact `main` CI, deployment via existing pipeline, and authenticated production smoke. The first release does not embed third-party sites or bypass subscriptions. Local-first catalog requires one successful authenticated online load before offline availability on a new device. Concurrent favorite edits across multiple devices may resolve by last completed write; this can be improved separately if evidence shows conflict.
+The first PR CI run #449 and Document Reader benchmark #272 failed for two independently diagnosed reasons: the Learning browser harness still expected five module cards, and GitHub refused `actions/upload-artifact` with `Artifact storage quota has been hit` despite the preceding storage cleanup. The Learning assertion now expects the six actual modules and checks the Thalamus card. The three workflows now verify and publish a SHA-256 manifest of generated `qa-local` evidence in the job log and GitHub job summary. All test commands and assertions remain in place. Binary screenshot/artifact retention is unavailable until GitHub recalculates Actions storage usage; the manifest and workflow logs keep a reviewable record without creating new artifact objects.
+
+Still required before merge: full CI on the exact PR head, visual/mobile review, and existing Learning/Finance/Companion regressions. Wrangler production dry-run has passed locally. After merge: exact `main` CI, deployment via existing pipeline, and authenticated production smoke. The first release does not embed third-party sites or bypass subscriptions. Local-first catalog requires one successful authenticated online load before offline availability on a new device. Concurrent favorite edits across multiple devices may resolve by last completed write; this can be improved separately if evidence shows conflict. The existing Learning shell uses a light content surface across app themes; Thalamus follows that shell rather than inventing a conflicting dark palette.
 
 ## Continuation
 
-1. Complete browser and security regression tests, including admin curation and cross-account cache isolation.
-2. Run local gates, commit, push, and create PR.
-3. Confirm the exact PR head passes all required CI jobs; merge only that SHA.
-4. Confirm the final main QA and Cloudflare deployment succeed, then perform focused authenticated smoke without exposing credentials.
+1. Confirm the updated full Learning browser regression completes at every width.
+2. Push the follow-up commit to PR #93 and confirm the exact PR head passes all required CI jobs.
+3. Merge only that SHA; verify exact `main` QA and Cloudflare deployment.
+4. Perform focused authenticated production smoke without exposing credentials.

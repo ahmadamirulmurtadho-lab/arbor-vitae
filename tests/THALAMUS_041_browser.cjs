@@ -85,12 +85,16 @@ const root=path.resolve(__dirname,"..");
   assert.equal(await page.locator(".thalamus-section").first().locator(".thalamus-card h4").textContent(),"EANO Guidelines");
   await page.getByRole("button",{name:"Detail"}).first().click();
   assert.equal(await page.locator("#thalamusDetailContent dt").count(),6);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#thalamusList").isVisible(),true);
+  await page.getByRole("button",{name:"Detail"}).first().click();
   await page.getByRole("button",{name:"Kembali ke daftar"}).click();
 
   for(const width of [360,390,1280]){
     await page.setViewportSize({width,height:800});
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth);
     assert.equal(overflow,false,`no horizontal overflow at ${width}px`);
+    if(width===390&&process.env.THALAMUS_MOBILE_SCREENSHOT_PATH)await page.screenshot({path:process.env.THALAMUS_MOBILE_SCREENSHOT_PATH,fullPage:true});
   }
   if(process.env.THALAMUS_SCREENSHOT_PATH)await page.screenshot({path:process.env.THALAMUS_SCREENSHOT_PATH,fullPage:true});
   await browser.close();

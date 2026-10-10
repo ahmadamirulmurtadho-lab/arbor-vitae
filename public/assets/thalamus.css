@@ -43,4 +43,5 @@
 #learningWorkspaceView .thalamus-admin-check input{width:20px;min-height:20px}
 #learningWorkspaceView .thalamus-admin-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 #learningWorkspaceView .thalamus-panel :focus-visible{outline:3px solid #126eae;outline-offset:2px}
+@media(min-width:1400px){#learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:650px){#learningWorkspaceView .thalamus-heading{align-items:stretch;flex-direction:column}#learningWorkspaceView .thalamus-controls{grid-template-columns:1fr}#learningWorkspaceView .thalamus-grid{grid-template-columns:1fr}#learningWorkspaceView .thalamus-admin-grid{grid-template-columns:1fr}#learningWorkspaceView .thalamus-admin-wide{grid-column:auto}}
