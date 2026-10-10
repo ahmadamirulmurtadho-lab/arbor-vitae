@@ -249,6 +249,11 @@ const records=[];
       const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
       const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector('#learningWorkspaceView').getBoundingClientRect().width,shell:document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width};});
+      if(width>=1024){
+        const transientShell=await page.evaluate(async()=>{const panel=document.querySelector('#learningEncephalonPanel');panel.classList.add('hidden');try{await new Promise(requestAnimationFrame);return document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width;}finally{panel.classList.remove('hidden');}});
+        assert.equal(transientShell,referenceGeometry.shell,'active section controls shell width even while its child panel is hidden');
+        record('desktop shell width remains stable during child visibility changes');
+      }
       await page.goBack();await visible('learningHomePanel');
       await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
       await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();

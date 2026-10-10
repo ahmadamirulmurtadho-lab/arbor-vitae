@@ -69,7 +69,8 @@
 @media(min-width:700px){#learningWorkspaceView #learningThalamusPanel .thalamus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-wide{grid-column:1/-1}#learningWorkspaceView #learningThalamusPanel .thalamus-browse{max-width:620px}}
 @media(min-width:1024px){
  #learningWorkspaceView:is([data-learning-section="thalamus"],[data-learning-section="encephalon"]){justify-content:stretch}
- #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{width:min(calc(100% - 40px),1320px);row-gap:0!important}
+ #learningWorkspaceView:is([data-learning-section="thalamus"],[data-learning-section="encephalon"]) .arbor-learning-public-shell{width:min(calc(100% - 40px),1320px)}
+ #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{row-gap:0!important}
  #learningWorkspaceView[data-learning-section="thalamus"] .learning-rg-hero{display:none!important}
  #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-content{grid-column:2;grid-row:1/span 2;align-self:start;padding:0!important;margin:0!important}
  #learningWorkspaceView[data-learning-section="thalamus"] .thalamus-panel{min-height:calc(100dvh - 36px);padding:8px 0 32px!important;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
@@ -83,6 +84,6 @@
 #learningWorkspaceView #learningThalamusPanel :is(input,textarea){font-weight:400!important}
 #learningWorkspaceView #learningThalamusPanel :is(button,select,summary){font-weight:600!important}
 
-@media(min-width:1200px){#learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{width:min(100%,1440px)}}
+@media(min-width:1100px){#learningWorkspaceView:is([data-learning-section="thalamus"],[data-learning-section="encephalon"]) .arbor-learning-public-shell{width:min(100%,1440px)}}
 
 #learningWorkspaceView #learningThalamusPanel input::placeholder{color:var(--th-muted)!important;opacity:1!important}
