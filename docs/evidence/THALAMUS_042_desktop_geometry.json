@@ -1,0 +1,349 @@
+{
+  "scope": "Local Windows Chromium authenticated synthetic fixture, not production or physical APK",
+  "viewport": 1440,
+  "iterations": 20,
+  "codeSha": "492e7780cd00869e7830304a0ed84183d8e3e6af",
+  "result": "PASS",
+  "snapshots": [
+    {
+      "iteration": 0,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 1,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 2,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 3,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 4,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 5,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 6,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 7,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 8,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 9,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 10,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 11,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 12,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 13,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 14,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 15,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 16,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 17,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 18,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    },
+    {
+      "iteration": 19,
+      "reference": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      },
+      "candidate": {
+        "x": 262,
+        "width": 1178,
+        "navX": 0,
+        "navWidth": 236,
+        "client": 1440
+      }
+    }
+  ]
+}

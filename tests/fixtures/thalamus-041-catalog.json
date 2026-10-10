@@ -1,0 +1,92 @@
+{
+  "version": "thalamus-041",
+  "revision": null,
+  "categories": [
+    {
+      "id": "cardiology",
+      "name": "Cardiology",
+      "order": 10
+    },
+    {
+      "id": "oncology",
+      "name": "Oncology",
+      "order": 20
+    },
+    {
+      "id": "neurology",
+      "name": "Neurology",
+      "order": 30
+    },
+    {
+      "id": "neuro-oncology",
+      "name": "Neuro-Oncology",
+      "order": 40
+    }
+  ],
+  "resources": [
+    {
+      "id": "esc-chat",
+      "name": "ESC Chat",
+      "organization": "European Society of Cardiology",
+      "specialty": "Cardiology",
+      "type": "Guideline-Based AI Assistant",
+      "description": "AI-powered assistant for exploring evidence-based cardiovascular guidelines published by the European Society of Cardiology.",
+      "access": "login_required",
+      "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/esc-chat/",
+      "icon": "cardiology",
+      "category_id": "cardiology",
+      "opening_mode": "smart",
+      "verified_at": "2026-10-10",
+      "published": true,
+      "order": 10
+    },
+    {
+      "id": "asco-guidelines-assistant",
+      "name": "ASCO Guidelines Assistant",
+      "organization": "American Society of Clinical Oncology",
+      "specialty": "Oncology",
+      "type": "Guideline-Based AI Assistant",
+      "description": "Guideline-based AI assistant supporting the exploration of evidence-based oncology recommendations.",
+      "access": "membership_required",
+      "url": "https://www.asco.org/practice-patients/guidelines/assistant",
+      "icon": "oncology",
+      "category_id": "oncology",
+      "opening_mode": "smart",
+      "verified_at": "2026-10-10",
+      "published": true,
+      "order": 20
+    },
+    {
+      "id": "eano-guidelines",
+      "name": "EANO Guidelines",
+      "organization": "European Association of Neuro-Oncology",
+      "specialty": "Neuro-Oncology",
+      "type": "Clinical Practice Guidelines",
+      "description": "Evidence-based clinical guidelines for brain tumors and other neuro-oncological conditions.",
+      "access": "access_varies",
+      "url": "https://www.eano.eu/publications/eano-guidelines/",
+      "icon": "neuro-oncology",
+      "category_id": "neuro-oncology",
+      "opening_mode": "smart",
+      "verified_at": "2026-10-10",
+      "published": true,
+      "order": 30
+    },
+    {
+      "id": "ean-guidelines",
+      "name": "EAN Guidelines",
+      "organization": "European Academy of Neurology",
+      "specialty": "Neurology",
+      "type": "Clinical Practice Guidelines",
+      "description": "Evidence-based clinical guidelines covering neurological disorders.",
+      "access": "access_varies",
+      "url": "https://www.ean.org/research/ean-guidelines",
+      "icon": "neurology",
+      "category_id": "neurology",
+      "opening_mode": "smart",
+      "verified_at": "2026-10-10",
+      "published": true,
+      "order": 40
+    }
+  ]
+}

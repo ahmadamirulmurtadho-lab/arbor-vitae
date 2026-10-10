@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-10",
+  "baseline": "1c4908edd20dfa4e0f8a435f49624506d4552fac",
+  "candidateCount": 61,
+  "publishedCount": 56,
+  "groups": [
+    {
+      "group": "guideline-ai",
+      "candidates": 2,
+      "published": 2,
+      "pending": 0
+    },
+    {
+      "group": "international",
+      "candidates": 16,
+      "published": 15,
+      "pending": 1
+    },
+    {
+      "group": "government",
+      "candidates": 7,
+      "published": 7,
+      "pending": 0
+    },
+    {
+      "group": "indonesia-societies",
+      "candidates": 14,
+      "published": 14,
+      "pending": 0
+    },
+    {
+      "group": "basic-sciences",
+      "candidates": 10,
+      "published": 9,
+      "pending": 1
+    },
+    {
+      "group": "atlas",
+      "candidates": 6,
+      "published": 4,
+      "pending": 2
+    },
+    {
+      "group": "self-assessment",
+      "candidates": 6,
+      "published": 5,
+      "pending": 1
+    }
+  ],
+  "pending": [
+    {
+      "name": "ASCO",
+      "url": "https://www.asco.org/",
+      "reason": "Homepage returned HTTP 403; official ASCO identity confirmed separately. Existing ASCO assistant remains accessible."
+    },
+    {
+      "name": "Yale Histology / MedCell",
+      "url": "https://medcell.med.yale.edu/",
+      "reason": "HTTPS endpoint could not be reached; no verified replacement found."
+    },
+    {
+      "name": "Layered Body Atlas",
+      "url": "https://bodyatlas.github.io/",
+      "reason": "Site is reachable; independent publisher identity and educational provenance need review."
+    },
+    {
+      "name": "AnatomyTOOL",
+      "url": "https://anatomytool.org/",
+      "reason": "Root returned an admin page; public platform availability needs manual review."
+    },
+    {
+      "name": "MedMosa",
+      "url": "https://medmosa.org/",
+      "reason": "Client page is reachable; author identity and educational provenance need review."
+    }
+  ],
+  "logoPolicy": "Founder-supplied local Thalamus SVG; external resources use monograms or existing administrator-selected subject icons. Observed favicon provenance is retained but no licensing rights or live logo availability are assumed."
+}

@@ -1,0 +1,991 @@
+{
+  "schemaVersion": 1,
+  "curationPolicy": "organization/platform homepage only; exception: founder-approved standalone AI tools; verify all entries before marking verified",
+  "resources": [
+    {
+      "id": "th-001",
+      "name": "Kementerian Kesehatan RI",
+      "url": "https://kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Public Health",
+        "Clinical Guidelines"
+      ],
+      "resourceType": "government",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-002",
+      "name": "Repository Kemenkes",
+      "url": "https://repository.kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Medical References"
+      ],
+      "resourceType": "repository",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-003",
+      "name": "JDIH Kemenkes",
+      "url": "https://jdih.kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Regulations"
+      ],
+      "resourceType": "government",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-004",
+      "name": "Farmalkes Kemenkes",
+      "url": "https://farmalkes.kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Pharmacology"
+      ],
+      "resourceType": "government",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-005",
+      "name": "SATUSEHAT",
+      "url": "https://satusehat.kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Health Informatics"
+      ],
+      "resourceType": "government",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-006",
+      "name": "BKPK Kemenkes",
+      "url": "https://www.badankebijakan.kemkes.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Public Health"
+      ],
+      "resourceType": "government",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-007",
+      "name": "BPOM RI",
+      "url": "https://www.pom.go.id/",
+      "group": "Indonesian Government",
+      "specialties": [
+        "Pharmacology"
+      ],
+      "resourceType": "government",
+      "accessType": "free",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-008",
+      "name": "PERDOSNI",
+      "url": "https://perdosni.org/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Neurology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-009",
+      "name": "PAPDI",
+      "url": "https://papdi.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Internal Medicine"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-010",
+      "name": "IDAI",
+      "url": "https://www.idai.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Pediatrics"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-011",
+      "name": "POGI",
+      "url": "https://pogi.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Obstetrics & Gynecology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-012",
+      "name": "PERDAMI",
+      "url": "https://perdami.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Ophthalmology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-013",
+      "name": "PERHATI-KL",
+      "url": "https://perhati-kl.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "ENT"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-014",
+      "name": "PERDATIN",
+      "url": "https://perdatin.org/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Anesthesiology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-015",
+      "name": "PERDOSRI",
+      "url": "https://perdosri.org/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Rehabilitation"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-016",
+      "name": "PDPI",
+      "url": "https://klikpdpi.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-017",
+      "name": "PERKENI",
+      "url": "https://pbperkeni.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Endocrinology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-018",
+      "name": "PERNEFRI",
+      "url": "https://pernefri.org/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Nephrology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-019",
+      "name": "PERDOKI",
+      "url": "https://perdoki.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Occupational Medicine"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-020",
+      "name": "PERDOSKI",
+      "url": "https://perdoski.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Dermatology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-021",
+      "name": "PERKI",
+      "url": "https://www.perki.or.id/",
+      "group": "Indonesian Professional Societies",
+      "specialties": [
+        "Cardiology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "indonesia",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-022",
+      "name": "ESC",
+      "url": "https://www.escardio.org/",
+      "group": "International Professional Societies",
+      "specialties": [
+        "Cardiology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-023",
+      "name": "ASCO",
+      "url": "https://www.asco.org/",
+      "group": "International Professional Societies",
+      "specialties": [
+        "Oncology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-024",
+      "name": "EANO",
+      "url": "https://www.eano.eu/",
+      "group": "International Professional Societies",
+      "specialties": [
+        "Neuro-Oncology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-025",
+      "name": "EAN",
+      "url": "https://www.ean.org/",
+      "group": "International Professional Societies",
+      "specialties": [
+        "Neurology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-026",
+      "name": "ESC Chat",
+      "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/esc-chat/",
+      "group": "Guideline AI",
+      "specialties": [
+        "Cardiology"
+      ],
+      "resourceType": "guideline_ai",
+      "accessType": "login",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": "Founder-approved distinct tool; verify official destination and access"
+    },
+    {
+      "id": "th-027",
+      "name": "ASCO Guidelines Assistant",
+      "url": "https://www.asco.org/practice-patients/guidelines/assistant",
+      "group": "Guideline AI",
+      "specialties": [
+        "Oncology"
+      ],
+      "resourceType": "guideline_ai",
+      "accessType": "membership",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": "Founder-approved distinct tool; verify official destination and access"
+    },
+    {
+      "id": "th-028",
+      "name": "WHO",
+      "url": "https://www.who.int/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Public Health"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-029",
+      "name": "NICE",
+      "url": "https://www.nice.org.uk/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Clinical Medicine"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-030",
+      "name": "NCI",
+      "url": "https://www.cancer.gov/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Oncology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-031",
+      "name": "NCCN",
+      "url": "https://www.nccn.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Oncology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-032",
+      "name": "AAN",
+      "url": "https://www.aan.com/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Neurology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-033",
+      "name": "ESO",
+      "url": "https://www.eso-stroke.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Neurology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-034",
+      "name": "ILAE",
+      "url": "https://www.ilae.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Neurology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-035",
+      "name": "KDIGO",
+      "url": "https://kdigo.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Nephrology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-036",
+      "name": "EAU",
+      "url": "https://uroweb.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Urology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-037",
+      "name": "IDSA",
+      "url": "https://www.idsociety.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Infectious Diseases"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-038",
+      "name": "GINA",
+      "url": "https://ginasthma.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-039",
+      "name": "GOLD",
+      "url": "https://goldcopd.org/",
+      "group": "International Guidelines & Societies",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "resourceType": "organization",
+      "accessType": "unknown",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-040",
+      "name": "BlueLink Anatomy",
+      "url": "https://sites.google.com/a/umich.edu/bluelink/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "interactive_atlas",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-041",
+      "name": "TeachMeAnatomy",
+      "url": "https://teachmeanatomy.info/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "learning_platform",
+      "accessType": "freemium",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-042",
+      "name": "Kenhub",
+      "url": "https://www.kenhub.com/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Anatomy",
+        "Histology"
+      ],
+      "resourceType": "learning_platform",
+      "accessType": "freemium",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-043",
+      "name": "Michigan Histology",
+      "url": "https://histology.medicine.umich.edu/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Histology"
+      ],
+      "resourceType": "virtual_microscopy",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-044",
+      "name": "Yale Histology / MedCell",
+      "url": "https://medcell.med.yale.edu/histology/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Histology"
+      ],
+      "resourceType": "virtual_microscopy",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-045",
+      "name": "Histology Guide",
+      "url": "https://histologyguide.com/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Histology"
+      ],
+      "resourceType": "virtual_microscopy",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-046",
+      "name": "OpenStax",
+      "url": "https://openstax.org/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Anatomy",
+        "Physiology"
+      ],
+      "resourceType": "open_textbook",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-047",
+      "name": "American Physiological Society",
+      "url": "https://www.physiology.org/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Physiology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "mixed",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-048",
+      "name": "The Physiological Society",
+      "url": "https://www.physoc.org/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Physiology"
+      ],
+      "resourceType": "professional_society",
+      "accessType": "mixed",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-049",
+      "name": "CV Physiology",
+      "url": "https://cvphysiology.com/",
+      "group": "Basic Medical Sciences",
+      "specialties": [
+        "Physiology",
+        "Cardiology"
+      ],
+      "resourceType": "learning_platform",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-050",
+      "name": "Layered Body Atlas",
+      "url": "https://bodyatlas.github.io/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "interactive_3d",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-051",
+      "name": "BioDigital Human",
+      "url": "https://human.biodigital.com/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "interactive_3d",
+      "accessType": "free_limited",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-052",
+      "name": "AnatomyZone",
+      "url": "https://anatomyzone.com/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "interactive_atlas",
+      "accessType": "mixed",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-053",
+      "name": "AnatomyTOOL",
+      "url": "https://anatomytool.org/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "interactive_atlas",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-054",
+      "name": "SecondLook",
+      "url": "https://secondlook.med.umich.edu/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Histology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-055",
+      "name": "HHMI BioInteractive",
+      "url": "https://www.biointeractive.org/",
+      "group": "Interactive Medical Atlas",
+      "specialties": [
+        "Physiology"
+      ],
+      "resourceType": "simulation",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-056",
+      "name": "WebPath",
+      "url": "https://webpath.med.utah.edu/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Pathology",
+        "Pathophysiology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": true,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-057",
+      "name": "Geeky Medics",
+      "url": "https://app.geekymedics.com/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Clinical Medicine",
+        "Anatomy",
+        "Physiology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "freemium",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-058",
+      "name": "Anatomy.app",
+      "url": "https://anatomy.app/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Anatomy"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free_limited",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-059",
+      "name": "MedMosa",
+      "url": "https://medmosa.org/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Anatomy",
+        "Physiology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-060",
+      "name": "Anatomy Museum USM",
+      "url": "https://anatomymuseum.kk.usm.my/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Anatomy",
+        "Histology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    },
+    {
+      "id": "th-061",
+      "name": "Histology-World",
+      "url": "https://histology-world.com/",
+      "group": "Medical Quiz & Self-Assessment",
+      "specialties": [
+        "Histology"
+      ],
+      "resourceType": "quiz",
+      "accessType": "free",
+      "jurisdiction": "international",
+      "featured": false,
+      "verificationStatus": "pending",
+      "logoPolicy": "official-favicon-or-fallback",
+      "notes": ""
+    }
+  ]
+}

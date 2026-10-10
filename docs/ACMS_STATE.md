@@ -850,3 +850,8 @@ STATUS:
 ## Thalamus 041 candidate (2026-10-10)
 
 Founder approved Thalamus as the Arbor Vitae Learning gateway to external medical knowledge and subsequently authorized automatic merge and deployment after verification. The implementation starts from `main` SHA `b4ee7b9a3550e3a4220ce42069a5a65a447d969a` on branch `feature/thalamus-medical-resources-041`. See [THALAMUS_041.md](THALAMUS_041.md) for the exact seed, storage and authorization design, local test evidence, limitations, and release steps. This candidate does not alter database schema, RLS, Auth configuration, Reader runtime, Cloudflare secrets, or existing FM/CnD/DST Learning block data. Production status must be updated only after exact main CI, deployment, and authenticated runtime smoke complete.
+
+
+## Thalamus 042 refinement candidate (2026-10-10)
+
+Founder approved the supplied refinement package and authorized merge/deployment after verification, with final acceptance QA by Founder afterward. Baseline and rollback: `1c4908edd20dfa4e0f8a435f49624506d4552fac`. Branch `feature/thalamus-mobile-catalog-042`, PR #94. The candidate integrates 61 curated candidates (56 published, 5 explicit pending), compact mobile discovery, supplied anatomical branding, and the existing Encephalon desktop shell. Stable favorite IDs and administrator edits are retained. No database/RLS/Auth/CSP or Cloudflare configuration change. See [THALAMUS_042.md](THALAMUS_042.md) for evidence and exact continuation state. Candidate CI, main merge/deployment and production smoke are still pending at this checkpoint.

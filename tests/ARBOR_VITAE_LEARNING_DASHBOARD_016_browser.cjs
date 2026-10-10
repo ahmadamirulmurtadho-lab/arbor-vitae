@@ -13,6 +13,7 @@ const hook = `
   window.__learningQA={
     learning:()=>openLearningWorkspace(),
     section:(name)=>setLearningSection(name),
+    sectionWithoutHistory:(name)=>setLearningSection(name,{historyMode:"none"}),
     counters:()=>({data:qaDataCalls,vault:qaVaultCalls}),
     resetCounters:()=>{qaDataCalls=0;qaVaultCalls=0;},
     mockVault:()=>{state.settings={period_start_day:1,base_date:localTodayISO(),report_note:"",...(state.settings||{})};window.ACMS_PRIVACY={...window.ACMS_PRIVACY,unlock:async()=>{qaVaultCalls++;},lock:()=>{}};},
@@ -39,7 +40,7 @@ const records=[];
   const base='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--use-gl=angle','--use-angle=swiftshader']});
   try{
-    for(const width of [360,390,430,768,1024,1440]){
+    for(const width of (process.env.LEARNING_QA_WIDTHS?process.env.LEARNING_QA_WIDTHS.split(",").map(Number):[360,390,430,768,1024,1440])){
       const context=await browser.newContext({viewport:{width,height:width===360?640:width===390?844:width===1024?768:900},serviceWorkers:'block',reducedMotion:'reduce'});
       let allowed=true,sinaps=false,administrator=false,statusFailure=false;
       const errors=[],requests=[],missing=[];
@@ -69,8 +70,8 @@ const records=[];
           if(u.pathname==='/api/access/status')return statusFailure?reply({error:'unavailable'},503):reply({ok:true,access:access()});
           if(u.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{title:'Aktivasi Arbor Vitae',instructions:'Fixture'},policy:{auto_activation_enabled:false}});
           if(u.pathname==='/api/learning/catalog')return reply({ok:true,version:'arbor-vitae.learning-catalog.v1',catalog});
-          if(u.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,version:'thalamus-041',catalog:thalamusCatalog,can_manage:false});
-          if(u.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,version:'thalamus-041',favorites:{ids:[]}});
+          if(u.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,version:'thalamus-042',catalog:thalamusCatalog,can_manage:false});
+          if(u.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,version:'thalamus-042',favorites:{ids:[]}});
           if(u.pathname==='/api/learning/activate'){
             if(req.postDataJSON()?.token!=='AVL-TEST-TEST-TEST')return reply({ok:false,message:'Token tidak valid'},400);
             sinaps=true;return reply({ok:true,access:access()},201);
@@ -95,8 +96,10 @@ const records=[];
           for(const e of node.querySelectorAll('button,strong,small,h1,h2,h3,p')){
             if(!e.getClientRects().length)continue;
             const r=e.getBoundingClientRect();
-            if(r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1)bad.push({id:e.id||e.textContent.slice(0,40),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth,children:[...e.children].map(c=>({text:c.textContent,width:c.getBoundingClientRect().width,whiteSpace:getComputedStyle(c).whiteSpace}))});
-            if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))bad.push('small target '+e.id);
+            const scroller=e.closest('.thalamus-filters');
+            const containedChip=scroller&&getComputedStyle(scroller).overflowX==='auto'&&scroller.getBoundingClientRect().left>=0&&scroller.getBoundingClientRect().right<=innerWidth+1;
+            if((!containedChip&&(r.left<0||r.right>innerWidth+1))||e.scrollWidth>e.clientWidth+1)bad.push({id:e.id||e.textContent.slice(0,40),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth,children:[...e.children].map(c=>({text:c.textContent,width:c.getBoundingClientRect().width,whiteSpace:getComputedStyle(c).whiteSpace}))});
+            if(e.tagName==='BUTTON'&&(r.width<44||r.height<44))bad.push('small target '+(e.id||e.className)+' '+r.width+'x'+r.height);
           }
           return bad;
         });
@@ -244,12 +247,41 @@ const records=[];
         await bounds(section);await page.goBack();await visible('learningHomePanel');record(section+' opens; heading focus; browser back restores Home');
       }
       const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
+      await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
+      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector('#learningWorkspaceView').getBoundingClientRect().width,shell:document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width};});
+      if(width>=1024){
+        const transientShell=await page.evaluate(async()=>{const panel=document.querySelector('#learningEncephalonPanel');panel.classList.add('hidden');try{await new Promise(requestAnimationFrame);return document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width;}finally{panel.classList.remove('hidden');}});
+        assert.equal(transientShell,referenceGeometry.shell,'active section controls shell width even while its child panel is hidden');
+        record('desktop shell width remains stable during child visibility changes');
+      }
+      await page.goBack();await visible('learningHomePanel');
       await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
       await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();
-      assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),4);
-      assert.equal(await page.locator('#thalamusHeading').textContent(),'THALAMUS');
+      assert.equal(await page.locator('#learningThalamusPanel .thalamus-card').count(),thalamusCatalog.resources.filter(x=>x.published).length);
+      assert.equal(await page.locator('#thalamusHeading').textContent(),'Thalamus');
+      await bounds('thalamus');
+      const thalamusGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningThalamusPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector("#learningWorkspaceView").getBoundingClientRect().width,shell:document.querySelector("#learningWorkspaceView .arbor-learning-public-shell").getBoundingClientRect().width,hero:getComputedStyle(document.querySelector('#learningWorkspaceView .learning-rg-hero')).display,font:getComputedStyle(document.querySelector('#thalamusSearch')).fontFamily,logo:document.querySelector('.thalamus-brand img').naturalWidth};});
+      assert.ok(thalamusGeometry.logo>0,'Thalamus logo decodes');
+      assert.match(thalamusGeometry.font,/sans-serif/i);
+      const placeholder=await page.locator('#thalamusSearch').evaluate(n=>getComputedStyle(n,'::placeholder').color);
+      const rgb=placeholder.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      const contrast=1.05/(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722+.05);
+      assert.ok(contrast>=4.5,'search placeholder AA contrast: '+contrast);
+      if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key+' '+JSON.stringify({referenceGeometry,thalamusGeometry}));assert.equal(thalamusGeometry.hero,'none');}
+      if(width===1440){
+        const snapshots=[];
+        const measure=()=>page.evaluate(()=>{const p=document.querySelector('#learningWorkspaceView [data-learning-panel]:not(.hidden)').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth};});
+        for(let iteration=0;iteration<20;iteration++){
+          await page.evaluate(()=>window.__learningQA.sectionWithoutHistory('encephalon'));const reference=await measure();
+          await page.evaluate(()=>window.__learningQA.sectionWithoutHistory('thalamus'));const candidate=await measure();
+          snapshots.push({iteration,reference,candidate});
+          for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(reference[key]-candidate[key])<2,'repeated desktop geometry '+JSON.stringify(snapshots.at(-1)));
+        }
+        fs.writeFileSync(path.join(out,'thalamus-042-geometry.json'),JSON.stringify(snapshots,null,2));record('20 immediate desktop section switches retain identical geometry');
+      }
+      await page.screenshot({path:path.join(out,`thalamus-042-full-${width}.png`),fullPage:false});
       assert.equal(await page.locator('#learningBlockSelect').inputValue(),blockBeforeThalamus);
-      await page.goBack();await visible('learningHomePanel');record('Thalamus opens four published sources without changing the active block, and browser back restores Home');
+      await page.goBack();await visible('learningHomePanel');record('Thalamus opens the curated published catalog without changing the active block, and browser back restores Home');
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-library-scope'),'global');
       assert.equal(await page.locator('#learningEncephalonPanel').getAttribute('data-block-independent'),'true');
