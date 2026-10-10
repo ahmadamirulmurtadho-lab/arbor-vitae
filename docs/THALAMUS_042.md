@@ -61,3 +61,5 @@ Final local review: updated full Learning focus at 1024/1440 PASS (85 checks). T
 ## Cross-platform geometry repetition
 
 CI #459 passed 360/390/430/768/1024 but one immediate 1440 px geometry assertion failed; its old message did not retain numeric dimensions. CI #460, with diagnostic dimensions added and identical runtime code, passed the complete Learning matrix. Do not label the earlier assertion flaky or invent a cause: the transient measurement cause remains INCONCLUSIVE. The current runtime mismatch was NOT REPRODUCED in 20 immediate Windows section switches, preserved in [geometry evidence](evidence/THALAMUS_042_desktop_geometry.json). The same 20-switch assertion is now part of the full Linux CI matrix and must pass on the exact final candidate. No tolerance or functional assertion was removed.
+
+Accessibility correction: the inherited Anime search placeholder #7d878d had 3.67:1 contrast on white. Thalamus now uses existing muted #65737b at 4.89:1; its actual computed placeholder contrast is asserted in every full Learning viewport. Action #087965 on white measures 5.34:1. This scoped correction does not alter other module themes.

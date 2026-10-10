@@ -258,6 +258,10 @@ const records=[];
       const thalamusGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningThalamusPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,client:document.documentElement.clientWidth,root:document.querySelector("#learningWorkspaceView").getBoundingClientRect().width,shell:document.querySelector("#learningWorkspaceView .arbor-learning-public-shell").getBoundingClientRect().width,hero:getComputedStyle(document.querySelector('#learningWorkspaceView .learning-rg-hero')).display,font:getComputedStyle(document.querySelector('#thalamusSearch')).fontFamily,logo:document.querySelector('.thalamus-brand img').naturalWidth};});
       assert.ok(thalamusGeometry.logo>0,'Thalamus logo decodes');
       assert.match(thalamusGeometry.font,/sans-serif/i);
+      const placeholder=await page.locator('#thalamusSearch').evaluate(n=>getComputedStyle(n,'::placeholder').color);
+      const rgb=placeholder.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      const contrast=1.05/(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722+.05);
+      assert.ok(contrast>=4.5,'search placeholder AA contrast: '+contrast);
       if(width>=1024){for(const key of ['x','width','navX','navWidth'])assert.ok(Math.abs(referenceGeometry[key]-thalamusGeometry[key])<2,'shared Encephalon desktop geometry: '+key+' '+JSON.stringify({referenceGeometry,thalamusGeometry}));assert.equal(thalamusGeometry.hero,'none');}
       if(width===1440){
         const snapshots=[];
