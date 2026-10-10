@@ -102,7 +102,7 @@
     if(next)state.favorites.add(id);else state.favorites.delete(id);
     state.pending.set(id,next);cache();render();
     const name=(state.catalog?.resources||[]).find(x=>x.id===id)?.name;
-    $("thalamusList")?.querySelector(`[aria-label="${CSS.escape((next?"Hapus dari favorit: ":"Tambahkan ke favorit: ")+name)}"]`)?.focus({preventScroll:true});void flushFavorites();
+    $(state.detail?"thalamusDetailContent":"thalamusList")?.querySelector(`[aria-label="${CSS.escape((next?"Hapus dari favorit: ":"Tambahkan ke favorit: ")+name)}"]`)?.focus({preventScroll:true});void flushFavorites();
   }
   function openExternal(item){
     const url=safeUrl(item.url);if(!url){status("Alamat sumber tidak aman atau tidak valid.");return;}

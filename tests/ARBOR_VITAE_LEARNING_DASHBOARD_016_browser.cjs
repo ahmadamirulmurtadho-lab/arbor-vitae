@@ -247,7 +247,7 @@ const records=[];
       }
       const blockBeforeThalamus=await page.locator('#learningBlockSelect').inputValue();
       await page.locator('#learningMenuEncephalon').click();await visible('learningEncephalonPanel');
-      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width};});
+      const referenceGeometry=await page.evaluate(()=>{const p=document.querySelector('#learningEncephalonPanel').getBoundingClientRect(),n=document.querySelector('#learningWorkspaceView .learning-bottom-nav').getBoundingClientRect();return {x:p.x,width:p.width,navX:n.x,navWidth:n.width,root:document.querySelector('#learningWorkspaceView').getBoundingClientRect().width,shell:document.querySelector('#learningWorkspaceView .arbor-learning-public-shell').getBoundingClientRect().width};});
       await page.goBack();await visible('learningHomePanel');
       await page.locator('#learningMenuThalamus').click();await visible('learningThalamusPanel');
       await page.locator('#learningThalamusPanel .thalamus-card').first().waitFor();

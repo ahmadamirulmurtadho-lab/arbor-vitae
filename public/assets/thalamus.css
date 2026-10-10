@@ -68,13 +68,17 @@
 #learningWorkspaceView #learningThalamusPanel .thalamus-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(min-width:700px){#learningWorkspaceView #learningThalamusPanel .thalamus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-admin-wide{grid-column:1/-1}#learningWorkspaceView #learningThalamusPanel .thalamus-browse{max-width:620px}}
 @media(min-width:1024px){
- #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{row-gap:0!important}
+ #learningWorkspaceView:is([data-learning-section="thalamus"],[data-learning-section="encephalon"]){justify-content:stretch}
+ #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-public-shell{width:min(100%,1440px);row-gap:0!important}
  #learningWorkspaceView[data-learning-section="thalamus"] .learning-rg-hero{display:none!important}
  #learningWorkspaceView[data-learning-section="thalamus"] .arbor-learning-content{grid-column:2;grid-row:1/span 2;align-self:start;padding:0!important;margin:0!important}
- #learningWorkspaceView[data-learning-section="thalamus"] .thalamus-panel{min-height:calc(100dvh - 36px);padding:8px 0 32px!important;border-radius:0!important;box-shadow:none!important}
+ #learningWorkspaceView[data-learning-section="thalamus"] .thalamus-panel{min-height:calc(100dvh - 36px);padding:8px 0 32px!important;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
  #learningWorkspaceView #learningThalamusPanel .thalamus-heading h2{font-size:clamp(2rem,2.6vw,2.65rem);line-height:1.05}
  #learningWorkspaceView #learningThalamusPanel .thalamus-brand>img{width:48px;height:48px}
 }
 @media(min-width:1400px){#learningWorkspaceView .arbor-learning-primary-nav{grid-template-columns:repeat(6,minmax(0,1fr))}#learningWorkspaceView #learningThalamusPanel .thalamus-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#learningWorkspaceView .thalamus-panel *{scroll-behavior:auto;transition:none;animation:none}}
 #learningWorkspaceView #learningThalamusPanel,#learningWorkspaceView #learningThalamusPanel :is(h2,h3,h4,button,input,select,textarea,summary){font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+
+#learningWorkspaceView #learningThalamusPanel :is(input,textarea){font-weight:400!important}
+#learningWorkspaceView #learningThalamusPanel :is(button,select,summary){font-weight:600!important}
