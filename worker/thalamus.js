@@ -124,11 +124,13 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
     if(!categoryIds.has(resource.category_id))throw new Error("INVALID_CATEGORY");
     resourceIds.add(resource.id);resources.push(resource);
   }
+  const canonicalResources=new Map(resources.map(item=>[canonicalResourceUrl(item.url),item]));
   if(seedMissing)for(const item of CURATED.resources)if(!resourceIds.has(item.id)){
-    const existing=resources.find(x=>canonicalResourceUrl(x.url)===canonicalResourceUrl(item.url));
+    const canonical=canonicalResourceUrl(item.url),existing=canonicalResources.get(canonical);
     if(existing){existing.candidate_ids=[...new Set([...existing.candidate_ids,...item.candidate_ids])];continue;}
     const legacy=SEED.find(x=>x.id===item.id);
-    resources.push(cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} )}));resourceIds.add(item.id);
+    const resource=cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} )});
+    resources.push(resource);resourceIds.add(item.id);canonicalResources.set(canonical,resource);
   }
   if(categories.length>MAX_CATEGORIES||resources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");
   categories.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
