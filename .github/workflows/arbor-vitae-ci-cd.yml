@@ -141,6 +141,7 @@ jobs:
           node --test tests/THALAMUS_041_runtime.mjs
           node --test tests/THALAMUS_041_worker.mjs
           node --test tests/LEARNING_CONSENT_044_worker.mjs
+          node --test tests/THALAMUS_SOURCES_045.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs

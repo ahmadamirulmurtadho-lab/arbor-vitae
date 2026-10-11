@@ -1,11 +1,24 @@
 import CURATED from "./thalamus-catalog-043.json" with {type:"json"};
 import BROWSING from "./thalamus-browsing-043.json" with {type:"json"};
+import COMMUNITY from "./thalamus-sources-045.json" with {type:"json"};
 export const THALAMUS_VERSION = "thalamus-044";
 const founderLinkListing = input => input?.id === "libgen" && input?.url === "https://libgen.li/";
 const libgenDisclosure = "Shadow library requested by Founder, not an official open-access publisher. Access, destination safety and distribution rights remain unverified. No mirroring, copyright bypass or automatic downloads are provided.";
 export const THALAMUS_CATALOG_KEY = "__learning/thalamus/catalog.json";
 const MAX_RESOURCES = 120;
 const MAX_CATEGORIES = 80;
+const COMMUNITY_NOTE = "Dicantumkan atas permintaan Founder. Afiliasi, isi, akses setiap tautan, dan izin distribusi belum diverifikasi. Tidak ada penyalinan materi atau unduhan otomatis.";
+const communityListing = input => COMMUNITY.some(item=>item.id===input?.id&&item.url===input?.url);
+const communitySeeds = COMMUNITY.map((item,index)=>({
+  id:item.id,name:`${item.platform} - ${item.name}`,organization:item.name,url:item.url,
+  specialty:"Medical Education",specialties:["Medical Education",item.platform],category_id:"medical-education",
+  type:item.platform==="Google Drive"?"Koleksi pembelajaran komunitas":"Direktori tautan komunitas",
+  description:`${item.platform==="Google Drive"?"Koleksi pembelajaran kedokteran":"Direktori tautan pembelajaran kedokteran"}: ${item.name}. ${item.access_note||"Akses dan ketentuan penggunaan mengikuti pengelola serta setiap sumber tujuan."} Afiliasi institusi dan izin distribusi belum diverifikasi.`,
+  access:item.access||"unverified",icon:"reference",group_id:"medical-notes",group_label:"Medical Learning & Visual Notes",
+  jurisdiction:item.jurisdiction,featured:item.priority===true,order:310+index,opening_mode:"smart",published:true,
+  verification_status:"pending",verified_at:null,verification_note:COMMUNITY_NOTE,candidate_ids:[],verification_history:[]
+}));
+const catalogSeeds = [...CURATED.resources.map(item=>item.id==="bantu-maba"?{...item,name:communitySeeds.find(seed=>seed.id===item.id).name}:item),...communitySeeds.filter(item=>!CURATED.resources.some(seed=>seed.id===item.id))];
 
 const SEED = Object.freeze([
   {
@@ -85,7 +98,7 @@ export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={})
   const opening_mode=MODES.has(input.opening_mode)?input.opening_mode:"smart";
   const verified_at=/^\d{4}-\d{2}-\d{2}$/.test(String(input.verified_at||""))?String(input.verified_at):null;
   const verification_status=input.verification_status==="pending"?"pending":verified_at?"verified":"pending";
-  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished&&!founderLinkListing(input))throw new Error("INVALID_VERIFICATION");
+  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished&&!founderLinkListing(input)&&!communityListing(input))throw new Error("INVALID_VERIFICATION");
   const specialties=[...new Set((Array.isArray(input.specialties)?input.specialties:[specialty]).map(x=>cleanText(x,80)).filter(Boolean))].slice(0,12);
   const candidate_ids=[...new Set((Array.isArray(input.candidate_ids)?input.candidate_ids:[]).map(cleanId))].slice(0,10);
   const verification_history=(Array.isArray(input.verification_history)?input.verification_history:[]).slice(-20).map(x=>({date:cleanText(x.date,10),url:validateThalamusUrl(x.url),status:x.status==="verified"?"verified":"pending",method:cleanText(x.method,100)}));
@@ -93,7 +106,7 @@ export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={})
     opening_mode,verified_at,published:input.published===true,order:cleanOrder(input.order),specialties,candidate_ids,
     group_id:cleanId(input.group_id||"other"),group_label:cleanText(input.group_label||"Lainnya",80),
     jurisdiction:input.jurisdiction==="Indonesia"?"Indonesia":"International",featured:input.featured===true,
-    resource_type:cleanText(input.resource_type||"reference",80),verification_status,verification_note:founderLinkListing(input)?libgenDisclosure:cleanText(input.verification_note,700),verification_history,
+    resource_type:cleanText(input.resource_type||"reference",80),verification_status,verification_note:founderLinkListing(input)?libgenDisclosure:communityListing(input)&&verification_status==="pending"?COMMUNITY_NOTE:cleanText(input.verification_note,700),verification_history,
     logo_source:input.logo_source?validateThalamusUrl(input.logo_source):null,logo_license_or_usage:cleanText(input.logo_license_or_usage,300),logo_verified_at:/^\d{4}-\d{2}-\d{2}$/.test(String(input.logo_verified_at||""))?input.logo_verified_at:null};
 }
 
@@ -116,6 +129,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
   const resources=[],resourceIds=new Set();
   for(const original of rawResources){
     let item=original;
+    if(seedMissing&&item.id==="bantu-maba"&&item.url==="https://linktr.ee/adamalauddinn"&&["Bantu Maba","Linktree - Bantu Maba"].includes(item.name))item={...item,name:communitySeeds.find(seed=>seed.id===item.id).name};
     if(seedMissing&&input.version!==THALAMUS_VERSION&&founderLinkListing(item)&&item.description===CURATED.resources.find(x=>x.id==="libgen").description&&item.published===false&&item.verification_status==="pending")item={...item,published:true};
     const seed=CURATED.resources.find(x=>x.id===item.id),legacy=SEED.find(x=>x.id===item.id);
     if(seedMissing&&seed&&!Array.isArray(item.candidate_ids)){
@@ -129,7 +143,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
     resourceIds.add(resource.id);resources.push(resource);
   }
   const canonicalResources=new Map(resources.map(item=>[canonicalResourceUrl(item.url),item]));
-  if(seedMissing)for(const item of CURATED.resources)if(!resourceIds.has(item.id)){
+  if(seedMissing)for(const item of catalogSeeds)if(!resourceIds.has(item.id)){
     const canonical=canonicalResourceUrl(item.url),existing=canonicalResources.get(canonical);
     if(existing){existing.candidate_ids=[...new Set([...existing.candidate_ids,...item.candidate_ids])];continue;}
     const legacy=SEED.find(x=>x.id===item.id);

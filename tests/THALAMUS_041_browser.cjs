@@ -49,6 +49,17 @@ const root=path.resolve(__dirname,"..");
   assert.equal(await page.getByRole("heading",{name:"Favorites",exact:true}).count(),0);
   assert.equal(await page.locator(".thalamus-card h4").allTextContents().then(x=>x.includes("ASCO Guidelines Assistant")),true);
 
+  await page.locator('#thalamusSearch').fill('Linktree');
+  assert.equal(await page.locator('.thalamus-card').count(),25);
+  assert.equal(await page.locator('.thalamus-card h4').allTextContents().then(titles=>titles.every(title=>title.startsWith('Linktree - '))),true);
+  await page.locator('#thalamusSearch').fill('Google Drive');
+  assert.equal(await page.locator('.thalamus-card').count(),2);
+  assert.equal(await page.locator('.thalamus-card h4').allTextContents().then(titles=>titles.every(title=>title.startsWith('Google Drive - '))),true);
+  await page.getByRole('button',{name:'Detail',exact:true}).first().click();
+  await page.getByText('Belum diverifikasi',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Kembali ke daftar'}).click();
+  await page.getByRole('button',{name:'Hapus pencarian'}).click();
+
   await page.getByRole("button",{name:"Oncology",exact:true}).click();
   assert.equal(await page.locator(".thalamus-card").count(),catalog.resources.filter(x=>x.published&&x.specialties.includes("Oncology")).length);
   await page.getByRole("button",{name:"All",exact:true}).click();
@@ -104,7 +115,7 @@ const root=path.resolve(__dirname,"..");
   await page.evaluate(()=>{window.__user="10000000-0000-4000-8000-000000000001";window.__canManage=true;window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:window.__user}}));});
   await page.getByRole("button",{name:"Kelola katalog"}).waitFor();
   await page.getByRole("button",{name:"Kelola katalog"}).click();
-  assert.equal(await page.locator("#thalamusAdminSelect option").count(),92);
+  assert.equal(await page.locator("#thalamusAdminSelect option").count(),118);
   await page.locator("#thalamusAdminSelect").selectOption("eano-guidelines");
   await page.locator("#thalamusAdminDescription").fill("Verified guideline collection for neuro-oncology.");
   await page.getByRole("button",{name:"Simpan katalog"}).click();

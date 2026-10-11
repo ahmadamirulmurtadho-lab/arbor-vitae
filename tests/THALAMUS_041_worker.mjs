@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import worker from "../worker/index.js";
 import {acceptLearningConsent,learningConsentDocument} from '../worker/learning-consent.js';
+import community from '../worker/thalamus-sources-045.json' with {type:'json'};
 
 const FOUNDER="10000000-0000-4000-8000-000000000001";
 const USER="20000000-0000-4000-8000-000000000002";
@@ -34,8 +35,8 @@ test("anonymous access is rejected; published catalog retains verification discl
   assert.equal(response.status,200);
   const data=await response.json();
   assert.equal(data.can_manage,false);
-  assert.equal(data.catalog.resources.length,86);
-  assert.equal(data.catalog.resources.every(x=>x.published&&(x.verification_status==="verified"||x.id==="libgen"&&x.verification_status==="pending"&&x.access==="unverified")),true);
+  assert.equal(data.catalog.resources.length,112);
+  assert.equal(data.catalog.resources.every(x=>x.published&&(x.verification_status==="verified"||x.verification_status==="pending"&&(x.id==="libgen"&&x.access==="unverified"||community.some(source=>source.id===x.id&&source.url===x.url)&&["unverified","login_required"].includes(x.access)))),true);
   assert.match(data.catalog.resources.find(x=>x.id==="libgen").verification_note,/Shadow library/);
   assert.equal(data.catalog.resources.some(x=>x.id==="th-023"),false);
 });
