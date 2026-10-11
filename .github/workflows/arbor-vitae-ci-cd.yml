@@ -194,7 +194,9 @@ jobs:
       - name: Shared Learning consent browser regression
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
-        run: node tests/LEARNING_CONSENT_044_browser.cjs
+        run: |
+          node tests/LEARNING_CONSENT_044_browser.cjs
+          node tests/LEARNING_CONSENT_READABILITY_044_browser.cjs
 
       - name: Production PDF.js browser probe
         env:
