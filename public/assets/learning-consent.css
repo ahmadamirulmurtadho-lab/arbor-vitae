@@ -1,0 +1,15 @@
+.learning-consent-dialog{box-sizing:border-box;width:calc(100% - 24px);max-width:760px;max-height:90dvh;padding:clamp(16px,3vw,28px);border:1px solid #697b78;border-radius:12px;background:var(--surface,#fff);color:var(--text,#24343c);font-family:inherit;font-size:1rem;line-height:1.6;overflow:auto;overflow-wrap:anywhere}
+.learning-consent-dialog::backdrop{background:#152b32b3}
+.learning-consent-dialog h2{font-size:1.35rem;margin:0 0 8px}.learning-consent-dialog h3{font-size:1.1rem;margin:24px 0 8px}
+.learning-consent-dialog .learning-consent-meta{font-size:.875rem}
+.learning-consent-dialog fieldset{min-width:0;margin:24px 0 0;border:1px solid #697b78;padding:12px}
+.learning-consent-check{display:flex;align-items:flex-start;gap:12px;padding:12px 0;cursor:pointer;min-height:44px}
+.learning-consent-check input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:#006c5d}
+.learning-consent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding-bottom:env(safe-area-inset-bottom)}
+.learning-consent-dialog :is(button,a){min-height:44px}.learning-consent-dialog a{color:inherit;text-decoration:underline;display:inline-flex;align-items:center}
+.learning-consent-dialog :is(button,a,input):focus-visible{outline:3px solid #008677;outline-offset:3px}
+.learning-consent-dialog button:disabled{opacity:.6;cursor:not-allowed}
+.learning-consent-status{font-weight:600}.learning-copyright-record{border-bottom:1px solid #697b78;padding:12px 0}
+.learning-payment-terms{line-height:1.6;overflow-wrap:anywhere}.learning-consent-links{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+@media(max-width:480px){.learning-consent-actions{align-items:stretch;flex-direction:column}.learning-consent-actions button{width:100%}}
+@media(prefers-color-scheme:dark){.learning-consent-dialog{background:var(--surface,#172a2f);color:var(--text,#eef5f3)}}
