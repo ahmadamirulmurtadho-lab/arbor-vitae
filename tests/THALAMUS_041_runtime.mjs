@@ -15,8 +15,8 @@ const USER_B="20000000-0000-4000-8000-000000000002";
 test("the four approved official resources are published once with stable IDs and access labels",async()=>{
   const store=bucket(),first=await readThalamusCatalog(store),second=await readThalamusCatalog(store);
   assert.deepEqual(first,second);
-  assert.equal(first.resources.length,61);
-  assert.equal(first.resources.filter(x=>x.published).length,56);
+  assert.equal(first.resources.length,91);
+  assert.equal(first.resources.filter(x=>x.published).length,85);
   const legacy=first.resources.filter(x=>["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"].includes(x.id));
   assert.deepEqual(legacy.map(item=>item.id),["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"]);
   assert.equal(legacy.every(item=>item.published&&item.opening_mode==="smart"&&item.verified_at==="2026-10-10"),true);
@@ -31,11 +31,11 @@ test("catalog updates retain seed identity and do not touch favorites",async()=>
   const store=bucket(),base=defaultThalamusCatalog();
   const saved=await saveThalamusCatalog(store,{categories:base.categories,resources:base.resources},"");
   await setThalamusFavorite(store,USER_A,"esc-chat",true);
-  assert.equal(saved.resources.length,61);
+  assert.equal(saved.resources.length,91);
   const edited={...saved,resources:saved.resources.map(item=>item.id==="esc-chat"?{...item,published:false}:item)};
   const updated=await saveThalamusCatalog(store,edited,saved.revision);
   assert.equal(updated.resources.find(item=>item.id==="esc-chat").published,false);
-  assert.equal((await readThalamusCatalog(store)).resources.length,61);
+  assert.equal((await readThalamusCatalog(store)).resources.length,91);
   assert.deepEqual((await readThalamusFavorites(store,USER_A)).ids,["esc-chat"]);
   await assert.rejects(()=>saveThalamusCatalog(store,edited,saved.revision),/CATALOG_CONFLICT/);
 });
@@ -44,7 +44,7 @@ test("catalog categories are configurable while duplicate or unsafe records fail
   const base=defaultThalamusCatalog();
   const categories=[...base.categories,{id:"custom-subject",name:"Infectious Disease",order:50}];
   const resources=[...base.resources,{...base.resources[0],id:"new-reference",category_id:"custom-subject",name:"New reference",order:50}];
-  assert.equal(cleanThalamusCatalog({categories,resources}).resources.length,62);
+  assert.equal(cleanThalamusCatalog({categories,resources}).resources.length,92);
   assert.throws(()=>cleanThalamusCatalog({categories,resources:[...resources,resources[0]]}),/DUPLICATE_RESOURCE/);
   assert.throws(()=>cleanThalamusCatalog({categories:base.categories,resources}),/INVALID_CATEGORY/);
 });
@@ -80,7 +80,7 @@ test("042 migration preserves edits, unpublished state, favorites and verificati
   baseline.resources[0].description="Administrator editorial change";baseline.resources[0].published=false;
   baseline.resources[0].verification_history=[{date:"2026-10-09",url:baseline.resources[0].url,status:"verified",method:"previous-review"}];
   const migrated=cleanThalamusCatalog(baseline,{seedMissing:true}),again=cleanThalamusCatalog(migrated,{seedMissing:true});
-  assert.deepEqual(migrated,again);assert.equal(migrated.resources.length,61);
+  assert.deepEqual(migrated,again);assert.equal(migrated.resources.length,91);
   assert.equal(migrated.resources.find(x=>x.id==="esc-chat").description,"Administrator editorial change");
   assert.equal(migrated.resources.find(x=>x.id==="esc-chat").published,false);
   assert.equal(migrated.resources.find(x=>x.id==="esc-chat").verification_history[0].method,"previous-review");
@@ -93,7 +93,7 @@ test("042 migration preserves edits, unpublished state, favorites and verificati
 });
 
 test("042 pending resources cannot be published without verification and all groups remain represented",()=>{
- const c=defaultThalamusCatalog();assert.equal(new Set(c.resources.map(x=>x.group_id)).size,7);
+ const c=defaultThalamusCatalog();assert.equal(new Set(c.resources.map(x=>x.group_id)).size,12);
  assert.equal(c.resources.some(x=>x.jurisdiction==="Indonesia"),true);
  const pending=c.resources.find(x=>x.verification_status==="pending");
  assert.throws(()=>cleanThalamusCatalog({...c,resources:[{...pending,published:true}]}),/INVALID_VERIFICATION/);

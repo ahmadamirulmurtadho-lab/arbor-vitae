@@ -14,7 +14,7 @@ import { runMistral, mistralAdapterStatus } from "./ai/providers/mistral.js";
 import { cleanMediaPolicy, defaultMediaPolicy, executeMediaProviderRoute, mediaProviderStatus, publicMediaProviderDefinitions, MEDIA_CAPABILITIES, MEDIA_PROVIDER_ROUTER_VERSION, MEDIA_PROVIDER_WORK_PACKAGE, EPHEMERAL_MEDIA_WORK_PACKAGE } from "./ai/media-provider-router.js";
 import { credentialStatus, deleteProviderCredential, providerVaultReady, storeProviderCredential, supportedCredentialProviders, PROVIDER_CREDENTIAL_WORK_PACKAGE } from "./ai/provider-credential-vault.js";
 import { resolveAdministratorActor, administratorHasPermission, publicAdministratorActor, findPendingAdministratorInviteForUser, acceptAdministratorInvite, rejectAdministratorInvite, createAdministratorInvite, cancelAdministratorInvite, resendAdministratorInviteNotification, revokeDelegatedAdministrator, updateAdministratorReferralCommission, listAdministrators, listAdministratorInvites, ADMINISTRATOR_WORK_PACKAGE, ADMINISTRATOR_AUTHZ_WORK_PACKAGE } from "./administrator.js";
-import { THALAMUS_VERSION, readThalamusCatalog, saveThalamusCatalog, readThalamusFavorites, setThalamusFavorite, auditThalamusCatalog } from "./thalamus.js";
+import { THALAMUS_VERSION, readThalamusCatalog, saveThalamusCatalog, readThalamusFavorites, setThalamusFavorite, auditThalamusCatalog, thalamusViewerResponse } from "./thalamus.js";
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
 import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
@@ -4332,6 +4332,7 @@ export default {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
+    if (url.pathname === "/api/learning/thalamus/viewer") return thalamusViewerResponse(request);
     if (url.pathname === "/api/learning/thalamus/catalog") return handleThalamus(request,env,"catalog");
     if (url.pathname === "/api/learning/thalamus/favorites") return handleThalamus(request,env,"favorites");
     if (url.pathname === "/api/learning/document/drive") return handleLearningDriveDocument(request,env);

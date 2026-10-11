@@ -1,0 +1,3808 @@
+{
+  "groups": [
+    {
+      "id": "government",
+      "name": "Pemerintah Indonesia"
+    },
+    {
+      "id": "indonesia-societies",
+      "name": "Perhimpunan Indonesia"
+    },
+    {
+      "id": "international",
+      "name": "Organisasi internasional"
+    },
+    {
+      "id": "guideline-ai",
+      "name": "Asisten guideline"
+    },
+    {
+      "id": "basic-sciences",
+      "name": "Ilmu dasar"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas interaktif"
+    },
+    {
+      "id": "self-assessment",
+      "name": "Latihan & kuis"
+    },
+    {
+      "id": "medical-notes",
+      "name": "Medical Learning & Visual Notes"
+    },
+    {
+      "id": "medical-dictionaries",
+      "name": "Medical Terminology & Dictionaries"
+    },
+    {
+      "id": "medical-books",
+      "name": "Medical Books & Digital Libraries"
+    },
+    {
+      "id": "medical-research",
+      "name": "Medical Journals & Open-Access Research"
+    },
+    {
+      "id": "alternative-libraries",
+      "name": "Alternative Digital Libraries"
+    }
+  ],
+  "categories": [
+    {
+      "id": "public-health",
+      "name": "Public Health",
+      "order": 50
+    },
+    {
+      "id": "clinical-guidelines",
+      "name": "Clinical Guidelines",
+      "order": 51
+    },
+    {
+      "id": "medical-references",
+      "name": "Medical References",
+      "order": 52
+    },
+    {
+      "id": "regulations",
+      "name": "Regulations",
+      "order": 53
+    },
+    {
+      "id": "pharmacology",
+      "name": "Pharmacology",
+      "order": 54
+    },
+    {
+      "id": "health-informatics",
+      "name": "Health Informatics",
+      "order": 55
+    },
+    {
+      "id": "neurology",
+      "name": "Neurology",
+      "order": 56
+    },
+    {
+      "id": "internal-medicine",
+      "name": "Internal Medicine",
+      "order": 57
+    },
+    {
+      "id": "pediatrics",
+      "name": "Pediatrics",
+      "order": 58
+    },
+    {
+      "id": "obstetrics-gynecology",
+      "name": "Obstetrics & Gynecology",
+      "order": 59
+    },
+    {
+      "id": "ophthalmology",
+      "name": "Ophthalmology",
+      "order": 60
+    },
+    {
+      "id": "ent",
+      "name": "ENT",
+      "order": 61
+    },
+    {
+      "id": "anesthesiology",
+      "name": "Anesthesiology",
+      "order": 62
+    },
+    {
+      "id": "rehabilitation",
+      "name": "Rehabilitation",
+      "order": 63
+    },
+    {
+      "id": "pulmonology",
+      "name": "Pulmonology",
+      "order": 64
+    },
+    {
+      "id": "endocrinology",
+      "name": "Endocrinology",
+      "order": 65
+    },
+    {
+      "id": "nephrology",
+      "name": "Nephrology",
+      "order": 66
+    },
+    {
+      "id": "occupational-medicine",
+      "name": "Occupational Medicine",
+      "order": 67
+    },
+    {
+      "id": "dermatology",
+      "name": "Dermatology",
+      "order": 68
+    },
+    {
+      "id": "cardiology",
+      "name": "Cardiology",
+      "order": 69
+    },
+    {
+      "id": "oncology",
+      "name": "Oncology",
+      "order": 70
+    },
+    {
+      "id": "neuro-oncology",
+      "name": "Neuro-Oncology",
+      "order": 71
+    },
+    {
+      "id": "clinical-medicine",
+      "name": "Clinical Medicine",
+      "order": 72
+    },
+    {
+      "id": "urology",
+      "name": "Urology",
+      "order": 73
+    },
+    {
+      "id": "infectious-diseases",
+      "name": "Infectious Diseases",
+      "order": 74
+    },
+    {
+      "id": "anatomy",
+      "name": "Anatomy",
+      "order": 75
+    },
+    {
+      "id": "histology",
+      "name": "Histology",
+      "order": 76
+    },
+    {
+      "id": "physiology",
+      "name": "Physiology",
+      "order": 77
+    },
+    {
+      "id": "pathology",
+      "name": "Pathology",
+      "order": 78
+    },
+    {
+      "id": "pathophysiology",
+      "name": "Pathophysiology",
+      "order": 79
+    },
+    {
+      "id": "medical-education",
+      "name": "Medical Education",
+      "order": 130
+    },
+    {
+      "id": "medical-terminology",
+      "name": "Medical Terminology",
+      "order": 131
+    },
+    {
+      "id": "medical-research",
+      "name": "Medical Research",
+      "order": 132
+    },
+    {
+      "id": "evidence-based-medicine",
+      "name": "Evidence-Based Medicine",
+      "order": 133
+    }
+  ],
+  "resources": [
+    {
+      "id": "th-001",
+      "candidate_ids": [
+        "th-001"
+      ],
+      "name": "Kementerian Kesehatan RI",
+      "organization": "Kementerian Kesehatan RI",
+      "url": "https://kemkes.go.id/",
+      "specialty": "Public Health",
+      "specialties": [
+        "Public Health",
+        "Clinical Guidelines"
+      ],
+      "category_id": "public-health",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "government",
+      "type": "Government health institution",
+      "access": "unverified",
+      "description": "Kementerian Kesehatan RI: government health institution untuk Public Health, Clinical Guidelines. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 100,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://kemkes.go.id/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-002",
+      "candidate_ids": [
+        "th-002"
+      ],
+      "name": "Repository Kemenkes",
+      "organization": "Repository Kemenkes",
+      "url": "https://repository.kemkes.go.id/",
+      "specialty": "Medical References",
+      "specialties": [
+        "Medical References"
+      ],
+      "category_id": "medical-references",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "repository",
+      "type": "Medical repository",
+      "access": "unverified",
+      "description": "Repository Kemenkes: medical repository untuk Medical References. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 101,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://repository.kemkes.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://repository.kemkes.go.id/logo-kemenkes.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-003",
+      "candidate_ids": [
+        "th-003"
+      ],
+      "name": "JDIH Kemenkes",
+      "organization": "JDIH Kemenkes",
+      "url": "https://jdih.kemkes.go.id/",
+      "specialty": "Regulations",
+      "specialties": [
+        "Regulations"
+      ],
+      "category_id": "regulations",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "government",
+      "type": "Government health institution",
+      "access": "unverified",
+      "description": "JDIH Kemenkes: government health institution untuk Regulations. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 102,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://jdih.kemkes.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://jdih.kemkes.go.id/images/logo.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-004",
+      "candidate_ids": [
+        "th-004"
+      ],
+      "name": "Farmalkes Kemenkes",
+      "organization": "Farmalkes Kemenkes",
+      "url": "https://farmalkes.kemkes.go.id/",
+      "specialty": "Pharmacology",
+      "specialties": [
+        "Pharmacology"
+      ],
+      "category_id": "pharmacology",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "government",
+      "type": "Government health institution",
+      "access": "unverified",
+      "description": "Farmalkes Kemenkes: government health institution untuk Pharmacology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 103,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://farmalkes.kemkes.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://farmalkes.kemkes.go.id/wp-content/uploads/2025/11/kemkes_32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-005",
+      "candidate_ids": [
+        "th-005"
+      ],
+      "name": "SATUSEHAT",
+      "organization": "SATUSEHAT",
+      "url": "https://satusehat.kemkes.go.id/",
+      "specialty": "Health Informatics",
+      "specialties": [
+        "Health Informatics"
+      ],
+      "category_id": "health-informatics",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "government",
+      "type": "Government health institution",
+      "access": "unverified",
+      "description": "SATUSEHAT: government health institution untuk Health Informatics. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 104,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://satusehat.kemkes.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://satusehat.kemkes.go.id/favicon-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-006",
+      "candidate_ids": [
+        "th-006"
+      ],
+      "name": "BKPK Kemenkes",
+      "organization": "BKPK Kemenkes",
+      "url": "https://www.badankebijakan.kemkes.go.id/",
+      "specialty": "Public Health",
+      "specialties": [
+        "Public Health"
+      ],
+      "category_id": "public-health",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "government",
+      "type": "Government health institution",
+      "access": "unverified",
+      "description": "BKPK Kemenkes: government health institution untuk Public Health. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 105,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.badankebijakan.kemkes.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.badankebijakan.kemkes.go.id/wp-content/uploads/2022/03/favicon-150x150.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-007",
+      "candidate_ids": [
+        "th-007"
+      ],
+      "name": "BPOM RI",
+      "organization": "BPOM RI",
+      "url": "https://www.pom.go.id/",
+      "specialty": "Pharmacology",
+      "specialties": [
+        "Pharmacology"
+      ],
+      "category_id": "pharmacology",
+      "group_id": "government",
+      "group_label": "Pemerintah Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "regulator",
+      "type": "Medical regulator",
+      "access": "unverified",
+      "description": "BPOM RI: medical regulator untuk Pharmacology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 106,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.pom.go.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.pom.go.id/assets/img/favicon.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-008",
+      "candidate_ids": [
+        "th-008"
+      ],
+      "name": "PERDOSNI",
+      "organization": "PERDOSNI",
+      "url": "https://perdosni.org/",
+      "specialty": "Neurology",
+      "specialties": [
+        "Neurology"
+      ],
+      "category_id": "neurology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDOSNI: professional society untuk Neurology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 107,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdosni.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://perdosni.org/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-009",
+      "candidate_ids": [
+        "th-009"
+      ],
+      "name": "PAPDI",
+      "organization": "PAPDI",
+      "url": "https://papdi.or.id/",
+      "specialty": "Internal Medicine",
+      "specialties": [
+        "Internal Medicine"
+      ],
+      "category_id": "internal-medicine",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PAPDI: professional society untuk Internal Medicine. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 108,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://papdi.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://papdi.or.id/templates/frontend/favicon.ico?1",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-010",
+      "candidate_ids": [
+        "th-010"
+      ],
+      "name": "IDAI",
+      "organization": "IDAI",
+      "url": "https://www.idai.or.id/",
+      "specialty": "Pediatrics",
+      "specialties": [
+        "Pediatrics"
+      ],
+      "category_id": "pediatrics",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "IDAI: professional society untuk Pediatrics. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 109,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.idai.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-011",
+      "candidate_ids": [
+        "th-011"
+      ],
+      "name": "POGI",
+      "organization": "POGI",
+      "url": "https://pogi.or.id/",
+      "specialty": "Obstetrics & Gynecology",
+      "specialties": [
+        "Obstetrics & Gynecology"
+      ],
+      "category_id": "obstetrics-gynecology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "POGI: professional society untuk Obstetrics & Gynecology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 110,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://pogi.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://pogi.or.id/images/logo.svg",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-012",
+      "candidate_ids": [
+        "th-012"
+      ],
+      "name": "PERDAMI",
+      "organization": "PERDAMI",
+      "url": "https://perdami.or.id/",
+      "specialty": "Ophthalmology",
+      "specialties": [
+        "Ophthalmology"
+      ],
+      "category_id": "ophthalmology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDAMI: professional society untuk Ophthalmology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 111,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdami.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://perdami.or.id/web/assets/images/perdami-icon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-013",
+      "candidate_ids": [
+        "th-013"
+      ],
+      "name": "PERHATI-KL",
+      "organization": "PERHATI-KL",
+      "url": "https://perhati-kl.or.id/",
+      "specialty": "ENT",
+      "specialties": [
+        "ENT"
+      ],
+      "category_id": "ent",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERHATI-KL: professional society untuk ENT. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 112,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perhati-kl.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-014",
+      "candidate_ids": [
+        "th-014"
+      ],
+      "name": "PERDATIN",
+      "organization": "PERDATIN",
+      "url": "https://perdatin.org/",
+      "specialty": "Anesthesiology",
+      "specialties": [
+        "Anesthesiology"
+      ],
+      "category_id": "anesthesiology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDATIN: professional society untuk Anesthesiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 113,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdatin.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-015",
+      "candidate_ids": [
+        "th-015"
+      ],
+      "name": "PERDOSRI",
+      "organization": "PERDOSRI",
+      "url": "https://perdosri.org/",
+      "specialty": "Rehabilitation",
+      "specialties": [
+        "Rehabilitation"
+      ],
+      "category_id": "rehabilitation",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDOSRI: professional society untuk Rehabilitation. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 114,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdosri.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://perdosri.org/assets/img/favicon.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-016",
+      "candidate_ids": [
+        "th-016"
+      ],
+      "name": "PDPI",
+      "organization": "PDPI",
+      "url": "https://klikpdpi.id/",
+      "specialty": "Pulmonology",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "category_id": "pulmonology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PDPI: professional society untuk Pulmonology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 115,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://klikpdpi.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://klikpdpi.id/icons/logonya.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-017",
+      "candidate_ids": [
+        "th-017"
+      ],
+      "name": "PERKENI",
+      "organization": "PERKENI",
+      "url": "https://pbperkeni.or.id/",
+      "specialty": "Endocrinology",
+      "specialties": [
+        "Endocrinology"
+      ],
+      "category_id": "endocrinology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERKENI: professional society untuk Endocrinology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 116,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://pbperkeni.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-018",
+      "candidate_ids": [
+        "th-018"
+      ],
+      "name": "PERNEFRI",
+      "organization": "PERNEFRI",
+      "url": "https://pernefri.org/",
+      "specialty": "Nephrology",
+      "specialties": [
+        "Nephrology"
+      ],
+      "category_id": "nephrology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERNEFRI: professional society untuk Nephrology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 117,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://pernefri.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-019",
+      "candidate_ids": [
+        "th-019"
+      ],
+      "name": "PERDOKI",
+      "organization": "PERDOKI",
+      "url": "https://perdoki.or.id/",
+      "specialty": "Occupational Medicine",
+      "specialties": [
+        "Occupational Medicine"
+      ],
+      "category_id": "occupational-medicine",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDOKI: professional society untuk Occupational Medicine. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 118,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdoki.or.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://perdoki.or.id/app/uploads/2023/05/cropped-icons-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-020",
+      "candidate_ids": [
+        "th-020"
+      ],
+      "name": "PERDOSKI",
+      "organization": "PERDOSKI",
+      "url": "https://perdoski.id/",
+      "specialty": "Dermatology",
+      "specialties": [
+        "Dermatology"
+      ],
+      "category_id": "dermatology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERDOSKI: professional society untuk Dermatology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 119,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://perdoski.id/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://perdoski.id/favicon.svg",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-021",
+      "candidate_ids": [
+        "th-021"
+      ],
+      "name": "PERKI",
+      "organization": "Perhimpunan Dokter Spesialis Kardiovaskular Indonesia",
+      "url": "https://www.inaheart.org/",
+      "specialty": "Cardiology",
+      "specialties": [
+        "Cardiology"
+      ],
+      "category_id": "cardiology",
+      "group_id": "indonesia-societies",
+      "group_label": "Perhimpunan Indonesia",
+      "jurisdiction": "Indonesia",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "PERKI: professional society untuk Cardiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 120,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.inaheart.org/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-022",
+      "candidate_ids": [
+        "th-022"
+      ],
+      "name": "ESC",
+      "organization": "European Society of Cardiology",
+      "url": "https://www.escardio.org/",
+      "specialty": "Cardiology",
+      "specialties": [
+        "Cardiology"
+      ],
+      "category_id": "cardiology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "ESC: professional society untuk Cardiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 121,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.escardio.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.escardio.org/ClientResources/Icons/Escardio/favicon-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-023",
+      "candidate_ids": [
+        "th-023"
+      ],
+      "name": "ASCO",
+      "organization": "American Society of Clinical Oncology",
+      "url": "https://www.asco.org/",
+      "specialty": "Oncology",
+      "specialties": [
+        "Oncology"
+      ],
+      "category_id": "oncology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "ASCO: professional society untuk Oncology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 122,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "Homepage returned HTTP 403; official ASCO identity confirmed separately. Existing ASCO assistant remains accessible.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.asco.org/",
+          "status": "pending",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "eano-guidelines",
+      "candidate_ids": [
+        "th-024"
+      ],
+      "name": "EANO",
+      "organization": "European Association of Neuro-Oncology",
+      "url": "https://www.eano.eu/",
+      "specialty": "Neuro-Oncology",
+      "specialties": [
+        "Neuro-Oncology"
+      ],
+      "category_id": "neuro-oncology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "EANO: professional society untuk Neuro-Oncology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 123,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.eano.eu/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.eano.eu/fileadmin/favicon3.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "ean-guidelines",
+      "candidate_ids": [
+        "th-025"
+      ],
+      "name": "EAN",
+      "organization": "European Academy of Neurology",
+      "url": "https://www.ean.org/",
+      "specialty": "Neurology",
+      "specialties": [
+        "Neurology"
+      ],
+      "category_id": "neurology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "unverified",
+      "description": "EAN: professional society untuk Neurology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 124,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.ean.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.ean.org/typo3conf/ext/ean_base/Resources/Public/Images/Favicons/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "esc-chat",
+      "candidate_ids": [
+        "th-026"
+      ],
+      "name": "ESC Chat",
+      "organization": "European Society of Cardiology",
+      "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/esc-chat/",
+      "specialty": "Cardiology",
+      "specialties": [
+        "Cardiology"
+      ],
+      "category_id": "cardiology",
+      "group_id": "guideline-ai",
+      "group_label": "Asisten guideline",
+      "jurisdiction": "International",
+      "resource_type": "guideline_ai",
+      "type": "Guideline-Based AI Assistant",
+      "access": "login_required",
+      "description": "ESC Chat: guideline-based ai assistant untuk Cardiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 125,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.escardio.org/guidelines/clinical-practice-guidelines/esc-chat/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.escardio.org/ClientResources/Icons/Escardio/favicon-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "asco-guidelines-assistant",
+      "candidate_ids": [
+        "th-027"
+      ],
+      "name": "ASCO Guidelines Assistant",
+      "organization": "American Society of Clinical Oncology",
+      "url": "https://www.asco.org/practice-patients/guidelines/assistant",
+      "specialty": "Oncology",
+      "specialties": [
+        "Oncology"
+      ],
+      "category_id": "oncology",
+      "group_id": "guideline-ai",
+      "group_label": "Asisten guideline",
+      "jurisdiction": "International",
+      "resource_type": "guideline_ai",
+      "type": "Guideline-Based AI Assistant",
+      "access": "membership_required",
+      "description": "ASCO Guidelines Assistant: guideline-based ai assistant untuk Oncology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 126,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.asco.org/practice-patients/guidelines/assistant",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-028",
+      "candidate_ids": [
+        "th-028"
+      ],
+      "name": "WHO",
+      "organization": "WHO",
+      "url": "https://www.who.int/",
+      "specialty": "Public Health",
+      "specialties": [
+        "Public Health"
+      ],
+      "category_id": "public-health",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "WHO: medical organization untuk Public Health. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 127,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.who.int/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.who.int/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-029",
+      "candidate_ids": [
+        "th-029"
+      ],
+      "name": "NICE",
+      "organization": "NICE",
+      "url": "https://www.nice.org.uk/",
+      "specialty": "Clinical Medicine",
+      "specialties": [
+        "Clinical Medicine"
+      ],
+      "category_id": "clinical-medicine",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "NICE: medical organization untuk Clinical Medicine. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 128,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.nice.org.uk/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.nice.org.uk/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-030",
+      "candidate_ids": [
+        "th-030"
+      ],
+      "name": "NCI",
+      "organization": "NCI",
+      "url": "https://www.cancer.gov/",
+      "specialty": "Oncology",
+      "specialties": [
+        "Oncology"
+      ],
+      "category_id": "oncology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "NCI: medical organization untuk Oncology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 129,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.cancer.gov/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.cancer.gov/profiles/custom/cgov_site/themes/custom/cgov/static/images/design-elements/icons/favicons/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-031",
+      "candidate_ids": [
+        "th-031"
+      ],
+      "name": "NCCN",
+      "organization": "NCCN",
+      "url": "https://www.nccn.org/",
+      "specialty": "Oncology",
+      "specialties": [
+        "Oncology"
+      ],
+      "category_id": "oncology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "NCCN: medical organization untuk Oncology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 130,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.nccn.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.nccn.org/favicon-16x16.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-032",
+      "candidate_ids": [
+        "th-032"
+      ],
+      "name": "AAN",
+      "organization": "AAN",
+      "url": "https://www.aan.com/",
+      "specialty": "Neurology",
+      "specialties": [
+        "Neurology"
+      ],
+      "category_id": "neurology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "AAN: medical organization untuk Neurology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 131,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.aan.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-033",
+      "candidate_ids": [
+        "th-033"
+      ],
+      "name": "ESO",
+      "organization": "ESO",
+      "url": "https://www.eso-stroke.org/",
+      "specialty": "Neurology",
+      "specialties": [
+        "Neurology"
+      ],
+      "category_id": "neurology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "ESO: medical organization untuk Neurology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 132,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.eso-stroke.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://eso-stroke.org/wp-content/uploads/fav.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-034",
+      "candidate_ids": [
+        "th-034"
+      ],
+      "name": "ILAE",
+      "organization": "ILAE",
+      "url": "https://www.ilae.org/",
+      "specialty": "Neurology",
+      "specialties": [
+        "Neurology"
+      ],
+      "category_id": "neurology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "ILAE: medical organization untuk Neurology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 133,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.ilae.org/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-035",
+      "candidate_ids": [
+        "th-035"
+      ],
+      "name": "KDIGO",
+      "organization": "KDIGO",
+      "url": "https://kdigo.org/",
+      "specialty": "Nephrology",
+      "specialties": [
+        "Nephrology"
+      ],
+      "category_id": "nephrology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "KDIGO: medical organization untuk Nephrology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 134,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://kdigo.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://kdigo.org/wp-content/themes/kdigo/assets/images/favicon.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-036",
+      "candidate_ids": [
+        "th-036"
+      ],
+      "name": "EAU",
+      "organization": "EAU",
+      "url": "https://uroweb.org/",
+      "specialty": "Urology",
+      "specialties": [
+        "Urology"
+      ],
+      "category_id": "urology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "EAU: medical organization untuk Urology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 135,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://uroweb.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://uroweb.org/favicon-64x64.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-037",
+      "candidate_ids": [
+        "th-037"
+      ],
+      "name": "IDSA",
+      "organization": "IDSA",
+      "url": "https://www.idsociety.org/",
+      "specialty": "Infectious Diseases",
+      "specialties": [
+        "Infectious Diseases"
+      ],
+      "category_id": "infectious-diseases",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "IDSA: medical organization untuk Infectious Diseases. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 136,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.idsociety.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.idsociety.org/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-038",
+      "candidate_ids": [
+        "th-038"
+      ],
+      "name": "GINA",
+      "organization": "GINA",
+      "url": "https://ginasthma.org/",
+      "specialty": "Pulmonology",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "category_id": "pulmonology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "GINA: medical organization untuk Pulmonology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 137,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://ginasthma.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://ginasthma.org/wp-content/uploads/2019/02/cropped-GINA-favicon-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-039",
+      "candidate_ids": [
+        "th-039"
+      ],
+      "name": "GOLD",
+      "organization": "GOLD",
+      "url": "https://goldcopd.org/",
+      "specialty": "Pulmonology",
+      "specialties": [
+        "Pulmonology"
+      ],
+      "category_id": "pulmonology",
+      "group_id": "international",
+      "group_label": "Organisasi internasional",
+      "jurisdiction": "International",
+      "resource_type": "organization",
+      "type": "Medical organization",
+      "access": "unverified",
+      "description": "GOLD: medical organization untuk Pulmonology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 138,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://goldcopd.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://goldcopd.org/wp-content/uploads/2018/11/cropped-GOLD-favicon-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-040",
+      "candidate_ids": [
+        "th-040"
+      ],
+      "name": "BlueLink Anatomy",
+      "organization": "University of Michigan",
+      "url": "https://sites.google.com/a/umich.edu/bluelink/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "interactive_atlas",
+      "type": "Interactive atlas",
+      "access": "free",
+      "description": "BlueLink Anatomy: interactive atlas untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 139,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://sites.google.com/a/umich.edu/bluelink/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://sites.google.com/sitesv-images-rt/AMxu72sY74JZQcBxkLJ_PaPptz0H-GNO-1LjjzthdLCOSBJz5lY1fjTVTnxaUEfSTv5uWwPe77K2wKZ0VqMGw953wWMrZu9DqFBtPMkU_BgmSb1XJZ0l-yK0MCnEo7koO9fC6QJtkT2rz_LQbiaDk9Z9cHNGL2WqjYxgXC3mqp50OfZVbhqbA86qETLleVsr4a9-jw",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-041",
+      "candidate_ids": [
+        "th-041"
+      ],
+      "name": "TeachMeAnatomy",
+      "organization": "TeachMeAnatomy",
+      "url": "https://teachmeanatomy.info/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "learning_platform",
+      "type": "Learning platform",
+      "access": "freemium",
+      "description": "TeachMeAnatomy: learning platform untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 140,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://teachmeanatomy.info/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://teachmeanatomy.info/wp-content/uploads/favicon.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-042",
+      "candidate_ids": [
+        "th-042"
+      ],
+      "name": "Kenhub",
+      "organization": "Kenhub",
+      "url": "https://www.kenhub.com/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy",
+        "Histology"
+      ],
+      "category_id": "anatomy",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "learning_platform",
+      "type": "Learning platform",
+      "access": "freemium",
+      "description": "Kenhub: learning platform untuk Anatomy, Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 141,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.kenhub.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://www.kenhub.com/assets/favicon-4a90a596.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-043",
+      "candidate_ids": [
+        "th-043"
+      ],
+      "name": "Michigan Histology",
+      "organization": "University of Michigan",
+      "url": "https://histology.medicine.umich.edu/",
+      "specialty": "Histology",
+      "specialties": [
+        "Histology"
+      ],
+      "category_id": "histology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "virtual_microscopy",
+      "type": "Virtual microscopy",
+      "access": "unverified",
+      "description": "Michigan Histology: virtual microscopy untuk Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 142,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://histology.medicine.umich.edu/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-044",
+      "candidate_ids": [
+        "th-044"
+      ],
+      "name": "Yale Histology / MedCell",
+      "organization": "Yale School of Medicine",
+      "url": "https://medcell.med.yale.edu/",
+      "specialty": "Histology",
+      "specialties": [
+        "Histology"
+      ],
+      "category_id": "histology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "virtual_microscopy",
+      "type": "Virtual microscopy",
+      "access": "unverified",
+      "description": "Yale Histology / MedCell: virtual microscopy untuk Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 143,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "HTTPS endpoint could not be reached; no verified replacement found.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://medcell.med.yale.edu/",
+          "status": "pending",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-045",
+      "candidate_ids": [
+        "th-045"
+      ],
+      "name": "Histology Guide",
+      "organization": "Histology Guide",
+      "url": "https://histologyguide.com/",
+      "specialty": "Histology",
+      "specialties": [
+        "Histology"
+      ],
+      "category_id": "histology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "virtual_microscopy",
+      "type": "Virtual microscopy",
+      "access": "unverified",
+      "description": "Histology Guide: virtual microscopy untuk Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 144,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://histologyguide.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://histologyguide.com/imgs/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-046",
+      "candidate_ids": [
+        "th-046"
+      ],
+      "name": "OpenStax",
+      "organization": "OpenStax",
+      "url": "https://openstax.org/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy",
+        "Physiology"
+      ],
+      "category_id": "anatomy",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "open_textbook",
+      "type": "Open textbook",
+      "access": "free",
+      "description": "OpenStax: open textbook untuk Anatomy, Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 145,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://openstax.org/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://openstax.org/dist/assets/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-047",
+      "candidate_ids": [
+        "th-047"
+      ],
+      "name": "American Physiological Society",
+      "organization": "American Physiological Society",
+      "url": "https://www.physiology.org/",
+      "specialty": "Physiology",
+      "specialties": [
+        "Physiology"
+      ],
+      "category_id": "physiology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "access_varies",
+      "description": "American Physiological Society: professional society untuk Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 146,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.physiology.org/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-048",
+      "candidate_ids": [
+        "th-048"
+      ],
+      "name": "The Physiological Society",
+      "organization": "The Physiological Society",
+      "url": "https://www.physoc.org/",
+      "specialty": "Physiology",
+      "specialties": [
+        "Physiology"
+      ],
+      "category_id": "physiology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "professional_society",
+      "type": "Professional society",
+      "access": "access_varies",
+      "description": "The Physiological Society: professional society untuk Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 147,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.physoc.org/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-049",
+      "candidate_ids": [
+        "th-049"
+      ],
+      "name": "CV Physiology",
+      "organization": "CV Physiology",
+      "url": "https://cvphysiology.com/",
+      "specialty": "Physiology",
+      "specialties": [
+        "Physiology",
+        "Cardiology"
+      ],
+      "category_id": "physiology",
+      "group_id": "basic-sciences",
+      "group_label": "Ilmu dasar",
+      "jurisdiction": "International",
+      "resource_type": "learning_platform",
+      "type": "Learning platform",
+      "access": "unverified",
+      "description": "CV Physiology: learning platform untuk Physiology, Cardiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 148,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://cvphysiology.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-050",
+      "candidate_ids": [
+        "th-050"
+      ],
+      "name": "Layered Body Atlas",
+      "organization": "Layered Body Atlas",
+      "url": "https://bodyatlas.github.io/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "interactive_3d",
+      "type": "Interactive 3D atlas",
+      "access": "unverified",
+      "description": "Layered Body Atlas: interactive 3d atlas untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 149,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "Site is reachable; independent publisher identity and educational provenance need review.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://bodyatlas.github.io/",
+          "status": "pending",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://bodyatlas.github.io/favicon.svg",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-051",
+      "candidate_ids": [
+        "th-051"
+      ],
+      "name": "BioDigital Human",
+      "organization": "BioDigital Human",
+      "url": "https://human.biodigital.com/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "interactive_3d",
+      "type": "Interactive 3D atlas",
+      "access": "unverified",
+      "description": "BioDigital Human: interactive 3d atlas untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 150,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://human.biodigital.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://human.biodigital.com/assets/shared/images/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-052",
+      "candidate_ids": [
+        "th-052"
+      ],
+      "name": "AnatomyZone",
+      "organization": "AnatomyZone",
+      "url": "https://anatomyzone.com/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "interactive_atlas",
+      "type": "Interactive atlas",
+      "access": "access_varies",
+      "description": "AnatomyZone: interactive atlas untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 151,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://anatomyzone.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://anatomyzone.com/wp-content/uploads/2016/05/cropped-AZ-icon-150px-32x32.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-053",
+      "candidate_ids": [
+        "th-053"
+      ],
+      "name": "AnatomyTOOL",
+      "organization": "AnatomyTOOL",
+      "url": "https://anatomytool.org/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "interactive_atlas",
+      "type": "Interactive atlas",
+      "access": "unverified",
+      "description": "AnatomyTOOL: interactive atlas untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 152,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "Root returned an admin page; public platform availability needs manual review.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://anatomytool.org/",
+          "status": "pending",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://anatomytool.org/sites/default/files/favicon%20v2_0.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-054",
+      "candidate_ids": [
+        "th-054"
+      ],
+      "name": "SecondLook",
+      "organization": "University of Michigan",
+      "url": "https://secondlook.med.umich.edu/",
+      "specialty": "Histology",
+      "specialties": [
+        "Histology"
+      ],
+      "category_id": "histology",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "SecondLook: quiz & self-assessment untuk Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 153,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://secondlook.med.umich.edu/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-055",
+      "candidate_ids": [
+        "th-055"
+      ],
+      "name": "HHMI BioInteractive",
+      "organization": "Howard Hughes Medical Institute",
+      "url": "https://www.biointeractive.org/",
+      "specialty": "Physiology",
+      "specialties": [
+        "Physiology"
+      ],
+      "category_id": "physiology",
+      "group_id": "atlas",
+      "group_label": "Atlas interaktif",
+      "jurisdiction": "International",
+      "resource_type": "simulation",
+      "type": "Simulation",
+      "access": "free",
+      "description": "HHMI BioInteractive: simulation untuk Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 154,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://www.biointeractive.org/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-056",
+      "candidate_ids": [
+        "th-056"
+      ],
+      "name": "WebPath",
+      "organization": "University of Utah",
+      "url": "https://webpath.med.utah.edu/",
+      "specialty": "Pathology",
+      "specialties": [
+        "Pathology",
+        "Pathophysiology"
+      ],
+      "category_id": "pathology",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "WebPath: quiz & self-assessment untuk Pathology, Pathophysiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": true,
+      "order": 155,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://webpath.med.utah.edu/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://webpath.med.utah.edu/favicon.ico",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-057",
+      "candidate_ids": [
+        "th-057"
+      ],
+      "name": "Geeky Medics",
+      "organization": "Geeky Medics",
+      "url": "https://app.geekymedics.com/",
+      "specialty": "Clinical Medicine",
+      "specialties": [
+        "Clinical Medicine",
+        "Anatomy",
+        "Physiology"
+      ],
+      "category_id": "clinical-medicine",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "freemium",
+      "description": "Geeky Medics: quiz & self-assessment untuk Clinical Medicine, Anatomy, Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 156,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://app.geekymedics.com/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-058",
+      "candidate_ids": [
+        "th-058"
+      ],
+      "name": "Anatomy.app",
+      "organization": "Anatomy.app",
+      "url": "https://anatomy.app/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy"
+      ],
+      "category_id": "anatomy",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "Anatomy.app: quiz & self-assessment untuk Anatomy. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 157,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://anatomy.app/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-059",
+      "candidate_ids": [
+        "th-059"
+      ],
+      "name": "MedMosa",
+      "organization": "MedMosa",
+      "url": "https://medmosa.org/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy",
+        "Physiology"
+      ],
+      "category_id": "anatomy",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "MedMosa: quiz & self-assessment untuk Anatomy, Physiology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 158,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "Client page is reachable; author identity and educational provenance need review.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://medmosa.org/",
+          "status": "pending",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": "https://medmosa.org/favicon/favicon.png",
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-060",
+      "candidate_ids": [
+        "th-060"
+      ],
+      "name": "Anatomy Museum USM",
+      "organization": "Universiti Sains Malaysia",
+      "url": "https://anatomymuseum.kk.usm.my/",
+      "specialty": "Anatomy",
+      "specialties": [
+        "Anatomy",
+        "Histology"
+      ],
+      "category_id": "anatomy",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "Anatomy Museum USM: quiz & self-assessment untuk Anatomy, Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 159,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://anatomymuseum.kk.usm.my/",
+          "status": "verified",
+          "method": "official-web-source-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "th-061",
+      "candidate_ids": [
+        "th-061"
+      ],
+      "name": "Histology-World",
+      "organization": "Histology-World",
+      "url": "https://histology-world.com/",
+      "specialty": "Histology",
+      "specialties": [
+        "Histology"
+      ],
+      "category_id": "histology",
+      "group_id": "self-assessment",
+      "group_label": "Latihan & kuis",
+      "jurisdiction": "International",
+      "resource_type": "quiz",
+      "type": "Quiz & self-assessment",
+      "access": "unverified",
+      "description": "Histology-World: quiz & self-assessment untuk Histology. Ketentuan akses dapat berbeda menurut materi dan layanan.",
+      "icon": "reference",
+      "featured": false,
+      "order": 160,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-10",
+      "verification_note": "Domain dan identitas sumber diperiksa melalui halaman publik resmi. Label Unknown berarti ketentuan akses lengkap belum dapat dipastikan.",
+      "verification_history": [
+        {
+          "date": "2026-10-10",
+          "url": "https://histology-world.com/",
+          "status": "verified",
+          "method": "public-fetch-and-editorial-review"
+        }
+      ],
+      "logo_source": null,
+      "logo_license_or_usage": "Monogram fallback displayed; no third-party logo permission assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "afratafreeh",
+      "name": "Afratafreeh",
+      "organization": "Afratafreeh",
+      "url": "https://afratafreeh.com/osmosis-notes/",
+      "group_id": "medical-notes",
+      "group_label": "Medical Learning & Visual Notes",
+      "specialty": "Medical Education",
+      "specialties": [
+        "Medical Education"
+      ],
+      "category_id": "medical-education",
+      "access": "unverified",
+      "description": "Third-party medical notes collection, including Osmosis-related materials. Distribution permissions have not been independently verified.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 300,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://afratafreeh.com/osmosis-notes/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical study notes",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "bantu-maba",
+      "name": "Bantu Maba",
+      "organization": "Bantu Maba",
+      "url": "https://linktr.ee/adamalauddinn",
+      "group_id": "medical-notes",
+      "group_label": "Medical Learning & Visual Notes",
+      "specialty": "Medical Education",
+      "specialties": [
+        "Medical Education"
+      ],
+      "category_id": "medical-education",
+      "access": "unverified",
+      "description": "Community-curated directory of medical learning materials and educational links. Founder accepted without additional curation conditions.",
+      "jurisdiction": "Indonesia",
+      "icon": "reference",
+      "featured": false,
+      "order": 301,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://linktr.ee/adamalauddinn",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical study notes",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "quack-quack-med",
+      "name": "Quack Quack Med",
+      "organization": "Quack Quack Med",
+      "url": "https://www.quackquackmed.com/",
+      "group_id": "medical-notes",
+      "group_label": "Medical Learning & Visual Notes",
+      "specialty": "Medical Education",
+      "specialties": [
+        "Medical Education"
+      ],
+      "category_id": "medical-education",
+      "access": "free",
+      "description": "Free medical study notes and PDF learning materials covering multiple clinical subjects. Licensing remains governed by the source.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 302,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.quackquackmed.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical study notes",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "medstudentnotes",
+      "name": "MedStudentNotes",
+      "organization": "MedStudentNotes",
+      "url": "https://medstudentnotes.com/",
+      "group_id": "medical-notes",
+      "group_label": "Medical Learning & Visual Notes",
+      "specialty": "Medical Education",
+      "specialties": [
+        "Medical Education"
+      ],
+      "category_id": "medical-education",
+      "access": "freemium",
+      "description": "Medical study notes available to read online; certain downloadable PDF collections require payment.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 303,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://medstudentnotes.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical study notes",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "merriam-webster-medical",
+      "name": "Merriam-Webster Medical Dictionary",
+      "organization": "Merriam-Webster Medical Dictionary",
+      "url": "https://www.merriam-webster.com/medical",
+      "group_id": "medical-dictionaries",
+      "group_label": "Medical Terminology & Dictionaries",
+      "specialty": "Medical Terminology",
+      "specialties": [
+        "Medical Terminology"
+      ],
+      "category_id": "medical-terminology",
+      "access": "access_varies",
+      "description": "Medical terminology dictionary from Merriam-Webster. Access and additional services follow the publisher's terms.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 304,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.merriam-webster.com/medical",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical dictionary",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "nci-medical-dictionaries",
+      "name": "NCI Medical Dictionaries",
+      "organization": "NCI Medical Dictionaries",
+      "url": "https://www.cancer.gov/publications/dictionaries",
+      "group_id": "medical-dictionaries",
+      "group_label": "Medical Terminology & Dictionaries",
+      "specialty": "Medical Terminology",
+      "specialties": [
+        "Medical Terminology"
+      ],
+      "category_id": "medical-terminology",
+      "access": "free",
+      "description": "National Cancer Institute dictionaries of cancer terms, drugs and genetics. Individual materials retain their stated usage conditions.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 305,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.cancer.gov/publications/dictionaries",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Medical dictionary",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "statpearls",
+      "name": "StatPearls",
+      "organization": "StatPearls",
+      "url": "https://www.statpearls.com/",
+      "group_id": "medical-books",
+      "group_label": "Medical Books & Digital Libraries",
+      "specialty": "Medical References",
+      "specialties": [
+        "Medical References"
+      ],
+      "category_id": "medical-references",
+      "access": "access_varies",
+      "description": "Clinical reference and educational platform. Some reference content is accessible through NCBI Bookshelf; subscriptions and question banks have separate requirements.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 306,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.statpearls.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Digital library",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "ncbi-bookshelf",
+      "name": "NCBI Bookshelf",
+      "organization": "NCBI Bookshelf",
+      "url": "https://www.ncbi.nlm.nih.gov/books/",
+      "group_id": "medical-books",
+      "group_label": "Medical Books & Digital Libraries",
+      "specialty": "Medical References",
+      "specialties": [
+        "Medical References"
+      ],
+      "category_id": "medical-references",
+      "access": "free",
+      "description": "National Library of Medicine collection of biomedical books and documents. Copyright and reuse terms vary by work.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 307,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.ncbi.nlm.nih.gov/books/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Digital library",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "doab",
+      "name": "Directory of Open Access Books (DOAB)",
+      "organization": "Directory of Open Access Books (DOAB)",
+      "url": "https://www.doabooks.org/",
+      "group_id": "medical-books",
+      "group_label": "Medical Books & Digital Libraries",
+      "specialty": "Medical References",
+      "specialties": [
+        "Medical References"
+      ],
+      "category_id": "medical-references",
+      "access": "free",
+      "description": "Directory of peer-reviewed open-access books, including health and medical subjects. Follow each book's individual license.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 308,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.doabooks.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Digital library",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed",
+      "organization": "PubMed",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "National Library of Medicine biomedical literature search. A PubMed record does not guarantee free full-text access.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 309,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "pubmed-central",
+      "name": "PubMed Central",
+      "organization": "PubMed Central",
+      "url": "https://pmc.ncbi.nlm.nih.gov/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "National Library of Medicine full-text archive. Article-specific copyright and reuse terms apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 310,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://pmc.ncbi.nlm.nih.gov/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "europe-pmc",
+      "name": "Europe PMC",
+      "organization": "Europe PMC",
+      "url": "https://europepmc.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Biomedical literature discovery and full-text repository. Availability and reuse licenses vary by article.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 311,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://europepmc.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "doaj",
+      "name": "Directory of Open Access Journals (DOAJ)",
+      "organization": "Directory of Open Access Journals (DOAJ)",
+      "url": "https://doaj.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Directory of open-access journals including medicine and health sciences. Journal and article licenses remain applicable.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 312,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://doaj.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "google-scholar",
+      "name": "Google Scholar",
+      "organization": "Google Scholar",
+      "url": "https://scholar.google.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "access_varies",
+      "description": "Scholarly literature discovery across disciplines. Search results can lead to subscription-restricted or paid full text.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 313,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (429); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://scholar.google.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "cochrane-library",
+      "name": "Cochrane Library",
+      "organization": "Cochrane Library",
+      "url": "https://www.cochranelibrary.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Evidence-Based Medicine",
+      "specialties": [
+        "Evidence-Based Medicine"
+      ],
+      "category_id": "evidence-based-medicine",
+      "access": "access_varies",
+      "description": "Systematic reviews and evidence resources. Full-text access depends on publication, subscription and regional arrangements.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 314,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.cochranelibrary.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "semantic-scholar",
+      "name": "Semantic Scholar",
+      "organization": "Semantic Scholar",
+      "url": "https://www.semanticscholar.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "access_varies",
+      "description": "Research discovery portal including biomedical literature. Linked full-text access depends on the publisher.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 315,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.semanticscholar.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex",
+      "organization": "OpenAlex",
+      "url": "https://openalex.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "access_varies",
+      "description": "Open scholarly metadata and literature discovery. Metadata availability does not confer a license to linked full text.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 316,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://openalex.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "plos",
+      "name": "PLOS Journals",
+      "organization": "PLOS Journals",
+      "url": "https://plos.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access publisher including PLOS Medicine, PLOS Global Public Health and other biomedical journals. Article licenses apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 317,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://plos.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "bmj-open",
+      "name": "BMJ Open",
+      "organization": "BMJ Open",
+      "url": "https://bmjopen.bmj.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access medical research journal published by BMJ. Individual article license terms apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 318,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://bmjopen.bmj.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "bmj-medicine",
+      "name": "BMJ Medicine",
+      "organization": "BMJ Medicine",
+      "url": "https://bmjmedicine.bmj.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access medical journal from BMJ. Individual article license terms apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 319,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://bmjmedicine.bmj.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "bmc-journals",
+      "name": "BMC Journals",
+      "organization": "BMC Journals",
+      "url": "https://www.biomedcentral.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access journal family including BMC Medicine and clinical specialty journals. Read the license on each publication.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 320,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.biomedcentral.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "frontiers",
+      "name": "Frontiers Medical Journals",
+      "organization": "Frontiers Medical Journals",
+      "url": "https://www.frontiersin.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access publisher including Frontiers in Medicine, Neurology and Public Health. Publisher and article-specific terms apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 321,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.frontiersin.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "mdpi",
+      "name": "MDPI Medical Journals",
+      "organization": "MDPI Medical Journals",
+      "url": "https://www.mdpi.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access publisher including Journal of Clinical Medicine, Diagnostics and Medicina. Individual article terms apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 322,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.mdpi.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "open-forum-infectious-diseases",
+      "name": "Open Forum Infectious Diseases",
+      "organization": "Open Forum Infectious Diseases",
+      "url": "https://academic.oup.com/ofid",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Infectious Diseases",
+      "specialties": [
+        "Infectious Diseases"
+      ],
+      "category_id": "infectious-diseases",
+      "access": "free",
+      "description": "Open-access infectious diseases journal associated with IDSA and HIVMA, published by Oxford University Press. Article licenses apply.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 323,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://academic.oup.com/ofid",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "cureus",
+      "name": "Cureus",
+      "organization": "Cureus",
+      "url": "https://www.cureus.com/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Open-access medical journal and publishing platform. Evaluate each paper critically and respect its license.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 324,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.cureus.com/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "garuda",
+      "name": "GARUDA",
+      "organization": "GARUDA",
+      "url": "https://garuda.kemdiktisaintek.go.id/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "access_varies",
+      "description": "Indonesian scholarly publication discovery portal, including medical journals. Full-text access follows each source.",
+      "jurisdiction": "Indonesia",
+      "icon": "reference",
+      "featured": false,
+      "order": 325,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://garuda.kemdiktisaintek.go.id/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "sinta",
+      "name": "SINTA",
+      "organization": "SINTA",
+      "url": "https://sinta.kemdiktisaintek.go.id/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "access_varies",
+      "description": "Indonesian research and journal index. Indexing does not guarantee free access to every linked publication.",
+      "jurisdiction": "Indonesia",
+      "icon": "reference",
+      "featured": false,
+      "order": 326,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (403); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://sinta.kemdiktisaintek.go.id/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "medical-journal-indonesia",
+      "name": "Medical Journal of Indonesia",
+      "organization": "Medical Journal of Indonesia",
+      "url": "https://mji.ui.ac.id/journal/index.php/mji",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Medical Research",
+      "specialties": [
+        "Medical Research"
+      ],
+      "category_id": "medical-research",
+      "access": "free",
+      "description": "Medical journal of the Faculty of Medicine Universitas Indonesia in collaboration with the German-Indonesian Medical Association. Article licenses apply.",
+      "jurisdiction": "Indonesia",
+      "icon": "reference",
+      "featured": false,
+      "order": 327,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Automated endpoint availability is limited (unreachable); browser access may differ.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://mji.ui.ac.id/journal/index.php/mji",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "acta-medica-indonesiana",
+      "name": "Acta Medica Indonesiana",
+      "organization": "Acta Medica Indonesiana",
+      "url": "https://www.inaactamedica.org/",
+      "group_id": "medical-research",
+      "group_label": "Medical Journals & Open-Access Research",
+      "specialty": "Internal Medicine",
+      "specialties": [
+        "Internal Medicine"
+      ],
+      "category_id": "internal-medicine",
+      "access": "free",
+      "description": "Open-access journal of the Indonesian Society of Internal Medicine. Article-specific usage terms apply.",
+      "jurisdiction": "Indonesia",
+      "icon": "reference",
+      "featured": false,
+      "order": 328,
+      "opening_mode": "smart",
+      "published": true,
+      "verification_status": "verified",
+      "verified_at": "2026-10-11",
+      "verification_note": "Founder-approved destination reconciled with public source/header checks. URL verification is not a medical-content or redistribution-rights endorsement. Public endpoint responded successfully.",
+      "candidate_ids": [],
+      "verification_history": [
+        {
+          "date": "2026-10-11",
+          "url": "https://www.inaactamedica.org/",
+          "status": "verified",
+          "method": "founder-approved-url-and-public-source-review"
+        }
+      ],
+      "type": "Journals & literature discovery",
+      "resource_type": "reference",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    },
+    {
+      "id": "libgen",
+      "name": "Library Genesis (LibGen)",
+      "organization": "Library Genesis (LibGen)",
+      "url": "https://libgen.li/",
+      "group_id": "alternative-libraries",
+      "group_label": "Alternative Digital Libraries",
+      "specialty": "Medical References",
+      "specialties": [
+        "Medical References"
+      ],
+      "category_id": "medical-references",
+      "access": "unverified",
+      "description": "Founder-requested shadow-library candidate, not an official open-access publisher. Content distribution rights and current destination safety are unverified. No licensed redistribution, mirroring, copyright bypass or automatic downloads are provided.",
+      "jurisdiction": "International",
+      "icon": "reference",
+      "featured": false,
+      "order": 329,
+      "opening_mode": "smart",
+      "published": false,
+      "verification_status": "pending",
+      "verified_at": null,
+      "verification_note": "Founder-requested candidate retained separately; destination safety and distribution rights unverified.",
+      "candidate_ids": [],
+      "verification_history": [],
+      "type": "Shadow library candidate",
+      "resource_type": "shadow_library",
+      "logo_source": null,
+      "logo_license_or_usage": "Clean monogram fallback; no third-party logo rights assumed.",
+      "logo_verified_at": null
+    }
+  ]
+}

@@ -1,5 +1,14 @@
 #learningWorkspaceView .thalamus-panel{--th-ink:var(--learning-ink,#24343c);--th-muted:var(--learning-muted,#65737b);--th-line:var(--learning-line,#e2e8ee);--th-surface:var(--learning-surface,#fff);--th-wash:var(--learning-page,#f3f6f9);color:var(--th-ink);width:100%;min-width:0;padding-bottom:32px;font-family:inherit;font-size:1rem}
 #learningWorkspaceView .thalamus-panel .hidden{display:none!important}
+#learningWorkspaceView .thalamus-panel .thalamus-browser{box-sizing:border-box;width:calc(100% - 16px);max-width:1200px;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);padding:12px;border:1px solid var(--th-muted);border-radius:12px;background:var(--th-surface);color:var(--th-ink);overflow:auto;font-family:inherit}
+#learningWorkspaceView .thalamus-panel .thalamus-browser[open]{display:flex;flex-direction:column;gap:8px}
+#learningWorkspaceView .thalamus-panel .thalamus-browser::backdrop{background:#24343c80}
+#learningWorkspaceView .thalamus-panel .thalamus-browser-toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+#learningWorkspaceView .thalamus-panel .thalamus-browser-toolbar .button{border-color:var(--th-muted)}
+#learningWorkspaceView .thalamus-panel .thalamus-browser h3{font-size:1.125rem;margin:0;overflow-wrap:anywhere}
+#learningWorkspaceView .thalamus-panel .thalamus-browser-domain,#learningWorkspaceView .thalamus-panel .thalamus-browser-message{margin:0;font-size:.875rem;line-height:1.4;color:var(--th-muted);overflow-wrap:anywhere}
+#learningWorkspaceView .thalamus-panel .thalamus-browser-frame{flex:1;min-height:180px;width:100%;border:1px solid var(--th-muted);background:var(--th-surface)}
+#learningWorkspaceView .thalamus-panel .thalamus-browser-frame[hidden]{display:none}
 #learningWorkspaceView .thalamus-panel.hidden{display:none}
 #learningWorkspaceView #learningThalamusPanel .thalamus-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:0 0 14px;margin:0}
 #learningWorkspaceView #learningThalamusPanel .thalamus-brand{display:flex;gap:10px;align-items:center;min-width:0}

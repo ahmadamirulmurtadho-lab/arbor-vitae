@@ -1,5 +1,6 @@
-import CURATED from "./thalamus-catalog-042.json" with {type:"json"};
-export const THALAMUS_VERSION = "thalamus-042";
+import CURATED from "./thalamus-catalog-043.json" with {type:"json"};
+import BROWSING from "./thalamus-browsing-043.json" with {type:"json"};
+export const THALAMUS_VERSION = "thalamus-043";
 export const THALAMUS_CATALOG_KEY = "__learning/thalamus/catalog.json";
 const MAX_RESOURCES = 120;
 const MAX_CATEGORIES = 80;
@@ -135,7 +136,17 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
   if(categories.length>MAX_CATEGORIES||resources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");
   categories.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
   resources.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
-  return {version:THALAMUS_VERSION,revision:typeof input.revision==="string"?input.revision:null,categories,resources};
+  return {version:THALAMUS_VERSION,revision:typeof input.revision==="string"?input.revision:null,categories,resources,browsing:{embedded_urls:BROWSING.urls}};
+}
+
+export function thalamusViewerResponse(request){
+  if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers:{Allow:"GET","Cache-Control":"no-store"}});
+  let target;
+  try{target=validateThalamusUrl(new URL(request.url).searchParams.get("url"));}catch{}
+  if(!target||!BROWSING.urls.includes(target))return new Response("Destination is not approved for internal browsing",{status:400,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; frame-ancestors 'self'","X-Content-Type-Options":"nosniff"}});
+  const escape=value=>value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const csp=`default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'none'; style-src 'self'; frame-src ${new URL(target).origin}; frame-ancestors 'self'; form-action 'none'`;
+  return new Response(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Situs dalam Thalamus</title><link rel="stylesheet" href="/assets/thalamus-viewer.css?v=043"></head><body><iframe src="${escape(target)}" title="Situs eksternal dalam Thalamus" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></body></html>`,{headers:{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":csp,"X-Frame-Options":"SAMEORIGIN","Referrer-Policy":"no-referrer","Permissions-Policy":"camera=(), microphone=(), geolocation=(), payment=(), usb=()","X-Content-Type-Options":"nosniff","Cache-Control":"no-store"}});
 }
 
 export async function readThalamusCatalog(bucket){
