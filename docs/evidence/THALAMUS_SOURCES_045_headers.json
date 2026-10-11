@@ -1,0 +1,306 @@
+{
+  "checked_at": "2026-10-11T11:28:04.732Z",
+  "method": "HEAD only; no document body, cookies or credentials",
+  "resources": [
+    {
+      "id": "linktree-costae-fk-unej",
+      "name": "FK UNEJ - COSTAE",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1303
+    },
+    {
+      "id": "linktree-fk-untar-blok",
+      "name": "FK UNTAR - Referensi Blok",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1162
+    },
+    {
+      "id": "linktree-nabunga",
+      "name": "FK Trisakti - nabungA",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1166
+    },
+    {
+      "id": "linktree-link-ajaib-reminder",
+      "name": "Link Ajaib Reminder",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 89
+    },
+    {
+      "id": "linktree-pusdasiepend",
+      "name": "PUSDASIEPEND",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 80
+    },
+    {
+      "id": "bantu-maba",
+      "name": "Adam Alauddin (Bantu Maba)",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 73
+    },
+    {
+      "id": "linktree-aesculiora",
+      "name": "Aesculiora",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 110
+    },
+    {
+      "id": "linktree-colatash",
+      "name": "Colatash",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 97
+    },
+    {
+      "id": "linktree-zanubayr",
+      "name": "Zanubayr",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 2149
+    },
+    {
+      "id": "linktree-avis-meyvika",
+      "name": "Avis Meyvika",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 119
+    },
+    {
+      "id": "linktree-recording-astroxon",
+      "name": "Recording Astroxon",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1156
+    },
+    {
+      "id": "linktree-ilmu-praktis",
+      "name": "Ilmu Praktis",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1089
+    },
+    {
+      "id": "linktree-akhyar-med",
+      "name": "Akhyar Med",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1891
+    },
+    {
+      "id": "linktree-mxgic-malfoy",
+      "name": "Mxgic Malfoy",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 108
+    },
+    {
+      "id": "linktree-fk-untar-ejournal",
+      "name": "FK UNTAR - E-Journal",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 110
+    },
+    {
+      "id": "linktree-miracles-pediatrics-ui",
+      "name": "Miracles Pediatrics UI",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 104
+    },
+    {
+      "id": "linktree-threemesters",
+      "name": "Threemesters",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 3118
+    },
+    {
+      "id": "linktree-database-ikp-1",
+      "name": "Database IKP 1",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "result": "INCONCLUSIVE",
+      "error": "HEAD_REQUEST_UNAVAILABLE",
+      "elapsed_ms": 6019
+    },
+    {
+      "id": "linktree-ksm-neurologi",
+      "name": "KSM Neurologi",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 112
+    },
+    {
+      "id": "linktree-synapsnaps",
+      "name": "SynapSnaps",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 2191
+    },
+    {
+      "id": "linktree-nidhi-nair",
+      "name": "Nidhi K. Nair",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 141
+    },
+    {
+      "id": "linktree-med-abir",
+      "name": "Med Abir",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 2095
+    },
+    {
+      "id": "linktree-yassen-hassan",
+      "name": "Yassen Hassan",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1092
+    },
+    {
+      "id": "linktree-medicina-2026",
+      "name": "Medicina 2026",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 4961
+    },
+    {
+      "id": "linktree-anki-germany",
+      "name": "Anki Germany",
+      "platform": "Linktree",
+      "host": "linktr.ee",
+      "status": 200,
+      "final_host": "linktr.ee",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1313
+    },
+    {
+      "id": "google-drive-medical-a",
+      "name": "Koleksi Pembelajaran Kedokteran A",
+      "platform": "Google Drive",
+      "host": "drive.google.com",
+      "status": 200,
+      "final_host": "drive.google.com",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 2268
+    },
+    {
+      "id": "google-drive-medical-b",
+      "name": "Koleksi Pembelajaran Kedokteran B",
+      "platform": "Google Drive",
+      "host": "drive.google.com",
+      "status": 200,
+      "final_host": "drive.google.com",
+      "frame_options": "SAMEORIGIN",
+      "result": "HTTP_REACHABLE",
+      "elapsed_ms": 1601
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "http_reachable": 26,
+    "inconclusive": 1
+  }
+}
