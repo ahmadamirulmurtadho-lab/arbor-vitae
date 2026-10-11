@@ -31,7 +31,7 @@ test("anonymous access is rejected and public catalog only returns verified publ
   assert.equal(response.status,200);
   const data=await response.json();
   assert.equal(data.can_manage,false);
-  assert.equal(data.catalog.resources.length,56);
+  assert.equal(data.catalog.resources.length,85);
   assert.equal(data.catalog.resources.every(x=>x.published&&x.verification_status==="verified"),true);
   assert.equal(data.catalog.resources.some(x=>x.id==="th-023"),false);
 });
@@ -63,6 +63,22 @@ test("founder can curate with an audit entry while unpublished resources disappe
 });
 
 process.on("exit",()=>{globalThis.fetch=originalFetch;});
+
+test("043 internal viewer only accepts exact approved destinations with an isolated strict policy",async()=>{
+  const {defaultThalamusCatalog}=await import("../worker/thalamus.js");
+  const approved=defaultThalamusCatalog().browsing.embedded_urls;
+  assert.ok(approved.length>0);
+  const url=approved.find(x=>x==='https://cvphysiology.com/');assert.ok(url);
+  const response=await call('/api/learning/thalamus/viewer?url='+encodeURIComponent(url),null);
+  assert.equal(response.status,200);
+  const csp=response.headers.get('Content-Security-Policy');
+  assert.ok(csp.includes("script-src 'none'"));assert.ok(csp.includes("frame-src https://cvphysiology.com;"));
+  assert.ok(csp.includes("frame-ancestors 'self'"));assert.ok(!/unsafe-eval|unsafe-inline|\*/.test(csp));
+  assert.equal(response.headers.get('Referrer-Policy'),'no-referrer');
+  assert.ok((await response.text()).includes('sandbox="allow-scripts allow-same-origin allow-forms"'));
+  for(const unsafe of ['javascript:alert(1)','https://127.0.0.1/','https://user:pass@cvphysiology.com/','https://cvphysiology.com/?redirect=https://foreign.test/','https://unapproved.org/'])
+    assert.equal((await call('/api/learning/thalamus/viewer?url='+encodeURIComponent(unsafe),null)).status,400);
+});
 
 test("server refuses publication of a pending candidate",async()=>{
  const current=(await (await call("/api/learning/thalamus/catalog","founder")).json()).catalog;

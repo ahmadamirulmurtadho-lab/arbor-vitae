@@ -4,6 +4,7 @@
   const CACHE_PREFIX="arbor.thalamus.v1.";
   const ACCESS={free:"Free",login_required:"Login",membership_required:"Membership",paid:"Paid",access_varies:"Mixed",unverified:"Unknown",freemium:"Freemium"};
   const state={userId:"",generation:0,catalog:null,favorites:new Set(),pending:new Map(),subjects:new Set(),group:"all",jurisdiction:"all",query:"",detail:"",detailTrigger:null,canManage:false,adminOpen:false,loaded:false,syncing:null,returnScroll:0};
+  let browserDialog,browserFrame,browserMessage,browserTrigger,browserScroll=0;
   const bridge=()=>window.ACMS_APP_BRIDGE;
   const request=(path,options)=>bridge()?.requestThalamus?.(path,options);
   const storageKey=()=>CACHE_PREFIX+state.userId;
@@ -37,6 +38,7 @@
     }catch{return false;}
   }
   function resetForUser(userId){
+    closeBrowser(true);
     state.generation++;state.userId=String(userId||"");state.catalog=null;state.favorites=new Set();state.pending=new Map();state.subjects=new Set();state.group="all";state.jurisdiction="all";state.query="";state.detail="";state.canManage=false;state.adminOpen=false;state.loaded=false;state.syncing=null;state.returnScroll=0;
     $("thalamusSearch").value="";$("thalamusDetail")?.classList.add("hidden");$("thalamusAdmin")?.classList.add("hidden");$("thalamusManageToggle")?.classList.add("hidden");
     $("thalamusList")?.classList.remove("hidden");$("thalamusFilters")?.classList.remove("hidden");
@@ -106,14 +108,46 @@
   }
   function openExternal(item){
     const url=safeUrl(item.url);if(!url){status("Alamat sumber tidak aman atau tidak valid.");return;}
-    if(navigator.onLine===false){status("Koneksi internet diperlukan untuk membuka situs resmi.");return;}
+    if(navigator.onLine===false){status("Koneksi internet diperlukan untuk membuka situs sumber.");return;}
     if(!state.detail)state.returnScroll=window.scrollY||0;cache();
-    const preference=item.opening_mode==="external"?"external":$("thalamusOpeningPreference")?.value||"smart";
-    if(preference!=="external"&&typeof window.ArborAndroid?.openCustomTab==="function"){
-      try{window.ArborAndroid.openCustomTab(url.toString());return;}catch{}
-    }
     const anchor=document.createElement("a");anchor.href=url.toString();anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.referrerPolicy="no-referrer";anchor.click();
-    if(preference==="prefer_in_app")status("Browser dalam aplikasi tidak tersedia. Situs resmi dibuka pada tab baru.");
+  }
+  function closeBrowser(){
+    if(!browserDialog?.open)return;
+    browserFrame.removeAttribute("src");browserFrame.hidden=true;browserDialog.close();
+    window.scrollTo({top:browserScroll,behavior:"auto"});if(browserTrigger?.isConnected)browserTrigger.focus({preventScroll:true});
+  }
+  function openResource(item){
+    const url=safeUrl(item.url);if(!url){status("Alamat sumber tidak aman atau tidak valid.");return;}
+    if(navigator.onLine===false){status("Koneksi internet diperlukan untuk membuka situs sumber.");return;}
+    if(!state.detail)state.returnScroll=window.scrollY||0;cache();
+    const preference=$("thalamusOpeningPreference")?.value||"smart";
+    if(preference==="external"||item.opening_mode==="external"){openExternal(item);return;}
+    const embedded=(state.catalog?.browsing?.embedded_urls||[]).includes(url.toString());
+    if(!embedded&&typeof window.ArborAndroid?.openCustomTab==="function"){
+      try{if(window.ArborAndroid.openCustomTab(url.toString())!==false)return;}catch{}
+    }
+    if(typeof browserDialog?.showModal!=="function"){status("Viewer internal tidak didukung perangkat ini. Gunakan tombol Buka di Browser Eksternal pada Detail.");return;}
+    browserTrigger=document.activeElement;browserScroll=window.scrollY||0;if(!state.detail)state.returnScroll=browserScroll;cache();
+    $("thalamusBrowserTitle").textContent=item.name;$("thalamusBrowserDomain").textContent=url.hostname;
+    $("thalamusBrowserExternal").onclick=()=>openExternal(item);
+    browserFrame.hidden=!embedded;
+    browserMessage.textContent=embedded?"Viewer internal. Jika situs tetap kosong, meminta login, atau membatasi embedding, gunakan Buka di Browser Eksternal.":"Situs ini membatasi embedding, memerlukan browser terpisah, atau dukungan internalnya belum dapat dipastikan. Gunakan Buka di Browser Eksternal; Thalamus tetap tersedia saat Anda kembali.";
+    if(embedded)browserFrame.src="/api/learning/thalamus/viewer?url="+encodeURIComponent(url.toString());
+    browserDialog.showModal();
+    $("thalamusBrowserBack").focus();
+  }
+  function mountBrowser(){
+    browserDialog=node("dialog","thalamus-browser");browserDialog.id="thalamusBrowser";browserDialog.setAttribute("aria-labelledby","thalamusBrowserTitle");
+    const toolbar=node("div","thalamus-browser-toolbar"),back=node("button","button","Kembali ke Thalamus"),external=node("button","button primary","Buka di Browser Eksternal"),heading=node("h3","","Situs sumber"),domain=node("p","thalamus-browser-domain","");
+    back.id="thalamusBrowserBack";external.id="thalamusBrowserExternal";back.type=external.type="button";heading.id="thalamusBrowserTitle";domain.id="thalamusBrowserDomain";
+    back.addEventListener("click",()=>closeBrowser());toolbar.append(back,external);
+    browserMessage=node("p","thalamus-browser-message","");browserMessage.id="thalamusBrowserMessage";browserMessage.setAttribute("role","status");
+    browserFrame=node("iframe","thalamus-browser-frame");browserFrame.id="thalamusBrowserFrame";browserFrame.title="Viewer situs Thalamus";browserFrame.referrerPolicy="no-referrer";browserFrame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms");browserFrame.hidden=true;
+    browserFrame.addEventListener("error",()=>{browserMessage.textContent="Situs belum dapat ditampilkan. Gunakan Buka di Browser Eksternal atau kembali ke Thalamus.";});
+    browserDialog.append(toolbar,heading,domain,browserMessage,browserFrame);$("learningThalamusPanel")?.append(browserDialog);
+    browserDialog.addEventListener("cancel",event=>{event.preventDefault();closeBrowser();});
+    window.addEventListener("popstate",()=>closeBrowser(),{capture:true});
   }
   function card(item){
     const root=node("article","thalamus-card"),main=node("div","thalamus-card-main"),body=node("div","thalamus-card-body"),top=node("div","thalamus-card-top"),actions=node("div","thalamus-card-actions");
@@ -121,7 +155,7 @@
     body.append(top,node("p","thalamus-organization",item.organization),node("p","thalamus-card-meta",`${(item.specialties||[item.specialty]).join(" · ")} · ${item.type}`),node("p","thalamus-card-access",ACCESS[item.access]||"Unknown"));
     main.append(icon(item),body);
     const detail=node("button","button","Detail"),open=node("button","button primary","Buka");
-    detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id,detail));open.addEventListener("click",()=>openExternal(item));
+    detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id,detail));open.addEventListener("click",()=>openResource(item));
     actions.append(detail,open);root.append(main,actions);return root;
   }
   function section(title,items,empty){
@@ -157,9 +191,9 @@
     if(!item||!root){hideDetail();return;}
     root.replaceChildren();const heading=node("h3","",item.name);heading.id="thalamusDetailTitle";heading.tabIndex=-1;
     const official=safeUrl(item.url),domain=official?.hostname||"Tidak terverifikasi";
-    const fields=[["Organisasi",item.organization],["Bidang",(item.specialties||[item.specialty]).join(", ")],["Jenis",item.type],["Akses",ACCESS[item.access]||"Unknown"],["Domain resmi",domain],["Verifikasi URL",item.verified_at?`Diperiksa ${item.verified_at}`:"Belum diverifikasi"]];
+    const fields=[["Organisasi",item.organization],["Bidang",(item.specialties||[item.specialty]).join(", ")],["Jenis",item.type],["Akses",ACCESS[item.access]||"Unknown"],["Domain",domain],["Verifikasi URL",item.verified_at?`Diperiksa ${item.verified_at}`:"Belum diverifikasi"]];
     const list=node("dl","thalamus-detail-list");for(const [label,value] of fields){list.append(node("dt","",label),node("dd","",value));}
-    const actions=node("div","thalamus-card-actions"),open=node("button","button primary","Buka Website");open.type="button";open.addEventListener("click",()=>openExternal(item));actions.append(favoriteButton(item),open);
+    const actions=node("div","thalamus-card-actions"),open=node("button","button primary","Buka Website"),external=node("button","button","Buka di Browser Eksternal");open.type=external.type="button";open.addEventListener("click",()=>openResource(item));external.addEventListener("click",()=>openExternal(item));actions.append(favoriteButton(item),open,external);
     root.append(icon(item),heading,node("p","",item.description),list,node("p","thalamus-verification-note",item.verification_note||""),actions);
   }
   function currentUserChanged(event){
@@ -230,6 +264,7 @@
     finally{button.disabled=false;}
   }
   function mount(){
+    mountBrowser();
     $("thalamusSearch")?.addEventListener("input",event=>{state.query=event.target.value;cache();render();});
     $("thalamusSearchClear")?.addEventListener("click",()=>{state.query="";$("thalamusSearch").value="";cache();render();$("thalamusSearch").focus();});
     for(const [id,key] of [["thalamusGroup","group"],["thalamusJurisdiction","jurisdiction"]])$(id)?.addEventListener("change",event=>{state[key]=event.target.value;cache();render();});

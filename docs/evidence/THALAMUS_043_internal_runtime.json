@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-11T04:42:01.482Z",
+  "sourceCategory": "public medical education website",
+  "host": "cvphysiology.com",
+  "rootFramePolicy": "self only",
+  "viewerFramePolicy": "single approved HTTPS origin",
+  "renderedPublicBodyCharacters": 2897,
+  "result": "PASS",
+  "scope": "One actual destination in a local isolated viewer, not authenticated production or physical APK testing"
+}
