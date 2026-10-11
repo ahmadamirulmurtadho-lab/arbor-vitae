@@ -140,6 +140,7 @@ jobs:
           node tests/LEARNING_SCENIC_UI_021_harness.mjs
           node --test tests/THALAMUS_041_runtime.mjs
           node --test tests/THALAMUS_041_worker.mjs
+          node --test tests/LEARNING_CONSENT_044_worker.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_runtime.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_routes.mjs
           node tests/ENCEPHALON_OWNERSHIP_022_matrix.mjs
@@ -189,6 +190,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/THALAMUS_041_browser.cjs
+
+      - name: Shared Learning consent browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/LEARNING_CONSENT_044_browser.cjs
 
       - name: Production PDF.js browser probe
         env:
@@ -311,12 +317,12 @@ jobs:
           grep -q 'learningMenuNeuroScribe' /tmp/arbor-vitae-live.html
           grep -q 'learningMenuThalamus' /tmp/arbor-vitae-live.html
           grep -q 'learningThalamusPanel' /tmp/arbor-vitae-live.html
-          grep -q 'thalamus.js?v=thalamus-043' /tmp/arbor-vitae-live.html
-          grep -q 'thalamus.css?v=thalamus-043' /tmp/arbor-vitae-live.html
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.js?v=thalamus-043" -o /tmp/thalamus-live.js
+          grep -q 'thalamus.js?v=thalamus-044' /tmp/arbor-vitae-live.html
+          grep -q 'thalamus.css?v=thalamus-044' /tmp/arbor-vitae-live.html
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.js?v=thalamus-044" -o /tmp/thalamus-live.js
           grep -q 'arbor.thalamus.v1.' /tmp/thalamus-live.js
           node --check /tmp/thalamus-live.js
-          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.css?v=thalamus-043" -o /tmp/thalamus-live.css
+          curl --retry 8 --retry-delay 5 --retry-all-errors -fsSL "${LIVE_URL}assets/thalamus.css?v=thalamus-044" -o /tmp/thalamus-live.css
           grep -q '.thalamus-card' /tmp/thalamus-live.css
           grep -q 'learningBlockSelect' /tmp/arbor-vitae-live.html
           grep -q 'learningBottomCompanion' /tmp/arbor-vitae-live.html

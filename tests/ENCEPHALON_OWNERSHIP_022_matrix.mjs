@@ -20,6 +20,7 @@ const worker=readFileSync(new URL('../worker/index.js',import.meta.url),'utf8');
 function block(name){const start=worker.indexOf(`async function ${name}(`);assert.ok(start>=0,name);const end=worker.indexOf('\nasync function ',start+1);return worker.slice(start,end<0?undefined:end);}
 const context=vm.createContext({...sources,...covers,crypto:webcrypto,Request,Response,Headers,console,
   json:(body,status=200,headers={})=>Response.json(body,{status,headers}),fail,authenticatedRequestUser:auth,bearerToken:request=>request.headers.get('Authorization')?.replace('Bearer ','')||'',
+  requireLearningConsent:async(_env,actor)=>{assert.ok(Object.values(actors).includes(actor),'ownership fixtures represent previously consenting accounts');},
   resolveAuthenticatedAccess:async()=>({allowed:true}),resolveAdministratorActor:async(_env,user)=>({isAdmin:user.id===ADMIN}),administratorHasPermission:actor=>actor.isAdmin,
   resolveEncephalonCapabilities,requireEncephalonBookPermission,lookupEncephalonBookPermissions:async(_env,{bookIds,actorUserId,isAdmin})=>bookIds.filter(id=>books.has(id)).map(id=>({id,can_edit:isAdmin||books.get(id).owner===actorUserId,can_delete:isAdmin||books.get(id).owner===actorUserId,can_change_source:isAdmin||books.get(id).owner===actorUserId})),
   lookupEncephalonSourceRevision:async(_env,id)=>books.get(id)?.source_revision||null,mutateEncephalonBook:mutate,validateCatalogMetadata,cleanDirectAdminBookDraft,

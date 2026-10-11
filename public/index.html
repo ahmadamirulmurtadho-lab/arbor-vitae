@@ -38,7 +38,8 @@
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
 <link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07&amp;thalamus=041" rel="stylesheet"/>
-<link href="./assets/thalamus.css?v=thalamus-043" rel="stylesheet"/>
+<link href="./assets/thalamus.css?v=thalamus-044" rel="stylesheet"/>
+<link href="./assets/learning-consent.css?v=044" rel="stylesheet"/>
 <link href="./assets/arbor-document-reader.css?v=document-reader-035&amp;continuous=040" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -234,6 +235,8 @@
 <div class="notice access-payment-notice hidden" id="paymentGateAdditionalMessage"></div>
 </div>
 <div class="access-payment-step-actions">
+<p class="learning-payment-terms" data-learning-payment-terms>Biaya pembelian ini adalah untuk akses tools, fitur, layanan, dan ekosistem Arbor Vitae/Encephalon sesuai rincian paket. Pembayaran tidak memindahkan hak cipta atau kepemilikan dokumen dan tidak memberi izin membagikan dokumen. Akses dokumen dapat dihentikan atas permintaan pemilik hak. Ketentuan transaksi dan hak konsumen yang berlaku tetap dihormati.</p>
+<button class="button" data-learning-consent-read type="button">Baca persetujuan lengkap</button>
 <button class="button primary wide" id="paymentGateNextButton" type="button">Lanjut Bayar</button>
 <button class="button" id="paymentGateLogoutButton" type="button">Keluar Akun</button>
 </div>
@@ -407,6 +410,7 @@
   <button class="button hidden" id="learningEncephalonOpenCreatedBook" type="button">Buka Buku</button>
 </dialog>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
+<div class="learning-consent-links"><button class="button" data-learning-consent-read type="button">Baca persetujuan lengkap</button><a href="/copyright-report.html" target="_blank" rel="noopener noreferrer">Laporkan hak cipta</a></div>
 <header class="arbor-learning-panel-header encephalon-library-header">
   <div>
     <p class="arbor-learning-eyebrow hidden" id="learningEncephalonContext">Encephalon</p>
@@ -473,6 +477,7 @@
 <div class="arbor-learning-empty"><h3>Ruang untuk catatan dan ide</h3><p>Editor catatan belum tersedia. Anda belum dapat menulis atau menyimpan catatan di ruang ini.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
 </section>
 <section class="arbor-learning-panel thalamus-panel hidden" data-learning-panel="thalamus" id="learningThalamusPanel" aria-labelledby="thalamusHeading">
+<div class="learning-consent-links"><button class="button" data-learning-consent-read type="button">Baca persetujuan lengkap</button><a href="/copyright-report.html" target="_blank" rel="noopener noreferrer">Laporkan hak cipta</a></div>
   <header class="thalamus-heading"><div class="thalamus-brand"><img src="./assets/thalamus/thalamus-mark.svg" alt="" width="48" height="48"/><div><h2 id="thalamusHeading" tabindex="-1">Thalamus</h2><p class="thalamus-tagline">Your Gateway to Medical Knowledge</p></div></div><div class="thalamus-header-actions"><button class="button hidden" type="button" id="thalamusManageToggle">Kelola katalog</button><details class="thalamus-settings"><summary>Pengaturan</summary><label for="thalamusOpeningPreference">Cara membuka<select id="thalamusOpeningPreference"><option value="smart">Smart Mode</option><option value="prefer_in_app">Prefer In-App Browser</option><option value="external">External Browser</option></select></label></details></div></header>
   <div class="thalamus-controls"><label class="thalamus-search-label" for="thalamusSearch"><span class="thalamus-sr-only">Cari sumber</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="thalamusSearch" type="search" autocomplete="off" placeholder="Nama, organisasi, atau bidang"/><button type="button" id="thalamusSearchClear" aria-label="Hapus pencarian" hidden>&#215;</button></label></div>
   <div class="thalamus-browse"><label for="thalamusGroup"><span class="thalamus-sr-only">Kelompok sumber</span><select id="thalamusGroup"><option value="all">Semua kelompok</option></select></label><label for="thalamusJurisdiction"><span class="thalamus-sr-only">Wilayah sumber</span><select id="thalamusJurisdiction"><option value="all">Semua wilayah</option><option value="Indonesia">Indonesia</option><option value="International">International</option></select></label></div>
@@ -2675,8 +2680,9 @@
 <script defer="" src="./assets/arbor-library-cover-picker.js?v=cover-preview-038"></script>
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
 <link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=arbor-library-catalog-033"/>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=021&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001&amp;ownership=022&amp;cover=036&amp;picker=038"></script>
-<script defer="" src="./assets/thalamus.js?v=thalamus-043"></script>
+<script defer="" src="./assets/learning-consent.js?v=044"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=021&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001&amp;ownership=022&amp;cover=036&amp;picker=038&amp;consent=044"></script>
+<script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>

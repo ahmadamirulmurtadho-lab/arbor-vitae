@@ -1,0 +1,33 @@
+{
+  "version": "learning-general-consent-v1.0.0",
+  "date": "2026-10-11",
+  "title": "Persetujuan Penggunaan Encephalon dan Thalamus",
+  "scope": [
+    "encephalon",
+    "thalamus"
+  ],
+  "text": "### Persetujuan Penggunaan Encephalon dan Thalamus\n\nSebelum menggunakan layanan Encephalon dan Thalamus dalam ekosistem Arbor Vitae, baca penjelasan berikut mengenai sumber dokumen, pembayaran, hak cipta, dan ketersediaan materi.\n\n### 1. Sumber dokumen dan bantuan AI\n\nArbor Vitae mengumpulkan dan menata referensi serta dokumen dari sumber yang tersedia di internet. Sebagian penelusuran sumber dilakukan dengan bantuan kecerdasan buatan atau AI.\n\nDokumen yang ditemukan secara daring atau melalui penelusuran berbantuan AI tidak otomatis menjadi milik Arbor Vitae, bebas hak cipta, atau bebas untuk dibagikan. Temuan AI bukan bukti keaslian, akurasi, maupun izin penggunaan suatu dokumen. Informasi sumber dan izin perlu diperiksa sesuai dokumennya.\n\n### 2. Pembayaran untuk tools dan ekosistem\n\nSetiap pembelian Encephalon maupun pembelian dalam aplikasi Arbor Vitae merupakan pembayaran untuk akses dan penggunaan tools, fitur, layanan, serta ekosistem yang ditawarkan sesuai rincian paket pembelian.\n\nPembayaran tersebut bukan pembelian hak cipta atau kepemilikan atas dokumen pihak lain. Pembayaran tidak memindahkan hak cipta, hak kepemilikan, atau hak distribusi dokumen kepada pengguna maupun kepada Arbor Vitae.\n\n### 3. Hak cipta dan batas penggunaan dokumen\n\nHak cipta serta hak kepemilikan dokumen tetap berada pada pencipta, pemegang hak cipta, atau pihak yang memiliki hak terkait atas dokumen tersebut.\n\nPengguna tidak memperoleh izin membagikan, menggandakan untuk dibagikan, mengunggah ulang, menjual ulang, atau mendistribusikan dokumen hanya karena telah membayar atau memperoleh akses melalui Encephalon maupun Arbor Vitae. Penggunaan dokumen harus mengikuti izin, lisensi, dan dasar penggunaan yang sah yang berlaku untuk dokumen tersebut.\n\nPersetujuan ini tidak menggantikan izin dari pemilik hak. Dokumen yang tersedia untuk dibaca tidak otomatis boleh disebarkan kembali. Jika ada lisensi yang secara tegas mengizinkan penggunaan tertentu, pengguna tetap harus memenuhi persyaratan lisensi tersebut.\n\n### 4. Permintaan pemilik hak dan penghentian distribusi\n\nArbor Vitae tidak menganggap keberadaan dokumen di dalam koleksi, pembayaran pengguna, atau biaya pengelolaan sebagai hak untuk mempertahankan distribusi apabila pemilik hak meminta dokumen tersebut tidak didistribusikan.\n\nKetika permintaan penghentian diterima dari pemilik hak atau wakil yang berwenang, Arbor Vitae akan menindaklanjutinya dengan menghentikan akses atau distribusi dokumen yang dikelolanya dan menangani verifikasi yang diperlukan. Dokumen tidak didistribusikan kembali selama status izin belum jelas. Jika tidak ada dasar penggunaan yang sah, distribusi tetap dihentikan.\n\nAkibatnya, dokumen tertentu dapat ditarik, dinonaktifkan, atau tidak lagi tersedia. Pembayaran atas tools dan ekosistem tidak menjamin ketersediaan permanen setiap dokumen dan tidak menjadi alasan untuk mengabaikan permintaan pemilik hak. Ketentuan transaksi dan hak konsumen yang berlaku tetap dihormati.\n\nPemilik hak atau wakilnya dapat mengajukan permintaan melalui menu “Laporkan hak cipta” yang tersedia di aplikasi. Sertakan identitas/kewenangan pelapor, dokumen atau tautan yang dimaksud, serta penjelasan permintaan agar dapat ditindaklanjuti.\n\n### 5. Pilihan persetujuan\n\nDengan memilih seluruh pernyataan persetujuan dan menekan “Saya Setuju dan Lanjutkan”, saya menyatakan telah membaca dan memahami ketentuan di atas serta menyetujuinya untuk penggunaan layanan terkait.\n\nJika saya tidak menyetujui ketentuan ini, saya dapat memilih “Tidak Setuju” dan tidak melanjutkan akses layanan Encephalon dan Thalamus yang memerlukan persetujuan. Menyetujui consent tidak otomatis melakukan pembelian atau pembayaran.",
+  "affirmations": [
+    {
+      "id": "C1",
+      "title": "Sumber dokumen",
+      "label": "Saya memahami bahwa dokumen dapat ditemukan dari sumber internet dan penelusuran berbantuan AI, dan temuan tersebut tidak otomatis membuktikan izin penggunaan atau distribusi."
+    },
+    {
+      "id": "C2",
+      "title": "Pembayaran",
+      "label": "Saya memahami bahwa setiap pembelian Encephalon maupun pembelian dalam aplikasi Arbor Vitae membayar akses tools dan ekosistem, tanpa membeli hak cipta atau kepemilikan dokumen."
+    },
+    {
+      "id": "C3",
+      "title": "Batas penggunaan",
+      "label": "Saya memahami bahwa pembayaran tidak memberi izin untuk membagikan, mengunggah ulang, menjual ulang, atau mendistribusikan dokumen; penggunaan harus mengikuti izin, lisensi, atau dasar penggunaan yang sah."
+    },
+    {
+      "id": "C4",
+      "title": "Penghentian distribusi",
+      "label": "Saya memahami bahwa Arbor Vitae harus menghentikan akses atau distribusi dokumen atas permintaan pemilik hak sesuai ketentuan di atas, dan pembayaran tidak menjamin ketersediaan permanen dokumen tersebut."
+    }
+  ],
+  "payment": "Biaya pembelian ini adalah untuk akses tools, fitur, layanan, dan ekosistem Arbor Vitae/Encephalon sesuai rincian paket. Pembayaran tidak memindahkan hak cipta atau kepemilikan dokumen dan tidak memberi izin membagikan dokumen. Akses dokumen dapat dihentikan atas permintaan pemilik hak. Ketentuan transaksi dan hak konsumen yang berlaku tetap dihormati."
+}

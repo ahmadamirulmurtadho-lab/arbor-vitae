@@ -758,7 +758,7 @@
       const data=await accessControlRequest("/api/learning/library/books");
       if(serial!==libraryLoadSerial)return false;
       if(!Array.isArray(data?.books))throw Error("LIBRARY_CATALOG_INVALID");
-      state.libraryBooks=data.books;state.libraryCanManage=data.can_manage===true;state.libraryCanAddDrive=data.can_add_drive_book===true||state.libraryCanManage;state.libraryCanUploadPdf=data.can_upload_pdf===true||state.libraryCanManage;state.libraryLabels=Array.isArray(data.labels)?data.labels:[];renderEncephalonLibraryShell();syncEncephalonAdminPanel();
+      state.libraryBooks=data.books;state.libraryCanManage=data.can_manage===true;state.libraryCanAddDrive=data.can_add_drive_book===true||state.libraryCanManage;state.libraryCanUploadPdf=data.can_upload_pdf===true||state.libraryCanManage;state.libraryLabels=Array.isArray(data.labels)?data.labels:[];renderEncephalonLibraryShell();syncEncephalonAdminPanel();window.ArborLearningConsent?.updateAdmin(state.libraryCanManage);
       return !expectedBookId||data.books.some(book=>book.id===expectedBookId);
     }catch(error){
       if(serial!==libraryLoadSerial)return false;
@@ -768,6 +768,7 @@
     }
   }
   async function openEncephalonBook(bookId){
+    if(!await window.ArborLearningConsent?.ensure("encephalon"))return;
     const book=(state.libraryBooks||[]).find(item=>item.id===bookId);
     const loaded=await window.ArborDocumentReader?.openLibraryBook(bookId,book||{});
     if(loaded===false&&!el("learningDocumentReader")?.classList.contains("hidden"))toast("Buku belum dapat dibuka. Coba lagi.","warning",7000);
@@ -1241,7 +1242,14 @@
     try{history[mode==="push"?"pushState":"replaceState"]({...history.state,[ARBOR_HISTORY_KEY]:nav},"");}
     catch(error){reportError("arbor.learning.history",error);}
   }
+  let learningConsentNavigationSerial=0;
   function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
+    const consentNavigation=++learningConsentNavigationSerial;
+    if(["encephalon","thalamus"].includes(section)&&!window.ArborLearningConsent?.hasAccepted()){
+      void window.ArborLearningConsent?.ensure(section).then(accepted=>{if(accepted&&consentNavigation===learningConsentNavigationSerial)setLearningSection(section,{historyMode,focus});});
+      return state.learningSection;
+    }
+    if(!["encephalon","thalamus"].includes(section))window.ArborLearningConsent?.cancelPending();
     const allowed=new Set(["home","encephalon","area17","neuroscribe","thalamus","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
     const sinapsAllowed=state.access?.services?.learning?.allowed===true;
     if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
@@ -3636,6 +3644,7 @@
     requestLearningLibraryOfflineRange,
     requestLearningLibraryPdfBytes,
     requestThalamus:accessControlRequest,
+    requestLearningConsent:accessControlRequest,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,

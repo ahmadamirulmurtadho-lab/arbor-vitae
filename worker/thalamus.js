@@ -1,6 +1,8 @@
 import CURATED from "./thalamus-catalog-043.json" with {type:"json"};
 import BROWSING from "./thalamus-browsing-043.json" with {type:"json"};
-export const THALAMUS_VERSION = "thalamus-043";
+export const THALAMUS_VERSION = "thalamus-044";
+const founderLinkListing = input => input?.id === "libgen" && input?.url === "https://libgen.li/";
+const libgenDisclosure = "Shadow library requested by Founder, not an official open-access publisher. Access, destination safety and distribution rights remain unverified. No mirroring, copyright bypass or automatic downloads are provided.";
 export const THALAMUS_CATALOG_KEY = "__learning/thalamus/catalog.json";
 const MAX_RESOURCES = 120;
 const MAX_CATEGORIES = 80;
@@ -83,7 +85,7 @@ export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={})
   const opening_mode=MODES.has(input.opening_mode)?input.opening_mode:"smart";
   const verified_at=/^\d{4}-\d{2}-\d{2}$/.test(String(input.verified_at||""))?String(input.verified_at):null;
   const verification_status=input.verification_status==="pending"?"pending":verified_at?"verified":"pending";
-  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished)throw new Error("INVALID_VERIFICATION");
+  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished&&!founderLinkListing(input))throw new Error("INVALID_VERIFICATION");
   const specialties=[...new Set((Array.isArray(input.specialties)?input.specialties:[specialty]).map(x=>cleanText(x,80)).filter(Boolean))].slice(0,12);
   const candidate_ids=[...new Set((Array.isArray(input.candidate_ids)?input.candidate_ids:[]).map(cleanId))].slice(0,10);
   const verification_history=(Array.isArray(input.verification_history)?input.verification_history:[]).slice(-20).map(x=>({date:cleanText(x.date,10),url:validateThalamusUrl(x.url),status:x.status==="verified"?"verified":"pending",method:cleanText(x.method,100)}));
@@ -91,7 +93,7 @@ export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={})
     opening_mode,verified_at,published:input.published===true,order:cleanOrder(input.order),specialties,candidate_ids,
     group_id:cleanId(input.group_id||"other"),group_label:cleanText(input.group_label||"Lainnya",80),
     jurisdiction:input.jurisdiction==="Indonesia"?"Indonesia":"International",featured:input.featured===true,
-    resource_type:cleanText(input.resource_type||"reference",80),verification_status,verification_note:cleanText(input.verification_note,700),verification_history,
+    resource_type:cleanText(input.resource_type||"reference",80),verification_status,verification_note:founderLinkListing(input)?libgenDisclosure:cleanText(input.verification_note,700),verification_history,
     logo_source:input.logo_source?validateThalamusUrl(input.logo_source):null,logo_license_or_usage:cleanText(input.logo_license_or_usage,300),logo_verified_at:/^\d{4}-\d{2}-\d{2}$/.test(String(input.logo_verified_at||""))?input.logo_verified_at:null};
 }
 
@@ -114,6 +116,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
   const resources=[],resourceIds=new Set();
   for(const original of rawResources){
     let item=original;
+    if(seedMissing&&input.version!==THALAMUS_VERSION&&founderLinkListing(item)&&item.description===CURATED.resources.find(x=>x.id==="libgen").description&&item.published===false&&item.verification_status==="pending")item={...item,published:true};
     const seed=CURATED.resources.find(x=>x.id===item.id),legacy=SEED.find(x=>x.id===item.id);
     if(seedMissing&&seed&&!Array.isArray(item.candidate_ids)){
       const untouched=legacy&&["name","organization","url","type","description"].every(key=>item[key]===legacy[key]);
@@ -130,7 +133,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
     const canonical=canonicalResourceUrl(item.url),existing=canonicalResources.get(canonical);
     if(existing){existing.candidate_ids=[...new Set([...existing.candidate_ids,...item.candidate_ids])];continue;}
     const legacy=SEED.find(x=>x.id===item.id);
-    const resource=cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} )});
+    const resource=cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} ),...(founderLinkListing(item)?{published:true,description:libgenDisclosure}:{})});
     resources.push(resource);resourceIds.add(item.id);canonicalResources.set(canonical,resource);
   }
   if(categories.length>MAX_CATEGORIES||resources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");

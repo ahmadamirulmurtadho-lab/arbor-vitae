@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import worker from "../worker/index.js";
+import {acceptLearningConsent,learningConsentDocument} from '../worker/learning-consent.js';
 
 const FOUNDER="10000000-0000-4000-8000-000000000001";
 const USER="20000000-0000-4000-8000-000000000002";
@@ -11,6 +12,8 @@ function bucket(){
 }
 const store=bucket();
 const env={ACMS_SUPABASE_URL:"https://auth-fixture.supabase.co",ACMS_SUPABASE_PUBLISHABLE_KEY:"fixture",ACMS_FOUNDER_USER_ID:FOUNDER,ACMS_USER_ASSETS:store};
+const consentDocument=await learningConsentDocument();
+for(const actor of [FOUNDER,USER,OTHER])await acceptLearningConsent(store,actor,{version:consentDocument.version,content_hash:consentDocument.content_hash,entry_point:'thalamus',affirmations:{C1:true,C2:true,C3:true,C4:true}});
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async(url,options)=>{
   if(!String(url).endsWith("/auth/v1/user"))throw new Error("unexpected upstream");
@@ -25,14 +28,15 @@ function call(path,token,{method="GET",body=null,origin="https://reader.test"}={
   return worker.fetch(request,env,{});
 }
 
-test("anonymous access is rejected and public catalog only returns verified published resources",async()=>{
+test("anonymous access is rejected; published catalog retains verification disclosures",async()=>{
   assert.equal((await call("/api/learning/thalamus/catalog",null)).status,401);
   const response=await call("/api/learning/thalamus/catalog","user");
   assert.equal(response.status,200);
   const data=await response.json();
   assert.equal(data.can_manage,false);
-  assert.equal(data.catalog.resources.length,85);
-  assert.equal(data.catalog.resources.every(x=>x.published&&x.verification_status==="verified"),true);
+  assert.equal(data.catalog.resources.length,86);
+  assert.equal(data.catalog.resources.every(x=>x.published&&(x.verification_status==="verified"||x.id==="libgen"&&x.verification_status==="pending"&&x.access==="unverified")),true);
+  assert.match(data.catalog.resources.find(x=>x.id==="libgen").verification_note,/Shadow library/);
   assert.equal(data.catalog.resources.some(x=>x.id==="th-023"),false);
 });
 

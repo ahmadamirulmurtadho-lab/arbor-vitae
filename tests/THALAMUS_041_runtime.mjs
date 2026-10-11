@@ -16,7 +16,7 @@ test("the four approved official resources are published once with stable IDs an
   const store=bucket(),first=await readThalamusCatalog(store),second=await readThalamusCatalog(store);
   assert.deepEqual(first,second);
   assert.equal(first.resources.length,91);
-  assert.equal(first.resources.filter(x=>x.published).length,85);
+  assert.equal(first.resources.filter(x=>x.published).length,86);
   const legacy=first.resources.filter(x=>["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"].includes(x.id));
   assert.deepEqual(legacy.map(item=>item.id),["esc-chat","asco-guidelines-assistant","eano-guidelines","ean-guidelines"]);
   assert.equal(legacy.every(item=>item.published&&item.opening_mode==="smart"&&item.verified_at==="2026-10-10"),true);

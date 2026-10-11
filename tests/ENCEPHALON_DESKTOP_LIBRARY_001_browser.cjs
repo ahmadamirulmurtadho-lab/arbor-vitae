@@ -36,11 +36,14 @@ function pdfFixture(){
 const pdf=pdfFixture(),image=Buffer.from(JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/library-cover-images.json'))).webp,'base64');
 const records=[];
 (async()=>{
+  const {learningConsentDocument}=await import('../worker/learning-consent.js');
+  const consentDocument=await learningConsentDocument();
+  const {defaultThalamusCatalog,thalamusViewerResponse}=await import('../worker/thalamus.js');
   fs.mkdirSync(out,{recursive:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
   try{
     for(const width of [390,768,1440]){
-      let administrator=false,contentRequests=0,coverRequests=0;
+      let administrator=false,contentRequests=0,coverRequests=0,consentAccepted=false,consentWrites=0;
       const user={id:'00000000-0000-4000-8000-000000000031',email:'library-qa@example.test',user_metadata:{}};
       const access=()=>({allowed:true,administrator,services:{learning:{allowed:true}},display_name:'QA fixture'});
       let books=Array.from({length:30},(_,index)=>({id:`11111111-1111-4111-8111-${String(index+1).padStart(12,'0')}`,title:`Anatomi QA ${String(index).padStart(2,'0')}`,author_text:index===1?'QA special author':'QA medical author',edition:'QA edition',publisher:'QA publisher',description:'QA description',cover_version:index===1?1:index===2?2:0,labels:[{id:'22222222-2222-4222-8222-222222222222',name:'Atlas'}],created_at:`2026-10-${String(30-index).padStart(2,'0')}T00:00:00Z`,updated_at:'2026-10-02T00:00:00Z'}));
@@ -49,8 +52,16 @@ const records=[];
       await context.route('**/*',async route=>{
         const req=route.request(),url=new URL(req.url()),reply=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
         if(url.pathname.startsWith('/auth/v1/'))return reply(url.pathname==='/auth/v1/token'?{access_token:'qa-token',refresh_token:'qa-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user}:user);
+        if(url.origin==='https://www.eano.eu'){assert.equal(req.headers().authorization,undefined);return route.fulfill({status:200,contentType:'text/html',body:'<h1>Synthetic external website</h1>'});}
         if(url.origin!==base)return route.abort();
         if(url.pathname==='/api/access/status')return reply({ok:true,access:access()});
+        if(url.pathname==='/api/learning/general-consent'){
+          if(req.method()==='POST'){consentWrites++;const data=req.postDataJSON();assert.equal(data.content_hash,consentDocument.content_hash);assert.equal(Object.values(data.affirmations).every(value=>value===true),true);consentAccepted=true;}
+          return reply({ok:true,document:consentDocument,accepted:consentAccepted,acceptance:consentAccepted?{accepted_at:'2026-10-11T07:00:00Z',content_hash:consentDocument.content_hash}:null});
+        }
+        if(url.pathname==='/api/learning/thalamus/catalog')return reply({ok:true,catalog:defaultThalamusCatalog(),can_manage:administrator});
+        if(url.pathname==='/api/learning/thalamus/favorites')return reply({ok:true,favorites:{ids:[]}});
+        if(url.pathname==='/api/learning/thalamus/viewer'){const response=thalamusViewerResponse(new Request(req.url()));return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});}
         if(url.pathname==='/api/payment/config')return reply({ok:true,access:access(),config:{},policy:{}});
         if(url.pathname==='/api/learning/catalog')return reply({ok:true,catalog:{version:'arbor-vitae.learning-catalog.v1',blocks:[]}});
         if(url.pathname==='/api/learning/library/books')return reply({ok:true,books:books.map((book,index)=>({...book,can_edit:administrator||index===0,can_delete:administrator||index===0,can_change_source:administrator||index===0})),can_manage:administrator,can_add_drive_book:true,can_upload_pdf:administrator,labels:administrator?[{id:'22222222-2222-4222-8222-222222222222',name:'Atlas'}]:[]});
@@ -79,6 +90,9 @@ const records=[];
       const pass=name=>records.push({width,name,status:'PASS'});
       await page.goto(base,{waitUntil:'load'});await page.locator('#loginEmail').fill(user.email);await page.locator('#loginPassword').fill('QA-local-password!');await page.locator('#loginButton').click();
       await page.locator('#openLearningWorkspaceButton').click();await page.locator('[data-learning-section=encephalon]').first().click();
+      await page.locator('#learningConsentDialog[open]').waitFor();assert.equal(contentRequests,0);assert.equal(coverRequests,0);
+      for(const checkbox of await page.locator('#learningConsentDialog input[type="checkbox"]').all())await checkbox.check();
+      await page.locator('#learningConsentAgree').click();pass('first-use general consent before protected library requests');
       await page.waitForFunction(()=>document.querySelectorAll('.library-book-card').length===30);
       assert.equal(await page.locator('#learningEncephalonAdminAddBookButton').isVisible(),true);
       assert.equal(await page.locator('.library-book-menu-actions').getByText('Edit buku',{exact:true}).count(),1);pass('non-admin owns one editable book; other-user actions absent');
@@ -160,6 +174,9 @@ const records=[];
       const png=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=60;canvas.height=90;const ctx=canvas.getContext('2d');ctx.fillStyle='#087965';ctx.fillRect(0,0,60,90);return Array.from(new Uint8Array(await (await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))).arrayBuffer()));});
       await page.locator('.library-book-card summary').click();await page.getByRole('button',{name:'Ganti sampul',exact:true}).click();await page.locator('#learningEncephalonEditForm [name=cover]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(png)});await page.locator('#learningEncephalonEditForm button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#learningEncephalonEditDialog').open===false);await page.waitForFunction(()=>document.querySelector('.library-book-cover img'));pass('PNG conversion and protected cover replacement');
       await page.locator('.library-book-card summary').click();await page.getByRole('button',{name:'Hapus buku',exact:true}).click();await page.locator('#learningEncephalonDeleteConfirm').click();await page.waitForFunction(()=>document.querySelector('#learningEncephalonDeleteDialog').open===false);await page.waitForFunction(()=>document.querySelectorAll('.library-book-card').length===0);pass('confirmed canonical deletion');
+      await page.locator('#learningBottomHome').click();await page.locator('#learningHomePanel .arbor-learning-nav-card[data-learning-section=thalamus]').click();await page.locator('#thalamusSearch').fill('EANO');await page.locator('#thalamusList').getByRole('button',{name:'Buka',exact:true}).click();
+      await page.locator('#thalamusBrowser[open]').waitFor();assert.deepEqual(await page.locator('#thalamusBrowser').boundingBox(),{x:0,y:0,width,height:900});assert.equal(await page.locator('#thalamusBrowser button:visible').count(),1);assert.equal(context.pages().length,1);
+      await page.frameLocator('#thalamusBrowserFrame').frameLocator('iframe').getByText('Synthetic external website').waitFor();await page.locator('#thalamusBrowserBack').click();assert.equal(await page.locator('#thalamusSearch').inputValue(),'EANO');assert.equal(consentWrites,1);pass('real app fullscreen Thalamus viewer and shared one-time consent');
       assert.deepEqual(errors,[]);pass('no browser exceptions');await context.close();console.log(`PASS desktop library browser ${width}px`);
     }
     fs.writeFileSync(path.join(out,'encephalon-desktop-library-browser.json'),JSON.stringify(records,null,2));

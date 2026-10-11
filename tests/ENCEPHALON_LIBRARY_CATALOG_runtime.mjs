@@ -8,11 +8,12 @@ const app=readFileSync(new URL("../public/assets/app.js",import.meta.url),"utf8"
 const handler=worker.slice(worker.indexOf("async function handleLearningLibraryBooks("),worker.indexOf("async function handleLearningLibraryCover("));
 const id="11111111-1111-4111-8111-111111111111";
 let signedIn=false,allowed=true,requested=0,paging=false;
-let owner=false,permissionCalls=0;
+let owner=false,permissionCalls=0,consented=true;
 const context=vm.createContext({
   URL,cleanLibraryBookId,bearerToken:()=>"fixture-user-jwt",
   authenticatedRequestUser:async()=>signedIn?{user:{id:"fixture-user"}}:{error:Response.json({code:"UNAUTHORIZED"},{status:401})},
   resolveAuthenticatedAccess:async()=>({allowed}),
+  requireLearningConsent:async()=>{if(!consented)throw Error('LEARNING_CONSENT_REQUIRED');},
   resolveAdministratorActor:async()=>({}),administratorHasPermission:()=>false,
   lookupEncephalonBookPermissions:async(_env,args)=>{permissionCalls++;assert.equal(args.actorUserId,'fixture-user');assert.equal(args.isAdmin,false);return [{id,can_edit:owner,can_delete:owner,can_change_source:owner}];},
   fetch:async(url,options)=>{
@@ -38,6 +39,10 @@ signedIn=true;allowed=false;
 assert.equal((await context.handleLearningLibraryBooks(request,env)).status,403);
 assert.equal(requested,0);
 allowed=true;
+consented=false;
+assert.equal((await context.handleLearningLibraryBooks(request,env)).status,403);
+assert.equal(requested,0,'general consent is checked before protected metadata');
+consented=true;
 const response=await context.handleLearningLibraryBooks(request,env);
 assert.equal(response.status,200);
 const data=await response.json();

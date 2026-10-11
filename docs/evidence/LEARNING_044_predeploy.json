@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-11",
+  "baseline_sha": "af2243fe8a3445394274bcc5844e99337f7306d9",
+  "rollback_worker_version": "f1f7deef-f579-493a-98c4-4211ee784e76",
+  "branch": "feature/thalamus-fullscreen-consent-044",
+  "pull_request": "https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/96",
+  "consent_scope": ["encephalon", "thalamus"],
+  "per_document_verification_prerequisite": false,
+  "catalog": {"total": 91, "published": 86, "libgen_published": true, "libgen_verification": "pending", "other_pending": 5},
+  "server_tests": {"combined": "23/23 PASS", "ownership_matrix": "26 PASS", "ownership_routes": "11 PASS", "catalog": "PASS", "desktop_runtime": "PASS", "reader_contract": "PASS", "ci_configuration_harness": "17/17 PASS"},
+  "browser_tests": {
+    "consent": "PASS",
+    "consent_widths": [320, 360, 390, 1440],
+    "text_scaling_percent": 200,
+    "public_report_form_failure_retry": "PASS using synthetic local fixture",
+    "thalamus_fullscreen": "PASS",
+    "full_application_library_and_shared_consent": "PASS",
+    "full_application_widths": [390, 768, 1440],
+    "full_application_browser_exceptions": 0
+  },
+  "build": {"wrangler_dry_run": "PASS", "worker_upload_kib": 1393.24, "worker_gzip_kib": 281.78, "pdfjs": "5.6.205"},
+  "unchanged": ["database schema", "RLS", "Auth configuration", "Cloudflare configuration and secrets", "root CSP", "payment prices and transaction processing", "existing favorites", "Reader runtime"],
+  "not_claimed": ["GitHub Actions PASS", "physical APK QA", "full regression or benchmark campaign", "authenticated production QA", "new per-document rights or remote offline-revocation system"],
+  "deployment": "PENDING at this commit; actual version and live hash verification will be recorded on PR #96"
+}

@@ -74,16 +74,22 @@ const root=path.resolve(__dirname,"..");
   assert.equal(await page.frameLocator('#thalamusBrowserFrame').frameLocator('iframe').locator('title').textContent(),'Official site fixture');
   for(const width of [360,390,1440]){
     await page.setViewportSize({width,height:800});
-    const bounds=await page.locator('#thalamusBrowser').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,'internal viewer fits viewport');
+    const bounds=await page.locator('#thalamusBrowser').boundingBox();assert.deepEqual(bounds,{x:0,y:0,width,height:800},'internal viewer fills viewport');
+    assert.equal(await page.locator('#thalamusBrowser button:visible').count(),1,'normal viewer has only Back');
+    assert.equal(await page.locator('#thalamusBrowserTitle').isVisible(),false);
+    assert.equal(await page.locator('#thalamusBrowserDomain').isVisible(),false);
+    assert.equal(await page.locator('#thalamusBrowserMessage').isVisible(),false);
   }
-  const popupPromise=context.waitForEvent("page");
-  await page.locator('#thalamusBrowserExternal').click();
-  const popup=await popupPromise;
-  assert.equal(popup.url(),"https://www.eano.eu/");
-  await popup.close();
   await page.locator('#thalamusBrowserBack').click();
   await page.locator('#thalamusBrowser[open]').waitFor({state:'hidden'});
   assert.equal(await page.locator("#thalamusSearch").inputValue(),"");
+  await page.locator('.thalamus-section').first().getByRole('button',{name:'Detail',exact:true}).click();
+  const popupPromise=context.waitForEvent("page");
+  await page.locator('#thalamusDetailContent').getByRole('button',{name:'Buka di Browser Eksternal',exact:true}).click();
+  const popup=await popupPromise;
+  assert.equal(popup.url(),"https://www.eano.eu/");
+  await popup.close();
+  await page.keyboard.press('Escape');
   await page.locator('#thalamusSearch').fill('Bantu Maba');
   await page.getByRole('button',{name:'Buka',exact:true}).click();
   assert.equal(await page.locator('#thalamusBrowserFrame').isVisible(),false,'restricted destination is not framed');

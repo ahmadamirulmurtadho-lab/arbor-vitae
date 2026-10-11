@@ -1,5 +1,6 @@
 import { searchMedlinePlus, extractMedlinePlusConcept, AMI_MEDLINEPLUS_CONFIG } from "./ami-medlineplus.js";
 import { AMI_NCBI_CONFIG } from "./ami-ncbi.js";
+import { handleLearningConsent, requireLearningConsent, submitCopyrightReport, listCopyrightReports } from "./learning-consent.js";
 import { executeAmiMedicalToolRoute, classifyAmiMedicalToolIntent, mergeMedicalEvidence, collectVerifiedMedicalSourceLinks, guardMedicalToolModelOutput, renderMedicalToolCanonicalBlock, AMI_MEDICAL_TOOL_ROUTER_VERSION } from "./ami-medical-tool-router.js";
 import { createVerifiedMedicalSourceLink } from "./ami-medical-source.js";
 import { planAmiEvidenceOrchestration, shouldCallMedlinePlusForPlan, orchestrationOfferText, AMI_EVIDENCE_ORCHESTRATOR_VERSION } from "./ami-evidence-orchestrator.js";
@@ -1620,6 +1621,7 @@ async function handleThalamus(request,env,kind){
   try{
     const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
     if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka Thalamus.",403);
+    await requireLearningConsent(env.ACMS_USER_ASSETS,auth.user.id);
     if(!env.ACMS_USER_ASSETS)return fail("THALAMUS_STORE_UNAVAILABLE","Katalog Thalamus belum tersedia.",503);
     if(kind==="catalog"){
       if(request.method==="GET"){
@@ -1646,6 +1648,7 @@ async function handleThalamus(request,env,kind){
     }
     return fail("NOT_FOUND","Tindakan tidak tersedia.",404);
   }catch(error){
+    if(error?.message==="LEARNING_CONSENT_REQUIRED")return fail("LEARNING_CONSENT_REQUIRED","Persetujuan umum Encephalon dan Thalamus diperlukan saat penggunaan pertama.",403);
     if(error?.message==="CATALOG_CONFLICT")return fail("CATALOG_CONFLICT","Katalog berubah. Muat ulang sebelum menyimpan.",409);
     if(/^(?:INVALID_|DUPLICATE_|CATALOG_TOO_LARGE)/.test(String(error?.message||"")))return fail("INVALID_ARGUMENT","Data Thalamus tidak valid.",400);
     return fail("THALAMUS_UNAVAILABLE","Thalamus belum dapat diproses.",503);
@@ -1740,11 +1743,12 @@ async function requireVisibleLearningLibraryBook(request,env,bookId){
   try{
     const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
     if(access?.allowed!==true)return {error:fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka General Library.",403)};
+    await requireLearningConsent(env.ACMS_USER_ASSETS,auth.user.id);
     const token=bearerToken(request);
     const visible=await visibleLibraryBookExists(env,token,bookId);
     if(!visible)return {error:fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404)};
     return {user:auth.user,token};
-  }catch(error){return {error:librarySourceErrorResponse(error)};}
+  }catch(error){return {error:error?.message==="LEARNING_CONSENT_REQUIRED"?fail("LEARNING_CONSENT_REQUIRED","Persetujuan umum Encephalon dan Thalamus diperlukan saat penggunaan pertama.",403):librarySourceErrorResponse(error)};}
 }
 async function authorizeEncephalon(request,env,bookId=null,action=null){
   const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth;
@@ -2027,6 +2031,7 @@ async function handleLearningLibraryBooks(request,env){
   try{
     const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
     if(access?.allowed!==true)return fail("ACCESS_REQUIRED","Aktivasi Arbor Vitae diperlukan untuk membuka General Library.",403);
+    if(!await readGeneralConsentForLibrary(env,auth.user.id))return fail("LEARNING_CONSENT_REQUIRED","Persetujuan umum Encephalon dan Thalamus diperlukan saat penggunaan pertama.",403);
     const base=String(env?.ACMS_NEON_DATA_API_URL||"").trim().replace(/\/+$/,"");
     if(!/^https:\/\/[^\s]+\/rest\/v1$/i.test(base))return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);
     const url=new URL(`${base}/av_library_books`);
@@ -2064,6 +2069,26 @@ async function handleLearningLibraryBooks(request,env){
     const labels=(await labelsResponse.json()).filter(label=>cleanLibraryBookId(label?.id)).map(label=>({id:cleanLibraryBookId(label.id),name:String(label.name||'').slice(0,80)}));
     return json({ok:true,books,labels,can_manage:canManage,can_add_drive_book:true,can_upload_pdf:canManage},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch{return fail("LIBRARY_DATA_API_UNAVAILABLE","Katalog buku belum tersedia.",503);}
+}
+
+async function readGeneralConsentForLibrary(env,userId){
+  try{await requireLearningConsent(env.ACMS_USER_ASSETS,userId);return true;}
+  catch(error){if(error.message==="LEARNING_CONSENT_REQUIRED")return false;throw error;}
+}
+
+async function handleCopyrightReport(request,env){
+  if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);
+  if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
+  try{return json({ok:true,...await submitCopyrightReport(env.ACMS_USER_ASSETS,await readBoundedJson(request,8000))},201,{"Cache-Control":"no-store"});}
+  catch(error){const code=["INVALID_REPORT","REPORT_RATE_LIMIT"].includes(error.message)?error.message:"REPORT_UNAVAILABLE";return fail(code,code==="REPORT_RATE_LIMIT"?"Kanal laporan sedang penuh. Silakan coba lagi nanti.":code==="INVALID_REPORT"?"Lengkapi semua isian dan pernyataan laporan.":"Laporan belum tersimpan. Silakan coba lagi.",error.status||503);}
+}
+async function handleCopyrightReportAdmin(request,env){
+  if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:"learning.manage"});if(auth.error)return auth.error;
+  const cursor=new URL(request.url).searchParams.get("cursor")||"";
+  if(cursor.length>2048)return fail("INVALID_ARGUMENT","Cursor tidak valid.",400);
+  try{return json({ok:true,...await listCopyrightReports(env.ACMS_USER_ASSETS,cursor)},200,{"Cache-Control":"private, no-store"});}
+  catch{return fail("REPORT_UNAVAILABLE","Laporan belum dapat dimuat.",503);}
 }
 
 async function handleLearningLibraryCover(request,env,bookId){
@@ -4319,6 +4344,9 @@ export default {
     if (url.pathname === "/api/app-hard-refresh") return handleAppHardRefresh(request);
     if (url.pathname === "/api/account-login-appearance") return handleAccountLoginAppearance(request,env);
     if (url.pathname === "/api/admin-chat") return handleAdminChat(request,env);
+    if (url.pathname === "/api/learning/general-consent") return handleLearningConsent(request,env,{authenticate:authenticatedRequestUser,sameOrigin:sameOriginAllowed,readJson:readBoundedJson,json,fail});
+    if (url.pathname === "/api/learning/copyright-report") return handleCopyrightReport(request,env);
+    if (url.pathname === "/api/learning/copyright-reports") return handleCopyrightReportAdmin(request,env);
     if (url.pathname === "/api/maintainer-admin-chat") return handleMaintainerAdminChat(request,env);
     if (url.pathname === "/api/administrator/me") return handleAdministratorSelf(request,env);
     if (url.pathname === "/api/administrator/invite/accept") return handleAdministratorInviteAccept(request,env);
