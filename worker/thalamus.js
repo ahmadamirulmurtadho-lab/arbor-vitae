@@ -116,6 +116,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
   const resources=[],resourceIds=new Set();
   for(const original of rawResources){
     let item=original;
+    if(seedMissing&&item.id==="bantu-maba"&&item.url==="https://linktr.ee/adamalauddinn"&&item.name==="Bantu Maba")item={...item,name:"Linktree - Bantu Maba"};
     if(seedMissing&&input.version!==THALAMUS_VERSION&&founderLinkListing(item)&&item.description===CURATED.resources.find(x=>x.id==="libgen").description&&item.published===false&&item.verification_status==="pending")item={...item,published:true};
     const seed=CURATED.resources.find(x=>x.id===item.id),legacy=SEED.find(x=>x.id===item.id);
     if(seedMissing&&seed&&!Array.isArray(item.candidate_ids)){

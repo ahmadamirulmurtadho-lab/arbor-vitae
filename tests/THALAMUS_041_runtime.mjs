@@ -40,6 +40,24 @@ test("catalog updates retain seed identity and do not touch favorites",async()=>
   await assert.rejects(()=>saveThalamusCatalog(store,edited,saved.revision),/CATALOG_CONFLICT/);
 });
 
+test("Linktree title is explicit for new and existing catalogs without replacing IDs or curator edits",async()=>{
+  const base=defaultThalamusCatalog(),resource=base.resources.find(item=>item.id==="bantu-maba");
+  assert.equal(resource.name,"Linktree - Bantu Maba");
+  const legacy={...base,resources:base.resources.map(item=>item.id==="bantu-maba"?{...item,name:"Bantu Maba",published:false}:item)};
+  const migrated=cleanThalamusCatalog(legacy,{seedMissing:true});
+  const updated=migrated.resources.find(item=>item.id==="bantu-maba");
+  assert.equal(updated.name,"Linktree - Bantu Maba");
+  assert.equal(updated.published,false);
+  assert.equal(updated.url,resource.url);
+  assert.equal(migrated.resources.length,base.resources.length);
+  assert.deepEqual(cleanThalamusCatalog(migrated,{seedMissing:true}),migrated);
+  const custom={...base,resources:base.resources.map(item=>item.id==="bantu-maba"?{...item,name:"Linktree - Materi Pilihan Kurator"}:item)};
+  assert.equal(cleanThalamusCatalog(custom,{seedMissing:true}).resources.find(item=>item.id==="bantu-maba").name,"Linktree - Materi Pilihan Kurator");
+  const store=bucket();await setThalamusFavorite(store,USER_A,"bantu-maba",true);
+  await saveThalamusCatalog(store,legacy,"");
+  assert.deepEqual((await readThalamusFavorites(store,USER_A)).ids,["bantu-maba"]);
+});
+
 test("catalog categories are configurable while duplicate or unsafe records fail",()=>{
   const base=defaultThalamusCatalog();
   const categories=[...base.categories,{id:"custom-subject",name:"Infectious Disease",order:50}];
