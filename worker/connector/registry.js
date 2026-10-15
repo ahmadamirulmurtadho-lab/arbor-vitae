@@ -1,0 +1,91 @@
+import Ajv from 'ajv';
+import { problem, SCOPES } from './security.js';
+
+const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
+const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const text = maxLength => ({ type: 'string', minLength: 1, maxLength });
+const record = { type: 'object', additionalProperties: true };
+const array = { type: 'array', items: {} };
+const resultFields = {
+  '/api/version': { build_id: text(200), work_package: text(200) },
+  '/api/access/status': { access: record, version: text(200) },
+  '/api/account-feature-policy': { policy: record, policy_source: text(200), global_enforced_features: array, has_user_override: { type: 'boolean' } },
+  '/api/provider-policy': { policy: record, policy_source: text(200), runtime: record },
+  '/api/account-login-appearance': { exists: { type: 'boolean' }, preference: { type: ['object', 'null'] } },
+  '/api/learning/catalog': { catalog: record },
+  '/api/learning/library/books': { books: array, labels: array, can_manage: { type: 'boolean' }, can_add_drive_book: { type: 'boolean' }, can_upload_pdf: { type: 'boolean' } },
+  '/api/learning/general-consent': { document: record, accepted: { type: 'boolean' }, acceptance: { type: ['object', 'null'] } },
+  '/api/learning/thalamus/catalog': { catalog: record, can_manage: { type: 'boolean' } },
+  '/api/learning/thalamus/favorites': { favorites: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 2000 }, updated_at: { type: ['string', 'null'] } }, additionalProperties: false } },
+  '/api/shared-music': { items: array, global_default: { type: ['object', 'null'] }, builtin_items: array, copyright_warning: { type: 'string' } },
+  '/api/payment/config': { config: record, policy: record, access: record, submission: { type: ['object', 'null'] } },
+  '/api/referral/me': { referral: record },
+  '/api/reward/payout': { payout: record },
+  '/api/maintainer-status': { authorized: { const: true }, unlocked: { type: 'boolean' }, unlock_required: { type: 'boolean' }, administrator: record, founder_only_controls: { type: 'boolean' } },
+  '/api/maintainer-provider-observability': { privacy: record, registry: {}, apps: {}, scope: { type: 'string' }, target_label: { type: 'string' } },
+  '/api/maintainer-provider-registry': { contract: record, registry: {}, app_requirements: {}, failover_policy: {}, consent_contract: record, execution_state: record }
+};
+function outputFor(path) {
+  const fields = resultFields[path];
+  if (!fields) throw problem('missing_output_contract', 503);
+  return { type: 'object', required: ['ok', Object.keys(fields)[0]], properties: { ok: { const: true }, ...fields }, additionalProperties: false };
+}
+export const envelope = object({ data: { type: 'object', additionalProperties: true }, untrusted_content: { const: true } }, ['data', 'untrusted_content']);
+const read = (name, module, path, scope, description, extra = {}) => ({ name, module, path, scope, description, method: 'GET', inputSchema: object(), outputSchema: outputFor(path), ...extra });
+
+export const moduleDefinitions = [
+  {
+    id: 'account', tools: [
+      read('arbor_get_runtime', 'account', '/api/version', 'arbor:read', 'Read the deployed Arbor Vitae build identifier.'),
+      read('arbor_get_access', 'account', '/api/access/status', 'arbor:read', 'Read your own activation and subscription access status.'),
+      read('arbor_get_feature_policy', 'account', '/api/account-feature-policy', 'arbor:read', 'Read the effective feature policy for your own account.'),
+      read('arbor_get_provider_policy', 'account', '/api/provider-policy', 'arbor:read', 'Read your provider policy and runtime metadata. Does not return provider credentials.'),
+      read('arbor_get_login_appearance', 'account', '/api/account-login-appearance', 'arbor:read', 'Read your saved login appearance preferences.'),
+    ]
+  },
+  {
+    id: 'learning', tools: [
+      read('arbor_list_learning', 'learning', '/api/learning/catalog', 'learning:read', 'Read available Learning blocks and subjects, with existing access gates.'),
+      read('arbor_list_library', 'learning', '/api/learning/library/books', 'learning:read', 'Read Encephalon published book metadata and your existing edit permissions. Does not extract book contents or local reading data.'),
+      read('arbor_get_learning_consent', 'learning', '/api/learning/general-consent', 'learning:read', 'Read your Learning consent status. Acceptance must happen personally in Arbor Vitae.'),
+      read('arbor_list_thalamus', 'learning', '/api/learning/thalamus/catalog', 'learning:read', 'Read the Thalamus catalog with its source verification disclosures.'),
+      read('arbor_list_thalamus_favorites', 'learning', '/api/learning/thalamus/favorites', 'learning:read', 'Read your own Thalamus favorite resource IDs.'),
+      {
+        name: 'arbor_set_thalamus_favorite', module: 'learning', path: '/api/learning/thalamus/favorites', method: 'POST', scope: 'learning:write',
+        description: 'Add or remove one Thalamus favorite for your own account. Reversible. Use a unique request_id for each intended change and reuse it only for retries.',
+        inputSchema: object({ id: { type: 'string', pattern: '^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$' }, favorite: { type: 'boolean' }, request_id: { type: 'string', pattern: '^[A-Za-z0-9_-]{16,80}$' } }, ['id', 'favorite', 'request_id']),
+        outputSchema: outputFor('/api/learning/thalamus/favorites'), mutation: true
+      }
+    ]
+  },
+  { id: 'auditori', tools: [read('arbor_list_shared_music', 'auditori', '/api/shared-music', 'arbor:read', 'Read legally available shared music metadata. Playback controls remain on your device.')] },
+  { id: 'rewards', tools: [
+    read('arbor_get_payment_status', 'rewards', '/api/payment/config', 'finance:read', 'Read your subscription payment status and published payment instructions. Does not initiate a payment.'),
+    read('arbor_get_referral', 'rewards', '/api/referral/me', 'finance:read', 'Read your own referral identity and reward information.'),
+    read('arbor_get_reward_payout', 'rewards', '/api/reward/payout', 'finance:read', 'Read your own reward payout summary. Does not request, cancel or approve a payout.')
+  ] },
+  { id: 'system', tools: [
+    read('arbor_get_maintainer_status', 'system', '/api/maintainer-status', 'system:read', 'Read System Maintainer status. Requires current system.status administrator permission. Does not unlock maintenance.', { permission: 'system.status' }),
+    read('arbor_get_provider_observability', 'system', '/api/maintainer-provider-observability', 'system:read', 'Read provider observability metadata for your own administrator account. No prompt or response content.', { permission: 'provider.observability.read' }),
+    read('arbor_get_provider_registry', 'system', '/api/maintainer-provider-registry', 'system:read', 'Read provider contracts and capability metadata. Founder administrator only.', { permission: 'founder_only' })
+  ] }
+];
+
+export function buildRegistry(modules) {
+  const map = new Map();
+  for (const module of modules) {
+    for (const tool of module.tools) {
+      if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || !SCOPES[tool.scope] || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
+      const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
+      map.set(tool.name, Object.freeze({ ...tool, inputValidator, outputValidator }));
+    }
+  }
+  return map;
+}
+export const registry = buildRegistry(moduleDefinitions);
+export const permits = (tool, session, actor) => session.scopes.includes(tool.scope) && (!tool.permission || (actor?.authorized && (actor.is_founder || actor.permissions?.includes(tool.permission))));
+export function describe(tool) {
+  return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']),
+    annotations: { readOnlyHint: !tool.mutation, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    _meta: { securitySchemes: [{ type: 'oauth2', scopes: [tool.scope] }] } };
+}

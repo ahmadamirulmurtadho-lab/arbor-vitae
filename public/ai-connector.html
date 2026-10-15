@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Koneksi AI | Arbor Vitae</title>
+<link rel="stylesheet" href="/assets/ai-connector.css">
+<script src="/config.js" defer></script>
+<script src="/assets/ai-connector.js" defer></script>
+</head>
+<body>
+<main>
+<header><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt=""><h1>Koneksi AI Arbor Vitae</h1></header>
+<p>Hubungkan akun Anda ke klien AI yang Anda pilih. Data yang dikembalikan melalui tools dapat dibaca oleh klien tersebut.</p>
+<p id="status" role="status" aria-live="polite">Memeriksa permintaan koneksi...</p>
+<section id="consent" hidden aria-labelledby="consent-title">
+<h2 id="consent-title">Izinkan akses akun</h2>
+<p id="client"></p>
+<p id="account"></p>
+<ul id="scopes"></ul>
+<p>Data yang hanya tersimpan di perangkat tetap berada di perangkat. Hak administrator selalu mengikuti izin akun saat permintaan dijalankan. Koneksi berakhir ketika sesi login asal berakhir.</p>
+<div class="actions"><button id="approve" type="button">Izinkan koneksi</button><button id="deny" type="button" class="secondary">Tolak permintaan</button></div>
+</section>
+<section aria-labelledby="connections-title"><h2 id="connections-title">Koneksi akun Anda</h2><p>Cabut koneksi untuk menghentikan akses berikutnya.</p><div id="connections"></div><button id="reload" type="button" class="secondary">Muat koneksi</button></section>
+<a href="/" id="login">Buka Arbor Vitae untuk masuk</a>
+</main>
+</body>
+</html>

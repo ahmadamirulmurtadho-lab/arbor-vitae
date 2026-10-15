@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { registry } from '../worker/connector/registry.js';
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync('public/assets/companion-capability-registry.js', 'utf8'), context);
+const browser = context.window.ACMSCompanionCapabilityRegistry.all();
+const source = fs.readFileSync('worker/index.js', 'utf8');
+const paths = [...new Set([...source.matchAll(/url\.pathname\s*===\s*["']([^"']+)["']/g)].map(x => x[1]).filter(x => x.startsWith('/api/')))].sort();
+const adapters = [...registry.values()];
+const coverage = paths.map(path => ({ path, adapters: adapters.filter(x => x.path === path).map(x => x.name), disposition: adapters.some(x => x.path === path) ? 'adapter' : path.startsWith('/api/maintainer') ? 'requires-reviewed-contract-and-existing-unlock-or-step-up' : 'requires-reviewed-schema-privacy-and-risk-adapter' }));
+const report = { schema: 'arbor.ai-capability-audit.v1', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => ({ ...x, remote_status: 'device_bridge_required', reason: 'Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled.' })) };
+const target = process.argv[2];
+if (target) fs.writeFileSync(target, JSON.stringify(report, null, 2) + '\n');
+else process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+console.error(`${coverage.length} literal routes inspected; ${adapters.length} remote adapters; ${browser.length} browser capabilities require a device bridge. Parameterized library routes and referral/background subrouters need separate review.`);

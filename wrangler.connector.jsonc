@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "arbor-vitae-ai-connector-staging",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-08-15",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/config.js", "/mcp", "/oauth/*", "/.well-known/*"] },
+  "r2_buckets": [
+    { "binding": "ACMS_USER_ASSETS", "bucket_name": "arbor-connector-staging-assets" },
+    { "binding": "ACMS_AMI_CHAT_VAULT", "bucket_name": "arbor-connector-staging-chat" },
+    { "binding": "ACMS_SYSTEM_VAULT", "bucket_name": "arbor-connector-staging-system" }
+  ],
+  "durable_objects": { "bindings": [
+    { "name": "AV_CONNECTOR_STORE", "class_name": "ArborConnectorStore" },
+    { "name": "ACMS_BG_REMINDER", "class_name": "ACMSBackgroundReminderScheduler" }
+  ] },
+  "migrations": [ { "tag": "connector-v1", "new_sqlite_classes": ["ArborConnectorStore", "ACMSBackgroundReminderScheduler"] } ],
+  "vars": { "AV_CONNECTOR_ENABLED": "false", "AV_CONNECTOR_SERVE_CONFIG": "true" }
+}

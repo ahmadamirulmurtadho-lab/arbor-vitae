@@ -1,3 +1,6 @@
+import { handleConnector } from "./connector/index.js";
+import { connectorPublicConfig } from "./connector/public-config.js";
+export { ArborConnectorStore } from "./connector/index.js";
 import { searchMedlinePlus, extractMedlinePlusConcept, AMI_MEDLINEPLUS_CONFIG } from "./ami-medlineplus.js";
 import { AMI_NCBI_CONFIG } from "./ami-ncbi.js";
 import { handleLearningConsent, requireLearningConsent, submitCopyrightReport, listCopyrightReports } from "./learning-consent.js";
@@ -4325,9 +4328,15 @@ async function handleCompanionChat(request, env, executionCtx = null) {
   });
 }
 
-export default {
+const arborWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/config.js" && env.AV_CONNECTOR_SERVE_CONFIG === "true") return connectorPublicConfig(env);
+    const connectorResponse = await handleConnector(request, env, {
+      authenticate: authenticatedRequestUser,
+      dispatch: forwarded => arborWorker.fetch(forwarded, env, ctx)
+    });
+    if (connectorResponse) return connectorResponse;
     const recoveryResponse = await handleRecoveryRequest(request, env);
     if (recoveryResponse) return recoveryResponse;
     const credentialChangeResponse = await handleCredentialChangeRequest(request, env);
@@ -4453,3 +4462,5 @@ export default {
     ctx.waitUntil(runAmiChatRetentionCleanup(env));
   }
 };
+
+export default arborWorker;

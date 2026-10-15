@@ -1,0 +1,2229 @@
+{
+  "schema": "arbor.ai-capability-audit.v1",
+  "generated_at": "2026-10-15T22:09:43.948Z",
+  "routes": [
+    {
+      "path": "/api/access/register",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/access/status",
+      "adapters": [
+        "arbor_get_access"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/account-feature-policy",
+      "adapters": [
+        "arbor_get_feature_policy"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/account-login-appearance",
+      "adapters": [
+        "arbor_get_login_appearance"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/admin-chat",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/administrator/invite/accept",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/administrator/invite/reject",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/administrator/me",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/ami-chat-vault",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/app-hard-refresh",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/assets/delete",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/assets/object",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/assets/upload",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/auth-music/default",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/auth-music/default/file",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/companion-chat",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/companion-media",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/companion-status",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/activate",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/catalog",
+      "adapters": [
+        "arbor_list_learning"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/learning/copyright-report",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/copyright-reports",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/document/drive",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/general-consent",
+      "adapters": [
+        "arbor_get_learning_consent"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-books",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-source",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-upload/abort",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-upload/complete",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-upload/part",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-upload/start",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/admin-upload/status",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/library/books",
+      "adapters": [
+        "arbor_list_library"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/learning/library/cover-preview",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/learning/thalamus/catalog",
+      "adapters": [
+        "arbor_list_thalamus"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/learning/thalamus/favorites",
+      "adapters": [
+        "arbor_list_thalamus_favorites",
+        "arbor_set_thalamus_favorite"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/learning/thalamus/viewer",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/maintainer-account-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-action-authorize",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-action-consume",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-admin-chat",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-administrator-action",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-administrator-invite",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-administrators",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-ami-chat-vault",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-audit",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-global-defaults",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-learning",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-media-provider-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-medlineplus-search",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-mistral-probe",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-ncbi-probe",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-payment-config",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-payment-proof",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-payment-retention",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-payment-submissions",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-provider-credentials",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-provider-diagnostic",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-provider-observability",
+      "adapters": [
+        "arbor_get_provider_observability"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/maintainer-provider-observability-reset",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-provider-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-provider-registry",
+      "adapters": [
+        "arbor_get_provider_registry"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/maintainer-provider-router-probe",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-referral-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-conversion-action",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-conversions",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-payout-action",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-payout-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-payout-proof",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-payout-retention",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-reward-payouts",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-shared-music",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-status",
+      "adapters": [
+        "arbor_get_maintainer_status"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/maintainer-storage-health",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-subscription-action",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-subscription-policy",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-unlock",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/maintainer-workers-ai-probe",
+      "adapters": [],
+      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+    },
+    {
+      "path": "/api/payment/config",
+      "adapters": [
+        "arbor_get_payment_status"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/payment/proof",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/payment/qr",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/provider-policy",
+      "adapters": [
+        "arbor_get_provider_policy"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/reward/conversion",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/reward/payout",
+      "adapters": [
+        "arbor_get_reward_payout"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/shared-music",
+      "adapters": [
+        "arbor_list_shared_music"
+      ],
+      "disposition": "adapter"
+    },
+    {
+      "path": "/api/shared-music/file",
+      "adapters": [],
+      "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/version",
+      "adapters": [
+        "arbor_get_runtime"
+      ],
+      "disposition": "adapter"
+    }
+  ],
+  "remote_tools": [
+    {
+      "name": "arbor_get_runtime",
+      "module": "account",
+      "path": "/api/version",
+      "scope": "arbor:read",
+      "description": "Read the deployed Arbor Vitae build identifier.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "build_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "build_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "work_package": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_access",
+      "module": "account",
+      "path": "/api/access/status",
+      "scope": "arbor:read",
+      "description": "Read your own activation and subscription access status.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "access"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "access": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_feature_policy",
+      "module": "account",
+      "path": "/api/account-feature-policy",
+      "scope": "arbor:read",
+      "description": "Read the effective feature policy for your own account.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "policy"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "policy_source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "global_enforced_features": {
+            "type": "array",
+            "items": {}
+          },
+          "has_user_override": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_provider_policy",
+      "module": "account",
+      "path": "/api/provider-policy",
+      "scope": "arbor:read",
+      "description": "Read your provider policy and runtime metadata. Does not return provider credentials.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "policy"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "policy_source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_login_appearance",
+      "module": "account",
+      "path": "/api/account-login-appearance",
+      "scope": "arbor:read",
+      "description": "Read your saved login appearance preferences.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "exists"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "preference": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_list_learning",
+      "module": "learning",
+      "path": "/api/learning/catalog",
+      "scope": "learning:read",
+      "description": "Read available Learning blocks and subjects, with existing access gates.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "catalog"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "catalog": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_list_library",
+      "module": "learning",
+      "path": "/api/learning/library/books",
+      "scope": "learning:read",
+      "description": "Read Encephalon published book metadata and your existing edit permissions. Does not extract book contents or local reading data.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "books"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "books": {
+            "type": "array",
+            "items": {}
+          },
+          "labels": {
+            "type": "array",
+            "items": {}
+          },
+          "can_manage": {
+            "type": "boolean"
+          },
+          "can_add_drive_book": {
+            "type": "boolean"
+          },
+          "can_upload_pdf": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_learning_consent",
+      "module": "learning",
+      "path": "/api/learning/general-consent",
+      "scope": "learning:read",
+      "description": "Read your Learning consent status. Acceptance must happen personally in Arbor Vitae.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "document"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "document": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "acceptance": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_list_thalamus",
+      "module": "learning",
+      "path": "/api/learning/thalamus/catalog",
+      "scope": "learning:read",
+      "description": "Read the Thalamus catalog with its source verification disclosures.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "catalog"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "catalog": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "can_manage": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_list_thalamus_favorites",
+      "module": "learning",
+      "path": "/api/learning/thalamus/favorites",
+      "scope": "learning:read",
+      "description": "Read your own Thalamus favorite resource IDs.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "favorites"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "favorites": {
+            "type": "object",
+            "required": [
+              "ids"
+            ],
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2000
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_set_thalamus_favorite",
+      "module": "learning",
+      "path": "/api/learning/thalamus/favorites",
+      "method": "POST",
+      "scope": "learning:write",
+      "description": "Add or remove one Thalamus favorite for your own account. Reversible. Use a unique request_id for each intended change and reuse it only for retries.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$"
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "id",
+          "favorite",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "favorites"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "favorites": {
+            "type": "object",
+            "required": [
+              "ids"
+            ],
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2000
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutation": true
+    },
+    {
+      "name": "arbor_list_shared_music",
+      "module": "auditori",
+      "path": "/api/shared-music",
+      "scope": "arbor:read",
+      "description": "Read legally available shared music metadata. Playback controls remain on your device.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "items"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "items": {
+            "type": "array",
+            "items": {}
+          },
+          "global_default": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "builtin_items": {
+            "type": "array",
+            "items": {}
+          },
+          "copyright_warning": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_payment_status",
+      "module": "rewards",
+      "path": "/api/payment/config",
+      "scope": "finance:read",
+      "description": "Read your subscription payment status and published payment instructions. Does not initiate a payment.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "config"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_referral",
+      "module": "rewards",
+      "path": "/api/referral/me",
+      "scope": "finance:read",
+      "description": "Read your own referral identity and reward information.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "referral"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "referral": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_reward_payout",
+      "module": "rewards",
+      "path": "/api/reward/payout",
+      "scope": "finance:read",
+      "description": "Read your own reward payout summary. Does not request, cancel or approve a payout.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "payout"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "payout": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_get_maintainer_status",
+      "module": "system",
+      "path": "/api/maintainer-status",
+      "scope": "system:read",
+      "description": "Read System Maintainer status. Requires current system.status administrator permission. Does not unlock maintenance.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "authorized"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "authorized": {
+            "const": true
+          },
+          "unlocked": {
+            "type": "boolean"
+          },
+          "unlock_required": {
+            "type": "boolean"
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "founder_only_controls": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "permission": "system.status"
+    },
+    {
+      "name": "arbor_get_provider_observability",
+      "module": "system",
+      "path": "/api/maintainer-provider-observability",
+      "scope": "system:read",
+      "description": "Read provider observability metadata for your own administrator account. No prompt or response content.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "privacy"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "privacy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "registry": {},
+          "apps": {},
+          "scope": {
+            "type": "string"
+          },
+          "target_label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "permission": "provider.observability.read"
+    },
+    {
+      "name": "arbor_get_provider_registry",
+      "module": "system",
+      "path": "/api/maintainer-provider-registry",
+      "scope": "system:read",
+      "description": "Read provider contracts and capability metadata. Founder administrator only.",
+      "method": "GET",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "contract"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "contract": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "registry": {},
+          "app_requirements": {},
+          "failover_policy": {},
+          "consent_contract": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "execution_state": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "permission": "founder_only"
+    }
+  ],
+  "browser_capabilities": [
+    {
+      "id": "system.runtime_status",
+      "domain": "SYSTEM",
+      "operation": "READ",
+      "tool": "system.get_runtime_status",
+      "providerAlias": "system_get_runtime_status",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionContext.getRuntimeStatus",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.active_period",
+      "domain": "FINANCE",
+      "operation": "READ",
+      "tool": "finance.get_active_period",
+      "providerAlias": "finance_get_active_period",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionContext.getFinanceContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.list",
+      "domain": "TREASURY",
+      "operation": "READ",
+      "tool": "finance.list_accounts",
+      "providerAlias": "finance_list_accounts",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime state.accounts",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.balance.read",
+      "domain": "TREASURY",
+      "operation": "READ",
+      "tool": "finance.get_account_balance",
+      "providerAlias": "finance_get_account_balance",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime period metrics",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.summary",
+      "domain": "FINANCE",
+      "operation": "READ",
+      "tool": "finance.get_summary",
+      "providerAlias": "finance_get_summary",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime finance snapshot",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "transaction.search",
+      "domain": "TRANSACTION",
+      "operation": "READ",
+      "tool": "finance.search_transactions",
+      "providerAlias": "finance_search_transactions",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime transactions",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "transaction.type_summary",
+      "domain": "TRANSACTION",
+      "operation": "READ",
+      "tool": "finance.get_transaction_type_summary",
+      "providerAlias": "finance_get_transaction_type_summary",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime transactions",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.largest_expenses",
+      "domain": "FINANCE",
+      "operation": "READ",
+      "tool": "finance.get_largest_expenses",
+      "providerAlias": "finance_get_largest_expenses",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS runtime transactions",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "cashflow.read",
+      "domain": "CASHFLOW",
+      "operation": "READ",
+      "tool": "finance.get_cashflow_summary",
+      "providerAlias": "finance_get_cashflow_summary",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSDashboardHotfix7H",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "equity.read",
+      "domain": "EQUITY",
+      "operation": "READ",
+      "tool": "finance.get_equity_summary",
+      "providerAlias": "finance_get_equity_summary",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSDashboardHotfix7I",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.query",
+      "domain": "FINANCE",
+      "operation": "READ",
+      "tool": "finance.query",
+      "providerAlias": "finance_query",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionFinanceQuery",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.planning.read",
+      "domain": "FINANCE",
+      "operation": "READ",
+      "tool": "finance.get_planning",
+      "providerAlias": "finance_get_planning",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS_FINANCE_PLANNING.getPlanningSnapshot",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "page.context",
+      "domain": "NAVIGATION",
+      "operation": "READ",
+      "tool": "page.get_context",
+      "providerAlias": "page_get_context",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionPageContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "chart.current_context",
+      "domain": "CHART",
+      "operation": "READ",
+      "tool": "chart.get_current_context",
+      "providerAlias": "chart_get_current_context",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionPageContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "chart.analyze_current",
+      "domain": "CHART",
+      "operation": "ANALYZE",
+      "tool": "chart.analyze_current",
+      "providerAlias": "chart_analyze_current",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionPageContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "chart.model",
+      "domain": "CHART",
+      "operation": "READ",
+      "tool": "chart.get_model",
+      "providerAlias": "chart_get_model",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionPageContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "chart.analyze",
+      "domain": "CHART",
+      "operation": "ANALYZE",
+      "tool": "chart.analyze",
+      "providerAlias": "chart_analyze",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionPageContext",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.read_date",
+      "domain": "CALENDAR",
+      "operation": "READ",
+      "tool": "calendar.get_events_for_date",
+      "providerAlias": "calendar_get_events_for_date",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.read_range",
+      "domain": "CALENDAR",
+      "operation": "READ",
+      "tool": "calendar.get_events_in_range",
+      "providerAlias": "calendar_get_events_in_range",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.upcoming",
+      "domain": "CALENDAR",
+      "operation": "READ",
+      "tool": "calendar.get_upcoming",
+      "providerAlias": "calendar_get_upcoming",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.event.read",
+      "domain": "CALENDAR",
+      "operation": "READ",
+      "tool": "calendar.get_event_by_id",
+      "providerAlias": "calendar_get_event_by_id",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.state",
+      "domain": "REMINDER",
+      "operation": "READ",
+      "tool": "reminder.get_state",
+      "providerAlias": "reminder_get_state",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.pending",
+      "domain": "REMINDER",
+      "operation": "READ",
+      "tool": "reminder.get_pending",
+      "providerAlias": "reminder_get_pending",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.created",
+      "domain": "REMINDER",
+      "operation": "READ",
+      "tool": "reminder.get_created",
+      "providerAlias": "reminder_get_created",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.read_date",
+      "domain": "REMINDER",
+      "operation": "READ",
+      "tool": "reminder.get_for_date",
+      "providerAlias": "reminder_get_for_date",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.read_range",
+      "domain": "REMINDER",
+      "operation": "READ",
+      "tool": "reminder.get_in_range",
+      "providerAlias": "reminder_get_in_range",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "pomodoro.state",
+      "domain": "POMODORO",
+      "operation": "READ",
+      "tool": "pomodoro.get_state",
+      "providerAlias": "pomodoro_get_state",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusPomodoro",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "pomodoro.settings",
+      "domain": "POMODORO",
+      "operation": "READ",
+      "tool": "pomodoro.get_settings",
+      "providerAlias": "pomodoro_get_settings",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusPomodoro",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "navigation.companion",
+      "domain": "NAVIGATION",
+      "operation": "ACTION",
+      "tool": "navigation.open_companion_app",
+      "providerAlias": "navigation_open_companion_app",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMS Companion Phone",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "navigation.acms_tab",
+      "domain": "NAVIGATION",
+      "operation": "ACTION",
+      "tool": "navigation.open_acms_tab",
+      "providerAlias": "navigation_open_acms_tab",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.setTab",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "music.state",
+      "domain": "MUSIC",
+      "operation": "READ",
+      "tool": "music.get_state",
+      "providerAlias": "music_get_state",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMS_MUSIC.getState",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "music.enabled.set",
+      "domain": "MUSIC",
+      "operation": "ACTION",
+      "tool": "music.set_enabled",
+      "providerAlias": "music_set_enabled",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMS_MUSIC.setEnabled",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "transaction.create",
+      "domain": "TRANSACTION",
+      "operation": "CREATE",
+      "tool": "transaction.create",
+      "providerAlias": "transaction_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.createTransactionCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.create",
+      "domain": "TREASURY",
+      "operation": "CREATE",
+      "tool": "treasury.create",
+      "providerAlias": "treasury_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.createTreasuryCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "balance.opening.set",
+      "domain": "BALANCE",
+      "operation": "UPDATE",
+      "tool": "balance.set_opening",
+      "providerAlias": "balance_set_opening",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.setOpeningBalanceCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "balance.actual.set",
+      "domain": "BALANCE",
+      "operation": "UPDATE",
+      "tool": "balance.set_actual",
+      "providerAlias": "balance_set_actual",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.setActualBalanceCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "finance.planning.set",
+      "domain": "FINANCE",
+      "operation": "UPDATE",
+      "tool": "finance.planning.set",
+      "providerAlias": "finance_planning_set",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_FINANCE_PLANNING.savePlan",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.create",
+      "domain": "CALENDAR",
+      "operation": "CREATE",
+      "tool": "calendar.create_event",
+      "providerAlias": "calendar_create_event",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar.createEventCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "reminder.create",
+      "domain": "REMINDER",
+      "operation": "CREATE",
+      "tool": "reminder.create",
+      "providerAlias": "reminder_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar.createEventCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "category.list",
+      "domain": "CATEGORY",
+      "operation": "READ",
+      "tool": "category.list",
+      "providerAlias": "category_list",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.getCategorySnapshot",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "category.create",
+      "domain": "CATEGORY",
+      "operation": "CREATE",
+      "tool": "category.create",
+      "providerAlias": "category_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.createCategoryCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "recurring.list",
+      "domain": "RECURRING",
+      "operation": "READ",
+      "tool": "recurring.list",
+      "providerAlias": "recurring_list",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.getRecurringSnapshot",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "recurring.create",
+      "domain": "RECURRING",
+      "operation": "CREATE",
+      "tool": "recurring.create",
+      "providerAlias": "recurring_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.createRecurringCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "investment.valuation.create",
+      "domain": "INVESTMENT",
+      "operation": "CREATE",
+      "tool": "investment.valuation.create",
+      "providerAlias": "investment_valuation_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_V13.createInvestmentValuationCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "pomodoro.start",
+      "domain": "POMODORO",
+      "operation": "ACTION",
+      "tool": "pomodoro.start",
+      "providerAlias": "pomodoro_start",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusPomodoro.start",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "pomodoro.pause",
+      "domain": "POMODORO",
+      "operation": "ACTION",
+      "tool": "pomodoro.pause",
+      "providerAlias": "pomodoro_pause",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusPomodoro.pause",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "pomodoro.reset",
+      "domain": "POMODORO",
+      "operation": "ACTION",
+      "tool": "pomodoro.reset",
+      "providerAlias": "pomodoro_reset",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusPomodoro.reset",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "focus.note.list",
+      "domain": "FOCUS",
+      "operation": "READ",
+      "tool": "focus.note.list",
+      "providerAlias": "focus_note_list",
+      "riskLevel": "A",
+      "confirmationPolicy": "none",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusBoard.listNotes",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "focus.note.create",
+      "domain": "FOCUS",
+      "operation": "CREATE",
+      "tool": "focus.note.create",
+      "providerAlias": "focus_note_create",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusBoard.createNoteCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "report.export_xlsx",
+      "domain": "REPORT",
+      "operation": "EXPORT",
+      "tool": "report.export_xlsx",
+      "providerAlias": "report_export_xlsx",
+      "riskLevel": "B",
+      "confirmationPolicy": "explicit_command",
+      "demoPolicy": "READ_DEMO_RUNTIME",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.exportTransactionsXlsxCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "personalization.theme",
+      "domain": "PERSONALIZATION",
+      "operation": "UPDATE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "C",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "UI_ONLY",
+      "status": "ui_handoff",
+      "canonicalOwner": "Pengaturan > Personalisasi Treasury",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "personalization.anime",
+      "domain": "PERSONALIZATION",
+      "operation": "UPDATE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "C",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "UI_ONLY",
+      "status": "ui_handoff",
+      "canonicalOwner": "Pengaturan > Anime Experience",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "personalization.background",
+      "domain": "PERSONALIZATION",
+      "operation": "UPDATE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "C",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "UI_ONLY",
+      "status": "ui_handoff",
+      "canonicalOwner": "Pengaturan > Latar/Background",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "personalization.identity",
+      "domain": "PERSONALIZATION",
+      "operation": "UPDATE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "C",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "UI_ONLY",
+      "status": "ui_handoff",
+      "canonicalOwner": "Pengaturan > Identitas & Tampilan",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "transaction.update",
+      "domain": "TRANSACTION",
+      "operation": "UPDATE",
+      "tool": "transaction.update",
+      "providerAlias": "transaction_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.updateTransactionCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "transaction.delete",
+      "domain": "TRANSACTION",
+      "operation": "DELETE",
+      "tool": "transaction.delete",
+      "providerAlias": "transaction_delete",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.deleteTransactionCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.update",
+      "domain": "TREASURY",
+      "operation": "UPDATE",
+      "tool": "treasury.update",
+      "providerAlias": "treasury_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.updateTreasuryCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.set_active",
+      "domain": "TREASURY",
+      "operation": "UPDATE",
+      "tool": "treasury.set_active",
+      "providerAlias": "treasury_set_active",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.setTreasuryActiveCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "category.update",
+      "domain": "CATEGORY",
+      "operation": "UPDATE",
+      "tool": "category.update",
+      "providerAlias": "category_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.updateCategoryCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "category.set_active",
+      "domain": "CATEGORY",
+      "operation": "UPDATE",
+      "tool": "category.set_active",
+      "providerAlias": "category_set_active",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.setCategoryActiveCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "category.delete",
+      "domain": "CATEGORY",
+      "operation": "DELETE",
+      "tool": "category.delete",
+      "providerAlias": "category_delete",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.deleteCategoryCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "recurring.update",
+      "domain": "RECURRING",
+      "operation": "UPDATE",
+      "tool": "recurring.update",
+      "providerAlias": "recurring_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.updateRecurringCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "recurring.delete",
+      "domain": "RECURRING",
+      "operation": "DELETE",
+      "tool": "recurring.delete",
+      "providerAlias": "recurring_delete",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMS_APP_BRIDGE.deleteRecurringCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.update",
+      "domain": "CALENDAR",
+      "operation": "UPDATE",
+      "tool": "calendar.update",
+      "providerAlias": "calendar_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar.updateEventCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "calendar.delete",
+      "domain": "CALENDAR",
+      "operation": "DELETE",
+      "tool": "calendar.delete",
+      "providerAlias": "calendar_delete",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "SANDBOX_WRITE",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusCalendar.deleteEventCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "focus.note.update",
+      "domain": "FOCUS",
+      "operation": "UPDATE",
+      "tool": "focus.note.update",
+      "providerAlias": "focus_note_update",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusBoard.updateNoteCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "focus.note.delete",
+      "domain": "FOCUS",
+      "operation": "DELETE",
+      "tool": "focus.note.delete",
+      "providerAlias": "focus_note_delete",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMSFocusBoard.deleteNoteCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "period.finalize",
+      "domain": "PERIOD",
+      "operation": "FINALIZE",
+      "tool": "period.finalize",
+      "providerAlias": "period_finalize",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMS_V13.finalizePeriodCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "period.reopen",
+      "domain": "PERIOD",
+      "operation": "REOPEN",
+      "tool": "period.reopen",
+      "providerAlias": "period_reopen",
+      "riskLevel": "D",
+      "confirmationPolicy": "strong_confirm",
+      "demoPolicy": "BLOCK",
+      "status": "active",
+      "canonicalOwner": "ACMS_V13.reopenPeriodCanonical",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "undo.last",
+      "domain": "SYSTEM",
+      "operation": "UPDATE",
+      "tool": "undo.last",
+      "providerAlias": "undo_last",
+      "riskLevel": "C",
+      "confirmationPolicy": "execute_if_complete",
+      "demoPolicy": "ALLOW_LOCAL",
+      "status": "active",
+      "canonicalOwner": "ACMSCompanionUndoJournal + typed canonical restore",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "treasury.delete",
+      "domain": "TREASURY",
+      "operation": "DELETE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "D",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "BLOCK",
+      "status": "registered_high_risk",
+      "canonicalOwner": "Pengaturan > Treasury",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "period.delete",
+      "domain": "PERIOD",
+      "operation": "DELETE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "D",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "BLOCK",
+      "status": "registered_high_risk",
+      "canonicalOwner": "Laporan > Hapus Periode",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    },
+    {
+      "id": "app.reset",
+      "domain": "SYSTEM",
+      "operation": "DELETE",
+      "tool": null,
+      "providerAlias": null,
+      "riskLevel": "D",
+      "confirmationPolicy": "high_risk_handoff",
+      "demoPolicy": "BLOCK",
+      "status": "registered_high_risk",
+      "canonicalOwner": "Pengaturan > Reset ACMS",
+      "remote_status": "device_bridge_required",
+      "reason": "Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled."
+    }
+  ]
+}

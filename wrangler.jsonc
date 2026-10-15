@@ -8,7 +8,10 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api/*",
+      "/mcp",
+      "/oauth/*",
+      "/.well-known/oauth-*"
     ]
   },
   "ai": {
@@ -36,6 +39,7 @@
     ]
   },
   "vars": {
+    "AV_CONNECTOR_ENABLED": "false",
     "ACMS_GEMINI_SERVICE_MODE": "unpaid",
     "ACMS_ACCESS_GATE_CUTOFF_ISO": "2026-08-24T14:55:00.000Z",
     "ACMS_WORKERS_AI_SHADOW_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast",
@@ -45,6 +49,10 @@
   },
   "durable_objects": {
     "bindings": [
+      {
+        "name": "AV_CONNECTOR_STORE",
+        "class_name": "ArborConnectorStore"
+      },
       {
         "name": "ACMS_BG_REMINDER",
         "class_name": "ACMSBackgroundReminderScheduler"
@@ -57,6 +65,10 @@
       "new_sqlite_classes": [
         "ACMSBackgroundReminderScheduler"
       ]
+    },
+    {
+      "tag": "arbor-ai-connector-001",
+      "new_sqlite_classes": ["ArborConnectorStore"]
     }
   ]
 }

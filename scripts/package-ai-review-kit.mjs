@@ -1,0 +1,17 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { registry, describe } from '../worker/connector/registry.js';
+const target = path.resolve('qa-local/ai-connector-review-kit');
+await fs.mkdir(target, { recursive: true });
+for (const name of ['README.md', 'AUDIT.md', 'RELEASE.md', 'RELEASE-NOTES.md', 'USER-GUIDE.md', 'SECURITY-REVIEW.md', 'UI-DELIVERY-GATE.md', 'PRIVACY-POLICY-DRAFT.md', 'TERMS-DRAFT.md', 'listing-draft.json', 'capability-inventory.json']) await fs.copyFile(path.join('docs/ai-connector', name), path.join(target, name));
+await fs.copyFile('public/assets/logos/arbor-vitae-app-512.png', path.join(target, 'icon.png'));
+await fs.writeFile(path.join(target, 'tools.json'), JSON.stringify([...registry.values()].map(describe), null, 2) + '\n');
+await fs.writeFile(path.join(target, 'STATUS.txt'), 'Engineering review candidate. Not an official platform package, submitted app, adopted legal policy, or public release. No credentials or real user data are included.\n');
+const archive = target + '.tar.gz';
+execFileSync('tar', ['-czf', archive, '-C', path.dirname(target), path.basename(target)]);
+const digest = createHash('sha256').update(await fs.readFile(archive)).digest('hex');
+await fs.writeFile(archive + '.sha256', `${digest}  ${path.basename(archive)}\n`);
+console.log(`Prepared local engineering review kit: ${archive}`);
+console.log(`SHA-256: ${digest}`);
