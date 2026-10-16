@@ -1,5 +1,7 @@
 # ChatGPT Directory submission readiness
 
+0.4 update: production version 4127d7ab-a04b-4b16-9eb1-6263a8d6c887 is verified active with 67 descriptors. Persistent delegation/server Finance/source-reading disclosures have been updated. The private connection, real-account review flows, legal adoption, publisher verification and compliant public distribution contract are still unverified/incomplete. This update does not constitute submission or publication. See DEPLOYMENT-0.4-2026-10-16.md.
+
 Publication is possible through the official remote-MCP submission route. A deployment or private connection does not publish an app. The owner has authorized preparation and submission; no repeated deployment permission is required. This note records missing prerequisites, not an approval request or a completed submission.
 
 Official sources fetched over verified HTTPS on 16 October 2026:

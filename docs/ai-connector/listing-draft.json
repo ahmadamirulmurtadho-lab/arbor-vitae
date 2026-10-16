@@ -1,7 +1,7 @@
 {
   "name": "Arbor Vitae AI Connector",
   "status": "production_engineering_candidate_not_submitted",
-  "description": "Connect supported account and Learning capabilities. Current administrators can prepare native confirmed curation/account changes. Finance requires explicit device pairing and per-operation human review; only separately approved bounded query summaries are shared.",
+  "description": "Connect supported account/Learning sources and opt-in server Finance with persistent user grants. Current administrators may separately delegate covered native operations, subject to live roles and revision checks. Finance migration retains old vault data; source/OCR coverage is explicit. Legacy device/confirmation mode remains compatible.",
   "publisher": "Ahmad Amirul Murtadho",
   "publisher_type": "individual_independent_developer",
   "publisher_verification_status": "owner_supplied_not_platform_verified",
@@ -14,7 +14,7 @@
   "primary_language": "id-ID",
   "additional_documentation_language": "en",
   "short_description": "Akses akun Arbor Vitae",
-  "description_id": "Hubungkan akun Arbor Vitae untuk membaca status akses, katalog Learning, dan favorit pribadi sesuai izin akun. Fungsi administrator memerlukan izin backend dan konfirmasi manusia di Arbor Vitae.",
+  "description_id": "Hubungkan akun, baca sumber Learning yang diizinkan, dan gunakan Finance server setelah migrasi serta grant persisten disetujui. Delegasi admin dipilih terpisah dengan pemeriksaan hak akun pada setiap operasi. Hasil OCR dan keterbatasan sumber dijelaskan.",
   "commerce_declaration": {
     "payment_model": "external_payment",
     "access_model": "mixed_free_and_premium",
@@ -31,8 +31,8 @@
     "privacy": "public/ai-connector-privacy.html",
     "terms": "public/ai-connector-terms.html"
   },
-  "website_url": null,
-  "support_url": null,
+  "website_url": "https://mahasiswa.arborvitae.workers.dev/ai-connector-info",
+  "support_url": "https://mahasiswa.arborvitae.workers.dev/ai-connector-support",
   "mcp_endpoint": "https://mahasiswa.arborvitae.workers.dev/mcp",
   "oauth_issuer": "https://mahasiswa.arborvitae.workers.dev",
   "privacy_policy_url": null,
@@ -62,12 +62,13 @@
     "official_portal": "https://platform.openai.com/plugins",
     "official_submission_guide": "https://developers.openai.com/plugins/deploy/submission",
     "oauth_discovery": "HTTP 200; exact production issuer and MCP resource verified",
-    "public_information_pages": "HTTPS 200; draft notices and outdated device-bridge disclosures remain",
+    "public_information_pages": "HTTPS 200; disclosures updated for explicit persistent grants, server Finance and content processing. Legal documents remain unadopted drafts.",
     "authenticated_portal_access": "not available to this chat",
     "legal_policies": "drafts, not adopted; device-bridge and optional summary disclosures require correction",
     "reviewer_account_and_video": "not supplied or verified",
     "public_tool_profile": "commerce-policy adjustments required; existing private/native capabilities remain unchanged",
-    "submission": "not performed; platform verification, account testing, complete package validation and mandatory materials remain"
+    "submission": "not performed; platform verification, account testing, complete package validation and mandatory materials remain",
+    "implementation_evidence": "DEPLOYMENT-0.4-2026-10-16.md; 67 descriptors; real-account/ChatGPT and hosted OCR accuracy remain unverified."
   },
   "limitations": [
     "Finance is partial: explicitly paired unlocked device, per-operation review, local results and optional separate bounded query-summary sharing; no vault-key or whole-ledger sync",
