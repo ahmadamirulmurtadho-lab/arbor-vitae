@@ -1,6 +1,10 @@
 # Arbor Vitae AI Connector
 
-Implementation candidate on `feat/arbor-ai-connector`. This is not a public release. No hosted MCP endpoint has been deployed or verified for this change.
+Implementation candidate on `feat/arbor-ai-connector`. The isolated staging Worker is deployed, with the connector disabled pending real-account security checks. The current chat's network is enforced, hosted public pages/configuration and browser rendering have passed, and missing staging source changes have been recovered. This is not a public release or a verified working ChatGPT connection. See [STAGING-DEPLOYMENT-2026-10-16.md](STAGING-DEPLOYMENT-2026-10-16.md) and [HOSTED-VALIDATION-2026-10-16.json](HOSTED-VALIDATION-2026-10-16.json) for the latest evidence and account prerequisites.
+
+The owner-supplied application origin is `https://mahasiswa.arborvitae.workers.dev`; its root and `/api/version` responded with HTTP 200 on 2026-10-16. The target `/mcp` and OAuth metadata paths responded with HTTP 404, so the connector is not available there. Authenticated Cloudflare reads identify the live Worker as `mahasiswa`, in the supplied account with workers.dev subdomain `arborvitae`. The repository's default Worker name differs; do not use the default deployment command for production. The owner subsequently supplied plan evidence and authorized using existing services without treating future usage costs as a blocker; staging resources were provisioned separately. No package or payment method was upgraded.
+
+See [CHATGPT-CONFIG.md](CHATGPT-CONFIG.md) for the connection contract and release prerequisites, and [CLOUDFLARE-VALIDATION-2026-10-16.md](CLOUDFLARE-VALIDATION-2026-10-16.md) for the latest authenticated Cloudflare evidence and repeated local checks. [VALIDATION-2026-10-16.md](VALIDATION-2026-10-16.md) preserves the earlier session's evidence.
 
 ## What is implemented
 

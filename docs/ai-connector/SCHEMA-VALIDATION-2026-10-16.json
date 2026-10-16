@@ -1,0 +1,93 @@
+{
+  "checked_at": "2026-10-16T05:31:39.938Z",
+  "source": "Official agent-plugins.org 1.0.0 schemas fetched over verified HTTPS",
+  "portal_validation": "not run",
+  "results": [
+    {
+      "file": "plugin-draft.json",
+      "schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+      "valid": true,
+      "errors": null
+    },
+    {
+      "file": "mcp-draft.json",
+      "schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+      "valid": false,
+      "errors": [
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/$defs/stdioServer/required",
+          "keyword": "required",
+          "params": {
+            "missingProperty": "command"
+          },
+          "message": "must have required property 'command'"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/$defs/stdioServer/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "url"
+          },
+          "message": "must NOT have additional properties"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/$defs/stdioServer/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "extensions"
+          },
+          "message": "must NOT have additional properties"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae/type",
+          "schemaPath": "#/$defs/stdioServer/properties/type/const",
+          "keyword": "const",
+          "params": {
+            "allowedValue": "stdio"
+          },
+          "message": "must be equal to constant"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "extensions"
+          },
+          "message": "must NOT have additional properties"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/additionalProperties",
+          "keyword": "additionalProperties",
+          "params": {
+            "additionalProperty": "extensions"
+          },
+          "message": "must NOT have additional properties"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae/type",
+          "schemaPath": "#/properties/type/const",
+          "keyword": "const",
+          "params": {
+            "allowedValue": "sse"
+          },
+          "message": "must be equal to constant"
+        },
+        {
+          "instancePath": "/mcpServers/arbor-vitae",
+          "schemaPath": "#/oneOf",
+          "keyword": "oneOf",
+          "params": {
+            "passingSchemas": null
+          },
+          "message": "must match exactly one schema in oneOf"
+        }
+      ]
+    }
+  ],
+  "limitation": "The OpenAI-documented per-server extensions.com.openai.auth fields are rejected by the portable MCP 1.0.0 base schema. Keep explicit OAuth configuration; do not remove auth or claim successful portal validation. Resolve with the official OpenAI package/portal validator before submission."
+}

@@ -5,7 +5,7 @@ const cookieName = env => env.AV_CONNECTOR_DEV === 'true' ? 'av_oauth' : '__Secu
 function cookie(request, env) { return (request.headers.get('Cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(cookieName(env) + '='))?.split('=')[1] || ''; }
 export function metadata(env) {
   const base = origin(env);
-  return { issuer: base, authorization_endpoint: base + '/oauth/authorize', token_endpoint: base + '/oauth/token', registration_endpoint: base + '/oauth/register', revocation_endpoint: base + '/oauth/revoke', response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'], code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: Object.keys(SCOPES) };
+  return { issuer: base, authorization_response_iss_parameter_supported: true, authorization_endpoint: base + '/oauth/authorize', token_endpoint: base + '/oauth/token', registration_endpoint: base + '/oauth/register', revocation_endpoint: base + '/oauth/revoke', response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'], code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'], revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: Object.keys(SCOPES) };
 }
 export async function oauth(request, env, authenticate) {
   const url = new URL(request.url), path = url.pathname, base = origin(env);
@@ -50,8 +50,9 @@ export async function oauth(request, env, authenticate) {
     const result = await store(env, '/approve', { id: b.id, csrf: await hash(cookie(request, env)), deny: !b.approved, user: auth?.user, upstream, user_expires: b.approved ? upstreamExpiry(upstream) : 0 });
     const redirect = new URL(result.redirect_uri);
     redirect.searchParams.set('state', result.state);
+    redirect.searchParams.set('iss', base);
     if (result.error) redirect.searchParams.set('error', result.error);
-    else { redirect.searchParams.set('code', result.code); redirect.searchParams.set('iss', base); }
+    else redirect.searchParams.set('code', result.code);
     return json({ redirect: redirect.href }, 200, { 'Set-Cookie': `${cookieName(env)}=; HttpOnly; SameSite=Lax; Path=/oauth; Max-Age=0${env.AV_CONNECTOR_DEV === 'true' ? '' : '; Secure'}` });
   }
   if (path === '/oauth/token' || path === '/oauth/revoke') {

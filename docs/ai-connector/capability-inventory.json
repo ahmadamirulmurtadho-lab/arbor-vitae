@@ -1,6 +1,6 @@
 {
   "schema": "arbor.ai-capability-audit.v1",
-  "generated_at": "2026-10-16T01:09:24.540Z",
+  "generated_at": "2026-10-16T05:34:33.213Z",
   "routes": [
     {
       "path": "/api/access/register",
@@ -936,7 +936,8 @@
         },
         "additionalProperties": false
       },
-      "mutation": true
+      "mutation": true,
+      "destructive": true
     },
     {
       "name": "arbor_list_shared_music",

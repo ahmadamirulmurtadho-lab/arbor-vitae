@@ -20,15 +20,61 @@ function setup() {
   return { ...f, handler, mcp, calls };
 }
 
-test('OAuth discovery exposes resource, PKCE, endpoints and safe DCR', async () => {
-  const { handler } = setup();
+test('OAuth discovery exposes resource, PKCE, endpoints, tool auth metadata and safe DCR', async () => {
+  const { handler, mcp } = setup();
   const metadata = await (await handler(new Request('https://arbor.test/.well-known/oauth-authorization-server'))).json();
   assert.deepEqual(metadata.code_challenge_methods_supported, ['S256']);
+  assert.equal(metadata.authorization_response_iss_parameter_supported, true);
   const resource = await (await handler(new Request('https://arbor.test/.well-known/oauth-protected-resource/mcp'))).json();
   assert.equal(resource.resource, 'https://arbor.test/mcp');
+  const g = await grant(handler, USER_A, 'arbor:read learning:read learning:write');
+  const listed = await mcp(g.tokens, 'tools/list');
+  assert.equal(listed.response.status, 200);
+  const runtime = listed.body.result.tools.find(tool => tool.name === 'arbor_get_runtime');
+  assert.deepEqual(runtime.securitySchemes, [{ type: 'oauth2', scopes: ['arbor:read'] }]);
+  assert.deepEqual(runtime._meta.securitySchemes, runtime.securitySchemes);
+  assert.equal(runtime.annotations.readOnlyHint, true);
+  assert.equal(runtime.annotations.destructiveHint, false);
+  const favorite = listed.body.result.tools.find(tool => tool.name === 'arbor_set_thalamus_favorite');
+  assert.deepEqual(favorite.annotations, { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false });
   for (const uri of ['http://client.test/cb', 'https://user:pass@client.test/cb', 'https://client.test/cb#fragment']) {
     const r = await handler(new Request('https://arbor.test/oauth/register', { method: 'POST', body: JSON.stringify({ redirect_uris: [uri] }) }));
     assert.equal(r.status, 400);
+  }
+});
+
+test('Authorization success and denial bind the advertised issuer and original state', async () => {
+  const { handler } = setup(), g = await grant(handler);
+  for (const approved of [true, false]) {
+    const authorization = await handler(new Request('https://arbor.test/oauth/authorize?' + g.query));
+    assert.equal(authorization.status, 303);
+    const id = new URL(authorization.headers.get('Location'), 'https://arbor.test').searchParams.get('pending');
+    const response = await handler(new Request('https://arbor.test/oauth/approve', {
+      method: 'POST',
+      headers: { Origin: 'https://arbor.test', 'Content-Type': 'application/json', Cookie: authorization.headers.get('Set-Cookie').split(';')[0], ...(approved ? { Authorization: 'Bearer ' + jwt(USER_A) } : {}) },
+      body: JSON.stringify({ id, approved })
+    }));
+    assert.equal(response.status, 200);
+    const redirect = new URL((await response.json()).redirect);
+    assert.equal(redirect.origin + redirect.pathname, g.client.redirect_uris[0]);
+    assert.equal(redirect.searchParams.get('iss'), 'https://arbor.test');
+    assert.equal(redirect.searchParams.get('state'), g.query.get('state'));
+    assert.equal(redirect.searchParams.get('error'), approved ? null : 'access_denied');
+    if (approved) assert.match(redirect.searchParams.get('code'), /^[A-Za-z0-9_-]{43}$/);
+    else assert.equal(redirect.searchParams.has('code'), false);
+  }
+});
+
+test('Authorization rejects inherited object properties as scopes before creating consent', async () => {
+  const { handler, db } = setup(), g = await grant(handler);
+  for (const scope of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'arbor:read constructor']) {
+    const query = new URLSearchParams(g.query);
+    query.set('scope', scope);
+    const response = await handler(new Request('https://arbor.test/oauth/authorize?' + query));
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, 'invalid_scope');
+    assert.equal(response.headers.get('Location'), null);
+    assert.equal([...db.items.keys()].some(key => key.startsWith('pending:')), false);
   }
 });
 
@@ -218,7 +264,7 @@ test('Application errors and malformed output become safe tool errors without le
 
 test('Registry cannot activate undeclared scopes or arbitrary URL/path adapters', () => {
   const template = moduleDefinitions[0].tools[0];
-  for (const patch of [{ scope: 'arbor:root' }, { path: 'https://evil.test' }, { path: '/api/../oauth/approve' }]) {
+  for (const patch of [{ scope: 'arbor:root' }, { scope: 'constructor' }, { scope: 'toString' }, { scope: '__proto__' }, { scope: ['arbor:read'] }, { path: 'https://evil.test' }, { path: '/api/../oauth/approve' }]) {
     assert.throws(() => buildRegistry([{ id: template.module, tools: [{ ...template, ...patch }] }]), /invalid_registry/);
   }
 });

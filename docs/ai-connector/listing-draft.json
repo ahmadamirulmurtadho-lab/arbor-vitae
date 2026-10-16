@@ -2,8 +2,35 @@
   "name": "Arbor Vitae AI Connector",
   "status": "local_candidate_not_submitted",
   "description": "Connect an Arbor Vitae account for supported Learning, favorites and account information. Authorized administrators can review payments and prepare supported account/payment changes for explicit human confirmation in Arbor Vitae.",
-  "publisher": null,
-  "support_contact": null,
+  "publisher": "Ahmad Amirul Murtadho",
+  "publisher_type": "individual_independent_developer",
+  "publisher_verification_status": "owner_supplied_not_platform_verified",
+  "brand": "Arbor Vitae",
+  "publisher_country": "ID",
+  "support_contact": "arborvitae.library@gmail.com",
+  "distribution_countries": ["ID"],
+  "primary_language": "id-ID",
+  "additional_documentation_language": "en",
+  "short_description": "Akses akun Arbor Vitae",
+  "description_id": "Hubungkan akun Arbor Vitae untuk membaca status akses, katalog Learning, dan favorit pribadi sesuai izin akun. Fungsi administrator memerlukan izin backend dan konfirmasi manusia di Arbor Vitae.",
+  "commerce_declaration": {
+    "payment_model": "external_payment",
+    "access_model": "mixed_free_and_premium",
+    "payment_location": "Arbor Vitae, outside ChatGPT",
+    "owner_described_flow": "Account registration, QR/bank transfer, payment-proof upload and internal verification.",
+    "direct_chatgpt_transactions": false,
+    "public_submission_eligibility": "blocked_pending_digital_services_policy_review",
+    "policy_reference": "https://developers.openai.com/plugins/plugin-guidelines",
+    "review_note": "Existing paid-account access is permitted; digital-service sales, freemium upsells and subscription checkout flows are not. The existing payment-instruction and subscription-administration tools require a compliant distribution contract or explicit platform clarification before submission. External payment alone does not establish eligibility."
+  },
+  "public_page_sources": {
+    "website": "public/ai-connector-info.html",
+    "support": "public/ai-connector-support.html",
+    "privacy": "public/ai-connector-privacy.html",
+    "terms": "public/ai-connector-terms.html"
+  },
+  "website_url": null,
+  "support_url": null,
   "mcp_endpoint": null,
   "oauth_issuer": null,
   "privacy_policy_url": null,
@@ -14,5 +41,5 @@
   "platform_review_status": "not_submitted",
   "publicly_available": false,
   "limitations": ["No device bridge or access to local-only IndexedDB records", "NeuroScribe editor is not implemented in the base application", "Only documented admin actions; explicit native unlock and human confirmation required", "No bank transfer, generic user-data deletion, maintenance-unlock or provider-credential tools", "Reconnect when the original Supabase access session expires", "Real-account staging and ChatGPT-hosted testing outstanding"],
-  "required_verified_inputs": ["Publisher identity and verified submission account", "Approved legal URLs and support contact", "Actual deployed HTTPS MCP and OAuth URLs", "Securely provisioned reviewer accounts", "Platform review and approval"]
+  "required_verified_inputs": ["Platform verification of the supplied individual publisher and authorized submission account", "Adopted and deployed legal documents plus verified website/support URLs", "Actual deployed HTTPS MCP and OAuth URLs", "Securely provisioned reviewer accounts", "Compliant public payment-tool distribution contract or official platform clarification", "Demo recording URL", "Platform review and approval"]
 }

@@ -51,7 +51,7 @@ export function sameOrigin(request, env, required = false) {
 export function scopes(value) {
   if (typeof value !== 'string' || value.length > 256) throw problem('invalid_scope');
   const result = [...new Set(value.split(' ').filter(Boolean))];
-  if (!result.length || result.some(item => !SCOPES[item])) throw problem('invalid_scope');
+  if (!result.length || result.some(item => !Object.hasOwn(SCOPES, item))) throw problem('invalid_scope');
   return result;
 }
 export function redirectUri(value, env) {

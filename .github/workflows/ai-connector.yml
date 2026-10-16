@@ -25,3 +25,4 @@ jobs:
       - run: npm run audit:connector
       - run: npm run dry-run
       - run: npm run dry-run -- --config wrangler.connector.jsonc
+      - run: npm run dry-run -- --config wrangler.connector.bundle.jsonc

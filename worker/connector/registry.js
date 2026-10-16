@@ -55,7 +55,7 @@ export const moduleDefinitions = [
         name: 'arbor_set_thalamus_favorite', module: 'learning', path: '/api/learning/thalamus/favorites', method: 'POST', scope: 'learning:write',
         description: 'Add or remove one Thalamus favorite for your own account. Reversible. Use a unique request_id for each intended change and reuse it only for retries.',
         inputSchema: object({ id: { type: 'string', pattern: '^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$' }, favorite: { type: 'boolean' }, request_id: { type: 'string', pattern: '^[A-Za-z0-9_-]{16,80}$' } }, ['id', 'favorite', 'request_id']),
-        outputSchema: outputFor('/api/learning/thalamus/favorites'), mutation: true
+        outputSchema: outputFor('/api/learning/thalamus/favorites'), mutation: true, destructive: true
       }
     ]
   },
@@ -77,7 +77,7 @@ export function buildRegistry(modules) {
   const map = new Map();
   for (const module of modules) {
     for (const tool of module.tools) {
-      if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || !SCOPES[tool.scope] || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
+      if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || typeof tool.scope !== 'string' || !Object.hasOwn(SCOPES, tool.scope) || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
       const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
       if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
       map.set(tool.name, Object.freeze({ ...tool, inputValidator, outputValidator }));
@@ -88,7 +88,8 @@ export function buildRegistry(modules) {
 export const registry = buildRegistry(moduleDefinitions);
 export const permits = (tool, session, actor) => session.scopes.includes(tool.scope) && (!tool.permission || (actor?.authorized && (actor.is_founder || actor.permissions?.includes(tool.permission))));
 export function describe(tool) {
-  return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.confirmation ? approvalSchema : tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']),
-    annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.confirmation), idempotentHint: true, openWorldHint: false },
-    _meta: { securitySchemes: [{ type: 'oauth2', scopes: [tool.scope] }] } };
+  const securitySchemes = [{ type: 'oauth2', scopes: [tool.scope] }];
+  return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.confirmation ? approvalSchema : tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']), securitySchemes,
+    annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.confirmation || tool.destructive), idempotentHint: true, openWorldHint: false },
+    _meta: { securitySchemes } };
 }

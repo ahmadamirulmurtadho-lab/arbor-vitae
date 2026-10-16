@@ -1,0 +1,233 @@
+{
+  "checked_at": "2026-10-16T05:26:12.726491+00:00",
+  "read_only": true,
+  "workers": {
+    "arbor-vitae-ai-connector-staging": {
+      "name": "arbor-vitae-ai-connector-staging",
+      "deployment": {
+        "id": "0b949935-4d9c-4afc-ade0-4c7a6e98d542",
+        "created_on": "2026-10-16T04:57:10.586537Z",
+        "versions": [
+          {
+            "version_id": "f57badcb-4c9f-4d6c-aae7-89b6f705b495",
+            "percentage": 100
+          }
+        ]
+      },
+      "r2_buckets": [
+        "arbor-connector-staging-assets",
+        "arbor-connector-staging-chat",
+        "arbor-connector-staging-system"
+      ],
+      "durable_objects": [
+        {
+          "name": "ACMS_BG_REMINDER",
+          "class_name": "ACMSBackgroundReminderScheduler",
+          "namespace_id": "aceafd530d314058b6f4dc3931ef3b25"
+        },
+        {
+          "name": "AV_CONNECTOR_STORE",
+          "class_name": "ArborConnectorStore",
+          "namespace_id": "5ce0b5501a3446468803cce0414f6e51"
+        }
+      ],
+      "secret_names": [
+        "ACMS_NEON_DATA_API_URL",
+        "ACMS_NEON_PROJECT_ID",
+        "ACMS_SUPABASE_PUBLISHABLE_KEY",
+        "ACMS_SUPABASE_URL",
+        "AV_CONNECTOR_SESSION_KEY"
+      ],
+      "connector_flags": {
+        "AV_CONNECTOR_ENABLED": "false",
+        "AV_CONNECTOR_ORIGIN": "https://arbor-vitae-ai-connector-staging.arborvitae.workers.dev",
+        "AV_CONNECTOR_SERVE_CONFIG": "true"
+      }
+    },
+    "mahasiswa": {
+      "name": "mahasiswa",
+      "deployment": {
+        "id": "9e643111-7825-4068-9e14-4828569976c8",
+        "created_on": "2026-10-11T11:36:00.348663Z",
+        "versions": [
+          {
+            "version_id": "aaafb292-77f6-4339-a39d-9a9d3f809dde",
+            "percentage": 100
+          }
+        ]
+      },
+      "r2_buckets": [
+        "acms-ami-conversation-vault",
+        "acms-system-provider-vault",
+        "acms-user-assets-production"
+      ],
+      "durable_objects": [
+        {
+          "name": "ACMS_BG_REMINDER",
+          "class_name": "ACMSBackgroundReminderScheduler",
+          "namespace_id": "a7f78b0ce37242b4b77cd9c9236873ac"
+        }
+      ],
+      "secret_names": [
+        "ACMS_FOUNDER_USER_ID",
+        "ACMS_NEON_RECOVERY_DATABASE_URL",
+        "ACMS_SUPABASE_PUBLISHABLE_KEY",
+        "ACMS_SUPABASE_SECRET_KEY",
+        "ACMS_SUPABASE_URL",
+        "ACMS_VAPID_PRIVATE_KEY",
+        "ACMS_VAPID_PUBLIC_KEY",
+        "ACMS_VAPID_SUBJECT",
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY",
+        "NCBI_API_KEY",
+        "NCBI_TOOL_EMAIL",
+        "NCBI_TOOL_NAME",
+        "OPENFDA_API_KEY"
+      ],
+      "connector_flags": {}
+    }
+  },
+  "resource_binding_isolation": "passed; resource identities only, not user-data isolation",
+  "public_config": {
+    "status": 200,
+    "auth_origin": "https://kppqamvpaceqggamvfbt.supabase.co",
+    "data_api": "https://ep-late-silence-azd8vt48.apirest.c-3.ap-southeast-1.aws.neon.tech/neondb/rest/v1",
+    "publishable_key_present": true
+  },
+  "auth_settings": {
+    "status": 200,
+    "email_signup_enabled": true,
+    "disable_signup": false,
+    "email_autoconfirm": false
+  },
+  "auth_jwks": {
+    "status": 200,
+    "public_key_count": 1
+  },
+  "auth_admin_with_publishable_key": {
+    "status": 401,
+    "access_denied": true
+  },
+  "anonymous_data_api": {
+    "status": 400,
+    "access_denied": true,
+    "rls_with_real_users": "not tested"
+  },
+  "public_pages_and_assets": [
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "fff0e30b47226a5ca7e8f4ccf0bfc1647a9e76bfa585a4b592297366264c1e7c",
+      "matches_local_source": null
+    },
+    {
+      "path": "/ai-connector.html",
+      "status": 200,
+      "sha256": "161547216e49d0d898923d343ee0d08ec79301b0b9c6d1e1572aa2825d7e12a2",
+      "matches_local_source": true
+    },
+    {
+      "path": "/ai-connector-info.html",
+      "status": 200,
+      "sha256": "32b8ddb7baa4f7fddf0ff44fc4c75a7737279e55ed6029954a3b4b95f30e356a",
+      "matches_local_source": true
+    },
+    {
+      "path": "/ai-connector-support.html",
+      "status": 200,
+      "sha256": "2736e53ea8a567d40786be05afcae9204e66dc11b66203e47fecfc53ef2eab50",
+      "matches_local_source": true
+    },
+    {
+      "path": "/ai-connector-privacy.html",
+      "status": 200,
+      "sha256": "78adf67c6280021fa6d4aaa1a00739ef01a556f4613e27351fe1dc5f0da86d60",
+      "matches_local_source": true
+    },
+    {
+      "path": "/ai-connector-terms.html",
+      "status": 200,
+      "sha256": "9ea673f5973910a5f7123a25942d884514ef8b69570582f04f6761b6ae192524",
+      "matches_local_source": true
+    },
+    {
+      "path": "/assets/ai-connector.css",
+      "status": 200,
+      "sha256": "f2dab9d066b45a11a9986f019c46c257fca4cffb9fa9a4280969eeefe90df2d2",
+      "matches_local_source": true
+    },
+    {
+      "path": "/assets/ai-connector-documents.css",
+      "status": 200,
+      "sha256": "c7448ae6966b0e6fb1c70a8ce49713ce3e30d73d3d59570e3681202f4a9cf1e8",
+      "matches_local_source": true
+    },
+    {
+      "path": "/assets/ai-connector.js",
+      "status": 200,
+      "sha256": "7373b470884b0551020b07b9be08443fd2cb113f4b603e8becedc548b0409b36",
+      "matches_local_source": true
+    }
+  ],
+  "connector_paths": [
+    {
+      "path": "/mcp",
+      "status": 503,
+      "error": "connector_not_enabled"
+    },
+    {
+      "path": "/.well-known/oauth-authorization-server",
+      "status": 503,
+      "error": "connector_not_enabled"
+    },
+    {
+      "path": "/.well-known/oauth-protected-resource/mcp",
+      "status": 503,
+      "error": "connector_not_enabled"
+    }
+  ],
+  "production_mcp": {
+    "status": 404
+  },
+  "hosted_oauth_multi_account": "not run; real staging accounts and authenticated sessions unavailable",
+  "chatgpt_connection": "not run",
+  "result": "passed read-only preflight; connector remains disabled",
+  "local_validation": {
+    "core": {
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fixture_browser": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "bundle_dry_run": "passed"
+  },
+  "hosted_public_browser": {
+    "passed": 1,
+    "failed": 0,
+    "document_views": 24,
+    "widths": [
+      320,
+      900,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "tls_verification": true,
+    "proxy_preserved": true,
+    "account_login_or_oauth_grants": false,
+    "runner": "bash scripts/run-ai-connector-hosted-browser.sh"
+  },
+  "source_recovery": {
+    "recorded_file_changes": 60,
+    "recovered_files": 31,
+    "worker_modules_matching_deployed_source_map": 51,
+    "staging_source_sha256": "348052fd50d9df84901ef9e748e42a75a0c1cddb86ef24a232904d0f6d183a63",
+    "original_local_backup": "qa-local/preserved-before-recovery-20261016T051957Z.tar.gz"
+  }
+}

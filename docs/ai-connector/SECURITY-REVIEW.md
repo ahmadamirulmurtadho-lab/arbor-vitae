@@ -2,7 +2,13 @@
 
 This is engineering validation, not an independent penetration-test or compliance certification.
 
+Current continuation: 37 core and two fixture browser tests passed again after recovering the missing cross-chat source changes; 51 Worker modules match the deployed source map. The scope fix remains on disabled staging version `f57badcb-4c9f-4d6c-aae7-89b6f705b495`. Read-only hosted checks verified resource-binding separation, frontend/backend Auth configuration, disabled routes and anonymous Data API denial. A verified-TLS hosted browser test passed for 24 public document views, keyboard navigation and both themes. These are not hosted account/OAuth or RLS isolation tests. Real staging accounts and Auth Admin access remain unavailable. See STAGING-DEPLOYMENT-2026-10-16.md and HOSTED-VALIDATION-2026-10-16.json.
+
+The earlier session verified RLS/SELECT-only grants on three new catalog tables through database metadata. That SQL inspection was not repeated here, and the rejected full schema installer remains unexecuted. No production user-data test or schema mutation occurred.
+
 ## Executed evidence
+
+Earlier continuation: 33 core tests and two browser tests passed, including issuer-response metadata and denial/success issuer binding. Per-tool OAuth schemes appear at the standard and compatibility locations. Both Wrangler dry-runs passed. Authenticated Cloudflare reads identified the live Worker, bindings and rollback candidate; staging had not yet been created at that point. See [CLOUDFLARE-VALIDATION-2026-10-16.md](CLOUDFLARE-VALIDATION-2026-10-16.md) and [VALIDATION-2026-10-16.md](VALIDATION-2026-10-16.md) for historical evidence. The counts below record the earlier candidate run.
 
 - Connector suite: 34 tests across security, official MCP SDK HTTP interoperability, the 18 original native adapters, 10 added admin adapters, staging public-config isolation, real workerd SQLite Durable Object behavior, and Chromium consent/admin-confirmation UI.
 - Node 24 core: 32 tests passed; Chromium: two tests passed. Node 22 admin/native/workerd subset: 10 tests passed. Hosted CI is not claimed as executed for this update.

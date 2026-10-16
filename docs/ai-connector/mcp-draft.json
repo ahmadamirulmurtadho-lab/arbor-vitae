@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "arbor-vitae": {
+      "type": "streamable-http",
+      "url": "https://mahasiswa.arborvitae.workers.dev/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": { "mode": "dcr" },
+            "baseScopes": ["arbor:read"],
+            "defaultScopes": ["learning:read"]
+          }
+        }
+      }
+    }
+  }
+}

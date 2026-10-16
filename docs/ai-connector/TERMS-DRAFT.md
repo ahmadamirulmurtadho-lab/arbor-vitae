@@ -1,9 +1,11 @@
 # Terms draft for publisher review
 
-This document is a draft and does not establish the publisher, jurisdiction or an effective agreement.
+This document is a draft, without an effective date or an adopted agreement. The owner identifies Ahmad Amirul Murtadho as an individual independent publisher, Arbor Vitae as the brand, Indonesia as the initial distribution country, and arborvitae.library@gmail.com as the support contact. This does not establish a verified legal entity or completed platform identity verification. The matching Indonesian page source is `public/ai-connector-terms.html`.
 
 The connector provides delegated access to supported Arbor Vitae functions under the user's existing account permissions. It does not grant access to another user's records, elevate roles, confer document ownership or bypass subscription/learning access requirements. Users remain responsible for reviewing requested scopes and the account shown on the consent screen.
 
 AI clients may misunderstand requests or generate inaccurate explanations. Application records and verified tool outcomes determine whether an operation succeeded. This candidate supports personal favorites, selected reads and documented admin changes that require explicit in-app human confirmation and the native maintenance unlock. Bank transfers, generic deletion, device-only operations and model-driven maintenance unlocks are unavailable.
+
+The owner describes external payment in Arbor Vitae for application entitlements, with free and premium features. No bank transaction or checkout is implemented through ChatGPT. Public plugin distribution must follow the current platform restriction on digital-service sales, subscription initiation, checkout links and upsells. Existing paid-account access is distinct from selling a subscription through a plugin. Payment instructions and subscription-administration tools require policy resolution before public submission; these draft terms do not establish approval for that behavior.
 
 Users may revoke a connection from the deployed connection-management page. Access also expires with the underlying account session. Availability, support arrangements, suspension/termination terms, statutory consumer rights, disputes, service responsibilities and any liability provisions require publisher/legal review before adoption. Do not represent this draft as accepted terms or a platform attestation.

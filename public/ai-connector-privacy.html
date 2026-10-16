@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Draf Privasi Konektor | Arbor Vitae</title>
+<link rel="stylesheet" href="/assets/ai-connector.css">
+<link rel="stylesheet" href="/assets/ai-connector-documents.css">
+</head>
+<body>
+<main class="connector-document">
+<header><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt=""><h1>Draf kebijakan privasi</h1></header>
+<p><strong>Belum berlaku sebagai kebijakan final.</strong> Dokumen ini menjelaskan implementasi kandidat Arbor Vitae AI Connector untuk ditinjau pemilik sebelum penerbitan.</p>
+<p>Publisher individual: Ahmad Amirul Murtadho. Brand: Arbor Vitae. Distribusi awal ditujukan untuk Indonesia. Kontak dukungan dan pertanyaan privasi tersedia pada halaman dukungan.</p>
+<section aria-labelledby="data-title">
+<h2 id="data-title">Data dan tujuan pemrosesan</h2>
+<p>Konektor memverifikasi identitas akun melalui Supabase, menyimpan sesi akses asal dalam bentuk terenkripsi, dan menerbitkan token konektor terpisah. Token digunakan untuk membatasi akses sesuai akun, izin koneksi, dan masa berlaku sesi.</p>
+<p>Hasil tool dapat mencakup status akun, katalog yang diizinkan, favorit, serta ringkasan langganan, referral, atau reward. Metadata administratif hanya boleh dikembalikan kepada administrator yang berwenang. Hasil yang Anda izinkan dikirim ke klien AI pilihan Anda.</p>
+<p>Alamat IP digunakan untuk pembatasan penyalahgunaan. Catatan keamanan memakai waktu kejadian, identitas akun yang di-hash, nama tindakan, dan hasil operasi untuk audit serta pemeriksaan akses. Catatan audit konektor tidak menyimpan isi prompt atau kredensial penyedia.</p>
+</section>
+<section aria-labelledby="local-title">
+<h2 id="local-title">Data perangkat dan operasi sensitif</h2>
+<p>Implementasi ini tidak memiliki jembatan perangkat. Catatan yang hanya ada di IndexedDB tidak dipindahkan oleh konektor. Konektor tidak menerima persetujuan Learning atau persetujuan hukum atas nama pengguna.</p>
+<p>Perubahan administratif memerlukan izin backend, unlock native, dan konfirmasi manusia di Arbor Vitae. Kata sandi dan kredensial unlock tidak dikirim ke klien AI. Payload serta hasil operasi administratif disimpan terenkripsi.</p>
+</section>
+<section aria-labelledby="retention-title">
+<h2 id="retention-title">Masa berlaku dan penyimpanan</h2>
+<p>Status otorisasi konektor disimpan di Cloudflare SQLite Durable Objects. Permintaan persetujuan berlaku 10 menit, kode otorisasi 60 detik, dan token akses paling lama 15 menit. Izin koneksi serta token refresh berakhir saat sesi asal berakhir atau setelah delapan jam, mana yang lebih awal.</p>
+<p>Hasil deduplikasi dan operasi disimpan sampai 24 jam. Metadata audit disimpan sampai 30 hari. Alarm pembersihan memeriksa catatan kedaluwarsa setiap jam; masa berlaku akses berbeda dari waktu pembersihan fisik.</p>
+<p>Cloudflare menyediakan hosting konektor. Supabase memverifikasi identitas. Handler aplikasi menggunakan layanan Neon/R2 yang dikonfigurasi. Pemilik masih perlu menetapkan peran pengendali/pemroses, wilayah pemrosesan, dan ketentuan transfer data dalam kebijakan final.</p>
+</section>
+<section aria-labelledby="control-title">
+<h2 id="control-title">Pilihan pengguna</h2>
+<p>Anda dapat menolak permintaan izin dan, setelah fitur tersedia, mencabut koneksi dari Arbor Vitae. Pencabutan menghentikan akses berikutnya dan tidak menghapus data aplikasi asal maupun data yang sudah diterima klien AI. Pemrosesan oleh ChatGPT mengikuti kebijakan dan pengaturan akun ChatGPT yang berlaku.</p>
+<p>Hubungi dukungan untuk pertanyaan atau permintaan terkait data. Prosedur hak pengguna, retensi email dukungan, penanganan insiden, kelayakan usia, dan tanggal berlaku masih memerlukan penetapan pemilik. Dokumen ini tidak menyatakan sertifikasi atau persetujuan platform.</p>
+</section>
+<nav aria-label="Informasi konektor" class="actions">
+<a href="/ai-connector-info.html">Tentang konektor</a>
+<a href="/ai-connector-support.html">Dukungan pengguna</a>
+<a href="/ai-connector-terms.html">Draf ketentuan layanan</a>
+<a href="/">Buka Arbor Vitae</a>
+</nav>
+</main>
+</body>
+</html>
