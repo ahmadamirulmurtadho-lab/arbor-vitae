@@ -167,13 +167,13 @@
         const store = tx.objectStore(TRUSTED_STORE);
         let request;
         try { request = action(store); } catch (error) { reject(error); return; }
+        let result = true;
         if (request) {
-          request.onsuccess = () => resolve(request.result);
+          request.onsuccess = () => { result = request.result; };
           request.onerror = () => reject(request.error || new Error("Penyimpanan perangkat tepercaya gagal."));
-        } else {
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error || new Error("Penyimpanan perangkat tepercaya gagal."));
         }
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = tx.onabort = () => reject(tx.error || new Error("Penyimpanan perangkat tepercaya gagal."));
       });
     } finally { db.close(); }
   }
@@ -223,14 +223,19 @@
   async function enableTrustedDevice() {
     if (!user?.id || !dataKeyRaw || !dataKey) throw new Error("Brankas privasi harus terbuka sebelum Simpan login diaktifkan.");
     if (!crypto?.subtle || !window.indexedDB) throw new Error("Browser ini belum mendukung penyimpanan perangkat tepercaya.");
+    const targetUserId = user.id, targetRecord = vaultRecord, targetKey = dataKey;
+    const raw = dataKeyRaw.slice();
+    const unchanged = () => user?.id === targetUserId && dataKey === targetKey && vaultRecord === targetRecord;
     const wrappingKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
     const iv = randomBytes(12);
-    const aad = encoder.encode(`ACMS|TRUSTED-DEVICE|v1|${user.id}`);
-    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad, tagLength: 128 }, wrappingKey, dataKeyRaw);
+    const aad = encoder.encode(`ACMS|TRUSTED-DEVICE|v1|${targetUserId}`);
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad, tagLength: 128 }, wrappingKey, raw);
+    raw.fill(0);
     const createdAt = new Date().toISOString();
     try {
+      if (!unchanged()) throw new Error("Sesi vault berubah sebelum kunci perangkat disimpan.");
       await putTrustedRecord({
-        userId: user.id,
+        userId: targetUserId,
         version: 1,
         wrappingKey,
         iv: bytesToBase64(iv),
@@ -239,14 +244,19 @@
       });
       // Critical mobile guard: close/reopen IndexedDB and prove the non-extractable CryptoKey
       // can actually decrypt the vault before reporting "Perangkat tepercaya".
-      await verifyTrustedDevicePersistence(user.id, vaultRecord);
+      await verifyTrustedDevicePersistence(targetUserId, targetRecord);
+      if (!unchanged()) throw new Error("Sesi vault berubah saat memverifikasi perangkat.");
     } catch (error) {
       // Activation is atomic: a failed mobile persistence verification must not leave an
       // orphaned device key that looks valid on the next startup.
-      await deleteTrustedRecord(user.id);
+      await deleteTrustedRecord(targetUserId);
       throw error;
     }
-    setTrustedDeviceMeta({ enabled: true, userId: user.id, version: 1, createdAt });
+    setTrustedDeviceMeta({ enabled: true, userId: targetUserId, version: 1, createdAt });
+    if (getTrustedDeviceMeta()?.userId !== targetUserId) {
+      await deleteTrustedRecord(targetUserId);
+      throw new Error("Pengaturan tanpa PIN belum tersimpan. Periksa izin penyimpanan browser.");
+    }
     return true;
   }
 

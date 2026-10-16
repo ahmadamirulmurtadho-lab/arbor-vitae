@@ -3640,6 +3640,7 @@
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
     getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
     isFinanceDataReady,
+    openFinanceWorkspace:async()=>{if(!state.user?.id||state.demoMode)throw new Error("Masuk dengan akun Arbor Vitae untuk membuka Finance.");await openAcmsWorkspace();},
     refreshFinanceServer:async()=>{if(!state.user?.id||state.demoMode||!window.ACMS_FINANCE_SYNC?.isEnabled?.())throw new Error("Finance server belum aktif.");await loadAllData({keepPeriod:true});},
     getCategorySnapshot:()=>state.categories.map(c=>({...c})),
     getRecurringSnapshot:()=>state.recurring.map(r=>({...r})),

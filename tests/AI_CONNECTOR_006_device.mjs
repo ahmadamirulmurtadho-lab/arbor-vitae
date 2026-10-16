@@ -42,6 +42,25 @@ test('Device pairing requires both scopes for writes and explicit account-bound 
   assert.equal((await f.browser('pair-approve', { id, read: true, write: true })).status, 200);
   assert.equal((await f.browser('pair-approve', { id, read: true, write: true })).status, 409);
 });
+
+test('Expired pairing is labelled before approval and account-bound server mode can execute without a legacy vault', async () => {
+  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read');
+  const prepared = await f.mcp(g, 'arbor_pair_finance_device', { allow_write: false, request_id: 'expired_pair_fixture_014' });
+  const id = prepared.data.device_id, record = await f.db.get('device:' + id);
+  await f.db.put('device:' + id, { ...record, until: Date.now() - 1 });
+  assert.equal((await f.browser('pair-load', { id })).data.state, 'expired');
+  assert.equal((await f.browser('pair-approve', { id, read: true, write: false })).status, 409);
+  let calls = 0;
+  const runtime = { ACMS_PRIVACY: { isUnlocked: () => false }, ACMS_FINANCE_SYNC: { isEnabledForUser: actor => actor === USER_A }, ACMS_APP_BRIDGE: { getCurrentUser: () => ({ id: USER_A }), isDemoMode: () => false, isFinanceDataReady: () => true, createTransactionCanonical: async () => { calls++; return { ok: true }; } } };
+  assert.deepEqual(await executeFinanceOperation('create_transaction', {}, runtime), { ok: true });
+  assert.equal(calls, 1);
+  runtime.ACMS_APP_BRIDGE.getCurrentUser = () => ({ id: USER_B });
+  await assert.rejects(executeFinanceOperation('create_transaction', {}, runtime));
+  runtime.ACMS_APP_BRIDGE.getCurrentUser = () => ({ id: USER_A });
+  runtime.ACMS_APP_BRIDGE.isFinanceDataReady = () => false;
+  await assert.rejects(executeFinanceOperation('create_transaction', {}, runtime));
+  assert.equal(calls, 1);
+});
 test('Operations stay pending until device approval, reject stale/replayed review and deduplicate requests', async () => {
   const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
   const op = await f.prepare(g, p), id = op.data.operation_id;

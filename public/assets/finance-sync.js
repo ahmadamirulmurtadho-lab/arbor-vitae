@@ -193,7 +193,7 @@
     });
     const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Tutup'; close.addEventListener('click', () => dialog.close()); dialog.append(title, text, actions, close); dialog.addEventListener('close', () => dialog.remove()); document.body.append(dialog); dialog.showModal();
   }
-  window.ACMS_FINANCE_SYNC = Object.freeze({ activate, rest, isEnabled: () => mode, migrate, settings });
+  window.ACMS_FINANCE_SYNC = Object.freeze({ activate, rest, isEnabled: () => mode, isEnabledForUser: userId => Boolean(mode && owner === userId), migrate, settings });
   setInterval(() => { if (mode && document.visibilityState === 'visible') void flush().catch(error => notice(error.message, true)); }, 30000);
   window.addEventListener('online', () => { if (mode) void flush().catch(error => notice(error.message, true)); });
   document.addEventListener('DOMContentLoaded', () => {

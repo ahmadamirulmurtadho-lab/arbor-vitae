@@ -51,7 +51,8 @@
     const currentUser = window.ACMS_APP_BRIDGE?.getCurrentUser?.();
     const currentMeta = meta();
     const supported = Boolean(window.crypto?.subtle && window.indexedDB);
-    const enabledForCurrent = Boolean(currentUser?.id && currentMeta?.enabled && currentMeta.userId === currentUser.id);
+    const vaultOnly = Boolean(currentUser?.id && currentMeta?.enabled && currentMeta.userId === currentUser.id);
+    const enabledForCurrent = vaultOnly && persistentSessionUserId() === currentUser.id;
 
     if (toggle) {
       toggle.checked = enabledForCurrent;
@@ -70,9 +71,12 @@
 
     if (!supported) setStatus("Browser ini tidak mendukung Web Crypto/IndexedDB yang dibutuhkan.", "warn");
     else if (!currentUser?.id) setStatus("Login diperlukan untuk mengatur perangkat tepercaya.");
-    else if (enabledForCurrent) setStatus("Aktif — login dan PIN dapat dipulihkan secara lokal pada perangkat ini.", "good");
+    else if (enabledForCurrent) setStatus("Simpan login aktif. Kunci Finance dipulihkan secara lokal tanpa mengetik PIN.", "good");
+    else if (vaultOnly) setStatus("Finance tanpa PIN aktif di browser ini. Login akun tetap diperlukan saat sesi berakhir.", "good");
     else if (currentMeta?.enabled && currentMeta.userId !== currentUser.id) setStatus("Perangkat ini menyimpan akses untuk akun lain. Mengaktifkan Simpan login akan menggantinya.", "warn");
     else setStatus("Tidak aktif — kata sandi dan PIN akan diminta kembali setelah sesi perangkat berakhir.");
+    const noPin = el("trustedDeviceNoPinButton");
+    if (noPin) { noPin.hidden = window.ACMS_FINANCE_SYNC?.isEnabledForUser?.(currentUser?.id) === true; noPin.disabled = !currentUser?.id || !supported || actionRunning; noPin.textContent = vaultOnly ? "Minta PIN Finance lagi di perangkat ini" : "Finance tanpa PIN di perangkat ini"; }
   }
 
   async function enableForCurrentUser() {
@@ -139,7 +143,21 @@
   async function onToggle(event) { await setEnabled(Boolean(event.currentTarget?.checked)); }
   async function onAction() {
     const user = window.ACMS_APP_BRIDGE?.getCurrentUser?.();
-    await setEnabled(!isEnabledForUser(user?.id || ""));
+    await setEnabled(!(isEnabledForUser(user?.id || "") && persistentSessionUserId() === user?.id));
+  }
+
+  async function onNoPin() {
+    const user = window.ACMS_APP_BRIDGE?.getCurrentUser?.();
+    if (actionRunning || !user?.id) return;
+    const enabled = isEnabledForUser(user.id);
+    if (!enabled && !window.confirm("Aktifkan Finance tanpa mengetik PIN pada browser ini? Kunci vault akan disimpan dengan kunci perangkat di IndexedDB. Siapa pun yang dapat masuk ke akun Anda pada profil browser ini dapat membuka Finance tanpa PIN tambahan. Gunakan hanya perangkat pribadi yang terkunci. PIN dan recovery key tetap dapat dipakai di perangkat lain. Login akun dan persetujuan setiap operasi AI tetap berlaku.")) return;
+    actionRunning = true; syncUI();
+    try {
+      if (enabled) await forgetCurrentDevice({ notify: false });
+      else await window.ACMS_PRIVACY.enableTrustedDevice();
+      window.ACMS_APP_BRIDGE?.notify?.(enabled ? "Kunci tersimpan dihapus. PIN diperlukan saat vault dibuka pada sesi berikutnya." : "Finance tanpa PIN aktif di browser ini. Data vault tetap terenkripsi dan login akun tetap diperlukan.", "success", 7000);
+    } catch (error) { window.ACMS_APP_BRIDGE?.notify?.(error.message || "Pengaturan tanpa PIN belum tersimpan.", "error", 7000); }
+    finally { actionRunning = false; syncUI(); }
   }
 
   async function runStartupBoot(task) {
@@ -200,6 +218,12 @@
   }
 
   function bind() {
+    const card = el("trustedDeviceSetting");
+    if (card && !el("trustedDeviceNoPinButton")) {
+      const button = document.createElement("button"); button.id = "trustedDeviceNoPinButton"; button.type = "button"; button.className = "button";
+      button.style.minHeight = "2.75rem"; button.style.maxWidth = "100%"; button.style.whiteSpace = "normal";
+      button.addEventListener("click", onNoPin); (card.querySelector(".trusted-device-actions") || card).append(button);
+    }
     el("trustedDeviceLoginToggle")?.addEventListener("change", onToggle);
     el("trustedDeviceActionButton")?.addEventListener("click", onAction);
     el("forgetTrustedDeviceButton")?.addEventListener("click", () => forgetCurrentDevice());
