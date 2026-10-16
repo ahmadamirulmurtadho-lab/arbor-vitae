@@ -2,6 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const pending = new URLSearchParams(location.search).get('pending');
+  if (/^[A-Za-z0-9_-]{43}$/.test(pending || '')) $('login').href = '/#ai-connect=' + pending;
   const status = message => {
     $('status').textContent = message;
     if (pending && !$('consent').hidden) $('status').scrollIntoView({ block: 'nearest' });
@@ -21,7 +22,7 @@
       const raw = sessionStorage.getItem('acms_supabase_session_v2') || localStorage.getItem('acms_supabase_session_v2');
       value = raw && JSON.parse(raw);
     } catch {}
-    if (typeof value?.access_token !== 'string' || !value.access_token || !Number.isFinite(value.expires_at) || value.expires_at * 1000 <= Date.now()) throw Error('Sesi login tidak tersedia atau berakhir. Buka Arbor Vitae untuk masuk pada tab ini, lalu tekan Kembali di browser. Jika permintaan kedaluwarsa, mulai koneksi baru dari klien AI.');
+    if (typeof value?.access_token !== 'string' || !value.access_token || !Number.isFinite(value.expires_at) || value.expires_at * 1000 <= Date.now()) throw Error('Sesi login tidak tersedia atau berakhir. Tekan Buka Arbor Vitae untuk masuk pada tab ini. Setelah login, halaman izin akan terbuka otomatis; jangan menekan Kembali di browser.');
     return value;
   }
   function syncConsentSession() {
@@ -55,7 +56,7 @@
       }
       if (!response.ok) {
         const code = typeof data?.error === 'string' ? data.error : data?.error?.code || data?.code || response.status;
-        const message = response.status === 401 ? 'Sesi login tidak valid. Buka Arbor Vitae untuk masuk pada tab ini, lalu tekan Kembali di browser.'
+        const message = response.status === 401 ? 'Sesi login tidak valid. Tekan Buka Arbor Vitae untuk masuk pada tab ini. Halaman izin akan terbuka otomatis setelah login.'
           : code === 'invalid_authorization_request' ? 'Permintaan koneksi kedaluwarsa, sudah digunakan, atau cookie tidak cocok. Mulai koneksi baru dari ChatGPT atau klien AI.'
           : 'Permintaan gagal (' + code + '). Ulangi koneksi dari klien AI atau masuk kembali.';
         throw Object.assign(Error(message), { code });

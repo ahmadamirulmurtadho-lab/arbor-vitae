@@ -6,7 +6,9 @@ Current target is active: `https://mahasiswa.arborvitae.workers.dev/mcp`. Use an
 
 Start a fresh connection from ChatGPT and keep only that consent request open. Requests expire after ten minutes; starting another authorization replaces the browser's consent cookie. Old pending links cannot be reused safely.
 
-Read the status beside **Izinkan koneksi**. If no session is available, use **Buka Arbor Vitae untuk masuk** in the same tab, sign in with the production account, then press browser Back. The page rereads the tab session and displays the account before enabling approval. A login in another tab does not necessarily share a session. Expired requests must be restarted from the client.
+Read the status beside **Izinkan koneksi**. If no session is available, use **Buka Arbor Vitae untuk masuk** in the same tab and sign in with the production account. The application returns automatically to that pending consent request using `/#ai-connect=<pending-id>` and a fixed same-origin destination. Do not use browser Back: the native app interprets Back to its login history entry as a true logout and removes the session. A login in another tab does not necessarily share a session. Expired requests must be restarted from the client.
+
+The return helper waits for the existing native account/session event, rejects demo sessions and missing/expired/mismatched stored sessions, and never copies credentials into a URL or new storage. It navigates to consent only; the user must still press **Izinkan koneksi** and the backend verifies the account and CSRF cookie. Native logout, persistence/trusted-device rules and token lifetime remain unchanged. A full native-app Chromium fixture reproduces the old Back/logout failure, then signs in and completes explicit PKCE consent through the corrected return route. This is not evidence of a real ChatGPT login.
 
 The production recovery UI stops a stalled request after 20 seconds, distinguishes nested Auth errors, and disables automatic/repeated submission when the outcome is uncertain. After a successful decision it displays a return link to the registered client's host if automatic navigation stalls. Never send passwords, browser sessions or Cloudflare credentials through ChatGPT. The founder's reported callback remains unverified; public/fixture checks are not a real ChatGPT connection.
 
@@ -18,9 +20,9 @@ Latest recorded staging deployment: `arbor-vitae-ai-connector-staging`, version 
 
 ## Target and Worker identity
 
-The owner supplied these targets. Latest checks on 2026-10-16 returned HTTP 200 for the application root and `/api/version`, and HTTP 404 for `/mcp` and both requested OAuth metadata paths. Cloudflare token verification now succeeds with status `active`; the authenticated account read matches the supplied account ID. The Workers list, account subdomain and script subdomain settings identify `mahasiswa` as the live Worker. Billing/profile and subscriptions reads return HTTP 403, error 10000. Read access does not establish deployment permission or free-only eligibility. See [CLOUDFLARE-VALIDATION-2026-10-16.md](CLOUDFLARE-VALIDATION-2026-10-16.md).
+The live Worker is `mahasiswa`. Current production checks return HTTP 200 for the application, `/api/version` and OAuth metadata; anonymous `/mcp` returns the expected HTTP 401 challenge. See [PRODUCTION-DEPLOYMENT-2026-10-16.md](PRODUCTION-DEPLOYMENT-2026-10-16.md) for current deployment evidence. The earlier HTTP 404 and billing-read limitations in [CLOUDFLARE-VALIDATION-2026-10-16.md](CLOUDFLARE-VALIDATION-2026-10-16.md) are pre-deployment history, not the current connector state.
 
-| Setting | Intended value; connector not yet active |
+| Setting | Production value |
 | --- | --- |
 | Application / OAuth issuer | `https://mahasiswa.arborvitae.workers.dev` |
 | MCP resource / audience | `https://mahasiswa.arborvitae.workers.dev/mcp` |

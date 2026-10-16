@@ -129,7 +129,9 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     assert.match(await page.locator('#account').textContent(), /resumed-fixture/);
     await page.evaluate(() => { sessionStorage.clear(); window.dispatchEvent(new Event('focus')); });
     assert.equal(await page.locator('#approve').isDisabled(), true);
-    await page.locator('#login').click(); await page.waitForURL(base + '/');
+    const loginDestination = await page.locator('#login').getAttribute('href');
+    assert.match(loginDestination, /^\/#ai-connect=[A-Za-z0-9_-]{43}$/);
+    await page.locator('#login').click(); await page.waitForURL(base + loginDestination);
     assert.equal(errors.length, 0);
     await context.close();
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

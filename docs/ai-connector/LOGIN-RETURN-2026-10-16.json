@@ -1,0 +1,72 @@
+{
+  "worker": "mahasiswa",
+  "deployment_id": "9bace5a7-eab0-4fd3-89b1-61607069f869",
+  "versions": [
+    {
+      "version_id": "07576788-411c-4cef-ab97-9ffb5c932526",
+      "percentage": 100
+    }
+  ],
+  "enabled": true,
+  "original_binding_snapshot_compared": true,
+  "reminder_namespace": "a7f78b0ce37242b4b77cd9c9236873ac",
+  "connector_namespace": "c02f9d7c2fc3489794d340921132885a",
+  "cron_preserved": true,
+  "https": {
+    "/": 200,
+    "/api/version": 200,
+    "/assets/app.js": 200,
+    "/assets/ai-connector.js": 200,
+    "/assets/ai-connector-login.js": 200,
+    "/assets/ai-connector.css": 200,
+    "/assets/ai-connector-device.js": 200,
+    "/assets/ai-connector-finance-contract.js": 200,
+    "/ai-connector.html": 200,
+    "/config.js": 200,
+    "/mcp": 401,
+    "/.well-known/oauth-authorization-server": 200,
+    "/.well-known/oauth-protected-resource/mcp": 200
+  },
+  "dcr": 201,
+  "anonymous_oauth": "pending/denial passed; issuer/state bound; no grant issued",
+  "real_account_oauth": "Founder attempt failed before this fix; real-account retry not verified",
+  "chatgpt_connection": "authenticated ChatGPT callback and tools not verified",
+  "checked_at": "2026-10-16T11:02:46.648345+00:00",
+  "change": "Return directly from native login to a fixed same-origin consent URL, avoiding Back-to-login native logout",
+  "root_cause": "Native app popstate targeting its login history entry invokes performTrueLogout; the previous Back instruction deleted the session",
+  "tests": {
+    "connector_fixture_browser": {
+      "passed": 4,
+      "failed": 0
+    },
+    "native_login_return_browser": "Full native index/app and Auth fixtures reproduce logout, then login-return, explicit approval and PKCE exchange without another logout",
+    "native_access_launcher_harness": {
+      "passed": 17,
+      "failed": 0
+    },
+    "native_login_resilience_harness": "passed",
+    "staging_asset_adapter": {
+      "passed": 4,
+      "failed": 0
+    },
+    "production_public_browser": {
+      "passed": 1,
+      "failed": 0
+    },
+    "production_build_dry_run": "passed"
+  },
+  "rollback_version": "e333accf-4eb5-4fb8-9641-5bdee93d2c9f",
+  "previous_source_commit": "71e7181",
+  "preserved": [
+    "Native app.js unchanged",
+    "Existing tab/trusted-device session persistence and true logout unchanged",
+    "No credentials copied into URL, new cookies or new session storage",
+    "Explicit user consent and backend account/CSRF validation unchanged",
+    "Original bindings, secret names/types, R2, cron and namespaces preserved"
+  ],
+  "scope_limits": [
+    "Production-only deployment; staging helper is included in the build source for a future staging deployment",
+    "Native login/consent with fixture Auth is not a real ChatGPT account connection",
+    "No customer-data mutation, schema change, credential rotation, plan change or new cloud resource"
+  ]
+}

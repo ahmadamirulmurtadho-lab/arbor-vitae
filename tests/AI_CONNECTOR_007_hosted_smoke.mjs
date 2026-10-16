@@ -22,7 +22,7 @@ test('Production login and scoped device review load with verified HTTPS and ref
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.ai-device-dialog').evaluate(el => el.open), false);
     await page.locator('#loginEmail').waitFor({ state: 'visible' });
-    for (const file of ['ai-connector.js', 'ai-connector-device.js', 'ai-connector-finance-contract.js']) {
+    for (const file of ['ai-connector.js', 'ai-connector-login.js', 'ai-connector-device.js', 'ai-connector-finance-contract.js']) {
       const response = await page.evaluate(async url => { const result = await fetch(url); return { status: result.status, text: await result.text() }; }, base + '/assets/' + file);
       assert.equal(response.status, 200);
       assert.equal(response.text.replace(/\r\n/g, '\n'), (await fs.readFile('public/assets/' + file, 'utf8')).replace(/\r\n/g, '\n'));
@@ -44,6 +44,15 @@ test('Production login and scoped device review load with verified HTTPS and ref
     assert.match(await page.locator('#status').textContent(), /Sesi login tidak tersedia/);
     assert.equal(await page.locator('#return-client').isVisible(), false);
     assert.equal(await page.locator('#status').evaluate(el => el.nextElementSibling.classList.contains('actions')), true);
+    const consentURL = page.url();
+    const pending = new URL(consentURL).searchParams.get('pending');
+    assert.equal(await page.locator('#login').getAttribute('href'), '/#ai-connect=' + pending);
+    await page.locator('#login').click();
+    await page.waitForURL(base + '/#ai-connect=' + pending);
+    await page.locator('#loginEmail').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#loginNotice').textContent(), /halaman izin akan terbuka otomatis/);
+    await page.goto(consentURL, { waitUntil: 'domcontentloaded' });
+    await page.locator('#consent:not([hidden])').waitFor();
     await page.locator('#deny').click();
     await page.waitForURL(url => url.searchParams.get('error') === 'access_denied');
     assert.equal(new URL(page.url()).searchParams.has('code'), false);

@@ -1,5 +1,14 @@
 # Consent UI delivery gate
 
+## Native login return delta, 16 October 2026
+
+Direction and dials remain the existing Arbor Vitae login/consent surface: ENERGY 1 / RHYTHM 1 / MOTION 1. The only new visible text uses the existing native login notice; no layout, imagery, color, typography or motion is added.
+
+- Hard/functionality gate PASS: the full native application fixture reproduces Back causing actual native logout and cleared tab storage, then follows the real login form through verified fixture Auth to automatic same-origin consent return. It checks that no connection exists until explicit approval and then exchanges the PKCE code successfully.
+- States/security PASS: return is limited to an exact opaque pending ID and a fixed local path. The helper requires a native user and matching unexpired stored session, excludes demo mode and gives a native warning if storage is unavailable. It never grants consent automatically or changes logout/persistence rules.
+- Responsive/keyboard/contrast PASS: the new notice wraps at 320/900/1440 in both themes and 200% text at 320. Existing consent keyboard approval, fallback link, focus, 44px targets and theme checks remain covered by the browser suite. The new notice reuses native styles and adds no color pairing.
+- Purpose/liveliness/craftsmanship/copy PASS: the notice describes the actual automatic return and explicitly avoids the native Back/logout trap. Existing brand identity and functional hierarchy are retained. Fixture accounts are not described as real ChatGPT accounts; no success or security claim is fabricated.
+
 ## Consent recovery delta, 16 October 2026
 
 Direction retains the existing tree mark, reading typography and green/ivory consent surface. ENERGY 1 / RHYTHM 1 / MOTION 1. Feedback moves beside the decision because a long scope list previously left it offscreen. No new visual asset or layout system is introduced.

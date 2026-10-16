@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 const files = [
   'ai-connector.html', 'ai-connector-info.html', 'ai-connector-support.html',
   'ai-connector-privacy.html', 'ai-connector-terms.html',
-  'assets/ai-connector.js', 'assets/ai-connector.css',
+  'assets/ai-connector.js', 'assets/ai-connector.css', 'assets/ai-connector-login.js',
   'assets/ai-connector-admin.js', 'assets/ai-connector-admin.css',
   'assets/ai-connector-device.js', 'assets/ai-connector-finance-contract.js',
   'assets/ai-connector-documents.css', 'assets/logos/arbor-vitae-founder-20260917-640.webp'
