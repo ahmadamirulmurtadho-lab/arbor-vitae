@@ -35,6 +35,8 @@ The first sandbox run blocked localhost connections and SQLite filesystem access
 
 Android physical devices, a signed-in production account, an actual ChatGPT pairing/callback and a production Finance mutation are unverified. No user data was used as a fixture. Khairul's Rp26,000 receivable payment into BNI on 16 October 2026 remains unconfirmed and must not be reported as recorded.
 
+GitHub Actions on PR #99 reported failure before assigning a runner or running any step (connector job `117083982872`, Document Reader job `117083982171`; both have empty step lists and runner ID 0). No job log is available. The specific scheduling/account reason could not be retrieved through the connected API; the private GitHub browser page requires login. GitHub-hosted CI is therefore not claimed to pass, and the PR remains open. Local suite results and deployed production checks above are independently verified.
+
 ## Delivery gate
 
 - Hard Gate PASS: existing green/paper/Georgia identity retained; explicit loading/error/expiry states, keyboard operation, theme/width/zoom checks and real behavior verified. No new visual asset, publisher claim or fictional production statistic. New copy is concrete and contains no em dash.
