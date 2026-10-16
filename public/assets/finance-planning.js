@@ -28,7 +28,7 @@
   let reconciliationAccountId = "";
 
   const bridge = () => window.ACMS_APP_BRIDGE;
-  const privacyReady = () => Boolean(window.ACMS_PRIVACY?.isUnlocked?.());
+  const privacyReady = () => Boolean(window.ACMS_PRIVACY?.isUnlocked?.() || window.ACMS_FINANCE_SYNC?.isEnabled?.());
   const snapshot = () => bridge()?.getSnapshot?.() || {};
   const money = (value) => bridge()?.formatMoney?.(Number(value || 0)) || new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0));
   const cleanNumber = (value) => {

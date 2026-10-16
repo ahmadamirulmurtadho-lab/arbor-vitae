@@ -3,6 +3,7 @@ import { permits, registry } from './registry.js';
 import { bodyJson, bounded, canonical, hash, json, origin, problem, sameOrigin } from './security.js';
 import { store } from './store.js';
 import { learningReview } from './learning-definitions.js';
+import { bindDelegatedRequest } from './delegation.js';
 
 export async function prepareAdmin(tool, args, session, env) {
   const operation = await store(env, '/admin/prepare', { connection: session.connection, user_id: session.user.id, tool: tool.name, scope: tool.scope, group: tool.group, target: tool.target(args), request_id: args.request_id, digest: await hash(canonical([tool.name, args])), args });
@@ -51,6 +52,29 @@ async function snapshot(tool, args, request, env, dispatch) {
     return item;
   }
   return { email: args.email, current_invites: invitations.filter(row => row.email === args.email.trim().toLowerCase()) };
+}
+export async function executeDelegatedAdmin(tool, args, session, env, dispatch) {
+  if (!session.delegation?.admin) throw problem('admin_delegation_required', 403);
+  const digest = await hash(canonical([tool.name, args]));
+  const begin = await store(env, '/idempotency/begin', { connection: session.connection, user_id: session.user.id, tool: tool.name, id: args.request_id, digest });
+  if (begin.state === 'complete') return begin.result;
+  if (begin.state !== 'new') throw problem('operation_pending_retry_same_request_id', 409);
+  const execute = request => dispatch(bindDelegatedRequest(request, { ...session, request_id: args.request_id }, tool));
+  const request = new Request(origin(env) + '/mcp', { headers: { Authorization: 'Bearer ' + session.token, Origin: origin(env) } });
+  let state = 'failed', result;
+  try {
+    const current = await snapshot(tool, args, request, env, execute);
+    if (tool.group === 'subscription' && args.action === 'APPROVE' && (current.submission.confirmed_payment_amount_idr !== args.confirmed_payment_amount_idr || !current.submission.confirmed_payment_amount_idr)) throw problem('verified_payment_evidence_required', 409);
+    const response = await execute(forwarded(request, env, tool.route ? tool.route(args) : tool.path, tool.nativeMethod || 'POST', tool.payload(args, current)));
+    const data = JSON.parse(await bounded(response, 32768));
+    if (!response.ok) { state = response.status < 500 ? 'failed' : 'uncertain'; result = { code: data.error?.code || 'native_admin_error', status: response.status }; }
+    else { const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(data, key)).map(key => [key, data[key]])); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
+  } catch (error) { state = error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : 'outcome_uncertain_do_not_retry' }; }
+  const data = { ok: true, state, operation_id: digest, result };
+  const envelope = { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }], ...(state !== 'complete' ? { isError: true } : {}) };
+  await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result: envelope, hold_lock: state === 'uncertain' });
+  await store(env, '/audit', { action: 'delegated_admin', user_id: session.user.id, connection: session.connection, request_id: args.request_id, tool: tool.name, target: tool.target(args), outcome: state });
+  return envelope;
 }
 export async function adminRequest(request, env, { authenticate, dispatch }) {
   sameOrigin(request, env, true);

@@ -1,5 +1,7 @@
 # ChatGPT connection configuration
 
+For the new 0.4 opt-in flow, first migrate/activate Finance in Arbor Vitae and choose defaults. Then reconnect through the MCP client, select persistent access and separately allow server Finance/admin delegation as needed. Old grants do not acquire these flags automatically. See SERVER-DELEGATION.md. ChatGPT platform confirmations remain outside application control. Current deployment evidence is in SERVER-DELEGATION-IMPLEMENTATION.md; older session-only/device-only instructions below describe previous versions.
+
 Current target is active: `https://mahasiswa.arborvitae.workers.dev/mcp`. Use an existing production Arbor Vitae account; the staging Auth project does not share those accounts and its app registration bridge lacks an admin credential. OAuth supports PKCE S256, DCR and public clients (`token_endpoint_auth_method=none`). New scopes: `learning:admin` for role-checked curation; `finance:write` for paired-device writes. Existing grants are not expanded.
 
 ## When approval appears stuck

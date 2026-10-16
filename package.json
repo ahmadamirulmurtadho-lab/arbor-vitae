@@ -7,20 +7,24 @@
     "dry-run": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "audit:connector": "node scripts/audit-ai-capabilities.mjs docs/ai-connector/capability-inventory.json",
-    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_002_admin.mjs tests/AI_CONNECTOR_002_native.mjs tests/AI_CONNECTOR_003_staging.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_006_device.mjs tests/AI_CONNECTOR_006_device_workerd.mjs tests/AI_CONNECTOR_006_readiness.mjs",
-    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs tests/AI_CONNECTOR_006_device_browser.mjs tests/AI_CONNECTOR_008_login_browser.mjs",
+    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_002_admin.mjs tests/AI_CONNECTOR_002_native.mjs tests/AI_CONNECTOR_003_staging.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_006_device.mjs tests/AI_CONNECTOR_006_device_workerd.mjs tests/AI_CONNECTOR_006_readiness.mjs tests/AI_CONNECTOR_009_finance.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/AI_CONNECTOR_011_content.mjs",
+    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs tests/AI_CONNECTOR_006_device_browser.mjs tests/AI_CONNECTOR_008_login_browser.mjs tests/AI_CONNECTOR_012_sync_browser.mjs",
     "deploy:production": "wrangler deploy --config wrangler.mahasiswa.jsonc --keep-vars"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
     "esbuild": "0.28.1",
     "miniflare": "5.20261012.0-beta",
+    "pdf-lib": "1.17.1",
     "playwright": "1.64.1",
     "wrangler": "4.151.0"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.1.0",
-    "ajv": "8.20.0"
+    "@thednp/dommatrix": "3.1.2",
+    "ajv": "8.20.0",
+    "fast-png": "8.0.0",
+    "pdfjs-dist": "6.4.299"
   },
   "type": "module"
 }

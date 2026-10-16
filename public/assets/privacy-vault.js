@@ -759,6 +759,18 @@
     prepareRequest,
     processResponse,
     encryptRpcBody,
+    decodeFinanceClosure: async source => {
+      if (!dataKey) throw new Error("Buka vault lama untuk migrasi log Finance.");
+      const result = { ...source };
+      for (const key of ['current_finalized_rows', 'carry_forward_rows']) if (Array.isArray(result[key])) result[key] = await Promise.all(result[key].map(row => transformRowForRead('acms_period_balances', row)));
+      if (Array.isArray(result.current_before_rows)) result.current_before_rows = await Promise.all(result.current_before_rows.map(async item => ({ ...item, row: item.row ? await transformRowForRead('acms_period_balances', item.row) : null })));
+      if (Array.isArray(result.request_balances)) result.request_balances = await Promise.all(result.request_balances.map(async item => {
+        const row = { ...item };
+        for (const [cipher, field] of [['opening_balance_cipher', 'opening_balance'], ['actual_closing_balance_cipher', 'actual_closing_balance'], ['next_opening_balance_cipher', 'next_opening_balance']]) if (row[cipher]) { row[field] = await decryptField('acms_period_balances', field === 'next_opening_balance' ? 'opening_balance' : field, row[cipher]); delete row[cipher]; }
+        return row;
+      }));
+      return result;
+    },
     encryptValue: async (context, value) => {
       if (!dataKey) throw new Error("Brankas privasi belum dibuka.");
       const result = await aesEncrypt(dataKey, JSON.stringify(value), `ACMS|GENERIC|v1|${user.id}|${context}`);

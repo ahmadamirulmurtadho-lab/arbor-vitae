@@ -1,4 +1,7 @@
+import {libraryText,thalamusText} from './connector/content.js';
 import { handleConnector } from "./connector/index.js";
+import { delegatedRequestContext } from "./connector/delegation.js";
+import { handleFinanceRequest } from "./connector/finance.js";
 import { connectorPublicConfig } from "./connector/public-config.js";
 export { ArborConnectorStore } from "./connector/index.js";
 import { searchMedlinePlus, extractMedlinePlusConcept, AMI_MEDLINEPLUS_CONFIG } from "./ami-medlineplus.js";
@@ -2790,6 +2793,8 @@ function secureRandomHex(byteLength=32){
   return [...bytes].map(value=>value.toString(16).padStart(2,"0")).join("");
 }
 async function validateMaintainerUnlock(request,env,auth){
+  const delegation=delegatedRequestContext(request);
+  if(delegation?.admin&&delegation.user.id===auth.user.id)return {ok:true,record:{step_up_method:"persistent_ai_grant",connection:delegation.connection}};
   if(!env.ACMS_USER_ASSETS)return {ok:false,error:fail("SERVER_CONFIG_MISSING","Penyimpanan unlock System Maintainer belum tersedia.",503)};
   const token=String(request.headers.get(MAINTAINER_UNLOCK_HEADER)||"").trim().toLowerCase();
   if(!MAINTAINER_UNLOCK_TOKEN_RE.test(token))return {ok:false,error:fail("MAINTAINER_UNLOCK_REQUIRED","Masukkan sandi Administrator sekali untuk membuka System Maintainer pada tab ini.",403)};
@@ -4337,6 +4342,8 @@ const arborWorker = {
       dispatch: forwarded => arborWorker.fetch(forwarded, env, ctx)
     });
     if (connectorResponse) return connectorResponse;
+    const financeResponse = await handleFinanceRequest(request,env,{authenticate:authenticatedRequestUser,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});
+    if (financeResponse) return financeResponse;
     const recoveryResponse = await handleRecoveryRequest(request, env);
     if (recoveryResponse) return recoveryResponse;
     const credentialChangeResponse = await handleCredentialChangeRequest(request, env);
@@ -4379,6 +4386,8 @@ const arborWorker = {
     if (url.pathname === "/api/learning/library/admin-upload/part") return handleLearningLibraryR2Upload(request,env,"part");
     if (url.pathname === "/api/learning/library/admin-upload/complete") return handleLearningLibraryR2Upload(request,env,"complete");
     if (url.pathname === "/api/learning/library/admin-upload/abort") return handleLearningLibraryR2Upload(request,env,"abort");
+    {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/text$/i);if(match){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return libraryText(request,env,match[1],{authorize:requireVisibleLearningLibraryBook,source:readCommittedEncephalonSource,metadata:encephalonVisibleMetadata,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}}
+    if(url.pathname==='/api/learning/thalamus/source'){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return thalamusText(request,env,{dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
     if (url.pathname === "/api/learning/library/cover-preview") return handleEncephalonCoverPreview(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/cover-preview\/([0-9a-f-]{36})$/i);if(match){const id=cleanLibraryBookId(match[1]);if(!id)return fail('INVALID_ARGUMENT','ID preview tidak valid.',400);return handleEncephalonCoverPreview(request,env,id);}}

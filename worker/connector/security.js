@@ -1,13 +1,13 @@
 export const SCOPES = Object.freeze({
-  'arbor:read': 'Read your account access, policies, and shared music catalog.',
-  'learning:read': 'Read Learning catalogs and your Thalamus favorites.',
+  'arbor:read': 'Read your account access, policies and shared music catalog.',
+  'learning:read': 'Read accessible Learning catalogs, Thalamus favorites and supported source content with page/section references.',
   'learning:write': 'Add or remove your Thalamus favorites.',
-  'learning:admin': 'Read source availability and prepare Encephalon/Thalamus curation with current learning.manage permission. Every change requires native unlock and human confirmation.',
-  'finance:read': 'Read your payment, referral and reward summary, and prepare explicit pairing/read requests for your own Finance device. Financial results stay on the device unless you separately share one displayed bounded summary.',
-  'finance:write': 'Prepare Finance changes for an explicitly paired device. Each operation requires human review in the unlocked native application; vault keys and financial results stay on that device.',
-  'system:read': 'Read System Maintainer status, only with current administrator permission.',
-  'admin:read': 'Read account feature policies and payment submissions allowed by your current administrator permissions.',
-  'system:write': 'Prepare administrator account and payment actions. Each action requires human confirmation in Arbor Vitae and a native System Maintainer unlock.'
+  'learning:admin': 'Curate Encephalon/Thalamus with current learning.manage permission. Explicit administrator delegation permits covered changes without app unlock/review; other connections require native confirmation.',
+  'finance:read': 'Read your payment/referral/reward status and Finance records. Direct server Finance requires separate persistent Finance consent and verified migration; legacy device mode keeps results local unless explicitly shared.',
+  'finance:write': 'Write your own Finance records. With separate persistent Finance consent and verified migration, operations run on the server while the app is closed. Legacy device mode retains human review. Does not move bank funds.',
+  'system:read': 'Read System Maintainer status with current administrator permission.',
+  'admin:read': 'Read account feature policies and payment submissions allowed by current administrator permissions.',
+  'system:write': 'Run covered administrator account/payment actions with an explicit administrator delegation grant and current native permissions. Other connections require native unlock and confirmation. Payment approval still needs verified receipt evidence.'
 });
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 export const enc = new TextEncoder();

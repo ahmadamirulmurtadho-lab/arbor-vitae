@@ -379,6 +379,7 @@
       return this.withSessionRetry((session)=>this.fetchJson(url.toString(),{method,headers:{Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",...headers},body:body===null?undefined:JSON.stringify(body)}));
     }
     async restRequest(path,options={}){
+      const server=await window.ACMS_FINANCE_SYNC?.rest?.(path,options);if(server)return server;
       let prepared={...options};
       if(prepared.body && window.ACMSAdminFees){
         if(path==="acms_settings"){
@@ -687,7 +688,8 @@
       try{await registerCurrentAccessIntent();}catch(error){reportError("access.register.intent.acms-entry",error);}
       const payload=await fetchAccessStatus(),access=payload?.access||{};state.access=access;syncLauncherAccess(access);
       if(access?.services?.acms?.allowed!==true&&access?.allowed!==true){showPaymentGate(access);return;}
-      await window.ACMS_PRIVACY.unlock(state.api,state.user);
+      const serverFinance=await window.ACMS_FINANCE_SYNC?.activate?.(state.api,state.user);
+      if(!serverFinance)await window.ACMS_PRIVACY.unlock(state.api,state.user);
       showApp();recordServiceNavigation("acms",{mode:historyMode});await loadAllData({keepPeriod:false});
     }
     catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
@@ -3637,6 +3639,7 @@
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
     getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
     isFinanceDataReady,
+    refreshFinanceServer:async()=>{if(!state.user?.id||state.demoMode||!window.ACMS_FINANCE_SYNC?.isEnabled?.())throw new Error("Finance server belum aktif.");await loadAllData({keepPeriod:true});},
     getCategorySnapshot:()=>state.categories.map(c=>({...c})),
     getRecurringSnapshot:()=>state.recurring.map(r=>({...r})),
     getPeriodSnapshotCanonical,

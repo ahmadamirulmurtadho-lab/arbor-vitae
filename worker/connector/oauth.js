@@ -1,5 +1,6 @@
 import { bodyJson, bounded, hash, json, origin, problem, random, redirectUri, sameOrigin, scopes, SCOPES, upstreamExpiry } from './security.js';
 import { store } from './store.js';
+import { resolveAdministratorActor } from '../administrator.js';
 
 const cookieName = env => env.AV_CONNECTOR_DEV === 'true' ? 'av_oauth' : '__Secure-av_oauth';
 function cookie(request, env) { return (request.headers.get('Cookie') || '').split(';').map(x => x.trim()).find(x => x.startsWith(cookieName(env) + '='))?.split('=')[1] || ''; }
@@ -40,14 +41,19 @@ export async function oauth(request, env, authenticate) {
     sameOrigin(request, env, true);
     if (request.method !== 'POST') throw problem('method_not_allowed', 405);
     const b = await bodyJson(request, 2048);
-    if (!b || !/^[A-Za-z0-9_-]{43}$/.test(b.id || '') || typeof b.approved !== 'boolean') throw problem('invalid_request');
+    if (!b || !/^[A-Za-z0-9_-]{43}$/.test(b.id || '') || typeof b.approved !== 'boolean' || Object.keys(b).some(key => !['id', 'approved', 'persistent', 'admin_delegation', 'server_finance', 'selected_scopes'].includes(key)) || ['persistent', 'admin_delegation', 'server_finance'].some(key => key in b && typeof b[key] !== 'boolean')) throw problem('invalid_request');
     let auth;
     if (b.approved) {
       auth = await authenticate(request, env);
       if (auth.error) return auth.error;
+      if (b.admin_delegation) {
+        const actor = await resolveAdministratorActor(env, auth.user);
+        if (!b.persistent || !actor.authorized) throw problem('admin_delegation_denied', 403);
+      }
+      if (b.server_finance && !b.persistent) throw problem('persistent_delegation_required', 403);
     }
     const upstream = request.headers.get('Authorization')?.replace(/^Bearer /, '') || '';
-    const result = await store(env, '/approve', { id: b.id, csrf: await hash(cookie(request, env)), deny: !b.approved, user: auth?.user, upstream, user_expires: b.approved ? upstreamExpiry(upstream) : 0 });
+    const result = await store(env, '/approve', { id: b.id, csrf: await hash(cookie(request, env)), deny: !b.approved, user: auth?.user, upstream, selected_scopes: b.selected_scopes, delegation: b.persistent ? { persistent: true, admin: b.admin_delegation === true, finance: b.server_finance === true } : null, user_expires: b.approved ? upstreamExpiry(upstream) : 0 });
     const redirect = new URL(result.redirect_uri);
     redirect.searchParams.set('state', result.state);
     redirect.searchParams.set('iss', base);
@@ -70,14 +76,18 @@ export async function oauth(request, env, authenticate) {
     if (p.get('grant_type') === 'refresh_token') return json(await store(env, '/refresh', Object.fromEntries(p)));
     throw problem('unsupported_grant_type');
   }
-  if (path === '/oauth/connections' || path === '/oauth/disconnect') {
+  if (path === '/oauth/connections' || path === '/oauth/disconnect' || path === '/oauth/grants/reduce' || path === '/oauth/activity') {
     sameOrigin(request, env, true);
     if (request.method !== 'POST') throw problem('method_not_allowed', 405);
     const auth = await authenticate(request, env);
     if (auth.error) return auth.error;
     const b = await bodyJson(request, 2048);
+    if (path === '/oauth/grants/reduce') {
+      if (!b || Object.keys(b).some(key => !['id', 'scopes'].includes(key)) || !/^[A-Za-z0-9_-]{43}$/.test(b.id || '') || !Array.isArray(b.scopes) || b.scopes.length > 16 || b.scopes.some(scope => typeof scope !== 'string' || !Object.hasOwn(SCOPES, scope))) throw problem('invalid_request');
+      return json(await store(env, '/grant/reduce', { id: b.id, user_id: auth.user.id, scopes: b.scopes }));
+    }
     if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).some(key => key !== 'id') || (path === '/oauth/disconnect' && !/^[A-Za-z0-9_-]{43}$/.test(b.id || ''))) throw problem('invalid_request');
-    return json(await store(env, path === '/oauth/connections' ? '/connections' : '/disconnect', { id: b.id, user_id: auth.user.id }));
+    return json(await store(env, path === '/oauth/connections' ? '/connections' : path === '/oauth/activity' ? '/activity' : '/disconnect', { id: b.id, user_id: auth.user.id }));
   }
   return null;
 }

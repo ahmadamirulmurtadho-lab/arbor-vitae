@@ -678,7 +678,7 @@ async function pdfjs({retry=false}={}){
     module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
     // The pinned JS decoder works under our existing script-src 'self' CSP.
     // Supply it to streaming, full-buffer and offline loads through the same API.
-    return Object.freeze({...module,getDocument:options=>module.getDocument({...options,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false})});
+    return Object.freeze({...module,getDocument:options=>module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false})});
   }).catch(error=>{
     if(retry)pdfjsRetryPromise=null;else pdfjsPromise=null;
     throw error;

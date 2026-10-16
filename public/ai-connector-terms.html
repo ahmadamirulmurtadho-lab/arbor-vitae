@@ -22,7 +22,7 @@
 <section aria-labelledby="operation-title">
 <h2 id="operation-title">Hasil dan operasi administratif</h2>
 <p>Penjelasan klien AI dapat keliru. Catatan aplikasi dan hasil tool yang terverifikasi menentukan apakah suatu tindakan berhasil. Konektor kandidat mendukung pembacaan tertentu, favorit pribadi, dan perubahan administratif yang terdokumentasi.</p>
-<p>Administrator harus memiliki izin backend saat tindakan dijalankan. Operasi sensitif memerlukan audit, unlock native, dan konfirmasi manusia di Arbor Vitae. Transfer bank, penghapusan data umum, serta akses catatan yang hanya ada di perangkat tidak disediakan sebagai tool konektor.</p>
+<p>Administrator harus memiliki izin backend saat tindakan dijalankan. Operasi dalam grant delegasi admin yang dipilih secara eksplisit dapat berjalan tanpa unlock atau konfirmasi aplikasi per operasi, dengan pemeriksaan izin backend dan audit. Koneksi tanpa delegasi tersebut mempertahankan konfirmasi native. Transfer bank, penghapusan data umum, serta akses catatan yang hanya ada di perangkat tidak disediakan sebagai tool konektor.</p>
 </section>
 <section aria-labelledby="entitlement-title">
 <h2 id="entitlement-title">Hak akses aplikasi</h2>
@@ -31,7 +31,7 @@
 </section>
 <section aria-labelledby="ending-title">
 <h2 id="ending-title">Pencabutan dan ketentuan yang belum ditetapkan</h2>
-<p>Setelah fitur tersedia, Anda dapat mencabut koneksi melalui Arbor Vitae. Koneksi juga berakhir saat sesi asal berakhir. Pertanyaan akses dan data dapat disampaikan melalui halaman dukungan.</p>
+<p>Anda dapat mencabut koneksi melalui Akses Plugin AI. Grant persisten dapat berlaku sampai dicabut; koneksi lainnya mengikuti sesi asal. Pencabutan tidak menghapus data aplikasi atau salinan yang sudah diterima klien AI. Pertanyaan akses dan data dapat disampaikan melalui halaman dukungan.</p>
 <p>Pemilik masih perlu menetapkan syarat usia, tanggung jawab layanan, penghentian akun, hak konsumen, ketentuan pengembalian dana yang relevan, penyelesaian sengketa, hukum yang berlaku, dan tanggal efektif. Draf ini tidak menetapkan pembatasan tanggung jawab atau menghapus hak pengguna.</p>
 </section>
 <nav aria-label="Informasi konektor" class="actions">

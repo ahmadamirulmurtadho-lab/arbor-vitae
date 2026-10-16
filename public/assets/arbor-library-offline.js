@@ -318,7 +318,7 @@ async function openDocument(bookId,pdfjsModule){
   };
   transport.abort=()=>{aborted=true;};
   transport.transportReady();
-  const task=pdfjsModule.getDocument({range:transport,disableRange:false,disableStream:true,disableAutoFetch:false,rangeChunkSize:65536});
+  const task=pdfjsModule.getDocument({isEvalSupported:false,enableScripting:false,range:transport,disableRange:false,disableStream:true,disableAutoFetch:false,rangeChunkSize:65536});
   return Object.freeze({task,totalBytes:file.size,persistent:Boolean(manifest.persistent)});
 }
 

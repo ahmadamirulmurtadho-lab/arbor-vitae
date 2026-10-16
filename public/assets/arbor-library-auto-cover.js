@@ -127,7 +127,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     };
     transport.abort=()=>{try{controller.abort();}catch{}};
 
-    task=pdfjs.getDocument({
+    task=pdfjs.getDocument({isEvalSupported:false,enableScripting:false,
       range:transport,
       length:totalBytes,
       disableRange:false,

@@ -4,12 +4,12 @@ import http from 'node:http';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { handleConnector } from '../worker/connector/index.js';
-import { fixture, grant } from './AI_CONNECTOR_001_helpers.mjs';
+import { fixture, grant, USER_A } from './AI_CONNECTOR_001_helpers.mjs';
 
 test('Official MCP SDK initializes, lists tools, validates structured output, calls and closes over HTTP', async () => {
   const f = fixture();
   const handler = request => handleConnector(request, f.env, { authenticate: f.authenticate, dispatch: async () => Response.json({ ok: true, build_id: 'fixture-build' }) });
-  const g = await grant(handler);
+  const g = await grant(handler, USER_A, 'arbor:read learning:read learning:write finance:read finance:write');
   const server = http.createServer(async (req, res) => {
     try {
       const chunks = []; for await (const chunk of req) chunks.push(chunk);
@@ -24,7 +24,8 @@ test('Official MCP SDK initializes, lists tools, validates structured output, ca
     await client.connect(transport);
     assert.equal(client.getServerVersion().name, 'arbor-vitae-ai-connector');
     const listed = await client.listTools();
-    assert.ok(listed.tools.length >= 10);
+    assert.ok(listed.tools.some(tool => tool.name === 'arbor_finance_create_transaction'));
+    for (const tool of listed.tools) assert.equal(tool.inputSchema.type, 'object');
     const result = await client.callTool({ name: 'arbor_get_runtime', arguments: {} });
     assert.equal(result.structuredContent.data.build_id, 'fixture-build');
     assert.equal(result.isError, undefined);

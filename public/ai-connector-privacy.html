@@ -16,24 +16,24 @@
 <p>Publisher individual: Ahmad Amirul Murtadho. Brand: Arbor Vitae. Distribusi awal ditujukan untuk Indonesia. Kontak dukungan dan pertanyaan privasi tersedia pada halaman dukungan.</p>
 <section aria-labelledby="data-title">
 <h2 id="data-title">Data dan tujuan pemrosesan</h2>
-<p>Konektor memverifikasi identitas akun melalui Supabase, menyimpan sesi akses asal dalam bentuk terenkripsi, dan menerbitkan token konektor terpisah. Token digunakan untuk membatasi akses sesuai akun, izin koneksi, dan masa berlaku sesi.</p>
-<p>Hasil tool dapat mencakup status akun, katalog yang diizinkan, favorit, serta ringkasan langganan, referral, atau reward. Metadata administratif hanya boleh dikembalikan kepada administrator yang berwenang. Hasil yang Anda izinkan dikirim ke klien AI pilihan Anda.</p>
+<p>Konektor memverifikasi identitas akun melalui Supabase, menyimpan sesi akses terpisah dalam bentuk terenkripsi untuk grant persisten yang disetujui, dan menerbitkan token konektor terpisah. Token digunakan untuk membatasi akses sesuai akun, izin koneksi, dan masa berlaku sesi.</p>
+<p>Hasil tool dapat mencakup status akun, katalog dan isi sumber yang diizinkan, favorit, data Finance sesuai grant, serta ringkasan langganan, referral, atau reward. Metadata administratif hanya boleh dikembalikan kepada administrator yang berwenang. Hasil yang Anda izinkan dikirim ke klien AI pilihan Anda.</p>
 <p>Alamat IP digunakan untuk pembatasan penyalahgunaan. Catatan keamanan memakai waktu kejadian, identitas akun yang di-hash, nama tindakan, dan hasil operasi untuk audit serta pemeriksaan akses. Catatan audit konektor tidak menyimpan isi prompt atau kredensial penyedia.</p>
 </section>
 <section aria-labelledby="local-title">
 <h2 id="local-title">Data perangkat dan operasi sensitif</h2>
-<p>Implementasi ini tidak memiliki jembatan perangkat. Catatan yang hanya ada di IndexedDB tidak dipindahkan oleh konektor. Konektor tidak menerima persetujuan Learning atau persetujuan hukum atas nama pengguna.</p>
-<p>Perubahan administratif memerlukan izin backend, unlock native, dan konfirmasi manusia di Arbor Vitae. Kata sandi dan kredensial unlock tidak dikirim ke klien AI. Payload serta hasil operasi administratif disimpan terenkripsi.</p>
+<p>Mode Finance server bersifat pilihan. Migrasi membuka vault lama satu kali, memindahkan record Finance yang sudah didekripsi ke server, dan mempertahankan data lama serta salinan pemulihan. Data Finance server tidak dienkripsi dengan PIN pengguna; backend dapat memprosesnya ketika perangkat tertutup. Cache lokal dan outbox mendukung penggunaan offline. Modul lain tetap memakai jalur privasi masing-masing. Konektor tidak menerima persetujuan Learning atau persetujuan hukum atas nama pengguna.</p>
+<p>Delegasi admin yang dipilih secara eksplisit mengizinkan operasi dalam cakupannya tanpa unlock dan konfirmasi aplikasi berulang. Izin aktual tetap diperiksa setiap kali. Tanpa delegasi itu, alur konfirmasi native tetap berlaku. Kata sandi dan kredensial unlock tidak dikirim ke klien AI. Payload serta hasil operasi administratif disimpan terenkripsi.</p>
 </section>
 <section aria-labelledby="retention-title">
 <h2 id="retention-title">Masa berlaku dan penyimpanan</h2>
-<p>Status otorisasi konektor disimpan di Cloudflare SQLite Durable Objects. Permintaan persetujuan berlaku 10 menit, kode otorisasi 60 detik, dan token akses paling lama 15 menit. Izin koneksi serta token refresh berakhir saat sesi asal berakhir atau setelah delapan jam, mana yang lebih awal.</p>
-<p>Hasil deduplikasi dan operasi disimpan sampai 24 jam. Metadata audit disimpan sampai 30 hari. Alarm pembersihan memeriksa catatan kedaluwarsa setiap jam; masa berlaku akses berbeda dari waktu pembersihan fisik.</p>
-<p>Cloudflare menyediakan hosting konektor. Supabase memverifikasi identitas. Handler aplikasi menggunakan layanan Neon/R2 yang dikonfigurasi. Pemilik masih perlu menetapkan peran pengendali/pemroses, wilayah pemrosesan, dan ketentuan transfer data dalam kebijakan final.</p>
+<p>Status otorisasi konektor disimpan di Cloudflare SQLite Durable Objects. Permintaan persetujuan berlaku 10 menit, kode otorisasi 60 detik, dan token akses paling lama 15 menit. Grant persisten yang dipilih pengguna berlaku sampai dicabut, dengan token yang diperbarui secara aman dan pemeriksaan akun terkini. Logout dan penguncian UI tidak otomatis mencabut grant ini. Koneksi tanpa grant persisten tetap dibatasi sesi asal atau delapan jam.</p>
+<p>Receipt operasi native konektor disimpan sampai 24 jam. Finance server dan receipt idempotensinya dipertahankan; pemilik masih perlu menetapkan kebijakan retensi serta penghapusan data dan salinan pemulihan. Metadata audit disimpan sampai 30 hari. Alarm pembersihan memeriksa catatan kedaluwarsa setiap jam; masa berlaku akses berbeda dari waktu pembersihan fisik.</p>
+<p>Cloudflare menyediakan hosting konektor. Supabase memverifikasi identitas. Handler aplikasi menggunakan layanan Neon/R2 yang dikonfigurasi. Ekstraksi isi dapat memakai cache R2 per akun/versi sumber. OCR pilihan mengirim gambar tersemat yang dibatasi ke Workers AI; hasil transkripsi diberi penanda ketidakpastian. Konversi HTML sumber yang didukung juga dapat memakai Workers AI. Pemilik masih perlu menetapkan peran pengendali/pemroses, wilayah pemrosesan, dan ketentuan transfer data dalam kebijakan final.</p>
 </section>
 <section aria-labelledby="control-title">
 <h2 id="control-title">Pilihan pengguna</h2>
-<p>Anda dapat menolak permintaan izin dan, setelah fitur tersedia, mencabut koneksi dari Arbor Vitae. Pencabutan menghentikan akses berikutnya dan tidak menghapus data aplikasi asal maupun data yang sudah diterima klien AI. Pemrosesan oleh ChatGPT mengikuti kebijakan dan pengaturan akun ChatGPT yang berlaku.</p>
+<p>Anda dapat menolak permintaan izin dan mencabut koneksi melalui Akses Plugin AI dari Arbor Vitae. Pencabutan menghentikan akses berikutnya dan tidak menghapus data aplikasi asal maupun data yang sudah diterima klien AI. Pemrosesan oleh ChatGPT mengikuti kebijakan dan pengaturan akun ChatGPT yang berlaku.</p>
 <p>Hubungi dukungan untuk pertanyaan atau permintaan terkait data. Prosedur hak pengguna, retensi email dukungan, penanganan insiden, kelayakan usia, dan tanggal berlaku masih memerlukan penetapan pemilik. Dokumen ini tidak menyatakan sertifikasi atau persetujuan platform.</p>
 </section>
 <nav aria-label="Informasi konektor" class="actions">
