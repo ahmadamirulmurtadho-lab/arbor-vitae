@@ -39,3 +39,8 @@ Next implementation: correct persistent lifetime/revocation details, grant-manag
 Executed before deployment: 59 core tests passed, including real workerd/SQLite/PDF fixtures; browser final result recorded below after completion. Native offline-book harness: 6 checks; cover harness: 21/21; immutable source/cover: 8/8. Production dependency audit after backend patch: zero reported vulnerabilities. Dry-run candidate: 6027 assets; 5374.17 KiB upload, 1074.63 KiB gzip. All tests use fixtures; no production Finance transaction, payment approval, user migration or real account grant was created.
 
 Current authenticated pre-deploy Cloudflare snapshot: deployment 9bace5a7-eab0-4fd3-89b1-61607069f869, version 07576788-411c-4cef-ab97-9ffb5c932526 at 100%. All 30 original bindings are retained for post-deploy comparison. Reminder namespace a7f78b0ce37242b4b77cd9c9236873ac; connector namespace c02f9d7c2fc3489794d340921132885a. R2 buckets and all three cron schedules are unchanged.
+
+
+## Final verified deployment
+
+The 0.4 implementation and final non-Finance privacy asset correction are deployed. Active version `4127d7ab-a04b-4b16-9eb1-6263a8d6c887`, deployment `3e7a1423-2519-4a82-b164-024e46ee25c3`, Worker mahasiswa, 100%, connector enabled. All 30 bindings and original cron schedules preserved. Final verification: 60 core tests, 6 Chromium fixture tests, 1 hosted HTTPS browser test passed; protected endpoints reject anonymous callers. See DEPLOYMENT-0.4-2026-10-16.md and VALIDATION-0.4-2026-10-16.json for capabilities, limitations, deployment transport, activation and server-aware rollback. No real user migration, production financial test or ChatGPT publication is claimed.

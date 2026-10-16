@@ -1,3 +1,4 @@
+import {unseal} from '../worker/connector/security.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleConnector } from '../worker/connector/index.js';
@@ -56,7 +57,12 @@ test('Operations stay pending until device approval, reject stale/replayed revie
   assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete', financial_records: [{ amount: 1 }] })).status, 400);
   assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete' })).data.state, 'complete');
   assert.equal((await f.prepare(g, p)).data.state, 'complete');
-  assert.ok(!JSON.stringify([...f.db.items]).includes('25000'), 'operation inputs encrypted at rest');
+  assert.ok(!JSON.stringify([...f.db.items]).includes('"amount":25000'), 'no plaintext operation amount field');
+  const stored = await f.db.get('device-operation:' + id);
+  assert.ok(Array.isArray(stored.detail.data)); assert.equal(stored.detail.iv.length, 12);
+  assert.equal((await unseal(stored.detail, f.env, 'https://arbor.test/mcp')).amount, 25000);
+  await assert.rejects(unseal(stored.detail, f.env, 'wrong-audience'));
+  assert.equal(Object.hasOwn(stored, 'input'), false);
 });
 test('Pair/account revocation, wrong device secrets and native access denial stop execution', async () => {
   const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);

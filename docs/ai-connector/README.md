@@ -1,6 +1,6 @@
 # Arbor Vitae AI Connector
 
-The hosted MCP endpoint is `https://mahasiswa.arborvitae.workers.dev/mcp` on Worker `mahasiswa`. Source 0.4 adds opt-in persistent grants, server Finance with a retained legacy-vault migration path, delegated native administration, actual PDF page text/embedded images and supported Thalamus source reading. The registry contains 67 typed descriptors. Source availability does not establish a completed production deployment or a verified ChatGPT connection; see the latest deployment evidence in SERVER-DELEGATION-IMPLEMENTATION.md.
+The hosted MCP endpoint is `https://mahasiswa.arborvitae.workers.dev/mcp` on Worker `mahasiswa`. Source 0.4 adds opt-in persistent grants, server Finance with a retained legacy-vault migration path, delegated native administration, actual PDF page text/embedded images and supported Thalamus source reading. The registry contains 67 typed descriptors. Production version `4127d7ab-a04b-4b16-9eb1-6263a8d6c887` is active with all original bindings preserved. See DEPLOYMENT-0.4-2026-10-16.md for verified health checks and explicit real-account/ChatGPT limitations.
 
 Read [SERVER-DELEGATION.md](SERVER-DELEGATION.md) for activation, storage/privacy changes, capabilities, revocation, migration/recovery and remaining limits. The founder explicitly authorized server-readable Finance without user-PIN encryption on 16 October 2026, and clarified that the intended source module is Thalamus. Other local/vault data remains on its existing path.
 
