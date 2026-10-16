@@ -1,6 +1,8 @@
 # Deployment staging, 16 Oktober 2026
 
-Status terbaru: Worker staging ter-deploy dan konektor tetap nonaktif. HTTPS, isolasi binding, konfigurasi Auth, halaman publik dan browser hosted sudah diperiksa dari chat ini. OAuth multi-akun menunggu akun staging nyata serta akses administrasi Auth. Produksi belum diubah dan belum ada koneksi ChatGPT, submission, atau publikasi. Bukti terbaru: [HOSTED-VALIDATION-2026-10-16.json](HOSTED-VALIDATION-2026-10-16.json).
+Pembaruan: atas instruksi pemilik untuk menguji sendiri, konektor staging diaktifkan langsung dari workspace dengan Wrangler (`--keep-vars`), tanpa GitHub Actions. Deployment `a097d21d-a659-4260-a2e9-2e10259b0678` memberi 100% traffic pada versi `b74a7541-91fc-4745-9b1e-41272a75682b`. API Cloudflare mengonfirmasi `AV_CONNECTOR_ENABLED=true`, origin staging benar, dan kelima secret staging tetap terpasang. HTTPS metadata authorization server dan protected resource masing-masing HTTP 200; `/mcp` tanpa token HTTP 401. Ini pemeriksaan endpoint, bukan uji OAuth multi-akun. GitHub Actions run `38856637965` gagal sebelum ada langkah yang berjalan karena pesan billing/spending-limit akun. Produksi `mahasiswa` belum diubah: binding `AV_CONNECTOR_STORE`, `AV_CONNECTOR_SESSION_KEY`, dan origin konektor belum tersedia pada Worker aktif. Jalur upload aset konfigurasi produksi masih memerlukan rekonsiliasi sebelum perubahan aplikasi aktif dapat dijaga. Tes akun staging oleh pemilik belum dilaporkan.
+
+Status sebelum aktivasi di atas: Worker staging ter-deploy dengan konektor nonaktif. HTTPS, isolasi binding, konfigurasi Auth, halaman publik dan browser hosted sudah diperiksa dari chat ini. OAuth multi-akun masih menunggu akun staging nyata serta akses administrasi Auth. Produksi belum diubah dan belum ada koneksi ChatGPT, submission, atau publikasi. Bukti pra-aktivasi: [HOSTED-VALIDATION-2026-10-16.json](HOSTED-VALIDATION-2026-10-16.json).
 
 ## Kelanjutan dari environment chat ini
 

@@ -17,7 +17,7 @@
   ] },
   "migrations": [ { "tag": "connector-v1", "new_sqlite_classes": ["ArborConnectorStore", "ACMSBackgroundReminderScheduler"] } ],
   "vars": {
-    "AV_CONNECTOR_ENABLED": "false",
+    "AV_CONNECTOR_ENABLED": "true",
     "AV_CONNECTOR_SERVE_CONFIG": "true",
     "AV_CONNECTOR_ORIGIN": "https://arbor-vitae-ai-connector-staging.arborvitae.workers.dev"
   }
