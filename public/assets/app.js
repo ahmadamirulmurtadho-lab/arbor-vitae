@@ -380,6 +380,7 @@
     }
     async restRequest(path,options={}){
       const server=await window.ACMS_FINANCE_SYNC?.rest?.(path,options);if(server)return server;
+      if(window.ACMS_FINANCE_SYNC?.isEnabled?.()&&window.ACMS_PRIVACY?.requiresVault?.(path)&&!window.ACMS_PRIVACY.isUnlocked())await window.ACMS_PRIVACY.unlock(this,state.user);
       let prepared={...options};
       if(prepared.body && window.ACMSAdminFees){
         if(path==="acms_settings"){

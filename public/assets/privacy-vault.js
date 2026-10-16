@@ -758,6 +758,7 @@
     forgetTrustedDevice,
     prepareRequest,
     processResponse,
+    requiresVault: path => Boolean(FIELD_MAP[tableFromPath(path)]),
     encryptRpcBody,
     decodeFinanceClosure: async source => {
       if (!dataKey) throw new Error("Buka vault lama untuk migrasi log Finance.");
