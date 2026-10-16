@@ -1,0 +1,78 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mahasiswa",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-08-15",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/mcp",
+      "/oauth/*",
+      "/.well-known/oauth-*"
+    ]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "r2_buckets": [
+    {
+      "binding": "ACMS_USER_ASSETS",
+      "bucket_name": "acms-user-assets-production"
+    },
+    {
+      "binding": "ACMS_AMI_CHAT_VAULT",
+      "bucket_name": "acms-ami-conversation-vault"
+    },
+    {
+      "binding": "ACMS_SYSTEM_VAULT",
+      "bucket_name": "acms-system-provider-vault"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *",
+      "23 * * * *",
+      "17 2 * * *"
+    ]
+  },
+  "vars": {
+    "ACMS_ACCESS_GATE_CUTOFF_ISO": "2026-08-24T14:55:00.000Z",
+    "ACMS_GEMINI_SERVICE_MODE": "unpaid",
+    "ACMS_MISTRAL_SHADOW_MODEL": "mistral-small-2603",
+    "ACMS_NEON_DATA_API_URL": "https://ep-green-term-azp31bhm.apirest.c-3.ap-southeast-1.aws.neon.tech/neondb/rest/v1",
+    "ACMS_NEON_PROJECT_ID": "small-term-68708547",
+    "ACMS_WORKERS_AI_SHADOW_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast",
+    "AV_CONNECTOR_ENABLED": "true",
+    "AV_CONNECTOR_ORIGIN": "https://mahasiswa.arborvitae.workers.dev"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AV_CONNECTOR_STORE",
+        "class_name": "ArborConnectorStore"
+      },
+      {
+        "name": "ACMS_BG_REMINDER",
+        "class_name": "ACMSBackgroundReminderScheduler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "bg-alarm-push-001-v1",
+      "new_sqlite_classes": [
+        "ACMSBackgroundReminderScheduler"
+      ]
+    },
+    {
+      "tag": "arbor-ai-connector-001",
+      "new_sqlite_classes": [
+        "ArborConnectorStore"
+      ]
+    }
+  ],
+  "keep_vars": true
+}
