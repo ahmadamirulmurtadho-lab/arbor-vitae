@@ -1,0 +1,59 @@
+{
+  "worker": "mahasiswa",
+  "deployment_id": "be47e994-1c5b-427d-8919-72a019a76313",
+  "versions": [
+    {
+      "version_id": "e333accf-4eb5-4fb8-9641-5bdee93d2c9f",
+      "percentage": 100
+    }
+  ],
+  "enabled": true,
+  "original_binding_snapshot_compared": true,
+  "reminder_namespace": "a7f78b0ce37242b4b77cd9c9236873ac",
+  "connector_namespace": "c02f9d7c2fc3489794d340921132885a",
+  "cron_preserved": true,
+  "https": {
+    "/": 200,
+    "/api/version": 200,
+    "/assets/app.js": 200,
+    "/assets/ai-connector.js": 200,
+    "/assets/ai-connector.css": 200,
+    "/assets/ai-connector-device.js": 200,
+    "/assets/ai-connector-finance-contract.js": 200,
+    "/ai-connector.html": 200,
+    "/config.js": 200,
+    "/mcp": 401,
+    "/.well-known/oauth-authorization-server": 200,
+    "/.well-known/oauth-protected-resource/mcp": 200
+  },
+  "dcr": 201,
+  "anonymous_oauth": "pending/denial passed; issuer/state bound; no grant issued",
+  "real_account_oauth": "not verified; founder approval attempt reported",
+  "chatgpt_connection": "final callback and authenticated tools not verified",
+  "checked_at": "2026-10-16T10:49:32.421374+00:00",
+  "change": "Consent feedback, timeout, same-tab login recovery and registered-client handoff; Worker business code unchanged",
+  "tests": {
+    "oauth_security": {
+      "passed": 21,
+      "failed": 0
+    },
+    "fixture_browser": {
+      "passed": 3,
+      "failed": 0
+    },
+    "production_public_browser": {
+      "passed": 1,
+      "failed": 0
+    },
+    "wrangler_production_dry_run": "passed with writable command-scoped XDG_CONFIG_HOME",
+    "consent_cache_control": "no-store",
+    "effective_browser_referrer_policy": "no-referrer"
+  },
+  "rollback_version": "e178cc22-2675-43df-b6ca-13a201b41491",
+  "previous_source_commit": "3fe5be2eb83a7d8c9e133fda30a475e427d787f7",
+  "scope_limits": [
+    "Production-only consent UI update; staging was not redeployed",
+    "No real user consent, business mutation or credential rotation executed by this task",
+    "Fixture callback recovery is not a successful ChatGPT account connection"
+  ]
+}

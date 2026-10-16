@@ -1,5 +1,11 @@
 # Production deployment, 16 October 2026
 
+Latest consent recovery deployment: `be47e994-1c5b-427d-8919-72a019a76313`, version `e333accf-4eb5-4fb8-9641-5bdee93d2c9f`, 100% traffic, connector enabled. Three consent assets and consent cache/referrer headers changed. Worker business code, native app JavaScript, namespaces, secrets and original bindings are preserved. See [CONSENT-RECOVERY-2026-10-16.json](CONSENT-RECOVERY-2026-10-16.json) for the current targeted checks; the earlier full release validation below remains history.
+
+The founder reported approval remaining on the consent URL. Confirmed UI defects were a waiting cursor on disabled controls, feedback above a long scope list, no request deadline and no session reread after returning from same-tab login. These are fixed, along with structured Auth errors and a registered-client fallback link after a saved decision. The particular account's original failure and successful ChatGPT callback are still unverified.
+
+Rollback candidate for this UI-only delta: preceding version `e178cc22-2675-43df-b6ca-13a201b41491`, preserving current namespaces and data. It restores the prior consent behavior. The disabled connector fallback described below is also available. No rollback was executed.
+
 Latest 0.3 production deployment: `211bb9e2-01d4-4c44-b8bd-398cf0201347`, version `e178cc22-2675-43df-b6ca-13a201b41491`, traffic 100%, connector enabled. Includes 60 descriptors, Learning curation, device review/summary sharing and native data-readiness protection. Website/config/API/assets, metadata/DCR/anonymous pending-denial/401 challenge and binding/cron preservation passed after the last deploy. A verified-TLS hosted browser check passed for login visibility, automatic review, account-required denial, keyboard Escape, six width/theme combinations and source-asset identity. See PRODUCTION-VALIDATION-2026-10-16.json. The earlier activation IDs below remain history and rollback references.
 
 Worker `mahasiswa` is deployed and the connector is enabled. Existing production authentication is used; staging accounts remain separate. No secret was generated or rotated.

@@ -40,7 +40,8 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     await context.addInitScript(value => sessionStorage.setItem('acms_supabase_session_v2', JSON.stringify(value)), { access_token: jwt(USER_A), expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: USER_A, email: 'fixture@example.test' } });
     const page = await context.newPage();
     const errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.route('https://client.test/callback**', route => route.fulfill({ contentType: 'text/plain', body: 'OAuth client fixture callback' }));
+    let holdNavigation = true;
+    await page.route('https://client.test/callback**', route => holdNavigation ? route.fulfill({ status: 204 }) : route.fulfill({ contentType: 'text/plain', body: 'OAuth client fixture callback' }));
     await page.goto(base + '/oauth/authorize?' + query);
     await page.locator('#consent:not([hidden])').waitFor();
     assert.ok((await page.locator('#client').textContent()).includes('<img'));
@@ -58,8 +59,45 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.route('**/oauth/approve', route => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: { code: 'AUTH_REQUIRED', message: 'Invalid session' } }) }));
+    await page.locator('#approve').click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Sesi login tidak valid'));
+    assert.equal(await page.locator('#approve').isDisabled(), false);
+    assert.ok(await page.locator('#status').evaluate(el => el.getBoundingClientRect().top < innerHeight));
+    assert.ok(!(await page.locator('#status').textContent()).includes('[object Object]'));
+    await page.unroute('**/oauth/approve');
+    let stalledApprovals = 0;
+    await page.route('**/oauth/approve', () => { stalledApprovals++; });
+    await page.clock.install();
+    await page.locator('#approve').click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Menghubungkan'));
+    await page.clock.fastForward(20001);
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('belum memberikan kepastian'));
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    assert.equal(await page.locator('#deny').isDisabled(), true);
+    await page.clock.fastForward(60000);
+    assert.equal(stalledApprovals, 1);
+    await page.unroute('**/oauth/approve');
+    await page.goto(base + '/oauth/authorize?' + query);
+    await page.locator('#consent:not([hidden])').waitFor();
     await page.locator('#approve').focus();
     assert.notEqual(await page.locator('#approve').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#return-client').hidden);
+    const handoff = await page.evaluate(() => ({
+      status: document.querySelector('#status').textContent,
+      approveDisabled: document.querySelector('#approve').disabled,
+      denyDisabled: document.querySelector('#deny').disabled,
+      linkText: document.querySelector('#return-client').textContent,
+      statusVisible: document.querySelector('#status').getBoundingClientRect().top >= 0 && document.querySelector('#status').getBoundingClientRect().bottom <= innerHeight
+    }));
+    assert.match(handoff.status, /Persetujuan tersimpan/);
+    assert.equal(handoff.approveDisabled, true);
+    assert.equal(handoff.denyDisabled, true);
+    assert.equal(handoff.linkText, 'Lanjutkan ke client.test');
+    assert.ok(handoff.statusVisible);
+    holdNavigation = false;
+    await page.evaluate(() => document.querySelector('#return-client').focus());
     await page.keyboard.press('Enter');
     await page.waitForURL('https://client.test/callback**');
     assert.ok(new URL(page.url()).searchParams.get('code'));
@@ -78,8 +116,19 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     await page.waitForURL('https://client.test/callback**'); assert.equal(new URL(page.url()).searchParams.get('error'), 'access_denied');
     await page.goto(base + '/ai-connector.html?pending=expired');
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('gagal'));
-    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
-    await page.reload();
+    await page.goto(base + '/oauth/authorize?' + query);
+    await page.locator('#consent:not([hidden])').waitFor();
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear(); window.dispatchEvent(new Event('focus')); });
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    assert.equal(await page.locator('#approve').evaluate(el => getComputedStyle(el).cursor), 'default');
+    await page.evaluate(value => {
+      sessionStorage.setItem('acms_supabase_session_v2', JSON.stringify(value));
+      window.dispatchEvent(new Event('pageshow'));
+    }, { access_token: jwt(USER_A), expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: USER_A, email: 'resumed-fixture@example.test' } });
+    assert.equal(await page.locator('#approve').isEnabled(), true);
+    assert.match(await page.locator('#account').textContent(), /resumed-fixture/);
+    await page.evaluate(() => { sessionStorage.clear(); window.dispatchEvent(new Event('focus')); });
+    assert.equal(await page.locator('#approve').isDisabled(), true);
     await page.locator('#login').click(); await page.waitForURL(base + '/');
     assert.equal(errors.length, 0);
     await context.close();

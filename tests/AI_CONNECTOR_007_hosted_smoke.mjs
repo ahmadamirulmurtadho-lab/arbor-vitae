@@ -22,11 +22,31 @@ test('Production login and scoped device review load with verified HTTPS and ref
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.ai-device-dialog').evaluate(el => el.open), false);
     await page.locator('#loginEmail').waitFor({ state: 'visible' });
-    for (const file of ['ai-connector-device.js', 'ai-connector-finance-contract.js']) {
+    for (const file of ['ai-connector.js', 'ai-connector-device.js', 'ai-connector-finance-contract.js']) {
       const response = await page.evaluate(async url => { const result = await fetch(url); return { status: result.status, text: await result.text() }; }, base + '/assets/' + file);
       assert.equal(response.status, 200);
       assert.equal(response.text.replace(/\r\n/g, '\n'), (await fs.readFile('public/assets/' + file, 'utf8')).replace(/\r\n/g, '\n'));
     }
+    const client = await page.evaluate(async () => {
+      const result = await fetch('/oauth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client_name: 'Arbor public consent UI verification', redirect_uris: [location.origin + '/ai-connector.html'], token_endpoint_auth_method: 'none' }) });
+      if (result.status !== 201) throw Error('Public-client registration failed');
+      return result.json();
+    });
+    const query = new URLSearchParams({ client_id: client.client_id, redirect_uri: client.redirect_uris[0], resource: base + '/mcp', response_type: 'code', code_challenge: 'a'.repeat(43), code_challenge_method: 'S256', state: 'anonymous-consent-ui-smoke-20261016', scope: 'arbor:read' });
+    const consentResponse = await page.goto(base + '/oauth/authorize?' + query, { waitUntil: 'domcontentloaded' });
+    assert.match(consentResponse.headers()['cache-control'], /no-store/);
+    const policyRequest = page.waitForRequest(request => request.url().endsWith('/config.js?consent-policy-check=1'));
+    await page.evaluate(() => fetch('/config.js?consent-policy-check=1', { cache: 'no-store' }).then(response => response.text()));
+    assert.equal((await (await policyRequest).allHeaders()).referer, undefined);
+    await page.locator('#consent:not([hidden])').waitFor();
+    assert.equal(await page.locator('#approve').isDisabled(), true);
+    assert.equal(await page.locator('#deny').isEnabled(), true);
+    assert.match(await page.locator('#status').textContent(), /Sesi login tidak tersedia/);
+    assert.equal(await page.locator('#return-client').isVisible(), false);
+    assert.equal(await page.locator('#status').evaluate(el => el.nextElementSibling.classList.contains('actions')), true);
+    await page.locator('#deny').click();
+    await page.waitForURL(url => url.searchParams.get('error') === 'access_denied');
+    assert.equal(new URL(page.url()).searchParams.has('code'), false);
     assert.deepEqual(connectorErrors, []);
   } finally { await browser.close(); }
 });

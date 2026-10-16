@@ -12,7 +12,7 @@ li { margin-block: .6rem; }
 button, a { font: inherit; min-height: 2.75rem; }
 button { padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: .3rem; cursor: pointer; color: var(--paper); background: var(--accent); }
 button.secondary { background: var(--paper); color: var(--ink); border-color: var(--edge); }
-button:disabled { cursor: wait; }
+button:disabled { cursor: default; opacity: .65; }
 button:active { transform: translateY(1px); }
 a { display: inline-block; padding-block: .65rem; color: var(--accent); }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }

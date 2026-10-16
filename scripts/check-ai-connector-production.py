@@ -58,7 +58,7 @@ def main():
         return response, raw
 
     checks = {}
-    for path in ('/', '/api/version', '/assets/app.js', '/assets/ai-connector-device.js', '/assets/ai-connector-finance-contract.js', '/ai-connector.html', '/config.js', '/mcp', '/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp'):
+    for path in ('/', '/api/version', '/assets/app.js', '/assets/ai-connector.js', '/assets/ai-connector.css', '/assets/ai-connector-device.js', '/assets/ai-connector-finance-contract.js', '/ai-connector.html', '/config.js', '/mcp', '/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp'):
         response, raw = fetch(path)
         if response.status in (301, 302, 307, 308):
             target = urllib.parse.urljoin(BASE + path, response.headers['Location'])

@@ -20,7 +20,8 @@
 <p id="account"></p>
 <ul id="scopes"></ul>
 <p>Data yang hanya tersimpan di perangkat tetap berada di perangkat. Hak administrator selalu mengikuti izin akun saat permintaan dijalankan. Koneksi berakhir ketika sesi login asal berakhir.</p>
-<div class="actions"><button id="approve" type="button">Izinkan koneksi</button><button id="deny" type="button" class="secondary">Tolak permintaan</button></div>
+<div class="actions"><button id="approve" type="button" disabled>Izinkan koneksi</button><button id="deny" type="button" class="secondary" disabled>Tolak permintaan</button></div>
+<div id="decision-result"><a id="return-client" hidden rel="noreferrer">Lanjutkan ke klien AI</a></div>
 </section>
 <section aria-labelledby="connections-title"><h2 id="connections-title">Koneksi akun Anda</h2><p>Cabut koneksi untuk menghentikan akses berikutnya.</p><div id="connections"></div><button id="reload" type="button" class="secondary">Muat koneksi</button></section>
 <a href="/" id="login">Buka Arbor Vitae untuk masuk</a>

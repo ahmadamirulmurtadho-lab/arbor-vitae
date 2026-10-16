@@ -1,5 +1,17 @@
 # Consent UI delivery gate
 
+## Consent recovery delta, 16 October 2026
+
+Direction retains the existing tree mark, reading typography and green/ivory consent surface. ENERGY 1 / RHYTHM 1 / MOTION 1. Feedback moves beside the decision because a long scope list previously left it offscreen. No new visual asset or layout system is introduced.
+
+- Hard gate PASS: Chromium exercises disabled/login-required consent, nested Auth errors, a stalled request, no automatic replay, successful approval, delayed callback recovery, denial, revocation and expired requests. All returned account/client text remains textContent.
+- Responsive and keyboard PASS: 320/600/900/1440 widths, light/dark themes, 200% text at 320, minimum 44px targets, approval and fallback-link activation with Enter. The updated status is visible beside the controls.
+- States PASS: disabled controls use the default cursor, active requests set aria-busy, network/body reads have a 20-second deadline, and an uncertain result requires a new client authorization rather than automatic consent retry.
+- Session recovery PASS: fixture pageshow/focus events reread the existing tab session after login and clear stale account text after logout. Reading a session never grants consent automatically.
+- Contrast PASS: existing enabled text, focus, boundary and theme colors are unchanged; ratios remain those calculated below. Reduced-opacity controls are inactive, with the reason given in text.
+- Purpose/liveliness PASS: the existing mark identifies Arbor Vitae; the action accent and structural spacing serve a single consent decision. No decorative technique, animation, marketing claim or invented evidence was added.
+- Craftsmanship/copy PASS: native controls retain handlers; the returned client link is shown only after a server decision and allows HTTPS or native-supported local development callbacks. Unknown outcomes are distinguished from saved consent. These fixture checks do not establish a real ChatGPT grant.
+
 Design direction: reuse Arbor Vitae's existing tree mark and a restrained green/ivory reading surface. The screen's job is to let the user identify the requesting client, account and granted scopes before approving, then revoke a connection when needed. ENERGY 1 / RHYTHM 1 / MOTION 1. The existing mark identifies the account ecosystem; green identifies the consent action and keyboard focus. Georgia supports the short reading/consent flow without adding a font dependency. Both system color schemes are supported. No animation, gradient, decorative dashboard or invented social proof is used.
 
 - Hard gate PASS: no invented claims/assets or marketing statistics; the existing Arbor Vitae logo is reused. Chromium checks approval, denial, revocation accept/cancel, reload, login destination and expired pending state. Client names render with textContent, including an HTML-injection fixture.

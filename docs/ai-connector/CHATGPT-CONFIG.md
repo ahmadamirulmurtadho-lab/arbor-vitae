@@ -2,11 +2,19 @@
 
 Current target is active: `https://mahasiswa.arborvitae.workers.dev/mcp`. Use an existing production Arbor Vitae account; the staging Auth project does not share those accounts and its app registration bridge lacks an admin credential. OAuth supports PKCE S256, DCR and public clients (`token_endpoint_auth_method=none`). New scopes: `learning:admin` for role-checked curation; `finance:write` for paired-device writes. Existing grants are not expanded.
 
+## When approval appears stuck
+
+Start a fresh connection from ChatGPT and keep only that consent request open. Requests expire after ten minutes; starting another authorization replaces the browser's consent cookie. Old pending links cannot be reused safely.
+
+Read the status beside **Izinkan koneksi**. If no session is available, use **Buka Arbor Vitae untuk masuk** in the same tab, sign in with the production account, then press browser Back. The page rereads the tab session and displays the account before enabling approval. A login in another tab does not necessarily share a session. Expired requests must be restarted from the client.
+
+The production recovery UI stops a stalled request after 20 seconds, distinguishes nested Auth errors, and disables automatic/repeated submission when the outcome is uncertain. After a successful decision it displays a return link to the registered client's host if automatic navigation stalls. Never send passwords, browser sessions or Cloudflare credentials through ChatGPT. The founder's reported callback remains unverified; public/fixture checks are not a real ChatGPT connection.
+
 Official documentation was fetched again on 16 October 2026; the Apps SDK connect/submission URLs redirect to `/plugins/deploy/connect-chatgpt` and `/plugins/deploy/submission`. The current connection guide describes ChatGPT Plugins, plus, Add custom MCP server, the HTTPS MCP URL, authentication and Create as a plugin. Follow the actual options available to the account/workspace. No authenticated ChatGPT management/submission capability is available in this chat, and no connection or submission has been made.
 
 Status: implementation candidate, not connected to ChatGPT, submitted or published. This document describes the existing remote MCP connector with per-user OAuth. Use the official ChatGPT Apps/MCP connection flow supported by the account.
 
-Latest staging deployment: `arbor-vitae-ai-connector-staging`, version `f57badcb-4c9f-4d6c-aae7-89b6f705b495`, with `AV_CONNECTOR_ENABLED=false`. Auth/Neon/R2 and the encryption key use staging bindings. HTTP and public browser checks now pass from this chat, with metadata/MCP correctly returning disabled responses. No hosted OAuth grant or real-account isolation test has run. See [STAGING-DEPLOYMENT-2026-10-16.md](STAGING-DEPLOYMENT-2026-10-16.md) and [HOSTED-VALIDATION-2026-10-16.json](HOSTED-VALIDATION-2026-10-16.json). The production target remains separate.
+Latest recorded staging deployment: `arbor-vitae-ai-connector-staging`, version `3d751282-98d0-4f75-8c73-4748d130aaf4`, enabled, with isolated Auth/Neon/R2 and encryption key. See [STAGING-VALIDATION-0.3-2026-10-16.json](STAGING-VALIDATION-0.3-2026-10-16.json). Older disabled-stage checks remain historical evidence. No hosted OAuth grant or real-account isolation test has run. The consent recovery delta below is deployed to production only.
 
 ## Target and Worker identity
 
