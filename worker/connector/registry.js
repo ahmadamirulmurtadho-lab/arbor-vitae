@@ -1,6 +1,8 @@
 import Ajv from 'ajv';
 import { problem, SCOPES } from './security.js';
 import { adminTools, approvalSchema } from './admin-definitions.js';
+import { learningTools } from './learning-definitions.js';
+import { deviceTools } from './device-definitions.js';
 
 const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
@@ -70,7 +72,9 @@ export const moduleDefinitions = [
     read('arbor_get_provider_observability', 'system', '/api/maintainer-provider-observability', 'system:read', 'Read provider observability metadata for your own administrator account. No prompt or response content.', { permission: 'provider.observability.read' }),
     read('arbor_get_provider_registry', 'system', '/api/maintainer-provider-registry', 'system:read', 'Read provider contracts and capability metadata. Founder administrator only.', { permission: 'founder_only' })
   ] },
-  { id: 'admin', tools: adminTools }
+  { id: 'admin', tools: adminTools },
+  { id: 'library', tools: learningTools },
+  { id: 'device', tools: deviceTools }
 ];
 
 export function buildRegistry(modules) {
@@ -80,7 +84,9 @@ export function buildRegistry(modules) {
       if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || typeof tool.scope !== 'string' || !Object.hasOwn(SCOPES, tool.scope) || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
       const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
       if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
-      map.set(tool.name, Object.freeze({ ...tool, inputValidator, outputValidator }));
+      if ((tool.handler && tool.handler !== 'device') || (tool.handler === 'device' && tool.module !== 'device') || (tool.nativeMethod && !['POST', 'PATCH', 'DELETE'].includes(tool.nativeMethod))) throw problem('invalid_handler', 503);
+      const capability = Object.freeze({ module: module.id, operation: tool.mutation ? 'write' : 'read', scope: tool.scope, nativePermission: tool.permission || 'authenticated_account', risk: tool.confirmation ? 'administrator_confirmation' : tool.handler === 'device' ? 'device_confirmation' : tool.mutation ? 'account_write' : 'read', confirmation: tool.confirmation ? 'native_unlock_and_human' : tool.handler === 'device' ? 'paired_device_and_human' : 'none', nativeHandler: tool.handler === 'device' ? 'finance_device:' + (tool.capability || 'pair') : tool.path, status: tool.handler === 'device' ? 'device_required_results_local' : 'native_adapter' });
+      map.set(tool.name, Object.freeze({ ...tool, capabilityDescriptor: capability, inputValidator, outputValidator }));
     }
   }
   return map;
@@ -91,5 +97,5 @@ export function describe(tool) {
   const securitySchemes = [{ type: 'oauth2', scopes: [tool.scope] }];
   return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.confirmation ? approvalSchema : tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']), securitySchemes,
     annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.confirmation || tool.destructive), idempotentHint: true, openWorldHint: false },
-    _meta: { securitySchemes } };
+    _meta: { securitySchemes, 'arbor/capability': tool.capabilityDescriptor } };
 }

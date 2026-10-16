@@ -1,5 +1,7 @@
 # Production deployment, 16 October 2026
 
+Latest 0.3 production deployment: `211bb9e2-01d4-4c44-b8bd-398cf0201347`, version `e178cc22-2675-43df-b6ca-13a201b41491`, traffic 100%, connector enabled. Includes 60 descriptors, Learning curation, device review/summary sharing and native data-readiness protection. Website/config/API/assets, metadata/DCR/anonymous pending-denial/401 challenge and binding/cron preservation passed after the last deploy. A verified-TLS hosted browser check passed for login visibility, automatic review, account-required denial, keyboard Escape, six width/theme combinations and source-asset identity. See PRODUCTION-VALIDATION-2026-10-16.json. The earlier activation IDs below remain history and rollback references.
+
 Worker `mahasiswa` is deployed and the connector is enabled. Existing production authentication is used; staging accounts remain separate. No secret was generated or rotated.
 
 - Baseline version: `4ce6becd-bc78-4414-81aa-d467b6ef7ee0`.
@@ -18,3 +20,7 @@ These checks do not establish a real account grant, authenticated tool execution
 Preferred first response: set AV_CONNECTOR_ENABLED=false in the production configuration and deploy it, preserving keys, bindings and DO contents. The already deployed disabled connector version `aaa7114c-6076-40fa-aa4a-aa622c7a3bcd` is also a rollback candidate using Wrangler rollback. Verify website/API, reminder namespace and disabled MCP afterward. Do not delete or reverse the additive Durable Object migration, rotate keys or delete DO data. The older pre-migration version is a reference; verify Cloudflare migration compatibility before trying to restore it.
 
 Deployment uses existing authenticated services; no package, billing or payment method was changed.
+
+The production browser smoke ran on `7278f998-2aa2-4ce4-a677-c15502a0af7a`; the final Learning label-contract fix changed Worker code only. Frontend assets are unchanged and were checked byte-for-byte on the final deployment. The native catalog emits label objects; update/cover adapters now preserve their names in the native string-array mutation contract. Five targeted Learning tests passed afterward.
+
+Current release validation: 53 core tests and three fixture browser tests passed against the final source. Current production deployment is `211bb9e2-01d4-4c44-b8bd-398cf0201347` / `e178cc22-2675-43df-b6ca-13a201b41491`. To deploy future reviewed changes explicitly, use `npm run deploy:production`; do not substitute the old default Worker configuration or the Founder's historical local candidate.

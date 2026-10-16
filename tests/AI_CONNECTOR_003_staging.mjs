@@ -29,3 +29,10 @@ test('Staging assets reject external or API redirects and handle source outages'
   const response = await assets.fetch(new Request('https://staging.test/'));
   assert.equal(response.status, 503); assert.equal(await response.text(), '{"error":"staging_public_assets_unavailable"}');
 });
+test('Staging document CSP permits its isolated Neon host and removes the production Data API destination', async () => {
+  const assets = createStagingAssets({}, async () => new Response('html', { headers: { 'Content-Security-Policy': "default-src 'self'; connect-src 'self' https://*.supabase.co https://ep-green-term-azp31bhm.apirest.c-3.ap-southeast-1.aws.neon.tech; object-src 'none'" } }));
+  const response = await assets.fetch(new Request('https://staging.test/'));
+  const policy = response.headers.get('Content-Security-Policy');
+  assert.match(policy, /ep-late-silence-azd8vt48/); assert.doesNotMatch(policy, /ep-green-term-azp31bhm/);
+  assert.ok(policy.includes("object-src 'none'")); assert.ok(policy.includes("default-src 'self'"));
+});

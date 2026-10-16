@@ -23,3 +23,18 @@ Direction continues the existing Arbor Vitae palette, typography and native butt
 - Contrast PASS: ivory/green and dark green/light green use the same previously computed AA pairs. The input uses dark ink on white; both normal and dark button/focus states are explicitly styled. Text communicates loading, unlock-required, stale/error, completed, rejected and uncertain states.
 - Purpose/liveliness PASS: the existing app identity is preserved; spacing separates facts from the confirmation controls. The only extra control is the review launcher beside the native maintenance panel.
 - Craftsmanship PASS: state and actor identity come from the backend, textContent renders dynamic details, and confirmation never happens on load or unlock events. Closing the dialog performs no mutation. Native business and authorization regressions are checked separately.
+
+## Finance device review, 0.3
+
+Direction: reuse the existing green/ivory native review dialog, not a new dashboard. ENERGY 1 / RHYTHM 1 / MOTION 1. The task is one decision: pair this account/tab or approve the displayed canonical operation. No new imagery, font dependency, animation or product claim is introduced.
+
+- Hard gate PASS: no invented balances, accounts or success results; fixture values are labelled test infrastructure. Device results render with textContent. Separate bounded-summary sharing needs its own button and confirmation.
+- R-03/R-35 PASS: device fixture Chromium checked 320/900/1440 in both themes, 200% text at 320, wrapping details, at least 44px buttons and zero dialog overflow. Hosted production checked six width/theme combinations; this is not a physical-mobile keyboard test.
+- R-25 PASS: the reused computed text ratios are 11.55:1 ink/ivory, 7.27:1 button/ivory and 13.82:1 dark text/background. No new color pairing was added. Labels provide the checkbox interaction area.
+- R-26/R-27 PASS: pairing/read/write choices, review, execution, receipt retry, revoke and close have actual handlers. Offline, missing login/vault/data, stale review and uncertain outcome have text states. There is no background approval.
+- R-32/R-34 PASS: native dialog, labelled fields, live status, keyboard Enter and Escape, visible focus and source DOM order. Hosted login remains visible after closing review. Opening a deep link shows context before login but never grants execution permission.
+- Purpose/liveliness PASS: identity and typography are reused; details precede confirmation; no decoration, fabricated dashboard metrics or marketing filler. The contrast accent marks actions/focus only.
+- Craftsmanship PASS: device execution calls canonical Finance functions; separate network assertions verify no raw financial result leaves the tab and only the selected query summary is transmitted after user approval. Native readiness tests reject failed/incomplete loads and account changes.
+- Comment gate PASS: new source avoids decorative/narrative comments; the native app patch adds only account-bound readiness state and a bridge getter, preserving existing comments and business logic.
+
+This gate covers the new device review surface and does not certify the entire native application. Hosted authenticated account/device/Finance/admin tests remain outstanding.

@@ -11,6 +11,8 @@ export function createStagingAssets(manifest, upstreamFetch = fetch) {
       const response = await upstreamFetch(new Request(sourceOrigin + url.pathname, { method: request.method, redirect: 'manual', headers: { Accept: request.headers.get('Accept') || '*/*' } }));
       const headers = new Headers(response.headers);
       headers.delete('Set-Cookie');
+      const policy = headers.get('Content-Security-Policy');
+      if (policy) headers.set('Content-Security-Policy', policy.replaceAll('https://ep-green-term-azp31bhm.apirest.c-3.ap-southeast-1.aws.neon.tech', 'https://ep-late-silence-azd8vt48.apirest.c-3.ap-southeast-1.aws.neon.tech'));
       const location = headers.get('Location');
       if (location) {
         const target = new URL(location, sourceOrigin);

@@ -2,7 +2,9 @@ export const SCOPES = Object.freeze({
   'arbor:read': 'Read your account access, policies, and shared music catalog.',
   'learning:read': 'Read Learning catalogs and your Thalamus favorites.',
   'learning:write': 'Add or remove your Thalamus favorites.',
-  'finance:read': 'Read your subscription payment status, referral information, and reward payout summary.',
+  'learning:admin': 'Read source availability and prepare Encephalon/Thalamus curation with current learning.manage permission. Every change requires native unlock and human confirmation.',
+  'finance:read': 'Read your payment, referral and reward summary, and prepare explicit pairing/read requests for your own Finance device. Financial results stay on the device unless you separately share one displayed bounded summary.',
+  'finance:write': 'Prepare Finance changes for an explicitly paired device. Each operation requires human review in the unlocked native application; vault keys and financial results stay on that device.',
   'system:read': 'Read System Maintainer status, only with current administrator permission.',
   'admin:read': 'Read account feature policies and payment submissions allowed by your current administrator permissions.',
   'system:write': 'Prepare administrator account and payment actions. Each action requires human confirmation in Arbor Vitae and a native System Maintainer unlock.'

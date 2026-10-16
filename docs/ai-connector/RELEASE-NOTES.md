@@ -1,5 +1,14 @@
 # 0.2.0 administrator candidate
 
+## 0.3 deployment continuation
+
+- Deployed and enabled production on the verified `mahasiswa` Worker while preserving all 27 original bindings, historical reminder namespace, existing R2, secrets and cron.
+- Added nine Encephalon/Thalamus adapters, separate curation consent, and retained native permission/revision/unlock/human confirmation.
+- Added 23 Finance device/pairing descriptors with explicit read/write pairing, per-operation review, account locks, stable request IDs, SQLite leases, revocation and conservative uncertain outcomes. Uses canonical Finance functions.
+- Results remain on-device; an optional separately confirmed bounded query summary can be shared for two minutes. No keys or whole financial dataset are uploaded.
+- Root device links open the review panel even before login, without permitting execution. Fixed staging CSP to permit its own Neon origin while removing the production Data API origin.
+- Remaining: real-account OAuth/device/admin/RLS checks, native cross-client concurrency limitations, unadapted browser capabilities, unidentified Telencephalon, ChatGPT connection and public release requirements.
+
 Candidate only. Isolated staging deployment is recorded in STAGING-DEPLOYMENT-2026-10-16.md; the connector remains disabled pending live security checks. Real-account staging, production rollout and public submission remain outstanding.
 
 - Recovered 31 missing source/document files from the earlier chat with a verified backup of local work. All 51 Worker modules match the active staging source map. Added repeatable read-only hosted preflight and verified-TLS public browser checks: 37 core tests, two fixture browser tests and one hosted public-page test passed. Hosted checks cover resource identities, Auth configuration, anonymous denial and 24 responsive/themed document views; actual account OAuth remains unrun.

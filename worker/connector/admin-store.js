@@ -4,7 +4,7 @@ async function load(s, b) {
   const op = await s.get(`admin:${b.id}`);
   const connection = op && await s.get(`connection:${op.connection}`);
   if (!op || op.user_id !== b.user_id || (b.connection && op.connection !== b.connection)) throw problem('not_found', 404);
-  if (!connection || connection.revoked || connection.user_id !== b.user_id || !connection.scopes.includes('system:write')) throw problem('connection_inactive', 403);
+  if (!connection || connection.revoked || connection.user_id !== b.user_id || !connection.scopes.includes(op.scope || 'system:write')) throw problem('connection_inactive', 403);
   const detail = await unseal(op.detail, s.env, op.audience);
   return { op, detail };
 }
@@ -22,16 +22,17 @@ export async function adminStore(s, path, b) {
       return visible(s, op);
     }
     const connection = await s.get(`connection:${b.connection}`);
-    if (!connection || connection.revoked || connection.user_id !== b.user_id || !connection.scopes.includes('system:write')) throw problem('connection_inactive', 403);
+    const scope = b.scope || 'system:write';
+    if (!['system:write', 'learning:admin'].includes(scope) || !connection || connection.revoked || connection.user_id !== b.user_id || !connection.scopes.includes(scope)) throw problem('connection_inactive', 403);
     const id = random(), approve_until = Math.min(Date.now() + 600000, connection.expires);
-    const op = { id, user_id: b.user_id, connection: b.connection, audience: connection.audience, digest: b.digest, tool: b.tool, group: b.group, target: await hash(b.target), state: 'awaiting_confirmation', approve_until, detail: await seal({ args: b.args }, s.env, connection.audience) };
+    const op = { id, user_id: b.user_id, connection: b.connection, scope, audience: connection.audience, digest: b.digest, tool: b.tool, group: b.group, target: await hash(b.target), state: 'awaiting_confirmation', approve_until, detail: await seal({ args: b.args }, s.env, connection.audience) };
     await s.put(`admin:${id}`, op, 86400000);
     await s.put(index, { id }, 86400000);
     await s.audit('admin_prepared', b.user_id, { tool: b.tool, operation: id, digest: b.digest });
     return visible(s, op);
   }
   const { op, detail } = await load(s, b);
-  if (path === '/admin/load') return { ...await visible(s, op), tool: op.tool, args: detail.args, digest: op.digest };
+  if (path === '/admin/load') return { ...await visible(s, op), tool: op.tool, scope: op.scope || 'system:write', args: detail.args, digest: op.digest };
   if (path === '/admin/preview') {
     if (op.state !== 'awaiting_confirmation' || op.approve_until <= Date.now()) throw problem('operation_not_pending', 409);
     const nonce = random();

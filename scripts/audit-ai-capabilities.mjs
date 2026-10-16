@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { registry } from '../worker/connector/registry.js';
+import { financeDeviceCapabilities } from '../public/assets/ai-connector-finance-contract.js';
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync('public/assets/companion-capability-registry.js', 'utf8'), context);
 const browser = context.window.ACMSCompanionCapabilityRegistry.all();
@@ -8,8 +9,12 @@ const source = fs.readFileSync('worker/index.js', 'utf8');
 const paths = [...new Set([...source.matchAll(/url\.pathname\s*===\s*["']([^"']+)["']/g)].map(x => x[1]).filter(x => x.startsWith('/api/')))].sort();
 const adapters = [...registry.values()];
 const coverage = paths.map(path => ({ path, adapters: adapters.filter(x => x.path === path).map(x => x.name), disposition: adapters.some(x => x.path === path) ? 'adapter' : path.startsWith('/api/maintainer') ? 'requires-reviewed-contract-and-existing-unlock-or-step-up' : 'requires-reviewed-schema-privacy-and-risk-adapter' }));
-const report = { schema: 'arbor.ai-capability-audit.v1', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => ({ ...x, remote_status: 'device_bridge_required', reason: 'Browser canonical owners and local encryption keys are unavailable to the server. No bridge transfer is enabled.' })) };
+const readDevice = { 'treasury.list': 'read_treasury', 'transaction.search': 'read_transactions', 'category.list': 'read_categories', 'recurring.list': 'read_recurring', 'finance.query': 'query', 'finance.summary': 'query', 'treasury.balance.read': 'query', 'finance.planning.read': 'read_planning' };
+const report = { schema: 'arbor.ai-capability-audit.v2', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => {
+  const device = financeDeviceCapabilities.find(cap => readDevice[x.id] === cap.id || x.canonicalOwner === 'ACMS_APP_BRIDGE.' + cap.handler || (cap.id === 'set_planning' && x.canonicalOwner === 'ACMS_FINANCE_PLANNING.savePlan'));
+  return { ...x, remote_status: device ? 'paired_device_human_review_required' : 'not_adapted', device_capability: device?.id || null, reason: device ? 'Canonical execution on an explicitly paired unlocked device. Financial data remains local; only the query tool has a separately approved bounded summary share.' : 'No reviewed connector adapter for this browser capability. Native UI remains available.' };
+}), limitations: ['Hosted real-account OAuth/device/role integration is not verified.', 'No unattended financial execution, full plaintext sync or key transfer.', 'Device review detects changes in its loaded snapshot; cross-client native persistence retains existing concurrency limitations.', 'Telencephalon: MODULE_NOT_FOUND / NEEDS_FOUNDER_CLARIFICATION.'] };
 const target = process.argv[2];
 if (target) fs.writeFileSync(target, JSON.stringify(report, null, 2) + '\n');
 else process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-console.error(`${coverage.length} literal routes inspected; ${adapters.length} remote adapters; ${browser.length} browser capabilities require a device bridge. Parameterized library routes and referral/background subrouters need separate review.`);
+console.error(`${coverage.length} literal routes inspected; ${adapters.length} remote descriptors; ${browser.length} browser capabilities inventoried with individual device coverage. Parameterized library routes and referral/background subrouters are separately documented.`);

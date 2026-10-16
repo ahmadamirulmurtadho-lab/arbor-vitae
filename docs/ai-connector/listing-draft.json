@@ -1,14 +1,16 @@
 {
   "name": "Arbor Vitae AI Connector",
-  "status": "local_candidate_not_submitted",
-  "description": "Connect an Arbor Vitae account for supported Learning, favorites and account information. Authorized administrators can review payments and prepare supported account/payment changes for explicit human confirmation in Arbor Vitae.",
+  "status": "production_engineering_candidate_not_submitted",
+  "description": "Connect supported account and Learning capabilities. Current administrators can prepare native confirmed curation/account changes. Finance requires explicit device pairing and per-operation human review; only separately approved bounded query summaries are shared.",
   "publisher": "Ahmad Amirul Murtadho",
   "publisher_type": "individual_independent_developer",
   "publisher_verification_status": "owner_supplied_not_platform_verified",
   "brand": "Arbor Vitae",
   "publisher_country": "ID",
   "support_contact": "arborvitae.library@gmail.com",
-  "distribution_countries": ["ID"],
+  "distribution_countries": [
+    "ID"
+  ],
   "primary_language": "id-ID",
   "additional_documentation_language": "en",
   "short_description": "Akses akun Arbor Vitae",
@@ -36,10 +38,39 @@
   "privacy_policy_url": null,
   "terms_of_service_url": null,
   "icon_source": "public/assets/logos/arbor-vitae-app-512.png",
-  "oauth": { "type": "authorization_code", "pkce": "S256", "client_registration": "dynamic_public_client", "scopes": ["arbor:read", "learning:read", "learning:write", "finance:read", "system:read", "admin:read", "system:write"] },
+  "oauth": {
+    "type": "authorization_code",
+    "pkce": "S256",
+    "client_registration": "dynamic_public_client",
+    "scopes": [
+      "arbor:read",
+      "learning:read",
+      "learning:write",
+      "learning:admin",
+      "finance:read",
+      "finance:write",
+      "system:read",
+      "admin:read",
+      "system:write"
+    ]
+  },
   "submission_id": null,
   "platform_review_status": "not_submitted",
   "publicly_available": false,
-  "limitations": ["No device bridge or access to local-only IndexedDB records", "NeuroScribe editor is not implemented in the base application", "Only documented admin actions; explicit native unlock and human confirmation required", "No bank transfer, generic user-data deletion, maintenance-unlock or provider-credential tools", "Reconnect when the original Supabase access session expires", "Real-account staging and ChatGPT-hosted testing outstanding"],
-  "required_verified_inputs": ["Platform verification of the supplied individual publisher and authorized submission account", "Adopted and deployed legal documents plus verified website/support URLs", "Actual deployed HTTPS MCP and OAuth URLs", "Securely provisioned reviewer accounts", "Compliant public payment-tool distribution contract or official platform clarification", "Demo recording URL", "Platform review and approval"]
+  "limitations": [
+    "Finance is partial: explicitly paired unlocked device, per-operation review, local results and optional separate bounded query-summary sharing; no vault-key or whole-ledger sync",
+    "NeuroScribe editor is not implemented in the base application",
+    "Only documented admin actions; explicit native unlock and human confirmation required",
+    "No bank transfer, generic user-data deletion, maintenance-unlock or provider-credential tools",
+    "Reconnect when the original Supabase access session expires",
+    "Real-account staging and ChatGPT-hosted testing outstanding"
+  ],
+  "required_verified_inputs": [
+    "Platform verification of the supplied individual publisher and authorized submission account",
+    "Adopted and deployed legal documents plus verified website/support URLs",
+    "Securely provisioned reviewer accounts",
+    "Compliant public payment-tool distribution contract or official platform clarification",
+    "Demo recording URL",
+    "Platform review and approval"
+  ]
 }

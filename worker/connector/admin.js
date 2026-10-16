@@ -2,9 +2,10 @@ import { resolveAdministratorActor } from '../administrator.js';
 import { permits, registry } from './registry.js';
 import { bodyJson, bounded, canonical, hash, json, origin, problem, sameOrigin } from './security.js';
 import { store } from './store.js';
+import { learningReview } from './learning-definitions.js';
 
 export async function prepareAdmin(tool, args, session, env) {
-  const operation = await store(env, '/admin/prepare', { connection: session.connection, user_id: session.user.id, tool: tool.name, group: tool.group, target: tool.target(args), request_id: args.request_id, digest: await hash(canonical([tool.name, args])), args });
+  const operation = await store(env, '/admin/prepare', { connection: session.connection, user_id: session.user.id, tool: tool.name, scope: tool.scope, group: tool.group, target: tool.target(args), request_id: args.request_id, digest: await hash(canonical([tool.name, args])), args });
   const data = { ...operation, ...(operation.state === 'awaiting_confirmation' ? { confirmation_url: origin(env) + '/#ai-admin=' + operation.operation_id } : {}) };
   return { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }] };
 }
@@ -19,6 +20,13 @@ async function native(request, env, dispatch, path, method, body) {
   return data;
 }
 async function snapshot(tool, args, request, env, dispatch) {
+  if (['library-create', 'library-book', 'thalamus'].includes(tool.group)) {
+    const path = tool.group === 'thalamus' ? '/api/learning/thalamus/catalog' : '/api/learning/library/books';
+    const current = learningReview(tool, args, await native(request, env, dispatch, path));
+    if (!current) throw problem('library_book_not_visible', 404);
+    if ((tool.group === 'library-book' && current.updated_at !== args.expected_updated_at) || (tool.group === 'thalamus' && current.revision !== args.expected_revision)) throw problem('native_revision_changed', 409);
+    return current;
+  }
   if (tool.group === 'account-policy') {
     const data = await native(request, env, dispatch, '/api/maintainer-account-policy?target_user_id=' + encodeURIComponent(args.target_user_id));
     return { policy: data.policy, effective_policy: data.effective_policy, global_default: data.global_default, policy_source: data.policy_source };
@@ -54,7 +62,7 @@ export async function adminRequest(request, env, { authenticate, dispatch }) {
   const operation = await store(env, '/admin/load', { id: b.id, user_id: auth.user.id });
   const tool = registry.get(operation.tool);
   const actor = await resolveAdministratorActor(env, auth.user);
-  if (!tool?.confirmation || !permits(tool, { scopes: ['system:write'] }, actor)) throw problem('admin_permission_denied', 403);
+  if (!tool?.confirmation || !permits(tool, { scopes: [operation.scope] }, actor)) throw problem('admin_permission_denied', 403);
   const path = new URL(request.url).pathname;
   if (path === '/oauth/admin/status') return json({ ok: true, state: operation.state, operation_id: operation.operation_id, result: operation.result });
   if (!['/oauth/admin/preview', '/oauth/admin/confirm'].includes(path)) throw problem('not_found', 404);
@@ -71,7 +79,7 @@ export async function adminRequest(request, env, { authenticate, dispatch }) {
   if (!b.approved) return json(begin);
   let result, outcome = 'uncertain';
   try {
-    const response = await dispatch(forwarded(request, env, tool.path, 'POST', tool.payload(operation.args)));
+    const response = await dispatch(forwarded(request, env, tool.route ? tool.route(operation.args) : tool.path, tool.nativeMethod || 'POST', tool.payload(operation.args, current)));
     const raw = JSON.parse(await bounded(response, 32768));
     if (response.ok) {
       const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(raw, key)).map(key => [key, raw[key]]));

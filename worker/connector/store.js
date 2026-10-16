@@ -1,5 +1,6 @@
 import { hash, json, problem, random, seal, unseal } from './security.js';
 import { adminStore } from './admin-store.js';
+import { deviceStore } from './device-store.js';
 
 export class ArborConnectorStore {
   constructor(state, env) { this.state = state; this.env = env; this.db = state.storage; }
@@ -32,6 +33,7 @@ export class ArborConnectorStore {
   }
   async run(path, b) {
     if (path.startsWith('/admin/')) return adminStore(this, path, b);
+    if (path.startsWith('/device/')) return deviceStore(this, path, b);
     if (path === '/rate') {
       const key = `rate:${b.key}:${Math.floor(Date.now() / 60000)}`;
       const value = await this.get(key);

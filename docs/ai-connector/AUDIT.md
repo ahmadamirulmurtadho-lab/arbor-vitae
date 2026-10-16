@@ -1,5 +1,7 @@
 # Repository audit
 
+0.3 continuation: production is deployed. The registry now has 60 descriptors: 28 original, nine additional Learning adapters and 23 device/pairing tools. The device bridge design below is superseded by DEVICE-BRIDGE.md. Not all native/browser capabilities are adapted; the regenerated capability-inventory.json records each disposition. A source/document/route search found no implemented Telencephalon module: `MODULE_NOT_FOUND / NEEDS_FOUNDER_CLARIFICATION`. Dictionary/anatomical text is not evidence of a product module. Thalamus remains separate.
+
 Inspected base commit: `be8e34d59547b81c3e8413394d58239a650e7df6`.
 
 ## Architecture and modules

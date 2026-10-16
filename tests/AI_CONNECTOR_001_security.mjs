@@ -203,7 +203,8 @@ test('Rate limits are atomic, return Retry-After; oversized input is rejected', 
 });
 
 test('Registry is extensible with validation; duplicate tools and unguarded maintainer endpoints fail build', () => {
-  assert.equal(registry.size, 28);
+  assert.equal(registry.size, moduleDefinitions.reduce((sum, module) => sum + module.tools.length, 0));
+  assert.ok(registry.has('arbor_get_runtime') && registry.has('arbor_admin_subscription_action'));
   assert.throws(() => buildRegistry([...moduleDefinitions, moduleDefinitions[0]]), /invalid_registry/);
   const template = moduleDefinitions[0].tools[0];
   assert.ok(buildRegistry([{ id: 'newmodule', tools: [{ ...template, module: 'newmodule', name: 'arbor_new_module' }] }]).has('arbor_new_module'));

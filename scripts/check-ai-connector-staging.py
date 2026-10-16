@@ -60,12 +60,12 @@ def inspect_worker(name):
     return result
 
 
-def run():
+def run(expected_enabled=True):
     report = {'checked_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'read_only': True}
     workers = {name: inspect_worker(name) for name in ('arbor-vitae-ai-connector-staging', 'mahasiswa')}
     report['workers'] = workers
     staging, production = workers.values()
-    assert staging['connector_flags'].get('AV_CONNECTOR_ENABLED') == 'false', 'Expected disabled staging; update the test contract before activation'
+    assert staging['connector_flags'].get('AV_CONNECTOR_ENABLED') == ('true' if expected_enabled else 'false'), 'Staging activation differs from the requested check contract'
     assert staging['connector_flags'].get('AV_CONNECTOR_ORIGIN') == STAGING
     assert staging['connector_flags'].get('AV_CONNECTOR_DEV') != 'true'
     assert 'AV_CONNECTOR_SESSION_KEY' in staging['secret_names']
@@ -113,21 +113,28 @@ def run():
     report['connector_paths'] = []
     for path in ('/mcp', '/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp'):
         status, raw = fetch(STAGING + path)
-        assert status == 503 and json.loads(raw).get('error') == 'connector_not_enabled', path
-        report['connector_paths'].append({'path': path, 'status': status, 'error': 'connector_not_enabled'})
+        if expected_enabled:
+            assert status == (401 if path == '/mcp' else 200), path
+            if path != '/mcp':
+                metadata = json.loads(raw)
+                assert metadata.get('issuer', metadata.get('resource')) in (STAGING, STAGING + '/mcp')
+        else:
+            assert status == 503 and json.loads(raw).get('error') == 'connector_not_enabled', path
+        report['connector_paths'].append({'path': path, 'status': status})
     status, raw = fetch(PRODUCTION + '/mcp')
     report['production_mcp'] = {'status': status}
     report['hosted_oauth_multi_account'] = 'not run; real staging accounts and authenticated sessions unavailable'
     report['chatgpt_connection'] = 'not run'
-    report['result'] = 'passed read-only preflight; connector remains disabled'
+    report['result'] = 'passed read-only preflight; connector ' + ('enabled' if expected_enabled else 'disabled')
     return report
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--expected-enabled', choices=('true', 'false'), default='true')
     args = parser.parse_args()
-    result = run()
+    result = run(args.expected_enabled == 'true')
     text = json.dumps(result, indent=2) + '\n'
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

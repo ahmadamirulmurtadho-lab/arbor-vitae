@@ -1,5 +1,7 @@
 # Administrator capabilities, candidate 0.2.0
 
+0.3 adds seven role-checked Learning tools: source availability read, Drive-book creation, ready multipart-upload publication, metadata/source update, cover removal, single-book deletion, and one-resource Thalamus curation. They require `learning:admin` and current `learning.manage`; changes reuse the native unlock/review/one-time confirmation engine. Old `system:write` grants do not gain these tools. Native revision and upload ownership/PDF validations still apply. Binary upload, custom cover selection and unsupported visibility/ownership operations remain native UI tasks. The 0.2 inventory below is historical.
+
 Added at the project owner's request. This extends the local candidate; it does not establish a production deployment or a public ChatGPT release.
 
 ## Tools added

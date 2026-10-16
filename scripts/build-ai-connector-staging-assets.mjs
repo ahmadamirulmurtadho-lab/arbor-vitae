@@ -4,6 +4,7 @@ const files = [
   'ai-connector-privacy.html', 'ai-connector-terms.html',
   'assets/ai-connector.js', 'assets/ai-connector.css',
   'assets/ai-connector-admin.js', 'assets/ai-connector-admin.css',
+  'assets/ai-connector-device.js', 'assets/ai-connector-finance-contract.js',
   'assets/ai-connector-documents.css', 'assets/logos/arbor-vitae-founder-20260917-640.webp'
 ];
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', webp: 'image/webp' };

@@ -1704,7 +1704,15 @@
     }finally{setButtonBusy(button,false);}
   }
 
+  let financeDataOwner="";
+  function isFinanceDataReady(){
+    if(!state.user?.id||financeDataOwner!==state.user.id)return false;
+    const period=selectedPeriod(),range=transactionRangeForPeriod(period);
+    return state.transactionCache.has(`${state.user.id}:${period.start}:${range.start}:${range.end}`);
+  }
   async function loadAllData({keepPeriod=true}={}){
+    financeDataOwner="";
+    const loadingUserId=state.user?.id||"";
     showLoading("Mengambil data ACMS…");
     try{
       await refreshNetworkTodayISO();
@@ -1750,6 +1758,7 @@
       await loadTransactionsForCurrentPeriod({force:true});
       renderAll();
       await window.ACMS_V13?.initialize?.();
+      financeDataOwner=state.user?.id===loadingUserId?loadingUserId:"";
       if(state.demoMode){
         window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:demoBridgeUser()?.id||null}}));
         window.dispatchEvent(new CustomEvent("acms:demo-mode-change",{detail:{active:true}}));
@@ -3627,6 +3636,7 @@
     restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
     getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
+    isFinanceDataReady,
     getCategorySnapshot:()=>state.categories.map(c=>({...c})),
     getRecurringSnapshot:()=>state.recurring.map(r=>({...r})),
     getPeriodSnapshotCanonical,

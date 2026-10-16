@@ -1,0 +1,75 @@
+{
+  "worker": "mahasiswa",
+  "deployment_id": "211bb9e2-01d4-4c44-b8bd-398cf0201347",
+  "versions": [
+    {
+      "version_id": "e178cc22-2675-43df-b6ca-13a201b41491",
+      "percentage": 100
+    }
+  ],
+  "enabled": true,
+  "original_binding_snapshot_compared": true,
+  "reminder_namespace": "a7f78b0ce37242b4b77cd9c9236873ac",
+  "connector_namespace": "c02f9d7c2fc3489794d340921132885a",
+  "cron_preserved": true,
+  "https": {
+    "/": 200,
+    "/api/version": 200,
+    "/assets/app.js": 200,
+    "/assets/ai-connector-device.js": 200,
+    "/assets/ai-connector-finance-contract.js": 200,
+    "/ai-connector.html": 200,
+    "/config.js": 200,
+    "/mcp": 401,
+    "/.well-known/oauth-authorization-server": 200,
+    "/.well-known/oauth-protected-resource/mcp": 200
+  },
+  "dcr": 201,
+  "anonymous_oauth": "pending/denial passed; issuer/state bound; no grant issued",
+  "real_account_oauth": "not_tested",
+  "chatgpt_connection": "not_created",
+  "validation_date": "2026-10-16",
+  "connector_version": "0.3.0",
+  "descriptor_count": 60,
+  "qa": {
+    "expanded_core_suite": {
+      "passed": 51,
+      "failed": 0
+    },
+    "fixture_browser_suite": {
+      "passed": 3,
+      "failed": 0
+    },
+    "subsequent_device_readiness_delta": {
+      "passed": 10,
+      "failed": 0,
+      "overlaps_earlier_tests": true
+    },
+    "staging_csp_delta": {
+      "passed": 4,
+      "failed": 0,
+      "overlaps_earlier_tests": true
+    },
+    "hosted_production_browser": {
+      "passed": 1,
+      "failed": 0,
+      "real_account_login": false,
+      "tested_version": "7278f998-2aa2-4ce4-a677-c15502a0af7a",
+      "frontend_assets_unchanged_and_verified_on_final_deployment": true
+    },
+    "learning_label_contract_delta": {
+      "passed": 5,
+      "failed": 0,
+      "overlaps_earlier_tests": true
+    },
+    "final_core_suite": {
+      "passed": 53,
+      "failed": 0
+    },
+    "final_fixture_browser_suite": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "hosted_official_mcp_sdk": "anonymous initialize rejected with HTTP error code 401; authenticated initialize/discovery not tested"
+}

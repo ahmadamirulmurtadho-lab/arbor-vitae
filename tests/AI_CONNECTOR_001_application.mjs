@@ -27,7 +27,7 @@ test('Original 18 adapters execute against native application handlers with fixt
     const g = await grant(handler, ADMIN, 'arbor:read learning:read learning:write finance:read system:read');
     assert.ok(g.tokens.access_token);
     let count = 0;
-    for (const tool of [...registry.values()].filter(tool => tool.module !== 'admin')) {
+    for (const tool of [...registry.values()].filter(tool => ['account', 'learning', 'auditori', 'rewards', 'system'].includes(tool.module))) {
       const arguments_ = tool.mutation ? { id: 'pubmed', favorite: true, request_id: 'integration_fixture_123' } : {};
       const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++count, method: 'tools/call', params: { name: tool.name, arguments: arguments_ } }) }));
       const data = await response.json();
