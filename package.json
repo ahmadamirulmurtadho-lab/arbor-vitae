@@ -7,8 +7,8 @@
     "dry-run": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "audit:connector": "node scripts/audit-ai-capabilities.mjs docs/ai-connector/capability-inventory.json",
-    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs",
-    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs"
+    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_002_admin.mjs tests/AI_CONNECTOR_002_native.mjs",
+    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

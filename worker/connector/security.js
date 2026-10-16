@@ -3,7 +3,9 @@ export const SCOPES = Object.freeze({
   'learning:read': 'Read Learning catalogs and your Thalamus favorites.',
   'learning:write': 'Add or remove your Thalamus favorites.',
   'finance:read': 'Read your subscription payment status, referral information, and reward payout summary.',
-  'system:read': 'Read System Maintainer status, only with current administrator permission.'
+  'system:read': 'Read System Maintainer status, only with current administrator permission.',
+  'admin:read': 'Read account feature policies and payment submissions allowed by your current administrator permissions.',
+  'system:write': 'Prepare administrator account and payment actions. Each action requires human confirmation in Arbor Vitae and a native System Maintainer unlock.'
 });
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 export const enc = new TextEncoder();

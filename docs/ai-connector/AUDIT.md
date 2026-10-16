@@ -19,12 +19,12 @@ Inspected base commit: `be8e34d59547b81c3e8413394d58239a650e7df6`.
 | Arbor Auditori | Shared music backend and browser music controls | Shared music metadata tool; playback remains on device. Branding is not assumed from a nonexistent module service |
 | Dopamin / MedSpine | No implemented module/service identified by these names in current HTML/JS route audit | No tools invented. Existing wellness, focus and Companion medical functions remain separately identified by their actual source names |
 | Companion | Browser capability registry and canonical runtime; external-provider consent and encrypted chat storage | Do not proxy `/api/companion-chat` to bypass its separate provider/privacy consent; do not expose private conversations through a generic tool |
-| System Maintainer | `administrator.js`, R2 delegated-role state, founder checks, session/tab unlock, step-up and one-time Risk-D permits | Three read tools with live permission checks. Administrative mutations/unlock/key operations remain unavailable through MCP |
+| System Maintainer | `administrator.js`, R2 delegated-role state, founder checks, session/tab unlock, step-up and one-time Risk-D permits | Original three reads plus two new admin reads and eight confirmed change adapters. Existing unlock remains in the native browser app; no key/unlock tool is exposed |
 | Backup/recovery | Browser privacy-vault key handling, trusted-device IndexedDB and existing recovery handlers | No key extraction or background plaintext sync. OAuth backup/restore runbook requires key rotation |
 
 ## Exhaustiveness and dispositions
 
-The machine-readable inventory enumerates 86 literal routes from `worker/index.js`, 18 registered adapters, and 73 Companion capability declarations. It is not a full semantic or penetration audit of every frontend function.
+The machine-readable inventory enumerates 86 literal routes from `worker/index.js`, 28 registered adapters, and 73 Companion capability declarations. It is not a full semantic or penetration audit of every frontend function. ADMIN-CAPABILITIES.md describes the added operation-confirmation routes under `/oauth/admin/`.
 
 Additional route families inspected:
 
@@ -33,7 +33,7 @@ Additional route families inspected:
 - `/api/background-reminder/*`: push subscriptions include device endpoint material and per-device consent. No remote subscription or disable adapter is enabled.
 - Recovery, credential-change and self-registration subrouters: account/security flows remain browser-only; exposing them as model tools would create a new authentication boundary.
 - `/api/assets/*`: user-owned binary upload/delete paths. No arbitrary asset path or network proxy tool is exposed.
-- Payment/reward write routes: actual financial operations exist, but require an operation-bound browser confirmation flow before MCP adaptation. Read-only own summaries are available.
+- Payment/reward write routes: subscription APPROVE/HOLD/REJECT/SUSPEND/REWARD now use the operation-bound confirmation adapter. Payout/bank-transfer and other reward write paths remain outside its scope.
 - Maintainer routes: existing unlock, recent step-up, founder-specific controls, account administration, moderation and provider credentials cannot be replaced by OAuth consent. They require purpose-specific adapters, not a catch-all request tool.
 
 ## Device bridge design, not an enabled transfer
@@ -44,6 +44,6 @@ This change does not implement or enable that bridge. Local IndexedDB data remai
 
 ## Known existing regressions
 
-`AUTH_PREF_001_ACCESS_AUTO_001_harness.mjs` reports 18/22 passing (four failures). The same four assertions fail against the unmodified base sources: old appearance selectors, build/cache markers and a frontend source-string expectation. No existing appearance, app or index HTML source was changed.
+`AUTH_PREF_001_ACCESS_AUTO_001_harness.mjs` reports 18/22 passing (four failures). The same four assertions fail against the unmodified base sources: old appearance selectors, build/cache markers and a frontend source-string expectation. The 0.2 change adds only the scoped admin-review CSS/script references to index HTML; existing appearance and authentication logic is preserved.
 
 `PRIV_AI_001_harness.mjs` reports 66/72 passing (six failures). It expects older provider-consent versions/text. The same six failures were reproduced against the unmodified base Worker and Wrangler sources. The connector does not weaken existing consent to make historical assertions pass.

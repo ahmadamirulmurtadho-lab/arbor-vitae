@@ -4,8 +4,8 @@ This is engineering validation, not an independent penetration-test or complianc
 
 ## Executed evidence
 
-- Connector suite: 24 tests across security, official MCP SDK HTTP interoperability, all 18 native application adapters, staging public-config isolation, real workerd SQLite Durable Object behavior, and Chromium consent/connection UI.
-- Node 22 core compatibility is checked with the same core test targets used by CI; see the recorded final validation results.
+- Connector suite: 34 tests across security, official MCP SDK HTTP interoperability, the 18 original native adapters, 10 added admin adapters, staging public-config isolation, real workerd SQLite Durable Object behavior, and Chromium consent/admin-confirmation UI.
+- Node 24 core: 32 tests passed; Chromium: two tests passed. Node 22 admin/native/workerd subset: 10 tests passed. Hosted CI is not claimed as executed for this update.
 - Existing Learning/Thalamus native runtime suites: 27 tests passed.
 - Existing System Maintainer runtime harness: 7 checks passed, including Risk-D and replay protection.
 - Existing worker hard-refresh runtime harness: 3 checks passed.
@@ -30,10 +30,10 @@ A result labelled `untrusted_content` and an initialization instruction reduce a
 2. Call every listed tool with ordinary, delegated-admin and founder accounts. Remove the delegated role between discovery and call. The next System Maintainer call must fail.
 3. Change OAuth redirect/client/resource/verifier, replay a code, rotate/replay a refresh token, expire an upstream session, disconnect a connection and retry existing tokens.
 4. Add a Thalamus favorite twice with the same request ID, then change the payload under the same ID. Confirm one mutation and a conflict for the changed payload. Exercise two connections for the same user. Test separately against direct browser edits to document native R2 conflict behavior.
-5. Submit user/role/path override fields and instructions embedded in client names or tool output. No route outside registered adapters may execute. No destructive, payout, credential or maintenance-unlock tool may appear.
+5. Submit actor/role/path override fields and instructions embedded in client names or tool output. No route outside registered adapters may execute. Admin changes must require the separate scope, live permission, native unlock, reviewed-state digest and explicit browser confirmation. No generic destructive, bank-transfer, credential or maintenance-unlock tool may appear.
 6. Validate the actual deployed HTTPS metadata and MCP endpoint using the official SDK and ChatGPT developer mode. Test grant expiry/reconnection UX and load within measured DO capacity.
 7. Disable the connector as a rollback exercise, verify native application health, and record the real deployed version. Test storage recovery in staging with a rotated encryption key before adopting an operational backup policy.
 
 ## Remaining release limitations
 
-No real multi-account integration, hosted ChatGPT test, deployed capacity test, independently reviewed OAuth implementation, automated production recovery, legal policy adoption, or platform submission has occurred. Refresh grants intentionally stop at the original Supabase access-token expiry. Device-only capabilities and high-risk remote mutations remain unimplemented. All of these must be represented honestly in any release scope.
+No real multi-account integration, hosted ChatGPT test, deployed capacity test, independently reviewed OAuth implementation, automated production recovery, legal policy adoption, or platform submission has occurred. Refresh grants intentionally stop at the original Supabase access-token expiry. Device-only capabilities and administrative operations outside the documented eight changes remain unimplemented. The confirmed adapter does not provide a transaction across native R2 changes from other clients; uncertain outcomes require reconciliation. All of these must be represented honestly in any release scope.

@@ -1,4 +1,5 @@
 import { hash, json, problem, random, seal, unseal } from './security.js';
+import { adminStore } from './admin-store.js';
 
 export class ArborConnectorStore {
   constructor(state, env) { this.state = state; this.env = env; this.db = state.storage; }
@@ -30,6 +31,7 @@ export class ArborConnectorStore {
     return { access_token: access, refresh_token: refresh, token_type: 'Bearer', expires_in: Math.floor(ttl / 1000), scope: connection.scopes.join(' ') };
   }
   async run(path, b) {
+    if (path.startsWith('/admin/')) return adminStore(this, path, b);
     if (path === '/rate') {
       const key = `rate:${b.key}:${Math.floor(Date.now() / 60000)}`;
       const value = await this.get(key);

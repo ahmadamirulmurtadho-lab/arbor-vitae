@@ -21,17 +21,26 @@ test('Real workerd Durable Object serializes redemption, survives restart, resto
   try {
     mf = start();
     const verifier = 'a'.repeat(50), client = (await call('/client/create', { redirect_uris: ['https://client.test/cb'] })).data;
-    const pending = (await call('/pending/create', { client_id: client.client_id, csrf: 'csrf', redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp', challenge: await hash(verifier), scopes: ['arbor:read'] })).data;
+    const pending = (await call('/pending/create', { client_id: client.client_id, csrf: 'csrf', redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp', challenge: await hash(verifier), scopes: ['arbor:read', 'system:write'] })).data;
     const approved = (await call('/approve', { id: pending.id, csrf: 'csrf', user: { id: 'user-a' }, upstream: 'fixture-token', user_expires: Date.now() + 3600000 })).data;
     const args = { client_id: client.client_id, code: approved.code, code_verifier: verifier, redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp' };
     const exchanges = await Promise.all(Array.from({ length: 8 }, () => call('/exchange', args)));
     assert.equal(exchanges.filter(x => x.status === 200).length, 1);
     const tokens = exchanges.find(x => x.status === 200).data;
     assert.equal((await call('/resolve', { token: tokens.access_token, resource: args.resource })).data.user.id, 'user-a');
+    const session = (await call('/resolve', { token: tokens.access_token, resource: args.resource })).data;
+    const operation = (await call('/admin/prepare', { connection: session.connection, user_id: 'user-a', request_id: 'workerd_admin_request_001', tool: 'arbor_admin_set_account_policy', group: 'account-policy', target: 'user-b', digest: 'payload-digest', args: { target_user_id: 'user-b' } })).data;
+    const reviewed = (await call('/admin/preview', { id: operation.operation_id, user_id: 'user-a', browser: 'browser-session-hash', snapshot: 'snapshot-hash', digest: 'review-digest' })).data;
+    const confirm = { id: operation.operation_id, user_id: 'user-a', browser: 'browser-session-hash', snapshot: 'snapshot-hash', digest: 'review-digest', nonce: reviewed.nonce, approved: true };
+    const confirmations = await Promise.all(Array.from({ length: 5 }, () => call('/admin/begin', confirm)));
+    assert.equal(confirmations.filter(x => x.status === 200).length, 1);
+    await call('/admin/finish', { id: operation.operation_id, user_id: 'user-a', result: { ok: true, audit_logged: true }, outcome: 'complete' });
     await mf.dispose();
     await cp(persist, backup, { recursive: true });
     mf = start();
     assert.equal((await call('/resolve', { token: tokens.access_token, resource: args.resource })).status, 200);
+    const restored = (await call('/admin/load', { id: operation.operation_id, user_id: 'user-a' })).data;
+    assert.equal(restored.state, 'complete'); assert.equal(restored.result.audit_logged, true);
     await call('/revoke', { token: tokens.access_token, client_id: client.client_id });
     await mf.dispose(); mf = start();
     assert.equal((await call('/resolve', { token: tokens.access_token, resource: args.resource })).status, 401);

@@ -17,12 +17,16 @@ The connector defaults to **disabled** in both Worker configurations. Existing a
 | `learning:write` | `arbor_set_thalamus_favorite` |
 | `finance:read` | `arbor_get_payment_status`, `arbor_get_referral`, `arbor_get_reward_payout` |
 | `system:read` | `arbor_get_maintainer_status`, `arbor_get_provider_observability`, `arbor_get_provider_registry` |
+| `admin:read` | `arbor_admin_list_payments`, `arbor_admin_get_account_policy` |
+| `system:write` | `arbor_admin_set_account_policy`, `arbor_admin_reset_account_policy`, `arbor_admin_subscription_action`, `arbor_admin_invite_administrator`, `arbor_admin_cancel_invite`, `arbor_admin_resend_invite`, `arbor_admin_revoke_administrator`, `arbor_admin_set_administrator_commission` |
 
 System tools require live administrator permission on every list/call. Provider registry is founder-only. The other two use `system.status` and `provider.observability.read` respectively. An OAuth scope cannot grant those permissions.
 
 `arbor_set_thalamus_favorite` is a reversible, account-owned mutation with a required `request_id`. Retries are deduplicated for 24 hours, and overlapping connector writes to the same user's tool are rejected for retry with the same ID. This does not promise global serialization with writes from other application clients. The existing Thalamus R2 handler uses read-modify-write and does not supply atomic conflict detection across all clients.
 
-No destructive, financial mutation, maintainer unlock, session recovery, provider-secret, or legal-consent acceptance tool is exposed. Such operations need an operation-bound human confirmation adapter and the existing native unlock/step-up checks; they are not automatically exposed by route scanning.
+The 0.2 candidate adds eight operation-bound administrator change tools and two administrator reads, bringing the total to 28. Every admin change is prepared first, then confirmed by a human in Arbor Vitae with the native System Maintainer unlock. Only a recorded `complete` outcome means success. See ADMIN-CAPABILITIES.md for the exact scope, permissions and confirmation flow. New scopes require renewed consent; old read-only grants do not gain new administrative capabilities.
+
+No bank-transfer, user-data deletion, generic maintenance, maintainer-unlock, session-recovery, provider-secret or legal-consent acceptance tool is exposed. Registry discovery does not bypass native contracts.
 
 ## Discovery and extension
 

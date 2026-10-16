@@ -1,7 +1,7 @@
 {
   "name": "Arbor Vitae AI Connector",
   "status": "local_candidate_not_submitted",
-  "description": "Connect an Arbor Vitae account to read available Learning catalogs, manage personal Thalamus favorites, and inspect permitted account and reward metadata. System Maintainer reads follow current administrator permissions.",
+  "description": "Connect an Arbor Vitae account for supported Learning, favorites and account information. Authorized administrators can review payments and prepare supported account/payment changes for explicit human confirmation in Arbor Vitae.",
   "publisher": null,
   "support_contact": null,
   "mcp_endpoint": null,
@@ -9,10 +9,10 @@
   "privacy_policy_url": null,
   "terms_of_service_url": null,
   "icon_source": "public/assets/logos/arbor-vitae-app-512.png",
-  "oauth": { "type": "authorization_code", "pkce": "S256", "client_registration": "dynamic_public_client", "scopes": ["arbor:read", "learning:read", "learning:write", "finance:read", "system:read"] },
+  "oauth": { "type": "authorization_code", "pkce": "S256", "client_registration": "dynamic_public_client", "scopes": ["arbor:read", "learning:read", "learning:write", "finance:read", "system:read", "admin:read", "system:write"] },
   "submission_id": null,
   "platform_review_status": "not_submitted",
   "publicly_available": false,
-  "limitations": ["No device bridge or access to local-only IndexedDB records", "NeuroScribe editor is not implemented in the base application", "No destructive or financial mutation tools", "No maintenance unlock or provider-credential tools", "Reconnect when the original Supabase access session expires", "Real-account staging and ChatGPT-hosted testing outstanding"],
+  "limitations": ["No device bridge or access to local-only IndexedDB records", "NeuroScribe editor is not implemented in the base application", "Only documented admin actions; explicit native unlock and human confirmation required", "No bank transfer, generic user-data deletion, maintenance-unlock or provider-credential tools", "Reconnect when the original Supabase access session expires", "Real-account staging and ChatGPT-hosted testing outstanding"],
   "required_verified_inputs": ["Publisher identity and verified submission account", "Approved legal URLs and support contact", "Actual deployed HTTPS MCP and OAuth URLs", "Securely provisioned reviewer accounts", "Platform review and approval"]
 }

@@ -1,6 +1,6 @@
 {
   "schema": "arbor.ai-capability-audit.v1",
-  "generated_at": "2026-10-15T22:09:43.948Z",
+  "generated_at": "2026-10-16T01:09:24.540Z",
   "routes": [
     {
       "path": "/api/access/register",
@@ -201,8 +201,12 @@
     },
     {
       "path": "/api/maintainer-account-policy",
-      "adapters": [],
-      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+      "adapters": [
+        "arbor_admin_get_account_policy",
+        "arbor_admin_set_account_policy",
+        "arbor_admin_reset_account_policy"
+      ],
+      "disposition": "adapter"
     },
     {
       "path": "/api/maintainer-action-authorize",
@@ -221,13 +225,20 @@
     },
     {
       "path": "/api/maintainer-administrator-action",
-      "adapters": [],
-      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+      "adapters": [
+        "arbor_admin_revoke_administrator",
+        "arbor_admin_set_administrator_commission"
+      ],
+      "disposition": "adapter"
     },
     {
       "path": "/api/maintainer-administrator-invite",
-      "adapters": [],
-      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+      "adapters": [
+        "arbor_admin_invite_administrator",
+        "arbor_admin_cancel_invite",
+        "arbor_admin_resend_invite"
+      ],
+      "disposition": "adapter"
     },
     {
       "path": "/api/maintainer-administrators",
@@ -291,8 +302,10 @@
     },
     {
       "path": "/api/maintainer-payment-submissions",
-      "adapters": [],
-      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+      "adapters": [
+        "arbor_admin_list_payments"
+      ],
+      "disposition": "adapter"
     },
     {
       "path": "/api/maintainer-provider-credentials",
@@ -392,8 +405,10 @@
     },
     {
       "path": "/api/maintainer-subscription-action",
-      "adapters": [],
-      "disposition": "requires-reviewed-contract-and-existing-unlock-or-step-up"
+      "adapters": [
+        "arbor_admin_subscription_action"
+      ],
+      "disposition": "adapter"
     },
     {
       "path": "/api/maintainer-subscription-policy",
@@ -1200,6 +1215,1045 @@
         "additionalProperties": false
       },
       "permission": "founder_only"
+    },
+    {
+      "name": "arbor_admin_list_payments",
+      "module": "admin",
+      "path": "/api/maintainer-payment-submissions",
+      "method": "GET",
+      "scope": "admin:read",
+      "permission": "payment.review",
+      "description": "Review payment submissions permitted by your current payment.review administrator permission. Does not approve payments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "submissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "submissions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_admin_get_account_policy",
+      "module": "admin",
+      "path": "/api/maintainer-account-policy",
+      "method": "GET",
+      "scope": "admin:read",
+      "permission": "account.manage",
+      "description": "Read the requested account feature policy with current account.manage permission. Includes the global hard-pause ceiling.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          }
+        },
+        "required": [
+          "target_user_id"
+        ],
+        "additionalProperties": false
+      },
+      "query": [
+        "target_user_id"
+      ],
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "global_default": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "policy_source": {
+            "type": "string"
+          },
+          "has_user_override": {
+            "type": "boolean"
+          },
+          "global_enforced_features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "policy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "arbor_admin_set_account_policy",
+      "module": "admin",
+      "path": "/api/maintainer-account-policy",
+      "permission": "account.manage",
+      "description": "Set the complete feature policy for one account without overriding global hard-pauses. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "policy": {
+            "type": "object",
+            "properties": {
+              "features": {
+                "type": "object",
+                "properties": {
+                  "fifi": {
+                    "enum": [
+                      "active",
+                      "paused",
+                      "maintenance",
+                      "restricted"
+                    ]
+                  },
+                  "fafa": {
+                    "enum": [
+                      "active",
+                      "paused",
+                      "maintenance",
+                      "restricted"
+                    ]
+                  },
+                  "dokter_ami": {
+                    "enum": [
+                      "active",
+                      "paused",
+                      "maintenance",
+                      "restricted"
+                    ]
+                  },
+                  "clinic": {
+                    "enum": [
+                      "active",
+                      "paused",
+                      "maintenance",
+                      "restricted"
+                    ]
+                  },
+                  "music": {
+                    "enum": [
+                      "active",
+                      "paused",
+                      "maintenance",
+                      "restricted"
+                    ]
+                  }
+                },
+                "required": [
+                  "fifi",
+                  "fafa",
+                  "dokter_ami",
+                  "clinic",
+                  "music"
+                ],
+                "additionalProperties": false
+              },
+              "clinic_citation_mode": {
+                "enum": [
+                  "generic",
+                  "transparent",
+                  "hybrid",
+                  "off"
+                ]
+              }
+            },
+            "required": [
+              "features",
+              "clinic_citation_mode"
+            ],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "target_user_id",
+          "policy",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "audit_logged"
+        ],
+        "additionalProperties": false
+      },
+      "group": "account-policy"
+    },
+    {
+      "name": "arbor_admin_reset_account_policy",
+      "module": "admin",
+      "path": "/api/maintainer-account-policy",
+      "permission": "account.manage",
+      "description": "Remove an account-specific feature override and restore global defaults. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target_user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "target_user_id",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "audit_logged"
+        ],
+        "additionalProperties": false
+      },
+      "group": "account-policy"
+    },
+    {
+      "name": "arbor_admin_subscription_action",
+      "module": "admin",
+      "path": "/api/maintainer-subscription-action",
+      "permission": "payment.action",
+      "description": "Approve, hold, reject or suspend a payment/subscription, or reconcile its referral reward. APPROVE requires the verified actual payment amount. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "submission_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "action": {
+            "enum": [
+              "APPROVE",
+              "HOLD",
+              "REJECT",
+              "SUSPEND",
+              "REWARD"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          },
+          "confirmed_payment_amount_idr": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "access_mode": {
+            "enum": [
+              "DEFAULT",
+              "CUSTOM",
+              "LIFETIME"
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "user_id",
+          "submission_id",
+          "action",
+          "request_id"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "APPROVE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "confirmed_payment_amount_idr": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000000
+                }
+              },
+              "required": [
+                "confirmed_payment_amount_idr"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "access_mode"
+              ],
+              "properties": {
+                "access_mode": {
+                  "const": "CUSTOM"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "start_date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "end_date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "start_date",
+                "end_date"
+              ]
+            }
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "audit_logged"
+        ],
+        "additionalProperties": false
+      },
+      "group": "subscription"
+    },
+    {
+      "name": "arbor_admin_invite_administrator",
+      "module": "admin",
+      "path": "/api/maintainer-administrator-invite",
+      "permission": "founder_only",
+      "description": "Invite an administrator with an explicitly chosen referral commission. Founder only; the invited person must accept through the native app. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "maxLength": 320
+          },
+          "referral_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "email",
+          "referral_percent",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "group": "admin-invite"
+    },
+    {
+      "name": "arbor_admin_cancel_invite",
+      "module": "admin",
+      "path": "/api/maintainer-administrator-invite",
+      "permission": "founder_only",
+      "description": "Cancel a specific administrator invitation. Founder only. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invite_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "invite_id",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "group": "admin-invite"
+    },
+    {
+      "name": "arbor_admin_resend_invite",
+      "module": "admin",
+      "path": "/api/maintainer-administrator-invite",
+      "permission": "founder_only",
+      "description": "Resend the existing in-app administrator invitation notification. Does not promise email delivery. Founder only. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invite_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "invite_id",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "group": "admin-invite"
+    },
+    {
+      "name": "arbor_admin_revoke_administrator",
+      "module": "admin",
+      "path": "/api/maintainer-administrator-action",
+      "permission": "founder_only",
+      "description": "Revoke delegated administrator rights without deleting the user account. Founder only; founder rights cannot be revoked. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "user_id",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "administrator"
+        ],
+        "additionalProperties": false
+      },
+      "group": "administrator"
+    },
+    {
+      "name": "arbor_admin_set_administrator_commission",
+      "module": "admin",
+      "path": "/api/maintainer-administrator-action",
+      "permission": "founder_only",
+      "description": "Change a delegated administrator referral commission. Founder only. This prepares a request only. A human must review the exact operation and confirm in Arbor Vitae with an unlocked System Maintainer. Repeat the identical arguments/request_id to retrieve the outcome; never claim success while awaiting confirmation.",
+      "scope": "system:write",
+      "method": "POST",
+      "mutation": true,
+      "confirmation": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "referral_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,80}$"
+          }
+        },
+        "required": [
+          "user_id",
+          "referral_percent",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "audit_logged": {
+            "const": true
+          },
+          "action": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "effective_policy": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "administrator": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "invite": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "notification_delivery": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "access": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "submission": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "referral_reward_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "administrator"
+        ],
+        "additionalProperties": false
+      },
+      "group": "administrator"
     }
   ],
   "browser_capabilities": [

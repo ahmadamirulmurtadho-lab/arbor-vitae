@@ -1,0 +1,86 @@
+import { resolveAdministratorActor } from '../administrator.js';
+import { permits, registry } from './registry.js';
+import { bodyJson, bounded, canonical, hash, json, origin, problem, sameOrigin } from './security.js';
+import { store } from './store.js';
+
+export async function prepareAdmin(tool, args, session, env) {
+  const operation = await store(env, '/admin/prepare', { connection: session.connection, user_id: session.user.id, tool: tool.name, group: tool.group, target: tool.target(args), request_id: args.request_id, digest: await hash(canonical([tool.name, args])), args });
+  const data = { ...operation, ...(operation.state === 'awaiting_confirmation' ? { confirmation_url: origin(env) + '/#ai-admin=' + operation.operation_id } : {}) };
+  return { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }] };
+}
+function forwarded(request, env, path, method = 'GET', body) {
+  const headers = { Authorization: request.headers.get('Authorization') || '', Origin: origin(env), 'Content-Type': 'application/json', 'X-ACMS-Maintainer-Unlock': request.headers.get('X-ACMS-Maintainer-Unlock') || '' };
+  return new Request(new URL(path, origin(env)), { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
+}
+async function native(request, env, dispatch, path, method, body) {
+  const response = await dispatch(forwarded(request, env, path, method, body));
+  const data = JSON.parse(await bounded(response, 1024 * 1024));
+  if (!response.ok || !data?.ok) throw problem(typeof data.error?.code === 'string' ? data.error.code : 'native_admin_error', response.status >= 400 ? response.status : 502);
+  return data;
+}
+async function snapshot(tool, args, request, env, dispatch) {
+  if (tool.group === 'account-policy') {
+    const data = await native(request, env, dispatch, '/api/maintainer-account-policy?target_user_id=' + encodeURIComponent(args.target_user_id));
+    return { policy: data.policy, effective_policy: data.effective_policy, global_default: data.global_default, policy_source: data.policy_source };
+  }
+  if (tool.group === 'subscription') {
+    const data = await native(request, env, dispatch, '/api/maintainer-payment-submissions');
+    const item = data.submissions?.find(row => row.user_id === args.user_id && row.submission_id === args.submission_id);
+    if (!item) throw problem('payment_not_in_review_page', 404);
+    const keys = ['user_id', 'submission_id', 'display_name', 'email', 'status', 'access_status', 'access_valid_from', 'access_valid_until', 'access_lifetime', 'confirmed_payment_amount_idr', 'payment_amount_rupiah_snapshot', 'referral_reward_granted'];
+    return { submission: Object.fromEntries(keys.filter(key => Object.hasOwn(item, key)).map(key => [key, item[key]])), subscription_policy: data.policy || null, referral_policy: data.referral_policy || null, referral: item.referral || null, referral_reward_rate_percent: item.referral_reward_rate_percent ?? null };
+  }
+  const data = await native(request, env, dispatch, '/api/maintainer-administrators');
+  if (tool.group === 'administrator') {
+    const item = data.administrators?.find(row => row.user_id === args.user_id);
+    if (!item) throw problem('administrator_not_found', 404);
+    return item;
+  }
+  const invitations = data.invites || [];
+  if (args.invite_id) {
+    const item = invitations.find(row => row.invite_id === args.invite_id);
+    if (!item) throw problem('invite_not_found', 404);
+    return item;
+  }
+  return { email: args.email, current_invites: invitations.filter(row => row.email === args.email.trim().toLowerCase()) };
+}
+export async function adminRequest(request, env, { authenticate, dispatch }) {
+  sameOrigin(request, env, true);
+  if (request.method !== 'POST') throw problem('method_not_allowed', 405);
+  const b = await bodyJson(request, 4096);
+  if (!b || !/^[A-Za-z0-9_-]{43}$/.test(b.id || '') || Object.keys(b).some(key => !['id', 'nonce', 'digest', 'approved', 'confirmation_text'].includes(key))) throw problem('invalid_request');
+  const auth = await authenticate(request, env);
+  if (auth.error) return auth.error;
+  const operation = await store(env, '/admin/load', { id: b.id, user_id: auth.user.id });
+  const tool = registry.get(operation.tool);
+  const actor = await resolveAdministratorActor(env, auth.user);
+  if (!tool?.confirmation || !permits(tool, { scopes: ['system:write'] }, actor)) throw problem('admin_permission_denied', 403);
+  const path = new URL(request.url).pathname;
+  if (path === '/oauth/admin/status') return json({ ok: true, state: operation.state, operation_id: operation.operation_id, result: operation.result });
+  if (!['/oauth/admin/preview', '/oauth/admin/confirm'].includes(path)) throw problem('not_found', 404);
+  const status = await native(request, env, dispatch, '/api/maintainer-status');
+  if (!status.unlocked) throw problem('MAINTAINER_UNLOCK_REQUIRED', 403);
+  const current = await snapshot(tool, operation.args, request, env, dispatch);
+  const snapshotHash = await hash(canonical(current)), browser = await hash(request.headers.get('Authorization') || '');
+  if (path === '/oauth/admin/preview') {
+    const review = await store(env, '/admin/preview', { id: b.id, user_id: auth.user.id, browser, snapshot: snapshotHash, digest: await hash(canonical([operation.digest, current])) });
+    return json({ ok: true, operation_id: b.id, administrator: { user_id: auth.user.id, role: actor.role }, tool: tool.name, description: tool.description, args: operation.args, current, ...review });
+  }
+  if (typeof b.approved !== 'boolean' || (b.approved && b.confirmation_text !== 'SETUJU')) throw problem('explicit_confirmation_required', 400);
+  const begin = await store(env, '/admin/begin', { id: b.id, user_id: auth.user.id, browser, snapshot: snapshotHash, digest: b.digest, nonce: b.nonce, approved: b.approved });
+  if (!b.approved) return json(begin);
+  let result, outcome = 'uncertain';
+  try {
+    const response = await dispatch(forwarded(request, env, tool.path, 'POST', tool.payload(operation.args)));
+    const raw = JSON.parse(await bounded(response, 32768));
+    if (response.ok) {
+      const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(raw, key)).map(key => [key, raw[key]]));
+      if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502);
+      result = selected; outcome = 'complete';
+    } else {
+      result = { ok: false, status: response.status, code: raw.error?.code || 'native_admin_error' };
+      outcome = [401, 403].includes(response.status) ? 'failed' : 'uncertain';
+    }
+  } catch { result = { ok: false, code: 'outcome_uncertain_do_not_retry' }; }
+  return json(await store(env, '/admin/finish', { id: b.id, user_id: auth.user.id, result, outcome }));
+}

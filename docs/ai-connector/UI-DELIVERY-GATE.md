@@ -13,3 +13,13 @@ Design direction: reuse Arbor Vitae's existing tree mark and a restrained green/
 - Code-comment gate PASS: connector source adds no decorative or explanatory boilerplate comments. Existing application comments are preserved.
 
 Scope of this gate is the new consent/connection screen. It does not certify the rest of the application or adopt draft legal text. The browser's fixture accounts and mock callback are testing infrastructure, never claimed as real reviewer accounts.
+
+## Administrator review dialog, 0.2
+
+Direction continues the existing Arbor Vitae palette, typography and native button behavior. ENERGY 1 / RHYTHM 1 / MOTION 1. The focal decision is whether to confirm the displayed administrative action; details are structured text, not a new dashboard or marketing section.
+
+- Hard gate PASS: controls call real confirmation/status endpoints through the existing native browser bridge in the fixture. The phrase input, review, confirm, reject, close and Settings handoff have actual behavior; no password or unlock input was added.
+- Responsive/accessibility PASS: Chromium checks narrow/intermediate/wide widths in both system color schemes, keyboard Enter/Escape, and 200% text at 320px without dialog overflow. Native dialog focus containment is retained. The review launcher is in the System Maintainer flow and does not cover bottom navigation.
+- Contrast PASS: ivory/green and dark green/light green use the same previously computed AA pairs. The input uses dark ink on white; both normal and dark button/focus states are explicitly styled. Text communicates loading, unlock-required, stale/error, completed, rejected and uncertain states.
+- Purpose/liveliness PASS: the existing app identity is preserved; spacing separates facts from the confirmation controls. The only extra control is the review launcher beside the native maintenance panel.
+- Craftsmanship PASS: state and actor identity come from the backend, textContent renders dynamic details, and confirmation never happens on load or unlock events. Closing the dialog performs no mutation. Native business and authorization regressions are checked separately.

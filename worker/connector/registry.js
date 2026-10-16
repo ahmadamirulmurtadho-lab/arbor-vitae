@@ -1,5 +1,6 @@
 import Ajv from 'ajv';
 import { problem, SCOPES } from './security.js';
+import { adminTools, approvalSchema } from './admin-definitions.js';
 
 const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
@@ -68,7 +69,8 @@ export const moduleDefinitions = [
     read('arbor_get_maintainer_status', 'system', '/api/maintainer-status', 'system:read', 'Read System Maintainer status. Requires current system.status administrator permission. Does not unlock maintenance.', { permission: 'system.status' }),
     read('arbor_get_provider_observability', 'system', '/api/maintainer-provider-observability', 'system:read', 'Read provider observability metadata for your own administrator account. No prompt or response content.', { permission: 'provider.observability.read' }),
     read('arbor_get_provider_registry', 'system', '/api/maintainer-provider-registry', 'system:read', 'Read provider contracts and capability metadata. Founder administrator only.', { permission: 'founder_only' })
-  ] }
+  ] },
+  { id: 'admin', tools: adminTools }
 ];
 
 export function buildRegistry(modules) {
@@ -77,6 +79,7 @@ export function buildRegistry(modules) {
     for (const tool of module.tools) {
       if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || !SCOPES[tool.scope] || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
       const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
+      if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
       map.set(tool.name, Object.freeze({ ...tool, inputValidator, outputValidator }));
     }
   }
@@ -85,7 +88,7 @@ export function buildRegistry(modules) {
 export const registry = buildRegistry(moduleDefinitions);
 export const permits = (tool, session, actor) => session.scopes.includes(tool.scope) && (!tool.permission || (actor?.authorized && (actor.is_founder || actor.permissions?.includes(tool.permission))));
 export function describe(tool) {
-  return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']),
-    annotations: { readOnlyHint: !tool.mutation, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.confirmation ? approvalSchema : tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']),
+    annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.confirmation), idempotentHint: true, openWorldHint: false },
     _meta: { securitySchemes: [{ type: 'oauth2', scopes: [tool.scope] }] } };
 }

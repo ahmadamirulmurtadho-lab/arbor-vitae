@@ -1,0 +1,12 @@
+.ai-admin-dialog { box-sizing: border-box; width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: clamp(1rem, 3vw, 2rem); background: #f8f5ed; color: #20382f; border: 2px solid #5c6c63; border-radius: .5rem; font: 1rem/1.6 Georgia, serif; }
+.ai-admin-dialog::backdrop { background: #0009; }
+.ai-admin-dialog h2, .ai-admin-dialog p { overflow-wrap: anywhere; }
+.ai-admin-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+.ai-admin-dialog input { box-sizing: border-box; width: 100%; min-height: 2.75rem; margin-block: .5rem 1rem; background: #fff; color: #20382f; border: 1px solid #5c6c63; padding: .5rem; font: inherit; }
+.ai-admin-actions { display: flex; gap: .7rem; flex-wrap: wrap; }
+.ai-admin-dialog button.button, .ai-admin-launcher { min-width: 0; min-height: 2.75rem; padding: .65em .65em; overflow-wrap: anywhere; white-space: normal; background: #245b43; color: #f8f5ed; border: 1px solid #245b43; border-radius: .3rem; font: inherit; cursor: pointer; }
+.ai-admin-dialog button.button:disabled { background: #f8f5ed; color: #20382f; border-color: #5c6c63; cursor: default; }
+.ai-admin-dialog :focus-visible, .ai-admin-launcher:focus-visible { outline: 3px solid #245b43; outline-offset: 3px; }
+.ai-admin-launcher { margin-block: 1rem; max-width: 100%; }
+@media (max-width: 30rem) { .ai-admin-actions { flex-direction: column; } }
+@media (prefers-color-scheme: dark) { .ai-admin-dialog { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog button.button { background: #b7d8bd; color: #182a23; border-color: #b7d8bd; } .ai-admin-dialog button.button:disabled { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog :focus-visible { outline-color: #b7d8bd; } }

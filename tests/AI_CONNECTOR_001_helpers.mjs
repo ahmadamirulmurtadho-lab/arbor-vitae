@@ -24,6 +24,7 @@ export function fixture() {
     ACMS_USER_ASSETS: {
       async get(k) { return records.has(k) ? { text: async () => records.get(k) } : null; },
       async put(k, v) { records.set(k, String(v)); return {}; },
+      async delete(k) { for (const key of Array.isArray(k) ? k : [k]) records.delete(key); },
       async list({ prefix = '' } = {}) { return { objects: [...records.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })), truncated: false }; }
     }
   };

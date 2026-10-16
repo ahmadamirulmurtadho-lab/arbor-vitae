@@ -5,7 +5,7 @@ import { registry } from '../worker/connector/registry.js';
 import { acceptLearningConsent, learningConsentDocument } from '../worker/learning-consent.js';
 import { fixture, grant, ADMIN } from './AI_CONNECTOR_001_helpers.mjs';
 
-test('All registered adapters execute against native application handlers with fixture Auth, R2 and Neon', async () => {
+test('Original 18 adapters execute against native application handlers with fixture Auth, R2 and Neon', async () => {
   const f = fixture();
   f.env.ACMS_SUPABASE_URL = 'https://auth-fixture.supabase.co';
   f.env.ACMS_SUPABASE_PUBLISHABLE_KEY = 'fixture-public-key';
@@ -27,7 +27,7 @@ test('All registered adapters execute against native application handlers with f
     const g = await grant(handler, ADMIN, 'arbor:read learning:read learning:write finance:read system:read');
     assert.ok(g.tokens.access_token);
     let count = 0;
-    for (const tool of registry.values()) {
+    for (const tool of [...registry.values()].filter(tool => tool.module !== 'admin')) {
       const arguments_ = tool.mutation ? { id: 'pubmed', favorite: true, request_id: 'integration_fixture_123' } : {};
       const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++count, method: 'tools/call', params: { name: tool.name, arguments: arguments_ } }) }));
       const data = await response.json();
@@ -36,7 +36,7 @@ test('All registered adapters execute against native application handlers with f
       assert.equal(data.result.structuredContent.data.ok, true, tool.name);
       assert.equal(tool.outputValidator(data.result.structuredContent.data), true, tool.name);
     }
-    assert.equal(count, registry.size);
+    assert.equal(count, 18);
   } finally { globalThis.fetch = fetchOriginal; }
 });
 

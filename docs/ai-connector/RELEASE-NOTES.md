@@ -1,3 +1,12 @@
+# 0.2.0 administrator candidate
+
+Local candidate only. Deployment, real-account staging and public submission remain outstanding.
+
+- Added two administrator reads and eight confirmed changes, for 28 total tools. Account/payment review uses a new `admin:read` scope; changes require a new `system:write` grant. Existing read grants do not gain new privileges.
+- Added encrypted operation receipts, one-time session-bound confirmation, target serialization, stale-preview rejection, live role/connection revocation checks and mandatory connector audits. The existing browser System Maintainer unlock is required; no password/unlock tool was added.
+- Added native-handler and Chromium tests for all supported admin changes, global policy ceilings, real subscription transitions in fixtures, invitation acceptance, UI review and recovery of recorded outcomes.
+- Preserved the free-only deployment constraint. No paid service, dependency or billing plan was added or activated. No production admin operation was run.
+
 # 0.1.0 engineering candidate
 
 Local candidate only. No deployed endpoint, submission or publication is claimed.
