@@ -10,26 +10,50 @@
   let deciding = false;
   let consentReady = false;
   let displayedSession;
+  let learningTerms = null;
+  let refreshingSession;
   function decisionControls() {
     $('approve').parentElement.setAttribute('aria-busy', String(deciding));
     $('deny').disabled = deciding || !consentReady;
     try { session(); $('approve').disabled = deciding || !consentReady; }
     catch { $('approve').disabled = true; }
   }
-  function session() {
+  function storedSession() {
     let value;
     try {
       const raw = sessionStorage.getItem('acms_supabase_session_v2') || localStorage.getItem('acms_supabase_session_v2');
       value = raw && JSON.parse(raw);
     } catch {}
+    return value;
+  }
+  function session() {
+    const value=storedSession();
     if (typeof value?.access_token !== 'string' || !value.access_token || !Number.isFinite(value.expires_at) || value.expires_at * 1000 <= Date.now()) throw Error('Sesi login tidak tersedia atau berakhir. Tekan Buka Arbor Vitae untuk masuk pada tab ini. Setelah login, halaman izin akan terbuka otomatis; jangan menekan Kembali di browser.');
     return value;
   }
-  function syncConsentSession() {
+  async function freshSession(){
+    const current=storedSession();
+    if(current?.expires_at*1000>Date.now()+60000||!current?.refresh_token)return session();
+    if(refreshingSession)return refreshingSession;
+    refreshingSession=(async()=>{
+      const config=window.ACMS_CONFIG||{},key=config.supabasePublishableKey||config.supabaseAnonKey;
+      if(!config.supabaseUrl||!key)return session();
+      const response=await fetch(config.supabaseUrl.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:current.refresh_token}),signal:AbortSignal.timeout(10000)});
+      if(!response.ok)return session();
+      const data=await response.json();
+      if(data.user?.id!==current.user?.id||storedSession()?.user?.id!==current.user?.id||!data.access_token||!data.refresh_token)throw Error('Akun berubah saat sesi diperbarui. Buka Arbor Vitae untuk melanjutkan.');
+      const next={...current,...data,expires_at:Number(data.expires_at||Math.floor(Date.now()/1000)+data.expires_in)};
+      sessionStorage.setItem('acms_supabase_session_v2',JSON.stringify(next));
+      if(localStorage.getItem('acms_supabase_session_v2'))localStorage.setItem('acms_supabase_session_v2',JSON.stringify(next));
+      return session();
+    })().finally(()=>{refreshingSession=null;});
+    return refreshingSession;
+  }
+  async function syncConsentSession() {
     if (!pending || !consentReady || deciding) return;
     let identity = '', account = '', message;
     try {
-      const current = session();
+      const current = await freshSession();
       account = 'Akun: ' + (current.user?.email || current.user?.id || 'sesi aktif');
       identity = account + ':' + current.expires_at;
       message = 'Periksa akun dan izin sebelum mengizinkan koneksi.';
@@ -43,7 +67,7 @@
   }
   async function call(path, body, authenticated = true) {
     const headers = { 'Content-Type': 'application/json' };
-    if (authenticated) headers.Authorization = `Bearer ${session().access_token}`;
+    if (authenticated) headers.Authorization = `Bearer ${(await freshSession()).access_token}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
@@ -63,7 +87,7 @@
       }
       return data;
     } catch (error) {
-      if (controller.signal.aborted || error instanceof TypeError) throw Object.assign(Error('Server belum memberikan kepastian hasil. Mulai koneksi baru dari ChatGPT atau klien AI; jangan kirim ulang persetujuan ini.'), { uncertain: true });
+      if (controller.signal.aborted || error instanceof TypeError) throw Object.assign(Error('Hasil belum terkonfirmasi. Tekan Izinkan koneksi untuk melanjutkan permintaan yang sama saat jaringan pulih.'), { uncertain: true });
       throw error;
     } finally { clearTimeout(timer); }
   }
@@ -73,7 +97,13 @@
     decisionControls();
     status(approved ? 'Menghubungkan akun...' : 'Menolak permintaan...');
     try {
-      const data = await call('/oauth/approve', { id: pending, approved, ...(approved ? { persistent: $('persistent').checked, server_finance: $('persistent').checked && $('server-finance').checked, admin_delegation: $('persistent').checked && $('admin-delegation').checked, selected_scopes: [...$('scopes').querySelectorAll('input:checked')].map(input => input.value) } : {}) }, approved);
+      const selectedScopes = [...$('scopes').querySelectorAll('input:checked')].map(input => input.value).filter(scope => !scope.startsWith('finance:') || $('server-finance').checked);
+      const decision = { id: pending, approved, ...(approved ? { persistent: true, server_finance: !$('finance-choice').hidden && $('server-finance').checked, admin_delegation: !$('admin-choice').hidden && $('admin-delegation').checked, selected_scopes: selectedScopes, ...(learningTerms && selectedScopes.some(scope => scope.startsWith('learning:')) ? { learning_terms: learningTerms } : {}) } : {}) };
+      let data;
+      for(let attempt=0;attempt<2;attempt++){
+        try{data=await call('/oauth/approve',decision,approved);break;}
+        catch(error){if(!error.uncertain||attempt===1)throw error;status('Mencoba kembali menyimpan persetujuan yang sama...');}
+      }
       consentReady = false;
       const target = new URL(data.redirect);
       if (target.protocol !== 'https:' && !(target.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname))) throw Error('Alamat kembali ke klien AI tidak valid. Mulai koneksi baru dari klien AI.');
@@ -85,7 +115,7 @@
       try { location.assign(target.href); } catch {}
     }
     catch (error) {
-      if (error.uncertain || error.code === 'invalid_authorization_request') consentReady = false;
+      if (error.code === 'invalid_authorization_request') consentReady = false;
       status(error.message);
     }
     finally { deciding = false; decisionControls(); }
@@ -101,12 +131,11 @@
         const label = document.createElement('p'); label.textContent = `${connection.client_id} • ${connection.scopes.join(', ')}`;
         const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = 'Cabut koneksi';
         button.addEventListener('click', async () => {
-          if (!window.confirm('Cabut akses klien AI ini ke akun Anda?')) return;
           button.disabled = true;
           try { await call('/oauth/disconnect', { id: connection.id }); await reload(); }
           catch (error) { status(error.message); button.disabled = false; }
         });
-        const mode = document.createElement('p'); mode.textContent = connection.delegation?.persistent ? 'Berlaku sampai dicabut. Finance server: ' + (connection.delegation.finance ? 'diizinkan' : 'tidak diizinkan') + '. Delegasi admin: ' + (connection.delegation.admin ? 'diizinkan' : 'tidak diizinkan') + '.' : 'Mengikuti sesi login asal.';
+        const mode = document.createElement('p'); mode.textContent = 'Berlaku sampai dicopot atau dicabut. Finance server: ' + (connection.scopes.some(scope=>scope.startsWith('finance:')) ? 'diizinkan' : 'tidak diizinkan') + '. Delegasi admin: ' + (connection.delegation?.admin ? 'diizinkan' : 'tidak diizinkan') + '.';
         const scopes = document.createElement('fieldset'), legend = document.createElement('legend'); legend.textContent = 'Kurangi cakupan koneksi'; scopes.append(legend);
         for (const scope of connection.scopes) { const choice = document.createElement('label'); choice.className = 'choice'; const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = scope; checkbox.checked = true; choice.append(checkbox, document.createTextNode(scope)); scopes.append(choice); }
         const reduce = document.createElement('button'); reduce.type = 'button'; reduce.className = 'secondary'; reduce.textContent = 'Simpan pengurangan izin';
@@ -119,24 +148,6 @@
     } catch (error) { status(error.message); }
     finally { $('reload').disabled = false; }
   }
-  $('persistent').addEventListener('change', () => { for (const id of ['server-finance', 'admin-delegation']) { $(id).disabled = !$('persistent').checked; if (!$('persistent').checked) $(id).checked = false; } });
-  async function financeSettings() {
-    try {
-      const state = await call('/api/finance/status', {}); $('finance-settings').hidden = false;
-      $('finance-state').textContent = state.enabled ? 'Finance server aktif. Data tersedia untuk koneksi yang Anda izinkan.' : 'Finance server belum aktif. Migrasi atau pemeriksaan akun kosong diperlukan.';
-      $('finance-defaults').hidden = !state.enabled;
-      if (!state.enabled) return;
-      for (const [table, target, selected] of [['acms_accounts', 'default-treasury', state.defaults.treasury_id], ['acms_categories', 'default-category', state.defaults.category_id]]) {
-        const result = await call('/api/finance/native/query', { table, query: { active: 'eq.true', order: 'name.asc' }, range: [0, 999] });
-        $(target).replaceChildren(new Option('Belum ditentukan', ''));
-        for (const row of result.data) $(target).append(new Option(row.name, row.id, false, row.id === selected));
-      }
-      $('default-zone').value = state.defaults.time_zone || 'Asia/Jakarta';
-    } catch (error) { if (!pending) status(error.message); }
-  }
-  $('finance-defaults').addEventListener('submit', async event => { event.preventDefault(); const button = event.submitter; button.disabled = true; try { await call('/api/finance/defaults', { defaults: { treasury_id: $('default-treasury').value || null, category_id: $('default-category').value || null, time_zone: $('default-zone').value } }); status('Default Finance tersimpan.'); } catch (error) { status(error.message); } finally { button.disabled = false; } });
-  $('finance-activity').addEventListener('click', async () => { try { const result = await call('/api/finance/activity', {}); $('finance-audit').replaceChildren(); for (const activity of result.activity) { const li = document.createElement('li'); li.textContent = `${activity.at}: ${activity.action} • ${activity.status} • ${activity.request_id}`; $('finance-audit').append(li); } } catch (error) { status(error.message); } });
-  if (!pending) void financeSettings();
   $('approve').addEventListener('click', () => decide(true));
   $('deny').addEventListener('click', () => decide(false));
   $('reload').addEventListener('click', reload);
@@ -148,6 +159,12 @@
       for (const scope of data.scopes) { const li = document.createElement('li'), label = document.createElement('label'), input = document.createElement('input'); label.className = 'choice'; input.type = 'checkbox'; input.checked = true; input.value = scope.name; label.append(input, document.createTextNode(`${scope.name}: ${scope.description}`)); li.append(label); $('scopes').append(li); }
       $('finance-choice').hidden = $('finance-disclosure').hidden = !data.scopes.some(scope => scope.name.startsWith('finance:'));
       $('admin-choice').hidden = !data.scopes.some(scope => ['system:write', 'learning:admin'].includes(scope.name));
+      if (data.learning_consent) {
+        learningTerms = { version: data.learning_consent.version, content_hash: data.learning_consent.content_hash };
+        $('learning-terms').hidden = false;
+        $('learning-document').textContent = data.learning_consent.text;
+        for (const affirmation of data.learning_consent.affirmations) { const row = document.createElement('li'); row.textContent = affirmation.label; $('learning-affirmations').append(row); }
+      }
       $('consent').insertBefore($('status'), $('approve').parentElement);
       $('consent').hidden = false;
       consentReady = true;

@@ -85,8 +85,9 @@ test("043 internal viewer only accepts exact approved destinations with an isola
     assert.equal((await call('/api/learning/thalamus/viewer?url='+encodeURIComponent(unsafe),null)).status,400);
 });
 
-test("server refuses publication of a pending candidate",async()=>{
+test("server publishes a pending link without inventing verification",async()=>{
  const current=(await (await call("/api/learning/thalamus/catalog","founder")).json()).catalog;
  const next={...current,resources:current.resources.map(x=>x.id==="th-023"?{...x,published:true}:x)};
- assert.equal((await call("/api/learning/thalamus/catalog","founder",{method:"POST",body:{catalog:next,expected_revision:current.revision||""}})).status,400);
+ const response=await call("/api/learning/thalamus/catalog","founder",{method:"POST",body:{catalog:next,expected_revision:current.revision||""}});assert.equal(response.status,200);
+ const item=(await response.json()).catalog.resources.find(x=>x.id==="th-023");assert.equal(item.published,true);assert.equal(item.verification_status,"pending");assert.equal(item.verified_at,null);
 });

@@ -25,7 +25,7 @@ test('Server Finance persists while the app is absent, isolates accounts, uses a
     assert.equal((await call('enable-empty')).status, 409);
     assert.equal((await call('enable-empty', { legacy_checked_empty: true })).data.enabled, true);
     const changes = [
-      { table: 'acms_accounts', id: treasury, expected_revision: 0, record: { id: treasury, user_id: owner, name: 'Kas uji', kind: 'cash', opening_balance: 0, active: true } },
+      { table: 'acms_accounts', id: treasury, expected_revision: 0, record: { id: treasury, user_id: owner, name: 'Kas uji', kind: 'cash', planning_mode: 'budget', opening_balance: 0, active: true } },
       { table: 'acms_categories', id: category, expected_revision: 0, record: { id: category, user_id: owner, name: 'Makan uji', group_kind: 'expense', active: true } },
       { table: 'acms_periods', id: period, expected_revision: 0, record: { id: period, user_id: owner, period_start: '2026-10-01', period_end: '2026-10-31', status: 'draft', is_active: true } }
     ];
@@ -52,6 +52,11 @@ test('Server Finance persists while the app is absent, isolates accounts, uses a
     assert.equal((await call('tool', { capability: 'query', input: { from_date: '2026-10-01', to_date: '2026-10-31' } })).data.expense, 40000);
     const nativeQuery = await call('native/query', { table: 'acms_transactions', query: { and: '(transaction_date.gte.2026-10-01,transaction_date.lte.2026-10-31)', amount: 'gte.35000', order: 'transaction_date.desc,created_at.desc' }, range: [0, 99] });
     assert.equal(nativeQuery.data.data.length, 1);
+    const queryBatch=await call('native/query-batch',{queries:[{table:'acms_accounts'},{table:'acms_transactions',query:{id:'in.('+Array(100).fill(transaction).join(',')+')'}}]});
+    assert.equal(queryBatch.status,200);assert.deepEqual(queryBatch.data.data.map(rows=>rows.length),[1,1]);
+    assert.equal((await call('native/query-batch',{queries:Array(9).fill({table:'acms_accounts'})})).status,400);
+    await call('enable-empty',{legacy_checked_empty:true},other);
+    assert.deepEqual((await call('native/query-batch',{queries:[{table:'acms_accounts'},{table:'acms_transactions'}]},other)).data.data,[[],[]]);
     const ensure = await call('native/rpc', { name: 'acms_ensure_period_for_date_v1_4', input: { p_date: '2026-10-16' }, request_id: 'finance_ensure_period_01', digest: 'ensure-period' });
     assert.equal(ensure.data.data.created, false);
     const finalizeBody = { name: 'acms_finalize_period_v1_4', input: { p_period_start: '2026-10-01', p_next_period_start: '2026-11-01', p_balances: [{ account_id: treasury, opening_balance: 100000, actual_closing_balance: 60000, theoretical_closing_balance: 60000 }] }, request_id: 'finance_finalize_period_01', digest: 'finalize-period' };

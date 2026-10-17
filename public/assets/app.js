@@ -48,6 +48,8 @@
   }
 
   function safeUserMessage(error, operation = "general", fallback = "") {
+    if(error?.code==="LEGACY_KEY_UNAVAILABLE")return "Data lama masih terenkripsi dan kuncinya tidak tersedia di browser ini. Buka pada browser yang pernah digunakan. Data asal tetap tersimpan; hubungi administrator jika browser tersebut tidak tersedia.";
+    if(error?.uncertain)return "Server belum mengonfirmasi penyimpanan. Periksa data saat koneksi pulih sebelum mencatat ulang.";
     const localMessage = safeLocalErrorMessage(error);
     if (localMessage) return localMessage;
     const category = classifyError(error, operation);
@@ -380,7 +382,6 @@
     }
     async restRequest(path,options={}){
       const server=await window.ACMS_FINANCE_SYNC?.rest?.(path,options);if(server)return server;
-      if(window.ACMS_FINANCE_SYNC?.isEnabled?.()&&window.ACMS_PRIVACY?.requiresVault?.(path)&&!window.ACMS_PRIVACY.isUnlocked())await window.ACMS_PRIVACY.unlock(this,state.user);
       let prepared={...options};
       if(prepared.body && window.ACMSAdminFees){
         if(path==="acms_settings"){
@@ -390,14 +391,14 @@
         prepared.body=window.ACMSAdminFees.encode(path,prepared.body);
       }
       const rpcName=String(path||"").startsWith("rpc/")?String(path).slice(4):"";
-      if(rpcName&&window.ACMS_PRIVACY?.isUnlocked?.()&&prepared.body){prepared={...prepared,body:await window.ACMS_PRIVACY.encryptRpcBody(rpcName,prepared.body)};}
-      else if(window.ACMS_PRIVACY?.isUnlocked?.()){prepared=await window.ACMS_PRIVACY.prepareRequest(path,prepared);}
+      if(!rpcName&&window.ACMS_PRIVACY)prepared=await window.ACMS_PRIVACY.prepareRequest(path,prepared);
       const result=await this.rawRestRequest(path,prepared);
-      if(!rpcName&&window.ACMS_PRIVACY?.isUnlocked?.())result.data=await window.ACMS_PRIVACY.processResponse(path,result.data);
+      if(!rpcName&&window.ACMS_PRIVACY)result.data=await window.ACMS_PRIVACY.processResponse(path,result.data);
       if(!rpcName&&window.ACMSAdminFees)result.data=window.ACMSAdminFees.decode(path,result.data);
       return result;
     }
     async selectAll(table,query={}){const pageSize=500,result=[];for(let start=0;start<100000;start+=pageSize){const {data}=await this.restRequest(table,{query,headers:{"Range-Unit":"items",Range:`${start}-${start+pageSize-1}`}});const rows=Array.isArray(data)?data:[];result.push(...rows);if(rows.length<pageSize)break;}return result;}
+    async selectAllMany(queries){return window.ACMS_FINANCE_SYNC?.isEnabled?.()?window.ACMS_FINANCE_SYNC.selectAllMany(queries):Promise.all(queries.map(item=>this.selectAll(item.table,item.query)));}
     async insert(table,rows){const {data}=await this.restRequest(table,{method:"POST",body:rows,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data:[];}
     async update(table,id,patch){const {data}=await this.restRequest(table,{method:"PATCH",query:{id:`eq.${id}`},body:patch,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data[0]:null;}
     async delete(table,id){await this.restRequest(table,{method:"DELETE",query:{id:`eq.${id}`},headers:{Prefer:"return=minimal"}});}
@@ -415,8 +416,7 @@
     async createSignedUrl(bucket,path,expiresIn=3600){
       if(!path)return "";
       const url=new URL("/api/assets/object",location.origin);url.searchParams.set("bucket",bucket);url.searchParams.set("path",path);
-      const response=await this.withSessionRetry(async(session)=>{const result=await fetch(url.toString(),{headers:{Authorization:`Bearer ${session.access_token}`},credentials:"same-origin",cache:"no-store"});if(!result.ok){let data=null;try{data=await result.json();}catch{}const error=new Error(data?.error?.message||"Aset privat tidak dapat dibaca.");error.status=result.status;error.details=data;throw error;}return result;});
-      return URL.createObjectURL(await response.blob());
+      return this.withSessionRetry(async(session)=>{const result=await fetch(url.toString(),{headers:{Authorization:`Bearer ${session.access_token}`},credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(10000)});if(!result.ok){let data=null;try{data=await result.json();}catch{}const error=new Error(data?.error?.message||"Aset privat tidak dapat dibaca.");error.status=result.status;error.details=data;throw error;}return URL.createObjectURL(await result.blob());});
     }
   }
 
@@ -501,10 +501,6 @@
       await window.ACMSTrustedDevice.runStartupBoot(restoreTrustedAccess);
       return true;
     }catch(error){
-      if(error?.code==="ACMS_TRUSTED_VAULT_UNAVAILABLE"&&state.session&&state.user){
-        try{await window.ACMS_PRIVACY.unlock(state.api,state.user);await enterAuthenticatedLauncher({silent:true});toast("Akses lokal perlu diverifikasi ulang dengan PIN Privasi.","warning",7000);return true;}
-        catch(unlockError){reportError("privacy.unlock.trusted",unlockError);showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login masih valid, tetapi brankas privasi belum dapat dibuka. Simpan login tidak dihapus.";notice.classList.remove("hidden");}toast(safeErrorText("privacy.unlock",unlockError,"Brankas privasi gagal dibuka."),"error",8000);return false;}
-      }
       if(error?.code==="ACMS_TRUSTED_SESSION_TEMPORARY"){
         showLogin();
         const notice=el("loginNotice");if(notice){notice.textContent="Koneksi sementara tidak tersedia. Simpan login tetap aktif; coba buka ACMS kembali saat koneksi stabil.";notice.classList.remove("hidden");}
@@ -690,7 +686,7 @@
       const payload=await fetchAccessStatus(),access=payload?.access||{};state.access=access;syncLauncherAccess(access);
       if(access?.services?.acms?.allowed!==true&&access?.allowed!==true){showPaymentGate(access);return;}
       const serverFinance=await window.ACMS_FINANCE_SYNC?.activate?.(state.api,state.user);
-      if(!serverFinance)await window.ACMS_PRIVACY.unlock(state.api,state.user);
+      if(!serverFinance)throw new Error("Finance server belum dapat dihubungkan.");
       showApp();recordServiceNavigation("acms",{mode:historyMode});await loadAllData({keepPeriod:false});
     }
     catch(error){reportError("arbor.launcher.open-acms",error);window.ACMS_PRIVACY?.lock?.();await enterAuthenticatedLauncher({silent:true});toast(safeErrorText("arbor.launcher.open-acms",error,"Arbor Vitae Finance belum dapat dibuka."),"error",7000);}
@@ -1561,14 +1557,16 @@
     return {completed:true,destination:"LOGIN",email:targetEmail,notice};
   }
 
+  const privateAssetRequests=new Map();
   async function cachePrivateAsset(bucket,path){
     if(!path)return "";
     const key=assetKey(bucket,path),existing=state.assetUrls.get(key);
     if(existing?.expiresAt>Date.now()+120000)return existing.url;
-    const url=await state.api.createSignedUrl(bucket,path,3600);
-    revokeBlobUrl(existing?.url);
-    state.assetUrls.set(key,{url,expiresAt:Date.now()+55*60*1000});
-    return url;
+    const owner=state.user?.id,requestKey=owner+":"+key;
+    if(privateAssetRequests.has(requestKey))return privateAssetRequests.get(requestKey);
+    const pending=(async()=>{const url=await state.api.createSignedUrl(bucket,path,3600);if(state.user?.id!==owner){revokeBlobUrl(url);return "";}revokeBlobUrl(existing?.url);state.assetUrls.set(key,{url,expiresAt:Date.now()+55*60*1000});return url;})();
+    privateAssetRequests.set(requestKey,pending);
+    try{return await pending;}finally{privateAssetRequests.delete(requestKey);}
   }
   async function refreshLogoAssetUrls({includeArchived=false}={}){
     const visibleAccounts=includeArchived?state.accounts:state.accounts.filter(account=>account.active!==false);
@@ -1719,13 +1717,14 @@
     showLoading("Mengambil data ACMS…");
     try{
       await refreshNetworkTodayISO();
-      if(state.demoMode)ensureDemoApi();else await ensureDefaults();
-      let [settings,accounts,categories,recurring,periodBalances,periods]=await Promise.all([
-        state.api.selectAll("acms_settings",{select:"*"}),state.api.selectAll("acms_accounts",{select:"*",order:"sort_order.asc,created_at.asc"}),
-        state.api.selectAll("acms_categories",{select:"*",order:"sort_order.asc,created_at.asc"}),state.api.selectAll("acms_recurring_transfers",{select:"*",order:"created_at.asc"}),
-        state.api.selectAll("acms_period_balances",{select:"*",order:"period_start.asc,created_at.asc"}),
-        state.api.selectAll("acms_periods",{select:"*",order:"period_start.asc"})
-      ]);
+      if(state.demoMode)ensureDemoApi();
+      const queries=[
+        {table:"acms_settings",query:{select:"*"}},{table:"acms_accounts",query:{select:"*",order:"sort_order.asc,created_at.asc"}},
+        {table:"acms_categories",query:{select:"*",order:"sort_order.asc,created_at.asc"}},{table:"acms_recurring_transfers",query:{select:"*",order:"created_at.asc"}},
+        {table:"acms_period_balances",query:{select:"*",order:"period_start.asc,created_at.asc"}},{table:"acms_periods",query:{select:"*",order:"period_start.asc"}}
+      ];
+      let [settings,accounts,categories,recurring,periodBalances,periods]=await (state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query))));
+      if(!state.demoMode&&!settings.length){await ensureDefaults();settings=await state.api.selectAll("acms_settings",{select:"*"});}
       const networkDate=currentNetworkDateISO();
       const containsNetworkDate=(row)=>{const start=row?.period_start||row?.start||"",end=row?.period_end||row?.end||"";return start&&end&&compareISO(networkDate,start)>=0&&compareISO(networkDate,end)<=0;};
       if(!periods.length||!periods.some(containsNetworkDate)){
@@ -1750,7 +1749,7 @@
           state.settings={...state.settings,...updated,starter_categories_seeded:true};
         }catch(error){ reportError("settings.starterCategories.create",error); }
       }
-      await refreshLogoAssetUrls();
+      void refreshLogoAssetUrls().then(()=>{if(state.user?.id===loadingUserId)renderBranding();}).catch(error=>reportError("storage.privateLogo.load",error));
       const available=sortedPeriods(),networkDateForPeriod=currentNetworkDateISO();
       const storedOverrideStart=loadPeriodOverrideStart(),storedOverride=periodByStart(storedOverrideStart);
       if(storedOverrideStart&&!storedOverride)clearPeriodOverride();
@@ -3637,9 +3636,11 @@
     isDemoMode:()=>state.demoMode,
     getDemoSandboxStats:()=>state.api?.__sandboxStats?{...state.api.__sandboxStats}:null,
     restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},
+    selectAllMany:queries=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query)));},
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
     getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
     isFinanceDataReady,
+    openFinanceWorkspace:async()=>{if(!state.user?.id||state.demoMode)throw new Error("Masuk dengan akun Arbor Vitae untuk membuka Finance.");await openAcmsWorkspace();},
     refreshFinanceServer:async()=>{if(!state.user?.id||state.demoMode||!window.ACMS_FINANCE_SYNC?.isEnabled?.())throw new Error("Finance server belum aktif.");await loadAllData({keepPeriod:true});},
     getCategorySnapshot:()=>state.categories.map(c=>({...c})),
     getRecurringSnapshot:()=>state.recurring.map(r=>({...r})),

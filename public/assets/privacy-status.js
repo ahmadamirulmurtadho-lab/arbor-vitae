@@ -11,14 +11,14 @@
     if (!badge || !text) return;
 
     const user = window.ACMS_APP_BRIDGE?.getCurrentUser?.();
-    const unlocked = Boolean(window.ACMS_PRIVACY?.isUnlocked?.());
+    const unlocked = Boolean(window.ACMS_FINANCE_SYNC?.isEnabledForUser?.(user?.id));
     badge.className = `status-badge ${unlocked ? "good" : user ? "warn" : "neutral"}`;
-    badge.textContent = unlocked ? "Aktif" : user ? "Terkunci" : "Belum masuk";
+    badge.textContent = unlocked ? "Terhubung" : user ? "Belum dibuka" : "Belum masuk";
     text.textContent = unlocked
-      ? "Aktif pada perangkat ini"
+      ? "Tersimpan di server akun"
       : user
-        ? "Brankas sedang terkunci"
-        : "Masuk ke akun untuk memeriksa brankas";
+        ? "Buka Finance untuk memuat data"
+        : "Masuk ke akun untuk membuka Finance";
 
     const version = document.querySelector('meta[name="acms-version"]')?.content || "1.5.10";
     const build = document.querySelector('meta[name="acms-build-id"]')?.content || `ACMS-${version}`;

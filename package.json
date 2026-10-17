@@ -7,8 +7,8 @@
     "dry-run": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "audit:connector": "node scripts/audit-ai-capabilities.mjs docs/ai-connector/capability-inventory.json",
-    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_002_admin.mjs tests/AI_CONNECTOR_002_native.mjs tests/AI_CONNECTOR_003_staging.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_006_device.mjs tests/AI_CONNECTOR_006_device_workerd.mjs tests/AI_CONNECTOR_006_readiness.mjs tests/AI_CONNECTOR_009_finance.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/AI_CONNECTOR_011_content.mjs tests/AI_CONNECTOR_013_transport.mjs",
-    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs tests/AI_CONNECTOR_006_device_browser.mjs tests/AI_CONNECTOR_008_login_browser.mjs tests/AI_CONNECTOR_012_sync_browser.mjs",
+    "test:connector": "node --test tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_sdk.mjs tests/AI_CONNECTOR_001_application.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_002_admin.mjs tests/AI_CONNECTOR_002_native.mjs tests/AI_CONNECTOR_003_staging.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_006_device.mjs tests/AI_CONNECTOR_006_device_workerd.mjs tests/AI_CONNECTOR_006_readiness.mjs tests/AI_CONNECTOR_009_finance.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/AI_CONNECTOR_011_content.mjs tests/AI_CONNECTOR_013_transport.mjs tests/AI_CONNECTOR_015_thalamus_revision.mjs tests/AI_CONNECTOR_017_persistence.mjs",
+    "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs tests/AI_CONNECTOR_008_login_browser.mjs tests/AI_CONNECTOR_012_sync_browser.mjs tests/AI_CONNECTOR_014_pairing_browser.mjs tests/AI_CONNECTOR_017_persistence_browser.mjs",
     "deploy:production": "wrangler deploy --config wrangler.mahasiswa.jsonc --keep-vars"
   },
   "devDependencies": {

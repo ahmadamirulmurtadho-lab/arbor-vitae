@@ -1,143 +1,103 @@
-import {unseal} from '../worker/connector/security.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { handleConnector } from '../worker/connector/index.js';
-import { fixture, grant, USER_A, USER_B, jwt } from './AI_CONNECTOR_001_helpers.mjs';
-import { executeFinanceOperation } from '../public/assets/ai-connector-device.js';
-import { store } from '../worker/connector/store.js';
-import fs from 'node:fs';
-import vm from 'node:vm';
-
-function setup() {
-  const f = fixture(); let access = true;
-  const handler = request => handleConnector(request, f.env, { authenticate: f.authenticate, dispatch: async () => Response.json({ ok: true, access: { allowed: access } }) });
-  const mcp = async (g, name, args) => {
-    const r = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) }));
-    const body = await r.json(); return { status: r.status, body, data: body.result?.structuredContent?.data };
+import { financeCall, ensureServerFinance } from '../worker/connector/finance.js';
+import { fixture, grant, USER_A, USER_B } from './AI_CONNECTOR_001_helpers.mjs';
+import { financeTables } from '../public/assets/finance-server-domain.js';
+const budget = '40000000-0000-4000-8000-000000000004', bank = '50000000-0000-4000-8000-000000000005', period = '60000000-0000-4000-8000-000000000006';
+async function setup() {
+  const built = await build({ stdin: { contents: `export {ArborConnectorStore} from './worker/connector/store.js';export default{fetch(){return new Response('fixture')}}`, resolveDir: process.cwd() }, bundle: true, format: 'esm', platform: 'browser', write: false });
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script: built.outputFiles[0].text, compatibilityDate: '2026-08-15', durableObjects: { AV_CONNECTOR_STORE: { className: 'ArborConnectorStore', useSQLite: true } }, bindings: { AV_CONNECTOR_SESSION_KEY: 'ab'.repeat(32) } }));
+  const f = fixture(); f.env.AV_CONNECTOR_STORE = await mf.getDurableObjectNamespace('AV_CONNECTOR_STORE');
+  const native = (action, body = {}, owner = USER_A) => financeCall(f.env, owner, action, body);
+  await native('enable-empty', { legacy_checked_empty: true }); await native('enable-empty', { legacy_checked_empty: true }, USER_B);
+  const seed = [
+    ['acms_accounts', { id: budget, name: 'Budget Kos', kind: 'cash', planning_mode: 'budget', active: true, opening_balance: 1000000 }],
+    ['acms_accounts', { id: bank, name: 'BNI fixture', kind: 'cash', planning_mode: 'non_budget', active: true, opening_balance: 0 }],
+    ['acms_periods', { id: period, period_start: '2026-10-01', period_end: '2026-10-31', is_active: true, status: 'draft' }],
+    ['acms_treasury_plans', { id: crypto.randomUUID(), account_id: budget, period_start: '2026-10-01', budget_is_set: true, budget_amount: 500000, potential_income_is_set: false, potential_income_amount: 0 }],
+    ['acms_period_debt_summary', { id: crypto.randomUUID(), period_start: '2026-10-01', outstanding_amount: 10000, receivable_amount: 26000 }]
+  ];
+  await native('push', { request_id: 'direct_finance_fixture_seed', digest: 'seed', changes: seed.map(([table, record]) => ({ table, id: record.id, expected_revision: 0, record: { ...record, user_id: USER_A } })) });
+  let allowed = true;
+  const handler = request => handleConnector(request, f.env, { authenticate: f.authenticate, dispatch: async () => Response.json({ ok: true, access: { allowed } }) });
+  const mcp = async (g, name, input = {}, requestId = crypto.randomUUID(), extra = {}) => {
+    const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: name === 'tools/list' ? name : 'tools/call', params: { name, arguments: { input, request_id: requestId, ...extra } } }) }));
+    const body = await response.json(); return { status: response.status, ...body, data: body.result?.structuredContent?.data };
   };
-  const browser = async (action, body, user = USER_A, headers = {}) => {
-    const r = await handler(new Request('https://arbor.test/oauth/device/' + action, { method: 'POST', headers: { Origin: 'https://arbor.test', Authorization: 'Bearer ' + jwt(user), 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }));
-    return { status: r.status, data: await r.json() };
-  };
-  const pair = async (g, write = true, request_id = 'device_pair_request_01') => {
-    const prepared = await mcp(g, 'arbor_pair_finance_device', { allow_write: write, request_id });
-    const approved = await browser('pair-approve', { id: prepared.data.device_id, read: true, write });
-    return { ...approved.data, prepared };
-  };
-  const prepare = (g, pair, request_id = 'finance_request_0001') => mcp(g, 'arbor_finance_create_transaction', { device_id: pair.device_id, input: { transaction_type: 'expense', amount: 25000, transaction_date: '2026-10-16' }, request_id });
-  const review = (id, p) => browser('review', { id, device_token: p.device_token, snapshot: 'a'.repeat(43) });
-  const begin = (id, p, nonce, snapshot = 'a'.repeat(43)) => browser('begin', { id, device_token: p.device_token, nonce, snapshot });
-  return { ...f, handler, mcp, browser, pair, prepare, review, begin, denyAccess: () => access = false };
+  return { ...f, mf, native, handler, mcp, deny: () => { allowed = false; } };
 }
-test('Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth', async () => {
-  const f = setup(), read = await grant(f.handler, USER_A, 'finance:read');
-  assert.equal((await f.mcp(read, 'arbor_pair_finance_device', { allow_write: true, request_id: 'device_pair_invalid01' })).status, 403);
-  const g = await grant(f.handler, USER_A, 'finance:read finance:write');
-  const prepared = await f.mcp(g, 'arbor_pair_finance_device', { allow_write: true, request_id: 'device_pair_valid001' });
-  const id = prepared.data.device_id;
-  assert.equal((await f.browser('pair-load', { id }, USER_B)).status, 404);
-  assert.equal((await f.browser('pair-load', { id }, USER_A, { Origin: 'https://evil.test' })).status, 403);
-  assert.equal((await f.browser('pair-load', { id }, USER_A, { Authorization: 'Bearer ' + g.tokens.access_token })).status, 401);
-  assert.equal((await f.browser('pair-approve', { id, read: false, write: true })).status, 409);
-  assert.equal((await f.browser('pair-approve', { id, read: true, write: true })).status, 200);
-  assert.equal((await f.browser('pair-approve', { id, read: true, write: true })).status, 409);
+test('Direct Finance routes daily expense to app-defined Budget, asks real choices when unset, and supports change/undo idempotently', async () => {
+  const f = await setup();
+  try {
+    const g = await grant(f.handler, USER_A, 'finance:read finance:write');
+    const tx = { transaction_type: 'expense', amount: 35000, purpose: 'Makan kos', transaction_date: '2026-10-16' };
+    const choice = await f.mcp(g, 'arbor_finance_create_transaction', tx);
+    assert.equal(choice.data.state, 'needs_account'); assert.equal(choice.data.records.length, 2);
+    assert.equal((await f.native('native/query', { table: 'acms_transactions' })).data.length, 0);
+    await assert.rejects(f.native('defaults', { defaults: { treasury_id: bank } }), /MAIN_TREASURY_REQUIRES_ACTIVE_BUDGET/);
+    await f.native('defaults', { defaults: { treasury_id: budget, time_zone: 'Asia/Jakarta' } });
+    const saved = await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0001', { device_id: 'x'.repeat(43) });
+    assert.equal(saved.data.state, 'complete');
+    const record = saved.data.changes.find(row => row.table === 'acms_transactions').record;
+    assert.equal(record.from_account_id, budget);
+    assert.deepEqual(await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0001', { device_id: 'x'.repeat(43) }), saved);
+    const dates = { from_date: '2026-10-01', to_date: '2026-10-31' };
+    const dashboard = (await f.mcp(g, 'arbor_finance_read_dashboard', dates)).data;
+    assert.equal(dashboard.expense, 35000); assert.equal(dashboard.treasury.find(row => row.id === budget).planning.remaining_budget, 465000);
+    const audit = (await f.mcp(g, 'arbor_finance_audit_report', { ...dates, expense: 40000 })).data;
+    assert.equal(audit.report_comparison[0].difference, 5000);
+    const changed = await f.mcp(g, 'arbor_finance_update_transaction', { transaction_id: record.id, from_account_id: bank });
+    assert.equal(changed.data.changes[0].record.from_account_id, bank);
+    const stale = await f.mcp(g, 'arbor_finance_update_transaction', { transaction_id: record.id, expected_revision: saved.data.revision, amount: 1 });
+    assert.equal(stale.status, 409);
+    const undo = await f.mcp(g, 'arbor_finance_undo_transaction', { transaction_id: record.id }, 'undo_daily_expense_0001');
+    assert.equal(undo.data.state, 'complete');
+    assert.deepEqual(await f.mcp(g, 'arbor_finance_undo_transaction', { transaction_id: record.id }, 'undo_daily_expense_0001'), undo);
+    assert.equal((await f.native('native/query', { table: 'acms_transactions' })).data.length, 0);
+    assert.equal((await f.mcp(g, 'arbor_finance_read_treasury')).data.defaults.treasury_id, budget);
+    const debt = (await f.mcp(g, 'arbor_finance_read_records', { table: 'acms_period_debt_summary' })).data;
+    assert.equal(debt.records[0].receivable_amount, 26000);
+    const tools = (await f.mcp(g, 'tools/list')).result.tools;
+    assert.ok(!tools.some(tool => tool.name === 'arbor_pair_finance_device'));
+    assert.ok(!tools.some(tool => /set.*default|set.*main/.test(tool.name)));
+  } finally { await f.mf.dispose(); }
 });
-test('Operations stay pending until device approval, reject stale/replayed review and deduplicate requests', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
-  const op = await f.prepare(g, p), id = op.data.operation_id;
-  assert.equal(op.data.state, 'pending'); assert.equal(op.data.result_delivery, 'device_only');
-  assert.equal((await f.prepare(g, p)).data.operation_id, id);
-  const altered = await f.mcp(g, 'arbor_finance_create_transaction', { device_id: p.device_id, input: { transaction_type: 'expense', amount: 26000, transaction_date: '2026-10-16' }, request_id: 'finance_request_0001' });
-  assert.equal(altered.status, 409);
-  const review = await f.review(id, p);
-  assert.equal((await f.begin(id, p, review.data.nonce, 'b'.repeat(43))).status, 409);
-  const attempts = await Promise.all([f.begin(id, p, review.data.nonce), f.begin(id, p, review.data.nonce)]);
-  assert.deepEqual(attempts.map(x => x.status).sort(), [200, 409]);
-  const receipt = attempts.find(x => x.status === 200).data.receipt;
-  assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete', financial_records: [{ amount: 1 }] })).status, 400);
-  assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete' })).data.state, 'complete');
-  assert.equal((await f.prepare(g, p)).data.state, 'complete');
-  assert.ok(!JSON.stringify([...f.db.items]).includes('"amount":25000'), 'no plaintext operation amount field');
-  const stored = await f.db.get('device-operation:' + id);
-  assert.ok(Array.isArray(stored.detail.data)); assert.equal(stored.detail.iv.length, 12);
-  assert.equal((await unseal(stored.detail, f.env, 'https://arbor.test/mcp')).amount, 25000);
-  await assert.rejects(unseal(stored.detail, f.env, 'wrong-audience'));
-  assert.equal(Object.hasOwn(stored, 'input'), false);
+test('Read pagination covers every record and remains owner-scoped; write scope and native access are enforced', async () => {
+  const f = await setup();
+  try {
+    const changes = Array.from({ length: 103 }, (_, index) => { const id = crypto.randomUUID(); return { table: 'acms_transactions', id, expected_revision: 0, record: { id, user_id: USER_A, transaction_type: 'expense', transaction_date: '2026-10-16', amount: index + 1, from_account_id: budget } }; });
+    for (let offset = 0; offset < changes.length; offset += 100) await f.native('push', { changes: changes.slice(offset, offset + 100), request_id: 'paginated_seed_request_' + offset, digest: 'seed-' + offset });
+    const g = await grant(f.handler, USER_A, 'finance:read'), other = await grant(f.handler, USER_B, 'finance:read');
+    let offset = 0, rows = [];
+    do { const page = (await f.mcp(g, 'arbor_finance_read_transactions', { offset, limit: 30 })).data; rows.push(...page.records); offset = page.next_offset; } while (offset !== null);
+    assert.equal(rows.length, 103); assert.equal(new Set(rows.map(row => row.id)).size, 103);
+    assert.equal((await f.mcp(other, 'arbor_finance_read_transactions')).data.records.length, 0);
+    assert.equal((await f.mcp(g, 'arbor_finance_create_transaction', { transaction_type: 'expense', amount: 1 })).error.code, -32602);
+    assert.equal((await f.mcp(g, 'arbor_finance_read_transactions', { user_id: USER_B })).result.isError, true);
+    f.deny(); assert.equal((await f.mcp(g, 'arbor_finance_read_transactions')).status, 403);
+  } finally { await f.mf.dispose(); }
 });
-test('Pair/account revocation, wrong device secrets and native access denial stop execution', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
-  const id = (await f.prepare(g, p)).data.operation_id;
-  assert.equal((await f.browser('load', { id, device_token: 'wrong' })).status, 403);
-  assert.equal((await f.browser('load', { id, device_token: p.device_token }, USER_B)).status, 404);
-  await f.browser('pair-revoke', { id: p.device_id });
-  assert.equal((await f.review(id, p)).status, 403);
-  const next = await f.pair(g, true, 'device_pair_request_02');
-  const nextOp = (await f.prepare(g, next, 'finance_request_0002')).data.operation_id;
-  await store(f.env, '/revoke', { token: g.tokens.access_token, client_id: g.client.client_id });
-  assert.equal((await f.review(nextOp, next)).status, 403);
-  const other = setup(), user = await grant(other.handler, USER_A, 'finance:read finance:write');
-  const pair = await other.pair(user); other.denyAccess();
-  assert.equal((await other.browser('pair-load', { id: pair.device_id })).status, 403);
-});
-test('Uncertain writes retain the account lock, including across OAuth connections; no blind retry', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
-  const id = (await f.prepare(g, p)).data.operation_id, nonce = (await f.review(id, p)).data.nonce;
-  const receipt = (await f.begin(id, p, nonce)).data.receipt;
-  assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'uncertain' })).data.state, 'uncertain');
-  const h = await grant(f.handler, USER_A, 'finance:read finance:write'), q = await f.pair(h);
-  assert.equal((await f.prepare(h, q)).status, 409);
-  const second = (await f.prepare(h, q, 'finance_request_0002')).data.operation_id;
-  const review = await f.review(second, q);
-  assert.equal((await f.begin(second, q, review.data.nonce)).status, 409);
-});
-test('Read-only pairing cannot run writes, and registry rejects identity or credential override fields', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g, false);
-  assert.equal((await f.prepare(g, p)).status, 403);
-  const bad = await f.mcp(g, 'arbor_finance_query', { device_id: p.device_id, input: { question: 'saldo', user_id: USER_B }, request_id: 'device_read_request01' });
-  assert.equal(bad.body.result.isError, true);
-  const good = await f.mcp(g, 'arbor_finance_query', { device_id: p.device_id, input: { question: 'saldo' }, request_id: 'device_read_request02' });
-  assert.equal(good.data.state, 'pending'); assert.equal(good.data.result_delivery, 'device_only');
-  assert.equal(Object.hasOwn(good.data, 'balance'), false);
-});
-test('Device execution uses canonical handlers, refuses demo/locked vault and leaves reconciliation as a native handoff', async () => {
-  const calls = [], runtime = { ACMS_APP_BRIDGE: { getCurrentUser: () => ({ id: USER_A }), isDemoMode: () => false, isFinanceDataReady: () => true, createTransactionCanonical: async input => { calls.push(input); return { transaction: { id: USER_A } }; } }, ACMS_PRIVACY: { isUnlocked: () => true }, ACMS_FINANCE_PLANNING: { openReconciliation: async id => calls.push(id) } };
-  const input = { transaction_type: 'expense', amount: 25000, transaction_date: '2026-10-16', mutation_id: 'stable-receipt' };
-  await executeFinanceOperation('create_transaction', input, runtime); assert.deepEqual(calls[0], input);
-  runtime.ACMS_APP_BRIDGE.isFinanceDataReady = () => false;
-  await assert.rejects(executeFinanceOperation('create_transaction', input, runtime)); assert.equal(calls.length, 1);
-  runtime.ACMS_APP_BRIDGE.isFinanceDataReady = () => true;
-  runtime.ACMS_PRIVACY.isUnlocked = () => false;
-  await assert.rejects(executeFinanceOperation('create_transaction', input, runtime)); assert.equal(calls.length, 1);
-  runtime.ACMS_PRIVACY.isUnlocked = () => true; runtime.ACMS_APP_BRIDGE.isDemoMode = () => true;
-  await assert.rejects(executeFinanceOperation('create_transaction', input, runtime)); assert.equal(calls.length, 1);
-  runtime.ACMS_APP_BRIDGE.isDemoMode = () => false;
-  const handoff = await executeFinanceOperation('reconcile_budget', { account_id: USER_B }, runtime);
-  assert.equal(handoff.handoff, true); assert.equal(calls[1], USER_B);
-});
-
-test('Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read'), p = await f.pair(g, false);
-  const args = { device_id: p.device_id, input: { question: 'pengeluaran bulan ini' }, request_id: 'device_share_query001' };
-  const id = (await f.mcp(g, 'arbor_finance_query', args)).data.operation_id;
-  const nonce = (await f.review(id, p)).data.nonce, receipt = (await f.begin(id, p, nonce)).data.receipt;
-  await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete' });
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, undefined);
-  assert.equal((await f.browser('share', { id, device_token: p.device_token, summary: 'x'.repeat(2001) })).status, 400);
-  const summary = 'Selected fixture summary: expense Rp25.000';
-  assert.equal((await f.browser('share', { id, device_token: p.device_token, summary }, USER_B)).status, 404);
-  assert.equal((await f.browser('share', { id, device_token: p.device_token, summary })).status, 200);
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, summary);
-  assert.ok(!JSON.stringify([...f.db.items]).includes(summary));
-  const key = 'device-share:' + id, record = await f.db.get(key); await f.db.put(key, { ...record, expires: 0 });
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, undefined);
-});
-
-test('Finance questions use the existing canonical query engine with the actual loaded period', async () => {
-  const snapshot = { period: { start: '2026-10-01', end: '2026-10-31' }, accounts: [], categories: [], transactions: [{ transaction_type: 'expense', transaction_date: '2026-10-16', amount: 25000 }, { transaction_type: 'income', transaction_date: '2026-10-15', amount: 500000 }, { transaction_type: 'expense', transaction_date: '2026-09-15', amount: 999999 }], summary: { metrics: [] } };
-  const runtime = { ACMS_APP_BRIDGE: { getCurrentUser: () => ({ id: USER_A }), isDemoMode: () => false, isFinanceDataReady: () => true, getCompanionFinanceSnapshot: () => snapshot }, ACMS_PRIVACY: { isUnlocked: () => true } };
-  vm.runInNewContext(fs.readFileSync('public/assets/companion-finance-query.js', 'utf8'), { window: runtime });
-  const result = await executeFinanceOperation('query', { question: 'Berapa pengeluaran bulan ini?' }, runtime);
-  assert.equal(result.totals.expense, 25000); assert.equal(result.totals.income, 500000);
-  assert.equal(result.period.start, '2026-10-01');
-  assert.ok(runtime.ACMSCompanionFinanceQuery.format(result).includes('25.000'));
+test('Automatic server initialization imports complete plaintext source and refuses unavailable ciphertext without deleting originals', async () => {
+  const f = await setup(), originalFetch = globalThis.fetch;
+  const owner = '70000000-0000-4000-8000-000000000007';
+  f.env.ACMS_NEON_DATA_API_URL = 'https://legacy-fixture.test/rest/v1';
+  let encrypted = true, writes = 0;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(options.method, undefined); // Historical source is read-only.
+    const table = new URL(url).pathname.split('/').at(-1);
+    assert.ok(financeTables.includes(table));
+    const rows = table === 'acms_accounts' ? [{ id: budget, user_id: owner, name: 'Historical', kind: 'cash', active: true, opening_balance: 0, ...(encrypted ? { name_cipher: 'v1.encrypted.old' } : { name_cipher: null }) }] : [];
+    writes++; return Response.json(rows, { headers: { 'Content-Range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } });
+  };
+  try {
+    await assert.rejects(ensureServerFinance(f.env, owner, 'fixture-token'), /LEGACY_KEY_UNAVAILABLE/);
+    assert.equal((await f.native('status', {}, owner)).enabled, false);
+    encrypted = false;
+    assert.equal((await ensureServerFinance(f.env, owner, 'fixture-token')).enabled, true);
+    assert.equal((await f.native('native/query', { table: 'acms_accounts' }, owner)).data[0].name, 'Historical');
+    assert.ok(writes >= financeTables.length * 2);
+  } finally { globalThis.fetch = originalFetch; await f.mf.dispose(); }
 });

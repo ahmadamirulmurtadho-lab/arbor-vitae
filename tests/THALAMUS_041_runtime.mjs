@@ -110,11 +110,12 @@ test("042 migration preserves edits, unpublished state, favorites and verificati
   assert.equal(new Set(migrated.resources.flatMap(x=>x.candidate_ids)).size,61);
 });
 
-test("042 pending resources cannot be published without verification and all groups remain represented",()=>{
+test("Pending resources can be published while preserving honest verification status and all groups",()=>{
  const c=defaultThalamusCatalog();assert.equal(new Set(c.resources.map(x=>x.group_id)).size,12);
  assert.equal(c.resources.some(x=>x.jurisdiction==="Indonesia"),true);
  const pending=c.resources.find(x=>x.verification_status==="pending");
- assert.throws(()=>cleanThalamusCatalog({...c,resources:[{...pending,published:true}]}),/INVALID_VERIFICATION/);
+ const saved=cleanThalamusCatalog({...c,resources:[{...pending,published:true}]});
+ const item=saved.resources.find(x=>x.id===pending.id);assert.equal(item.published,true);assert.equal(item.verification_status,"pending");assert.equal(item.verified_at,null);
 });
 
 test("existing published metadata remains readable without inventing verification",async()=>{

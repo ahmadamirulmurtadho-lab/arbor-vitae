@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Akses Plugin AI | Arbor Vitae</title>
+<title>Akses Plugin GPT | Arbor Vitae</title>
 <link rel="stylesheet" href="/assets/ai-connector.css">
 <script src="/config.js" defer></script>
-<script src="/assets/ai-connector.js" defer></script>
+<script src="/assets/ai-connector.js?v=persistent-017" defer></script>
 </head>
 <body>
 <main>
-<header><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt=""><h1>Akses Plugin AI</h1></header>
+<header><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt=""><h1>Akses Plugin GPT</h1></header>
 <p>Hubungkan akun Anda ke klien AI yang Anda pilih. Data yang dikembalikan melalui tools dapat dibaca oleh klien tersebut.</p>
 <p id="status" role="status" aria-live="polite">Memeriksa permintaan koneksi...</p>
 <section id="consent" hidden aria-labelledby="consent-title">
@@ -19,19 +19,17 @@
 <p id="client"></p>
 <p id="account"></p>
 <ul id="scopes"></ul>
-<fieldset><legend>Masa akses dan delegasi</legend>
-<label class="choice"><input id="persistent" type="checkbox"> Tetap terhubung sampai saya mencabut akses</label>
-<p>Jika dipilih, logout dan penguncian aplikasi tidak menghentikan grant ini. Token koneksi diperbarui secara aman. Tanpa pilihan ini, koneksi mengikuti masa sesi login.</p>
-<label class="choice" id="finance-choice" hidden><input id="server-finance" type="checkbox" disabled> Izinkan Finance server sesuai cakupan baca/tulis di atas</label>
-<p id="finance-disclosure" hidden>Finance dapat dibaca dan diubah ketika perangkat tertutup, setelah migrasi tervalidasi. Data Finance disimpan pada server dengan isolasi akun, tanpa enkripsi vault berbasis PIN. Data lama tidak dihapus. Pengaturan Treasury dan kategori default tetap harus Anda pilih.</p>
-<label class="choice" id="admin-choice" hidden><input id="admin-delegation" type="checkbox" disabled> Delegasikan operasi admin dalam cakupan yang dipilih tanpa unlock atau konfirmasi aplikasi per operasi</label>
-<p>Hak akun tetap diperiksa pada setiap permintaan. Klien AI mungkin memiliki persetujuan tersendiri yang tidak diatur Arbor Vitae.</p></fieldset>
+<fieldset><legend>Izin koneksi</legend>
+<p>Koneksi tetap aktif sampai plugin dicopot atau akses dicabut. Pembaruan sesi berlangsung otomatis.</p>
+<label class="choice" id="finance-choice" hidden><input id="server-finance" type="checkbox" checked> Izinkan plugin membaca dan mencatat Finance langsung di server</label>
+<p id="finance-disclosure" hidden>Finance dimuat otomatis saat dibuka, tanpa PIN. Plugin dapat bekerja saat aplikasi tertutup sesuai izin baca/tulis yang dipilih. Kantong Budget utama dipilih di pengaturan aplikasi.</p>
+<label class="choice" id="admin-choice" hidden><input id="admin-delegation" type="checkbox" checked> Izinkan pengelolaan sesuai hak akun tanpa konfirmasi ulang di aplikasi</label>
+<p>Persetujuan ini cukup sekali untuk koneksi ini. Anda dapat mencabut akses kapan saja. Klien GPT mungkin memiliki pengaturan izin tersendiri.</p></fieldset>
+<section id="learning-terms" hidden><p>Dengan mengizinkan akses Learning, Anda juga menyetujui ketentuan Encephalon dan Thalamus berikut agar tidak perlu menyetujuinya lagi di aplikasi.</p><ul id="learning-affirmations"></ul><details><summary>Baca ketentuan lengkap</summary><div id="learning-document" style="white-space:pre-wrap"></div></details></section>
 <div class="actions"><button id="approve" type="button" disabled>Izinkan koneksi</button><button id="deny" type="button" class="secondary" disabled>Tolak permintaan</button></div>
 <div id="decision-result"><a id="return-client" hidden rel="noreferrer">Lanjutkan ke klien AI</a></div>
 </section>
 <section aria-labelledby="connections-title"><h2 id="connections-title">Koneksi akun Anda</h2><p>Cabut koneksi untuk menghentikan akses berikutnya.</p><div id="connections"></div><ol id="grant-audit"></ol><button id="reload" type="button" class="secondary">Muat koneksi</button></section>
-<section id="finance-settings" hidden aria-labelledby="finance-title"><h2 id="finance-title">Finance server</h2><p id="finance-state" role="status"></p><p id="migration-guidance">Aktifkan atau migrasikan Finance melalui tombol Finance server pada halaman masuk Arbor Vitae. Vault lama hanya perlu dibuka untuk migrasi. Data lama tetap tersedia untuk pemulihan.</p>
-<form id="finance-defaults" hidden><label>Treasury default<select id="default-treasury"><option value="">Belum ditentukan</option></select></label><label>Kategori default<select id="default-category"><option value="">Belum ditentukan</option></select></label><label>Zona waktu<input id="default-zone" value="Asia/Jakarta" required></label><button type="submit">Simpan default Finance</button></form><button id="finance-activity" type="button" class="secondary">Muat aktivitas Finance</button><ol id="finance-audit"></ol></section>
 <a href="/" id="login">Buka Arbor Vitae untuk masuk</a>
 </main>
 </body>

@@ -6,6 +6,7 @@ import os from 'node:os';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { hash } from '../worker/connector/security.js';
+import { jwt } from './AI_CONNECTOR_001_helpers.mjs';
 
 test('Real workerd Durable Object serializes redemption, survives restart, restores backup and preserves revocation', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'arbor-connector-'));
@@ -22,7 +23,7 @@ test('Real workerd Durable Object serializes redemption, survives restart, resto
     mf = start();
     const verifier = 'a'.repeat(50), client = (await call('/client/create', { redirect_uris: ['https://client.test/cb'] })).data;
     const pending = (await call('/pending/create', { client_id: client.client_id, csrf: 'csrf', redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp', challenge: await hash(verifier), scopes: ['arbor:read', 'system:write'] })).data;
-    const approved = (await call('/approve', { id: pending.id, csrf: 'csrf', user: { id: 'user-a' }, upstream: 'fixture-token', user_expires: Date.now() + 3600000 })).data;
+    const approved = (await call('/approve', { id: pending.id, csrf: 'csrf', user: { id: 'user-a' }, upstream: jwt('user-a'), user_expires: Date.now() + 3600000 })).data;
     const args = { client_id: client.client_id, code: approved.code, code_verifier: verifier, redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp' };
     const exchanges = await Promise.all(Array.from({ length: 8 }, () => call('/exchange', args)));
     assert.equal(exchanges.filter(x => x.status === 200).length, 1);

@@ -15,6 +15,7 @@ test('Native readiness distinguishes empty loaded Finance from failed/incomplete
   const noop = () => {};
   const context = { state, window: { ACMS_V13: { initialize: async () => {} } }, showLoading: noop, hideLoading: noop, refreshNetworkTodayISO: async () => {}, ensureDefaults: async () => {}, currentNetworkDateISO: () => '2026-10-16', refreshLogoAssetUrls: async () => {}, sortedPeriods: () => [period], loadPeriodOverrideStart: () => null, periodByStart: () => period, clearPeriodOverride: noop, compareISO: (a, b) => a.localeCompare(b), calendarPeriodForDate: () => period, applySidebarState: noop, loadSidebarCollapsed: () => false, selectedPeriod: () => period, transactionRangeForPeriod: () => period, renderAll: noop, toast: noop, safeErrorText: () => 'Fixture failure', isExplicitSessionRejection: () => false };
   vm.createContext(context); vm.runInContext(ownerAndLoad + '\n' + transactionLoad + '\nglobalThis.probe={isFinanceDataReady,loadAllData};', context);
+  context.renderBranding=noop;context.reportError=noop;
   assert.equal(context.probe.isFinanceDataReady(), false);
   await context.probe.loadAllData(); assert.equal(context.probe.isFinanceDataReady(), true); assert.equal(state.transactions.length, 0);
   fail = true; await context.probe.loadAllData(); assert.equal(context.probe.isFinanceDataReady(), false);
