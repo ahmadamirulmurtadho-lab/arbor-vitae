@@ -2698,8 +2698,15 @@ async function handleMaintainerPaymentSubmissions(request,env){
 }
 async function handleMaintainerPaymentProof(request,env){
   const auth=await authorizedMaintainerUser(request,env,{permission:"payment.review"});if(auth.error)return auth.error;if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
-  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=String(url.searchParams.get("submission_id")||"").trim();if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
-  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
+  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=validAccountPolicyUserId(url.searchParams.get("submission_id"));
+  if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
+  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);
+  let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}
+  const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);
+  const type=["image/jpeg","image/png","image/webp"].find(candidate=>proofKey===paymentProofKey(userId,submissionId,paymentExtForType(candidate)));
+  if(!type||meta.user_id&&meta.user_id!==userId||meta.submission_id&&meta.submission_id!==submissionId||meta.proof_content_type&&meta.proof_content_type!==type)return fail("PAYMENT_RECORD_INVALID","Metadata bukti pembayaran tidak valid.",503);
+  const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);
+  const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Content-Type",type);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
 }
 async function handleMaintainerPaymentRetention(request,env){
   const auth=await authorizedMaintainerUser(request,env);if(auth.error)return auth.error;if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
@@ -2732,6 +2739,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   if(!actionAllowed)return fail("INVALID_SUBSCRIPTION_TRANSITION",`Aksi ${action} tidak valid untuk status bukti ${submissionStatus} dan akses ${accessStatus}.`,409);
 
   const confirmedAmount=normalizeConfirmedPaymentIdr(body?.confirmed_payment_amount_idr??body?.confirmed_amount_rupiah??submission.confirmed_payment_amount_idr);
+  const evidenceBasis=action==="APPROVE"&&body?.evidence_basis==="VISUAL_PROOF"?"VISUAL_PROOF":null;
   if(action==="APPROVE"&&!confirmedAmount)return fail("CONFIRMED_PAYMENT_AMOUNT_REQUIRED","Nominal aktual pembayaran terkonfirmasi wajib diisi sebelum persetujuan.",400);
   let rewardPreflight=null;
   if((action==="APPROVE"||action==="REWARD")&&referralBefore?.has_referral&&!referralBefore?.reward_recorded){
@@ -2765,7 +2773,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   }
 
   const auditAfter={access:afterAccess?publicAccessState(afterAccess):null,submission:subscriptionAuditSubmission(afterSubmission),referral_reward:referralReward?.event?{status:String(referralReward.event.status||"EARNED"),reward_amount_idr:Number(referralReward.event.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event.payment_amount_idr||0),reward_percent:Number(referralReward.event.reward_percent||0)}:null};
-  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
+  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,evidence_basis:evidenceBasis,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
   return json({ok:true,version:"REFERRAL-001C+SUBSCRIPTION-001C",action,access:afterAccess?publicAccessState(afterAccess):null,submission:publicPaymentSubmission(afterSubmission),referral_reward:referralReward?{awarded:Boolean(referralReward.awarded),idempotent:Boolean(referralReward.idempotent),status:referralReward.awarded?"EARNED":String(referralReward.reason||"NOT_AWARDED"),reward_amount_idr:Number(referralReward.event?.reward_amount_idr||0),reward_rupiah:Number(referralReward.event?.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event?.payment_amount_idr||0),reward_percent:Number(referralReward.event?.reward_percent||0)}:null,referral_reward_error:referralRewardError,audit_logged:true});
 }
 

@@ -43,7 +43,7 @@ async function snapshot(tool, args, request, env, dispatch) {
     const data = await native(request, env, dispatch, '/api/maintainer-payment-submissions');
     const item = data.submissions?.find(row => row.user_id === args.user_id && row.submission_id === args.submission_id);
     if (!item) throw problem('payment_not_in_review_page', 404);
-    const keys = ['user_id', 'submission_id', 'display_name', 'email', 'status', 'access_status', 'access_valid_from', 'access_valid_until', 'access_lifetime', 'confirmed_payment_amount_idr', 'payment_amount_rupiah_snapshot', 'referral_reward_granted'];
+    const keys = ['user_id', 'submission_id', 'display_name', 'email', 'status', 'proof_available', 'access_status', 'access_valid_from', 'access_valid_until', 'access_lifetime', 'confirmed_payment_amount_idr', 'payment_amount_rupiah_snapshot', 'referral_reward_granted'];
     return { submission: Object.fromEntries(keys.filter(key => Object.hasOwn(item, key)).map(key => [key, item[key]])), subscription_policy: data.policy || null, referral_policy: data.referral_policy || null, referral: item.referral || null, referral_reward_rate_percent: item.referral_reward_rate_percent ?? null };
   }
   const data = await native(request, env, dispatch, '/api/maintainer-administrators');
@@ -71,7 +71,7 @@ export async function executeDelegatedAdmin(tool, args, session, env, dispatch) 
   let state = 'failed', result, dispatched = false;
   try {
     const current = await snapshot(tool, args, request, env, execute);
-    if (tool.group === 'subscription' && args.action === 'APPROVE' && (current.submission.confirmed_payment_amount_idr !== args.confirmed_payment_amount_idr || !current.submission.confirmed_payment_amount_idr)) throw problem('verified_payment_evidence_required', 409);
+    if (tool.group === 'subscription' && args.action === 'APPROVE' && !current.submission.proof_available) throw problem('payment_proof_missing', 409);
     const mutation = forwarded(request, env, tool.route ? tool.route(args) : tool.path, tool.nativeMethod || 'POST', tool.payload(args, current));
     dispatched = true;
     const response = await execute(mutation);

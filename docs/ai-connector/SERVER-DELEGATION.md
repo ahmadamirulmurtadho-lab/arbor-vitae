@@ -31,7 +31,7 @@ Use fresh `_av_revision` as `expected_revision` for edits/deletes; updating an e
 
 Live native role, permission/founder limits, schema and revision checks remain mandatory. Internal requests carry delegation through a WeakMap, not a spoofable HTTP header. Explicit admin delegation replaces only per-operation native UI unlock/review. Other connections retain the legacy confirmation flow. Idempotency results remain encrypted; audit metadata excludes credentials and transaction contents.
 
-A payment upload or claimant assertion is not verified receipt. Delegated approval fails closed when an independently confirmed stored amount is absent/mismatched. The application currently does not provide a general independent payment-verification integration; do not claim automatic payment approval is fully available.
+A payment upload or claimant assertion is not verified bank receipt. On 17 October 2026, the owner chose to allow an administrator to approve a submission from the amount visibly shown in its proof image. The plugin must first retrieve and inspect that submission's image, then use the visible amount only when the administrator explicitly requests approval. Delegated approval checks that the submission has a proof, current `payment.action` permission, the existing OAuth scope, and the administrator's persistent delegation grant. It no longer requires a previously stored confirmed amount. The native audit marks this route `VISUAL_PROOF`; it does not claim independent bank settlement. An unreadable or missing image cannot supply an amount. Without a persistent delegation grant, the existing native review flow still applies. ChatGPT may separately ask for tool approval under its own permission settings.
 
 ## Books and Thalamus
 
