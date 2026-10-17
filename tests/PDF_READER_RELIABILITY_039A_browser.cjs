@@ -160,7 +160,7 @@ const server=http.createServer((req,res)=>{
 
 function assertSafeDiagnostic(diag){
   assert.ok(diag&&typeof diag==="object");
-  assert.deepEqual(Object.keys(diag).sort(),["elapsedMs","errorCode","errorName","page","result","stage","totalBytes","version"].sort());
+  assert.deepEqual(Object.keys(diag).sort(),["elapsedMs","errorCode","errorName","page","result","stage","totalBytes","version","buildId","pdfjsVersion","runtimeRevision","workerInitialization","bytesReceived","httpStatus","sourceProvider","offlineState","errorMessage","errorStack"].sort());
   const serialized=JSON.stringify(diag);
   assert.doesNotMatch(serialized,/TEST_TOKEN|Bearer|drive\.google|usercontent|__learning\/library|sourceUrl|bookId|userId/i);
 }
@@ -170,7 +170,7 @@ module.exports={readerHtml,fakePdfJs,typeFor,BOOK_ID,assertSafeDiagnostic,server
 if(require.main===module)(async()=>{
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const base="http://127.0.0.1:"+server.address().port;
-  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+  const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   const report={work_package:"PDF-READER-RELIABILITY-039A+039C",cases:{},limitations:[
     "The >30 s case is a deterministic PDF.js document/page contract fixture, not a production textbook.",
     "The pre-039B 30 s timeout is preserved as runtime evidence in docs/PDF_READER_039A_PREFIX_POLICY.json. The final policy must accept a valid 31.5 s render."

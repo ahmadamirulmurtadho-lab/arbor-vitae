@@ -1,0 +1,92 @@
+{
+  "origin": "https://mahasiswa.arborvitae.workers.dev",
+  "checkedAt": "2026-10-17T07:02:09.459Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "route": "/",
+      "status": 200,
+      "bytes": 290887,
+      "contentType": "text/html",
+      "sha256": "8dc81201c36196814ec5d1ac050868cf5f3d0e2952e4b4cf86754ff34dba2caf",
+      "pass": true
+    },
+    {
+      "route": "/assets/arbor-document-reader.js",
+      "status": 200,
+      "bytes": 141206,
+      "contentType": "text/javascript",
+      "sha256": "f4ed0bcf578045ed62e1cbbef926d11e13a63d12cc65bea9b782b95a0241a387",
+      "pass": true
+    },
+    {
+      "route": "CSP",
+      "pass": true,
+      "scriptSrc": "self",
+      "workerSrc": "self blob"
+    },
+    {
+      "route": "/assets/arbor-library-offline.js",
+      "status": 200,
+      "bytes": 17923,
+      "contentType": "text/javascript",
+      "sha256": "5835a8560cf309f1c2d3b0468731b3163675ebacda4f0ea5738cc26c7e62f1a9",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/version.json",
+      "status": 200,
+      "version": "5.6.205",
+      "files": 6,
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205&runtime=library-004",
+      "status": 200,
+      "bytes": 430304,
+      "contentType": "text/javascript",
+      "sha256": "2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/LICENSE",
+      "status": 200,
+      "bytes": 10174,
+      "contentType": "",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/wasm/LICENSE_OPENJPEG",
+      "status": 200,
+      "bytes": 2112,
+      "contentType": "",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/wasm/LICENSE_PDFJS_OPENJPEG",
+      "status": 200,
+      "bytes": 1285,
+      "contentType": "",
+      "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+      "status": 200,
+      "bytes": 451777,
+      "contentType": "text/javascript",
+      "sha256": "07c3c3361827308741bc31c561b59e705ebb4d1e8efb84e4d24884e230dbb894",
+      "pass": true
+    },
+    {
+      "route": "/assets/vendor/pdfjs/pdf.worker.min.mjs?v=5.6.205&runtime=library-004",
+      "status": 200,
+      "bytes": 1244253,
+      "contentType": "text/javascript",
+      "sha256": "51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1",
+      "pass": true
+    }
+  ]
+}

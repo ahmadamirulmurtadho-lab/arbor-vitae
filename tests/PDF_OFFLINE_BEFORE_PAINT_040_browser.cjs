@@ -15,12 +15,12 @@ ACMS_APP_BRIDGE.requestLearningLibraryOfflineRange=async(_id,{start,end,signal})
   __ranges.push({start,end,firstPageVisible:ArborDocumentReader.getState().firstPageVisible});
   if(start>0&&__hold)await new Promise((resolve,reject)=>{window.__releaseChunk=resolve;signal.addEventListener('abort',()=>reject(Object.assign(Error('abort'),{name:'AbortError'})),{once:true});});
   if(window.__rangeError&&start>0)throw Object.assign(Error('synthetic range unavailable'),{code:'OFFLINE_RANGE_UNAVAILABLE'});
-  const bytes=new Uint8Array(end-start+1);if(start===0)bytes.set([37,80,68,70,45]);return {bytes,totalBytes:__size};
+  const bytes=new Uint8Array(end-start+1);if(start===0)bytes.set([37,80,68,70,45]);if(end===__size-1)bytes.set(new TextEncoder().encode("%%EOF"),bytes.length-5);return {bytes,totalBytes:__size};
 };
 `;
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   const report={fixture:'synthetic bytes in real browser OPFS; no private PDF',cases:{}};
   try{
     const page=await browser.newPage();

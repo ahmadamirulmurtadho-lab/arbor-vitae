@@ -1,0 +1,41 @@
+name: Encephalon PDF Reader
+on:
+  pull_request:
+    paths:
+      - "public/assets/arbor-document-reader.js"
+      - "public/assets/arbor-library-offline.js"
+      - "scripts/*pdfjs*"
+      - "tests/PDF_RUNTIME_018*"
+      - "wrangler.mahasiswa.jsonc"
+      - ".github/workflows/encephalon-pdf-reader.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pdf-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/prepare-pdfjs-runtime.mjs
+      - run: node scripts/check-pdfjs-runtime.mjs
+      - run: node --check public/assets/arbor-document-reader.js && node --check public/assets/arbor-library-offline.js
+      - run: node --test tests/PDF_RUNTIME_018_build.mjs tests/PDF_RUNTIME_018_range.mjs tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs tests/ENCEPHALON_READER_contract.mjs tests/ENCEPHALON_READER_OPEN_runtime.mjs
+      - run: node tests/PDF_RUNTIME_018_browser.cjs
+      - run: node tests/PDF_JPX_DECODER_039_browser.cjs
+      - run: node tests/PDF_READER_RELIABILITY_039A_browser.cjs
+      - run: node tests/PDF_OFFLINE_BEFORE_PAINT_040_browser.cjs
+      - run: npx wrangler deploy --config wrangler.mahasiswa.jsonc --dry-run --outdir qa-local/worker-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encephalon-pdf-reader-evidence
+          path: qa-local/PDF_RUNTIME_018_browser.json

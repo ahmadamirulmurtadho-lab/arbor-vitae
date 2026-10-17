@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "pdfjsVersion": "5.6.205",
+  "fixture": "synthetic, real PDF.js; Drive-shaped same-origin endpoint, not an actual Drive book",
+  "largeBytes": 139461573,
+  "cases": {
+    "baseline_missing_assets": {
+      "nativeError": {
+        "name": "TypeError",
+        "message": "Failed to fetch dynamically imported module: [asset URL]",
+        "stack": "TypeError: Failed to fetch dynamically imported module: [asset URL]"
+      },
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "pdfjs_module",
+        "result": "error",
+        "elapsedMs": 32,
+        "totalBytes": 882,
+        "page": 1,
+        "errorCode": "UNCLASSIFIED_ERROR",
+        "errorName": "TYPEERROR"
+      }
+    },
+    "actionable_module_404": {
+      "version": "pdf-reader-reliability-039a",
+      "stage": "pdfjs_module",
+      "result": "error",
+      "elapsedMs": 32,
+      "totalBytes": 882,
+      "page": 1,
+      "errorCode": "PDFJS_ASSET_MISSING",
+      "errorName": "TYPEERROR",
+      "buildId": "arbor-document-reader-034",
+      "pdfjsVersion": "5.6.205",
+      "runtimeRevision": "library-004",
+      "workerInitialization": "not_started",
+      "bytesReceived": 0,
+      "httpStatus": 404,
+      "sourceProvider": "google_drive",
+      "offlineState": "none",
+      "errorMessage": "Dynamic module fetch failed",
+      "errorStack": ""
+    },
+    "desktop_small_navigation_search_zoom": {
+      "status": "PASS",
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "ready",
+        "result": "success",
+        "elapsedMs": 380,
+        "totalBytes": 882,
+        "page": 1,
+        "errorCode": "",
+        "errorName": "",
+        "buildId": "arbor-document-reader-034",
+        "pdfjsVersion": "5.6.205",
+        "runtimeRevision": "library-004",
+        "workerInitialization": "ready",
+        "bytesReceived": 882,
+        "httpStatus": 200,
+        "sourceProvider": "google_drive",
+        "offlineState": "none",
+        "errorMessage": "",
+        "errorStack": ""
+      }
+    },
+    "desktop_large_streaming": {
+      "status": "PASS",
+      "rangeRequests": 2,
+      "rangeBytesRequested": 525253,
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "ready",
+        "result": "success",
+        "elapsedMs": 450,
+        "totalBytes": 139461573,
+        "page": 1,
+        "errorCode": "",
+        "errorName": "",
+        "buildId": "arbor-document-reader-034",
+        "pdfjsVersion": "5.6.205",
+        "runtimeRevision": "library-004",
+        "workerInitialization": "ready",
+        "bytesReceived": 786432,
+        "httpStatus": 200,
+        "sourceProvider": "google_drive",
+        "offlineState": "none",
+        "errorMessage": "",
+        "errorStack": ""
+      }
+    },
+    "desktop_offline_interrupt_resume_reload": {
+      "status": "PASS",
+      "interrupted": {
+        "supported": true,
+        "state": "error",
+        "completed": false,
+        "totalBytes": 139461573,
+        "downloadedBytes": 16777216,
+        "percent": 12,
+        "persistent": false
+      },
+      "completed": {
+        "supported": true,
+        "state": "downloading",
+        "completed": true,
+        "totalBytes": 139461573,
+        "downloadedBytes": 139461573,
+        "percent": 100,
+        "persistent": false
+      },
+      "reopenedSource": "library-offline"
+    },
+    "android_emulation_small_navigation_search_zoom": {
+      "status": "PASS",
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "ready",
+        "result": "success",
+        "elapsedMs": 246,
+        "totalBytes": 882,
+        "page": 1,
+        "errorCode": "",
+        "errorName": "",
+        "buildId": "arbor-document-reader-034",
+        "pdfjsVersion": "5.6.205",
+        "runtimeRevision": "library-004",
+        "workerInitialization": "ready",
+        "bytesReceived": 882,
+        "httpStatus": 200,
+        "sourceProvider": "google_drive",
+        "offlineState": "none",
+        "errorMessage": "",
+        "errorStack": ""
+      }
+    },
+    "android_emulation_large_streaming": {
+      "status": "PASS",
+      "rangeRequests": 2,
+      "rangeBytesRequested": 525253,
+      "diagnostic": {
+        "version": "pdf-reader-reliability-039a",
+        "stage": "ready",
+        "result": "success",
+        "elapsedMs": 243,
+        "totalBytes": 139461573,
+        "page": 1,
+        "errorCode": "",
+        "errorName": "",
+        "buildId": "arbor-document-reader-034",
+        "pdfjsVersion": "5.6.205",
+        "runtimeRevision": "library-004",
+        "workerInitialization": "ready",
+        "bytesReceived": 786432,
+        "httpStatus": 200,
+        "sourceProvider": "google_drive",
+        "offlineState": "none",
+        "errorMessage": "",
+        "errorStack": ""
+      }
+    },
+    "android_emulation_offline_interrupt_resume_reload": {
+      "status": "PASS",
+      "interrupted": {
+        "supported": true,
+        "state": "error",
+        "completed": false,
+        "totalBytes": 139461573,
+        "downloadedBytes": 16777216,
+        "percent": 12,
+        "persistent": false
+      },
+      "completed": {
+        "supported": true,
+        "state": "downloading",
+        "completed": true,
+        "totalBytes": 139461573,
+        "downloadedBytes": 139461573,
+        "percent": 100,
+        "persistent": false
+      },
+      "reopenedSource": "library-offline"
+    },
+    "module_network_retry": "PASS",
+    "worker_404": "PDF worker initialization failed"
+  }
+}

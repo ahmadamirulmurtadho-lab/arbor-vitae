@@ -341,6 +341,7 @@ function libraryPdfHeadResponse(source){
   const headers=libraryPdfResponseHeaders();
   headers.set("Accept-Ranges","bytes");
   headers.set("Content-Length",String(total));
+  if(["google_drive","r2_object"].includes(source?.provider))headers.set("X-Arbor-PDF-Provider",source.provider);
   const etag=String(source?.etag||"").trim();
   if(etag)headers.set("ETag",etag.slice(0,256));
   return new Response(null,{status:200,headers});

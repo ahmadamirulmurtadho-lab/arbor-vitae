@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
 async function pixels(page){return page.evaluate(()=>{const c=document.getElementById('learningDocumentCanvas'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let nonWhite=0,red=0,blue=0;for(let i=0;i<p.length;i+=4){if(p[i+3]&&Math.min(p[i],p[i+1],p[i+2])<245)nonWhite++;if(p[i]>180&&p[i+1]<100&&p[i+2]<100)red++;if(p[i+2]>180&&p[i]<100&&p[i+1]<100)blue++;}return {nonWhite,red,blue,width:c.width,height:c.height};});}
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   const report={status:'PENDING',pin:'5.6.205',csp,cases:{}};
   try{
     const page=await browser.newPage();

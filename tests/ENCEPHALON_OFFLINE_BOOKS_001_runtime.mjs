@@ -80,6 +80,7 @@ const bridge={
     }
     const bytes=new Uint8Array(end-start+1);
     if(start===0)bytes.set([37,80,68,70,45],0);
+    if(end===20*MIB-1&&mode!=="missing-eof")bytes.set(new TextEncoder().encode("%%EOF\n"),bytes.length-6);
     return {bytes,totalBytes:20*MIB};
   }
 };
@@ -154,12 +155,22 @@ assert.equal(documentArgs.range.ranges.length,1);
 assert.equal(documentArgs.range.ranges[0][0],1024);
 assert.equal(documentArgs.range.ranges[0][1].length,1024);
 console.log("PASS completed OPFS copy reopens through PDF.js local range transport without full-file RAM load");
+await assert.rejects(offline.start(bookId,{totalBytes:21*MIB}),{code:"OFFLINE_SOURCE_CHANGED"});
+assert.equal((await offline.getStatus(bookId)).completed,true);
+assert.ok(await offline.openDocument(bookId,pdfjsModule));
+console.log("PASS source size changes preserve the valid existing offline copy");
 
 await offline.remove(bookId);
 state=await offline.getStatus(bookId);
 assert.equal(state.state,"none");
 assert.equal(state.completed,false);
 console.log("PASS user removal deletes internal offline copy and manifest");
+mode="missing-eof";
+await assert.rejects(offline.start(bookId,{totalBytes:20*MIB}),{code:"OFFLINE_FILE_INVALID"});
+assert.equal((await offline.getStatus(bookId)).completed,false);
+assert.equal(await offline.openDocument(bookId,pdfjsModule),null);
+await offline.remove(bookId);
+console.log("PASS incomplete PDF without EOF is never marked ready or opened offline");
 
 assert.match(app,/async function requestLearningLibraryOfflineRange/);
 assert.match(app,/Range:\`bytes=\$\{first\}-\$\{last\}\`/);

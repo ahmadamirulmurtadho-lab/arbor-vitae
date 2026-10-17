@@ -3513,6 +3513,8 @@
         const totalBytes=learningLibraryResponseTotalBytes(response);
         return Object.freeze({
           totalBytes,
+          sourceProvider:["google_drive","r2_object"].includes(response.headers.get("X-Arbor-PDF-Provider"))?response.headers.get("X-Arbor-PDF-Provider"):"unknown",
+          httpStatus:response.status,
           fullBufferAllowed:totalBytes>0&&totalBytes<=LEARNING_LIBRARY_MAX_FULL_BUFFER_BYTES
         });
       }catch(error){
