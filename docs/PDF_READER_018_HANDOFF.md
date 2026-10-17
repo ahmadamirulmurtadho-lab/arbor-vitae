@@ -15,12 +15,14 @@ Pengguna sudah memberikan izin investigasi, perubahan, tes, commit, PR, merge da
 
 ## Status yang harus dipahami
 
-**Pekerjaan belum selesai dan perubahan branch ini BELUM dideploy.**
+**Pekerjaan belum selesai dan perubahan branch ini BELUM dideploy pada saat catatan ini diperbarui.**
 Jangan menyimpulkan deployment berhasil dari hasil dry-run. Tidak ada CI terbaru yang telah dipastikan lulus.
 
 Seluruh 20 file perubahan disimpan pada commit 08107c9975adcce089f5961b5e09d1197c261542 dan draft PR https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/100. Catatan ini kemudian diperbarui dalam commit dokumentasi lanjutan.
 
 Setelah PR dibuat, workflow Encephalon PDF Reader benar-benar terpicu dan berakhir failure: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/actions/runs/39006537257 (job pdf-reader 117320048841). Respons GitHub tidak menyediakan steps/logs pada job tersebut. Penyebab platform atau kode belum dapat dipastikan; jangan menyebut CI lulus atau mengasumsikan alasan billing. Workflow benchmark dan connector lain pada commit yang sama juga failure.
+
+Rerun workflow (attempt 2) juga failure tanpa steps/logs: job 117335737812. Pemeriksaan lokal pada 17 Oktober 2026 pukul sekitar 14.00 WIB berhasil menjalankan tes akhir PDF_RUNTIME_018_browser.cjs sampai PASS; bukti ada pada docs/qa/PDF_RUNTIME_018_final_local.json. Tes ini menggunakan pemutusan jaringan Chromium sungguhan, kemudian melanjutkan unduhan offline dan membuka kembali salinannya di desktop serta emulasi Pixel 7. Keterbatasan CI masih perlu ditindaklanjuti.
 
 ### Akar masalah terbukti
 
@@ -67,9 +69,8 @@ Lulus:
 Belum lulus ulang / harus dilanjutkan:
 
 - Tes browser kemudian diperkuat menggunakan context.setOffline(true) untuk putus jaringan nyata dan menambahkan cache import build sebelumnya.
-- Percobaan terakhir berhenti pada OFFLINE_STORAGE_INSUFFICIENT saat resume. Drive C hanya tersisa sekitar 191 MB. Ini kendala lingkungan yang nyata, belum membuktikan lulusnya versi akhir suite.
-- Kosongkan hanya output/profil fixture milik pengujian sendiri setelah memverifikasi target path, atau jalankan suite di runner/drive yang cukup ruang. Jangan menghapus profil browser pengguna atau data offline pengguna.
-- Jalankan ulang seluruh suite akhir, jangan menggunakan JSON PASS lama sebagai bukti tes akhir.
+- Versi akhir PDF_RUNTIME_018_browser.cjs kini lulus pada desktop dan emulasi Pixel 7. Ruang kosong pulih menjadi sekitar 365 MB setelah proses browser lama selesai; tidak ada data pengguna yang dihapus.
+- Semua lima tes Node yang relevan lulus ulang; node --check reader, offline, app, dan worker juga lulus.
 - Tidak tersedia script lint/typecheck terpisah dalam package.json; proyek ini JS. Jalankan node --check untuk berkas yang berubah dan build Wrangler.
 
 ## Sobotta dan batas pengujian
