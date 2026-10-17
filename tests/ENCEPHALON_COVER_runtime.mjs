@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
-import {validateLibraryCover,readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback,serveLibraryCover,LIBRARY_COVER_MAX_BYTES} from "../worker/learning-library-cover.js";
+import {validateLibraryCover,readLibraryBookForm,writeLibraryCover,deleteLibraryCoverForRollback,serveLibraryCover,libraryCoverFromThumbnail,LIBRARY_COVER_MAX_BYTES} from "../worker/learning-library-cover.js";
 import {cleanLibraryBookId,writeLibrarySource,deleteLibrarySourceForRollback,deleteStagedLibrarySource} from "../worker/learning-library-source.js";
 import {cleanDirectAdminBookDraft} from "../worker/learning-library-direct-admin.js";
 
@@ -40,6 +40,7 @@ async function submit({cover,dbFailure=false,coverFailure=false,cleanupFailure=f
   }};
   const ctx=vm.createContext({crypto:{randomUUID:()=>id},console:{error:v=>logs.push(v)},authorizedMaintainerUser:async()=>({user:{id:actor}}),sameOriginAllowed:()=>true,cleanLibraryBookId,readBoundedJson:r=>r.json(),
     readLibraryBookForm,cleanDirectAdminBookDraft,writeLibrarySource,deleteLibrarySourceForRollback,writeLibraryCover,deleteLibraryCoverForRollback,
+    attemptFirstPageCover:async(_env,{book})=>({book,cover:{status:'pending_browser_render'}}),
     mutateEncephalonBook:async(_env,args)=>{calls.push(args);if(dbFailure)throw Object.assign(new Error("private SQL failure"),{code:"LIBRARY_DB_WRITE_FAILED",status:503});return {id,status:"published",cover_version:args.coverVersion};},
     deleteStagedLibrarySource,cleanupUncommittedEncephalonSource:deleteStagedLibrarySource,
     LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE:"ENCEPHALON-LIBRARY-2D-A1",json:(value,status,headers)=>Response.json(value,{status,headers}),
@@ -52,6 +53,43 @@ async function submit({cover,dbFailure=false,coverFailure=false,cleanupFailure=f
   return {status:response.status,data:await response.json(),objects,calls,logs};
 }
 try{
+  await test("Plugin upload attempts Drive page-one cover and reports success or browser fallback",async()=>{
+    const helper=source.slice(source.indexOf('async function attemptFirstPageCover('),source.indexOf('async function handleEncephalonContribution('));
+    let revision='committed',thumbnailAvailable=true,writes=0;
+    const context=vm.createContext({
+      lookupEncephalonSourceRevision:async()=>revision,
+      readCommittedEncephalonSource:async()=>({provider:'google_drive',locator:'fixture'}),
+      fetchLibraryFirstPageThumbnail:async()=>{if(!thumbnailAvailable)throw Object.assign(Error('unavailable'),{code:'LIBRARY_THUMBNAIL_UNAVAILABLE',status:404});return {bytes:Uint8Array.of(137,80,78,71,13,10,26,10),contentType:'image/png'};},
+      librarySourceRevision:async()=> 'source-hash',libraryCoverFromThumbnail,
+      writeLibraryCover:async(_env,coverId,cover)=>{assert.equal(coverId,id);assert.equal(cover.page,1);writes++;return {...cover,version:1};},
+      mutateEncephalonBook:async(_env,args)=>{assert.equal(args.action,'cover');return {id,cover_version:1,updated_at:'next'};},
+      deleteLibraryCoverForRollback:async()=>{}
+    });
+    vm.runInContext(helper,context);
+    const args={bookId:id,sourceRevision:'committed',book:{id,cover_version:0,updated_at:'old'},actorUserId:actor,isAdmin:true};
+    const saved=await context.attemptFirstPageCover({},args);
+    assert.equal(saved.cover.status,'saved');assert.equal(saved.book.cover_version,1);assert.equal(writes,1);
+    thumbnailAvailable=false;
+    const pending=await context.attemptFirstPageCover({},args);
+    assert.equal(pending.cover.status,'pending_browser_render');assert.equal(pending.cover.reason,'LIBRARY_THUMBNAIL_UNAVAILABLE');assert.equal(writes,1);
+    revision='changed';
+    assert.equal((await context.attemptFirstPageCover({},args)).cover.reason,'SOURCE_CHANGED');assert.equal(writes,1);
+  });
+  await test("Drive first-page PNG thumbnail is stored and served as an automatic cover",async()=>{
+    const bytes=Uint8Array.from([137,80,78,71,13,10,26,10,1]);
+    const cover=libraryCoverFromThumbnail({bytes,contentType:'image/png'},'source-revision');
+    const objects=new Map(),bucket={
+      get:async key=>objects.get(key)||null,
+      put:async(key,value,options)=>{const object={body:value,httpMetadata:options.httpMetadata,customMetadata:options.customMetadata,etag:'fixture'};objects.set(key,object);return object;}
+    };
+    const env={ACMS_USER_ASSETS:bucket};
+    const written=await writeLibraryCover(env,id,cover);
+    assert.equal(written.version,1);
+    assert.equal(objects.get(`__learning/library/covers/${id}/v1.png`).customMetadata.page,'1');
+    const response=await serveLibraryCover(new Request('https://fixture.invalid/cover'),env,{id,status:'published',cover_version:1});
+    assert.equal(response.headers.get('Content-Type'),'image/png');
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()),bytes);
+  });
   await test("COVER-01 / COVER-12 no cover succeeds with version zero",async()=>{const r=await submit();assert.equal(r.status,201);assert.equal(r.data.book.cover_version,0);assert.equal(r.calls[0].coverVersion,0);});
   for(const format of ["avif","webp"])await test(`COVER-13 ${format} first cover version one`,async()=>{
     const r=await submit({cover:file(format)});assert.equal(r.status,201);assert.equal(r.data.book.cover_version,1);
