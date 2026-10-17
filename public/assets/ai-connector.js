@@ -10,6 +10,7 @@
   let deciding = false;
   let consentReady = false;
   let displayedSession;
+  let learningTerms = null;
   function decisionControls() {
     $('approve').parentElement.setAttribute('aria-busy', String(deciding));
     $('deny').disabled = deciding || !consentReady;
@@ -73,7 +74,8 @@
     decisionControls();
     status(approved ? 'Menghubungkan akun...' : 'Menolak permintaan...');
     try {
-      const data = await call('/oauth/approve', { id: pending, approved, ...(approved ? { persistent: $('persistent').checked, server_finance: $('persistent').checked && $('server-finance').checked, admin_delegation: $('persistent').checked && $('admin-delegation').checked, selected_scopes: [...$('scopes').querySelectorAll('input:checked')].map(input => input.value) } : {}) }, approved);
+      const selectedScopes = [...$('scopes').querySelectorAll('input:checked')].map(input => input.value).filter(scope => !scope.startsWith('finance:') || $('server-finance').checked);
+      const data = await call('/oauth/approve', { id: pending, approved, ...(approved ? { persistent: $('persistent').checked, server_finance: !$('finance-choice').hidden && $('server-finance').checked, admin_delegation: !$('admin-choice').hidden && $('persistent').checked && $('admin-delegation').checked, selected_scopes: selectedScopes, ...(learningTerms && selectedScopes.some(scope => scope.startsWith('learning:')) ? { learning_terms: learningTerms } : {}) } : {}) }, approved);
       consentReady = false;
       const target = new URL(data.redirect);
       if (target.protocol !== 'https:' && !(target.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname))) throw Error('Alamat kembali ke klien AI tidak valid. Mulai koneksi baru dari klien AI.');
@@ -101,7 +103,6 @@
         const label = document.createElement('p'); label.textContent = `${connection.client_id} • ${connection.scopes.join(', ')}`;
         const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary'; button.textContent = 'Cabut koneksi';
         button.addEventListener('click', async () => {
-          if (!window.confirm('Cabut akses klien AI ini ke akun Anda?')) return;
           button.disabled = true;
           try { await call('/oauth/disconnect', { id: connection.id }); await reload(); }
           catch (error) { status(error.message); button.disabled = false; }
@@ -119,24 +120,7 @@
     } catch (error) { status(error.message); }
     finally { $('reload').disabled = false; }
   }
-  $('persistent').addEventListener('change', () => { for (const id of ['server-finance', 'admin-delegation']) { $(id).disabled = !$('persistent').checked; if (!$('persistent').checked) $(id).checked = false; } });
-  async function financeSettings() {
-    try {
-      const state = await call('/api/finance/status', {}); $('finance-settings').hidden = false;
-      $('finance-state').textContent = state.enabled ? 'Finance server aktif. Data tersedia untuk koneksi yang Anda izinkan.' : 'Finance server belum aktif. Migrasi atau pemeriksaan akun kosong diperlukan.';
-      $('finance-defaults').hidden = !state.enabled;
-      if (!state.enabled) return;
-      for (const [table, target, selected] of [['acms_accounts', 'default-treasury', state.defaults.treasury_id], ['acms_categories', 'default-category', state.defaults.category_id]]) {
-        const result = await call('/api/finance/native/query', { table, query: { active: 'eq.true', order: 'name.asc' }, range: [0, 999] });
-        $(target).replaceChildren(new Option('Belum ditentukan', ''));
-        for (const row of result.data) $(target).append(new Option(row.name, row.id, false, row.id === selected));
-      }
-      $('default-zone').value = state.defaults.time_zone || 'Asia/Jakarta';
-    } catch (error) { if (!pending) status(error.message); }
-  }
-  $('finance-defaults').addEventListener('submit', async event => { event.preventDefault(); const button = event.submitter; button.disabled = true; try { await call('/api/finance/defaults', { defaults: { treasury_id: $('default-treasury').value || null, category_id: $('default-category').value || null, time_zone: $('default-zone').value } }); status('Default Finance tersimpan.'); } catch (error) { status(error.message); } finally { button.disabled = false; } });
-  $('finance-activity').addEventListener('click', async () => { try { const result = await call('/api/finance/activity', {}); $('finance-audit').replaceChildren(); for (const activity of result.activity) { const li = document.createElement('li'); li.textContent = `${activity.at}: ${activity.action} • ${activity.status} • ${activity.request_id}`; $('finance-audit').append(li); } } catch (error) { status(error.message); } });
-  if (!pending) void financeSettings();
+  $('persistent').addEventListener('change', () => { $('admin-delegation').disabled = !$('persistent').checked; if (!$('persistent').checked) $('admin-delegation').checked = false; });
   $('approve').addEventListener('click', () => decide(true));
   $('deny').addEventListener('click', () => decide(false));
   $('reload').addEventListener('click', reload);
@@ -148,6 +132,12 @@
       for (const scope of data.scopes) { const li = document.createElement('li'), label = document.createElement('label'), input = document.createElement('input'); label.className = 'choice'; input.type = 'checkbox'; input.checked = true; input.value = scope.name; label.append(input, document.createTextNode(`${scope.name}: ${scope.description}`)); li.append(label); $('scopes').append(li); }
       $('finance-choice').hidden = $('finance-disclosure').hidden = !data.scopes.some(scope => scope.name.startsWith('finance:'));
       $('admin-choice').hidden = !data.scopes.some(scope => ['system:write', 'learning:admin'].includes(scope.name));
+      if (data.learning_consent) {
+        learningTerms = { version: data.learning_consent.version, content_hash: data.learning_consent.content_hash };
+        $('learning-terms').hidden = false;
+        $('learning-document').textContent = data.learning_consent.text;
+        for (const affirmation of data.learning_consent.affirmations) { const row = document.createElement('li'); row.textContent = affirmation.label; $('learning-affirmations').append(row); }
+      }
       $('consent').insertBefore($('status'), $('approve').parentElement);
       $('consent').hidden = false;
       consentReady = true;

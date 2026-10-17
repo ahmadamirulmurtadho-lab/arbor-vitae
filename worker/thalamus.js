@@ -98,7 +98,7 @@ export function cleanThalamusResource(input,{allowUnverifiedPublished=false}={})
   const opening_mode=MODES.has(input.opening_mode)?input.opening_mode:"smart";
   const verified_at=/^\d{4}-\d{2}-\d{2}$/.test(String(input.verified_at||""))?String(input.verified_at):null;
   const verification_status=input.verification_status==="pending"?"pending":verified_at?"verified":"pending";
-  if(input.published===true&&verification_status!=="verified"&&!allowUnverifiedPublished&&!founderLinkListing(input)&&!communityListing(input))throw new Error("INVALID_VERIFICATION");
+  // Publication and verification are separate: new links remain visibly pending.
   const specialties=[...new Set((Array.isArray(input.specialties)?input.specialties:[specialty]).map(x=>cleanText(x,80)).filter(Boolean))].slice(0,12);
   const candidate_ids=[...new Set((Array.isArray(input.candidate_ids)?input.candidate_ids:[]).map(cleanId))].slice(0,10);
   const verification_history=(Array.isArray(input.verification_history)?input.verification_history:[]).slice(-20).map(x=>({date:cleanText(x.date,10),url:validateThalamusUrl(x.url),status:x.status==="verified"?"verified":"pending",method:cleanText(x.method,100)}));

@@ -2,8 +2,9 @@ import { problem } from './security.js';
 
 const trustedRequests = new WeakMap();
 export function bindDelegatedRequest(request, session, tool) {
-  if (!session?.delegation?.persistent || !session.connection || !session.user?.id) throw problem('delegation_required', 403);
-  trustedRequests.set(request, Object.freeze({ user: session.user, connection: session.connection, scopes: session.scopes, admin: session.delegation.admin === true && Boolean(tool?.permission), request_id: session.request_id || null, tool: tool?.name || null }));
+  const learning = tool?.scope === 'learning:admin' && session?.scopes?.includes('learning:admin');
+  if ((!session?.delegation?.persistent && !learning) || !session.connection || !session.user?.id) throw problem('delegation_required', 403);
+  trustedRequests.set(request, Object.freeze({ user: session.user, connection: session.connection, scopes: session.scopes, admin: (session.delegation?.admin === true || learning) && Boolean(tool?.permission), request_id: session.request_id || null, tool: tool?.name || null }));
   return request;
 }
 export function delegatedRequestContext(request) { return trustedRequests.get(request) || null; }

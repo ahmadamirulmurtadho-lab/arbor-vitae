@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 
-<html lang="id" data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910">
+<html lang="id" data-acms-build="ACMS-LIFESTYLE-015-20261017">
 <head>
 <meta charset="utf-8"/>
 <meta content="1.6.0-alpha5" name="acms-version"/>
-<meta content="ARBOR-VITAE-FINANCE-PLANNING-001-20260921" name="arbor-vitae-candidate-build"/>
-<meta content="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" name="acms-build-id"/>
+<meta content="ACMS-LIFESTYLE-015-20261017" name="arbor-vitae-candidate-build"/>
+<meta content="ACMS-LIFESTYLE-015-20261017" name="acms-build-id"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="Sistem treasury dan pelaporan keuangan multi-user dengan ruang pribadi terisolasi untuk setiap akun." name="description"/>
 <meta content="yes" name="mobile-web-app-capable"/>
@@ -70,6 +70,7 @@
 <link data-acms-deferred-style="app" data-href="./assets/r10-sidebar-audio-corrective.css?v=companion-r10-sidebar-audio-corrective" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/settings-music.css?v=companion-r12-music-settings" rel="stylesheet"/>
 <link href="./assets/acms-classic-typeface.css?v=typeface-times-001" rel="stylesheet"/>
+<link href="./assets/finance-lifestyle.css?v=lifestyle-015" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/inline-personalization-edit.css?v=inline-edit-001" rel="stylesheet"/>
 <link href="./assets/ui-consistency-corrective-r1.css?v=ui-consistency-r1" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/finance-planning.css?v=fin-plan-003-budget-reconciliation" rel="stylesheet"/>
@@ -174,6 +175,7 @@
 </div>
 <button class="button primary wide" id="loginButton" type="submit">Masuk</button>
 <button class="button wide access-register-entry" id="openRegistrationButton" type="button">Daftar Arbor Vitae</button>
+<a class="access-plugin-entry" href="/ai-connector">Akses Plugin GPT</a>
 <div aria-live="assertive" class="form-error hidden" id="loginError" role="alert"></div>
 <div class="auth-notice hidden" id="loginNotice" role="status"></div>
 <p aria-live="polite" class="login-appearance-status-visually-hidden" id="loginAppearanceStatus">Anime Experience mengikuti preferensi akun.</p>
@@ -1913,12 +1915,16 @@
 <article class="panel full-span privacy-status-panel" id="privacyStatusPanel">
 <div class="panel-heading"><div><h2>Status Privasi dan Rilis</h2><p>Ringkasan transparan mengenai perlindungan data pada perangkat dan metadata yang tetap dibutuhkan sistem.</p></div><span class="status-badge neutral" id="privacyVaultStatusBadge">Memeriksa</span></div>
 <div class="privacy-status-grid">
-<section><h3>Brankas Privasi</h3><strong id="privacyVaultStatusText">Memeriksa status…</strong><p>Data sensitif dibuka dan dienkripsi kembali di browser pengguna.</p></section>
-<section><h3>Data Sensitif</h3><strong>Terenkripsi</strong><p>Nominal, nama treasury, kategori, saldo, serta isi catatan disimpan sebagai ciphertext pada mode Owner-Blind.</p></section>
+<section><h3>Penyimpanan Finance</h3><strong id="privacyVaultStatusText">Memeriksa status…</strong><p>Data Finance tersimpan di server akun Anda dan dimuat saat dibuka.</p></section>
+<section><h3>Akses Data</h3><strong>Sesuai akun</strong><p>Finance menggunakan server akun tanpa PIN tambahan. Plugin dapat membaca dan menulis sesuai izin koneksi yang Anda berikan.</p></section>
 <section><h3>Metadata Teknis</h3><strong>Tetap terlihat terbatas</strong><p>Tanggal, ID teknis, jumlah baris, waktu pembaruan, dan jalur file dibutuhkan untuk sinkronisasi dan operasi database.</p></section>
 <section><h3>Versi Aktif</h3><strong id="privacyReleaseVersion">ACMS v1.6.0-alpha5 R7 FIX9 RC35AB-R1</strong><p id="privacyBuildIdentifier">Build ACMS-1.6.0-alpha5-R7-FIX9-RC35AB-R1</p></section>
 </div>
-<div class="notice privacy-boundary-notice"><strong>Batas Owner-Blind:</strong> perlindungan ini mencegah pembacaan langsung isi sensitif dari tabel dalam operasi normal. Pengelola deployment tetap mengendalikan kode frontend, sehingga integritas deployment dan checksum rilis harus dijaga.</div>
+<div class="notice privacy-boundary-notice">Login akun diperlukan untuk mengakses data. Izin plugin diberikan saat menghubungkan akun dan dapat dicabut melalui Akses Plugin GPT.</div>
+</article>
+<article class="panel full-span" id="mainBudgetSettingPanel">
+<div class="panel-heading"><div><h2>Kantong Budget utama</h2><p>Digunakan plugin untuk mencatat pengeluaran harian.</p></div></div>
+<form id="mainBudgetForm"><label for="mainBudgetTreasury">Pilih kantong Budget</label><select id="mainBudgetTreasury"><option value="">Belum ditentukan</option></select><p>Jika belum dipilih, plugin menanyakan kantong yang akan digunakan.</p><button class="button" type="submit">Simpan kantong utama</button></form>
 </article>
 <article class="panel full-span personalization-panel" id="personalizationPanel">
 <div class="panel-heading">
@@ -1934,7 +1940,7 @@
 <div class="trusted-device-heading">
 <div>
 <strong class="trusted-device-title">Simpan Login</strong>
-<p class="field-help">Masuk kembali ke ACMS pada perangkat pribadi ini tanpa mengetik ulang kata sandi dan PIN Privasi. Password dan PIN tidak pernah disimpan mentah.</p>
+<p class="field-help">Simpan sesi login pada browser pribadi ini agar lebih mudah membuka Arbor Vitae kembali.</p>
 </div>
 <span class="status-badge neutral" id="trustedDeviceBadge">Tidak aktif</span>
 </div>
@@ -2662,8 +2668,8 @@
 </div>
 </div>
 <script src="./config.js?v=1.6.0-alpha5-r7-fix9-rc35nr-a1-2"></script>
-<script defer="" src="./assets/privacy-vault.js?v=1.6.0-alpha5-r7-fix9-rc31-trusted-mobile&amp;langcaps=001&amp;finplan=003&amp;connector=005&amp;pairing=014"></script>
-<script defer="" src="./assets/classification-r7-hotfix4.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001&amp;langbaku=r2"></script>
+<script defer="" src="./assets/privacy-vault.js?v=lifestyle-015"></script>
+<script defer="" src="./assets/classification-r7-hotfix4.js?v=lifestyle-015-load-016&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-r7-hotfix4.js?v=treasury-slide-header-cleanup-001&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-hotfix7h.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001"></script>
 <script defer="" src="./assets/dashboard-equity-hotfix7i.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001&amp;fin_eq=001-r2"></script>
@@ -2671,7 +2677,7 @@
 <script defer="" src="./assets/spreadsheet-export.js?v=1.6.0-alpha5-r7-fix9-rc17-export-cleanup"></script>
 <script defer="" src="./assets/demo-mode.js?v=1.6.0-alpha5-r7-fix9-rc16-demo&amp;langbaku=r2&amp;finplan=003"></script>
 <script defer="" src="./assets/acms-boot-experience.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
-<script defer="" src="./assets/trusted-device-login.js?v=arbor-vitae-trusted-brand-005&amp;pairing=014"></script>
+<script defer="" src="./assets/trusted-device-login.js?v=lifestyle-015"></script>
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
@@ -2681,14 +2687,14 @@
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
 <link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=arbor-library-catalog-033"/>
 <script defer="" src="./assets/learning-consent.js?v=044"></script>
-<script defer="" src="./assets/finance-sync.js?v=server-001&amp;pairing=014"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;authcleanup=002&amp;postreg=008&amp;mobileauth=003&amp;arbor=011&amp;finplan=003&amp;authaccess=014&amp;learning=021&amp;fees=019&amp;drivepdf=025&amp;encephalon=desktop-library-001&amp;ownership=022&amp;cover=036&amp;picker=038&amp;consent=044&amp;connector=005&amp;pairing=014"></script>
+<script defer="" src="./assets/finance-sync.js?v=lifestyle-015-load-016"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
 <script defer="" src="./assets/account-feature-policy.js?v=sys-maint-003-effective-policy"></script>
-<script defer="" src="./assets/privacy-status.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>
+<script defer="" src="./assets/privacy-status.js?v=lifestyle-015"></script>
 <script defer="" src="./assets/personalization-hotfix7g.js?v=auth-pref-001&amp;inlineedit=001&amp;langcaps=001&amp;langbaku=r2&amp;arbor=005"></script>
 <script defer="" src="./assets/inline-personalization-edit.js?v=inline-edit-001"></script>
 <script defer="" src="./assets/focus-board.js?v=ux-comp-fullscreen-001"></script>
@@ -2771,6 +2777,6 @@
 <link rel="stylesheet" href="./assets/ai-connector-admin.css?v=admin-001&amp;pairing=014"/>
 <script defer="" src="./assets/ai-connector-admin.js?v=admin-001"></script>
 <script defer="" src="./assets/ai-connector-login.js?v=login-001"></script>
-<script type="module" src="./assets/ai-connector-device.js?v=device-001&amp;pairing=014"></script>
+<script defer src="./assets/finance-lifestyle.js?v=lifestyle-015"></script>
 </body>
 </html>

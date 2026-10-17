@@ -80,6 +80,8 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     await page.unroute('**/oauth/approve');
     await page.goto(base + '/oauth/authorize?' + query);
     await page.locator('#consent:not([hidden])').waitFor();
+    await page.locator('#persistent').uncheck();
+    await page.keyboard.press('Tab');
     await page.locator('#approve').focus();
     assert.notEqual(await page.locator('#approve').evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     await page.keyboard.press('Enter');
@@ -105,9 +107,7 @@ test('Consent and connection UI handles approval, rejection, expiry, revocation,
     await store(f.env, '/exchange', { code, client_id: client.client_id, redirect_uri: client.redirect_uris[0], code_verifier: 'a'.repeat(50), resource: base + '/mcp' });
     await page.goto(base + '/ai-connector.html');
     await page.getByRole('button', { name: 'Cabut koneksi' }).waitFor();
-    page.once('dialog', d => d.dismiss()); await page.getByRole('button', { name: 'Cabut koneksi' }).click();
-    assert.equal((await store(f.env, '/connections', { user_id: USER_A })).connections.length, 1);
-    page.once('dialog', d => d.accept()); await page.getByRole('button', { name: 'Cabut koneksi' }).click();
+    await page.getByRole('button', { name: 'Cabut koneksi' }).click();
     await page.waitForFunction(() => document.querySelector('#connections').textContent.includes('Belum ada koneksi'));
     await page.locator('#reload').click();
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('diperbarui'));

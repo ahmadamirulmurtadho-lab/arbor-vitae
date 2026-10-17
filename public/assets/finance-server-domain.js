@@ -20,6 +20,21 @@ export const financeTables = Object.freeze(Object.keys(fields));
 export const financeFields = Object.freeze(Object.fromEntries(Object.entries(fields).map(([table, value]) => [table, new Set((common + ' ' + value).split(' '))])));
 export const financeError = (code, status = 400) => Object.assign(Error(code), { status });
 export const stable = value => JSON.stringify(value, (_, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+export function decodeLegacyFeeEnvelope(table, input) {
+  const row = { ...input }, field = table === 'acms_transactions' ? 'notes' : table === 'acms_settings' ? 'report_note' : null;
+  if (!field || typeof row[field] !== 'string') return row;
+  let data; try { data = JSON.parse(row[field]); } catch { return row; }
+  if (data?.format !== 'arbor-vitae.admin-fees.v1') return row;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (table === 'acms_transactions' && ((uuid.test(data.fee_id) && !data.parent_id) || (uuid.test(data.parent_id) && !data.fee_id)) && (data.notes === null || typeof data.notes === 'string')) {
+    row.notes = data.notes;
+    if (data.fee_id) row.admin_fee_id = data.fee_id;
+    if (data.parent_id) row.admin_parent_id = data.parent_id;
+  } else if (table === 'acms_settings' && typeof data.report_note === 'string' && Array.isArray(data.presets) && data.presets.length === 3 && data.presets.every(n => Number.isSafeInteger(n) && n >= 0)) {
+    row.report_note = data.report_note; row.admin_fee_presets = data.presets;
+  }
+  return row;
+}
 export function localDate(relative = 'today', zone = 'Asia/Jakarta', now = Date.now()) {
   let current;
   try { current = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now)); }
