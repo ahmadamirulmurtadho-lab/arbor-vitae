@@ -2698,8 +2698,15 @@ async function handleMaintainerPaymentSubmissions(request,env){
 }
 async function handleMaintainerPaymentProof(request,env){
   const auth=await authorizedMaintainerUser(request,env,{permission:"payment.review"});if(auth.error)return auth.error;if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
-  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=String(url.searchParams.get("submission_id")||"").trim();if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
-  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
+  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=validAccountPolicyUserId(url.searchParams.get("submission_id"));
+  if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
+  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);
+  let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}
+  const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);
+  const type=["image/jpeg","image/png","image/webp"].find(candidate=>proofKey===paymentProofKey(userId,submissionId,paymentExtForType(candidate)));
+  if(!type||meta.user_id&&meta.user_id!==userId||meta.submission_id&&meta.submission_id!==submissionId||meta.proof_content_type&&meta.proof_content_type!==type)return fail("PAYMENT_RECORD_INVALID","Metadata bukti pembayaran tidak valid.",503);
+  const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);
+  const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Content-Type",type);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
 }
 async function handleMaintainerPaymentRetention(request,env){
   const auth=await authorizedMaintainerUser(request,env);if(auth.error)return auth.error;if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);

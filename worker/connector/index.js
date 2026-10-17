@@ -11,6 +11,32 @@ export { ArborConnectorStore } from './store.js';
 
 function rpc(id, result) { return json({ jsonrpc: '2.0', id, result }); }
 function rpcError(id, code, message) { return json({ jsonrpc: '2.0', id, error: { code, message } }); }
+async function paymentProofImage(response) {
+  const mimeType = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) throw problem('INVALID_PAYMENT_PROOF_TYPE', 502);
+  const max = 3 * 1024 * 1024;
+  if (Number(response.headers.get('Content-Length')) > max) throw problem('PAYMENT_PROOF_TOO_LARGE', 502);
+  const reader = response.body?.getReader();
+  if (!reader) throw problem('EMPTY_PAYMENT_PROOF', 502);
+  const chunks = []; let length = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > max) { await reader.cancel(); throw problem('PAYMENT_PROOF_TOO_LARGE', 502); }
+    chunks.push(value);
+  }
+  if (!length) throw problem('EMPTY_PAYMENT_PROOF', 502);
+  const bytes = new Uint8Array(length); let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const valid = mimeType === 'image/jpeg' ? bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+    : mimeType === 'image/png' ? bytes.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)
+    : bytes.length >= 12 && String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
+  if (!valid) throw problem('INVALID_PAYMENT_PROOF_IMAGE', 502);
+  let binary = '';
+  for (let index = 0; index < length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+  return { mimeType, byteCount: length, data: btoa(binary) };
+}
 const bearer = request => /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('Authorization') || '')?.[1];
 const ownership = path => path === '/mcp' || path.startsWith('/oauth/') || path.startsWith('/.well-known/oauth-');
 
@@ -37,21 +63,29 @@ async function execute(tool, args, session, request, env, dispatch) {
     delete payload.request_id;
     const forwarded = new Request(api, { method: tool.method, headers: { Authorization: `Bearer ${session.token}`, Origin: origin(env), 'Content-Type': 'application/json' }, ...(tool.mutation ? { body: JSON.stringify(payload) } : {}) });
       const response = await dispatch(session.delegation?.persistent ? bindDelegatedRequest(forwarded, session, tool) : forwarded);
-    if (!response.headers.get('Content-Type')?.includes('application/json')) throw problem('invalid_application_response', 502);
-    const raw = await bounded(response, 4 * 1024 * 1024);
-    const parsed = JSON.parse(raw);
-    const upstreamData = response.ok && tool.select ? tool.select(parsed, args) : parsed;
-    const data = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(upstreamData, key)).map(key => [key, upstreamData[key]]));
-    if (!response.ok) result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: typeof upstreamData.error?.code === 'string' ? upstreamData.error.code : typeof upstreamData.code === 'string' ? upstreamData.code : 'APPLICATION_ERROR', status: response.status }) }] };
-    else if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
-    else {
-      const visuals = [];
-      if (tool.images && Array.isArray(data.content?.pages)) for (const page of data.content.pages) if (Array.isArray(page.images)) { page.images = page.images.map(({ data: encoded, mimeType, ...info }) => { visuals.push({ type: 'text', text: 'Source ' + data.source.book_id + ', PDF page ' + page.pdf_page + ', embedded image ' + info.image_index }, { type: 'image', data: encoded, mimeType }); return { ...info, mimeType, delivered_as_mcp_image: true }; }); }
+    if (tool.binaryImage && response.ok) {
+      const image = await paymentProofImage(response);
+      const data = { ok: true, user_id: args.user_id, submission_id: args.submission_id, mime_type: image.mimeType, byte_count: image.byteCount };
+      if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
       const structuredContent = { data, untrusted_content: true };
-      result = { structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent) }, ...visuals] };
+      result = { structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent) }, { type: 'image', data: image.data, mimeType: image.mimeType }] };
+    } else {
+      if (!response.headers.get('Content-Type')?.includes('application/json')) throw problem('invalid_application_response', 502);
+      const raw = await bounded(response, 4 * 1024 * 1024);
+      const parsed = JSON.parse(raw);
+      const upstreamData = response.ok && tool.select ? tool.select(parsed, args) : parsed;
+      const data = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(upstreamData, key)).map(key => [key, upstreamData[key]]));
+      if (!response.ok) result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: typeof upstreamData.error?.code === 'string' ? upstreamData.error.code : typeof upstreamData.code === 'string' ? upstreamData.code : 'APPLICATION_ERROR', status: response.status }) }] };
+      else if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
+      else {
+        const visuals = [];
+        if (tool.images && Array.isArray(data.content?.pages)) for (const page of data.content.pages) if (Array.isArray(page.images)) { page.images = page.images.map(({ data: encoded, mimeType, ...info }) => { visuals.push({ type: 'text', text: 'Source ' + data.source.book_id + ', PDF page ' + page.pdf_page + ', embedded image ' + info.image_index }, { type: 'image', data: encoded, mimeType }); return { ...info, mimeType, delivered_as_mcp_image: true }; }); }
+        const structuredContent = { data, untrusted_content: true };
+        result = { structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent) }, ...visuals] };
+      }
     }
-  } catch {
-    result = { isError: true, content: [{ type: 'text', text: 'APPLICATION_UNAVAILABLE: outcome may be uncertain for writes; do not retry with a new request_id.' }] };
+  } catch (error) {
+    result = { isError: true, content: [{ type: 'text', text: tool.binaryImage && error.status ? error.message : 'APPLICATION_UNAVAILABLE: outcome may be uncertain for writes; do not retry with a new request_id.' }] };
   }
   if (tool.mutation) await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result });
   await store(env, '/audit', { action: 'tool_finished', user_id: session.user.id, connection: session.connection, request_id: args.request_id || null, target: tool.target ? tool.target(args) : null, tool: tool.name, outcome: result.isError ? 'error' : 'ok' });

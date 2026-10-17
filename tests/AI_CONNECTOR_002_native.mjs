@@ -73,3 +73,61 @@ test('Native admin handlers preserve unlock, account ceilings, payment transitio
     assert.equal(sequence, 9);
   } finally { globalThis.fetch = original; }
 });
+
+test('Payment proof tool delivers only the authorized submission image without changing payment state', async () => {
+  const f = fixture();
+  f.env.ACMS_SUPABASE_URL = 'https://auth-fixture.supabase.co'; f.env.ACMS_SUPABASE_PUBLISHABLE_KEY = 'fixture-public-key';
+  const submissionId = '40000000-0000-4000-8000-000000000004';
+  const submissionKey = `__payment/submission/${USER_B}/${submissionId}.json`;
+  const proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
+  const submission = { user_id: USER_B, submission_id: submissionId, status: 'PENDING_REVIEW', proof_key: proofKey, proof_content_type: 'image/png' };
+  f.records.set(submissionKey, JSON.stringify(submission));
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL6WQAAAABJRU5ErkJggg==', 'base64');
+  let image = png;
+  const originalGet = f.env.ACMS_USER_ASSETS.get.bind(f.env.ACMS_USER_ASSETS);
+  f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? {
+    body: new ReadableStream({ start(controller) { controller.enqueue(image); controller.close(); } }),
+    writeHttpMetadata(headers) { headers.set('Content-Type', 'image/png'); }
+  } : originalGet(key);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.ok(String(url).endsWith('/auth/v1/user'));
+    const claims = JSON.parse(Buffer.from(options.headers.Authorization.split('.')[1], 'base64url').toString());
+    return Response.json({ id: claims.sub, email: 'reviewer@example.test', created_at: '2020-01-01T00:00:00Z' });
+  };
+  try {
+    const handler = request => worker.fetch(request, f.env, {});
+    const admin = await grant(handler, ADMIN, 'admin:read');
+    const ordinary = await grant(handler, USER_B, 'admin:read');
+    const invoke = async (token, args) => {
+      const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'arbor_admin_get_payment_proof', arguments: args } }) }));
+      assert.equal(response.status, 200);
+      const body = await response.json();
+      return body.result || body;
+    };
+    const list = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + admin.tokens.access_token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }));
+    const definition = (await list.json()).result.tools.find(tool => tool.name === 'arbor_admin_get_payment_proof');
+    assert.equal(definition.annotations.readOnlyHint, true);
+    const result = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(result.structuredContent.data.mime_type, 'image/png');
+    assert.equal(result.structuredContent.data.byte_count, png.length);
+    assert.equal(result.content[1].type, 'image');
+    assert.deepEqual(Buffer.from(result.content[1].data, 'base64'), png);
+    assert.equal(f.records.get(submissionKey), JSON.stringify(submission));
+    assert.equal((await invoke(ordinary.tokens.access_token, { user_id: USER_B, submission_id: submissionId })).error.code, -32602);
+    image = Buffer.from('not an image');
+    const invalid = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(invalid.isError, true);
+    assert.match(invalid.content[0].text, /INVALID_PAYMENT_PROOF_IMAGE/);
+    assert.equal(invalid.content.some(item => item.type === 'image'), false);
+    image = Buffer.concat([png, Buffer.alloc(3 * 1024 * 1024)]);
+    const oversized = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(oversized.isError, true);
+    assert.match(oversized.content[0].text, /PAYMENT_PROOF_TOO_LARGE/);
+    assert.equal(oversized.content.some(item => item.type === 'image'), false);
+    f.records.set(submissionKey, JSON.stringify({ ...submission, proof_key: '__system_maintainer/private.json' }));
+    const outside = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(outside.isError, true);
+    assert.equal(outside.content.some(item => item.type === 'image'), false);
+  } finally { globalThis.fetch = originalFetch; }
+});
