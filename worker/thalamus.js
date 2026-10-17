@@ -5,7 +5,6 @@ export const THALAMUS_VERSION = "thalamus-044";
 const founderLinkListing = input => input?.id === "libgen" && input?.url === "https://libgen.li/";
 const libgenDisclosure = "Shadow library requested by Founder, not an official open-access publisher. Access, destination safety and distribution rights remain unverified. No mirroring, copyright bypass or automatic downloads are provided.";
 export const THALAMUS_CATALOG_KEY = "__learning/thalamus/catalog.json";
-const MAX_RESOURCES = 120;
 const MAX_CATEGORIES = 80;
 const COMMUNITY_NOTE = "Dicantumkan atas permintaan Founder. Afiliasi, isi, akses setiap tautan, dan izin distribusi belum diverifikasi. Tidak ada penyalinan materi atau unduhan otomatis.";
 const communityListing = input => COMMUNITY.some(item=>item.id===input?.id&&item.url===input?.url);
@@ -118,7 +117,7 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
   if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("INVALID_CATALOG");
   const rawCategories=Array.isArray(input.categories)?input.categories:[];
   const rawResources=Array.isArray(input.resources)?input.resources:[];
-  if(rawCategories.length>MAX_CATEGORIES||rawResources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");
+  if(rawCategories.length>MAX_CATEGORIES)throw new Error("CATALOG_TOO_LARGE");
   const categories=[],categoryIds=new Set();
   for(const item of rawCategories){
     const id=cleanId(item?.id),name=cleanText(item?.name,80);
@@ -150,10 +149,10 @@ export function cleanThalamusCatalog(input,{seedMissing=false,grandfathered=[]}=
     const resource=cleanThalamusResource({...item,...(legacy?{access:legacy.access,order:legacy.order}:{} ),...(founderLinkListing(item)?{published:true,description:libgenDisclosure}:{})});
     resources.push(resource);resourceIds.add(item.id);canonicalResources.set(canonical,resource);
   }
-  if(categories.length>MAX_CATEGORIES||resources.length>MAX_RESOURCES)throw new Error("CATALOG_TOO_LARGE");
+  if(categories.length>MAX_CATEGORIES)throw new Error("CATALOG_TOO_LARGE");
   categories.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
   resources.sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
-  return {version:THALAMUS_VERSION,revision:typeof input.revision==="string"?input.revision:null,categories,resources,browsing:{embedded_urls:BROWSING.urls}};
+  return {version:THALAMUS_VERSION,revision:typeof input.revision==="string"?input.revision:"",categories,resources,browsing:{embedded_urls:BROWSING.urls}};
 }
 
 export function thalamusViewerResponse(request){
@@ -189,13 +188,13 @@ export async function readThalamusFavorites(bucket,userId){
   const object=await bucket.get(favoriteKey(userId));
   if(!object)return {ids:[],updated_at:null};
   const value=JSON.parse(await object.text());
-  return {ids:[...new Set((Array.isArray(value?.ids)?value.ids:[]).filter(x=>typeof x==="string"&&ID.test(x)))].slice(0,MAX_RESOURCES),updated_at:String(value?.updated_at||"")||null};
+  return {ids:[...new Set((Array.isArray(value?.ids)?value.ids:[]).filter(x=>typeof x==="string"&&ID.test(x)))],updated_at:String(value?.updated_at||"")||null};
 }
 export async function setThalamusFavorite(bucket,userId,resourceId,favorite){
   const id=cleanId(resourceId),current=await readThalamusFavorites(bucket,userId);
   const ids=new Set(current.ids);
   if(favorite===true)ids.add(id);else ids.delete(id);
-  const next={ids:[...ids].slice(0,MAX_RESOURCES),updated_at:new Date().toISOString()};
+  const next={ids:[...ids],updated_at:new Date().toISOString()};
   await bucket.put(favoriteKey(userId),JSON.stringify(next),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store"}});
   return next;
 }

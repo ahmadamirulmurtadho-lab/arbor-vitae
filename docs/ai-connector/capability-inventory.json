@@ -1,6 +1,6 @@
 {
   "schema": "arbor.ai-capability-audit.v2",
-  "generated_at": "2026-10-17T02:48:40.622Z",
+  "generated_at": "2026-10-17T03:47:17.095Z",
   "routes": [
     {
       "path": "/api/access/register",
@@ -895,7 +895,7 @@
       "module": "learning",
       "path": "/api/learning/thalamus/catalog",
       "scope": "learning:read",
-      "description": "Read the Thalamus catalog with its source verification disclosures.",
+      "description": "Read the Thalamus catalog with its source verification disclosures and catalog.revision. Pass that exact string to expected_revision when saving a resource; an empty string is the valid initial revision. Read again after a stale-revision conflict.",
       "method": "GET",
       "inputSchema": {
         "type": "object",
@@ -967,8 +967,7 @@
                 "type": "array",
                 "items": {
                   "type": "string"
-                },
-                "maxItems": 2000
+                }
               },
               "updated_at": {
                 "type": [
@@ -1042,8 +1041,7 @@
                 "type": "array",
                 "items": {
                   "type": "string"
-                },
-                "maxItems": 2000
+                }
               },
               "updated_at": {
                 "type": [
@@ -3350,7 +3348,7 @@
       "mutation": true,
       "confirmation": true,
       "group": "thalamus",
-      "description": "Add or update one curated Thalamus resource while preserving unrelated resources and existing verification history. Native URL, publication and verification validation is mandatory. Executes directly with learning:admin scope and current native learning.manage permission, without application unlock or repeated confirmation. Complete means the resource was persisted; verify through catalog read tools.",
+      "description": "Add or update one curated Thalamus resource while preserving unrelated resources and existing verification history. Pass catalog.revision from arbor_list_thalamus exactly as expected_revision; an empty string is valid for a catalog never saved before. Stale revisions are rejected. Returns the persisted resource and catalog_revision. Native URL, publication and verification validation is mandatory. Executes directly with learning:admin scope and current native learning.manage permission, without application unlock or repeated confirmation. Complete means the resource was persisted; verify through catalog read tools.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3503,14 +3501,18 @@
           "ok": {
             "const": true
           },
-          "catalog": {
+          "resource": {
             "type": "object",
             "additionalProperties": true
+          },
+          "catalog_revision": {
+            "type": "string",
+            "maxLength": 100
           }
         },
         "required": [
           "ok",
-          "catalog"
+          "resource"
         ],
         "additionalProperties": false
       },
@@ -3698,14 +3700,18 @@
           "ok": {
             "const": true
           },
-          "catalog": {
+          "resource": {
             "type": "object",
             "additionalProperties": true
+          },
+          "catalog_revision": {
+            "type": "string",
+            "maxLength": 100
           }
         },
         "required": [
           "ok",
-          "catalog"
+          "resource"
         ],
         "additionalProperties": false
       },

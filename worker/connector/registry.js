@@ -20,7 +20,7 @@ const resultFields = {
   '/api/learning/library/books': { books: array, labels: array, can_manage: { type: 'boolean' }, can_add_drive_book: { type: 'boolean' }, can_upload_pdf: { type: 'boolean' } },
   '/api/learning/general-consent': { document: record, accepted: { type: 'boolean' }, acceptance: { type: ['object', 'null'] } },
   '/api/learning/thalamus/catalog': { catalog: record, can_manage: { type: 'boolean' } },
-  '/api/learning/thalamus/favorites': { favorites: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 2000 }, updated_at: { type: ['string', 'null'] } }, additionalProperties: false } },
+  '/api/learning/thalamus/favorites': { favorites: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' } }, updated_at: { type: ['string', 'null'] } }, additionalProperties: false } },
   '/api/shared-music': { items: array, global_default: { type: ['object', 'null'] }, builtin_items: array, copyright_warning: { type: 'string' } },
   '/api/payment/config': { config: record, policy: record, access: record, submission: { type: ['object', 'null'] } },
   '/api/referral/me': { referral: record },
@@ -52,7 +52,7 @@ export const moduleDefinitions = [
       read('arbor_list_learning', 'learning', '/api/learning/catalog', 'learning:read', 'Read available Learning blocks and subjects, with existing access gates.'),
       read('arbor_list_library', 'learning', '/api/learning/library/books', 'learning:read', 'Read Encephalon published book metadata and your existing edit permissions. Does not extract book contents or local reading data.'),
       read('arbor_get_learning_consent', 'learning', '/api/learning/general-consent', 'learning:read', 'Read your Learning consent status. Acceptance must happen personally in Arbor Vitae.'),
-      read('arbor_list_thalamus', 'learning', '/api/learning/thalamus/catalog', 'learning:read', 'Read the Thalamus catalog with its source verification disclosures.'),
+      read('arbor_list_thalamus', 'learning', '/api/learning/thalamus/catalog', 'learning:read', 'Read the Thalamus catalog with its source verification disclosures and catalog.revision. Pass that exact string to expected_revision when saving a resource; an empty string is the valid initial revision. Read again after a stale-revision conflict.'),
       read('arbor_list_thalamus_favorites', 'learning', '/api/learning/thalamus/favorites', 'learning:read', 'Read your own Thalamus favorite resource IDs.'),
       {
         name: 'arbor_set_thalamus_favorite', module: 'learning', path: '/api/learning/thalamus/favorites', method: 'POST', scope: 'learning:write',

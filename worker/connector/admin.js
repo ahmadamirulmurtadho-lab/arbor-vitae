@@ -16,16 +16,23 @@ function forwarded(request, env, path, method = 'GET', body) {
 }
 async function native(request, env, dispatch, path, method, body) {
   const response = await dispatch(forwarded(request, env, path, method, body));
-  const data = JSON.parse(await bounded(response, 1024 * 1024));
+  const data = JSON.parse(await bounded(response, path === '/api/learning/thalamus/catalog' ? 4 * 1024 * 1024 : 1024 * 1024));
   if (!response.ok || !data?.ok) throw problem(typeof data.error?.code === 'string' ? data.error.code : 'native_admin_error', response.status >= 400 ? response.status : 502);
   return data;
+}
+function mutationResult(tool,args,data){
+  if(tool.group==='thalamus'){
+    const resource=data.catalog?.resources?.find(item=>args.resource?item.id===args.resource.id:item.url===new URL(args.url).href);
+    data={ok:data.ok,resource,catalog_revision:String(data.catalog?.revision||'')};
+  }
+  return Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key=>Object.hasOwn(data,key)).map(key=>[key,data[key]]));
 }
 async function snapshot(tool, args, request, env, dispatch) {
   if (['library-create', 'library-book', 'thalamus'].includes(tool.group)) {
     const path = tool.group === 'thalamus' ? '/api/learning/thalamus/catalog' : '/api/learning/library/books';
     const current = learningReview(tool, args, await native(request, env, dispatch, path));
     if (!current) throw problem('library_book_not_visible', 404);
-    if ((tool.group === 'library-book' && current.updated_at !== args.expected_updated_at) || (tool.group === 'thalamus' && !tool.autoRevision && current.revision !== args.expected_revision)) throw problem('native_revision_changed', 409);
+    if ((tool.group === 'library-book' && current.updated_at !== args.expected_updated_at) || (tool.group === 'thalamus' && !tool.autoRevision && String(current.revision || '') !== args.expected_revision)) throw problem('native_revision_changed', 409);
     return current;
   }
   if (tool.group === 'account-policy') {
@@ -68,9 +75,9 @@ export async function executeDelegatedAdmin(tool, args, session, env, dispatch) 
     const mutation = forwarded(request, env, tool.route ? tool.route(args) : tool.path, tool.nativeMethod || 'POST', tool.payload(args, current));
     dispatched = true;
     const response = await execute(mutation);
-    const data = JSON.parse(await bounded(response, 32768));
+    const data = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
     if (!response.ok) { state = response.status < 500 ? 'failed' : 'uncertain'; result = { code: data.error?.code || 'native_admin_error', status: response.status }; }
-    else { const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(data, key)).map(key => [key, data[key]])); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
+    else { const selected = mutationResult(tool,args,data); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
   } catch (error) { state = !dispatched || error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : dispatched ? 'outcome_uncertain_do_not_retry' : 'invalid_request_or_source_unavailable' }; }
   const data = { ok: true, state, operation_id: digest, result };
   const envelope = { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }], ...(state !== 'complete' ? { isError: true } : {}) };
@@ -106,9 +113,9 @@ export async function adminRequest(request, env, { authenticate, dispatch }) {
   let result, outcome = 'uncertain';
   try {
     const response = await dispatch(forwarded(request, env, tool.route ? tool.route(operation.args) : tool.path, tool.nativeMethod || 'POST', tool.payload(operation.args, current)));
-    const raw = JSON.parse(await bounded(response, 32768));
+    const raw = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
     if (response.ok) {
-      const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(raw, key)).map(key => [key, raw[key]]));
+      const selected = mutationResult(tool,operation.args,raw);
       if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502);
       result = selected; outcome = 'complete';
     } else {
