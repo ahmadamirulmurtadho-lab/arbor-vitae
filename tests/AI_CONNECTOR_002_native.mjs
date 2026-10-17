@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
 import worker from '../worker/index.js';
+import { paymentProofImage } from '../worker/connector/index.js';
 import { fixture, grant, jwt, ADMIN, USER_A, USER_B } from './AI_CONNECTOR_001_helpers.mjs';
 
 function adminJwt() {
@@ -79,15 +81,16 @@ test('Payment proof tool delivers only the authorized submission image without c
   f.env.ACMS_SUPABASE_URL = 'https://auth-fixture.supabase.co'; f.env.ACMS_SUPABASE_PUBLISHABLE_KEY = 'fixture-public-key';
   const submissionId = '40000000-0000-4000-8000-000000000004';
   const submissionKey = `__payment/submission/${USER_B}/${submissionId}.json`;
-  const proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
+  let proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
   const submission = { user_id: USER_B, submission_id: submissionId, status: 'PENDING_REVIEW', proof_key: proofKey, proof_content_type: 'image/png' };
   f.records.set(submissionKey, JSON.stringify(submission));
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL6WQAAAABJRU5ErkJggg==', 'base64');
+  const png = await readFile(new URL('./fixtures/payment-proof-synthetic.png', import.meta.url));
   let image = png;
+  let servedMimeType = 'image/png';
   const originalGet = f.env.ACMS_USER_ASSETS.get.bind(f.env.ACMS_USER_ASSETS);
-  f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? {
+  f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? image && {
     body: new ReadableStream({ start(controller) { controller.enqueue(image); controller.close(); } }),
-    writeHttpMetadata(headers) { headers.set('Content-Type', 'image/png'); }
+    writeHttpMetadata(headers) { headers.set('Content-Type', servedMimeType); }
   } : originalGet(key);
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
@@ -111,15 +114,46 @@ test('Payment proof tool delivers only the authorized submission image without c
     const result = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(result.structuredContent.data.mime_type, 'image/png');
     assert.equal(result.structuredContent.data.byte_count, png.length);
-    assert.equal(result.content[1].type, 'image');
-    assert.deepEqual(Buffer.from(result.content[1].data, 'base64'), png);
+    assert.equal(result.content[0].type, 'image');
+    assert.equal(result.content[0].mimeType, 'image/png');
+    assert.deepEqual(Buffer.from(result.content[0].data, 'base64'), png);
+    assert.deepEqual(JSON.parse(result.content[1].text), result.structuredContent);
     assert.equal(f.records.get(submissionKey), JSON.stringify(submission));
     assert.equal((await invoke(ordinary.tokens.access_token, { user_id: USER_B, submission_id: submissionId })).error.code, -32602);
+    for (const [extension, mimeType, asset] of [
+      ['jpg', 'image/jpeg', '../public/assets/acms-background.jpg'],
+      ['webp', 'image/webp', '../public/assets/logos/catalog/wondr.webp']
+    ]) {
+      proofKey = `__payment/proof/${USER_B}/${submissionId}.${extension}`;
+      servedMimeType = mimeType;
+      image = await readFile(new URL(asset, import.meta.url));
+      f.records.set(submissionKey, JSON.stringify({ ...submission, proof_key: proofKey, proof_content_type: mimeType }));
+      const visual = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+      assert.equal(visual.content[0].type, 'image');
+      assert.equal(visual.content[0].mimeType, mimeType);
+      assert.deepEqual(Buffer.from(visual.content[0].data, 'base64'), image);
+      assert.equal(visual.structuredContent.data.byte_count, image.length);
+    }
+    proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
+    servedMimeType = 'image/png';
+    f.records.set(submissionKey, JSON.stringify(submission));
+    image = null;
+    const missing = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(missing.isError, true);
+    assert.equal(missing.content.some(item => item.type === 'image'), false);
+    image = png;
+    assert.equal((await invoke(admin.tokens.access_token, { user_id: USER_A, submission_id: submissionId })).isError, true);
+    assert.equal((await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: USER_A })).isError, true);
+    await assert.rejects(paymentProofImage(new Response(png, { headers: { 'Content-Type': 'application/octet-stream' } })), /INVALID_PAYMENT_PROOF_TYPE/);
     image = Buffer.from('not an image');
     const invalid = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(invalid.isError, true);
     assert.match(invalid.content[0].text, /INVALID_PAYMENT_PROOF_IMAGE/);
     assert.equal(invalid.content.some(item => item.type === 'image'), false);
+    image = png.subarray(0, 32);
+    const truncated = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(truncated.isError, true);
+    assert.match(truncated.content[0].text, /INVALID_PAYMENT_PROOF_IMAGE/);
     image = Buffer.concat([png, Buffer.alloc(3 * 1024 * 1024)]);
     const oversized = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(oversized.isError, true);

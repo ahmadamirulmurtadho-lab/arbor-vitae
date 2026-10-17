@@ -11,7 +11,7 @@ export { ArborConnectorStore } from './store.js';
 
 function rpc(id, result) { return json({ jsonrpc: '2.0', id, result }); }
 function rpcError(id, code, message) { return json({ jsonrpc: '2.0', id, error: { code, message } }); }
-async function paymentProofImage(response) {
+export async function paymentProofImage(response) {
   const mimeType = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) throw problem('INVALID_PAYMENT_PROOF_TYPE', 502);
   const max = 3 * 1024 * 1024;
@@ -29,9 +29,9 @@ async function paymentProofImage(response) {
   if (!length) throw problem('EMPTY_PAYMENT_PROOF', 502);
   const bytes = new Uint8Array(length); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  const valid = mimeType === 'image/jpeg' ? bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
-    : mimeType === 'image/png' ? bytes.length >= 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)
-    : bytes.length >= 12 && String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
+  const valid = mimeType === 'image/jpeg' ? bytes.length >= 4 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 && bytes[length - 2] === 255 && bytes[length - 1] === 217
+    : mimeType === 'image/png' ? bytes.length >= 45 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value) && String.fromCharCode(...bytes.subarray(12, 16)) === 'IHDR' && String.fromCharCode(...bytes.subarray(length - 8, length - 4)) === 'IEND'
+    : bytes.length >= 20 && String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP' && new DataView(bytes.buffer).getUint32(4, true) === length - 8 && ['VP8 ', 'VP8L', 'VP8X'].includes(String.fromCharCode(...bytes.subarray(12, 16)));
   if (!valid) throw problem('INVALID_PAYMENT_PROOF_IMAGE', 502);
   let binary = '';
   for (let index = 0; index < length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
@@ -42,6 +42,7 @@ const ownership = path => path === '/mcp' || path.startsWith('/oauth/') || path.
 
 async function execute(tool, args, session, request, env, dispatch) {
   if (!tool.inputValidator(args)) return { isError: true, content: [{ type: 'text', text: 'INVALID_ARGUMENT: input does not match tool schema.' }] };
+  if (tool.binaryImage) await store(env, '/rate', { key: 'payment-proof:' + await hash(session.user.id), limit: 12 });
   if (tool.handler === 'finance') return serverFinanceTool(tool, args, session, env, dispatch);
   if (tool.handler === 'device') {
     if (tool.capability) return serverFinanceTool(tool, args, session, env, dispatch);
@@ -68,7 +69,7 @@ async function execute(tool, args, session, request, env, dispatch) {
       const data = { ok: true, user_id: args.user_id, submission_id: args.submission_id, mime_type: image.mimeType, byte_count: image.byteCount };
       if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
       const structuredContent = { data, untrusted_content: true };
-      result = { structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent) }, { type: 'image', data: image.data, mimeType: image.mimeType }] };
+      result = { structuredContent, content: [{ type: 'image', data: image.data, mimeType: image.mimeType }, { type: 'text', text: JSON.stringify(structuredContent) }] };
     } else {
       if (!response.headers.get('Content-Type')?.includes('application/json')) throw problem('invalid_application_response', 502);
       const raw = await bounded(response, 4 * 1024 * 1024);
