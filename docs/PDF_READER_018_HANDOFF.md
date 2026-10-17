@@ -15,7 +15,7 @@ Pengguna sudah memberikan izin investigasi, perubahan, tes, commit, PR, merge da
 
 ## Status yang harus dipahami
 
-**Pekerjaan belum selesai dan perubahan branch ini BELUM dideploy pada saat catatan ini diperbarui.**
+**Perubahan ini sudah dideploy ke Worker mahasiswa. Status terkini dan batas verifikasi ada di docs/PDF_READER_018_RELEASE.md. Bagian lain dokumen ini merekam konteks serah terima sebelum rilis.**
 Jangan menyimpulkan deployment berhasil dari hasil dry-run. Tidak ada CI terbaru yang telah dipastikan lulus.
 
 Seluruh 20 file perubahan disimpan pada commit 08107c9975adcce089f5961b5e09d1197c261542 dan draft PR https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/100. Catatan ini kemudian diperbarui dalam commit dokumentasi lanjutan.
