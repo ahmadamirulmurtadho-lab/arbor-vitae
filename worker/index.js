@@ -28,7 +28,7 @@ import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistr
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, fetchLibraryFirstPageThumbnail, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
-import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover } from "./learning-library-cover.js";
+import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover,libraryCoverFromThumbnail } from "./learning-library-cover.js";
 import {librarySourceRevision,deleteStagedLibrarySource,validateLibrarySourceInput} from './learning-library-source.js';
 import {resolveEncephalonCapabilities,lookupEncephalonBookPermissions,requireEncephalonBookPermission,mutateEncephalonBook,lookupEncephalonSourceRevision} from './learning-library-ownership.js';
 import {queueLibraryBookCleanup,cleanupDeletedLibraryBooks} from "./learning-library-catalog-admin.js";
@@ -1778,6 +1778,22 @@ async function readCommittedEncephalonSource(env,bookId){return readLibrarySourc
 async function cleanupUncommittedEncephalonSource(env,bookId,revision){
   try{if(await lookupEncephalonSourceRevision(env,bookId)===revision)return false;return await deleteStagedLibrarySource(env,bookId,revision);}catch{return false;}
 }
+async function attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId,isAdmin}){
+  let written=null;
+  try{
+    if(await lookupEncephalonSourceRevision(env,bookId)!==sourceRevision)return {book,cover:{status:'pending_browser_render',reason:'SOURCE_CHANGED'}};
+    const source=await readCommittedEncephalonSource(env,bookId);
+    if(source?.provider!=='google_drive')return {book,cover:{status:'pending_browser_render',reason:'SOURCE_HAS_NO_DRIVE_THUMBNAIL'}};
+    const thumbnail=await fetchLibraryFirstPageThumbnail(source);
+    const revision=await librarySourceRevision(source);
+    written=await writeLibraryCover(env,bookId,libraryCoverFromThumbnail(thumbnail,revision));
+    const updated=await mutateEncephalonBook(env,{bookId,actorUserId,isAdmin,action:'cover',coverVersion:written.version,expectedCoverVersion:Number(book.cover_version)||0,expectedUpdatedAt:book.updated_at});
+    return {book:updated,cover:{status:'saved',page:1,provider:'google_drive_thumbnail'}};
+  }catch(error){
+    if(written&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,written).catch(()=>{});
+    return {book,cover:{status:Number(error?.status)>=500?'uncertain':'pending_browser_render',reason:String(error?.code||'COVER_ATTEMPT_FAILED')}};
+  }
+}
 async function handleEncephalonContribution(request,env){
   const auth=await authorizeEncephalon(request,env);if(auth.error)return auth.error;
   if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
@@ -1789,7 +1805,8 @@ async function handleEncephalonContribution(request,env){
     await writeLibrarySource(env,{bookId,sourceInput:body?.source,actorUserId:auth.user.id,sourceRevision});
     if(cover){cover=await writeLibraryCover(env,bookId,cover);coverWritten=true;}
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'create',metadata,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
-    return json({ok:true,book},201,{'Cache-Control':'private, no-store'});
+    const outcome=cover?{book,cover:{status:'saved',provider:'manual'}}:await attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin});
+    return json({ok:true,...outcome},201,{'Cache-Control':'private, no-store'});
   }catch(error){if(bookId){await cleanupUncommittedEncephalonSource(env,bookId,sourceRevision);if(coverWritten&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,cover).catch(()=>{});}return directAdminLibraryErrorResponse(error);}
 }
 function directAdminLibraryErrorResponse(error){
@@ -1858,6 +1875,7 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
     if(cover){stage="cover";cover=await writeLibraryCover(env,bookId,cover);coverAttempted=true;}
     stage="database";
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:true,action:'create',metadata:draft,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
+    const outcome=cover?{book,cover:{status:'saved',provider:'manual'}}:await attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId:auth.user.id,isAdmin:true});
     if(uploadBookId){
       try{await releaseReadyR2LibraryUploadSession(env,{bookId,actorUserId:auth.user.id});}
       catch{console.error(JSON.stringify({event:"learning_library_upload_session_release_failed",book_id:bookId}));}
@@ -1865,7 +1883,8 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
     return json({
       ok:true,
       work_package:LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE,
-      book,
+      book:outcome.book,
+      cover:outcome.cover,
       source:{configured:true,provider,total_bytes:source.total_bytes||0}
     },201,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
@@ -2015,7 +2034,7 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
     if(action==="delete")cleanupKey=await queueLibraryBookCleanup(env,bookId);
     if(cover)needsCover=false;else if(body.remove_cover)needsCover=true;
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at,sourceRevision:stagedRevision,coverNeedsGeneration:needsCover});
-    if(coverVersion!==null&&current.cover_version>0&&coverVersion!==current.cover_version)for(const extension of ['avif','webp'])await deleteLibraryCoverForRollback(env,bookId,{version:current.cover_version,extension}).catch(()=>{});
+    if(coverVersion!==null&&current.cover_version>0&&coverVersion!==current.cover_version)for(const extension of ['avif','webp','png','jpg'])await deleteLibraryCoverForRollback(env,bookId,{version:current.cover_version,extension}).catch(()=>{});
     if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
     return json({ok:true,book},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){

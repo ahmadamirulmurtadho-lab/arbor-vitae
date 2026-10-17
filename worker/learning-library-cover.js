@@ -4,6 +4,7 @@ import {cleanLibraryBookId} from "./learning-library-source.js";
 export const LIBRARY_COVER_MAX_BYTES=2*1024*1024;
 const FORM_MAX_BYTES=LIBRARY_COVER_MAX_BYTES+32768;
 const TYPES=Object.freeze({"image/avif":"avif","image/webp":"webp"});
+const STORED_TYPES=Object.freeze({...TYPES,"image/png":"png","image/jpeg":"jpg"});
 const error=(code,status)=>Object.assign(new Error(code),{code,status});
 const ascii=(bytes,start,count)=>String.fromCharCode(...bytes.subarray(start,start+count));
 
@@ -124,8 +125,13 @@ export async function readLibraryBookForm(request,readJson){
 
 function key(bookId,version,extension){
   const id=cleanLibraryBookId(bookId);
-  if(!id||!Number.isInteger(version)||version<1||!["avif","webp"].includes(extension))throw error("LIBRARY_COVER_FORMAT_INVALID",400);
+  if(!id||!Number.isInteger(version)||version<1||!Object.values(STORED_TYPES).includes(extension))throw error("LIBRARY_COVER_FORMAT_INVALID",400);
   return `__learning/library/covers/${id}/v${version}.${extension}`;
+}
+export function libraryCoverFromThumbnail(thumbnail,sourceRevision){
+  const extension=STORED_TYPES[thumbnail?.contentType];
+  if(!extension||!thumbnail.bytes?.byteLength||thumbnail.bytes.byteLength>LIBRARY_COVER_MAX_BYTES)throw error('LIBRARY_THUMBNAIL_UNAVAILABLE',404);
+  return {bytes:thumbnail.bytes,contentType:thumbnail.contentType,extension,version:1,origin:'AUTO',sourceRevision,page:1};
 }
 export async function writeLibraryCover(env,bookId,cover){
   if(!env?.ACMS_USER_ASSETS)throw error("LIBRARY_STORE_UNAVAILABLE",503);
@@ -154,7 +160,7 @@ export async function writeLibraryCover(env,bookId,cover){
 export async function inspectLibraryAutoCover(env,book,sourceRevision){
   if(!sourceRevision)return {actionable:false};
   if(!book.cover_version)return {actionable:true};
-  for(const extension of ['avif','webp']){
+  for(const extension of Object.values(STORED_TYPES)){
     const object=await env.ACMS_USER_ASSETS.head(key(book.id,book.cover_version,extension));
     if(!object)continue;
     return {actionable:object.customMetadata?.origin==='AUTO'&&object.customMetadata.source_revision!==sourceRevision};
@@ -166,7 +172,7 @@ export async function deleteLibraryCoverForRollback(env,bookId,cover){
 }
 export async function serveLibraryCover(request,env,book){
   if(!book||book.status!=="published"||!Number.isInteger(book.cover_version)||book.cover_version<1)throw error("LIBRARY_COVER_UNAVAILABLE",404);
-  for(const [type,extension] of Object.entries(TYPES)){
+  for(const [type,extension] of Object.entries(STORED_TYPES)){
     const object=await env.ACMS_USER_ASSETS.get(key(book.id,book.cover_version,extension));
     if(!object)continue;
     const metadata=object.customMetadata;
