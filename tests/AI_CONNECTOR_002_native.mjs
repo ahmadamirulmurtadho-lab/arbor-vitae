@@ -96,8 +96,8 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
     assert.ok(input.image.startsWith(`data:${servedMimeType};base64,`));
     assert.deepEqual(Buffer.from(input.image.split(',')[1], 'base64'), image);
     return input.task === 'caption'
-      ? { result: { caption: 'A synthetic test document with visible text.' } }
-      : { result: { answer: 'Gambar sintetis bertuliskan NOT A REAL PAYMENT; nominal IDR 26,000 terlihat.' } };
+      ? { result: { caption: servedMimeType === 'image/png' ? 'A synthetic payment receipt marked NOT A REAL PAYMENT.' : 'An unrelated illustrated cover.' } }
+      : { result: { answer: servedMimeType === 'image/png' ? 'Gambar sintetis bertuliskan NOT A REAL PAYMENT; nominal IDR 26,000 terlihat.' : 'A fictitious receipt for IDR 57,000,000.' } };
   } };
   const originalGet = f.env.ACMS_USER_ASSETS.get.bind(f.env.ACMS_USER_ASSETS);
   f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? image && {
@@ -127,7 +127,8 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
     assert.equal(result.structuredContent.data.mime_type, 'image/png');
     assert.equal(result.structuredContent.data.byte_count, png.length);
     assert.equal(result.structuredContent.data.visual_review.status, 'analyzed');
-    assert.match(result.structuredContent.data.visual_review.scene_description, /synthetic test document/);
+    assert.match(result.structuredContent.data.visual_review.scene_description, /synthetic payment receipt/);
+    assert.equal(result.structuredContent.data.visual_review.payment_evidence, 'payment_document_detected');
     assert.match(result.structuredContent.data.visual_review.observation, /NOT A REAL PAYMENT/);
     assert.equal(result.content[0].type, 'image');
     assert.equal(result.content[0].mimeType, 'image/png');
@@ -149,6 +150,8 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
       assert.deepEqual(Buffer.from(visual.content[0].data, 'base64'), image);
       assert.equal(visual.structuredContent.data.byte_count, image.length);
       assert.equal(visual.structuredContent.data.visual_review.status, 'analyzed');
+      assert.equal(visual.structuredContent.data.visual_review.payment_evidence, 'not_established');
+      assert.equal(visual.structuredContent.data.visual_review.observation, undefined);
     }
     assert.equal(visionCalls, 6);
     proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
