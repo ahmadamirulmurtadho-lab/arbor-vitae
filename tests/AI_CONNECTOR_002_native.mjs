@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import worker from '../worker/index.js';
 import { paymentProofImage } from '../worker/connector/index.js';
+import { store } from '../worker/connector/store.js';
 import { fixture, grant, jwt, ADMIN, USER_A, USER_B } from './AI_CONNECTOR_001_helpers.mjs';
 
 function adminJwt() {
@@ -76,7 +77,7 @@ test('Native admin handlers preserve unlock, account ceilings, payment transitio
   } finally { globalThis.fetch = original; }
 });
 
-test('Payment proof tool delivers only the authorized submission image without changing payment state', async () => {
+test('Payment proof stays read-only and explicit delegated approval can use the amount read from it', async () => {
   const f = fixture();
   f.env.ACMS_SUPABASE_URL = 'https://auth-fixture.supabase.co'; f.env.ACMS_SUPABASE_PUBLISHABLE_KEY = 'fixture-public-key';
   const submissionId = '40000000-0000-4000-8000-000000000004';
@@ -100,7 +101,7 @@ test('Payment proof tool delivers only the authorized submission image without c
   };
   try {
     const handler = request => worker.fetch(request, f.env, {});
-    const admin = await grant(handler, ADMIN, 'admin:read');
+    const admin = await grant(handler, ADMIN, 'admin:read system:write');
     const ordinary = await grant(handler, USER_B, 'admin:read');
     const invoke = async (token, args) => {
       const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'arbor_admin_get_payment_proof', arguments: args } }) }));
@@ -163,5 +164,30 @@ test('Payment proof tool delivers only the authorized submission image without c
     const outside = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(outside.isError, true);
     assert.equal(outside.content.some(item => item.type === 'image'), false);
+    const connection = (await store(f.env, '/connections', { user_id: ADMIN })).connections[0];
+    const saved = await f.db.get('connection:' + connection.id);
+    await f.db.put('connection:' + connection.id, { ...saved, delegation: { persistent: true, admin: true } });
+    const approve = async requestId => {
+      const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + admin.tokens.access_token, Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'arbor_admin_subscription_action', arguments: { user_id: USER_B, submission_id: submissionId, action: 'APPROVE', confirmed_payment_amount_idr: 26000, request_id: requestId } } }) }));
+      assert.equal(response.status, 200);
+      const body = await response.json();
+      return body.result || body;
+    };
+    f.records.set(submissionKey, JSON.stringify({ ...submission, proof_key: null }));
+    const noProof = await approve('visual_approval_no_proof_01');
+    assert.ok(noProof.structuredContent, JSON.stringify(noProof));
+    assert.equal(noProof.structuredContent.data.state, 'failed');
+    assert.equal(noProof.structuredContent.data.result.code, 'payment_proof_missing');
+    f.records.set(submissionKey, JSON.stringify(submission));
+    image = png;
+    const approved = await approve('visual_approval_with_proof_01');
+    assert.equal(approved.structuredContent.data.state, 'complete', JSON.stringify(approved));
+    assert.equal(approved.structuredContent.data.result.submission.confirmed_payment_amount_idr, 26000);
+    assert.equal(JSON.parse(f.records.get(submissionKey)).status, 'APPROVED');
+    const audits = [...f.records.entries()].filter(([key]) => key.includes('subscription-action'));
+    assert.equal(audits.length, 1);
+    assert.equal(JSON.parse(audits[0][1]).evidence_basis, 'VISUAL_PROOF');
+    assert.deepEqual(await approve('visual_approval_with_proof_01'), approved);
+    assert.equal([...f.records.keys()].filter(key => key.includes('subscription-action')).length, 1);
   } finally { globalThis.fetch = originalFetch; }
 });

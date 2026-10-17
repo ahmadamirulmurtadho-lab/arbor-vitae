@@ -2739,6 +2739,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   if(!actionAllowed)return fail("INVALID_SUBSCRIPTION_TRANSITION",`Aksi ${action} tidak valid untuk status bukti ${submissionStatus} dan akses ${accessStatus}.`,409);
 
   const confirmedAmount=normalizeConfirmedPaymentIdr(body?.confirmed_payment_amount_idr??body?.confirmed_amount_rupiah??submission.confirmed_payment_amount_idr);
+  const evidenceBasis=action==="APPROVE"&&body?.evidence_basis==="VISUAL_PROOF"?"VISUAL_PROOF":null;
   if(action==="APPROVE"&&!confirmedAmount)return fail("CONFIRMED_PAYMENT_AMOUNT_REQUIRED","Nominal aktual pembayaran terkonfirmasi wajib diisi sebelum persetujuan.",400);
   let rewardPreflight=null;
   if((action==="APPROVE"||action==="REWARD")&&referralBefore?.has_referral&&!referralBefore?.reward_recorded){
@@ -2772,7 +2773,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   }
 
   const auditAfter={access:afterAccess?publicAccessState(afterAccess):null,submission:subscriptionAuditSubmission(afterSubmission),referral_reward:referralReward?.event?{status:String(referralReward.event.status||"EARNED"),reward_amount_idr:Number(referralReward.event.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event.payment_amount_idr||0),reward_percent:Number(referralReward.event.reward_percent||0)}:null};
-  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
+  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,evidence_basis:evidenceBasis,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
   return json({ok:true,version:"REFERRAL-001C+SUBSCRIPTION-001C",action,access:afterAccess?publicAccessState(afterAccess):null,submission:publicPaymentSubmission(afterSubmission),referral_reward:referralReward?{awarded:Boolean(referralReward.awarded),idempotent:Boolean(referralReward.idempotent),status:referralReward.awarded?"EARNED":String(referralReward.reason||"NOT_AWARDED"),reward_amount_idr:Number(referralReward.event?.reward_amount_idr||0),reward_rupiah:Number(referralReward.event?.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event?.payment_amount_idr||0),reward_percent:Number(referralReward.event?.reward_percent||0)}:null,referral_reward_error:referralRewardError,audit_logged:true});
 }
 
