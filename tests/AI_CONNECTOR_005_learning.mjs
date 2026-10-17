@@ -6,13 +6,18 @@ import { cleanThalamusResource } from '../worker/thalamus.js';
 import { fixture, grant, ADMIN, USER_A } from './AI_CONNECTOR_001_helpers.mjs';
 const bookId = '40000000-0000-4000-8000-000000000004';
 function setup() {
-  const f = fixture(), writes = [];
+  const f = fixture(), writes = [], behavior = { nextWriteStatus: 200 };
   const catalog = { revision: 'revision-1', categories: [{ id: 'medical-education', name: 'Medical Education' }], resources: [{ id: 'retained', url: 'https://example.org/old' }] };
   const book = { id: bookId, title: 'Cardiology', updated_at: 'revision-1', publisher: 'Retained', labels: ['Medicine'] };
   const handler = request => handleConnector(request, f.env, { authenticate: f.authenticate, dispatch: async request => {
     const path = new URL(request.url).pathname;
     if (request.method !== 'GET') {
       const body = await request.json(); writes.push({ path, method: request.method, body, context: delegatedRequestContext(request) });
+      if (behavior.nextWriteStatus !== 200) {
+        const status = behavior.nextWriteStatus;
+        behavior.nextWriteStatus = 200;
+        return Response.json({ ok: false, error: { code: 'LIBRARY_SOURCE_UPSTREAM_FAILED' } }, { status });
+      }
       if (path.endsWith('/thalamus/catalog')) Object.assign(catalog, body.catalog, { revision: 'revision-2' });
       else Object.assign(book, body, { id: bookId });
       return Response.json({ ok: true, book, catalog });
@@ -23,7 +28,7 @@ function setup() {
     const response = await handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: name === 'tools/list' ? name : 'tools/call', params: { name, arguments: args } }) }));
     return response.json();
   };
-  return { ...f, mcp, handler, writes, book, catalog };
+  return { ...f, mcp, handler, writes, book, catalog, behavior };
 }
 test('Student can add a Drive book directly under native ownership; scopes do not grant curator roles', async () => {
   const f = setup(), g = await grant(f.handler, USER_A, 'learning:read learning:write learning:admin');
@@ -47,6 +52,19 @@ test('Curator edits execute without native unlock, preserve metadata, and reject
   f.book.updated_at = 'revision-2';
   const stale = await f.mcp(g, 'arbor_admin_update_library_book', { ...args, request_id: 'learning_stale_edit_02' });
   assert.equal(stale.result.structuredContent.data.state, 'failed'); assert.equal(f.writes.length, 1);
+});
+test('An uncertain curator upload can be checked and a later upload is not blocked by its finished lock', async () => {
+  const f = setup(), g = await grant(f.handler, ADMIN, 'learning:admin');
+  const source = 'https://drive.google.com/file/d/fixture-book/view';
+  const first = { source, metadata: { title: 'First book' }, request_id: 'learning_uncertain_book_01' };
+  f.behavior.nextWriteStatus = 502;
+  const uncertain = await f.mcp(g, 'arbor_admin_add_library_book', first);
+  assert.equal(uncertain.result.structuredContent.data.state, 'uncertain');
+  assert.deepEqual(await f.mcp(g, 'arbor_admin_add_library_book', first), uncertain);
+  assert.equal(f.writes.length, 1);
+  const second = await f.mcp(g, 'arbor_admin_add_library_book', { ...first, metadata: { title: 'Second book' }, request_id: 'learning_next_book_02' });
+  assert.equal(second.result.structuredContent.data.state, 'complete');
+  assert.equal(f.writes.length, 2);
 });
 test('Thalamus link automation persists a pending-verification publication and preserves other resources', async () => {
   const f = setup(), g = await grant(f.handler, ADMIN, 'learning:admin');

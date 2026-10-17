@@ -81,7 +81,7 @@ export async function executeDelegatedAdmin(tool, args, session, env, dispatch) 
   } catch (error) { state = !dispatched || error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : dispatched ? 'outcome_uncertain_do_not_retry' : 'invalid_request_or_source_unavailable' }; }
   const data = { ok: true, state, operation_id: digest, result };
   const envelope = { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }], ...(state !== 'complete' ? { isError: true } : {}) };
-  await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result: envelope, hold_lock: state === 'uncertain' });
+  await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result: envelope });
   await store(env, '/audit', { action: 'delegated_admin', user_id: session.user.id, connection: session.connection, request_id: args.request_id, tool: tool.name, target: tool.target(args), outcome: state });
   return envelope;
 }
