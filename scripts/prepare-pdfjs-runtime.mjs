@@ -1,47 +1,49 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import {createHash} from "node:crypto";
+import {VERSION,BASE,TARGET,FILES,sha256,verifyRuntime} from "./pdfjs-runtime-config.mjs";
 
-const VERSION="5.6.205";
-const BASE="https://cdn.jsdelivr.net/npm/pdfjs-dist@"+VERSION;
-const TARGET=path.resolve("public/assets/vendor/pdfjs");
-const files=[
-  ["build/pdf.min.mjs","pdf.min.mjs",100000],
-  ["build/pdf.worker.min.mjs","pdf.worker.min.mjs",500000],
-  ["LICENSE","LICENSE",1000],
-  ["wasm/openjpeg_nowasm_fallback.js","wasm/openjpeg_nowasm_fallback.js",400000,"B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ="],
-  ["wasm/LICENSE_OPENJPEG","wasm/LICENSE_OPENJPEG",2000],
-  ["wasm/LICENSE_PDFJS_OPENJPEG","wasm/LICENSE_PDFJS_OPENJPEG",1000]
-];
-
-async function fetchWithRetry(url,attempts=4){
-  let lastError=null;
-  for(let i=1;i<=attempts;i++){
+async function fetchWithRetry(url){
+  let lastError;
+  for(let attempt=1;attempt<=3;attempt++){
     try{
-      const response=await fetch(url,{redirect:"follow",headers:{"User-Agent":"Arbor-Vitae-Build/026"}});
-      if(!response.ok)throw new Error("HTTP "+response.status+" "+response.statusText);
+      const response=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error("PDFJS_DOWNLOAD_HTTP_"+response.status);
       return new Uint8Array(await response.arrayBuffer());
     }catch(error){
       lastError=error;
-      if(i<attempts)await new Promise(resolve=>setTimeout(resolve,i*1500));
+      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*1000));
     }
   }
-  throw lastError||new Error("FETCH_FAILED");
+  throw lastError;
 }
 
-await fs.mkdir(TARGET,{recursive:true});
-for(const [remote,local,minBytes,sha256] of files){
-  const bytes=await fetchWithRetry(BASE+"/"+remote);
-  if(bytes.byteLength<minBytes)throw new Error(local+" terlalu kecil ("+bytes.byteLength+" bytes)");
-  if(sha256&&createHash("sha256").update(bytes).digest("base64")!==sha256)throw new Error(local+" checksum mismatch");
-  await fs.mkdir(path.dirname(path.join(TARGET,local)),{recursive:true});
-  await fs.writeFile(path.join(TARGET,local),bytes);
-  console.log("Prepared",local,bytes.byteLength,"bytes");
+try{
+  await verifyRuntime();
+  console.log("Verified cached PDF.js runtime:",VERSION);
+}catch{
+  await fs.mkdir(TARGET,{recursive:true});
+  const staging=await fs.mkdtemp(path.join(TARGET,".prepare-"));
+  try{
+    for(const [remote,local,hash] of FILES){
+      let bytes;
+      try{
+        bytes=await fs.readFile(path.join(TARGET,local));
+        if(sha256(bytes)!==hash)bytes=null;
+      }catch{}
+      bytes=bytes||await fetchWithRetry(BASE+"/"+remote);
+      if(sha256(bytes)!==hash)throw Error("PDFJS_DOWNLOAD_INTEGRITY: "+local);
+      await fs.mkdir(path.dirname(path.join(staging,local)),{recursive:true});
+      await fs.writeFile(path.join(staging,local),bytes);
+    }
+    await verifyRuntime(staging,{manifest:false});
+    const manifest={package:"pdfjs-dist",version:VERSION,source:BASE,files:Object.fromEntries(FILES.map(([,local,hash])=>[local,hash]))};
+    for(const [,local] of FILES){
+      await fs.mkdir(path.dirname(path.join(TARGET,local)),{recursive:true});
+      await fs.rename(path.join(staging,local),path.join(TARGET,local));
+    }
+    await fs.writeFile(path.join(staging,"version.json"),JSON.stringify(manifest,null,2)+"\n");
+    await fs.rename(path.join(staging,"version.json"),path.join(TARGET,"version.json"));
+    await verifyRuntime();
+    console.log("Prepared and verified PDF.js runtime:",VERSION);
+  }finally{await fs.rm(staging,{recursive:true,force:true});}
 }
-await fs.writeFile(path.join(TARGET,"version.json"),JSON.stringify({
-  package:"pdfjs-dist",
-  version:VERSION,
-  source:BASE,
-  generated_at:new Date().toISOString()
-},null,2)+"\n");
-console.log("PDF.js same-origin runtime prepared:",VERSION);
