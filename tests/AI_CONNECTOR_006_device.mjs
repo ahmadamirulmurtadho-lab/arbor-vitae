@@ -63,6 +63,11 @@ test('Direct Finance routes daily expense to app-defined Budget, asks real choic
     const tools = (await f.mcp(g, 'tools/list')).result.tools;
     assert.ok(!tools.some(tool => tool.name === 'arbor_pair_finance_device'));
     assert.ok(!tools.some(tool => /set.*default|set.*main/.test(tool.name)));
+    const stalePairResponse = await f.handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'arbor_pair_finance_device', arguments: { allow_write: true, request_id: 'stale_pairing_client_0001' } } }) }));
+    const stalePair = await stalePairResponse.json();
+    assert.equal(stalePair.result.isError, true);
+    assert.match(stalePair.result.content[0].text, /CLIENT_TOOL_DEFINITIONS_STALE/);
+    assert.equal(stalePair.result.structuredContent, undefined);
   } finally { await f.mf.dispose(); }
 });
 test('Read pagination covers every record and remains owner-scoped; write scope and native access are enforced', async () => {

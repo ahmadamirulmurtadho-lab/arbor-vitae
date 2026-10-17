@@ -25,6 +25,7 @@ test('Official MCP SDK initializes, lists tools, validates structured output, ca
     assert.equal(client.getServerVersion().name, 'arbor-vitae-ai-connector');
     const listed = await client.listTools();
     assert.ok(listed.tools.some(tool => tool.name === 'arbor_finance_create_transaction'));
+    for (const name of ['arbor_read_library_pages', 'arbor_get_library_outline', 'arbor_scan_library_pages', 'arbor_list_thalamus']) assert.ok(listed.tools.some(tool => tool.name === name), name);
     for (const tool of listed.tools) assert.equal(tool.inputSchema.type, 'object');
     const result = await client.callTool({ name: 'arbor_get_runtime', arguments: {} });
     assert.equal(result.structuredContent.data.build_id, 'fixture-build');

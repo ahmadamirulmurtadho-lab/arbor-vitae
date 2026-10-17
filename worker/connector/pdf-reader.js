@@ -9,7 +9,7 @@ async function pdfRuntime() {
   if (!Uint8Array.prototype.toHex) Object.defineProperty(Uint8Array.prototype, 'toHex', { value() { return Array.from(this, n => n.toString(16).padStart(2, '0')).join(''); }, configurable: true, writable: true });
   return runtime ||= Promise.all([import('pdfjs-dist/build/pdf.mjs'), import('pdfjs-dist/build/pdf.worker.mjs')]).then(([pdf, worker]) => { globalThis.pdfjsWorker = worker; return pdf; });
 }
-export async function readPdf({ totalBytes, range, startPage = 1, pageCount = 1, offset = 0, query = null, maxBytes = 16 * 1024 * 1024, maxChars = 40000, includeImages = false }) {
+export async function readPdf({ totalBytes, range, startPage = 1, pageCount = 1, offset = 0, query = null, maxBytes = 16 * 1024 * 1024, maxChars = 40000, includeImages = false, outlineOnly = false, outlineOffset = 0, outlineLimit = 100, scanOnly = false }) {
   if (!Number.isSafeInteger(totalBytes) || totalBytes < 5 || totalBytes > 1024 ** 3) throw problem('PDF_SIZE_UNSUPPORTED', 422);
   const pdf = await pdfRuntime();
   let transferred = 0, loading, rangeFailure;
@@ -28,6 +28,21 @@ export async function readPdf({ totalBytes, range, startPage = 1, pageCount = 1,
   const timeout = setTimeout(() => { rangeFailure = problem('PDF_EXTRACTION_TIMEOUT', 504); void loading.destroy(); }, 18000);
   try {
     const doc = await loading.promise;
+    if (outlineOnly) {
+      const roots = await doc.getOutline() || [], stack = roots.slice().reverse().map(item => ({ item, depth: 0, parent_title: null })), outline = [];
+      let position = 0, hasMore = false;
+      while (stack.length && outline.length <= outlineLimit) {
+        const current = stack.pop(), { item } = current;
+        const children = Array.isArray(item.items) ? item.items : [];
+        for (let index = children.length - 1; index >= 0; index--) stack.push({ item: children[index], depth: current.depth + 1, parent_title: String(item.title || '').slice(0, 500) });
+        if (position++ < outlineOffset) continue;
+        if (outline.length === outlineLimit) { hasMore = true; break; }
+        let page = null;
+        try { const destination = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest; if (Array.isArray(destination) && destination[0] !== undefined) page = typeof destination[0] === 'number' ? destination[0] + 1 : await doc.getPageIndex(destination[0]) + 1; } catch {}
+        outline.push({ title: String(item.title || '').slice(0, 500), parent_title: current.parent_title, depth: current.depth, pdf_page: page, destination_available: Boolean(item.dest) });
+      }
+      return { page_count: doc.numPages, outline, outline_offset: outlineOffset, next_outline_offset: hasMore ? outlineOffset + outline.length : null, outline_available: roots.length > 0, bytes_fetched: transferred };
+    }
     if (startPage > doc.numPages) throw problem('PDF_PAGE_OUT_OF_RANGE', 400);
     const labels = await doc.getPageLabels(), pages = [], last = Math.min(doc.numPages, startPage + pageCount - 1);
     let usedChars = 0;
@@ -65,8 +80,8 @@ export async function readPdf({ totalBytes, range, startPage = 1, pageCount = 1,
       if (usedChars >= maxChars) break;
     }
     const outline = [];
-    for (const item of (await doc.getOutline() || []).slice(0, 50)) { let page = null; try { const destination = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest; if (Array.isArray(destination) && destination[0] !== undefined) page = typeof destination[0] === 'number' ? destination[0] + 1 : await doc.getPageIndex(destination[0]) + 1; } catch {} outline.push({ title: String(item.title || '').slice(0, 500), pdf_page: page, destination_available: Boolean(item.dest), nested_entries_omitted: item.items?.length || 0 }); }
-    return { page_count: doc.numPages, pages, outline, examined_pages: pages.length, next_page: pages.at(-1).pdf_page < doc.numPages ? pages.at(-1).pdf_page + 1 : null, entire_document_read: pages.length === doc.numPages && pages.every(page => page.complete_page), bytes_fetched: transferred, visual_rendering: 'not_available_in_worker', ocr: 'not_run' };
+    if (!scanOnly) for (const item of (await doc.getOutline() || []).slice(0, 50)) { let page = null; try { const destination = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest; if (Array.isArray(destination) && destination[0] !== undefined) page = typeof destination[0] === 'number' ? destination[0] + 1 : await doc.getPageIndex(destination[0]) + 1; } catch {} outline.push({ title: String(item.title || '').slice(0, 500), pdf_page: page, destination_available: Boolean(item.dest), nested_entries_omitted: item.items?.length || 0 }); }
+    return { page_count: doc.numPages, pages, outline, examined_pages: pages.length, next_page: pages.at(-1).pdf_page < doc.numPages ? pages.at(-1).pdf_page + 1 : null, entire_document_read: pages.length === doc.numPages && pages.every(page => page.complete_page), scan_scope: query ? { first_pdf_page: pages[0].pdf_page, last_pdf_page: pages.at(-1).pdf_page, complete_document_scan: startPage === 1 && pages.at(-1).pdf_page === doc.numPages, ocr_required_pages: pages.filter(page => page.extraction === 'ocr_required').map(page => page.pdf_page) } : null, bytes_fetched: transferred, visual_rendering: 'not_available_in_worker', ocr: 'not_run' };
   } catch (error) {
     if (rangeFailure) throw rangeFailure;
     if (error.status) throw error;
