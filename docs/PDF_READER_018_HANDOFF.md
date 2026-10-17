@@ -18,6 +18,10 @@ Pengguna sudah memberikan izin investigasi, perubahan, tes, commit, PR, merge da
 **Pekerjaan belum selesai dan perubahan branch ini BELUM dideploy.**
 Jangan menyimpulkan deployment berhasil dari hasil dry-run. Tidak ada CI terbaru yang telah dipastikan lulus.
 
+Seluruh 20 file perubahan disimpan pada commit 08107c9975adcce089f5961b5e09d1197c261542 dan draft PR https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/pull/100. Catatan ini kemudian diperbarui dalam commit dokumentasi lanjutan.
+
+Setelah PR dibuat, workflow Encephalon PDF Reader benar-benar terpicu dan berakhir failure: https://github.com/ahmadamirulmurtadho-lab/arbor-vitae/actions/runs/39006537257 (job pdf-reader 117320048841). Respons GitHub tidak menyediakan steps/logs pada job tersebut. Penyebab platform atau kode belum dapat dipastikan; jangan menyebut CI lulus atau mengasumsikan alasan billing. Workflow benchmark dan connector lain pada commit yang sama juga failure.
+
 ### Akar masalah terbukti
 
 Sebelum perbaikan, request produksi ke kedua URL berikut mengembalikan HTTP 404, body 0 byte, tanpa MIME JavaScript:
