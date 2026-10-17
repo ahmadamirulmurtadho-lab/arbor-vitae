@@ -92,10 +92,12 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
   f.env.AI = { run: async (model, input) => {
     visionCalls++;
     assert.equal(model, '@cf/moondream/moondream3.1-9B-A2B');
-    assert.equal(input.task, 'query');
+    assert.ok(['caption', 'query'].includes(input.task));
     assert.ok(input.image.startsWith(`data:${servedMimeType};base64,`));
     assert.deepEqual(Buffer.from(input.image.split(',')[1], 'base64'), image);
-    return { result: { answer: 'Gambar sintetis bertuliskan NOT A REAL PAYMENT; nominal IDR 26,000 terlihat.' } };
+    return input.task === 'caption'
+      ? { result: { caption: 'A synthetic test document with visible text.' } }
+      : { result: { answer: 'Gambar sintetis bertuliskan NOT A REAL PAYMENT; nominal IDR 26,000 terlihat.' } };
   } };
   const originalGet = f.env.ACMS_USER_ASSETS.get.bind(f.env.ACMS_USER_ASSETS);
   f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? image && {
@@ -125,6 +127,7 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
     assert.equal(result.structuredContent.data.mime_type, 'image/png');
     assert.equal(result.structuredContent.data.byte_count, png.length);
     assert.equal(result.structuredContent.data.visual_review.status, 'analyzed');
+    assert.match(result.structuredContent.data.visual_review.scene_description, /synthetic test document/);
     assert.match(result.structuredContent.data.visual_review.observation, /NOT A REAL PAYMENT/);
     assert.equal(result.content[0].type, 'image');
     assert.equal(result.content[0].mimeType, 'image/png');
@@ -147,7 +150,7 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
       assert.equal(visual.structuredContent.data.byte_count, image.length);
       assert.equal(visual.structuredContent.data.visual_review.status, 'analyzed');
     }
-    assert.equal(visionCalls, 3);
+    assert.equal(visionCalls, 6);
     proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
     servedMimeType = 'image/png';
     f.records.set(submissionKey, JSON.stringify(submission));
