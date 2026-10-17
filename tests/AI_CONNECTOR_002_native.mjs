@@ -88,6 +88,17 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
   const png = await readFile(new URL('./fixtures/payment-proof-synthetic.png', import.meta.url));
   let image = png;
   let servedMimeType = 'image/png';
+  let visionCalls = 0;
+  f.env.AI = { run: async (model, input) => {
+    visionCalls++;
+    assert.equal(model, '@cf/moondream/moondream3.1-9B-A2B');
+    assert.ok(['caption', 'query'].includes(input.task));
+    assert.ok(input.image.startsWith(`data:${servedMimeType};base64,`));
+    assert.deepEqual(Buffer.from(input.image.split(',')[1], 'base64'), image);
+    return input.task === 'caption'
+      ? { result: { caption: servedMimeType === 'image/png' ? 'A synthetic payment receipt marked NOT A REAL PAYMENT.' : 'An unrelated illustrated cover.' } }
+      : { result: { answer: servedMimeType === 'image/png' ? 'Gambar sintetis bertuliskan NOT A REAL PAYMENT; nominal IDR 26,000 terlihat.' : 'A fictitious receipt for IDR 57,000,000.' } };
+  } };
   const originalGet = f.env.ACMS_USER_ASSETS.get.bind(f.env.ACMS_USER_ASSETS);
   f.env.ACMS_USER_ASSETS.get = async key => key === proofKey ? image && {
     body: new ReadableStream({ start(controller) { controller.enqueue(image); controller.close(); } }),
@@ -115,6 +126,10 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
     const result = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(result.structuredContent.data.mime_type, 'image/png');
     assert.equal(result.structuredContent.data.byte_count, png.length);
+    assert.equal(result.structuredContent.data.visual_review.status, 'analyzed');
+    assert.match(result.structuredContent.data.visual_review.scene_description, /synthetic payment receipt/);
+    assert.equal(result.structuredContent.data.visual_review.payment_evidence, 'payment_document_detected');
+    assert.match(result.structuredContent.data.visual_review.observation, /NOT A REAL PAYMENT/);
     assert.equal(result.content[0].type, 'image');
     assert.equal(result.content[0].mimeType, 'image/png');
     assert.deepEqual(Buffer.from(result.content[0].data, 'base64'), png);
@@ -134,10 +149,20 @@ test('Payment proof stays read-only and explicit delegated approval can use the 
       assert.equal(visual.content[0].mimeType, mimeType);
       assert.deepEqual(Buffer.from(visual.content[0].data, 'base64'), image);
       assert.equal(visual.structuredContent.data.byte_count, image.length);
+      assert.equal(visual.structuredContent.data.visual_review.status, 'analyzed');
+      assert.equal(visual.structuredContent.data.visual_review.payment_evidence, 'not_established');
+      assert.equal(visual.structuredContent.data.visual_review.observation, undefined);
     }
+    assert.equal(visionCalls, 6);
     proofKey = `__payment/proof/${USER_B}/${submissionId}.png`;
     servedMimeType = 'image/png';
     f.records.set(submissionKey, JSON.stringify(submission));
+    image = png;
+    f.env.AI = undefined;
+    const fallback = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
+    assert.equal(fallback.structuredContent.data.visual_review.status, 'unavailable');
+    assert.equal(fallback.structuredContent.data.visual_review.reason, 'VISION_BINDING_UNAVAILABLE');
+    assert.equal(fallback.content[0].type, 'image');
     image = null;
     const missing = await invoke(admin.tokens.access_token, { user_id: USER_B, submission_id: submissionId });
     assert.equal(missing.isError, true);
