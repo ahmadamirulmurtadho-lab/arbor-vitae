@@ -7,6 +7,7 @@ import { adminRequest, prepareAdmin, executeDelegatedAdmin } from './admin.js';
 import { bindDelegatedRequest } from './delegation.js';
 import { serverFinanceTool } from './finance.js';
 import { deviceRequest, prepareDevice } from './device.js';
+import { describePaymentProof } from './payment-proof-vision.js';
 export { ArborConnectorStore } from './store.js';
 
 function rpc(id, result) { return json({ jsonrpc: '2.0', id, result }); }
@@ -66,7 +67,7 @@ async function execute(tool, args, session, request, env, dispatch) {
       const response = await dispatch(session.delegation?.persistent ? bindDelegatedRequest(forwarded, session, tool) : forwarded);
     if (tool.binaryImage && response.ok) {
       const image = await paymentProofImage(response);
-      const data = { ok: true, user_id: args.user_id, submission_id: args.submission_id, mime_type: image.mimeType, byte_count: image.byteCount };
+      const data = { ok: true, user_id: args.user_id, submission_id: args.submission_id, mime_type: image.mimeType, byte_count: image.byteCount, visual_review: await describePaymentProof(image, env.AI) };
       if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
       const structuredContent = { data, untrusted_content: true };
       result = { structuredContent, content: [{ type: 'image', data: image.data, mimeType: image.mimeType }, { type: 'text', text: JSON.stringify(structuredContent) }] };
