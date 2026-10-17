@@ -44,6 +44,11 @@ test('Direct Finance routes daily expense to app-defined Budget, asks real choic
     const record = saved.data.changes.find(row => row.table === 'acms_transactions').record;
     assert.equal(record.from_account_id, budget);
     assert.deepEqual(await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0001', { device_id: 'x'.repeat(43) }), saved);
+    const repeated = await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0002');
+    const repeatedRecord = repeated.data.changes.find(row => row.table === 'acms_transactions').record;
+    assert.notEqual(repeatedRecord.id, record.id);
+    assert.equal((await f.native('native/query', { table: 'acms_transactions' })).data.length, 2);
+    assert.equal((await f.mcp(g, 'arbor_finance_undo_transaction', { transaction_id: repeatedRecord.id }, 'undo_repeated_expense_0001')).data.state, 'complete');
     const dates = { from_date: '2026-10-01', to_date: '2026-10-31' };
     const dashboard = (await f.mcp(g, 'arbor_finance_read_dashboard', dates)).data;
     assert.equal(dashboard.expense, 35000); assert.equal(dashboard.treasury.find(row => row.id === budget).planning.remaining_budget, 465000);

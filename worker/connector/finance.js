@@ -18,14 +18,20 @@ async function access(request, env, dispatch) {
 export async function serverFinanceTool(tool, args, session, env, dispatch) {
   if (env.AV_FINANCE_SERVER_READ_ONLY === 'true' && tool.mutation) throw problem('FINANCE_SERVER_READ_ONLY', 503);
   await access(new Request(origin(env), { headers: { Authorization: 'Bearer ' + session.token } }), env, dispatch);
-  await ensureServerFinance(env, session.user.id, session.token);
   const requestId = args.request_id;
   const digest = await hash(canonical([tool.capability, args.input]));
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(session.user.id + ':' + requestId))).slice(0, 16);
   bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
   const hex = [...bytes].map(n => n.toString(16).padStart(2, '0')).join('');
   const recordId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  const data = await financeCall(env, session.user.id, 'tool', { capability: tool.capability, input: args.input, request_id: requestId, digest, record_id: recordId, connection: session.connection });
+  const operation = { capability: tool.capability, input: args.input, request_id: requestId, digest, record_id: recordId, connection: session.connection };
+  let data;
+  try { data = await financeCall(env, session.user.id, 'tool', operation); }
+  catch (error) {
+    if (error.status !== 409 || error.message !== 'MIGRATION_REQUIRED') throw error;
+    await ensureServerFinance(env, session.user.id, session.token);
+    data = await financeCall(env, session.user.id, 'tool', operation);
+  }
   if (!tool.outputValidator(data)) throw problem('INVALID_FINANCE_OUTPUT', 502);
   return { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }] };
 }
