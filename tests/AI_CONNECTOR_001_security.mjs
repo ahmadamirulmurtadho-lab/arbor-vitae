@@ -284,3 +284,17 @@ test('Distinct concurrent write operations are locked per user across connection
   await store(s.env, '/idempotency/finish', { connection: aSession.connection, id: 'first', result: { ok: true } });
   assert.equal((await store(s.env, '/idempotency/begin', two)).state, 'new');
 });
+
+test('A completed uncertain mutation retains its receipt without blocking later writes', async () => {
+  const s = setup(), a = await grant(s.handler), b = await grant(s.handler);
+  const aSession = await store(s.env, '/resolve', { token: a.tokens.access_token, resource: a.form.resource });
+  const bSession = await store(s.env, '/resolve', { token: b.tokens.access_token, resource: b.form.resource });
+  const first = { connection: aSession.connection, user_id: USER_A, tool: 'arbor_admin_add_library_book', id: 'uncertain-book', digest: 'first' };
+  const next = { connection: bSession.connection, user_id: USER_A, tool: first.tool, id: 'another-book', digest: 'next' };
+  const result = { state: 'uncertain', result: { code: 'outcome_uncertain_do_not_retry' } };
+  assert.equal((await store(s.env, '/idempotency/begin', first)).state, 'new');
+  await store(s.env, '/idempotency/finish', { connection: first.connection, id: first.id, result, hold_lock: true });
+  assert.deepEqual(await store(s.env, '/idempotency/begin', first), { state: 'complete', result });
+  assert.equal((await store(s.env, '/idempotency/begin', next)).state, 'new');
+  await assert.rejects(store(s.env, '/idempotency/begin', { ...first, id: 'third-book' }), /concurrent_mutation/);
+});

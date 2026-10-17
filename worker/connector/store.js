@@ -178,7 +178,12 @@ export class ArborConnectorStore {
       if (prior && prior.digest !== b.digest) throw problem('idempotency_conflict', 409);
       if (prior) return { state: prior.state, result: prior.encrypted_result ? await unseal(prior.encrypted_result, this.env, 'operation:' + b.connection + ':' + b.id) : prior.result };
       const lock = `mutation:${await hash(b.user_id + ':' + b.tool)}`;
-      if (await this.get(lock)) throw problem('concurrent_mutation_retry_same_request_id', 409);
+      const held = await this.get(lock);
+      if (held) {
+        const heldOperation = held.operation && await this.get(held.operation);
+        if (heldOperation?.state === 'complete' || !heldOperation) await this.db.delete(lock);
+        else throw problem('concurrent_mutation_retry_same_request_id', 409);
+      }
       await this.put(lock, { operation: key }, 86400000);
       await this.put(key, { digest: b.digest, state: 'pending', lock }, 86400000);
       return { state: 'new' };
