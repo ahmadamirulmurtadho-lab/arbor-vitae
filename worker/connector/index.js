@@ -78,8 +78,12 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
     }
     const token = bearer(request);
     if (!token) throw problem('invalid_token', 401);
-    const session = await store(env, '/resolve', { token, resource: base + '/mcp' });
-    const auth = await authenticate(new Request(base + '/api/version', { headers: { Authorization: `Bearer ${session.token}` } }), env);
+    let session = await store(env, '/resolve', { token, resource: base + '/mcp' });
+    let auth = await authenticate(new Request(base + '/api/version', { headers: { Authorization: `Bearer ${session.token}` } }), env);
+    if (auth.error && session.delegation?.persistent) {
+      session = await store(env, '/resolve', { token, resource: base + '/mcp', force_refresh: true });
+      auth = await authenticate(new Request(base + '/api/version', { headers: { Authorization: `Bearer ${session.token}` } }), env);
+    }
     if (auth.error || auth.user.id !== session.user.id) throw problem('invalid_token', 401);
     await store(env, '/rate', { key: 'user:' + await hash(session.user.id), limit: 120 });
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });

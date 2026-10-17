@@ -153,7 +153,7 @@ test('Initial plugin consent offers direct Finance once, honors declined Finance
   try {
     const page = await context.newPage(); await page.goto('https://grant.test/ai-connector.html?pending=' + 'p'.repeat(43));
     await page.locator('#consent:not([hidden])').waitFor();
-    assert.equal(await page.locator('#server-finance').isChecked(), true); assert.equal(await page.locator('#persistent').isChecked(), true);
+    assert.equal(await page.locator('#server-finance').isChecked(), true); assert.equal(await page.locator('#persistent').count(), 0);
     assert.equal(await page.locator('#finance-settings').count(), 0); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.locator('#server-finance').uncheck(); await page.locator('#approve').click(); await page.waitForURL('https://client.test/**');
     assert.equal(approved.server_finance, false); assert.deepEqual(approved.selected_scopes, ['arbor:read']);

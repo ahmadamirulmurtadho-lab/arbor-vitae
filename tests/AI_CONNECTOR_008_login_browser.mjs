@@ -100,7 +100,7 @@ test('Native Back logs out; connector login returns directly with the verified s
     assert.equal(await page.locator('#approve').isEnabled(), true);
     assert.match(await page.locator('#account').textContent(), /native-login-fixture/);
     assert.equal((await store(f.env, '/connections', { user_id: USER_A })).connections.length, 0);
-    await page.locator('#persistent').uncheck();
+    assert.equal(await page.locator('#persistent').count(),0);
     await page.locator('#approve').click();
     await page.waitForURL('https://client.test/callback**');
     const code = new URL(page.url()).searchParams.get('code');

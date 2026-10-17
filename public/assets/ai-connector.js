@@ -11,26 +11,49 @@
   let consentReady = false;
   let displayedSession;
   let learningTerms = null;
+  let refreshingSession;
   function decisionControls() {
     $('approve').parentElement.setAttribute('aria-busy', String(deciding));
     $('deny').disabled = deciding || !consentReady;
     try { session(); $('approve').disabled = deciding || !consentReady; }
     catch { $('approve').disabled = true; }
   }
-  function session() {
+  function storedSession() {
     let value;
     try {
       const raw = sessionStorage.getItem('acms_supabase_session_v2') || localStorage.getItem('acms_supabase_session_v2');
       value = raw && JSON.parse(raw);
     } catch {}
+    return value;
+  }
+  function session() {
+    const value=storedSession();
     if (typeof value?.access_token !== 'string' || !value.access_token || !Number.isFinite(value.expires_at) || value.expires_at * 1000 <= Date.now()) throw Error('Sesi login tidak tersedia atau berakhir. Tekan Buka Arbor Vitae untuk masuk pada tab ini. Setelah login, halaman izin akan terbuka otomatis; jangan menekan Kembali di browser.');
     return value;
   }
-  function syncConsentSession() {
+  async function freshSession(){
+    const current=storedSession();
+    if(current?.expires_at*1000>Date.now()+60000||!current?.refresh_token)return session();
+    if(refreshingSession)return refreshingSession;
+    refreshingSession=(async()=>{
+      const config=window.ACMS_CONFIG||{},key=config.supabasePublishableKey||config.supabaseAnonKey;
+      if(!config.supabaseUrl||!key)return session();
+      const response=await fetch(config.supabaseUrl.replace(/\/$/,'')+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:current.refresh_token}),signal:AbortSignal.timeout(10000)});
+      if(!response.ok)return session();
+      const data=await response.json();
+      if(data.user?.id!==current.user?.id||storedSession()?.user?.id!==current.user?.id||!data.access_token||!data.refresh_token)throw Error('Akun berubah saat sesi diperbarui. Buka Arbor Vitae untuk melanjutkan.');
+      const next={...current,...data,expires_at:Number(data.expires_at||Math.floor(Date.now()/1000)+data.expires_in)};
+      sessionStorage.setItem('acms_supabase_session_v2',JSON.stringify(next));
+      if(localStorage.getItem('acms_supabase_session_v2'))localStorage.setItem('acms_supabase_session_v2',JSON.stringify(next));
+      return session();
+    })().finally(()=>{refreshingSession=null;});
+    return refreshingSession;
+  }
+  async function syncConsentSession() {
     if (!pending || !consentReady || deciding) return;
     let identity = '', account = '', message;
     try {
-      const current = session();
+      const current = await freshSession();
       account = 'Akun: ' + (current.user?.email || current.user?.id || 'sesi aktif');
       identity = account + ':' + current.expires_at;
       message = 'Periksa akun dan izin sebelum mengizinkan koneksi.';
@@ -44,7 +67,7 @@
   }
   async function call(path, body, authenticated = true) {
     const headers = { 'Content-Type': 'application/json' };
-    if (authenticated) headers.Authorization = `Bearer ${session().access_token}`;
+    if (authenticated) headers.Authorization = `Bearer ${(await freshSession()).access_token}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
@@ -64,7 +87,7 @@
       }
       return data;
     } catch (error) {
-      if (controller.signal.aborted || error instanceof TypeError) throw Object.assign(Error('Server belum memberikan kepastian hasil. Mulai koneksi baru dari ChatGPT atau klien AI; jangan kirim ulang persetujuan ini.'), { uncertain: true });
+      if (controller.signal.aborted || error instanceof TypeError) throw Object.assign(Error('Hasil belum terkonfirmasi. Tekan Izinkan koneksi untuk melanjutkan permintaan yang sama saat jaringan pulih.'), { uncertain: true });
       throw error;
     } finally { clearTimeout(timer); }
   }
@@ -75,7 +98,12 @@
     status(approved ? 'Menghubungkan akun...' : 'Menolak permintaan...');
     try {
       const selectedScopes = [...$('scopes').querySelectorAll('input:checked')].map(input => input.value).filter(scope => !scope.startsWith('finance:') || $('server-finance').checked);
-      const data = await call('/oauth/approve', { id: pending, approved, ...(approved ? { persistent: $('persistent').checked, server_finance: !$('finance-choice').hidden && $('server-finance').checked, admin_delegation: !$('admin-choice').hidden && $('persistent').checked && $('admin-delegation').checked, selected_scopes: selectedScopes, ...(learningTerms && selectedScopes.some(scope => scope.startsWith('learning:')) ? { learning_terms: learningTerms } : {}) } : {}) }, approved);
+      const decision = { id: pending, approved, ...(approved ? { persistent: true, server_finance: !$('finance-choice').hidden && $('server-finance').checked, admin_delegation: !$('admin-choice').hidden && $('admin-delegation').checked, selected_scopes: selectedScopes, ...(learningTerms && selectedScopes.some(scope => scope.startsWith('learning:')) ? { learning_terms: learningTerms } : {}) } : {}) };
+      let data;
+      for(let attempt=0;attempt<2;attempt++){
+        try{data=await call('/oauth/approve',decision,approved);break;}
+        catch(error){if(!error.uncertain||attempt===1)throw error;status('Mencoba kembali menyimpan persetujuan yang sama...');}
+      }
       consentReady = false;
       const target = new URL(data.redirect);
       if (target.protocol !== 'https:' && !(target.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname))) throw Error('Alamat kembali ke klien AI tidak valid. Mulai koneksi baru dari klien AI.');
@@ -87,7 +115,7 @@
       try { location.assign(target.href); } catch {}
     }
     catch (error) {
-      if (error.uncertain || error.code === 'invalid_authorization_request') consentReady = false;
+      if (error.code === 'invalid_authorization_request') consentReady = false;
       status(error.message);
     }
     finally { deciding = false; decisionControls(); }
@@ -107,7 +135,7 @@
           try { await call('/oauth/disconnect', { id: connection.id }); await reload(); }
           catch (error) { status(error.message); button.disabled = false; }
         });
-        const mode = document.createElement('p'); mode.textContent = connection.delegation?.persistent ? 'Berlaku sampai dicabut. Finance server: ' + (connection.delegation.finance ? 'diizinkan' : 'tidak diizinkan') + '. Delegasi admin: ' + (connection.delegation.admin ? 'diizinkan' : 'tidak diizinkan') + '.' : 'Mengikuti sesi login asal.';
+        const mode = document.createElement('p'); mode.textContent = 'Berlaku sampai dicopot atau dicabut. Finance server: ' + (connection.scopes.some(scope=>scope.startsWith('finance:')) ? 'diizinkan' : 'tidak diizinkan') + '. Delegasi admin: ' + (connection.delegation?.admin ? 'diizinkan' : 'tidak diizinkan') + '.';
         const scopes = document.createElement('fieldset'), legend = document.createElement('legend'); legend.textContent = 'Kurangi cakupan koneksi'; scopes.append(legend);
         for (const scope of connection.scopes) { const choice = document.createElement('label'); choice.className = 'choice'; const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = scope; checkbox.checked = true; choice.append(checkbox, document.createTextNode(scope)); scopes.append(choice); }
         const reduce = document.createElement('button'); reduce.type = 'button'; reduce.className = 'secondary'; reduce.textContent = 'Simpan pengurangan izin';
@@ -120,7 +148,6 @@
     } catch (error) { status(error.message); }
     finally { $('reload').disabled = false; }
   }
-  $('persistent').addEventListener('change', () => { $('admin-delegation').disabled = !$('persistent').checked; if (!$('persistent').checked) $('admin-delegation').checked = false; });
   $('approve').addEventListener('click', () => decide(true));
   $('deny').addEventListener('click', () => decide(false));
   $('reload').addEventListener('click', reload);

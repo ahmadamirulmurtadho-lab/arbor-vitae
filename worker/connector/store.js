@@ -1,4 +1,4 @@
-import { hash, json, problem, random, seal, unseal } from './security.js';
+import { canonical, hash, json, problem, random, seal, unseal } from './security.js';
 import { adminStore } from './admin-store.js';
 import { deviceStore } from './device-store.js';
 import { createDelegatedAuth, currentDelegatedUser, refreshDelegatedAuth } from './delegation.js';
@@ -31,11 +31,21 @@ export class ArborConnectorStore {
   }
   async issue(connection) {
     const access = random(), refresh = random();
-    const ttl = Math.min(900000, connection.expires - Date.now());
-    if (ttl < 1000) throw problem('invalid_grant');
+    const ttl = 900000, refreshHash = await hash(refresh);
     await this.put(`access:${await hash(access)}`, { connection: connection.id, audience: connection.audience }, ttl);
-    await this.put(`refresh:${await hash(refresh)}`, { connection: connection.id, audience: connection.audience, used: false }, connection.expires - Date.now());
+    await this.db.put(`refresh:${refreshHash}`, { connection: connection.id, audience: connection.audience, used: false, expires: Number.MAX_SAFE_INTEGER });
+    await this.db.put(`connection:${connection.id}`, { ...connection, current_refresh_hash: refreshHash });
     return { access_token: access, refresh_token: refresh, token_type: 'Bearer', expires_in: Math.floor(ttl / 1000), scope: connection.scopes.join(' ') };
+  }
+  async connection(id) {
+    const c = id && await this.db.get('connection:' + id);
+    if (!c || c.revoked) return null;
+    const current = { ...c, expires: Number.MAX_SAFE_INTEGER, delegation: { ...(c.delegation || {}), persistent: true, renewal_policy: 'until_revoked', version: 2 } };
+    await this.db.put('connection:' + id, current);
+    await this.db.put(`owner:${await hash(c.user_id)}:${id}`, { id, expires: Number.MAX_SAFE_INTEGER });
+    const client = await this.db.get('client:' + c.client_id);
+    if (client) await this.db.put('client:' + c.client_id, { ...client, expires: Number.MAX_SAFE_INTEGER });
+    return current;
   }
   async run(path, b) {
     if (path.startsWith('/finance/')) { this.finance ||= new FinanceStore(this.db); return this.finance.run(path, b); }
@@ -50,11 +60,11 @@ export class ArborConnectorStore {
     }
     if (path === '/client/create') {
       const id = random();
-      await this.put(`client:${id}`, b, 90 * 86400000);
+      await this.db.put(`client:${id}`, { ...b, expires: Number.MAX_SAFE_INTEGER });
       return { client_id: id, client_id_issued_at: Math.floor(Date.now() / 1000), ...b };
     }
     if (path === '/client/get') {
-      const client = await this.get(`client:${b.id}`);
+      const client = await this.db.get(`client:${b.id}`);
       if (!client) throw problem('invalid_client');
       return client;
     }
@@ -70,25 +80,34 @@ export class ArborConnectorStore {
     }
     if (path === '/approve') {
       const p = await this.run('/pending/get', b);
-      if (b.deny) { await this.db.delete(`pending:${b.id}`); return { redirect_uri: p.redirect_uri, state: p.state, error: 'access_denied' }; }
-      if (b.user_expires <= Date.now()) throw problem('invalid_upstream_session', 401);
       const requested = b.selected_scopes || p.scopes;
       if (!Array.isArray(requested) || !requested.length || requested.some(scope => !p.scopes.includes(scope))) throw problem('invalid_scope');
-      const delegation = b.delegation?.persistent === true ? { persistent: true, admin: b.delegation.admin === true, finance: b.delegation.finance === true, issued_at: Date.now(), renewal_policy: 'until_revoked', version: 1 } : null;
-      const auth = delegation ? await createDelegatedAuth(this.env, b.user) : { token: b.upstream, user: { id: b.user.id } };
-      if (delegation) { const client = await this.get('client:' + p.client_id); if (!client) throw problem('invalid_client'); await this.db.put('client:' + p.client_id, { ...client, expires: Number.MAX_SAFE_INTEGER }); }
+      const decisionHash = await hash(canonical([requested.slice().sort(), b.delegation?.admin === true, b.delegation?.finance === true]));
+      if (p.approved_user) {
+        if (b.deny || b.user?.id !== p.approved_user) throw problem('authorization_already_decided', 409);
+        if (decisionHash !== p.decision_hash) throw problem('authorization_decision_changed', 409);
+        return unseal(p.approved_result, this.env, 'approval:' + b.id);
+      }
+      if (b.deny) { await this.db.delete(`pending:${b.id}`); return { redirect_uri: p.redirect_uri, state: p.state, error: 'access_denied' }; }
+      if (b.user_expires <= Date.now()) throw problem('invalid_upstream_session', 401);
+      const delegation = { persistent: true, admin: b.delegation?.admin === true, finance: b.delegation?.finance === true, issued_at: Date.now(), renewal_policy: 'until_revoked', version: 2 };
+      // Approval already authenticated this session; provision renewable credentials only when needed.
+      const auth = { token: b.upstream, user: { id: b.user.id, email: b.user.email, created_at: b.user.created_at } };
+      const client = await this.db.get('client:' + p.client_id); if (!client) throw problem('invalid_client'); await this.db.put('client:' + p.client_id, { ...client, expires: Number.MAX_SAFE_INTEGER });
       const code = random();
-      const expires = delegation ? Number.MAX_SAFE_INTEGER : Math.min(b.user_expires, Date.now() + 8 * 3600000);
+      const expires = Number.MAX_SAFE_INTEGER;
       const encrypted = await seal(auth, this.env, p.resource);
-      await this.put(`code:${await hash(code)}`, { ...p, scopes: requested, delegation, encrypted, user_id: b.user.id, session_expires: expires }, 60000);
-      await this.db.delete(`pending:${b.id}`);
+      await this.put(`code:${await hash(code)}`, { ...p, pending_id: b.id, scopes: requested, delegation, encrypted, user_id: b.user.id, session_expires: expires }, 300000);
+      const result = { redirect_uri: p.redirect_uri, state: p.state, code };
+      await this.put(`pending:${b.id}`, { ...p, approved_user: b.user.id, decision_hash: decisionHash, approved_result: await seal(result, this.env, 'approval:' + b.id) }, 300000);
       await this.audit('consent_granted', b.user.id, { client: p.client_id, scopes: requested, persistent: Boolean(delegation), admin_delegation: delegation?.admin === true });
-      return { redirect_uri: p.redirect_uri, state: p.state, code };
+      return result;
     }
     if (path === '/exchange') {
       const key = `code:${await hash(b.code || '')}`, code = await this.get(key);
       if (!code || code.client_id !== b.client_id || code.redirect_uri !== b.redirect_uri || code.resource !== b.resource || code.challenge !== await hash(b.code_verifier || '') || code.session_expires <= Date.now()) throw problem('invalid_grant');
       await this.db.delete(key);
+      if (code.pending_id) await this.db.delete('pending:' + code.pending_id);
       const id = random();
       const connection = { id, client_id: code.client_id, user_id: code.user_id, audience: code.resource, scopes: code.scopes, original_scopes: code.scopes, delegation: code.delegation || null, encrypted: code.encrypted, created: Date.now(), revoked: false };
       await this.put(`connection:${id}`, connection, code.session_expires - Date.now());
@@ -96,26 +115,35 @@ export class ArborConnectorStore {
       return this.issue(await this.get(`connection:${id}`));
     }
     if (path === '/refresh') {
-      const key = `refresh:${await hash(b.refresh_token || '')}`, refresh = await this.get(key);
-      const connection = refresh && await this.get(`connection:${refresh.connection}`);
+      const key = `refresh:${await hash(b.refresh_token || '')}`, refresh = await this.db.get(key);
+      const connection = refresh && await this.connection(refresh.connection);
       if (!connection || connection.revoked || connection.client_id !== b.client_id || connection.audience !== b.resource) throw problem('invalid_grant');
       if (refresh.used) {
-        await this.db.put(`connection:${connection.id}`, { ...connection, revoked: true, encrypted: null, expires: Date.now() + 30 * 86400000 });
-        await this.audit('refresh_replay_revoked', connection.user_id);
+        if (refresh.successor_hash === connection.current_refresh_hash && refresh.encrypted_reply) {
+          let reply = await unseal(refresh.encrypted_reply, this.env, key);
+          if (refresh.reply_expires <= Date.now()) {
+            const access = random(); await this.put('access:' + await hash(access), { connection: connection.id, audience: connection.audience }, 900000);
+            reply = { ...reply, access_token: access, expires_in: 900, scope: connection.scopes.join(' ') };
+            await this.db.put(key, { ...refresh, reply_expires: Date.now() + 900000, encrypted_reply: await seal(reply, this.env, key) });
+          }
+          return reply;
+        }
+        await this.audit('obsolete_refresh_rejected', connection.user_id);
         throw problem('invalid_grant');
       }
-      await this.db.put(key, { ...refresh, used: true, expires: Math.min(refresh.expires, Date.now() + 30 * 86400000) });
-      return this.issue(connection);
+      const reply = await this.issue(connection);
+      await this.db.put(key, { ...refresh, used: true, successor_hash: await hash(reply.refresh_token), reply_expires: Date.now() + 900000, encrypted_reply: await seal(reply, this.env, key), expires: Number.MAX_SAFE_INTEGER });
+      return reply;
     }
     if (path === '/resolve') {
       const token = await this.get(`access:${await hash(b.token || '')}`);
-      const connection = token && await this.get(`connection:${token.connection}`);
+      const connection = token && await this.connection(token.connection);
       if (!connection || connection.revoked || token.audience !== b.resource || connection.audience !== b.resource) throw problem('invalid_token', 401);
       let session = await unseal(connection.encrypted, this.env, b.resource);
       if (connection.delegation?.persistent) {
-        session.user = await currentDelegatedUser(this.env, connection.user_id);
-        if (upstreamExpiry(session.token) <= Date.now() + 60000) {
-          session = await refreshDelegatedAuth(this.env, session);
+        if (session.refresh_token) session.user = await currentDelegatedUser(this.env, connection.user_id);
+        if (b.force_refresh || upstreamExpiry(session.token) <= Date.now() + 60000) {
+          session = session.refresh_token ? await refreshDelegatedAuth(this.env, session) : await createDelegatedAuth(this.env, { id: connection.user_id });
           await this.db.put(`connection:${connection.id}`, { ...connection, encrypted: await seal(session, this.env, b.resource) });
         }
       }
@@ -123,8 +151,8 @@ export class ArborConnectorStore {
     }
     if (path === '/revoke') {
       const tokenHash = await hash(b.token || '');
-      const token = await this.get(`access:${tokenHash}`) || await this.get(`refresh:${tokenHash}`);
-      const c = token && await this.get(`connection:${token.connection}`);
+      const token = await this.db.get(`access:${tokenHash}`) || await this.db.get(`refresh:${tokenHash}`);
+      const c = token && await this.db.get(`connection:${token.connection}`);
       if (c && c.client_id === b.client_id) {
         await this.db.put(`connection:${c.id}`, { ...c, revoked: true, encrypted: null, expires: Date.now() + 30 * 86400000 });
         await this.audit('connection_revoked', c.user_id);
@@ -134,11 +162,11 @@ export class ArborConnectorStore {
     if (path === '/activity') { const rows = await this.db.list({ prefix: `audit-owner:${await hash(b.user_id)}:`, limit: 50 }); return { ok: true, activity: [...rows.values()].filter(row => row.expires > Date.now()).map(({ subject, expires, ...row }) => row) }; }
     if (path === '/connections') {
       const rows = await this.db.list({ prefix: `owner:${await hash(b.user_id)}:`, limit: 1000 });
-      const connections = await Promise.all([...rows.values()].map(x => this.get(`connection:${x.id}`)));
+      const connections = await Promise.all([...rows.values()].map(x => this.connection(x.id)));
       return { connections: connections.filter(x => x && x.user_id === b.user_id && !x.revoked).map(x => ({ id: x.id, client_id: x.client_id, scopes: x.scopes, original_scopes: x.original_scopes || x.scopes, created: x.created, expires: x.delegation?.persistent ? null : x.expires, delegation: x.delegation || null })), truncated: rows.size === 1000 };
     }
     if (path === '/disconnect') {
-      const c = await this.get(`connection:${b.id}`);
+      const c = await this.db.get(`connection:${b.id}`);
       if (!c || c.user_id !== b.user_id) throw problem('not_found', 404);
       await this.db.put(`connection:${c.id}`, { ...c, revoked: true, encrypted: null, expires: Date.now() + 30 * 86400000 });
       await this.audit('connection_revoked_by_user', c.user_id);
@@ -182,7 +210,14 @@ export class ArborConnectorStore {
         const expired = [];
         for (const [key, value] of page) {
           let remove = value.expires <= Date.now();
-          if (!remove && /^(?:access:|refresh:|owner:)/.test(key)) { const connection = await this.get('connection:' + (value.connection || value.id)); remove = !connection || connection.revoked; }
+          if (key.startsWith('client:')) { await this.db.put(key, { ...value, expires: Number.MAX_SAFE_INTEGER }); remove = false; }
+          if (key.startsWith('connection:') && !value.revoked) { await this.connection(value.id); remove = false; }
+          if (/^(?:access:|refresh:|owner:)/.test(key)) {
+            const connection = await this.connection(value.connection || value.id);
+            if (!connection) remove = true;
+            else if (key.startsWith('owner:') || key.startsWith('refresh:') && (!value.used || value.successor_hash === connection.current_refresh_hash)) { await this.db.put(key, { ...value, expires: Number.MAX_SAFE_INTEGER }); remove = false; }
+            else if (key.startsWith('refresh:')) remove = true;
+          }
           if (remove) expired.push(key);
         }
         if (expired.length) await this.db.delete(expired);

@@ -56,18 +56,17 @@ export async function oauth(request, env, authenticate) {
       }
       if (b.admin_delegation) {
         const actor = await resolveAdministratorActor(env, auth.user);
-        if (!b.persistent) throw problem('admin_delegation_denied', 403);
         adminAllowed = actor.authorized === true;
       }
     }
     const upstream = request.headers.get('Authorization')?.replace(/^Bearer /, '') || '';
-    const result = await store(env, '/approve', { id: b.id, csrf: await hash(cookie(request, env)), deny: !b.approved, user: auth?.user, upstream, selected_scopes: b.selected_scopes, delegation: b.persistent ? { persistent: true, admin: adminAllowed, finance: b.server_finance === true } : null, user_expires: b.approved ? upstreamExpiry(upstream) : 0 });
+    const result = await store(env, '/approve', { id: b.id, csrf: await hash(cookie(request, env)), deny: !b.approved, user: auth?.user, upstream, selected_scopes: b.selected_scopes, delegation: { persistent: true, admin: adminAllowed, finance: b.server_finance === true }, user_expires: b.approved ? upstreamExpiry(upstream) : 0 });
     const redirect = new URL(result.redirect_uri);
     redirect.searchParams.set('state', result.state);
     redirect.searchParams.set('iss', base);
     if (result.error) redirect.searchParams.set('error', result.error);
     else redirect.searchParams.set('code', result.code);
-    return json({ redirect: redirect.href }, 200, { 'Set-Cookie': `${cookieName(env)}=; HttpOnly; SameSite=Lax; Path=/oauth; Max-Age=0${env.AV_CONNECTOR_DEV === 'true' ? '' : '; Secure'}` });
+    return json({ redirect: redirect.href }, 200);
   }
   if (path === '/oauth/token' || path === '/oauth/revoke') {
     if (request.method !== 'POST') throw problem('method_not_allowed', 405);
