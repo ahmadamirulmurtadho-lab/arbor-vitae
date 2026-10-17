@@ -44,6 +44,11 @@ test('Direct Finance routes daily expense to app-defined Budget, asks real choic
     const record = saved.data.changes.find(row => row.table === 'acms_transactions').record;
     assert.equal(record.from_account_id, budget);
     assert.deepEqual(await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0001', { device_id: 'x'.repeat(43) }), saved);
+    const repeated = await f.mcp(g, 'arbor_finance_create_transaction', tx, 'daily_expense_direct_0002');
+    const repeatedRecord = repeated.data.changes.find(row => row.table === 'acms_transactions').record;
+    assert.notEqual(repeatedRecord.id, record.id);
+    assert.equal((await f.native('native/query', { table: 'acms_transactions' })).data.length, 2);
+    assert.equal((await f.mcp(g, 'arbor_finance_undo_transaction', { transaction_id: repeatedRecord.id }, 'undo_repeated_expense_0001')).data.state, 'complete');
     const dates = { from_date: '2026-10-01', to_date: '2026-10-31' };
     const dashboard = (await f.mcp(g, 'arbor_finance_read_dashboard', dates)).data;
     assert.equal(dashboard.expense, 35000); assert.equal(dashboard.treasury.find(row => row.id === budget).planning.remaining_budget, 465000);
@@ -63,6 +68,11 @@ test('Direct Finance routes daily expense to app-defined Budget, asks real choic
     const tools = (await f.mcp(g, 'tools/list')).result.tools;
     assert.ok(!tools.some(tool => tool.name === 'arbor_pair_finance_device'));
     assert.ok(!tools.some(tool => /set.*default|set.*main/.test(tool.name)));
+    const stalePairResponse = await f.handler(new Request('https://arbor.test/mcp', { method: 'POST', headers: { Authorization: 'Bearer ' + g.tokens.access_token, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'arbor_pair_finance_device', arguments: { allow_write: true, request_id: 'stale_pairing_client_0001' } } }) }));
+    const stalePair = await stalePairResponse.json();
+    assert.equal(stalePair.result.isError, true);
+    assert.match(stalePair.result.content[0].text, /CLIENT_TOOL_DEFINITIONS_STALE/);
+    assert.equal(stalePair.result.structuredContent, undefined);
   } finally { await f.mf.dispose(); }
 });
 test('Read pagination covers every record and remains owner-scoped; write scope and native access are enforced', async () => {
