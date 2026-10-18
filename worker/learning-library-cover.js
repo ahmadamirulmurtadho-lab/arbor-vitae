@@ -135,6 +135,7 @@ export function libraryCoverFromThumbnail(thumbnail,sourceRevision){
 }
 export async function writeLibraryCover(env,bookId,cover){
   if(!env?.ACMS_USER_ASSETS)throw error("LIBRARY_STORE_UNAVAILABLE",503);
+  if(cover.provenance&&JSON.stringify(cover.provenance).length>1400)throw error('COVER_PROVENANCE_TOO_LARGE',422);
   for(let attempt=0;attempt<32;attempt++){
   const counterKey=key(bookId,1,'webp').replace(/v1\.webp$/,'version-counter.json');
   const counter=await env.ACMS_USER_ASSETS.get?.(counterKey);
@@ -150,7 +151,7 @@ export async function writeLibraryCover(env,bookId,cover){
   const written=await env.ACMS_USER_ASSETS.put(objectKey,cover.bytes,{
     onlyIf:{etagDoesNotMatch:'*'},
     httpMetadata:{contentType:cover.contentType,cacheControl:"private, no-cache"},
-    customMetadata:{record_type:"learning_library_cover",book_id:bookId,cover_version:String(version),content_type:cover.contentType,origin:cover.origin==='AUTO'?'AUTO':'MANUAL',...(cover.origin==='AUTO'?{source_revision:String(cover.sourceRevision||''),page:String(cover.page||1)}:{})}
+    customMetadata:{record_type:"learning_library_cover",book_id:bookId,cover_version:String(version),content_type:cover.contentType,origin:cover.origin==='AUTO'?'AUTO':'MANUAL',...(cover.coverSource?{cover_source:cover.coverSource,rendered_at:new Date().toISOString(),verified_at:new Date().toISOString()}:{}),...(cover.operationToken?{operation_token:cover.operationToken}:{}),...(cover.provenance?{provenance:JSON.stringify(cover.provenance)}:{}),...(cover.origin==='AUTO'?{source_revision:String(cover.sourceRevision||''),page:String(cover.page||1)}:{})}
   });
   if(!written)continue;
   return {...cover,version};

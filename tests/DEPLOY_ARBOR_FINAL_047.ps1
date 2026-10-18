@@ -139,7 +139,7 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
         Set-Content (Join-Path "$fixtureRepo/public/assets" $asset) "fixture $asset"
     }
     $env:CLOUDFLARE_ACCOUNT_ID = 'be3b4d7ec6dec24de1474c8dfe2045bc'

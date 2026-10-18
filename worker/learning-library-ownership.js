@@ -9,7 +9,7 @@ const publicFields=['id','title','subtitle','author_text','edition','publisher',
 export function resolveEncephalonCapabilities({user,hasLearningAccess,isAdministrator=false}={}){
   const actorUserId=cleanId(user?.id);
   if(!actorUserId)throw failure('AUTH_REQUIRED',401);
-  if(hasLearningAccess!==true)throw failure('ACCESS_REQUIRED',403);
+  if(hasLearningAccess!==true&&isAdministrator!==true)throw failure('ACCESS_REQUIRED',403);
   return Object.freeze({actorUserId,isAdmin:isAdministrator===true,canAddDriveBook:true,canUploadPdf:isAdministrator===true});
 }
 
@@ -62,6 +62,15 @@ export async function lookupEncephalonBookPermissions(env,{bookIds,actorUserId,i
 export async function lookupEncephalonSourceRevision(env,bookId){
   const id=cleanId(bookId);if(!id)throw failure('LIBRARY_BOOK_ARGUMENT_INVALID',400);
   try{const sql=await bridge(env);const rows=await sql`select av_internal.library_source_revision_v3(${id}::uuid) as source_revision`;const revision=rows?.[0]?.source_revision;if(revision==null)return null;if(!cleanId(revision))throw failure('LIBRARY_DB_WRITE_FAILED',503);return cleanId(revision);}catch(error){throw mapEncephalonDbError(error);}
+}
+export async function lookupEncephalonSourceRevisions(env,bookIds){
+  if(!Array.isArray(bookIds)||bookIds.length>10000||bookIds.some(id=>!cleanId(id)))throw failure('LIBRARY_BOOK_ARGUMENT_INVALID',400);
+  if(!bookIds.length)return new Map();
+  try{
+    const sql=await bridge(env),rows=await sql`select b.id, av_internal.library_source_revision_v3(b.id) as source_revision from unnest(${bookIds}::uuid[]) as b(id)`;
+    if(rows.length!==bookIds.length||rows.some(row=>!cleanId(row.id)||row.source_revision!==null&&!cleanId(row.source_revision)))throw failure('LIBRARY_DB_WRITE_FAILED',503);
+    return new Map(rows.map(row=>[cleanId(row.id),row.source_revision?cleanId(row.source_revision):null]));
+  }catch(error){throw mapEncephalonDbError(error);}
 }
 
 export async function mutateEncephalonBook(env,{bookId,actorUserId,isAdmin=false,action,metadata={},coverVersion=null,expectedUpdatedAt=null,expectedCoverVersion=null,sourceRevision=null,coverNeedsGeneration=null}={}){

@@ -11,7 +11,9 @@
     "test:connector:browser": "node --test tests/AI_CONNECTOR_001_browser.mjs tests/AI_CONNECTOR_002_browser.mjs tests/AI_CONNECTOR_006_device_browser.mjs tests/AI_CONNECTOR_008_login_browser.mjs tests/AI_CONNECTOR_012_sync_browser.mjs",
     "deploy:production": "wrangler deploy --config wrangler.mahasiswa.jsonc --keep-vars",
     "test:arbor-final": "node --test tests/ARBOR_FINAL_046_sources.mjs",
-    "test:arbor-final:browser": "node tests/ARBOR_FINAL_046_browser.mjs"
+    "test:arbor-final:browser": "node tests/ARBOR_FINAL_046_browser.mjs",
+    "test:connector:reliability": "node --test tests/AI_CONNECTOR_014_reliability.mjs tests/AI_CONNECTOR_014_cover_management.mjs tests/AI_CONNECTOR_014_cover_runtime.mjs tests/AI_CONNECTOR_014_native.mjs tests/AI_CONNECTOR_014_workerd.mjs",
+    "test:connector:covers:browser": "node --test tests/AI_CONNECTOR_014_cover_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
@@ -22,10 +24,13 @@
     "wrangler": "4.151.0"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "3.0.0",
+    "@jsquash/webp": "1.5.0",
     "@neondatabase/serverless": "1.1.0",
     "@thednp/dommatrix": "3.1.2",
     "ajv": "8.20.0",
     "fast-png": "8.0.0",
+    "jpeg-js": "0.4.4",
     "pdfjs-dist": "6.4.299"
   },
   "type": "module"

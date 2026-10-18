@@ -42,12 +42,12 @@ test('Microsoft rejects untrusted redirects, login HTML, false MIME/signatures a
   globalThis.fetch=async()=>new Response(pdf,{headers:{'Content-Type':'application/pdf','Content-Length':String(pdf.length)}});
   await assert.rejects(()=>proxyLibraryPdf(new Request('https://arbor.test/pdf',{headers:{Range:'bytes=1-3'}}),{provider:'microsoft_drive',locator:url,total_bytes:pdf.length},{}),error=>error.code==='LIBRARY_RANGE_UNAVAILABLE');
 });
-test('Favorites isolate accounts and per-book concurrent writes; duplicate edition blocks connector create',async()=>{
+test('Favorites isolate accounts and per-book concurrent writes; title/edition review does not confuse distinct source identities',async()=>{
   const records=new Map(),bucket={put:async(k,v)=>records.set(k,v),delete:async k=>records.delete(k),list:async({prefix})=>({objects:[...records.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key})),truncated:false})};
   await Promise.all([setLibraryFavorite(bucket,user,book,true),setLibraryFavorite(bucket,user,user,true)]);
   assert.equal((await readLibraryFavorites(bucket,user)).ids.length,2);assert.deepEqual((await readLibraryFavorites(bucket,book)).ids,[]);
   await setLibraryFavorite(bucket,user,book,false);assert.deepEqual((await readLibraryFavorites(bucket,user)).ids,[user]);
-  assert.throws(()=>learningReview({group:'library-create'},{metadata:{title:' Clinical  Medicine ',edition:'2'}},{books:[{title:'Clinical Medicine',edition:'2'}]}),error=>error.message==='LIBRARY_DUPLICATE_EDITION');
+  assert.doesNotThrow(()=>learningReview({group:'library-create'},{metadata:{title:' Clinical  Medicine ',edition:'2'}},{books:[{title:'Clinical Medicine',edition:'2'}]}));
   assert.doesNotThrow(()=>learningReview({group:'library-create'},{metadata:{title:'Clinical Medicine',edition:'3'}},{books:[{title:'Clinical Medicine',edition:'2'}]}));
 });
 test('Existing contributor import tool keeps its name, scope, optional metadata and native ownership path',()=>{

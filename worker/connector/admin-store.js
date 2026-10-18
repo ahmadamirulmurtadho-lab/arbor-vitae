@@ -14,7 +14,7 @@ async function visible(s, op) {
 }
 export async function adminStore(s, path, b) {
   if (path === '/admin/prepare') {
-    const index = `admin-index:${b.connection}:${b.request_id}`;
+    const index = `admin-index-v2:${b.connection}:${b.tool}:${b.request_id}`;
     const existing = await s.get(index);
     if (existing) {
       const { op } = await load(s, { id: existing.id, user_id: b.user_id, connection: b.connection });
@@ -58,7 +58,7 @@ export async function adminStore(s, path, b) {
     if (op.state !== 'executing') throw problem('operation_not_executing', 409);
     const result = await seal(b.result, s.env, op.audience);
     await s.db.put(`admin:${op.id}`, { ...op, result, state: b.outcome });
-    if (op.lock && b.outcome !== 'uncertain') await s.db.delete(op.lock);
+    if(op.lock&&b.outcome!=='uncertain'&&(await s.get(op.lock))?.id===op.id)await s.db.delete(op.lock);
     await s.audit('admin_finished', b.user_id, { operation: op.id, tool: op.tool, outcome: b.outcome });
     return visible(s, { ...op, state: b.outcome, result });
   }

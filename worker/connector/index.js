@@ -8,6 +8,7 @@ import { bindDelegatedRequest } from './delegation.js';
 import { serverFinanceTool } from './finance.js';
 import { deviceRequest, prepareDevice } from './device.js';
 import { describePaymentProof } from './payment-proof-vision.js';
+import { beginMutation, executeMutation, finishMutation, reconcileKnownMutation, mutationFailurePhase, operationEnvelope } from './mutation.js';
 export { ArborConnectorStore } from './store.js';
 
 function rpc(id, result) { return json({ jsonrpc: '2.0', id, result }); }
@@ -43,6 +44,12 @@ const ownership = path => path === '/mcp' || path.startsWith('/oauth/') || path.
 
 async function execute(tool, args, session, request, env, dispatch) {
   if (!tool.inputValidator(args)) return { isError: true, content: [{ type: 'text', text: 'INVALID_ARGUMENT: input does not match tool schema.' }] };
+  if (tool.handler === 'operation') {
+    const target = registry.get(args.tool_name);
+    const actor = await resolveAdministratorActor(env, session.user);
+    if (!target?.mutation || !permits(target, session, actor)) throw problem('operation_not_available_for_current_permissions', 403);
+    return operationEnvelope(await store(env, '/idempotency/status', { protocol: 2, connection: session.connection, user_id: session.user.id, tool: target.name, id: args.request_id }));
+  }
   if (tool.binaryImage) await store(env, '/rate', { key: 'payment-proof:' + await hash(session.user.id), limit: 12 });
   if (tool.handler === 'finance') return serverFinanceTool(tool, args, session, env, dispatch);
   if (tool.handler === 'device') {
@@ -52,19 +59,21 @@ async function execute(tool, args, session, request, env, dispatch) {
   if (tool.confirmation) return session.delegation?.admin || tool.scope === 'learning:admin' ? executeDelegatedAdmin(tool, args, session, env, dispatch) : prepareAdmin(tool, args, session, env);
   let operation;
   if (tool.mutation) {
-    operation = await store(env, '/idempotency/begin', { connection: session.connection, user_id: session.user.id, tool: tool.name, id: args.request_id, digest: await hash(canonical([tool.name, args])) });
-    if (operation.state === 'complete') return operation.result;
-    if (operation.state !== 'new') throw problem('operation_pending_check_before_retry', 409);
+    operation = await beginMutation(env, tool, args, session);
+    if(operation.replay){try{return await reconcileKnownMutation(env,tool,args,operation,dispatch,new Request(origin(env)+'/mcp',{headers:{Authorization:`Bearer ${session.token}`,Origin:origin(env)}}))||operation.replay;}catch{return operation.replay;}}
   }
-  await store(env, '/audit', { action: 'tool_started', user_id: session.user.id, connection: session.connection, request_id: args.request_id || null, target: tool.target ? tool.target(args) : null, tool: tool.name });
-  let result;
+  let result, phase = 'FAILED', dispatched = false;
   try {
+    await store(env, '/audit', { action: 'tool_started', user_id: session.user.id, connection: session.connection, request_id: args.request_id || null, target: tool.target ? tool.target(args) : null, tool: tool.name });
     const api = new URL(tool.route ? tool.route(args) : tool.path, origin(env));
     for (const key of tool.query || []) if (args[key] !== undefined) api.searchParams.set(key, args[key]);
     const payload = tool.payload ? tool.payload(args) : { ...args };
     delete payload.request_id;
     const forwarded = new Request(api, { method: tool.method, headers: { Authorization: `Bearer ${session.token}`, Origin: origin(env), 'Content-Type': 'application/json' }, ...(tool.mutation ? { body: JSON.stringify(payload) } : {}) });
-      const response = await dispatch(session.delegation?.persistent ? bindDelegatedRequest(forwarded, session, tool) : forwarded);
+    if (operation) await executeMutation(env, operation);
+    dispatched = true;
+    const response = await dispatch(session.delegation?.persistent ? bindDelegatedRequest(forwarded, { ...session, request_id: args.request_id, operation: operation || null }, tool) : forwarded);
+    phase = response.ok ? 'COMPLETE' : response.status >= 500 ? 'UNCERTAIN' : 'FAILED';
     if (tool.binaryImage && response.ok) {
       const image = await paymentProofImage(response);
       const data = { ok: true, user_id: args.user_id, submission_id: args.submission_id, mime_type: image.mimeType, byte_count: image.byteCount, visual_review: await describePaymentProof(image, env.AI) };
@@ -75,6 +84,7 @@ async function execute(tool, args, session, request, env, dispatch) {
       if (!response.headers.get('Content-Type')?.includes('application/json')) throw problem('invalid_application_response', 502);
       const raw = await bounded(response, 4 * 1024 * 1024);
       const parsed = JSON.parse(raw);
+      if(!response.ok)phase=mutationFailurePhase(parsed.error?.code||parsed.code,response.status);
       const upstreamData = response.ok && tool.select ? tool.select(parsed, args) : parsed;
       const data = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(upstreamData, key)).map(key => [key, upstreamData[key]]));
       if (!response.ok) result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: typeof upstreamData.error?.code === 'string' ? upstreamData.error.code : typeof upstreamData.code === 'string' ? upstreamData.code : 'APPLICATION_ERROR', status: response.status }) }] };
@@ -87,9 +97,10 @@ async function execute(tool, args, session, request, env, dispatch) {
       }
     }
   } catch (error) {
+    phase = dispatched ? 'UNCERTAIN' : 'FAILED';
     result = { isError: true, content: [{ type: 'text', text: tool.binaryImage && error.status ? error.message : 'APPLICATION_UNAVAILABLE: outcome may be uncertain for writes; do not retry with a new request_id.' }] };
   }
-  if (tool.mutation) await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result });
+  if (tool.mutation) await finishMutation(env, operation, phase, result);
   await store(env, '/audit', { action: 'tool_finished', user_id: session.user.id, connection: session.connection, request_id: args.request_id || null, target: tool.target ? tool.target(args) : null, tool: tool.name, outcome: result.isError ? 'error' : 'ok' });
   return result;
 }

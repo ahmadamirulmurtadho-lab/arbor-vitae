@@ -4,6 +4,7 @@ import { deviceStore } from './device-store.js';
 import { createDelegatedAuth, currentDelegatedUser, refreshDelegatedAuth } from './delegation.js';
 import { upstreamExpiry } from './security.js';
 import { FinanceStore } from './finance-store.js';
+import { operationStore } from './operations.js';
 
 export class ArborConnectorStore {
   constructor(state, env) { this.state = state; this.env = env; this.db = state.storage; }
@@ -48,6 +49,7 @@ export class ArborConnectorStore {
     return current;
   }
   async run(path, b) {
+    if (path.startsWith('/idempotency/') && b.protocol === 2) return operationStore(this, path, b);
     if (path.startsWith('/finance/')) { this.finance ||= new FinanceStore(this.db); return this.finance.run(path, b); }
     if (path.startsWith('/admin/')) return adminStore(this, path, b);
     if (path.startsWith('/device/')) return deviceStore(this, path, b);

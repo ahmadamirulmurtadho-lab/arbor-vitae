@@ -1,0 +1,5 @@
+export function memoryBucket(){
+ const records=new Map();let serial=0;
+ const get=async(key,options={})=>{const row=records.get(key);if(!row)return null;let bytes=row.bytes;if(options.range)bytes=bytes.slice(options.range.offset,options.range.offset+options.range.length);return {...row,size:row.bytes.length,body:new Blob([bytes]).stream(),text:async()=>new TextDecoder().decode(bytes),arrayBuffer:async()=>bytes.slice().buffer};};
+ return {records,get,head:async key=>{const row=await get(key);if(!row)return null;const{body,text,arrayBuffer,...head}=row;return head;},put:async(key,value,options={})=>{const old=records.get(key),condition=options.onlyIf;if(condition?.etagMatches&&old?.etag!==condition.etagMatches||condition?.etagDoesNotMatch==='*'&&old)return null;const bytes=typeof value==='string'?new TextEncoder().encode(value):new Uint8Array(value);const row={bytes:bytes.slice(),etag:'etag-'+ ++serial,httpMetadata:options.httpMetadata||{},customMetadata:options.customMetadata||{}};records.set(key,row);return {etag:row.etag};},delete:async key=>records.delete(key)};
+}
