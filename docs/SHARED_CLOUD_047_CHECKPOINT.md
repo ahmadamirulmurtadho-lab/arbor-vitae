@@ -2,6 +2,8 @@
 
 Date: 2026-10-18. Branch: `feat/arbor-final-implementation`.
 
+Subsequent Windows release evidence: this gated prototype is now included in deployed source `f21da8748c78eba03c21317d5d29894045529c91`, version `b56280aa-d019-46ca-a1fe-41c46197340a`, and remains disabled. The founder verified the active deployment, public routes and four asset hashes through PowerShell after deployment; live provider/SharePoint testing was explicitly deferred. See [Windows production preflight and verification](SHARED_CLOUD_047_WINDOWS_PREFLIGHT.md). The original development/deployment observations below are historical; the outstanding feature requirements remain open.
+
 This is a partial development checkpoint, not a completed addendum or production release. No SharePoint PDF has been verified in the hosted Encephalon reader. Do not enable `AV_SHARED_CLOUD_ENABLED` in production yet. Neither Wrangler configuration nor production storage/schema/secrets was changed.
 
 ## Implemented and fixture-tested

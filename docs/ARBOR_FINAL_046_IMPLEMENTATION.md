@@ -1,5 +1,7 @@
 # Arbor Vitae final revision 046
 
+Subsequent deployment update, 2026-10-18: the founder successfully deployed through Windows PowerShell/Wrangler and later verified version `b56280aa-d019-46ca-a1fe-41c46197340a`, deployment `adbe32db-229d-4a15-a4c4-66e353aa5485`, source metadata `f21da8748c78eba03c21317d5d29894045529c91`, public routes and four asset hashes. See [Windows production verification](SHARED_CLOUD_047_WINDOWS_PREFLIGHT.md). The blocked cloud-upload observations below are historical. Shared Cloud remains disabled and real SharePoint rendering remains unverified.
+
 The supplied final ZIP, README, six original screenshots and four approved mockups define this revision. The existing application structure is retained. Production sources newer than GitHub were recovered first in checkpoint `82b9580`; see `ARBOR_FINAL_046_PRODUCTION_BASELINE.md`. Finance, privacy and authentication code from that production checkpoint is preserved.
 
 ## Implemented behavior

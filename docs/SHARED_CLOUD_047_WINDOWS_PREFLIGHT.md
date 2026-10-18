@@ -33,7 +33,7 @@ The final output explicitly limits success to deployment and assets. Provider au
 - `pwsh -NoProfile -File tests/DEPLOY_ARBOR_FINAL_047.ps1`: 34 controlled cases, including read-only success, expected release success, version/source/traffic mismatch, cron drift, dirty/failed worktree inspection, wrong branch, missing ancestry, test failure, concurrent production/settings changes, unchanged active deployment, post-deploy source/binding/cron mismatch, stale assets and a deployment change during asset verification. Additional cases cover the observed canonical redirect, rejected external/HTTP/other-path/query/fragment/userinfo redirects, redirect loops, incorrect public content types, HTTP errors, and read-only asset success/failure/concurrent-deployment handling. Cloudflare, Git and Wrangler are mocked; the harness performs no real deployment.
 - The existing 15 source/shared-cloud fixture tests pass in the cloud checkout.
 - Production-config Wrangler dry-run passes in the cloud checkout.
-- Windows execution of the redirect correction and `-VerifyAssets` remains pending. The preceding tooling commit `f21da87` was deployed as recorded below; no additional deployment is required to run the corrected local verification.
+- Windows execution of the redirect correction at `aaf0ab78c211d0d4e1cc3dbf366c25c7eebb48a4` and `-VerifyAssets` passed, as recorded below. The deployed source remains `f21da87`; verification did not trigger another deployment.
 
 Anti-slop delivery gate for this change:
 
@@ -42,7 +42,7 @@ Anti-slop delivery gate for this change:
 - R-36/R-38 PASS: supplied production evidence, controlled fixtures, build results and unverified provider/browser behavior are explicitly distinguished.
 - R-31 PASS: version/source pins protect the reconciled production baseline; repeated API reads detect concurrent changes; content hashes verify assets independently of upload completion. No decorative comments, UI assets or navigation were introduced.
 
-## Windows deployment and incomplete asset verification
+## Windows deployment and completed public asset verification
 
 The founder subsequently ran the actual deployment script through portable PowerShell and Wrangler, at commit `f21da8748c78eba03c21317d5d29894045529c91`. Supplied output records successful Worker upload and trigger deployment, unchanged cron expressions and version `b56280aa-d019-46ca-a1fe-41c46197340a`. Wrangler reported that no static assets needed uploading. This does not establish asset verification.
 
@@ -57,7 +57,15 @@ Independent requests from that Windows terminal returned:
 | `/assets/arbor-pdf-highlights.js` | 200 | `text/javascript` |
 | `/.well-known/oauth-protected-resource` | 200 | `application/json` |
 
-The redirect destination and all four asset SHA-256 checks still require the corrected Windows read-only verification. No additional upload or deployment is justified by this diagnostic result. Public requests from the cloud executor encountered Cloudflare 1010/HTTP 403 and do not replace Windows verification.
+The founder then fast-forwarded the clean Windows checkout to `aaf0ab78c211d0d4e1cc3dbf366c25c7eebb48a4` and ran `scripts/Deploy-ArborFinal.ps1 -VerifyAssets`. Supplied output confirms:
+
+- All four public smoke routes reached HTTP 200 with their expected content types, including the canonical `/copyright-report` destination.
+- SHA-256 equality with the Windows checkout for `arbor-pdf-highlights.js`, `arbor-library-catalog.js`, `arbor-document-reader.js` and `vendor/pdfjs/pdf.min.mjs`. The output reports equality, not the raw digest values; no unreported hash values are inferred.
+- Version `b56280aa-d019-46ca-a1fe-41c46197340a` and deployment `adbe32db-229d-4a15-a4c4-66e353aa5485` remained active through the final deployment check. Source-message metadata matches `f21da8748c78eba03c21317d5d29894045529c91`.
+- Existing Worker bindings, variables and cron passed verification. The preceding deployment had also passed the full before/after binding/variable/secret-name and cron snapshot comparisons before its original smoke-check failure. Secret values are not exposed or compared directly.
+- No upload or additional deployment occurred during this verification. Windows tooling commit `aaf0ab7` is distinct from the deployed source metadata `f21da87`.
+
+Deployment and public-asset verification are complete for this observed version. This is founder-supplied Windows terminal evidence, not a direct cloud-executor verification or authenticated-user regression. Public requests from the cloud executor encountered Cloudflare 1010/HTTP 403 and do not replace Windows verification. The deployment defaults remain explicit pins to this verified version/source and must be reconciled again if production changes.
 
 The founder explicitly chose deployment first and deferred live provider/SharePoint testing. Shared Cloud remains disabled; OAuth, account-scoped private-source access, full scanner/reader integration and real SharePoint rendering remain incomplete. No provider success or completed Shared Cloud release is claimed.
 
