@@ -1,0 +1,31 @@
+{
+  "checked_at_utc": "2026-10-18T02:49:19.400152+00:00",
+  "revision_deployed": false,
+  "attempted_commit": "d096bb8",
+  "method": "PowerShell 7.6.7 invoking Wrangler CLI 4.151.0 deploy --config wrangler.mahasiswa.jsonc --keep-vars",
+  "failure": {
+    "status": 401,
+    "request": "POST /accounts/{existing-account}/workers/scripts/mahasiswa/versions",
+    "message": "Unauthorized: authentication failed for integration codex-secret-api.cloudflare.com"
+  },
+  "production": {
+    "worker": "mahasiswa",
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "http_status": 200,
+    "active_deployment_unchanged": "ee94a9cd-1cd1-44ba-95f7-90d0f105d143",
+    "active_version_unchanged": "daa6946b-c42e-41ef-a93e-43fb9400fa26",
+    "traffic_percent": 100,
+    "binding_snapshot_unchanged": true,
+    "binding_count": 30,
+    "cron_unchanged": true,
+    "cron": [
+      "* * * * *",
+      "17 2 * * *",
+      "23 * * * *"
+    ]
+  },
+  "github_branch": "feat/arbor-final-implementation",
+  "implementation_commit": "62ac8e4",
+  "production_reconciliation_commit": "82b9580",
+  "next_action": "Run scripts/Deploy-ArborFinal.ps1 from the pushed branch on a Windows machine with working Cloudflare credentials, or repair this managed environment integration. No deployment of this revision is claimed."
+}
