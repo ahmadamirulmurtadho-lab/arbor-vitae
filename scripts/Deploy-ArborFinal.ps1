@@ -1,5 +1,9 @@
 [CmdletBinding()]
-param([switch]$VerifyOnly, [string]$ExpectedProductionVersion = 'daa6946b-c42e-41ef-a93e-43fb9400fa26')
+param(
+    [switch]$VerifyOnly,
+    [string]$ExpectedProductionVersion = '1d9ef91b-ffec-4412-81b5-47da038fbc43',
+    [string]$ExpectedProductionSourceCommit = '6e37cb656f90296f2686d144530cb18bbd430231'
+)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $oldLocation = Get-Location
@@ -18,6 +22,30 @@ function Binding-Snapshot($Settings) {
         [pscustomobject]$binding
     }) | ConvertTo-Json -Depth 20 -Compress
 }
+function Read-Cloudflare([string]$Path) {
+    $response = Invoke-RestMethod "$api/$Path" -Headers $headers -MaximumRedirection 0
+    if (-not $response.success -or $null -eq $response.result) { throw "Cannot verify Cloudflare resource: $Path" }
+    return $response.result
+}
+function Read-ActiveDeployment {
+    $deployment = (Read-Cloudflare 'deployments').deployments | Select-Object -First 1
+    if (-not $deployment.id -or @($deployment.versions).Count -ne 1 -or $deployment.versions[0].percentage -ne 100 -or -not $deployment.versions[0].version_id) {
+        throw 'Production must have one verified version receiving 100% traffic. Reconcile deployment state before continuing.'
+    }
+    return $deployment
+}
+function Assert-VersionSource([string]$VersionId, [string]$Commit) {
+    if ($Commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected source must be a full Git commit ID.' }
+    $version = Read-Cloudflare "versions/$VersionId"
+    if ($version.id -ne $VersionId -or $version.annotations.'workers/message' -cne "Arbor final implementation $Commit") {
+        throw 'Production version source metadata differs. Reconcile the deployed source before continuing.'
+    }
+}
+function Assert-Cron($Schedules, $ExpectedCrons) {
+    if (($Schedules.schedules.cron | Sort-Object | ConvertTo-Json -Compress) -cne ($ExpectedCrons | Sort-Object | ConvertTo-Json -Compress)) {
+        throw 'Production cron differs from the expected snapshot.'
+    }
+}
 try {
     Set-Location $repo
     if ($IsWindows -and (Test-Path 'D:\')) {
@@ -30,17 +58,17 @@ try {
     Write-Host "Workspace: $repo; free space: $([math]::Round($disk.Free / 1GB, 2)) GiB"
     if (-not (Test-Path 'node_modules/wrangler/bin/wrangler.js')) { throw 'Install the locked dependencies in this workspace before deployment. On Windows, prefer a workspace on D:.' }
     if (-not $env:CLOUDFLARE_ACCOUNT_ID -or -not $env:CLOUDFLARE_API_TOKEN) { throw 'Existing CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required.' }
+    if ($env:CLOUDFLARE_ACCOUNT_ID -ne 'be3b4d7ec6dec24de1474c8dfe2045bc') { throw 'Unexpected Cloudflare account.' }
     $config = Get-Content 'wrangler.mahasiswa.jsonc' -Raw | ConvertFrom-Json
     if ($config.name -ne 'mahasiswa' -or -not $config.keep_vars) { throw 'Unexpected production Worker configuration.' }
     $headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN" }
     $api = "https://api.cloudflare.com/client/v4/accounts/$env:CLOUDFLARE_ACCOUNT_ID/workers/scripts/mahasiswa"
-    $beforeResponse = Invoke-RestMethod "$api/settings" -Headers $headers
-    if (-not $beforeResponse.success) { throw 'Cannot verify the existing production Worker.' }
-    $before = $beforeResponse.result
-    $deployments = (Invoke-RestMethod "$api/deployments" -Headers $headers).result.deployments
-    $currentDeployment = $deployments | Select-Object -First 1
-    $beforeSchedules = (Invoke-RestMethod "$api/schedules" -Headers $headers).result
-    if (-not $VerifyOnly -and (@($currentDeployment.versions).Count -ne 1 -or $currentDeployment.versions[0].version_id -ne $ExpectedProductionVersion)) { throw 'Production changed since source reconciliation. Reconcile the new version before deploying.' }
+    $before = Read-Cloudflare 'settings'
+    $currentDeployment = Read-ActiveDeployment
+    $beforeSchedules = Read-Cloudflare 'schedules'
+    if ($currentDeployment.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Production changed since source reconciliation. Reconcile the new version before deploying.' }
+    Assert-VersionSource $ExpectedProductionVersion $ExpectedProductionSourceCommit
+    Assert-Cron $beforeSchedules $config.triggers.crons
     $declared = @($config.r2_buckets.binding) + @($config.durable_objects.bindings.name) + @($config.assets.binding) + @($config.ai.binding)
     foreach ($binding in $before.bindings) {
         if ($binding.type -notin @('secret_text','plain_text','json') -and $binding.name -notin $declared) { throw "Production binding missing from configuration: $($binding.name)" }
@@ -48,31 +76,57 @@ try {
         if ($binding.type -eq 'r2_bucket' -and ($config.r2_buckets | Where-Object binding -eq $binding.name).bucket_name -cne $binding.bucket_name) { throw "Production bucket differs: $($binding.name)" }
         if ($binding.type -eq 'durable_object_namespace' -and ($config.durable_objects.bindings | Where-Object name -eq $binding.name).class_name -cne $binding.class_name) { throw "Production object differs: $($binding.name)" }
     }
-    if ($VerifyOnly) { Write-Host 'Existing Worker, bindings and variables verified. No deployment performed.'; return }
+    if ($VerifyOnly) {
+        Write-Host "Production version: $ExpectedProductionVersion ; deployment: $($currentDeployment.id) ; source metadata: $ExpectedProductionSourceCommit"
+        Write-Host 'Existing Worker, bindings, variables and cron verified. No deployment performed; provider and reader acceptance remains separate.'
+        return
+    }
     $head = (& git rev-parse HEAD).Trim()
-    if ($LASTEXITCODE -ne 0 -or (& git status --porcelain)) { throw 'Deployment requires a clean committed workspace.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read deployment commit.' }
+    $worktreeStatus = & git status --porcelain
+    if ($LASTEXITCODE -ne 0 -or $worktreeStatus) { throw 'Deployment requires a clean committed workspace.' }
     $branch = (& git branch --show-current).Trim()
+    if ($LASTEXITCODE -ne 0 -or $branch -ne 'feat/arbor-final-implementation') { throw 'Unexpected deployment branch.' }
+    Run-Native 'git' @('merge-base','--is-ancestor',$ExpectedProductionSourceCommit,$head)
     $remoteRef = & git ls-remote --exit-code origin "refs/heads/$branch"
     if ($LASTEXITCODE -ne 0 -or -not $remoteRef -or $head -ne ($remoteRef -split '\s+')[0]) { throw 'Commit and push this exact branch before deployment.' }
     if (-not (Test-Path 'public/assets/vendor/pdfjs/pdf.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
         $env:NODE_USE_ENV_PROXY = '1'
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
-    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs')
+    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
-    $latest = (Invoke-RestMethod "$api/deployments" -Headers $headers).result.deployments | Select-Object -First 1
-    if ($latest.id -ne $currentDeployment.id) { throw 'Another production deployment occurred during checks. Reconcile it before continuing.' }
+    $latest = Read-ActiveDeployment
+    if ($latest.id -ne $currentDeployment.id -or $latest.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Another production deployment occurred during checks. Reconcile it before continuing.' }
+    $latestSettings = Read-Cloudflare 'settings'
+    if ((Binding-Snapshot $before) -cne (Binding-Snapshot $latestSettings)) { throw 'Production settings changed during checks. Reconcile before deploying.' }
+    Assert-Cron (Read-Cloudflare 'schedules') $beforeSchedules.schedules.cron
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--config','wrangler.mahasiswa.jsonc','--keep-vars','--message',"Arbor final implementation $head")
-    $afterResponse = Invoke-RestMethod "$api/settings" -Headers $headers
-    if (-not $afterResponse.success -or (Binding-Snapshot $before) -cne (Binding-Snapshot $afterResponse.result)) { throw 'Post-deploy binding/variable/secret-name snapshot differs. Investigate before claiming verification.' }
-    $afterSchedules = (Invoke-RestMethod "$api/schedules" -Headers $headers).result
-    if (($beforeSchedules.schedules.cron | Sort-Object | ConvertTo-Json -Compress) -cne ($afterSchedules.schedules.cron | Sort-Object | ConvertTo-Json -Compress)) { throw 'Production cron snapshot differs after deployment.' }
+    $active = Read-ActiveDeployment
+    $activeVersion = $active.versions[0].version_id
+    if ($active.id -eq $currentDeployment.id -or $activeVersion -eq $ExpectedProductionVersion) { throw 'Wrangler returned, but a new active deployment/version is not verified.' }
+    Assert-VersionSource $activeVersion $head
+    $after = Read-Cloudflare 'settings'
+    if ((Binding-Snapshot $before) -cne (Binding-Snapshot $after)) { throw 'Post-deploy binding/variable/secret-name snapshot differs. Investigate before claiming verification.' }
+    Assert-Cron (Read-Cloudflare 'schedules') $beforeSchedules.schedules.cron
     $base = 'https://mahasiswa.arborvitae.workers.dev'
     foreach ($route in @('/','/copyright-report.html','/assets/arbor-pdf-highlights.js','/.well-known/oauth-protected-resource')) {
-        $result = Invoke-WebRequest "$base$route" -MaximumRedirection 3
+        $result = Invoke-WebRequest "$base$route" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' }
         if ($result.StatusCode -ne 200) { throw "Production verification failed: $route" }
     }
-    Write-Host "Verified production: $base ; commit: $head"
+    $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
+    try {
+        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs')) {
+            Invoke-WebRequest "$base/assets/${asset}?arbor_version=$activeVersion" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp
+            if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash "public/assets/$asset" -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
+        }
+    } finally {
+        if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
+    }
+    $finalDeployment = Read-ActiveDeployment
+    if ($finalDeployment.id -ne $active.id -or $finalDeployment.versions[0].version_id -ne $activeVersion) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
+    Write-Host "Verified deployment and assets: $base ; commit: $head ; version: $activeVersion ; deployment: $($active.id)"
+    Write-Host 'SharePoint/provider authorization and authenticated PDF rendering in the reader are not verified by this script.'
 } finally {
     $env:TEMP = $previousTemp; $env:TMP = $previousTmp; $env:npm_config_cache = $previousCache; $env:NODE_USE_ENV_PROXY = $previousProxyMode
     Set-Location $oldLocation
