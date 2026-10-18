@@ -154,11 +154,12 @@ const server=http.createServer((req,res)=>{
     check(await page.locator('.learning-document-toolbar').evaluate(node=>node.scrollWidth<=node.clientWidth),'mobile toolbar fits '+width);
     check(await page.locator('#learningDocumentReaderTitle').evaluate(node=>node.getBoundingClientRect().height<=42),'title limited to two lines '+width);
     check(await page.locator('.learning-document-toolbar').evaluate(node=>getComputedStyle(node).backgroundColor==='rgb(255, 255, 255)'),'white navigation header '+width);
+    const controlSizes=await page.locator('.learning-document-toolbar').evaluate(node=>['SidebarToggle','PrevPage','NextPage','SearchToggle','ZoomOut','ZoomIn','Fullscreen'].map(id=>{const r=document.getElementById('learningDocument'+id).getBoundingClientRect();return{id,width:r.width,height:r.height};}));
     check(await page.locator('.learning-document-toolbar').evaluate(node=>{
       const ids=['SidebarToggle','PrevPage','NextPage','SearchToggle','ZoomOut','ZoomIn','Fullscreen'];
       const sizes=ids.map(id=>document.getElementById('learningDocument'+id).getBoundingClientRect());
       return sizes.every(rect=>rect.height===44)&&Math.max(...sizes.map(rect=>rect.width))-Math.min(...sizes.map(rect=>rect.width))<=1;
-    }),'navigation controls equal height and width '+width);
+    }),'navigation controls equal height and width '+width+' '+JSON.stringify(controlSizes));
   }
   check(await page.locator('#learningDocumentSidebarToggle').textContent()==='Isi','Isi text retained');
   check(await page.locator('#learningDocumentSidebarToggle').evaluate(node=>getComputedStyle(node,'::before').content==='none'),'Isi has no list glyph');
@@ -172,7 +173,7 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width:1440,height:900});
   await page.waitForFunction(()=>document.getElementById('learningDocumentDownload').parentElement.classList.contains('learning-document-toolbar'));
   check(await page.locator('#learningDocumentDownload').evaluate(node=>node.parentElement.classList.contains('learning-document-toolbar')),'desktop offline placement restored');
-  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>node.parentElement.classList.contains('learning-document-reader-header-actions')),'desktop fullscreen placement restored');
+  check(await page.locator('#learningDocumentFullscreen').evaluate(node=>node.parentElement.classList.contains('learning-document-toolbar')),'desktop fullscreen shares the single toolbar row');
   await page.setViewportSize({width:390,height:844});
   check(await page.locator('#learningDocumentReader').isVisible(),'reader remains visible after responsive changes');
   await page.waitForFunction(()=>document.getElementById('learningDocumentFullscreen').parentElement.classList.contains('learning-document-toolbar'));

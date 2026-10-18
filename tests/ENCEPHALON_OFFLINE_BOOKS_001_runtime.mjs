@@ -80,6 +80,7 @@ const bridge={
     }
     const bytes=new Uint8Array(end-start+1);
     if(start===0)bytes.set([37,80,68,70,45],0);
+    if(end===20*MIB-1)bytes.set(new TextEncoder().encode('%%EOF\n'),bytes.length-6);
     return {bytes,totalBytes:20*MIB};
   }
 };

@@ -180,8 +180,16 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
   }
 }
 /* Fixed zones preserve card alignment while protected covers arrive. */
-#learningWorkspaceView #learningEncephalonPanel .library-book-card{display:grid;grid-template-rows:auto 2rem 44px;gap:6px}
-#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book{display:grid;grid-template-rows:auto 2.8em;text-align:left;align-content:start}
+#learningWorkspaceView #learningEncephalonPanel .library-book-card{display:grid;grid-template-rows:auto 2.8em 2rem 44px;gap:6px}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-book{display:grid;grid-template-rows:2.8em;text-align:left;align-content:start}
+#learningWorkspaceView #learningEncephalonPanel .library-cover-frame{position:relative;min-width:0;aspect-ratio:2/3}
+#learningWorkspaceView #learningEncephalonPanel .library-cover-open{display:block;width:100%;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer}
+#learningWorkspaceView #learningEncephalonPanel .library-book-cover{box-sizing:border-box}
+#learningWorkspaceView #learningEncephalonPanel .library-book-favorite{position:absolute;z-index:2;top:4px;right:4px;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:8px;background:#fff!important;color:#34473e!important;border:1px solid #697b78;border-radius:5px;cursor:pointer}
+#learningWorkspaceView #learningEncephalonPanel .library-book-favorite svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+#learningWorkspaceView #learningEncephalonPanel .library-book-favorite[aria-pressed="true"]{color:#c62838!important}
+#learningWorkspaceView #learningEncephalonPanel .library-book-favorite[aria-pressed="true"] svg{fill:currentColor}
+#learningWorkspaceView #learningEncephalonPanel :is(.library-cover-open,.library-book-favorite):focus-visible{outline:3px solid #087965;outline-offset:2px}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-book strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.8em}
 #learningWorkspaceView #learningEncephalonPanel .library-book-labels{display:flex;flex-wrap:nowrap;align-items:center;overflow:hidden;margin:0;min-width:0}
 #learningWorkspaceView #learningEncephalonPanel .library-book-labels>span{min-width:0;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

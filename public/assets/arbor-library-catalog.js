@@ -6,8 +6,9 @@ const labels=book=>Array.isArray(book.labels)?book.labels:[];
 const fold=value=>String(value||'').toLocaleLowerCase('id');
 let options={},userId='',selected=new Set(),category='',offlineOnly=false,sort='az',editing=null,deleting=null;
 let offlineStates=new Map(),coverCache=new Map(),coverObserver=null,renderSerial=0,returnState=null,missingCoverEvents=new Set();
+let favorites=new Set(),favoritePending=new Set(),favoriteGeneration=0,favoriteLoading=false,favoritesLoadedActor='';
 
-function selectBooks(books,{query='',category='',selected=[],offlineOnly=false,sort='az',offlineStates=new Map()}={}){
+function selectBooks(books,{query='',category='',selected=[],offlineOnly=false,sort='az',offlineStates=new Map(),favorites=new Set()}={}){
   const normalized=fold(query).trim();
   const result=books.filter(book=>{
     const names=labels(book).map(label=>label.name);
@@ -18,6 +19,7 @@ function selectBooks(books,{query='',category='',selected=[],offlineOnly=false,s
   });
   const compare=(a,b)=>String(a||'').localeCompare(String(b||''),'id',{numeric:true,sensitivity:'base'});
   return result.sort((a,b)=>{
+    const priority=Number(favorites.has(b.id))-Number(favorites.has(a.id));if(priority)return priority;
     let order=sort==='za'?compare(b.title,a.title):sort==='author'?compare(a.author_text,b.author_text):sort==='new'?compare(b.created_at||b.published_at,a.created_at||a.published_at):sort==='updated'?compare(b.updated_at,a.updated_at):compare(a.title,b.title);
     return order||compare(a.title,b.title)||compare(a.id,b.id);
   });
@@ -27,6 +29,28 @@ function node(tag,className,text){const item=document.createElement(tag);if(clas
 function button(text,action){const item=node('button','',text);item.type='button';item.addEventListener('click',action);return item;}
 function closeMenus(){document.querySelectorAll('.library-book-menu[open]').forEach(menu=>{menu.open=false;});}
 function announce(message){window.ACMS_APP_BRIDGE?.notify?.(message,'warning',5000);}
+
+async function loadFavorites(){
+  const actor=userId,serial=++favoriteGeneration;
+  favoriteLoading=true;
+  try{
+    const data=await options.request('/api/learning/library/favorites');
+    if(actor!==userId||serial!==favoriteGeneration)return;
+    favorites=new Set(data.favorites.ids);favoritesLoadedActor=actor;
+  }catch{if(actor===userId)announce('Favorit belum dapat dimuat. Muat ulang koleksi untuk mencoba lagi.');}
+  finally{if(actor===userId&&serial===favoriteGeneration){favoriteLoading=false;draw();}}
+}
+async function toggleFavorite(book){
+  if(favoriteLoading||favoritePending.has(book.id))return;
+  const actor=userId,selected=!favorites.has(book.id);
+  favoritePending.add(book.id);draw();
+  try{
+    await options.request('/api/learning/library/favorites',{method:'POST',body:{book_id:book.id,favorite:selected}});
+    if(actor!==userId)return;
+    if(selected)favorites.add(book.id);else favorites.delete(book.id);
+  }catch{if(actor===userId)announce('Favorit belum tersimpan. Coba lagi.');}
+  finally{if(actor===userId){favoritePending.delete(book.id);draw();document.querySelector('[data-library-favorite="'+book.id+'"]')?.focus({preventScroll:true});}}
+}
 
 async function processCover(file){
   if(!file)return null;
@@ -142,7 +166,7 @@ function draw(){
   coverObserver?.disconnect();
   list.replaceChildren();
   const books=options.books||[],query=el('learningEncephalonSearchInput')?.value||'';
-  const found=selectBooks(books,{query,category,selected:[...selected],offlineOnly,sort,offlineStates});
+  const found=selectBooks(books,{query,category,selected:[...selected],offlineOnly,sort,offlineStates,favorites});
   const loading=options.books===null,empty=el('learningEncephalonEmpty');
   list.classList.toggle('hidden',!loading&&!found.length);
   empty?.classList.toggle('hidden',loading||found.length>0);
@@ -158,7 +182,14 @@ function draw(){
     const primary=node('button','encephalon-library-book');primary.type='button';primary.setAttribute('aria-label','Baca '+(book.title||'Buku tanpa judul'));
     const cover=node('span','library-book-cover');cover.dataset.bookId=book.id;
     cover.append(node('span','library-placeholder-title',book.title||'Buku tanpa judul'),node('span','library-placeholder-brand','Arbor Vitae'));
-    primary.append(cover,node('strong','',book.title||'Buku tanpa judul'));
+    const coverFrame=node('div','library-cover-frame');
+    const favorite=button('',event=>{event.stopPropagation();void toggleFavorite(book);});
+    favorite.className='library-book-favorite';favorite.dataset.libraryFavorite=book.id;favorite.disabled=favoriteLoading||favoritePending.has(book.id);
+    favorite.setAttribute('aria-label',(favorites.has(book.id)?'Hapus favorit: ':'Favoritkan: ')+(book.title||'buku'));favorite.setAttribute('aria-pressed',String(favorites.has(book.id)));
+    favorite.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3.5 12.6C-2 7 5.8-1 12 5.4 18.2-1 26 7 20.5 12.6Z"/></svg>';
+    const coverButton=node('button','library-cover-open');coverButton.type='button';coverButton.setAttribute('aria-label','Baca '+book.title);coverButton.append(cover);coverButton.onclick=()=>openBook(book,coverButton);
+    coverFrame.append(coverButton,favorite);card.append(coverFrame);
+    primary.append(node('strong','',book.title||'Buku tanpa judul'));
     primary.addEventListener('click',()=>openBook(book,primary));card.append(primary);
     const tags=node('div','library-book-labels');for(const label of labels(book).slice(0,2)){const tag=node('span','',label.name);tag.title=label.name;tags.append(tag);}if(labels(book).length>2){const overflow=node('span','library-book-label-overflow','+'+(labels(book).length-2));overflow.setAttribute('aria-label',(labels(book).length-2)+' label lainnya');tags.append(overflow);}card.append(tags);
     const footer=node('div','library-book-footer');card.append(footer);
@@ -196,7 +227,9 @@ function render(next){
     }
     next.books=options.books;options=next;return;
   }
-  if(userId!==next.userId){
+  const accountChanged=userId!==next.userId;
+  if(accountChanged){
+    favorites=new Set();favoritePending=new Set();favoriteGeneration++;favoriteLoading=false;favoritesLoadedActor='';
     el('learningEncephalonInfoDialog')?.close();
     for(const promise of coverCache.values())void promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
     coverCache.clear();offlineStates.clear();missingCoverEvents.clear();selected.clear();category='';offlineOnly=false;sort='az';
@@ -206,6 +239,7 @@ function render(next){
     userId=next.userId;
   }
   options=next;
+  if(userId&&options.request&&Array.isArray(options.books)&&favoritesLoadedActor!==userId&&!favoriteLoading)void loadFavorites();
   if(!options.canManage&&editing?.can_edit!==true)el('learningEncephalonEditDialog')?.close();
   if(!options.canManage&&deleting?.can_delete!==true)el('learningEncephalonDeleteDialog')?.close();
   renderLabels();draw();

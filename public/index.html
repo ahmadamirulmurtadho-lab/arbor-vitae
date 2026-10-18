@@ -39,8 +39,8 @@
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011" rel="stylesheet"/>
 <link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07&amp;thalamus=041" rel="stylesheet"/>
 <link href="./assets/thalamus.css?v=thalamus-044" rel="stylesheet"/>
-<link href="./assets/learning-consent.css?v=044-readable-1" rel="stylesheet"/>
-<link href="./assets/arbor-document-reader.css?v=document-reader-035&amp;continuous=040" rel="stylesheet"/>
+<link href="./assets/learning-consent.css?v=final-046" rel="stylesheet"/>
+<link href="./assets/arbor-document-reader.css?v=final-046" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
 <link href="./assets/login-background-viewport-r4.css?v=1.6.0-alpha5-r7-fix9-rc2" rel="stylesheet"/>
@@ -123,12 +123,12 @@
 </section>
 <section class="center-screen hidden" id="loginView">
 <div class="auth-experience" data-auth-surface="login" id="loginExperience">
-<div aria-hidden="true" class="auth-anime-stage hidden" hidden="" id="loginAnimeStage"></div>
 <div aria-live="polite" class="login-identity-greeting hidden" id="loginIdentityGreeting" role="status">
 <strong id="loginIdentityGreetingTitle">Hai, boleh kenalan?</strong>
 <span id="loginIdentityGreetingMessage"></span>
 </div>
 <div class="auth-form-stage">
+<div aria-hidden="true" class="auth-anime-stage hidden" hidden="" id="loginAnimeStage"></div>
 <form aria-labelledby="loginAppName" autocomplete="on" class="auth-card" id="loginForm">
 <div class="login-branding">
 <div class="brand-mark login-brand-mark arbor-auth-brand-mark"><img alt="Logo Arbor Vitae" decoding="async" fetchpriority="high" height="148" id="arborAuthBrandLogo" loading="eager" src="./assets/logos/arbor-vitae-founder-20260917-640.webp" width="148"/></div>
@@ -374,18 +374,18 @@
 <dialog id="learningEncephalonAdminAddBookDialog" aria-labelledby="learningEncephalonAdminAddBookTitle">
   <form method="dialog" class="settings-actions"><button class="button" id="learningEncephalonAddBookCancelTop" type="submit">Tutup</button></form>
   <h3 id="learningEncephalonAdminAddBookTitle">Tambah Buku Encephalon</h3>
-  <p>Tambahkan PDF melalui Google Drive dan lengkapi identitas buku.</p>
+  <p>Tambahkan PDF melalui Google Drive, OneDrive, atau SharePoint dan lengkapi identitas buku.</p>
   <form id="learningEncephalonAddBookForm">
     <fieldset aria-label="Sumber PDF Encephalon">
       <legend>Sumber PDF</legend>
       <div class="settings-actions">
         <label><input id="learningEncephalonSourceModeUpload" name="learningEncephalonSourceMode" type="radio" value="upload" checked/> Unggah PDF</label>
-        <label><input id="learningEncephalonSourceModeDrive" name="learningEncephalonSourceMode" type="radio" value="drive"/> Google Drive</label>
+        <label><input id="learningEncephalonSourceModeDrive" name="learningEncephalonSourceMode" type="radio" value="drive"/> Tautan file PDF</label>
       </div>
     </fieldset>
     <div id="learningEncephalonDriveSourceFields">
-      <label for="learningEncephalonBookSource">Link Google Drive PDF</label>
-      <input id="learningEncephalonBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="Tempel link file Google Drive di sini"/>
+      <label for="learningEncephalonBookSource">Tautan PDF Google Drive, OneDrive, atau SharePoint</label>
+      <input id="learningEncephalonBookSource" type="url" inputmode="url" autocomplete="off" required maxlength="2048" placeholder="Tempel tautan file individual di sini"/>
     </div>
     <div class="hidden" id="learningEncephalonUploadSourceFields">
       <label for="learningEncephalonBookFile">File PDF</label>
@@ -412,14 +412,13 @@
   <button class="button hidden" id="learningEncephalonOpenCreatedBook" type="button">Buka Buku</button>
 </dialog>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
-<div class="learning-consent-links"><button class="button" data-learning-consent-read type="button">Baca persetujuan lengkap</button><a href="/copyright-report.html" target="_blank" rel="noopener noreferrer">Laporkan hak cipta</a></div>
+<div class="learning-consent-links encephalon-compact-actions"><button class="button" data-learning-consent-read type="button">Informed Consent</button><button class="button primary hidden" id="learningEncephalonAdminAddBookButton" type="button" aria-label="Tambah Buku" title="Tambah Buku">+</button></div>
 <header class="arbor-learning-panel-header encephalon-library-header">
   <div>
     <p class="arbor-learning-eyebrow hidden" id="learningEncephalonContext">Encephalon</p>
     <h2 tabindex="-1">General Library</h2>
     <p class="encephalon-library-intro">Koleksi referensi medis untuk mendukung perjalanan belajarmu.</p>
   </div>
-  <button class="button primary hidden" id="learningEncephalonAdminAddBookButton" type="button">+ Tambah Buku</button>
 </header>
 <div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
   <label class="encephalon-library-search" for="learningEncephalonSearchInput">
@@ -2681,14 +2680,14 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/arbor-library-catalog.js?v=arbor-library-catalog-036&amp;picker=037"></script>
+<script defer="" src="./assets/arbor-library-catalog.js?v=final-046"></script>
 <script defer="" src="./assets/arbor-library-auto-cover.js?v=encephalon-auto-cover-036&amp;picker=037&amp;connector=005"></script>
 <script defer="" src="./assets/arbor-library-cover-picker.js?v=cover-preview-038"></script>
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
-<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=arbor-library-catalog-033"/>
+<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=final-046"/>
 <script defer="" src="./assets/learning-consent.js?v=044"></script>
 <script defer="" src="./assets/finance-sync.js?v=lifestyle-015-load-016"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
@@ -2750,7 +2749,8 @@
 <script defer="" src="./assets/system-maintainer-payment.js?v=pay-retention-001d-referral-001c-payment-actual"></script>
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
 <script defer="" src="./assets/arbor-library-offline.js?v=offline-books-001&amp;continuous=040&amp;connector=005&amp;reliability=018"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=document-reader-035&amp;library=010&amp;continuous=040&amp;connector=005&amp;reliability=018"></script>
+<script defer="" src="./assets/arbor-pdf-highlights.js?v=final-046"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=final-046"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
@@ -2758,7 +2758,7 @@
 <script defer="" src="./assets/system-maintainer-storage-health.js?v=storage-003a-r1"></script>
 <script defer="" src="./assets/companion-premium-presence-r8.js?v=companion-r8-character-drag-isolation-soft-touch"></script>
 <script defer="" src="./assets/login-appearance-hotfix7b.js?v=1.6.0-alpha5-auth-pref-001-account-sync&amp;authcleanup=002&amp;arbor=005"></script>
-<script defer="" src="./assets/anime-runtime-loader-hotfix7b.js?v=1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background"></script>
+<script defer="" src="./assets/anime-runtime-loader-hotfix7b.js?v=final-046"></script>
 <script defer="" src="./assets/comp-ux-007-auth-character.js?v=comp-ux-007"></script>
 <script defer="" src="./assets/pay-ux-002.js?v=pay-ux-002"></script>
 <script defer="" src="./assets/login-logo-cache.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>

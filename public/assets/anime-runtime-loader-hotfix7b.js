@@ -15,7 +15,8 @@
     './assets/anime-theme-isolation-corrective3.css?v=1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background',
     './assets/anime-theme-isolation-fix6.css?v=1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background',
     './assets/focus-mobile-anime-hotfix7f.css?v=1.6.0-alpha5-r7-fix9-rc25-focus-parity',
-    './assets/anime-neon-residue-fix8.css?v=1.6.0-alpha5-r7-fix9-rc6-theme-runtime'
+    './assets/anime-neon-residue-fix8.css?v=1.6.0-alpha5-r7-fix9-rc6-theme-runtime',
+    './assets/login-mobile-anchor.css?v=final-046'
   ];
   const RUNTIME_JS = [
     './assets/anime-controller-hotfix7f.js?v=1.6.0-alpha5-r7-fix9-rc32a-r2-founder-canonical',

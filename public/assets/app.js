@@ -826,8 +826,8 @@
       LIBRARY_COVER_TOO_LARGE:"Ukuran sampul melebihi 2 MiB.",
       LIBRARY_COVER_TYPE_INVALID:"Format sampul harus AVIF atau WebP.",
       LIBRARY_COVER_FORMAT_INVALID:"Isi file sampul tidak sesuai dengan format AVIF atau WebP.",
-      LIBRARY_SOURCE_INVALID:"Link Google Drive tidak dikenali. Gunakan link file Drive, bukan link folder.",
-      LIBRARY_SOURCE_NOT_PUBLIC:"PDF Google Drive belum dapat dibaca publik. Atur General access menjadi Anyone with the link (Viewer), lalu coba lagi.",
+      LIBRARY_SOURCE_INVALID:"Tautan file tidak dikenali. Gunakan file PDF individual Google Drive, OneDrive, atau SharePoint.",
+      LIBRARY_SOURCE_NOT_PUBLIC:"Sumber belum mengizinkan pembacaan PDF. Periksa izin tautan file, lalu coba lagi.",
       LIBRARY_SOURCE_TYPE_INVALID:"File sumber tidak terbaca sebagai PDF yang valid.",
       LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
       LIBRARY_SOURCE_UPSTREAM_FAILED:"Google Drive belum dapat memvalidasi PDF. Coba lagi beberapa saat.",
@@ -1032,7 +1032,7 @@
     const previousBook=el("learningEncephalonOpenCreatedBook");
     if(previousBook){previousBook.classList.add("hidden");delete previousBook.dataset.bookId;}
     const mode=currentEncephalonSourceMode(),source=String(el("learningEncephalonBookSource")?.value||"").trim(),file=el("learningEncephalonBookFile")?.files?.[0]||null;
-    if(mode==="drive"&&!source){if(status)status.textContent="Link Google Drive PDF wajib diisi.";el("learningEncephalonBookSource")?.focus();return;}
+    if(mode==="drive"&&!source){if(status)status.textContent="Tautan file PDF wajib diisi.";el("learningEncephalonBookSource")?.focus();return;}
     if(mode==="upload"&&!file){if(status)status.textContent="Pilih file PDF untuk diupload.";el("learningEncephalonBookFile")?.focus();return;}
     if(mode==="upload"&&file.size>LEARNING_LIBRARY_MAX_UPLOAD_BYTES){if(status)status.textContent="PDF melebihi batas 1 GiB.";el("learningEncephalonBookFile")?.focus();return;}
     let cover;
@@ -1056,7 +1056,7 @@
     if(button){button.disabled=true;button.textContent=mode==="upload"?"Mengunggah…":"Menambahkan…";}
     if(closeButton)closeButton.disabled=true;
     if(uploadCancel){uploadCancel.disabled=mode!=="upload";uploadCancel.classList.toggle("hidden",mode!=="upload");}
-    if(status)status.textContent=mode==="upload"?"Menyiapkan multipart upload R2…":"Memvalidasi PDF Google Drive dan menambahkan buku…";
+    if(status)status.textContent=mode==="upload"?"Menyiapkan multipart upload R2…":"Memvalidasi sumber PDF dan menambahkan buku…";
     try{
       if(mode==="upload")basePayload.upload_book_id=await uploadEncephalonPdfToR2(file,status);
       else basePayload.source=source;

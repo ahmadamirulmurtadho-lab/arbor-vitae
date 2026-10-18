@@ -228,6 +228,7 @@ async function paintContinuousNeighbor(entry,doc,token){
   layer.style.setProperty("--total-scale-factor",String(viewport.scale));layer.style.setProperty("--scale-factor",String(viewport.scale));
   shell._textTask=new module.TextLayer({textContentSource:page.streamTextContent(),container:layer,viewport});
   try{await shell._textTask.render();}catch{}finally{shell._textTask=null;}
+  if(doc===pdfDoc)void window.ArborPdfHighlights?.renderLayer(layer,{bookId:libraryCurrentBookId,page:entry.pageNumber,fingerprint:doc.fingerprints?.[0]});
 }
 
 const LIBRARY_DIAGNOSTIC_VERSION="pdf-reader-reliability-039a";
@@ -594,6 +595,7 @@ async function renderNativeTextLayer(pageNo,serial){
     await task.render();
     if(serial!==renderSerial||token!==textLayerSerial||doc!==pdfDoc)return;
     positionNativeTextLayer();
+    void window.ArborPdfHighlights?.renderLayer(layer,{bookId:libraryCurrentBookId,page:pageNo,fingerprint:doc.fingerprints?.[0]});
   }catch{
     if(token===textLayerSerial){layer.replaceChildren();layer.hidden=true;}
   }finally{
@@ -1463,6 +1465,7 @@ function formatOfflineBytes(value){
 }
 
 function applyOfflineControls(state){
+  window.ArborPdfHighlights?.setOffline(state?.completed===true);
   const button=el("learningDocumentDownload"),cancel=el("learningDocumentOfflineCancel"),progress=el("learningDocumentOfflineProgress");
   if(!button)return;
   const libraryMode=libraryShell&&Boolean(libraryCurrentBookId);
@@ -1623,6 +1626,7 @@ function markLibraryFirstPageVisible(){
 }
 
 function reset(){
+  window.ArborPdfHighlights?.clear();
   libraryOpeningController?.abort();
   libraryOpeningController=null;
   libraryFirstPageBudgetSerial++;
@@ -2694,6 +2698,8 @@ function keyboardHandler(event){
   const tag=event.target?.tagName?.toLowerCase();
   const typing=tag==="input"||tag==="textarea"||tag==="select";
   if(event.key==="Escape"){
+    const menu=reader.querySelector('.av-reader-mobile-menu[open]');
+    if(menu){event.preventDefault();menu.open=false;menu.querySelector('summary')?.focus();return;}
     if(document.fullscreenElement===reader)return;
     event.preventDefault();
     close();
@@ -2759,6 +2765,7 @@ function open(book=null){
 }
 
 function close(){
+  window.ArborPdfHighlights?.clear();
   const reader=el("learningDocumentReader");
   const wasLibrary=libraryShell;
   searchSerial++;
@@ -2898,8 +2905,17 @@ function initMobileToolbar(){
   const sync=()=>{
     menu.open=false;
     const compact=media.matches&&reader.classList.contains('library-reading-view');
-    for(const id of ids){const node=el(id);if(compact)content.append(node);else homes.get(id).after(node);}
-    if(compact&&!nativeFullscreenActive())toolbar.append(el('learningDocumentFullscreen'));else homes.get('learningDocumentFullscreen').after(el('learningDocumentFullscreen'));
+    for(const id of ids){
+      const node=el(id);
+      if(compact)content.append(node);
+      else if(reader.classList.contains('library-reading-view')&&id==='learningDocumentOfflineProgress')el('learningDocumentStatus').after(node);
+      else if(reader.classList.contains('library-reading-view')&&id==='learningDocumentOfflineOpen')actions.append(node);
+      else homes.get(id).after(node);
+    }
+    if(!compact&&reader.classList.contains('library-reading-view'))toolbar.append(el('learningDocumentDownload'));
+    if(compact&&!nativeFullscreenActive())toolbar.append(el('learningDocumentFullscreen'));
+    else if(reader.classList.contains('library-reading-view')&&!nativeFullscreenActive())el('learningDocumentDownload').before(el('learningDocumentFullscreen'));
+    else homes.get('learningDocumentFullscreen').after(el('learningDocumentFullscreen'));
   };
   media.addEventListener('change',sync);sync();
   document.addEventListener('fullscreenchange',sync);

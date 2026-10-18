@@ -1,4 +1,5 @@
 import {libraryText,thalamusText} from './connector/content.js';
+import { readLibraryFavorites, setLibraryFavorite } from './learning-library-favorites.js';
 import { handleConnector } from "./connector/index.js";
 import { delegatedRequestContext } from "./connector/delegation.js";
 import { handleFinanceRequest } from "./connector/finance.js";
@@ -1717,10 +1718,10 @@ function librarySourceErrorResponse(error){
   const messages={
     LIBRARY_BOOK_INVALID:"ID buku General Library tidak valid.",
     LIBRARY_BOOK_NOT_FOUND:"Buku tidak ditemukan atau belum diterbitkan.",
-    LIBRARY_SOURCE_INVALID:"Masukkan link file Google Drive yang valid.",
+    LIBRARY_SOURCE_INVALID:"Masukkan tautan file PDF Google Drive, OneDrive, atau SharePoint yang valid.",
     LIBRARY_SOURCE_UNAVAILABLE:"Sumber buku belum tersedia.",
     LIBRARY_COVER_UNAVAILABLE:"Sampul buku belum tersedia.",
-    LIBRARY_SOURCE_NOT_PUBLIC:"Google Drive belum mengizinkan pembacaan file ini.",
+    LIBRARY_SOURCE_NOT_PUBLIC:"Sumber belum mengizinkan pembacaan file ini. Periksa izin tautan PDF.",
     LIBRARY_SOURCE_TYPE_INVALID:"Sumber buku tidak mengarah ke PDF.",
     LIBRARY_SOURCE_TOO_LARGE:"PDF melebihi batas 1 GiB.",
     LIBRARY_RANGE_INVALID:"Rentang byte PDF tidak valid.",
@@ -1801,7 +1802,14 @@ async function handleEncephalonContribution(request,env){
   try{
     const original=request.clone(),form=await readLibraryBookForm(request,readBoundedJson);cover=form.cover;const body=form.body;
     if(body?.upload_book_id){if(!auth.capability.canUploadPdf)return fail('LIBRARY_FORBIDDEN','Upload PDF langsung hanya untuk Administrator.',403);return handleLearningLibraryDirectAdminBooks(original,env);}
-    const metadata=validateCatalogMetadata(body);bookId=crypto.randomUUID();sourceRevision=crypto.randomUUID();
+    const metadata=validateCatalogMetadata(body);
+    if(metadata.title&&!/\(judul belum (?:diisi|diverifikasi)\)/i.test(metadata.title)){
+      const catalog=await handleLearningLibraryBooks(new Request(request.url,{headers:request.headers}),env);
+      if(!catalog.ok)return catalog;
+      const fold=value=>String(value||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('id');
+      if((await catalog.json()).books.some(book=>fold(book.title)===fold(metadata.title)&&fold(book.edition)===fold(metadata.edition)))return fail('LIBRARY_DUPLICATE_EDITION','Judul dan edisi ini sudah ada. Periksa buku yang tersedia sebelum mengimpor.',409);
+    }
+    bookId=crypto.randomUUID();sourceRevision=crypto.randomUUID();
     await writeLibrarySource(env,{bookId,sourceInput:body?.source,actorUserId:auth.user.id,sourceRevision});
     if(cover){cover=await writeLibraryCover(env,bookId,cover);coverWritten=true;}
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'create',metadata,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
@@ -1871,6 +1879,7 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
       provider="r2_object";
     }else{
       source=await writeLibrarySource(env,{bookId,sourceInput,actorUserId:auth.user.id,sourceRevision});
+      provider=source.provider;
     }
     if(cover){stage="cover";cover=await writeLibraryCover(env,bookId,cover);coverAttempted=true;}
     stage="database";
@@ -2047,6 +2056,25 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
     const code=String(error?.code||"LIBRARY_DB_WRITE_FAILED");
     return fail(code,code==="LIBRARY_BOOK_CONFLICT"?"Buku telah berubah. Muat ulang sebelum menyimpan.":"Perubahan belum tersimpan.",Number(error?.status)||503);
   }
+}
+
+async function handleLearningLibraryFavorites(request,env){
+  if(!['GET','POST'].includes(request.method))return fail('METHOD_NOT_ALLOWED','Gunakan GET atau POST.',405);
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+  if(access?.allowed!==true)return fail('ACCESS_REQUIRED','Aktivasi Arbor Vitae diperlukan.',403);
+  if(!await readGeneralConsentForLibrary(env,auth.user.id))return fail('LEARNING_CONSENT_REQUIRED','Persetujuan umum diperlukan.',403);
+  try{
+    if(request.method==='POST'){
+      if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
+      const body=await readBoundedJson(request,1000),id=cleanLibraryBookId(body?.book_id);
+      if(!id||typeof body.favorite!=='boolean')return fail('INVALID_ARGUMENT','Favorit tidak valid.',400);
+      const visible=await requireVisibleLearningLibraryBook(request,env,id);if(visible.error)return visible.error;
+      await setLibraryFavorite(env.ACMS_USER_ASSETS,auth.user.id,id,body.favorite);
+      return json({ok:true,book_id:id,favorite:body.favorite},200,{'Cache-Control':'private, no-store'});
+    }
+    return json({ok:true,favorites:await readLibraryFavorites(env.ACMS_USER_ASSETS,auth.user.id)},200,{'Cache-Control':'private, no-store'});
+  }catch{return fail('FAVORITES_UNAVAILABLE','Favorit belum dapat disimpan atau dimuat. Coba lagi.',503);}
 }
 
 async function handleLearningLibraryBooks(request,env){
@@ -4416,6 +4444,7 @@ const arborWorker = {
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/text$/i);if(match){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return libraryText(request,env,match[1],{authorize:requireVisibleLearningLibraryBook,source:readCommittedEncephalonSource,metadata:encephalonVisibleMetadata,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}}
     if(url.pathname==='/api/learning/thalamus/source'){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return thalamusText(request,env,{dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
+    if (url.pathname === '/api/learning/library/favorites') return handleLearningLibraryFavorites(request,env);
     if (url.pathname === "/api/learning/library/cover-preview") return handleEncephalonCoverPreview(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/cover-preview\/([0-9a-f-]{36})$/i);if(match){const id=cleanLibraryBookId(match[1]);if(!id)return fail('INVALID_ARGUMENT','ID preview tidak valid.',400);return handleEncephalonCoverPreview(request,env,id);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryBookMutation(request,env,bookId,ctx);}}

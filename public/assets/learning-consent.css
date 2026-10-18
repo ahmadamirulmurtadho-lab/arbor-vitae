@@ -15,4 +15,7 @@ body .learning-consent-dialog button.button:hover{filter:brightness(.95)}
 .learning-consent-status{font-weight:600}.learning-copyright-record{border-bottom:1px solid #697b78;padding:12px 0}
 .learning-payment-terms{line-height:1.6;overflow-wrap:anywhere}.learning-consent-links{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
 @media(max-width:480px){.learning-consent-actions{align-items:stretch;flex-direction:column}.learning-consent-actions button{width:100%}}
-@media(prefers-color-scheme:dark){.learning-consent-dialog{--consent-bg:#172a2f;--consent-text:#eef5f3;--consent-action:#8de0cc;--consent-on-action:#172a2f;color-scheme:dark}}
+.learning-consent-dialog{box-shadow:0 12px 36px #152b3226}
+#learningEncephalonPanel .encephalon-compact-actions{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+#learningEncephalonPanel .encephalon-compact-actions .button{flex:0 1 auto;min-width:0;min-height:44px}
+#learningEncephalonPanel #learningEncephalonAdminAddBookButton{flex:0 0 44px;width:44px;height:44px;padding:0;font-size:1.5rem;background:#087965!important;color:#fff!important;border:1px solid #087965;border-radius:6px}

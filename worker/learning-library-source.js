@@ -1,4 +1,5 @@
 import { isEphemeralLibraryChunkRequest, readEphemeralLibraryChunk, writeEphemeralLibraryChunk, hasEphemeralLibraryChunk, inspectEphemeralLibraryBudget, touchEphemeralLibrarySession, LIBRARY_EPHEMERAL_BUFFER_MAX_CHUNK_BYTES } from "./learning-library-buffer.js";
+import { microsoftFileUrl, fetchMicrosoftPdf } from './learning-library-microsoft.js';
 
 const LEGACY_LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v1";
 const LIBRARY_SOURCE_VERSION="arbor-vitae.library-source.v2";
@@ -139,8 +140,21 @@ async function validateDrivePdf(fileId){
 }
 
 export async function validateLibrarySourceInput(sourceInput){
+  const microsoft=microsoftFileUrl(sourceInput);
+  if(microsoft){
+    const response=await fetchMicrosoftPdf(microsoft.href,{range:'bytes=0-4095'});
+    const total=contentTotalBytes(response.headers),reader=response.body?.getReader();
+    if(!reader)throw libraryError('LIBRARY_SOURCE_TYPE_INVALID','PDF unavailable.',415);
+    const prefix=new Uint8Array(4096);let count=0;
+    try{while(count<prefix.length){const part=await reader.read();if(part.done)break;const n=Math.min(part.value.length,prefix.length-count);prefix.set(part.value.subarray(0,n),count);count+=n;}}finally{await reader.cancel().catch(()=>{});}
+    if(!containsPdfMagic(prefix.subarray(0,count)))throw libraryError('LIBRARY_SOURCE_TYPE_INVALID','Source does not contain a PDF signature.',415);
+    if(!Number.isSafeInteger(total)||total<1)throw libraryError('LIBRARY_SOURCE_SIZE_UNKNOWN','PDF size unavailable.',409);
+    if(response.status===206&&response.headers.get('Content-Range')!==`bytes 0-${Math.min(4095,total-1)}/${total}`)throw libraryError('LIBRARY_RANGE_INVALID','Source returned an invalid validation range.',502);
+    if(total>LIBRARY_ACTIVE_SOURCE_MAX_BYTES)throw libraryError('LIBRARY_SOURCE_TOO_LARGE','PDF exceeds the Library size limit.',413);
+    return {provider:'microsoft_drive',file_id:microsoft.href,total_bytes:total,content_type:'application/pdf'};
+  }
   const fileId=extractLibraryDriveFileId(sourceInput);
-  if(!fileId)throw libraryError("LIBRARY_SOURCE_INVALID","A valid Google Drive file URL is required.",400);
+  if(!fileId)throw libraryError("LIBRARY_SOURCE_INVALID","A valid individual Google Drive, OneDrive or SharePoint PDF URL is required.",400);
   const validated=await validateDrivePdf(fileId);
   return {provider:"google_drive",file_id:validated.file_id,total_bytes:validated.total_bytes,content_type:validated.content_type};
 }
@@ -156,7 +170,7 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId,exp
   const record={
     version:LIBRARY_SOURCE_VERSION,
     book_id:id,
-    provider:"google_drive",
+    provider:validated.provider,
     locator:validated.file_id,
     total_bytes:validated.total_bytes||0,
     updated_at:now,
@@ -173,13 +187,13 @@ export async function writeLibrarySource(env,{bookId,sourceInput,actorUserId,exp
     changed_at:now,
     actor_user_id:String(actorUserId||""),
     book_id:id,
-    provider:"google_drive",
+    provider:validated.provider,
     action:"SAVE_SOURCE"
   }),{
     httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},
     customMetadata:{purpose:"system-maintainer-audit",record_type:"learning_library_source_audit"}
   });
-  return Object.defineProperty({book_id:id,provider:"google_drive",configured:true,updated_at:now,total_bytes:validated.total_bytes||0},'storedEtag',{value:saved.etag});
+  return Object.defineProperty({book_id:id,provider:validated.provider,configured:true,updated_at:now,total_bytes:validated.total_bytes||0},'storedEtag',{value:saved.etag});
 }
 
 export async function librarySourceRevision(source){
@@ -265,6 +279,7 @@ export async function readLibrarySource(env,bookId,sourceRevision=null){
       if(!locator)return null;
       return {version:value.version,book_id:id,provider:"google_drive",locator,total_bytes:size,updated_at:String(value.updated_at||"").slice(0,40)};
     }
+    if(value?.provider==='microsoft_drive'&&microsoftFileUrl(value.locator))return {version:value.version,book_id:id,provider:value.provider,locator:value.locator,total_bytes:size,updated_at:String(value.updated_at||'').slice(0,40)};
     if(value?.version===LIBRARY_SOURCE_VERSION&&value?.provider==="r2_object"){
       const locator=cleanStoredLibraryR2Key(value?.locator,id);
       if(!locator)return null;
@@ -484,9 +499,23 @@ async function proxyR2LibraryPdf(request,source,env){
 
 export async function proxyLibraryPdf(request,source,env,bufferContext){
   if(request?.method==="HEAD")return libraryPdfHeadResponse(source);
+  if(source?.provider==='microsoft_drive')return proxyMicrosoftLibraryPdf(request,source);
   if(source?.provider==="google_drive")return proxyDriveLibraryPdf(request,source,env,bufferContext);
   if(source?.provider==="r2_object")return proxyR2LibraryPdf(request,source,env);
   throw libraryError("LIBRARY_SOURCE_UNAVAILABLE","Library source is unavailable.",404);
+}
+
+async function proxyMicrosoftLibraryPdf(request,source){
+  const total=Number(source.total_bytes),rangeHeader=request.headers.get('Range')||'',range=parseLibraryRange(rangeHeader,total);
+  const upstream=await fetchMicrosoftPdf(source.locator,{range:rangeHeader||undefined,signal:request.signal});
+  if(contentTotalBytes(upstream.headers)!==total){await upstream.body?.cancel();throw libraryError('LIBRARY_SOURCE_CHANGED','PDF source changed; revalidate its source.',409);}
+  if(range){
+    const actual=upstream.headers.get('Content-Range');
+    if(upstream.status!==206||actual!==`bytes ${range.offset}-${range.end}/${total}`){await upstream.body?.cancel();throw libraryError('LIBRARY_RANGE_UNAVAILABLE','Source ignored or changed the requested byte range.',502);}
+  }else if(upstream.status!==200){await upstream.body?.cancel();throw libraryError('LIBRARY_RANGE_INVALID','Unexpected partial PDF.',502);}
+  const headers=libraryPdfResponseHeaders();
+  for(const key of ['Content-Length','Content-Range','Accept-Ranges','ETag','Last-Modified'])if(upstream.headers.has(key))headers.set(key,upstream.headers.get(key));
+  return new Response(upstream.body,{status:upstream.status,headers});
 }
 
 export const LEARNING_LIBRARY_SOURCE_WORK_PACKAGE="ENCEPHALON-LIBRARY-2B";
