@@ -142,11 +142,11 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
     if (message.method === 'ping') return rpc(id, {});
     if (!['tools/list', 'tools/call'].includes(message.method)) return rpcError(id, -32601, 'Method not found');
     const actor = await resolveAdministratorActor(env, auth.user);
-    if (message.method === 'tools/list') return rpc(id, { tools: [...registry.values()].filter(tool => !tool.deprecated && permits(tool, session, actor)).map(describe) });
+    if (message.method === 'tools/list') return rpc(id, { tools: [...registry.values()].filter(tool => !tool.deprecated && (!tool.featureFlag || env[tool.featureFlag] === 'true') && permits(tool, session, actor)).map(describe) });
     const params = message.params;
     if (!params || typeof params.name !== 'string' || (params.arguments !== undefined && (params.arguments === null || Array.isArray(params.arguments) || typeof params.arguments !== 'object'))) return rpcError(id, -32602, 'Invalid tool parameters');
     const tool = registry.get(params.name);
-    if (!tool || !permits(tool, session, actor)) return rpcError(id, -32602, 'Tool unavailable for this account and granted scopes');
+    if (!tool || tool.featureFlag && env[tool.featureFlag] !== 'true' || !permits(tool, session, actor)) return rpcError(id, -32602, 'Tool unavailable for this account and granted scopes');
     return rpc(id, await execute(tool, params.arguments || {}, session, request, env, dispatch));
   } catch (error) {
     const status = error.status || 503;

@@ -1,5 +1,6 @@
 import {libraryText,thalamusText} from './connector/content.js';
 import { readLibraryFavorites, setLibraryFavorite } from './learning-library-favorites.js';
+import {connectSharedFolder,scanSharedFolder,listSharedFolder,sharedBookSource} from './learning-shared-cloud.js';
 import { handleConnector } from "./connector/index.js";
 import { delegatedRequestContext } from "./connector/delegation.js";
 import { handleFinanceRequest } from "./connector/finance.js";
@@ -2075,6 +2076,41 @@ async function handleLearningLibraryFavorites(request,env){
     }
     return json({ok:true,favorites:await readLibraryFavorites(env.ACMS_USER_ASSETS,auth.user.id)},200,{'Cache-Control':'private, no-store'});
   }catch{return fail('FAVORITES_UNAVAILABLE','Favorit belum dapat disimpan atau dimuat. Coba lagi.',503);}
+}
+
+async function handleSharedCloudFolder(request,env){
+  if(env.AV_SHARED_CLOUD_ENABLED!=='true')return fail('CLOUD_FEATURE_NOT_ENABLED','Shared Cloud Library belum diaktifkan.',503);
+  if(request.method!=='POST')return fail('METHOD_NOT_ALLOWED','Gunakan POST.',405);
+  if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
+  const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  try{
+    const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+    if(access?.allowed!==true)return fail('ACCESS_REQUIRED','Aktivasi Arbor Vitae diperlukan.',403);
+    if(!await readGeneralConsentForLibrary(env,auth.user.id))return fail('LEARNING_CONSENT_REQUIRED','Persetujuan Learning diperlukan.',403);
+    if(!env.ACMS_USER_ASSETS)return fail('CLOUD_STORE_UNAVAILABLE','Sumber belum tersedia.',503);
+    const body=await readBoundedJson(request,8000),actor=auth.user.id,bucket=env.ACMS_USER_ASSETS;
+    let result;
+    switch(body.action){
+      case 'connect':result=await connectSharedFolder(bucket,actor,body.source);break;
+      case 'scan':result=await scanSharedFolder(bucket,actor,body.connection_id);break;
+      case 'list':case 'status':result=await listSharedFolder(bucket,actor,body.connection_id,body.offset??0);break;
+      case 'link':{
+        if(body.catalog_distribution_authorized!==true)return fail('CLOUD_DISTRIBUTION_RIGHTS_REQUIRED','Katalog dibagikan kepada pengguna Arbor Vitae. Hak membaca saja tidak cukup untuk publikasi.',403);
+        const source=await sharedBookSource(bucket,actor,body.connection_id,body.item_id);
+        return handleEncephalonContribution(new Request(new URL('/api/learning/library/books',request.url),{method:'POST',headers:request.headers,body:JSON.stringify({...body.metadata,source})}),env);
+      }
+      case 'verify':{
+        const source=await sharedBookSource(bucket,actor,body.connection_id,body.item_id);
+        const validated=await validateLibrarySourceInput(source);
+        result={verification:{status:'available',total_bytes:validated.total_bytes,checked_at:new Date().toISOString(),reader_verified:false}};break;
+      }
+      default:return fail('CLOUD_ACTION_INVALID','Operasi sumber tidak valid.',400);
+    }
+    return json({ok:true,...result},200,{'Cache-Control':'private, no-store'});
+  }catch(error){
+    const code=String(error?.code||'');
+    return fail(/^(CLOUD_|LIBRARY_)[A-Z_]+$/.test(code)?code:'CLOUD_UNAVAILABLE','Sumber belum dapat diakses. Periksa status akses atau koneksi provider.',error.status||503);
+  }
 }
 
 async function handleLearningLibraryBooks(request,env){
@@ -4444,6 +4480,7 @@ const arborWorker = {
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/text$/i);if(match){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return libraryText(request,env,match[1],{authorize:requireVisibleLearningLibraryBook,source:readCommittedEncephalonSource,metadata:encephalonVisibleMetadata,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}}
     if(url.pathname==='/api/learning/thalamus/source'){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return thalamusText(request,env,{dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
+    if (url.pathname === '/api/learning/library/shared-cloud-folders') return handleSharedCloudFolder(request,env);
     if (url.pathname === '/api/learning/library/favorites') return handleLearningLibraryFavorites(request,env);
     if (url.pathname === "/api/learning/library/cover-preview") return handleEncephalonCoverPreview(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/cover-preview\/([0-9a-f-]{36})$/i);if(match){const id=cleanLibraryBookId(match[1]);if(!id)return fail('INVALID_ARGUMENT','ID preview tidak valid.',400);return handleEncephalonCoverPreview(request,env,id);}}
