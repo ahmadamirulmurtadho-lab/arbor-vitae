@@ -71,8 +71,8 @@ export async function fetchLibraryFirstPageThumbnail(source,{maxBytes=2*MIB,widt
   if(source?.provider!=="google_drive"||!locator)throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);let upstream;
   try{upstream=await fetch(driveThumbnailUrl(locator,width).toString(),{method:"GET",redirect:"follow",headers:{Accept:"image/webp,image/png,image/jpeg;q=0.9,*/*;q=0.1"},signal:controller.signal});}
-  catch{throw libraryError("LIBRARY_THUMBNAIL_UPSTREAM_FAILED","PDF thumbnail request failed.",502);}
-  finally{clearTimeout(timer);}
+  catch{clearTimeout(timer);throw libraryError("LIBRARY_THUMBNAIL_UPSTREAM_FAILED","PDF thumbnail request failed.",502);}
+  try{
   if(!upstream.ok){try{await upstream.body?.cancel?.();}catch{}throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);}
   const type=String(upstream.headers.get("Content-Type")||"").split(";")[0].trim().toLowerCase();
   const declared=Number(upstream.headers.get("Content-Length")||0)||0;
@@ -92,6 +92,7 @@ export async function fetchLibraryFirstPageThumbnail(source,{maxBytes=2*MIB,widt
   const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   if(!validLibraryThumbnail(bytes,type))throw libraryError("LIBRARY_THUMBNAIL_UNAVAILABLE","PDF thumbnail is unavailable.",404);
   return {bytes,contentType:type};
+  }finally{clearTimeout(timer);}
 }
 
 function contentTotalBytes(headers){
@@ -341,6 +342,7 @@ function libraryPdfHeadResponse(source){
   const headers=libraryPdfResponseHeaders();
   headers.set("Accept-Ranges","bytes");
   headers.set("Content-Length",String(total));
+  if(["google_drive","r2_object"].includes(source?.provider))headers.set("X-Arbor-PDF-Provider",source.provider);
   const etag=String(source?.etag||"").trim();
   if(etag)headers.set("ETag",etag.slice(0,256));
   return new Response(null,{status:200,headers});

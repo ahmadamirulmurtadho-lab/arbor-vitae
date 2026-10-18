@@ -40,7 +40,7 @@ export async function deviceStore(s, path, b) {
   }
   if (['/device/pair-load', '/device/pair-approve', '/device/pair-revoke'].includes(path)) {
     const { p, c } = await pair(s, b.id, b);
-    if (path === '/device/pair-load') return { ok: true, state: p.token ? 'paired' : 'prepared', user_id: p.user_id, device_id: p.id, requested_write: p.requested_write, connection_id: c.id, scopes: c.scopes };
+    if (path === '/device/pair-load') return { ok: true, state: p.token ? 'paired' : p.until <= Date.now() ? 'expired' : 'prepared', user_id: p.user_id, device_id: p.id, requested_write: p.requested_write, connection_id: c.id, scopes: c.scopes };
     if (path === '/device/pair-revoke') {
       await s.db.put('device:' + p.id, { ...p, revoked: true });
       await s.audit('device_revoked', b.user_id);

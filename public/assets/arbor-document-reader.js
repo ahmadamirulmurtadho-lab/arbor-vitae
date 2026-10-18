@@ -1,9 +1,9 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-033";
+const VERSION="arbor-document-reader-034";
 const PDFJS_VERSION="5.6.205";
-const PDFJS_RUNTIME_REVISION="library-003";
+const PDFJS_RUNTIME_REVISION="library-004";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const PDFJS_DECODER_URL="/assets/vendor/pdfjs/wasm/";
@@ -43,6 +43,7 @@ let offlineStartPending="";
 
 let pdfjsPromise=null;
 let pdfjsRetryPromise=null;
+let pdfjsWorkerState="not_started";
 let tesseractPromise=null;
 let pdfDoc=null;
 let libraryLoadTask=null;
@@ -242,6 +243,7 @@ const LIBRARY_DIAGNOSTIC_ERROR_CODES=new Set([
   "OFFLINE_BOOK_INVALID","OFFLINE_BRIDGE_UNAVAILABLE","OFFLINE_DOWNLOAD_FAILED","OFFLINE_FILE_INVALID","OFFLINE_RANGE_INVALID",
   "OFFLINE_RANGE_TIMEOUT","OFFLINE_RANGE_UNAVAILABLE","OFFLINE_SIZE_INVALID","OFFLINE_STORAGE_INSUFFICIENT","OFFLINE_STORAGE_UNSUPPORTED",
   "OFFLINE_USER_UNAVAILABLE","PDFJS_INVALID_MODULE","PDFJS_LOAD_TIMEOUT","PDFJS_RETRY_TIMEOUT","PDF_BYTES_EMPTY",
+  "PDFJS_ASSET_MISSING","PDFJS_ASSET_MIME","PDFJS_MODULE_FETCH_FAILED","PDFJS_VERSION_MISMATCH","PDFJS_WORKER_FAILED",
   "CANVAS_PAINT_UNAVAILABLE","LIBRARY_IMAGE_DECODE_FAILED","SYNTHETIC_RENDER_FAILURE","SYNTHETIC_RANGE_FAILURE"
 ]);
 const LIBRARY_DIAGNOSTIC_ERROR_NAMES=new Set(["ERROR","TYPEERROR","RANGEERROR","ABORTERROR","RENDERINGCANCELLEDEXCEPTION","INVALIDPDFEXCEPTION","MISSINGPDFEXCEPTION","UNEXPECTEDRESPONSEEXCEPTION","UNKNOWNERROREXCEPTION","PASSWORDEXCEPTION"]);
@@ -270,7 +272,13 @@ function startLibraryDiagnostic(){
     totalBytes:0,
     page:1,
     errorCode:"",
-    errorName:""
+    errorName:"",
+    bytesReceived:0,
+    httpStatus:0,
+    sourceProvider:"unknown",
+    offlineState:"unknown",
+    errorMessage:"",
+    errorStack:""
   };
 }
 
@@ -307,7 +315,36 @@ function finishLibraryDiagnostic(result,error=null,stage=null){
   const code=cleanLibraryDiagnosticToken(error?.code),name=cleanLibraryDiagnosticToken(error?.name);
   libraryDiagnostic.errorCode=error?(LIBRARY_DIAGNOSTIC_ERROR_CODES.has(code)?code:"UNCLASSIFIED_ERROR"):"";
   libraryDiagnostic.errorName=error?(LIBRARY_DIAGNOSTIC_ERROR_NAMES.has(name)?name:"ERROR"):"";
+  const statusCode=Number(error?.status);
+  if(Number.isInteger(statusCode)&&statusCode>=100&&statusCode<=599)libraryDiagnostic.httpStatus=statusCode;
+  libraryDiagnostic.errorMessage=safeLibraryErrorMessage(error);
+  libraryDiagnostic.errorStack=safeLibraryErrorStack(error);
   finishLibraryFailureMatrix(libraryDiagnostic.result,error,libraryDiagnostic.stage);
+}
+
+function safeLibraryErrorMessage(error){
+  if(!error)return "";
+  const message=String(error.message||"");
+  const known=[
+    ["Failed to fetch dynamically imported module","Dynamic module fetch failed"],
+    ["Importing a module script failed","Dynamic module fetch failed"],
+    ["Failed to fetch","Network fetch failed"],
+    ["Setting up fake worker failed","PDF worker initialization failed"],
+    ["The API version","PDF API and worker versions differ"],
+    ["Invalid PDF structure","Invalid PDF structure"],
+    ["Missing PDF","PDF response unavailable"]
+  ];
+  for(const [prefix,safe] of known)if(message.startsWith(prefix))return safe;
+  const code=cleanLibraryDiagnosticToken(error.code);
+  return LIBRARY_DIAGNOSTIC_ERROR_CODES.has(code)?code:"Error details withheld";
+}
+
+function safeLibraryErrorStack(error){
+  // Retain only application asset frame locations; arbitrary exception text can contain PDF content.
+  return String(error?.stack||"").split("\n").slice(1,12).map(line=>{
+    const match=line.match(/\/assets\/(arbor-document-reader\.js|arbor-library-offline\.js|vendor\/pdfjs\/pdf(?:\.worker)?\.min\.mjs)(?:\?[^\s)]*)?:(\d+):(\d+)/);
+    return match?match[1]+":"+match[2]+":"+match[3]:"";
+  }).filter(Boolean).slice(0,6).join("\n");
 }
 
 function libraryDiagnosticSnapshot(){
@@ -320,7 +357,17 @@ function libraryDiagnosticSnapshot(){
     totalBytes:Number(libraryDiagnostic.totalBytes)||0,
     page:Number(libraryDiagnostic.page)||1,
     errorCode:libraryDiagnostic.errorCode,
-    errorName:libraryDiagnostic.errorName
+    errorName:libraryDiagnostic.errorName,
+    buildId:VERSION,
+    pdfjsVersion:PDFJS_VERSION,
+    runtimeRevision:PDFJS_RUNTIME_REVISION,
+    workerInitialization:pdfjsWorkerState,
+    bytesReceived:libraryDiagnostic.bytesReceived,
+    httpStatus:libraryDiagnostic.httpStatus,
+    sourceProvider:libraryDiagnostic.sourceProvider,
+    offlineState:libraryDiagnostic.offlineState,
+    errorMessage:libraryDiagnostic.errorMessage,
+    errorStack:libraryDiagnostic.errorStack
   });
 }
 
@@ -420,7 +467,16 @@ function libraryDiagnosticShareCode(){
     "bytes="+Math.max(0,Math.round(Number(snapshot.totalBytes)||0)),
     "page="+Math.max(1,Math.round(Number(snapshot.page)||1)),
     "code="+safe(snapshot.errorCode),
-    "name="+safe(snapshot.errorName)
+    "name="+safe(snapshot.errorName),
+    "pdfjs="+PDFJS_VERSION,
+    "runtime="+safe(PDFJS_RUNTIME_REVISION),
+    "worker="+safe(snapshot.workerInitialization),
+    "received="+snapshot.bytesReceived,
+    "http="+snapshot.httpStatus,
+    "provider="+safe(snapshot.sourceProvider),
+    "offline="+safe(snapshot.offlineState),
+    "message="+safe(snapshot.errorMessage),
+    "stack="+safe(snapshot.errorStack)
   ].join("|");
 }
 
@@ -675,12 +731,29 @@ async function pdfjs({retry=false}={}){
   status("Memuat mesin PDF…","working");
   const loading=(retry?import(PDFJS_MODULE_URL+"&retry=1"):import(PDFJS_MODULE_URL)).then(module=>{
     if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
+    if(module.version&&module.version!==PDFJS_VERSION)throw Object.assign(Error("PDFJS_VERSION_MISMATCH"),{code:"PDFJS_VERSION_MISMATCH"});
     module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
     // The pinned JS decoder works under our existing script-src 'self' CSP.
     // Supply it to streaming, full-buffer and offline loads through the same API.
-    return Object.freeze({...module,getDocument:options=>module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false})});
-  }).catch(error=>{
+    return Object.freeze({...module,getDocument:options=>{
+      pdfjsWorkerState="initializing";
+      const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false});
+      const worker=task._worker;
+      if(worker?.promise)void worker.promise.then(()=>{pdfjsWorkerState="ready";},()=>{pdfjsWorkerState="failed";});
+      void task.promise.then(()=>{pdfjsWorkerState="ready";},error=>{
+        if(String(error?.message||"").startsWith("Setting up fake worker failed")){pdfjsWorkerState="failed";error.code="PDFJS_WORKER_FAILED";}
+      });
+      return task;
+    }});
+  }).catch(async error=>{
     if(retry)pdfjsRetryPromise=null;else pdfjsPromise=null;
+    if(!error.code){
+      try{
+        const response=await fetch(PDFJS_MODULE_URL,{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(2500)});
+        error.status=response.status;
+        error.code=response.status===404?"PDFJS_ASSET_MISSING":response.ok&&!/(?:java|ecma)script/i.test(response.headers.get("Content-Type")||"")?"PDFJS_ASSET_MIME":"PDFJS_MODULE_FETCH_FAILED";
+      }catch{error.code="PDFJS_MODULE_FETCH_FAILED";}
+    }
     throw error;
   });
   if(retry)pdfjsRetryPromise=loading;else pdfjsPromise=loading;
@@ -1942,6 +2015,7 @@ async function openLibraryBook(bookId,metadata={}){
   open({...metadata,id:bookId});
   reset();
   startLibraryDiagnostic();
+  if(libraryDiagnostic)libraryDiagnostic.sourceProvider=["google_drive","r2","r2_object"].includes(metadata?.source_provider)?metadata.source_provider:"unknown";
   startLibraryFailureMatrix();
   noteLibraryFailureMatrixMark("readerOpen");
   libraryRetryBook={bookId,metadata};
@@ -1995,6 +2069,7 @@ async function openLibraryBook(bookId,metadata={}){
   const offlineStore=window.ArborLibraryOffline;
   try{
     const saved=await bounded(offlineStore?.getStatus?.(libraryCurrentBookId),15000,"LIBRARY_OFFLINE_STATUS_TIMEOUT");
+    if(libraryDiagnostic)libraryDiagnostic.offlineState=saved?.completed?"ready":saved?.supported===false?"unsupported":saved?.downloadedBytes>0?"partial":"none";
     if(serial!==renderSerial)return false;
     if(saved?.completed){
       status("Membuka salinan offline dari perangkat…","working");
@@ -2039,6 +2114,8 @@ async function openLibraryBook(bookId,metadata={}){
   void contentInfoPromise.then(value=>{
     if(serial!==renderSerial&&(!openedDocument||pdfDoc!==openedDocument))return;
     contentInfo=value;libraryContentBytes=Number(value?.totalBytes||0)||0;
+    if(libraryDiagnostic?.result==="pending"&&["google_drive","r2_object"].includes(value?.sourceProvider))libraryDiagnostic.sourceProvider=value.sourceProvider;
+    if(libraryDiagnostic?.result==="pending"&&value?.httpStatus===200)libraryDiagnostic.httpStatus=200;
     updateLibraryDiagnosticTotalBytes(libraryContentBytes);
     updateLibraryFailureMatrix({totalBytes:libraryContentBytes,fullBufferEligible:libraryFullBufferEligible(value||{})});
     noteLibraryFailureMatrixMark("contentInfoReady");
@@ -2073,6 +2150,10 @@ async function openLibraryBook(bookId,metadata={}){
         if(serial!==renderSerial)throw Error("LIBRARY_LOAD_CANCELLED");
         noteLibraryDiagnostic("document_parse");
         libraryLoadTask=module.getDocument({url:url.href,httpHeaders:options.httpHeaders,withCredentials:true,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:LIBRARY_RANGE_CHUNK_BYTES});
+        libraryLoadTask.onProgress=progress=>{
+          const bytes=Number(progress?.loaded);
+          if(libraryDiagnostic?.result==="pending"&&serial===renderSerial&&Number.isSafeInteger(bytes)&&bytes>=0)libraryDiagnostic.bytesReceived=Math.max(libraryDiagnostic.bytesReceived,bytes);
+        };
         let timer;
         try{
           return await Promise.race([libraryLoadTask.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("LIBRARY_LOAD_TIMEOUT"),{code:"LIBRARY_LOAD_TIMEOUT"})),remainingLibraryFirstPageMs());})]);
@@ -2174,6 +2255,10 @@ async function openLibraryBook(bookId,metadata={}){
       code==="LIBRARY_CONTENT_TIMEOUT"?"Pengambilan PDF melewati batas waktu. Periksa koneksi lalu coba kembali.":
       code==="LIBRARY_STREAM_RETRY_EXHAUSTED"||code==="LIBRARY_FULL_BUFFER_FORBIDDEN"||code==="LIBRARY_FULL_BUFFER_UNAVAILABLE"?"Streaming buku gagal setelah percobaan ulang. File penuh tidak diunduh untuk melindungi memori perangkat. Periksa koneksi lalu buka buku kembali.":
       code==="LIBRARY_LOAD_TIMEOUT"?"Streaming buku melewati batas waktu setelah percobaan ulang. Periksa koneksi lalu buka buku kembali.":
+      code==="PDFJS_ASSET_MISSING"?"Aset mesin PDF tidak tersedia di server (404). Sampaikan kode diagnostik ke administrator.":
+      code==="PDFJS_WORKER_FAILED"?"Worker PDF gagal dimuat. Muat ulang halaman; jika tetap gagal, sampaikan kode diagnostik ke administrator.":
+      code==="PDFJS_ASSET_MIME"||code==="PDFJS_VERSION_MISMATCH"?"Aset mesin PDF tidak cocok dengan reader. Muat ulang halaman; jika tetap gagal, sampaikan kode diagnostik ke administrator.":
+      code==="PDFJS_MODULE_FETCH_FAILED"?"Mesin PDF gagal dimuat. Periksa koneksi, lalu coba lagi. Kode diagnostik tersedia untuk administrator.":
       code==="PDFJS_LOAD_TIMEOUT"||code==="PDFJS_RETRY_TIMEOUT"?"Mesin PDF belum berhasil dimuat setelah percobaan ulang. Muat ulang halaman lalu buka buku kembali.":
       Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
       "PDF buku belum dapat dimuat setelah percobaan ulang. Coba kembali atau hubungi Administrator.";

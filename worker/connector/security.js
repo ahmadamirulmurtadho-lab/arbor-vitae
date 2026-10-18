@@ -6,8 +6,8 @@ export const SCOPES = Object.freeze({
   'finance:read': 'Read your payment/referral/reward status and Finance records. Direct server Finance requires separate persistent Finance consent and verified migration; legacy device mode keeps results local unless explicitly shared.',
   'finance:write': 'Write your own Finance records. With separate persistent Finance consent and verified migration, operations run on the server while the app is closed. Legacy device mode retains human review. Does not move bank funds.',
   'system:read': 'Read System Maintainer status with current administrator permission.',
-  'admin:read': 'Read account feature policies and payment submissions allowed by current administrator permissions.',
-  'system:write': 'Run covered administrator account/payment actions with an explicit administrator delegation grant and current native permissions. Other connections require native unlock and confirmation. Payment approval still needs verified receipt evidence.'
+  'admin:read': 'Read account feature policies, payment submissions, and available payment-proof images allowed by current administrator permissions.',
+  'system:write': 'Run covered administrator account/payment actions with an explicit administrator delegation grant and current native permissions. Other connections require native unlock and confirmation. Payment approval can use a visually reviewed proof amount when explicitly requested; it does not verify bank settlement.'
 });
 export const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 export const enc = new TextEncoder();

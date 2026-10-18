@@ -6,10 +6,12 @@ import { defaultThalamusCatalog } from '../thalamus.js';
 
 const cachePrefix = '__ai_connector/content-v1/';
 function pagination(params) {
-  const page = Number(params.get('start_page') || 1), count = Number(params.get('page_count') || 1), offset = Number(params.get('offset') || 0), query = params.get('query') || null;
-  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(count) || count < 1 || count > 3 || !Number.isSafeInteger(offset) || offset < 0 || offset > 1000000 || (query && query.length > 200)) throw problem('INVALID_CONTENT_PAGE');
+  const mode = params.get('mode') || 'read', page = Number(params.get('start_page') || 1), count = Number(params.get('page_count') || (mode === 'scan' ? 12 : 1)), offset = Number(params.get('offset') || 0), query = params.get('query') || null;
+  const outlineOffset = Number(params.get('outline_offset') || 0), outlineLimit = Number(params.get('outline_limit') || 100);
+  if (!['read', 'scan', 'outline'].includes(mode) || !Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(count) || count < 1 || count > (mode === 'scan' ? 12 : 3) || !Number.isSafeInteger(offset) || offset < 0 || offset > 1000000 || (query && query.length > 200) || !Number.isSafeInteger(outlineOffset) || outlineOffset < 0 || outlineOffset > 10000 || !Number.isSafeInteger(outlineLimit) || outlineLimit < 1 || outlineLimit > 100) throw problem('INVALID_CONTENT_PAGE');
   const images = params.get('include_images') === 'true', ocr = params.get('ocr') === 'true'; if ((images || ocr) && count !== 1) throw problem('VISUAL_REQUIRES_SINGLE_PAGE');
-  return { page, count, offset, query, images, ocr };
+  if (mode === 'scan' && (!query || images || ocr || offset) || mode === 'outline' && (query || images || ocr || offset)) throw problem('INVALID_CONTENT_MODE');
+  return { mode, page, count, offset, query, images, ocr, outlineOffset, outlineLimit };
 }
 export async function libraryText(request, env, bookId, { authorize, source, metadata, dispatch }) {
   const auth = await authorize(request, env, bookId); if (auth.error) return auth.error;
@@ -27,7 +29,7 @@ export async function libraryText(request, env, bookId, { authorize, source, met
       for (;;) { const part = await reader.read(); if (part.done) break; total += part.value.byteLength; if (total > end - start) { await reader.cancel(); throw problem('PDF_RANGE_RESPONSE_INVALID', 502); } chunks.push(part.value); }
       if (total !== end - start) throw problem('PDF_RANGE_RESPONSE_INVALID', 502); const bytes = new Uint8Array(total); let offset = 0; for (const part of chunks) { bytes.set(part, offset); offset += part.byteLength; } return bytes;
     };
-    const result = await readPdf({ totalBytes: Number(record.total_bytes), range, startPage: p.page, pageCount: p.count, offset: p.offset, query: p.query, includeImages: p.images || p.ocr });
+    const result = await readPdf({ totalBytes: Number(record.total_bytes), range, startPage: p.page, pageCount: p.count, offset: p.offset, query: p.query, includeImages: p.images || p.ocr, outlineOnly: p.mode === 'outline', outlineOffset: p.outlineOffset, outlineLimit: p.outlineLimit, scanOnly: p.mode === 'scan' });
     if (p.ocr) {
       await store(env, '/rate', { key: 'content:ocr:' + await hash(auth.user.id), limit: 3 });
       for (const page of result.pages) {

@@ -122,7 +122,7 @@ function progressState(manifest,fileSize=0){
   const task=activeDownloads.get(manifest.book_id),active=task?.owner===manifest.user_id?task:null;
   const downloaded=Math.max(0,Math.min(total,Number(manifest.downloaded_bytes||0)||0,Number(fileSize||0)||0));
   const completed=Boolean(manifest.completed&&total>0&&fileSize===total);
-  const state=active?.mode==="downloading"?"downloading":active?.mode==="paused"?"paused":completed?"ready":String(manifest.state||"partial");
+  const state=completed?"ready":active?.mode==="downloading"?"downloading":active?.mode==="paused"?"paused":String(manifest.state||"partial");
   return Object.freeze({supported:supported(),state,completed,totalBytes:total,downloadedBytes:downloaded,percent:total?Math.round(downloaded*1000/total)/10:0,persistent:Boolean(manifest.persistent)});
 }
 async function getStatus(bookId){
@@ -155,10 +155,15 @@ async function writeChunk(handle,offset,bytes,endSize){
     await writable.truncate(endSize);
   }finally{await writable.close();}
 }
-async function verifyPdfFile(file,totalBytes){
+async function verifyPdfFile(file,totalBytes,{requireEof=false}={}){
   if(file.size!==totalBytes)return false;
   const first=new Uint8Array(await file.slice(0,5).arrayBuffer());
-  return first.length===5&&String.fromCharCode(...first)==="%PDF-";
+  if(first.length!==5||String.fromCharCode(...first)!=="%PDF-")return false;
+  if(requireEof){
+    const tail=new TextDecoder().decode(await file.slice(Math.max(0,file.size-65536)).arrayBuffer());
+    if(!/%%EOF[\s\0]*$/.test(tail))return false;
+  }
+  return true;
 }
 function notifyProgress(bookId,callback,manifest,fileSize){
   const state=progressState(manifest,fileSize);
@@ -180,6 +185,12 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
 
   let manifest=readManifest(id,owner);
   if(manifest&&manifest.total_bytes!==total){
+    if(manifest.completed){
+      try{
+        const previous=await (await bookFileHandle(id,{create:false,userId:owner})).getFile();
+        if(await verifyPdfFile(previous,manifest.total_bytes))throw Object.assign(Error("OFFLINE_SOURCE_CHANGED"),{code:"OFFLINE_SOURCE_CHANGED"});
+      }catch(error){if(error.code==="OFFLINE_SOURCE_CHANGED")throw error;}
+    }
     await deleteBookFile(id,owner);removeManifest(id,owner);manifest=null;
   }
   const handle=await bookFileHandle(id,{create:true,userId:owner});
@@ -240,7 +251,7 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
       }
       if(offset===total){
         const finalFile=await handle.getFile();
-        if(!await verifyPdfFile(finalFile,total))throw Object.assign(Error("OFFLINE_FILE_INVALID"),{code:"OFFLINE_FILE_INVALID"});
+        if(!await verifyPdfFile(finalFile,total,{requireEof:true}))throw Object.assign(Error("OFFLINE_FILE_INVALID"),{code:"OFFLINE_FILE_INVALID"});
         manifest=writeOwned({total_bytes:total,downloaded_bytes:total,completed:true,state:"ready",persistent,last_error:""});
         return notifyProgress(id,onProgress,manifest,total);
       }

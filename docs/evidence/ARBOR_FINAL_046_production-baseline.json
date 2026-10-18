@@ -1,0 +1,386 @@
+{
+  "production_version": "daa6946b-c42e-41ef-a93e-43fb9400fa26",
+  "deployment": "ee94a9cd-1cd1-44ba-95f7-90d0f105d143",
+  "files": [
+    {
+      "path": "worker/ami-medical-tool-router.js",
+      "sha256_normalized": "5ef588e296b6b79c2d800e5480b7924359fd3b2a37c5734a1d679b805b385575",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/administrator.js",
+      "sha256_normalized": "6ee6a8d9cf474e85e5e4861a8e76c2a11aaad62331de70e7fc48661087bb938d",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/thalamus-catalog-043.json",
+      "sha256_normalized": "c627b9c881506db5e0f9b8672bf664d8321fc8ef263d25a9327674111140f0d3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-openmedcalc.js",
+      "sha256_normalized": "0f723b2fe126d45d84c0bf5d8926b0157db92a9730c101eab03f09733eb56101",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/index.js",
+      "sha256_normalized": "c30752a5662d42fe90f9f70b9dd5873795ab0369f81971ecb67c4660e280ae32",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/reward-payout.js",
+      "sha256_normalized": "585255b575248b0f337657c478c791ace8f588f8e61dbb41889d7ad169cc9f52",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/thalamus.js",
+      "sha256_normalized": "61564771ba5239b35fdffbc94bb7f84eb9fff3c84bd53537624b79ac7b75fdc3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-satusehat.js",
+      "sha256_normalized": "60946fab530d6c809d143f428af7e87c2036406378874aa037c76e4c5bff47f5",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/referral.js",
+      "sha256_normalized": "f40eb95910b3ee043dbdc827138bf4a3c9f0379278aa1bdd159ff1c156006136",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-rxnav.js",
+      "sha256_normalized": "0b8fcc7dc8520f1b106849663f88553ca9490b00016651aef4629e72a7753b54",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-chat-vault.js",
+      "sha256_normalized": "bc7fae82caad6d60e132f3919ffbbccc7dfc35356adbb1871a8ea1830d440ae3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-direct-admin.js",
+      "sha256_normalized": "6c77b2606042059dff779e84e441052069a4b0f6d35107815705b564b50f172e",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-catalog-admin.js",
+      "sha256_normalized": "f67ed5de84d049a4336dd08e5ef3abc2210248d374506fd8a8581d3b4a9eb136",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-openfda.js",
+      "sha256_normalized": "6ccf06f3fc1e46532a559d9b3c7b2e53795025f7419c3759f963b51db05f5aec",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-r2-upload.js",
+      "sha256_normalized": "17bc09719465aecd3480118f9b2384b6bdced3aac06b2e47b1eebecd713d8edc",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-consent.js",
+      "sha256_normalized": "aa8f52323303dd7745c0fa4e7ffd5ef2078806451d832223deedb4c4da901fd5",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-medlineplus.js",
+      "sha256_normalized": "c3ab9bee325d0b66a32f4eabad837ab94407e236dbebcef5280763d50051d2db",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-medical-source.js",
+      "sha256_normalized": "4737951118cdacd8bc5252ca6e9e635c9c0b1ebd69ab60f9114ba40033ef2dbd",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-evidence-orchestrator.js",
+      "sha256_normalized": "15db4add91e9a0d536c91573586c10ea71dd3a5925b7dde85a0f26ba87c31b18",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-buffer.js",
+      "sha256_normalized": "488bc67cc6a01d05feaeb519338b2394e9910ada0147aef972c6c6caacbf79b4",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/account-feature-policy.js",
+      "sha256_normalized": "9d8121907ce0938e915b9a76f59845ad225575937badc75c374efe9396694788",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-cover.js",
+      "sha256_normalized": "aa157d561163bf6da4b5a8c4b945bd34b5863a9c34b2430ad708f1105ca68515",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ephemeral-media-store.js",
+      "sha256_normalized": "adf98e1f089e527256c783f52df939dda36d99cf3be5280fbb4a82a98be6f578",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/shared-music-library.js",
+      "sha256_normalized": "bff683e0225badacd37921902a060ee69bf6884e6d5f30b2ce97e86dfe41f0fc",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-medical-http.js",
+      "sha256_normalized": "0d41a448287f603bbb3f8e85e609bda10ba73714444b594f5bea7b13bd5ac73a",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/thalamus-browsing-043.json",
+      "sha256_normalized": "ccea6448522e5273473376cb03d3e92f141735c182af357d1ec3c678ac2327ac",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-source.js",
+      "sha256_normalized": "1ad879e962f47d5b16240559c0081257210ef3938f1e0a302d7c798c411389a9",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-ncbi.js",
+      "sha256_normalized": "d5085924d437b31a47e1ed3bacdcadac440751ccd8cebfe3f7b6c7e4a4ea6ade",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/background-reminder.js",
+      "sha256_normalized": "4ee028f11e0c08cb25c1968e78239754141d41d8d0091b8a55d2df7bf818bd52",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/recovery-auth.js",
+      "sha256_normalized": "ca9fd001965f336861d4f9fa04519867147de9b077a5c38b3dfc401c83857136",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ami-chat-index.js",
+      "sha256_normalized": "0f8aafd257639d76d02e5ea4f2832ee4a2a9fe5c924ab2597f52678958893e78",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/thalamus-sources-045.json",
+      "sha256_normalized": "e75e05a3c9be7b068e529b691066fb15d4514f8bd5ff98a7b25f853c9527d6f4",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/learning-library-ownership.js",
+      "sha256_normalized": "98a4daad0346d5ee5a28b46eb05bdb17d303b5e47c22bcfbc39d749c37fb30da",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/admin.js",
+      "sha256_normalized": "c9ccd8a32003431e2d75d4d308dc67089074abe5b6f13f5994759e350c1df951",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/index.js",
+      "sha256_normalized": "54d1783a546ac2fd5d370536ba61d47923182f084754f2cb1f4b3081d9de1930",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/oauth.js",
+      "sha256_normalized": "1a078761c521f4f5f5b50d04b043fcad63ee5f0fb135e4e0d4b06a187d9fc5a2",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/device.js",
+      "sha256_normalized": "d0ef61b5fdd8955776ae1d1c23965a97813631ca872511fb9f0ffb3deca4aa50",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/public-config.js",
+      "sha256_normalized": "a172b2e7370bcac1c3f564943a5856e74deff76029011bde9a676ff443cc5bc7",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/device-store.js",
+      "sha256_normalized": "8a1d1cfb0aa677c3b20dac552c20989600402000ac6d852a4dc8be5e1b0104ce",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/content.js",
+      "sha256_normalized": "7cf1f3e2d9559320a97c5dfa948b5fd6bbef135fd35732d17b4cd8765c3230c3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/device-definitions.js",
+      "sha256_normalized": "24db3034a83e8b1ca18c87f36a624743b4478c24fb9d6b2d66713351360fe0d1",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/finance-store.js",
+      "sha256_normalized": "5fdf7a5f131f1f070097d938f4ed1c37802fb207bbb718942c7427dcbea3c6d3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/finance-definitions.js",
+      "sha256_normalized": "3d8994a277614332708f373a0e3bd5833b3bb353d4993380fc83dfd64179e8fe",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/store.js",
+      "sha256_normalized": "031db2e0301f4109868b0eafc71ee87eb6b587c59d1e4b1c443da095a6108f5c",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/payment-proof-vision.js",
+      "sha256_normalized": "1631ac5779bb91fe916b359ef698105842bbca88cdd0205b9cec8a3dae303e47",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/admin-definitions.js",
+      "sha256_normalized": "d40090d45f54eb41ace3a1a0bb92707600c3445bf4e743e11e7e981f12dc5114",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/delegation.js",
+      "sha256_normalized": "452b520648d972c9de8c3d4ba9acc7cfa59a1c42828c0c8699d7f8c473508f49",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/registry.js",
+      "sha256_normalized": "c14503173378c6f87c3d31d84c695dbf06a301af51339f9a680f4a9b274062a3",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/pdf-reader.js",
+      "sha256_normalized": "07bf8f151eade604ceefbf23bcf5021637258ce77322f095439544b07ad13960",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/learning-definitions.js",
+      "sha256_normalized": "0285828da4f54da8ef7dd1868c7f2a698a376273d1a1749e162447aae2d008c5",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/admin-store.js",
+      "sha256_normalized": "6df7d737b74b1c95c113ff444dcf5992ff2d1f104eb4c9c5650c21143ade4539",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/finance-periods.js",
+      "sha256_normalized": "1652123828e2d692b43dfc6c20e3b77cd87de76c8c7689ce2fa16f081da8de94",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/finance.js",
+      "sha256_normalized": "691d470c1b9e1fd6014049f15078d5af8d577c31788ca55500a463ebd4eb43da",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/connector/security.js",
+      "sha256_normalized": "1b1a1a8bfdf0653e614599430a5e3f1d5609dc4355dd3f47f353cec279cfa12a",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/provider-contract.js",
+      "sha256_normalized": "48b8f18ae9b78bd66cbe45741e3e31a6dc33c6a7aab024a401529c68bcdef786",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/media-provider-router.js",
+      "sha256_normalized": "07edd84729ac1f5fce3d45791038ac9d19d41784e8e0e49544267b130b623d23",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/provider-observability.js",
+      "sha256_normalized": "f2d7028aabee9d97630094a380a622c9ae063359fcd77544ab0bc27bfc7e323e",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/provider-router.js",
+      "sha256_normalized": "97c9e9694b4c71cdc70257f4d1796107596b026bc091564120d3f4ff8dc4b832",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/provider-credential-vault.js",
+      "sha256_normalized": "a3a2041a4f862d0491f5fe9f6555e008c2a5dcca624042290448408d39bb5047",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/providers/mistral.js",
+      "sha256_normalized": "6f4a2219b903f79c52df7b8b6b47de0855184acaf4eedb09f948832c79e4a732",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "worker/ai/providers/cloudflare-workers-ai.js",
+      "sha256_normalized": "01d528dd7e74a8f98522480e00283486d4ce878307fabef9331a463cbc3bb4ef",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "public/assets/finance-server-domain.js",
+      "sha256_normalized": "9daca09e0464145fe683ea9d91dc1f03a9529e6d9387c1610913c71b6e9a662c",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "public/assets/ai-connector-finance-contract.js",
+      "sha256_normalized": "d8ed4ae4cb17196080cb09efdc64632a0f1c249985e1dc2315aa415bd8695b0f",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "public/assets/learning-consent-v1.json",
+      "sha256_normalized": "086eac9c7942c7ea3c8a67df54d013d780c2f387f5d70ff684a77efe8c70c04a",
+      "origin": "Cloudflare source map sourcesContent"
+    },
+    {
+      "path": "public/index.html",
+      "sha256_normalized": "51cbf7d0f332999a8c6dead4d37298a9547b578cbc9fbb257f5aa1569c0ae8aa",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/ai-connector-admin.css",
+      "sha256_normalized": "9f3f3ad91ffeb25f8bf4cdeb9c876dce956e073a3d73266d14d019e01c439c51",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/app.js",
+      "sha256_normalized": "5720481c98365ec4da367a7d5871da5b6f9cb6bcebfadc0d97d8c70ec2cbc812",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/arbor-document-reader.js",
+      "sha256_normalized": "346fc1fcd90e5b64928efd2bdeb0c62b2c900bd44d2e1120bf465d842fc66f72",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/arbor-library-offline.js",
+      "sha256_normalized": "e8abf22a48ae3cb0ba87430184bac1fb5838c1d43b662b1b5ac5ed665e417855",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/classification-r7-hotfix4.js",
+      "sha256_normalized": "4ef9aaffd6f86820f2578fbf8044e206f13385ce5aef7f2786da82188b5ff3a8",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/finance-lifestyle.css",
+      "sha256_normalized": "0e2ec33521ea79ed0b4d301edaa50b472a89cd611016cd236d56cf30b39e75c9",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/finance-lifestyle.js",
+      "sha256_normalized": "6063679ed71020f580f9cc9912b83831479254719f006708e933d4ceb6567843",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/finance-sync.js",
+      "sha256_normalized": "9ef84a419361a5b599a1a7af5bb9aa40f2193cfa4058d24172a44a41fac7858c",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/privacy-status.js",
+      "sha256_normalized": "98e187ac19cf19b43299cff5eb0cff6364ca53fe54120ccd922d71e8f83bf826",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/privacy-vault.js",
+      "sha256_normalized": "fe05aa93d74a01023f24dea472d70448f53a025ff3df24c116f38721bc82248a",
+      "origin": "verified production public asset"
+    },
+    {
+      "path": "public/assets/trusted-device-login.js",
+      "sha256_normalized": "7e816dc9ff2f025ba2c7bfe26a9197ac659dcfb692d8d39203653101850a0dc1",
+      "origin": "verified production public asset"
+    }
+  ]
+}

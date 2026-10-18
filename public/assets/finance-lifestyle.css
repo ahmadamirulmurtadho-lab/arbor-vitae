@@ -1,0 +1,28 @@
+#loginView .access-plugin-entry { display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; min-height: 44px; padding: 8px 12px; margin: 8px auto 0; color: inherit; font-size: .9rem; text-align: center; text-decoration: none; }
+#loginView .access-plugin-entry:hover, #loginView .access-plugin-entry:focus-visible { text-decoration: none; }
+#loginView .access-plugin-entry:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+#mainBudgetForm { display: grid; gap: 10px; max-width: 34rem; }
+#mainBudgetForm p { margin: 0; }
+html body:not(.printing-report) #appView > .main > .workspace-header.finance-fixed-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: var(--finance-header-left) !important;
+  width: var(--finance-header-width) !important;
+  box-sizing: border-box;
+  z-index: 45 !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+html { scroll-padding-top: var(--finance-fixed-header-height, 0px); }
+html body[data-finance-style="learning"] #appView > .main > .workspace-header.finance-fixed-header {
+  background-image: linear-gradient(145deg,rgba(255,255,255,.10) 0 18%,transparent 18% 46%,rgba(255,255,255,.07) 46% 60%,transparent 60%), linear-gradient(120deg,#115b72 0%,#18568c 48%,#354784 100%) !important;
+}
+body:not(.printing-report) #appView,
+body:not(.printing-report) #appView > .main { transform: none !important; }
+body:not([data-finance-style="learning"]):not(.printing-report) #appView .workspace-header.finance-fixed-header {
+  background-color: var(--panel, #fff) !important;
+}
+@media print {
+  html body:not(.printing-report) #appView > .main > .workspace-header.finance-fixed-header { position: static !important; width: auto !important; }
+  .finance-header-spacer { display: none !important; }
+}

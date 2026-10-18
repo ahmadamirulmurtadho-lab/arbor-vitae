@@ -8,7 +8,10 @@
 .ai-admin-dialog button.button:disabled { background: #f8f5ed; color: #20382f; border-color: #5c6c63; cursor: default; }
 .ai-admin-dialog :focus-visible, .ai-admin-launcher:focus-visible { outline: 3px solid #245b43; outline-offset: 3px; }
 .ai-admin-launcher { margin-block: 1rem; max-width: 100%; }
+.ai-device-launcher { position: fixed; right: .75rem; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 9999; max-width: min(24rem, calc(100% - 1.5rem)); margin: 0; }
+.ai-device-dialog [hidden] { display: none !important; }
+.ai-device-dialog #aiDeviceStatus, .ai-device-dialog #aiDeviceHint { padding-block: .5rem; }
 .ai-device-dialog label { display: block; min-height: 2.75rem; overflow-wrap: anywhere; }
 .ai-device-dialog input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; margin: .75rem .5rem .75rem 0; vertical-align: middle; }
 @media (max-width: 30rem) { .ai-admin-actions { flex-direction: column; } }
-@media (prefers-color-scheme: dark) { .ai-admin-dialog { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog button.button { background: #b7d8bd; color: #182a23; border-color: #b7d8bd; } .ai-admin-dialog button.button:disabled { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog :focus-visible { outline-color: #b7d8bd; } }
+@media (prefers-color-scheme: dark) { .ai-admin-dialog { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog button.button, .ai-device-launcher { background: #b7d8bd; color: #182a23; border-color: #b7d8bd; } .ai-admin-dialog button.button:disabled { background: #182a23; color: #f8f5ed; border-color: #a0b4a6; } .ai-admin-dialog :focus-visible, .ai-device-launcher:focus-visible { outline-color: #b7d8bd; } }

@@ -146,9 +146,11 @@
   }
 
   async function selectRows(table, query = {}) {
+    if(bridge()?.selectAllMany)return (await bridge().selectAllMany([{table,query}]))[0];
     const data = await rest(table, { query });
     return Array.isArray(data) ? data : [];
   }
+  async function selectRowsMany(queries){return bridge()?.selectAllMany?bridge().selectAllMany(queries):Promise.all(queries.map(item=>selectRows(item.table,item.query)));}
 
   async function insertRows(table, rows, { upsert = false, conflict = "" } = {}) {
     const query = upsert && conflict ? { on_conflict: conflict } : {};
@@ -267,18 +269,18 @@
   }
 
   async function loadTaxonomies() {
-    const [characters, statuses, categoryClassifications] = await Promise.all([
-      selectRows("acms_spending_characters", {
+    const [characters, statuses, categoryClassifications] = await selectRowsMany([
+      {table:"acms_spending_characters",query:{
         select: "id,user_id,label,color,sort_order,active,created_at,updated_at",
         order: "sort_order.asc,created_at.asc"
-      }),
-      selectRows("acms_planning_statuses", {
+      }},
+      {table:"acms_planning_statuses",query:{
         select: "id,user_id,system_key,label,color,sort_order,active,created_at,updated_at",
         order: "sort_order.asc,created_at.asc"
-      }),
-      selectRows("acms_category_classifications", {
+      }},
+      {table:"acms_category_classifications",query:{
         select: "category_id,user_id,spending_character_id,planning_status_id,created_at,updated_at"
-      })
+      }}
     ]);
     state.characters = characters;
     state.planningStatuses = statuses;
@@ -300,11 +302,13 @@
     const classificationQuery = {
       select: "transaction_id,user_id,source_category_id,spending_character_id,planning_status_id,created_at,updated_at"
     };
-    if (ids.length) classificationQuery.transaction_id = `in.(${ids.join(",")})`;
-    else classificationQuery.transaction_id = "eq.00000000-0000-0000-0000-000000000000";
+    // Keep each IN filter within the server's limit and read every result page.
+    const classificationQueries=[];
+    for(let offset=0;offset<Math.max(1,ids.length);offset+=100)classificationQueries.push({table:"acms_transaction_classifications",query:{...classificationQuery,transaction_id:ids.length?`in.(${ids.slice(offset,offset+100).join(",")})`:"eq.00000000-0000-0000-0000-000000000000"}});
+    const loadClassifications=async()=>{const rows=[];for(let offset=0;offset<classificationQueries.length;offset+=8)rows.push(...(await selectRowsMany(classificationQueries.slice(offset,offset+8))).flat());return rows;};
 
     const [classifications, debtRows, reopenResult] = await Promise.all([
-      selectRows("acms_transaction_classifications", classificationQuery),
+      loadClassifications(),
       selectRows("acms_period_debt_summary", {
         select: "id,user_id,period_start,outstanding_amount,note,receivable_amount,receivable_note,created_at,updated_at",
         period_start: `eq.${period.start}`,
@@ -329,13 +333,14 @@
       clearState();
       return;
     }
-    if (state.loading) return;
+    if (state.loading) { await state.loading; return initialize({force}); }
     if (!force && state.userId === user.id && state.available === true) {
       await refreshForCurrentPeriod();
       return;
     }
 
-    state.loading = true;
+    let finishLoading;
+    state.loading = new Promise(resolve=>{finishLoading=resolve;});
     state.userId = user.id;
     try {
       await ensureTaxonomyDefaults(user.id);
@@ -361,6 +366,7 @@
       }
     } finally {
       state.loading = false;
+      finishLoading();
     }
   }
 

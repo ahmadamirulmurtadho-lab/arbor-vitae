@@ -16,16 +16,23 @@ function forwarded(request, env, path, method = 'GET', body) {
 }
 async function native(request, env, dispatch, path, method, body) {
   const response = await dispatch(forwarded(request, env, path, method, body));
-  const data = JSON.parse(await bounded(response, 1024 * 1024));
+  const data = JSON.parse(await bounded(response, path === '/api/learning/thalamus/catalog' ? 4 * 1024 * 1024 : 1024 * 1024));
   if (!response.ok || !data?.ok) throw problem(typeof data.error?.code === 'string' ? data.error.code : 'native_admin_error', response.status >= 400 ? response.status : 502);
   return data;
+}
+function mutationResult(tool,args,data){
+  if(tool.group==='thalamus'){
+    const resource=data.catalog?.resources?.find(item=>args.resource?item.id===args.resource.id:item.url===new URL(args.url).href);
+    data={ok:data.ok,resource,catalog_revision:String(data.catalog?.revision||'')};
+  }
+  return Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key=>Object.hasOwn(data,key)).map(key=>[key,data[key]]));
 }
 async function snapshot(tool, args, request, env, dispatch) {
   if (['library-create', 'library-book', 'thalamus'].includes(tool.group)) {
     const path = tool.group === 'thalamus' ? '/api/learning/thalamus/catalog' : '/api/learning/library/books';
     const current = learningReview(tool, args, await native(request, env, dispatch, path));
     if (!current) throw problem('library_book_not_visible', 404);
-    if ((tool.group === 'library-book' && current.updated_at !== args.expected_updated_at) || (tool.group === 'thalamus' && current.revision !== args.expected_revision)) throw problem('native_revision_changed', 409);
+    if ((tool.group === 'library-book' && current.updated_at !== args.expected_updated_at) || (tool.group === 'thalamus' && !tool.autoRevision && String(current.revision || '') !== args.expected_revision)) throw problem('native_revision_changed', 409);
     return current;
   }
   if (tool.group === 'account-policy') {
@@ -36,7 +43,7 @@ async function snapshot(tool, args, request, env, dispatch) {
     const data = await native(request, env, dispatch, '/api/maintainer-payment-submissions');
     const item = data.submissions?.find(row => row.user_id === args.user_id && row.submission_id === args.submission_id);
     if (!item) throw problem('payment_not_in_review_page', 404);
-    const keys = ['user_id', 'submission_id', 'display_name', 'email', 'status', 'access_status', 'access_valid_from', 'access_valid_until', 'access_lifetime', 'confirmed_payment_amount_idr', 'payment_amount_rupiah_snapshot', 'referral_reward_granted'];
+    const keys = ['user_id', 'submission_id', 'display_name', 'email', 'status', 'proof_available', 'access_status', 'access_valid_from', 'access_valid_until', 'access_lifetime', 'confirmed_payment_amount_idr', 'payment_amount_rupiah_snapshot', 'referral_reward_granted'];
     return { submission: Object.fromEntries(keys.filter(key => Object.hasOwn(item, key)).map(key => [key, item[key]])), subscription_policy: data.policy || null, referral_policy: data.referral_policy || null, referral: item.referral || null, referral_reward_rate_percent: item.referral_reward_rate_percent ?? null };
   }
   const data = await native(request, env, dispatch, '/api/maintainer-administrators');
@@ -54,25 +61,27 @@ async function snapshot(tool, args, request, env, dispatch) {
   return { email: args.email, current_invites: invitations.filter(row => row.email === args.email.trim().toLowerCase()) };
 }
 export async function executeDelegatedAdmin(tool, args, session, env, dispatch) {
-  if (!session.delegation?.admin) throw problem('admin_delegation_required', 403);
+  if (!session.delegation?.admin && !(tool.scope === 'learning:admin' && session.scopes.includes('learning:admin'))) throw problem('admin_delegation_required', 403);
   const digest = await hash(canonical([tool.name, args]));
   const begin = await store(env, '/idempotency/begin', { connection: session.connection, user_id: session.user.id, tool: tool.name, id: args.request_id, digest });
   if (begin.state === 'complete') return begin.result;
   if (begin.state !== 'new') throw problem('operation_pending_retry_same_request_id', 409);
   const execute = request => dispatch(bindDelegatedRequest(request, { ...session, request_id: args.request_id }, tool));
   const request = new Request(origin(env) + '/mcp', { headers: { Authorization: 'Bearer ' + session.token, Origin: origin(env) } });
-  let state = 'failed', result;
+  let state = 'failed', result, dispatched = false;
   try {
     const current = await snapshot(tool, args, request, env, execute);
-    if (tool.group === 'subscription' && args.action === 'APPROVE' && (current.submission.confirmed_payment_amount_idr !== args.confirmed_payment_amount_idr || !current.submission.confirmed_payment_amount_idr)) throw problem('verified_payment_evidence_required', 409);
-    const response = await execute(forwarded(request, env, tool.route ? tool.route(args) : tool.path, tool.nativeMethod || 'POST', tool.payload(args, current)));
-    const data = JSON.parse(await bounded(response, 32768));
+    if (tool.group === 'subscription' && args.action === 'APPROVE' && !current.submission.proof_available) throw problem('payment_proof_missing', 409);
+    const mutation = forwarded(request, env, tool.route ? tool.route(args) : tool.path, tool.nativeMethod || 'POST', tool.payload(args, current));
+    dispatched = true;
+    const response = await execute(mutation);
+    const data = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
     if (!response.ok) { state = response.status < 500 ? 'failed' : 'uncertain'; result = { code: data.error?.code || 'native_admin_error', status: response.status }; }
-    else { const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(data, key)).map(key => [key, data[key]])); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
-  } catch (error) { state = error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : 'outcome_uncertain_do_not_retry' }; }
+    else { const selected = mutationResult(tool,args,data); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
+  } catch (error) { state = !dispatched || error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : dispatched ? 'outcome_uncertain_do_not_retry' : 'invalid_request_or_source_unavailable' }; }
   const data = { ok: true, state, operation_id: digest, result };
   const envelope = { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }], ...(state !== 'complete' ? { isError: true } : {}) };
-  await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result: envelope, hold_lock: state === 'uncertain' });
+  await store(env, '/idempotency/finish', { connection: session.connection, id: args.request_id, result: envelope });
   await store(env, '/audit', { action: 'delegated_admin', user_id: session.user.id, connection: session.connection, request_id: args.request_id, tool: tool.name, target: tool.target(args), outcome: state });
   return envelope;
 }
@@ -104,9 +113,9 @@ export async function adminRequest(request, env, { authenticate, dispatch }) {
   let result, outcome = 'uncertain';
   try {
     const response = await dispatch(forwarded(request, env, tool.route ? tool.route(operation.args) : tool.path, tool.nativeMethod || 'POST', tool.payload(operation.args, current)));
-    const raw = JSON.parse(await bounded(response, 32768));
+    const raw = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
     if (response.ok) {
-      const selected = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(raw, key)).map(key => [key, raw[key]]));
+      const selected = mutationResult(tool,operation.args,raw);
       if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502);
       result = selected; outcome = 'complete';
     } else {

@@ -28,7 +28,7 @@ import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistr
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, fetchLibraryFirstPageThumbnail, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
-import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover } from "./learning-library-cover.js";
+import { readLibraryBookForm, writeLibraryCover, deleteLibraryCoverForRollback, serveLibraryCover,inspectLibraryAutoCover,libraryCoverFromThumbnail } from "./learning-library-cover.js";
 import {librarySourceRevision,deleteStagedLibrarySource,validateLibrarySourceInput} from './learning-library-source.js';
 import {resolveEncephalonCapabilities,lookupEncephalonBookPermissions,requireEncephalonBookPermission,mutateEncephalonBook,lookupEncephalonSourceRevision} from './learning-library-ownership.js';
 import {queueLibraryBookCleanup,cleanupDeletedLibraryBooks} from "./learning-library-catalog-admin.js";
@@ -1778,6 +1778,22 @@ async function readCommittedEncephalonSource(env,bookId){return readLibrarySourc
 async function cleanupUncommittedEncephalonSource(env,bookId,revision){
   try{if(await lookupEncephalonSourceRevision(env,bookId)===revision)return false;return await deleteStagedLibrarySource(env,bookId,revision);}catch{return false;}
 }
+async function attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId,isAdmin}){
+  let written=null;
+  try{
+    if(await lookupEncephalonSourceRevision(env,bookId)!==sourceRevision)return {book,cover:{status:'pending_browser_render',reason:'SOURCE_CHANGED'}};
+    const source=await readCommittedEncephalonSource(env,bookId);
+    if(source?.provider!=='google_drive')return {book,cover:{status:'pending_browser_render',reason:'SOURCE_HAS_NO_DRIVE_THUMBNAIL'}};
+    const thumbnail=await fetchLibraryFirstPageThumbnail(source);
+    const revision=await librarySourceRevision(source);
+    written=await writeLibraryCover(env,bookId,libraryCoverFromThumbnail(thumbnail,revision));
+    const updated=await mutateEncephalonBook(env,{bookId,actorUserId,isAdmin,action:'cover',coverVersion:written.version,expectedCoverVersion:Number(book.cover_version)||0,expectedUpdatedAt:book.updated_at});
+    return {book:updated,cover:{status:'saved',page:1,provider:'google_drive_thumbnail'}};
+  }catch(error){
+    if(written&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,written).catch(()=>{});
+    return {book,cover:{status:Number(error?.status)>=500?'uncertain':'pending_browser_render',reason:String(error?.code||'COVER_ATTEMPT_FAILED')}};
+  }
+}
 async function handleEncephalonContribution(request,env){
   const auth=await authorizeEncephalon(request,env);if(auth.error)return auth.error;
   if(!sameOriginAllowed(request))return fail('FORBIDDEN','Origin tidak diizinkan.',403);
@@ -1789,7 +1805,8 @@ async function handleEncephalonContribution(request,env){
     await writeLibrarySource(env,{bookId,sourceInput:body?.source,actorUserId:auth.user.id,sourceRevision});
     if(cover){cover=await writeLibraryCover(env,bookId,cover);coverWritten=true;}
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'create',metadata,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
-    return json({ok:true,book},201,{'Cache-Control':'private, no-store'});
+    const outcome=cover?{book,cover:{status:'saved',provider:'manual'}}:await attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin});
+    return json({ok:true,...outcome},201,{'Cache-Control':'private, no-store'});
   }catch(error){if(bookId){await cleanupUncommittedEncephalonSource(env,bookId,sourceRevision);if(coverWritten&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,cover).catch(()=>{});}return directAdminLibraryErrorResponse(error);}
 }
 function directAdminLibraryErrorResponse(error){
@@ -1858,6 +1875,7 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
     if(cover){stage="cover";cover=await writeLibraryCover(env,bookId,cover);coverAttempted=true;}
     stage="database";
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:true,action:'create',metadata:draft,coverVersion:cover?.version||0,sourceRevision,coverNeedsGeneration:!cover});
+    const outcome=cover?{book,cover:{status:'saved',provider:'manual'}}:await attemptFirstPageCover(env,{bookId,sourceRevision,book,actorUserId:auth.user.id,isAdmin:true});
     if(uploadBookId){
       try{await releaseReadyR2LibraryUploadSession(env,{bookId,actorUserId:auth.user.id});}
       catch{console.error(JSON.stringify({event:"learning_library_upload_session_release_failed",book_id:bookId}));}
@@ -1865,7 +1883,8 @@ async function handleLearningLibraryDirectAdminBooks(request,env){
     return json({
       ok:true,
       work_package:LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE,
-      book,
+      book:outcome.book,
+      cover:outcome.cover,
       source:{configured:true,provider,total_bytes:source.total_bytes||0}
     },201,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
@@ -2015,7 +2034,7 @@ async function handleLearningLibraryBookMutation(request,env,bookId,ctx){
     if(action==="delete")cleanupKey=await queueLibraryBookCleanup(env,bookId);
     if(cover)needsCover=false;else if(body.remove_cover)needsCover=true;
     const book=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action,metadata:body,coverVersion,expectedUpdatedAt:body.expected_updated_at,sourceRevision:stagedRevision,coverNeedsGeneration:needsCover});
-    if(coverVersion!==null&&current.cover_version>0&&coverVersion!==current.cover_version)for(const extension of ['avif','webp'])await deleteLibraryCoverForRollback(env,bookId,{version:current.cover_version,extension}).catch(()=>{});
+    if(coverVersion!==null&&current.cover_version>0&&coverVersion!==current.cover_version)for(const extension of ['avif','webp','png','jpg'])await deleteLibraryCoverForRollback(env,bookId,{version:current.cover_version,extension}).catch(()=>{});
     if(action==="delete")ctx.waitUntil(cleanupDeletedLibraryBooks(env,cleanupKey));
     return json({ok:true,book},200,{"Cache-Control":"private, no-store, max-age=0"});
   }catch(error){
@@ -2679,8 +2698,15 @@ async function handleMaintainerPaymentSubmissions(request,env){
 }
 async function handleMaintainerPaymentProof(request,env){
   const auth=await authorizedMaintainerUser(request,env,{permission:"payment.review"});if(auth.error)return auth.error;if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
-  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=String(url.searchParams.get("submission_id")||"").trim();if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
-  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
+  const url=new URL(request.url),userId=validAccountPolicyUserId(url.searchParams.get("user_id")),submissionId=validAccountPolicyUserId(url.searchParams.get("submission_id"));
+  if(!userId||!submissionId)return fail("INVALID_ARGUMENT","Identitas submission tidak valid.",400);
+  const metaObj=await env.ACMS_USER_ASSETS.get(paymentSubmissionKey(userId,submissionId));if(!metaObj)return fail("NOT_FOUND","Submission tidak ditemukan.",404);
+  let meta;try{meta=JSON.parse(await metaObj.text());}catch{return fail("PAYMENT_RECORD_INVALID","Metadata pembayaran tidak valid.",503);}
+  const proofKey=String(meta?.proof_key||"");if(!proofKey)return fail("NOT_FOUND","Bukti pembayaran tidak tersedia.",404);
+  const type=["image/jpeg","image/png","image/webp"].find(candidate=>proofKey===paymentProofKey(userId,submissionId,paymentExtForType(candidate)));
+  if(!type||meta.user_id&&meta.user_id!==userId||meta.submission_id&&meta.submission_id!==submissionId||meta.proof_content_type&&meta.proof_content_type!==type)return fail("PAYMENT_RECORD_INVALID","Metadata bukti pembayaran tidak valid.",503);
+  const proof=await env.ACMS_USER_ASSETS.get(proofKey);if(!proof)return fail("NOT_FOUND","Bukti pembayaran sudah tidak tersedia.",404);
+  const headers=new Headers();proof.writeHttpMetadata(headers);headers.set("Content-Type",type);headers.set("Cache-Control","private, no-store, max-age=0");headers.set("X-Content-Type-Options","nosniff");return new Response(proof.body,{headers});
 }
 async function handleMaintainerPaymentRetention(request,env){
   const auth=await authorizedMaintainerUser(request,env);if(auth.error)return auth.error;if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
@@ -2713,6 +2739,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   if(!actionAllowed)return fail("INVALID_SUBSCRIPTION_TRANSITION",`Aksi ${action} tidak valid untuk status bukti ${submissionStatus} dan akses ${accessStatus}.`,409);
 
   const confirmedAmount=normalizeConfirmedPaymentIdr(body?.confirmed_payment_amount_idr??body?.confirmed_amount_rupiah??submission.confirmed_payment_amount_idr);
+  const evidenceBasis=action==="APPROVE"&&body?.evidence_basis==="VISUAL_PROOF"?"VISUAL_PROOF":null;
   if(action==="APPROVE"&&!confirmedAmount)return fail("CONFIRMED_PAYMENT_AMOUNT_REQUIRED","Nominal aktual pembayaran terkonfirmasi wajib diisi sebelum persetujuan.",400);
   let rewardPreflight=null;
   if((action==="APPROVE"||action==="REWARD")&&referralBefore?.has_referral&&!referralBefore?.reward_recorded){
@@ -2746,7 +2773,7 @@ async function handleMaintainerSubscriptionAction(request,env){
   }
 
   const auditAfter={access:afterAccess?publicAccessState(afterAccess):null,submission:subscriptionAuditSubmission(afterSubmission),referral_reward:referralReward?.event?{status:String(referralReward.event.status||"EARNED"),reward_amount_idr:Number(referralReward.event.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event.payment_amount_idr||0),reward_percent:Number(referralReward.event.reward_percent||0)}:null};
-  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
+  await env.ACMS_USER_ASSETS.put(subscriptionActionAuditKey(),JSON.stringify({schema_version:"hcms.subscription-action-audit.v1",changed_at:new Date().toISOString(),actor_user_id:String(auth.user.id),step_up_method:stepUp.method,maintainer_unlock_verified:true,action,evidence_basis:evidenceBasis,user_id:userId,submission_id:submissionId,before:{access:beforeAccess?publicAccessState(beforeAccess):null,submission:beforeSubmission,referral:referralBefore},after:auditAfter}),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store, max-age=0"},customMetadata:{purpose:"system-maintainer-audit"}});
   return json({ok:true,version:"REFERRAL-001C+SUBSCRIPTION-001C",action,access:afterAccess?publicAccessState(afterAccess):null,submission:publicPaymentSubmission(afterSubmission),referral_reward:referralReward?{awarded:Boolean(referralReward.awarded),idempotent:Boolean(referralReward.idempotent),status:referralReward.awarded?"EARNED":String(referralReward.reason||"NOT_AWARDED"),reward_amount_idr:Number(referralReward.event?.reward_amount_idr||0),reward_rupiah:Number(referralReward.event?.reward_amount_idr||0),payment_amount_idr:Number(referralReward.event?.payment_amount_idr||0),reward_percent:Number(referralReward.event?.reward_percent||0)}:null,referral_reward_error:referralRewardError,audit_logged:true});
 }
 

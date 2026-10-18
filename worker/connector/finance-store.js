@@ -95,7 +95,7 @@ export class FinanceStore {
       if (term.group) return '(' + term.children.map(compile).join(term.group === 'and' ? ' AND ' : ' OR ') + ')';
       const expression = `json_extract(body,'$.${term.key}')`;
       if (term.op === 'is') return expression + ' IS NULL';
-      if (term.op === 'in') { values.push(...term.value); return expression + ' IN (' + term.value.map(() => '?').join(',') + ')'; }
+      if (term.op === 'in') { values.push(JSON.stringify(term.value)); return expression + ' IN (SELECT value FROM json_each(?))'; }
       values.push(typeof term.value === 'boolean' ? Number(term.value) : term.value);
       return expression + ({ eq: '=', neq: '!=', gte: '>=', lte: '<=', gt: '>', lt: '<' }[term.op]) + '?';
     };
@@ -137,49 +137,62 @@ export class FinanceStore {
   async tool(body) {
     if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
     const { capability: operation, input = {}, request_id: requestId, digest, user_id: owner } = body;
-    const readMap = { read_treasury: 'acms_accounts', read_transactions: 'acms_transactions', read_categories: 'acms_categories', read_recurring: 'acms_recurring_transfers', read_periods: 'acms_periods', read_planning: 'acms_treasury_plans', read_settings: 'acms_settings', read_budget_adjustments: 'acms_treasury_budget_adjustments' };
-    if (readMap[operation]) {
+    const readMap = { read_treasury: 'acms_accounts', read_transactions: 'acms_transactions', read_categories: 'acms_categories', read_recurring: 'acms_recurring_transfers', read_periods: 'acms_periods', read_planning: 'acms_treasury_plans', read_settings: 'acms_settings', read_budget_adjustments: 'acms_treasury_budget_adjustments', read_debt: 'acms_period_debt_summary' };
+    if (readMap[operation] || operation === 'read_records') {
       const dates = [input.from_date && 'transaction_date.gte.' + localDate(input.from_date), input.to_date && 'transaction_date.lte.' + localDate(input.to_date)].filter(Boolean);
       const query = { order: 'id.asc', ...(operation === 'read_transactions' && dates.length ? { and: '(' + dates.join(',') + ')' } : {}) };
-      const rows = this.query(readMap[operation], query, [input.offset || 0, (input.offset || 0) + (input.limit || 50) - 1]);
-      return { ok: true, state: 'complete', records: rows, offset: input.offset || 0, next_offset: rows.length === (input.limit || 50) ? (input.offset || 0) + rows.length : null };
+      const table = readMap[operation] || input.table;
+      if (!financeTables.includes(table)) throw financeError('INVALID_FINANCE_TABLE');
+      const rows = this.query(table, query, [input.offset || 0, (input.offset || 0) + (input.limit || 50) - 1]);
+      return { ok: true, state: 'complete', records: rows, offset: input.offset || 0, next_offset: rows.length === (input.limit || 50) ? (input.offset || 0) + rows.length : null, ...(operation === 'read_treasury' ? { defaults: this.meta('defaults', { time_zone: 'Asia/Jakarta' }) } : {}) };
     }
-    if (operation === 'query') {
+    if (['query', 'dashboard', 'audit_report'].includes(operation)) {
       const defaults = this.meta('defaults', { time_zone: 'Asia/Jakarta' }), today = localDate('today', defaults.time_zone);
-      const periods = this.all('acms_periods'), period = periods.find(row => row.period_start <= today && row.period_end >= today) || periods.find(row => row.is_active);
-      if (!period) throw financeError('PERIOD_REQUIRED', 409);
-      const from = input.from_date ? localDate(input.from_date) : period.period_start, to = input.to_date ? localDate(input.to_date) : period.period_end;
+      const periods = this.all('acms_periods'), reference = input.from_date ? localDate(input.from_date) : today;
+      const period = periods.find(row => row.period_start <= reference && row.period_end >= reference) || periods.find(row => row.is_active) || periods.sort((a, b) => b.period_start.localeCompare(a.period_start))[0];
+      const from = input.from_date ? localDate(input.from_date) : period?.period_start || today, to = input.to_date ? localDate(input.to_date) : period?.period_end || today;
       if (from > to) throw financeError('INVALID_DATE_RANGE');
       const accounts = this.all('acms_accounts'), balances = this.all('acms_period_balances'), plans = this.all('acms_treasury_plans'), adjustments = this.all('acms_treasury_budget_adjustments');
       let count = 0, incomeCents = 0, expenseCents = 0;
-      const effects = Object.fromEntries(accounts.map(account => [account.id, 0]));
+      const effects = Object.fromEntries(accounts.map(account => [account.id, 0])), spent = { ...effects }, signatures = new Map();
       for (const row of this.sql.exec("SELECT body FROM finance_records WHERE table_name='acms_transactions' AND deleted=0 AND json_extract(body,'$.transaction_date')>=? AND json_extract(body,'$.transaction_date')<=?", from, to)) {
         const tx = JSON.parse(row.body); count++;
         if (['income', 'dividend_income'].includes(tx.transaction_type)) incomeCents += Math.round(tx.amount * 100);
         if (tx.transaction_type === 'expense') expenseCents += Math.round(tx.amount * 100);
+        if (tx.transaction_type === 'expense' && tx.from_account_id) spent[tx.from_account_id] = (spent[tx.from_account_id] || 0) + Math.round(tx.amount * 100);
+        const signature = stable([tx.transaction_date, tx.transaction_type, tx.amount, tx.from_account_id, tx.to_account_id, tx.purpose]);
+        if (!signatures.has(signature)) signatures.set(signature, []);
+        signatures.get(signature).push(tx.id);
         for (const account of accounts) effects[account.id] += Math.round(transactionEffect(tx, account.id) * 100);
       }
-      return { ok: true, state: 'complete', period: { from, to, time_zone: defaults.time_zone }, transaction_count: count, income: incomeCents / 100, expense: expenseCents / 100, cashflow: (incomeCents - expenseCents) / 100, treasury: accounts.map(account => {
+      const treasury = accounts.map(account => {
         const balance = balances.find(row => row.account_id === account.id && row.period_start === from);
-        return { id: account.id, name: account.name, opening_balance: this.opening(account.id, from, periods, balances), mutation: effects[account.id] / 100, theoretical_balance: this.opening(account.id, from, periods, balances) + effects[account.id] / 100, actual_balance: balance?.actual_closing_balance ?? null, actual_balance_date: balance?.actual_balance_date || null, planning: (() => { const plan = plans.find(row => row.account_id === account.id && row.period_start === period.period_start), budget = account.planning_mode === 'budget' && plan?.budget_is_set ? plan.budget_amount : null, total = adjustments.filter(row => row.account_id === account.id && row.target_period_start === period.period_start).reduce((sum, row) => sum + row.adjustment_amount, 0); return { period_start: period.period_start, original_budget: budget, budget_adjustments: budget === null ? null : total, effective_budget: budget === null ? null : Math.max(0, budget + total), potential_income: plan?.potential_income_is_set ? plan.potential_income_amount : null }; })() };
-      }) };
+        return { id: account.id, name: account.name, main_budget: defaults.treasury_id === account.id && account.planning_mode === 'budget' && account.active !== false, opening_balance: this.opening(account.id, from, periods, balances), mutation: effects[account.id] / 100, theoretical_balance: this.opening(account.id, from, periods, balances) + effects[account.id] / 100, actual_balance: balance?.actual_closing_balance ?? null, actual_balance_date: balance?.actual_balance_date || null, planning: (() => { const selected = periods.find(p => p.period_start <= from && p.period_end >= from), plan = plans.find(row => row.account_id === account.id && row.period_start === selected?.period_start), budget = account.planning_mode === 'budget' && plan?.budget_is_set ? plan.budget_amount : null, total = adjustments.filter(row => row.account_id === account.id && row.target_period_start === selected?.period_start).reduce((sum, row) => sum + Math.round(row.adjustment_amount * 100), 0) / 100; const expense = selected ? this.sql.exec("SELECT COALESCE(SUM(ROUND(json_extract(body,'$.amount')*100)),0) AS amount FROM finance_records WHERE table_name='acms_transactions' AND deleted=0 AND json_extract(body,'$.transaction_type')='expense' AND json_extract(body,'$.from_account_id')=? AND json_extract(body,'$.transaction_date')>=? AND json_extract(body,'$.transaction_date')<=?", account.id, selected.period_start, selected.period_end).toArray()[0].amount / 100 : null; return { period_start: selected?.period_start || null, original_budget: budget, budget_adjustments: budget === null ? null : total, effective_budget: budget === null ? null : Math.max(0, budget + total), spent: expense, remaining_budget: budget === null ? null : Math.max(0, budget + total) - expense, potential_income: plan?.potential_income_is_set ? plan.potential_income_amount : null }; })() };
+      });
+      const duplicates = [...signatures.values()].filter(ids => ids.length > 1);
+      const reconciliation = treasury.filter(row => row.actual_balance !== null && row.actual_balance_date >= from && row.actual_balance_date <= to).map(row => { const next = new Date(Date.parse(row.actual_balance_date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10), recomputed = row.opening_balance + this.effects(row.id, from, next); return { account_id: row.id, actual_balance_date: row.actual_balance_date, recorded_actual_balance: row.actual_balance, recomputed_balance_at_observation: recomputed, difference: Math.round((row.actual_balance - recomputed) * 100) / 100 }; });
+      const result = { ok: true, state: 'complete', revision: this.meta('revision', 0), period: { from, to, time_zone: defaults.time_zone }, transaction_count: count, income: incomeCents / 100, expense: expenseCents / 100, cashflow: (incomeCents - expenseCents) / 100, treasury, defaults, reconciliation, duplicate_candidates: duplicates.slice(0, 50), duplicate_candidates_has_more: duplicates.length > 50 };
+      if (operation === 'audit_report') result.report_comparison = ['income', 'expense', 'cashflow'].filter(name => input[name] !== undefined).map(name => ({ field: name, supplied_report: input[name], recomputed: result[name], difference: Math.round((input[name] - result[name]) * 100) / 100 }));
+      return result;
     }
     const replay = this.replay(requestId, digest); if (replay) return replay;
     const defaults = this.meta('defaults', { time_zone: 'Asia/Jakarta' }), changes = [], today = localDate('today', defaults.time_zone);
     const periods = this.all('acms_periods'), period = periods.find(row => row.period_start <= today && row.period_end >= today) || periods.find(row => row.is_active);
     const change = (table, row, before = null) => { changes.push({ table, id: recordId(table, row, owner), expected_revision: before?._av_revision || 0, record: row }); };
     const requireRow = (table, id) => { const row = this.get(table, id); if (!row) throw financeError('FINANCE_RECORD_NOT_FOUND', 404); return row; };
-    const expected = row => { if (!Number.isInteger(input.expected_revision) || input.expected_revision !== row._av_revision) throw financeError('EXPECTED_REVISION_REQUIRED', 409); };
+    const expected = row => { if (input.expected_revision !== undefined && (!Number.isInteger(input.expected_revision) || input.expected_revision !== row._av_revision)) throw financeError('EXPECTED_REVISION_REQUIRED', 409); };
     if (['create_transaction', 'update_transaction'].includes(operation)) {
       const before = operation === 'update_transaction' ? requireRow('acms_transactions', input.transaction_id) : null;
       if (before) expected(before);
       const row = { ...(before || {}), ...input, id: before?.id || body.record_id, user_id: owner };
       delete row.transaction_id; delete row.expected_revision; delete row._av_revision;
       row.transaction_date = localDate(row.transaction_date || 'today', defaults.time_zone);
-      if (row.transaction_type !== 'transfer') {
-        if (['expense', 'debt_payment', 'loan_given'].includes(row.transaction_type)) row.from_account_id ||= defaults.treasury_id;
-        else row.to_account_id ||= defaults.treasury_id;
-      }
+      const accounts = this.all('acms_accounts').filter(account => account.active !== false);
+      const main = accounts.find(account => account.id === defaults.treasury_id && account.planning_mode === 'budget');
+      if (row.transaction_type === 'expense' && !row.from_account_id && main) row.from_account_id = main.id;
+      const missing = ['expense', 'debt_payment', 'loan_given', 'transfer'].includes(row.transaction_type) && !row.from_account_id || ['income', 'debt_increase', 'receivable_payment', 'dividend_income', 'valuation', 'transfer'].includes(row.transaction_type) && !row.to_account_id;
+      if (missing) return { ok: true, state: 'needs_account', records: accounts, defaults, message: 'Pilih kantong untuk transaksi ini. Kantong Budget utama hanya dapat diatur di aplikasi.' };
+      for (const id of [row.from_account_id, row.to_account_id].filter(Boolean)) if (!accounts.some(account => account.id === id)) throw financeError('TREASURY_NOT_ACTIVE', 409);
       row.category_id ||= defaults.category_id || null;
       row.valuation_direction ??= 1; row.compliance_status ||= 'Patuh';
       if (row.transaction_type === 'valuation') { const account = requireRow('acms_accounts', row.to_account_id); if (account.kind !== 'investment') throw financeError('VALUATION_REQUIRES_INVESTMENT'); const through = new Date(Date.parse(row.transaction_date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10); const value = this.opening(account.id, row.transaction_date) + this.effects(account.id, row.transaction_date, through) - (before && before.transaction_date === row.transaction_date ? transactionEffect(before, account.id) : 0); if (value <= 0 || value + transactionEffect(row, account.id) < 0) throw financeError('INVALID_INVESTMENT_VALUATION'); }
@@ -230,7 +243,7 @@ export class FinanceStore {
       if (!period) throw financeError('PERIOD_REQUIRED', 409);
       const account = requireRow('acms_accounts', input.account_id); expected(account);
       const existing = this.query('acms_treasury_plans', { account_id: 'eq.' + account.id, period_start: 'eq.' + period.period_start }, [0, 0])[0];
-      if (existing && input.expected_plan_revision !== existing._av_revision) throw financeError('EXPECTED_PLAN_REVISION_REQUIRED', 409);
+      if (existing && input.expected_plan_revision !== undefined && input.expected_plan_revision !== existing._av_revision) throw financeError('EXPECTED_PLAN_REVISION_REQUIRED', 409);
       const row = { ...(existing || { id: body.record_id, budget_amount: 0, budget_is_set: false, potential_income_amount: 0, potential_income_is_set: false }), user_id: owner, account_id: account.id, period_start: period.period_start };
       for (const key of ['budget_amount', 'budget_is_set', 'potential_income_amount', 'potential_income_is_set']) if (input[key] !== undefined) row[key] = input[key];
       if (input.budget_amount !== undefined && input.budget_is_set === undefined) row.budget_is_set = true;
@@ -242,7 +255,14 @@ export class FinanceStore {
       delete row._av_revision; const updated = { ...account, planning_mode: mode }; delete updated._av_revision;
       change('acms_accounts', updated, account); change('acms_treasury_plans', row, existing);
     } else throw financeError('UNSUPPORTED_FINANCE_CAPABILITY', 501);
-    return this.atomic(requestId, digest, () => this.changes(changes, owner), { action: operation, connection: body.connection, targets: changes.map(row => row.id) });
+    return this.atomic(requestId, digest, () => {
+      const result = this.changes(changes, owner);
+      if (['create_transaction', 'update_transaction'].includes(operation)) {
+        const ids = new Set(changes.flatMap(change => [change.record?.from_account_id, change.record?.to_account_id]).filter(Boolean));
+        result.treasury = [...ids].map(id => { const account = this.get('acms_accounts', id); return { id, name: account.name }; });
+      }
+      return result;
+    }, { action: operation, connection: body.connection, targets: changes.map(row => row.id) });
   }
   nativeRpc(body) {
     if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
@@ -255,6 +275,11 @@ export class FinanceStore {
     if (path === '/finance/activity') return { ok: true, activity: this.sql.exec('SELECT detail FROM finance_audit ORDER BY sequence DESC LIMIT 50').toArray().map(row => JSON.parse(row.detail)) };
     if (path === '/finance/tool') return this.tool(body);
     if (path === '/finance/native/rpc') return this.nativeRpc(body);
+    if (path === '/finance/native/query-batch') {
+      if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
+      if (!Array.isArray(body.queries) || !body.queries.length || body.queries.length > 8) throw financeError('INVALID_QUERY_BATCH');
+      return { data: body.queries.map(item => this.query(item.table, item.query, item.range)) };
+    }
     if (path === '/finance/native/query') { if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409); return { data: this.query(body.table, body.query, body.range) }; }
     if (path === '/finance/enable-empty') {
       if (!body.legacy_checked_empty) throw financeError('MIGRATION_REQUIRED', 409);
@@ -276,7 +301,8 @@ export class FinanceStore {
       if (!d || Object.keys(d).some(key => !['treasury_id', 'category_id', 'time_zone'].includes(key))) throw financeError('INVALID_DEFAULTS');
       for (const [field, table] of [['treasury_id', 'acms_accounts'], ['category_id', 'acms_categories']]) if (d[field] && !this.get(table, d[field])) throw financeError('DEFAULT_RECORD_NOT_FOUND');
       if (d.time_zone) try { new Intl.DateTimeFormat('en', { timeZone: d.time_zone }); } catch { throw financeError('INVALID_TIME_ZONE'); }
-      this.setMeta('defaults', { time_zone: 'Asia/Jakarta', ...d }); return this.status();
+      if (d.treasury_id) { const account = this.get('acms_accounts', d.treasury_id); if (account.planning_mode !== 'budget' || account.active === false) throw financeError('MAIN_TREASURY_REQUIRES_ACTIVE_BUDGET', 409); }
+      this.setMeta('defaults', { time_zone: 'Asia/Jakarta', ...this.meta('defaults', {}), ...d }); return this.status();
     }
     if (path === '/finance/migration/batch') {
       const { migration_id: migrationId, batch_id: batchId, digest, records } = body;

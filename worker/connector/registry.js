@@ -20,7 +20,7 @@ const resultFields = {
   '/api/learning/library/books': { books: array, labels: array, can_manage: { type: 'boolean' }, can_add_drive_book: { type: 'boolean' }, can_upload_pdf: { type: 'boolean' } },
   '/api/learning/general-consent': { document: record, accepted: { type: 'boolean' }, acceptance: { type: ['object', 'null'] } },
   '/api/learning/thalamus/catalog': { catalog: record, can_manage: { type: 'boolean' } },
-  '/api/learning/thalamus/favorites': { favorites: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 2000 }, updated_at: { type: ['string', 'null'] } }, additionalProperties: false } },
+  '/api/learning/thalamus/favorites': { favorites: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: { type: 'string' } }, updated_at: { type: ['string', 'null'] } }, additionalProperties: false } },
   '/api/shared-music': { items: array, global_default: { type: ['object', 'null'] }, builtin_items: array, copyright_warning: { type: 'string' } },
   '/api/payment/config': { config: record, policy: record, access: record, submission: { type: ['object', 'null'] } },
   '/api/referral/me': { referral: record },
@@ -52,7 +52,7 @@ export const moduleDefinitions = [
       read('arbor_list_learning', 'learning', '/api/learning/catalog', 'learning:read', 'Read available Learning blocks and subjects, with existing access gates.'),
       read('arbor_list_library', 'learning', '/api/learning/library/books', 'learning:read', 'Read Encephalon published book metadata and your existing edit permissions. Does not extract book contents or local reading data.'),
       read('arbor_get_learning_consent', 'learning', '/api/learning/general-consent', 'learning:read', 'Read your Learning consent status. Acceptance must happen personally in Arbor Vitae.'),
-      read('arbor_list_thalamus', 'learning', '/api/learning/thalamus/catalog', 'learning:read', 'Read the Thalamus catalog with its source verification disclosures.'),
+      read('arbor_list_thalamus', 'learning', '/api/learning/thalamus/catalog', 'learning:read', 'Read the Thalamus catalog with its source verification disclosures and catalog.revision. Pass that exact string to expected_revision when saving a resource; an empty string is the valid initial revision. Read again after a stale-revision conflict.'),
       read('arbor_list_thalamus_favorites', 'learning', '/api/learning/thalamus/favorites', 'learning:read', 'Read your own Thalamus favorite resource IDs.'),
       {
         name: 'arbor_set_thalamus_favorite', module: 'learning', path: '/api/learning/thalamus/favorites', method: 'POST', scope: 'learning:write',
@@ -87,8 +87,9 @@ export function buildRegistry(modules) {
       const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
       if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
       if ((tool.handler && !['device', 'finance'].includes(tool.handler)) || (tool.handler === 'device' && tool.module !== 'device') || (tool.handler === 'finance' && tool.module !== 'finance') || (tool.nativeMethod && !['POST', 'PATCH', 'DELETE'].includes(tool.nativeMethod))) throw problem('invalid_handler', 503);
-      const capability = Object.freeze({ module: module.id, operation: tool.mutation ? 'write' : 'read', scope: tool.scope, nativePermission: tool.permission || 'authenticated_account', risk: tool.confirmation ? 'administrator_confirmation' : tool.handler === 'device' ? 'device_confirmation' : tool.mutation ? 'account_write' : 'read', confirmation: tool.confirmation ? 'delegated_grant_or_native_unlock_and_human' : tool.handler === 'device' ? 'server_finance_grant_or_paired_device_and_human' : 'none', nativeHandler: tool.handler === 'finance' ? 'finance_server:' + tool.capability : tool.handler === 'device' ? 'finance_device:' + (tool.capability || 'pair') : tool.path, status: tool.handler === 'finance' ? 'server_after_migration' : tool.handler === 'device' ? 'server_after_migration_or_legacy_device' : 'native_adapter' });
-      map.set(tool.name, Object.freeze({ ...tool, ...(tool.confirmation ? { description: tool.description.replace(/ Prepares a request; requires native System Maintainer unlock and human confirmation in Arbor Vitae\. No change occurs at preparation\./, '') + ' With an explicit persistent administrator delegation grant, executes directly through native permissions and revision checks. Otherwise prepares a request for native unlock and human confirmation.' } : {}), capabilityDescriptor: capability, inputValidator, outputValidator }));
+      const finance = tool.handler === 'finance' || tool.handler === 'device' && Boolean(tool.capability);
+      const capability = Object.freeze({ module: module.id, operation: tool.mutation ? 'write' : 'read', scope: tool.scope, nativePermission: tool.permission || 'authenticated_account', risk: finance ? tool.mutation ? 'account_ledger_write' : 'read' : tool.confirmation ? 'administrator_operation' : tool.mutation ? 'account_write' : 'read', confirmation: finance ? 'initial_oauth_scope' : tool.scope === 'learning:admin' ? 'initial_learning_scope_and_live_permission' : tool.confirmation ? 'initial_admin_delegation_or_native_review' : 'none', nativeHandler: finance ? 'finance_server:' + tool.capability : tool.path, status: finance ? 'direct_server' : tool.deprecated ? 'deprecated' : 'native_adapter' });
+      map.set(tool.name, Object.freeze({ ...tool, ...(tool.confirmation ? { description: tool.description.replace(/ Prepares a request; requires native System Maintainer unlock and human confirmation in Arbor Vitae\. No change occurs at preparation\./, '') + (tool.scope === 'learning:admin' ? ' Executes directly with learning:admin scope and current native learning.manage permission, without application unlock or repeated confirmation. Complete means the resource was persisted; verify through catalog read tools.' : ' With an explicit persistent administrator delegation grant, executes directly through native permissions and revision checks. Otherwise prepares a request for native unlock and human confirmation.') } : {}), capabilityDescriptor: capability, inputValidator, outputValidator }));
     }
   }
   return map;
@@ -98,6 +99,6 @@ export const permits = (tool, session, actor) => session.scopes.includes(tool.sc
 export function describe(tool) {
   const securitySchemes = [{ type: 'oauth2', scopes: [tool.scope] }];
   return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data: tool.confirmation ? approvalSchema : tool.outputSchema, untrusted_content: { const: true } }, ['data', 'untrusted_content']), securitySchemes,
-    annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.confirmation || tool.destructive), idempotentHint: true, openWorldHint: Boolean(tool.openWorld) },
+    annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.destructive || tool.nativeMethod === 'DELETE' || tool.module === 'admin' && tool.mutation), idempotentHint: true, openWorldHint: Boolean(tool.openWorld) },
     _meta: { securitySchemes, 'arbor/capability': tool.capabilityDescriptor } };
 }
