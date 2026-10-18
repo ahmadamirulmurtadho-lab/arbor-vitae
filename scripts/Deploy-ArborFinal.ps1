@@ -51,8 +51,9 @@ try {
     if ($VerifyOnly) { Write-Host 'Existing Worker, bindings and variables verified. No deployment performed.'; return }
     $head = (& git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or (& git status --porcelain)) { throw 'Deployment requires a clean committed workspace.' }
-    $upstream = (& git rev-parse '@{upstream}').Trim()
-    if ($LASTEXITCODE -ne 0 -or $head -ne $upstream) { throw 'Commit and push this exact branch before deployment.' }
+    $branch = (& git branch --show-current).Trim()
+    $remoteRef = & git ls-remote --exit-code origin "refs/heads/$branch"
+    if ($LASTEXITCODE -ne 0 -or -not $remoteRef -or $head -ne ($remoteRef -split '\s+')[0]) { throw 'Commit and push this exact branch before deployment.' }
     if (-not (Test-Path 'public/assets/vendor/pdfjs/pdf.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
         $env:NODE_USE_ENV_PROXY = '1'
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
