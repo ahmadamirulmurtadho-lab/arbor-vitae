@@ -1,10 +1,12 @@
 [CmdletBinding()]
 param(
     [switch]$VerifyOnly,
-    [string]$ExpectedProductionVersion = '1d9ef91b-ffec-4412-81b5-47da038fbc43',
-    [string]$ExpectedProductionSourceCommit = '6e37cb656f90296f2686d144530cb18bbd430231'
+    [switch]$VerifyAssets,
+    [string]$ExpectedProductionVersion = 'b56280aa-d019-46ca-a1fe-41c46197340a',
+    [string]$ExpectedProductionSourceCommit = 'f21da8748c78eba03c21317d5d29894045529c91'
 )
 $ErrorActionPreference = 'Stop'
+if ($VerifyAssets) { $VerifyOnly = $true }
 $repo = Split-Path $PSScriptRoot -Parent
 $oldLocation = Get-Location
 $previousTemp = $env:TEMP
@@ -46,6 +48,60 @@ function Assert-Cron($Schedules, $ExpectedCrons) {
         throw 'Production cron differs from the expected snapshot.'
     }
 }
+function Assert-PublicDeployment($Deployment, [string]$VersionId) {
+    $base = 'https://mahasiswa.arborvitae.workers.dev'
+    $handler = New-Object -TypeName System.Net.Http.HttpClientHandler
+    $handler.AllowAutoRedirect = $false
+    $handler.UseCookies = $false
+    $client = New-Object -TypeName System.Net.Http.HttpClient -ArgumentList $handler
+    $client.Timeout = [TimeSpan]::FromSeconds(20)
+    $client.DefaultRequestHeaders.TryAddWithoutValidation('Cache-Control','no-cache') | Out-Null
+    try {
+        foreach ($page in @(
+            @{route='/';type='text/html'},
+            @{route='/copyright-report.html';type='text/html'},
+            @{route='/assets/arbor-pdf-highlights.js';type='text/javascript'},
+            @{route='/.well-known/oauth-protected-resource';type='application/json'}
+        )) {
+            $target = [uri]"$base$($page.route)"
+            for ($hop = 0; $hop -le 1; $hop++) {
+                $response = $client.GetAsync($target,[System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
+                try {
+                    $status = [int]$response.StatusCode
+                    if ($status -eq 307 -and $page.route -eq '/copyright-report.html' -and $hop -eq 0 -and $response.Headers.Location) {
+                        $next = [uri]::new($target,$response.Headers.Location)
+                        if ($next.GetLeftPart([UriPartial]::Authority) -cne $base -or $next.UserInfo -or $next.AbsolutePath -cne '/copyright-report' -or $next.Query -or $next.Fragment) {
+                            throw 'Unexpected copyright-report redirect. Verify its destination before continuing.'
+                        }
+                        $target = $next
+                        continue
+                    }
+                    if ($status -ne 200) { throw "Production verification failed: $($page.route); HTTP $status" }
+                    if ($response.Content.Headers.ContentType.MediaType -cne $page.type) { throw "Production content type differs: $($page.route)" }
+                    Write-Host "Verified public route: $($page.route) ; final path: $($target.AbsolutePath) ; HTTP 200"
+                    break
+                } finally {
+                    $response.Dispose()
+                }
+            }
+        }
+    } finally {
+        $client.Dispose()
+    }
+    $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
+    try {
+        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs')) {
+            Invoke-WebRequest "$base/assets/${asset}?arbor_version=$VersionId" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp
+            if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash "public/assets/$asset" -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
+            Write-Host "Verified asset SHA256: $asset"
+        }
+    } finally {
+        if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
+    }
+    $finalDeployment = Read-ActiveDeployment
+    if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
+    Write-Host "Verified public routes and asset content: $base ; version: $VersionId ; deployment: $($Deployment.id)"
+}
 try {
     Set-Location $repo
     if ($IsWindows -and (Test-Path 'D:\')) {
@@ -77,6 +133,7 @@ try {
         if ($binding.type -eq 'durable_object_namespace' -and ($config.durable_objects.bindings | Where-Object name -eq $binding.name).class_name -cne $binding.class_name) { throw "Production object differs: $($binding.name)" }
     }
     if ($VerifyOnly) {
+        if ($VerifyAssets) { Assert-PublicDeployment $currentDeployment $ExpectedProductionVersion }
         Write-Host "Production version: $ExpectedProductionVersion ; deployment: $($currentDeployment.id) ; source metadata: $ExpectedProductionSourceCommit"
         Write-Host 'Existing Worker, bindings, variables and cron verified. No deployment performed; provider and reader acceptance remains separate.'
         return
@@ -109,23 +166,8 @@ try {
     $after = Read-Cloudflare 'settings'
     if ((Binding-Snapshot $before) -cne (Binding-Snapshot $after)) { throw 'Post-deploy binding/variable/secret-name snapshot differs. Investigate before claiming verification.' }
     Assert-Cron (Read-Cloudflare 'schedules') $beforeSchedules.schedules.cron
-    $base = 'https://mahasiswa.arborvitae.workers.dev'
-    foreach ($route in @('/','/copyright-report.html','/assets/arbor-pdf-highlights.js','/.well-known/oauth-protected-resource')) {
-        $result = Invoke-WebRequest "$base$route" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' }
-        if ($result.StatusCode -ne 200) { throw "Production verification failed: $route" }
-    }
-    $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
-    try {
-        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs')) {
-            Invoke-WebRequest "$base/assets/${asset}?arbor_version=$activeVersion" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp
-            if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash "public/assets/$asset" -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
-        }
-    } finally {
-        if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
-    }
-    $finalDeployment = Read-ActiveDeployment
-    if ($finalDeployment.id -ne $active.id -or $finalDeployment.versions[0].version_id -ne $activeVersion) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
-    Write-Host "Verified deployment and assets: $base ; commit: $head ; version: $activeVersion ; deployment: $($active.id)"
+    Assert-PublicDeployment $active $activeVersion
+    Write-Host "Verified deployment and assets: https://mahasiswa.arborvitae.workers.dev ; commit: $head ; version: $activeVersion ; deployment: $($active.id)"
     Write-Host 'SharePoint/provider authorization and authenticated PDF rendering in the reader are not verified by this script.'
 } finally {
     $env:TEMP = $previousTemp; $env:TMP = $previousTmp; $env:npm_config_cache = $previousCache; $env:NODE_USE_ENV_PROXY = $previousProxyMode

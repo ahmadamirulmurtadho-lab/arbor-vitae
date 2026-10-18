@@ -5,9 +5,9 @@ $priorEnvironment = @{}
 foreach ($name in @('CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
     $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
-$oldVersion = '1d9ef91b-ffec-4412-81b5-47da038fbc43'
+$oldVersion = 'b56280aa-d019-46ca-a1fe-41c46197340a'
 $newVersion = '20000000-0000-4000-8000-000000000002'
-$sourceCommit = '6e37cb656f90296f2686d144530cb18bbd430231'
+$sourceCommit = 'f21da8748c78eba03c21317d5d29894045529c91'
 $newCommit = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $previousFixtureState = Get-Variable ArborDeployFixtureState -Scope Global -ErrorAction SilentlyContinue
 $previousFixtureValue = if ($previousFixtureState) { $previousFixtureState.Value } else { $null }
@@ -59,7 +59,7 @@ function Invoke-RestMethod {
         $global:ArborDeployFixtureState.deploymentReads++
         $changed = $global:ArborDeployFixtureState.deployed -and $global:ArborDeployFixtureState.scenario -ne 'stale'
         $id = if ($changed) {'new-deployment'} else {'old-deployment'}
-        if (($global:ArborDeployFixtureState.scenario -eq 'race' -and $global:ArborDeployFixtureState.deploymentReads -eq 2) -or ($global:ArborDeployFixtureState.scenario -eq 'final-race' -and $global:ArborDeployFixtureState.deploymentReads -ge 4)) { $id = 'concurrent-deployment' }
+        if (($global:ArborDeployFixtureState.scenario -eq 'race' -and $global:ArborDeployFixtureState.deploymentReads -eq 2) -or ($global:ArborDeployFixtureState.scenario -eq 'final-race' -and $global:ArborDeployFixtureState.deploymentReads -ge 4) -or ($global:ArborDeployFixtureState.scenario -eq 'verify-assets-race' -and $global:ArborDeployFixtureState.deploymentReads -ge 2)) { $id = 'concurrent-deployment' }
         $version = if ($changed) {$global:ArborDeployFixtureState.newVersion} else {$global:ArborDeployFixtureState.oldVersion}
         if ($global:ArborDeployFixtureState.scenario -eq 'version') { $version = 'unexpected-version' }
         $percentage = if ($global:ArborDeployFixtureState.scenario -eq 'traffic') {50} else {100}
@@ -84,10 +84,52 @@ function Invoke-WebRequest {
     if ($OutFile) {
         $asset = ([uri]$Uri).AbsolutePath.TrimStart('/')
         Copy-Item -LiteralPath (Join-Path "$($global:ArborDeployFixtureState.fixtureRepo)/public" $asset) -Destination $OutFile
-        if ($global:ArborDeployFixtureState.scenario -eq 'asset') { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
+        if ($global:ArborDeployFixtureState.scenario -in @('asset','verify-assets-stale')) { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
         return
     }
     return @{StatusCode=200}
+}
+function New-Object {
+    param([string]$TypeName, [object[]]$ArgumentList)
+    if ($TypeName -eq 'System.Net.Http.HttpClientHandler') { return [pscustomobject]@{AllowAutoRedirect=$false;UseCookies=$false} }
+    if ($TypeName -ne 'System.Net.Http.HttpClient' -or $ArgumentList[0].AllowAutoRedirect -or $ArgumentList[0].UseCookies) { throw 'Unexpected fixture HTTP client.' }
+    $client = [pscustomobject]@{Timeout=[TimeSpan]::FromSeconds(20);DefaultRequestHeaders=[System.Net.Http.HttpRequestMessage]::new().Headers}
+    $client | Add-Member ScriptMethod GetAsync {
+        param([uri]$Target, $Completion)
+        if ($Target.GetLeftPart([UriPartial]::Authority) -cne 'https://mahasiswa.arborvitae.workers.dev' -or $this.DefaultRequestHeaders.Authorization) { throw 'Unexpected public request or credential forwarding.' }
+        $global:ArborDeployFixtureState.publicReads++
+        $scenario = $global:ArborDeployFixtureState.scenario
+        $response = [System.Net.Http.HttpResponseMessage]::new([System.Net.HttpStatusCode]::OK)
+        $response.Content = [System.Net.Http.ByteArrayContent]::new([byte[]]@())
+        $type = switch ($Target.AbsolutePath) {
+            '/.well-known/oauth-protected-resource' {'application/json'}
+            '/assets/arbor-pdf-highlights.js' {'text/javascript'}
+            default {'text/html'}
+        }
+        if ($scenario -eq 'smoke-type') { $type = 'text/plain' }
+        if ($scenario -eq 'smoke-error') { $response.StatusCode = [System.Net.HttpStatusCode]::ServiceUnavailable }
+        $response.Content.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::new($type)
+        if ($Target.AbsolutePath -eq '/copyright-report.html' -and $scenario -in @('canonical','verify-assets-canonical','redirect-external','redirect-path','redirect-http','redirect-query','redirect-fragment','redirect-userinfo','redirect-loop')) {
+            $response.StatusCode = [System.Net.HttpStatusCode]::TemporaryRedirect
+            $location = switch ($scenario) {
+                'redirect-external' {'https://example.invalid/copyright-report'}
+                'redirect-path' {'/login'}
+                'redirect-http' {'http://mahasiswa.arborvitae.workers.dev/copyright-report'}
+                'redirect-query' {'/copyright-report?unexpected=1'}
+                'redirect-fragment' {'/copyright-report#unexpected'}
+                'redirect-userinfo' {'https://user@mahasiswa.arborvitae.workers.dev/copyright-report'}
+                default {'/copyright-report'}
+            }
+            $response.Headers.Location = [uri]::new($location,[UriKind]::RelativeOrAbsolute)
+        }
+        if ($Target.AbsolutePath -eq '/copyright-report' -and $scenario -eq 'redirect-loop') {
+            $response.StatusCode = [System.Net.HttpStatusCode]::TemporaryRedirect
+            $response.Headers.Location = [uri]::new('/copyright-report',[UriKind]::Relative)
+        }
+        return [System.Threading.Tasks.Task]::FromResult[System.Net.Http.HttpResponseMessage]($response)
+    }
+    $client | Add-Member ScriptMethod Dispose {}
+    return $client
 }
 
 try {
@@ -123,6 +165,20 @@ try {
         @{name='asset';error='asset content differs';deployed=$true}
         @{name='final-race';error='changed during asset verification';deployed=$true}
         @{name='verify-version';verify=$true;scenario='version';error='Production changed';deployed=$false}
+        @{name='canonical';error='';deployed=$true}
+        @{name='redirect-external';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-path';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-http';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-query';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-fragment';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-userinfo';error='Unexpected copyright-report redirect';deployed=$true}
+        @{name='redirect-loop';error='HTTP 307';deployed=$true}
+        @{name='smoke-type';error='content type differs';deployed=$true}
+        @{name='smoke-error';error='HTTP 503';deployed=$true}
+        @{name='verify-assets';assets=$true;error='';deployed=$false}
+        @{name='verify-assets-canonical';assets=$true;error='';deployed=$false}
+        @{name='verify-assets-stale';assets=$true;error='asset content differs';deployed=$false}
+        @{name='verify-assets-race';assets=$true;error='changed during asset verification';deployed=$false}
     )
     foreach ($case in $cases) {
         $global:ArborDeployFixtureState.scenario = if ($case.scenario) {$case.scenario} else {$case.name}
@@ -130,13 +186,16 @@ try {
         $global:ArborDeployFixtureState.ranSuites = $false
         $global:ArborDeployFixtureState.settingsReads = 0
         $global:ArborDeployFixtureState.deploymentReads = 0
+        $global:ArborDeployFixtureState.publicReads = 0
         $failure = ''
         $arguments = @{}
         if ($case.verify) { $arguments.VerifyOnly = $true }
+        if ($case.assets) { $arguments.VerifyAssets = $true }
         try { & "$fixtureRepo/scripts/Deploy-ArborFinal.ps1" @arguments 6>$null | Out-Null }
         catch { $failure = $_.Exception.Message }
         if (($case.error -and -not $failure.Contains($case.error)) -or (-not $case.error -and $failure)) { throw "Case $($case.name) failed: $failure" }
         if ($global:ArborDeployFixtureState.deployed -ne $case.deployed) { throw "Case $($case.name) reached an unexpected deployment state." }
+        if ($case.assets -and -not $case.error -and ($global:ArborDeployFixtureState.publicReads -lt 4 -or $global:ArborDeployFixtureState.ranSuites)) { throw "Case $($case.name) did not perform read-only asset verification." }
         foreach ($name in @('TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
             if ([Environment]::GetEnvironmentVariable($name,'Process') -cne $priorEnvironment[$name]) { throw "Case $($case.name) did not restore $name." }
         }

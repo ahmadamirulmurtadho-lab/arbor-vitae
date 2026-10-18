@@ -18,27 +18,48 @@ The founder has an authorized SharePoint folder/PDF requiring an account or orga
 
 ## Deployment script changes
 
-`scripts/Deploy-ArborFinal.ps1` now defaults to the verified production version and source commit above. These are explicit pins, not values automatically accepted from the current production state. Both ordinary deployment and `-VerifyOnly` require the expected version at 100% traffic and its matching source-message metadata. Another version, mismatched metadata, split traffic, wrong Cloudflare account or configured cron drift stops the script.
+`scripts/Deploy-ArborFinal.ps1` initially pinned the production version and source commit above. Following the Windows deployment recorded below, its defaults now pin version `b56280aa-d019-46ca-a1fe-41c46197340a` and source commit `f21da8748c78eba03c21317d5d29894045529c91`. These are explicit pins, not values automatically accepted from the current production state. Ordinary deployment, `-VerifyOnly` and `-VerifyAssets` require the expected version at 100% traffic and its matching source-message metadata. Another version, mismatched metadata, split traffic, wrong Cloudflare account or configured cron drift stops the script.
 
 Deployment additionally requires the named feature branch, a clean committed worktree, the expected production source commit as an ancestor and an exact remote branch head. Both source suites run before the dry-run. The script rechecks deployment identity, complete settings/binding snapshots and cron immediately before Wrangler.
 
-After Wrangler returns, it requires a different deployment and version at 100% traffic with source metadata matching the release commit. All settings/binding/secret-name records and cron must match the pre-deployment snapshot. Public smoke requests reject redirects, and downloaded reader, catalog, highlights and PDF.js assets must match local SHA-256 hashes. A final deployment read detects production changes during asset checks. Temporary asset files are created in the session temp directory and removed afterward. Original session temp/cache/proxy-mode variables are restored.
+After Wrangler returns, it requires a different deployment and version at 100% traffic with source metadata matching the release commit. All settings/binding/secret-name records and cron must match the pre-deployment snapshot. Public smoke requests reject redirects except the observed single HTTP 307 from `/copyright-report.html` to `/copyright-report` on the exact production origin, without userinfo, query or fragment. The destination must return HTTP 200 and HTML. All other public routes require HTTP 200 and their expected content types, and downloaded reader, catalog, highlights and PDF.js assets must match local SHA-256 hashes. A final deployment read detects production changes during asset checks. Temporary asset files are created in the session temp directory and removed afterward. Original session temp/cache/proxy-mode variables are restored.
+
+`-VerifyAssets` implies read-only verification. It checks the pinned production metadata, bindings/variables/cron, public routes and four asset hashes, then rechecks deployment identity. It does not run source tests, invoke Wrangler, upload assets or change production. The success output names the deployed source metadata independently of the local tooling commit.
 
 The final output explicitly limits success to deployment and assets. Provider authorization, PDF byte validation and authenticated browser rendering are separate acceptance evidence and cannot be inferred from an asset hash or upload.
 
 ## Validation of this change
 
-- `pwsh -NoProfile -File tests/DEPLOY_ARBOR_FINAL_047.ps1`: 20 controlled cases, including read-only success, expected release success, version/source/traffic mismatch, cron drift, dirty/failed worktree inspection, wrong branch, missing ancestry, test failure, concurrent production/settings changes, unchanged active deployment, post-deploy source/binding/cron mismatch, stale assets and a deployment change during asset verification. Cloudflare, Git and Wrangler are mocked; the harness performs no real deployment.
+- `pwsh -NoProfile -File tests/DEPLOY_ARBOR_FINAL_047.ps1`: 34 controlled cases, including read-only success, expected release success, version/source/traffic mismatch, cron drift, dirty/failed worktree inspection, wrong branch, missing ancestry, test failure, concurrent production/settings changes, unchanged active deployment, post-deploy source/binding/cron mismatch, stale assets and a deployment change during asset verification. Additional cases cover the observed canonical redirect, rejected external/HTTP/other-path/query/fragment/userinfo redirects, redirect loops, incorrect public content types, HTTP errors, and read-only asset success/failure/concurrent-deployment handling. Cloudflare, Git and Wrangler are mocked; the harness performs no real deployment.
 - The existing 15 source/shared-cloud fixture tests pass in the cloud checkout.
 - Production-config Wrangler dry-run passes in the cloud checkout.
-- Windows execution of the updated script remains pending. No deployment of this checkpoint has been attempted.
+- Windows execution of the redirect correction and `-VerifyAssets` remains pending. The preceding tooling commit `f21da87` was deployed as recorded below; no additional deployment is required to run the corrected local verification.
 
 Anti-slop delivery gate for this change:
 
 - Scope PASS: only the deployment script, its controlled test harness and this evidence document change; application UI/runtime, Finance, authentication, annotations, storage configuration and workflows are untouched.
-- R-35 PASS for executable script verification: the 20 deployment cases, 15 source cases and production dry-run pass. Browser/theme/keyboard checks are not applicable to these changes and were not rerun.
+- R-35 PASS for executable script verification: the 34 deployment cases pass. The 15 source cases and production dry-run passed before the tooling-only redirect correction; unchanged runtime tests were not rerun. Browser/theme/keyboard checks are not applicable to these changes and were not rerun.
 - R-36/R-38 PASS: supplied production evidence, controlled fixtures, build results and unverified provider/browser behavior are explicitly distinguished.
 - R-31 PASS: version/source pins protect the reconciled production baseline; repeated API reads detect concurrent changes; content hashes verify assets independently of upload completion. No decorative comments, UI assets or navigation were introduced.
+
+## Windows deployment and incomplete asset verification
+
+The founder subsequently ran the actual deployment script through portable PowerShell and Wrangler, at commit `f21da8748c78eba03c21317d5d29894045529c91`. Supplied output records successful Worker upload and trigger deployment, unchanged cron expressions and version `b56280aa-d019-46ca-a1fe-41c46197340a`. Wrangler reported that no static assets needed uploading. This does not establish asset verification.
+
+The script's post-deploy HTTP check then failed on a 307 response. The stricter smoke check introduced in `f21da87` rejected a legitimate extensionless canonical URL, so it stopped before the asset-hash phase. A subsequent Windows read-only check explicitly pinned the new version and `f21da87` source, and verified deployment `adbe32db-229d-4a15-a4c4-66e353aa5485`, production metadata, bindings, variables and cron without another deployment.
+
+Independent requests from that Windows terminal returned:
+
+| Requested route | HTTP | Location/type |
+| --- | --- | --- |
+| `/` | 200 | `text/html` |
+| `/copyright-report.html` | 307 | `https://mahasiswa.arborvitae.workers.dev/copyright-report` |
+| `/assets/arbor-pdf-highlights.js` | 200 | `text/javascript` |
+| `/.well-known/oauth-protected-resource` | 200 | `application/json` |
+
+The redirect destination and all four asset SHA-256 checks still require the corrected Windows read-only verification. No additional upload or deployment is justified by this diagnostic result. Public requests from the cloud executor encountered Cloudflare 1010/HTTP 403 and do not replace Windows verification.
+
+The founder explicitly chose deployment first and deferred live provider/SharePoint testing. Shared Cloud remains disabled; OAuth, account-scoped private-source access, full scanner/reader integration and real SharePoint rendering remain incomplete. No provider success or completed Shared Cloud release is claimed.
 
 ## Provider work still required
 
