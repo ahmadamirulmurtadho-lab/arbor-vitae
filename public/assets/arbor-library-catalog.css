@@ -1,4 +1,21 @@
 /* Cover dimensions reserve space before protected thumbnails arrive. */
+.library-cover-manager{width:min(1000px,calc(100% - 24px))}
+.library-cover-manager-tools{display:flex;flex-wrap:wrap;gap:8px}
+.library-cover-manager ul{padding:0;list-style:none}
+.library-cover-repair-row{padding:16px 0;border-bottom:1px solid #7c8d94;overflow-wrap:anywhere}
+.library-cover-repair-row label{display:flex;align-items:flex-start;gap:10px;min-height:44px}
+.library-cover-repair-row label input{flex:none;width:20px;height:20px;accent-color:#087965}
+.library-cover-repair-row button{margin:4px 8px 4px 0;max-width:100%}
+.library-cover-comparison{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.library-cover-comparison figure{min-width:0;margin:0}
+.library-cover-comparison img{display:block;max-width:100%;height:auto;max-height:360px;object-fit:contain}
+.library-cover-manager a{color:#087965;text-decoration:underline;overflow-wrap:anywhere}
+.library-cover-manager textarea{min-height:120px}
+.library-cover-manager select{min-height:44px;max-width:100%;background:#fff;color:#24343c;border:1px solid #7c8d94}
+.library-cover-manager :is(button,input,textarea,select,a):focus-visible{outline:2px solid #087965;outline-offset:3px}
+.library-placeholder-note{font-size:.75rem;margin-top:12px}
+.library-book-cover:has(img) .library-placeholder-note{visibility:hidden}
+@media(min-width:600px){.library-cover-comparison{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global]{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] .encephalon-library-catalog{background:transparent!important}
 body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] .encephalon-library-label{background:#e8eeeb!important;color:#34473e!important}

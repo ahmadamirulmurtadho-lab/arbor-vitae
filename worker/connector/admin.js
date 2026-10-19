@@ -29,6 +29,18 @@ function mutationResult(tool,args,data){
   return Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key=>Object.hasOwn(data,key)).map(key=>[key,data[key]]));
 }
 async function snapshot(tool, args, request, env, dispatch) {
+  if(tool.group==='library-cover-run'){
+    if(args.run_id)return (await native(request,env,dispatch,'/api/learning/library/cover-management?action=report&run_id='+encodeURIComponent(args.run_id))).result;
+    const data=await native(request,env,dispatch,'/api/learning/library/books'),ids=args.book_ids;
+    if(ids?.some(id=>!data.books?.some(book=>book.id===id)))throw problem('library_book_not_visible',404);
+    return {books:ids?data.books.filter(book=>ids.includes(book.id)):[],total:data.books?.length||0};
+  }
+  if(tool.group==='library-cover-revert'){
+    const data=await native(request,env,dispatch,'/api/learning/library/books'),book=data.books?.find(book=>book.id===args.book_id);
+    if(!book)throw problem('library_book_not_visible',404);
+    if(book.updated_at!==args.expected_updated_at||book.cover_version!==args.expected_cover_version)throw problem('native_revision_changed',409);
+    return book;
+  }
   if(tool.group==='library-cover'){const data=await native(request,env,dispatch,'/api/learning/library/books');const ids=args.book_ids||[args.book_id];if(ids.some(id=>!data.books?.some(book=>book.id===id)))throw problem('library_book_not_visible',404);return {books:data.books.filter(book=>ids.includes(book.id))};}
   if (['library-create', 'library-book', 'thalamus'].includes(tool.group)) {
     const path = tool.group === 'thalamus' ? '/api/learning/thalamus/catalog' : '/api/learning/library/books';
@@ -64,7 +76,7 @@ async function snapshot(tool, args, request, env, dispatch) {
 }
 export async function executeDelegatedAdmin(tool, args, session, env, dispatch) {
   if (!session.delegation?.admin && !(tool.scope === 'learning:admin' && session.scopes.includes('learning:admin'))) throw problem('admin_delegation_required', 403);
-  const ticket = await beginMutation(env, tool, args, session), digest = ticket.digest;
+  const ticket = await beginMutation(env, tool, args, session);
   if(ticket.replay){try{return await reconcileKnownMutation(env,tool,args,ticket,dispatch,new Request(origin(env)+'/mcp',{headers:{Authorization:'Bearer '+session.token,Origin:origin(env)}}))||ticket.replay;}catch{return ticket.replay;}}
   const execute = request => dispatch(bindDelegatedRequest(request, { ...session, request_id: args.request_id, operation: ticket }, tool));
   const request = new Request(origin(env) + '/mcp', { headers: { Authorization: 'Bearer ' + session.token, Origin: origin(env) } });
@@ -80,7 +92,7 @@ export async function executeDelegatedAdmin(tool, args, session, env, dispatch) 
     if (!response.ok) { state=mutationFailurePhase(data.error?.code,response.status).toLowerCase(); result = { code: data.error?.code || 'native_admin_error', status: response.status }; }
     else { const selected = mutationResult(tool,args,data); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
   } catch (error) { state = !dispatched || error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : dispatched ? 'outcome_uncertain_do_not_retry' : 'invalid_request_or_source_unavailable' }; }
-  const data = { ok: true, state, operation_id: digest, result };
+  const data = { ok: true, state, operation_id: ticket.operation.operation_id, result };
   const envelope = { structuredContent: { data, untrusted_content: true }, content: [{ type: 'text', text: JSON.stringify(data) }], ...(state !== 'complete' ? { isError: true } : {}) };
   await finishMutation(env, ticket, state.toUpperCase(), envelope);
   await store(env, '/audit', { action: 'delegated_admin', user_id: session.user.id, connection: session.connection, request_id: args.request_id, tool: tool.name, target: tool.target(args), outcome: state });

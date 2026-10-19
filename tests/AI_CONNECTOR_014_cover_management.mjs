@@ -6,7 +6,7 @@ import { PDFiumLibrary } from '@hyzyla/pdfium';
 import { renderFirstPage } from '../worker/learning-library-cover-render.js';
 import { inspectCoverImage } from '../worker/learning-library-cover-image.js';
 import { auditLibraryCover,repairLibraryCover } from '../worker/learning-library-cover-manager.js';
-import { safeExternalCoverUrl,verifyExternalCoverIdentity,approvedExternalCover } from '../worker/learning-library-cover-external.js';
+import { safeExternalCoverUrl,verifyExternalCoverIdentity,approvedExternalCover,recordExternalCoverRights } from '../worker/learning-library-cover-external.js';
 import { resolveAdministratorActor,administratorHasPermission,createAdministratorInvite,acceptAdministratorInvite } from '../worker/administrator.js';
 import { resolveEncephalonCapabilities } from '../worker/learning-library-ownership.js';
 import { librarySourceIdentity,syncLibrarySourceIndex,findIndexedLibrarySource } from '../worker/learning-library-source-index.js';
@@ -52,6 +52,7 @@ test('image audit distinguishes missing, zero-byte, false MIME, corrupt, stale a
  const key=`__learning/library/covers/${USER_A}/v1.png`,options={httpMetadata:{contentType:'image/png'},customMetadata:{record_type:'learning_library_cover',book_id:USER_A,cover_version:'1',content_type:'image/png',origin:'AUTO',source_revision:await librarySourceRevision(source)}};
  await bucket.put(key,new Uint8Array(),options);assert.equal((await auditLibraryCover(env,current,{source})).status,'COVER_CORRUPTED');
  await bucket.put(key,png(),options);assert.equal((await auditLibraryCover(env,current,{source})).status,'COVER_READY');
+ assert.equal((await auditLibraryCover(env,current,{source,metadataOnly:true})).code,'COVER_DECODE_NOT_REQUESTED');
  assert.equal((await auditLibraryCover(env,current,{source:{...source,total_bytes:101}})).code,'COVER_SOURCE_REVISION_CHANGED');
  await bucket.put(key,new Uint8Array(40),options);assert.equal((await auditLibraryCover(env,current,{source})).status,'COVER_CORRUPTED');
  const blank=encode({width:120,height:180,channels:4,depth:8,data:new Uint8Array(120*180*4)});
@@ -87,15 +88,27 @@ test('external image fetch rejects arbitrary targets and fails closed on edition
  assert.equal(safeExternalCoverUrl('https://covers.openlibrary.org/b/isbn/123-L.jpg').hostname,'covers.openlibrary.org');
  const current={...book(),author_text:'Author',publisher:'Publisher',publication_year:2020,edition:'2'},candidate={metadata:{title:'Fixture',author:'Author',publisher:'Publisher',year:'2020',edition:'3',language:'en'}};
  assert.equal(verifyExternalCoverIdentity(current,candidate),false);candidate.metadata.edition='2';assert.equal(verifyExternalCoverIdentity(current,candidate),true);
+ assert.equal(verifyExternalCoverIdentity({...current,subtitle:'Different subtitle'},candidate),false);assert.equal(verifyExternalCoverIdentity({...current,language:'id'},candidate),false);assert.equal(verifyExternalCoverIdentity({...current,isbn:'9780000000001'},candidate),false);
  const bucket=memoryBucket(),env={ACMS_USER_ASSETS:bucket},id=USER_B;
- const saved={...candidate,book_id:USER_A,book_fingerprint:JSON.stringify(['title','author_text','edition','publisher','publication_year','updated_at'].map(key=>current[key]??null)),expires_at:Date.now()+60000,source_url:'https://covers.openlibrary.org/b/isbn/123-L.jpg'};
+ const saved={...candidate,id,book_id:USER_A,book_fingerprint:JSON.stringify(['title','author_text','edition','publisher','publication_year','updated_at'].map(key=>current[key]??null)),expires_at:Date.now()+60000,source_url:'https://covers.openlibrary.org/b/isbn/123-L.jpg'};
  await bucket.put(`__learning/library/cover-candidates/${id}.json`,JSON.stringify(saved));
  await assert.rejects(approvedExternalCover(env,current,{candidate_id:id},USER_A),/COPY_RIGHTS_REQUIRED/);
  const original=globalThis.fetch;globalThis.fetch=async()=>new Response(png(),{headers:{'Content-Type':'image/png'}});
  try{
+  await assert.rejects(approvedExternalCover(env,current,{candidate_id:id,approval:{approved:true,copy_to_storage_authorized:true,identity_verified:true,language_confirmed:true,license:'Claim from AI',rights_reference:'https://publisher.example.test/fixture-license'}},USER_A),/COPY_RIGHTS_REQUIRED/);
+  await recordExternalCoverRights(env,current,{candidate_id:id,evidence:{basis:'rights_holder_authorization',license:'Fixture-owned image',reference:'https://publisher.example.test/fixture-license',text:'Controlled test evidence: fixture owner permits copying this exact generated test image to the fixture catalog storage. This is not a real external license.',permits_storage_copy:true}},USER_A);
   const image=await approvedExternalCover(env,current,{candidate_id:id,approval:{approved:true,copy_to_storage_authorized:true,identity_verified:true,language_confirmed:true,license:'Fixture-owned image; no real external license asserted',rights_reference:'https://publisher.example.test/fixture-license'}},USER_A);
   assert.equal(image.provenance.approved_by,USER_A);assert.equal((await inspectCoverImage(image.bytes,image.contentType)).verified,true);
+  globalThis.fetch=async()=>new Response(encode({width:120,height:180,channels:3,depth:8,data:Uint8Array.from({length:120*180*3},(_,i)=>(i+40)%255)}),{headers:{'Content-Type':'image/png'}});
+  await assert.rejects(approvedExternalCover(env,current,{candidate_id:id},USER_A),/RIGHTS_UNVERIFIED/);
  }finally{globalThis.fetch=original;}
+});
+
+test('storage failure before catalog publication cannot report a repaired cover or mutate the book',async()=>{
+ const bucket=memoryBucket(),env={ACMS_USER_ASSETS:bucket},current=book(),source={provider:'google_drive',locator:'fixture_drive_12345',total_bytes:100},original=globalThis.fetch,put=bucket.put;let writes=0;
+ bucket.put=async(key,value,options)=>{if(/\/covers\/.*\.png$/.test(key))throw Error('fixture storage failed');return put(key,value,options);};
+ globalThis.fetch=async()=>new Response(png(),{headers:{'Content-Type':'image/png'}});
+ try{const result=await repairLibraryCover(env,current,{actorUserId:USER_A,isAdmin:true,source,sourceRevision:null,readSourceRevision:async()=>null,readBook:async()=>current,mutate:async()=>{writes++;}});assert.equal(result.phase,'FAILED');assert.equal(result.code,'COVER_STORAGE_FAILED');assert.equal(writes,0);assert.equal(current.cover_version,0);}finally{globalThis.fetch=original;}
 });
 
 test('a proven catalog revision conflict fails cleanly and removes only its uncommitted cover version',async()=>{

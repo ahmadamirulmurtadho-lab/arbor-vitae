@@ -3432,9 +3432,10 @@
     });
   }
 
-  async function requestLearningLibraryCover(bookId){
+  async function requestLearningLibraryCover(bookId,version=null){
     return requestLearningLibraryDocument(bookId,async({url,httpHeaders})=>{
-      const response=await fetch(url.replace(/\/content$/,"/cover"),{headers:httpHeaders,credentials:"same-origin",cache:"no-store"});
+      if(version!==null&&(!Number.isSafeInteger(version)||version<1))throw Error('COVER_REVERT_VERSION_INVALID');
+      const response=await fetch(url.replace(/\/content$/,"/cover")+(version===null?'':'?version='+version),{headers:httpHeaders,credentials:"same-origin",cache:"no-store"});
       if(!response.ok)throw Object.assign(Error("LIBRARY_COVER_UNAVAILABLE"),{status:response.status});
       return response.blob();
     });

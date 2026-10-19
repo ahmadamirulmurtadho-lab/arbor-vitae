@@ -10,7 +10,7 @@ import {acceptLearningConsent,learningConsentDocument} from '../worker/learning-
 
 const result=(name,type,rows)=>Response.json({fields:[{name,dataTypeID:type}],rows:rows.map(value=>[type===3802?JSON.stringify(value):value])});
 test('MCP to native import preserves source identity and labels, readbacks each entry, survives cover failure and enforces founder/scoped access',async()=>{
- const f=fixture(),bucket=memoryBucket();Object.assign(f.env,{ACMS_USER_ASSETS:bucket,ACMS_SUPABASE_URL:'https://fixture.supabase.co',ACMS_SUPABASE_PUBLISHABLE_KEY:'fixture-key',ACMS_NEON_DATA_API_URL:'https://fixture.neon.tech/neondb/rest/v1',ACMS_LIBRARY_DB_URL:'postgresql://acms_recovery_bridge_login:fixture@fixture.neon.tech/neondb'});
+ const f=fixture(),bucket=memoryBucket();Object.assign(f.env,{ACMS_USER_ASSETS:bucket,ACMS_SUPABASE_URL:'https://fixture.supabase.co',ACMS_SUPABASE_SECRET_KEY:'fixture-server-key',ACMS_SUPABASE_PUBLISHABLE_KEY:'fixture-key',ACMS_NEON_DATA_API_URL:'https://fixture.neon.tech/neondb/rest/v1',ACMS_LIBRARY_DB_URL:'postgresql://acms_recovery_bridge_login:fixture@fixture.neon.tech/neondb'});
  const doc=await learningConsentDocument();await acceptLearningConsent(bucket,ADMIN,{version:doc.version,content_hash:doc.content_hash,entry_point:'encephalon',affirmations:{C1:true,C2:true,C3:true,C4:true}});
  const catalog=new Map(),revisions=new Map();let creates=0;
  const original=globalThis.fetch,oldNeon=neonConfig.fetchFunction;
@@ -33,6 +33,7 @@ test('MCP to native import preserves source identity and labels, readbacks each 
  };
  globalThis.fetch=async(url,options={})=>{
   const target=new URL(url);
+  if(target.pathname==='/auth/v1/admin/users/'+ADMIN)return Response.json({id:ADMIN,email:'fixture@example.test',created_at:'2020-01-01',email_confirmed_at:'2020-01-01'});
   if(target.pathname==='/auth/v1/user'){const claims=JSON.parse(Buffer.from(options.headers.Authorization.split('.')[1],'base64url'));return Response.json({id:claims.sub,email:'fixture@example.test',created_at:'2020-01-01T00:00:00Z',email_confirmed_at:'2020-01-01T00:00:00Z'});}
   if(target.pathname.endsWith('/av_library_books')){let rows=[...catalog.values()];if(target.searchParams.has('id'))rows=rows.filter(book=>book.id===target.searchParams.get('id').slice(3));return Response.json(rows.map(book=>({...book,av_library_book_labels:(book.labels||[]).map((name,i)=>({av_library_labels:{id:USER_A,name,active:true}}))})));}
   if(target.pathname.endsWith('/av_library_labels'))return Response.json([{id:USER_A,name:'Latihan Soal'}]);
@@ -53,7 +54,19 @@ test('MCP to native import preserves source identity and labels, readbacks each 
   assert.deepEqual(items.map(item=>item.phase),['COMPLETE','FAILED','COMPLETE']);assert.equal(creates,3);assert.equal(items[0].cover.status,'COVER_RENDER_FAILED');
   data=await call(g,'arbor_list_library_cover_status',{limit:20});assert.equal(data.result?.isError,undefined,JSON.stringify(data));assert.equal(data.result.structuredContent.data.result.items.length,3);
   data=await call(g,'arbor_admin_batch_render_library_covers',{book_ids:[first.id],request_id:'native_cover_batch_001'});assert.equal(data.result?.isError,undefined,JSON.stringify(data));assert.equal(data.result.structuredContent.data.state,'complete');
+  const runId=data.result.structuredContent.data.result.result.run_id;
+  const registeredOperationId=data.result.structuredContent.data.operation_id;
+  assert.ok(runId);assert.equal(data.result.structuredContent.data.result.result.counts.QUEUED,1);
+  const background=[];await worker.scheduled({cron:'* * * * *'},f.env,{waitUntil(promise){background.push(promise);}});await Promise.all(background);
+  data=await call(g,'arbor_admin_get_cover_repair_report',{run_id:runId});assert.equal(data.result.structuredContent.data.result.phase,'COMPLETE');assert.equal(data.result.structuredContent.data.result.items[0].result.kept,true);assert.equal(creates,3);
+  const entry=[...(await f.db.list({prefix:'operation-v2:'}))].find(([key])=>key.endsWith(':arbor_admin_batch_render_library_covers:native_cover_batch_001'));
+  await f.db.put(entry[0],{...entry[1],phase:'UNCERTAIN'});
+  data=await call(g,'arbor_admin_batch_render_library_covers',{book_ids:[first.id],request_id:'native_cover_batch_001'});
+  assert.equal(data.result.structuredContent.data.operation_id,registeredOperationId);assert.equal(data.result.structuredContent.data.result.result.phase,'QUEUED');assert.equal((await f.db.get(entry[0])).phase,'COMPLETE');assert.equal(creates,3);
   const nonAdmin=await grant(handler,USER_A,'learning:admin learning:read');data=await call(nonAdmin,'arbor_admin_render_library_cover',{book_id:first.id,request_id:'native_no_admin_001'});assert.ok(data.error||data.result?.isError);
+  await acceptLearningConsent(bucket,USER_A,{version:doc.version,content_hash:doc.content_hash,entry_point:'encephalon',affirmations:{C1:true,C2:true,C3:true,C4:true}});
+  const normalCover=await handler(new Request('https://arbor.test/api/learning/library/books/'+first.id+'/cover',{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(normalCover.status,200);
+  const oldCover=await handler(new Request('https://arbor.test/api/learning/library/books/'+first.id+'/cover?version=1',{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(oldCover.status,403);
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/library-cover-images.json',import.meta.url),'utf8')),coverBytes=Buffer.from(fixtures.webp,'base64'),form=new FormData();
   form.set('metadata',JSON.stringify({title:'Manual cover retained',source:'https://drive.google.com/file/d/source_manual_12345/view'}));form.set('cover',new Blob([coverBytes],{type:'image/webp'}),'cover.webp');
   const manual=await handler(new Request('https://arbor.test/api/learning/library/admin-books',{method:'POST',headers:{Authorization:'Bearer '+jwt(ADMIN),Origin:'https://arbor.test'},body:form}));

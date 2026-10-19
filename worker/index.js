@@ -1,14 +1,17 @@
 import {executeMutation as assertMutationLease} from './connector/mutation.js';
-import {auditLibraryCover,repairLibraryCover,readCoverJob,reconcileLibraryCoverJob} from './learning-library-cover-manager.js';
+import {auditLibraryCover,repairLibraryCover,readCoverJob,reconcileLibraryCoverJob,retryFailedCoverJob,revertLibraryCover} from './learning-library-cover-manager.js';
+import {auditCoverPage} from './learning-library-cover-audit.js';
+import {enqueueCoverRun,pumpCoverRun,readCoverRun,publicCoverRun,coverRunPrefix,pauseCoverRun,writeCoverRunReceipt,readCoverRunReceipt} from './learning-library-cover-queue.js';
+import {store as connectorStore} from './connector/store.js';
 const renderCoverPdf=async bytes=>(await import('./learning-library-cover-runtime.js')).renderCoverPdf(bytes);
 const decodeCoverWebp=async bytes=>(await import('./learning-library-cover-runtime.js')).decodeCoverWebp(bytes);
-import {searchExternalCovers,approvedExternalCover} from './learning-library-cover-external.js';
+import {searchExternalCovers,approvedExternalCover,recordExternalCoverRights,previouslyApprovedCover} from './learning-library-cover-external.js';
 import {librarySourceIdentity,syncLibrarySourceIndex,findIndexedLibrarySource} from './learning-library-source-index.js';
 import {libraryText,thalamusText} from './connector/content.js';
 import { readLibraryFavorites, setLibraryFavorite } from './learning-library-favorites.js';
 import {connectSharedFolder,scanSharedFolder,listSharedFolder,sharedBookSource} from './learning-shared-cloud.js';
 import { handleConnector } from "./connector/index.js";
-import { delegatedRequestContext,inheritDelegatedRequest } from "./connector/delegation.js";
+import { delegatedRequestContext,inheritDelegatedRequest,bindDelegatedRequest } from "./connector/delegation.js";
 import { handleFinanceRequest } from "./connector/finance.js";
 import { connectorPublicConfig } from "./connector/public-config.js";
 export { ArborConnectorStore } from "./connector/index.js";
@@ -49,7 +52,7 @@ import { appendAmiChatMessage, readAmiChatMessages, readAmiChatState, purgeAmiCh
 export { ACMSBackgroundReminderScheduler };
 
 const ACMS_CONTRACT_VERSION = "rc35ab.v2";
-const ACMS_BUILD_ID = "ARBOR-CONNECTOR-RELIABILITY-COVERS-049-RC1";
+const ACMS_BUILD_ID = "ARBOR-AUTOMATIC-COVER-RECOVERY-050-RC1";
 const ACMS_CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
 const ACMS_CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
 const ACMS_CONSENT_PROVIDER_IDS = Object.freeze(["gemini","gemini_premium","cloudflare_workers_ai","mistral","groq","openrouter","openai_premium"]);
@@ -2156,6 +2159,50 @@ async function handleLibraryImportBatch(request,env,{statusOnly=false}={}){
     return json({ok:true,items},200,{'Cache-Control':'private, no-store'});
   }catch(error){return directAdminLibraryErrorResponse(error);}
 }
+async function libraryCoverContext(env,auth,book,requestId,heartbeat){
+  const revision=await lookupEncephalonSourceRevision(env,book.id),source=await readLibrarySource(env,book.id,revision);
+  return {actorUserId:auth.user.id,isAdmin:true,source,sourceRevision:revision,requestId,heartbeat,decodeWebp:decodeCoverWebp,renderPdf:renderCoverPdf,readBook:id=>encephalonVisibleMetadata(env,auth.token,id),readSourceRevision:id=>lookupEncephalonSourceRevision(env,id),mutate:args=>mutateEncephalonBook(env,args)};
+}
+async function processLibraryCoverRun(env,auth,runId,{retryBookId=null,maxItems=1}={}){
+  if((await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false}))?.allowed!==true||!await readGeneralConsentForLibrary(env,auth.user.id))throw Object.assign(Error('COVER_AUTHORIZATION_REQUIRED'),{code:'COVER_AUTHORIZATION_REQUIRED',status:403});
+  return pumpCoverRun(env,runId,auth.user.id,{maxItems,retryBookId,
+    reconcile:async id=>{const book=await encephalonVisibleMetadata(env,auth.token,id),context=await libraryCoverContext(env,auth,book,runId),job=await reconcileLibraryCoverJob(env,book,context);return {...await auditLibraryCover(env,book,{...context,metadataOnly:!job||['FAILED','RETRYABLE'].includes(job.phase)}),operation_phase:job?.phase||null};},
+    process:async(id,heartbeat)=>{
+      const book=await encephalonVisibleMetadata(env,auth.token,id),context=await libraryCoverContext(env,auth,book,runId,heartbeat);
+      const result=await repairLibraryCover(env,book,context);
+      if(result.status==='COVER_READY'||result.kept||result.phase==='UNCERTAIN'||result.status==='COVER_RENDER_PENDING')return result;
+      await heartbeat('SEARCHING');
+      try{
+        const approved=await previouslyApprovedCover(env,book,auth.user.id,{decodeWebp:decodeCoverWebp});
+        if(approved)return await repairLibraryCover(env,book,{...context,external:approved});
+        const search=await searchExternalCovers(env,book,auth.user.id);
+        for(const candidate of search.candidates.filter(item=>item.identity_verified)){
+          try{const external=await approvedExternalCover(env,book,{candidate_id:candidate.id},auth.user.id,{decodeWebp:decodeCoverWebp});return await repairLibraryCover(env,book,{...context,external});}
+          catch(error){if(!['COVER_EXTERNAL_COPY_RIGHTS_REQUIRED','RIGHTS_UNVERIFIED'].includes(error.code))throw error;}
+        }
+        return {...result,external_status:search.status,candidates:search.candidates.slice(0,3).map(({id,provider,match,rights_status})=>({id,provider,score:match.score,rights_status}))};
+      }catch(error){return {...result,external_status:error.code||'PROVIDER_UNAVAILABLE'};}
+    }
+  });
+}
+async function tickLibraryCoverRuns(env){
+  if(!env.ACMS_USER_ASSETS||!env.AV_CONNECTOR_STORE)return;
+  const cursorKey='__learning/library/cover-run-scheduler.json',cursorObject=await env.ACMS_USER_ASSETS.get(cursorKey),cursor=cursorObject?JSON.parse(await cursorObject.text()).cursor:null;
+  const page=await env.ACMS_USER_ASSETS.list({prefix:coverRunPrefix,limit:1,...(cursor?{cursor}:{})});
+  if(!page.objects?.length&&!cursor)return;
+  await env.ACMS_USER_ASSETS.put(cursorKey,JSON.stringify({cursor:page.truncated?page.cursor:null}),{httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+  for(const entry of page.objects||[]){
+    try{
+      const id=entry.key.slice(coverRunPrefix.length).replace(/\.json$/,''),{run}=await readCoverRun(env,id);
+      if(!run.connection||run.paused||['COMPLETE','FAILED'].includes(run.phase))continue;
+      const session=await connectorStore(env,'/cover/resolve',{connection:run.connection,user_id:run.actor_user_id,resource:run.resource});
+      const origin=new URL(run.resource).origin,request=new Request(origin+'/api/learning/library/cover-management',{headers:{Authorization:'Bearer '+session.token,Origin:origin}});
+      bindDelegatedRequest(request,session,{name:'arbor_admin_repair_all_library_covers',scope:'learning:admin',permission:'learning.manage'});
+      const auth=await authorizedMaintainerUser(request,env,{permission:'learning.manage'});if(auth.error)throw Object.assign(Error('COVER_AUTHORIZATION_REQUIRED'),{code:'COVER_AUTHORIZATION_REQUIRED'});
+      await processLibraryCoverRun(env,auth,id,{maxItems:10});
+    }catch(error){console.warn(JSON.stringify({event:'cover_queue_paused',code:/^[A-Z_a-z]+$/.test(error.code||error.message||'')?error.code||error.message:'COVER_QUEUE_UNAVAILABLE'}));}
+  }
+}
 async function handleLibraryCoverManagement(request,env){
   const auth=await authorizedMaintainerUser(request,env,{permission:'learning.manage'});if(auth.error)return auth.error;
   if(!['GET','POST'].includes(request.method))return fail('METHOD_NOT_ALLOWED','Gunakan GET atau POST.',405);
@@ -2166,21 +2213,55 @@ async function handleLibraryCoverManagement(request,env){
     const {books}=await catalog.json(),action=body.action||'audit';
     const book=body.book_id?books.find(item=>item.id===body.book_id):null;
     if(body.book_id&&!book)return fail('LIBRARY_BOOK_NOT_FOUND','Buku tidak tersedia.',404);
+    if(['search','status','rights','revert','accept','apply_external'].includes(action)&&!book)return fail('INVALID_ARGUMENT','Pilih satu buku.',400);
     if(action==='search')return json({ok:true,result:await searchExternalCovers(env,book,auth.user.id)},200,{'Cache-Control':'private, no-store'});
     if(action==='status'){
-      const source=await readCommittedEncephalonSource(env,book.id),audit=await auditLibraryCover(env,book,{source,decodeWebp:decodeCoverWebp});
-      const job=await reconcileLibraryCoverJob(env,book,{source,decodeWebp:decodeCoverWebp}),{token,...safe}=job||{};
+      const metadataOnly=body.metadata_only===true||body.metadata_only==='true',source=await readCommittedEncephalonSource(env,book.id),audit=await auditLibraryCover(env,book,{source,decodeWebp:decodeCoverWebp,metadataOnly});
+      const job=metadataOnly?await readCoverJob(env,book.id):await reconcileLibraryCoverJob(env,book,{source,decodeWebp:decodeCoverWebp}),{token,...safe}=job||{};
       return json({ok:true,result:{book_id:book.id,operation:safe,cover:audit}},200,{'Cache-Control':'private, no-store'});
     }
     if(action==='audit'){
-      const offset=Number(body.offset||0),limit=Number(body.limit||20);
-      if(!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>50)return fail('INVALID_ARGUMENT','Pagination tidak valid.',400);
-      const page=books.slice(offset,offset+limit),revisions=await lookupEncephalonSourceRevisions(env,page.map(item=>item.id)),items=[];
-      for(const item of page){const source=await readLibrarySource(env,item.id,revisions.get(item.id));items.push(await auditLibraryCover(env,item,{source,decodeWebp:decodeCoverWebp}));}
-      return json({ok:true,result:{items,total:books.length,offset,next_offset:offset+page.length<books.length?offset+page.length:null,browser_verified:false}},200,{'Cache-Control':'private, no-store'});
+      return json({ok:true,result:await auditCoverPage(env,books,auth.user.id,{offset:Number(body.offset||0),limit:Number(body.limit||5),snapshot_id:body.snapshot_id||null,decodeWebp:decodeCoverWebp})},200,{'Cache-Control':'private, no-store'});
     }
-    if(request.method!=='POST'||!['repair','apply_external'].includes(action))return fail('INVALID_ARGUMENT','Operasi sampul tidak valid.',400);
+    if(action==='report'){
+      const offset=Number(body.offset||0),limit=Number(body.limit||10);if(!Number.isInteger(offset)||offset<0||!Number.isInteger(limit)||limit<1||limit>50)return fail('INVALID_ARGUMENT','Pagination tidak valid.',400);
+      const {run}=await readCoverRun(env,body.run_id,auth.user.id);return json({ok:true,result:publicCoverRun(run,{offset,limit})},200,{'Cache-Control':'private, no-store'});
+    }
+    if(action==='command_status')return json({ok:true,result:{receipt:await readCoverRunReceipt(env,auth.user.id,body.tool_name,body.request_id)}},200,{'Cache-Control':'private, no-store'});
+    if(request.method!=='POST'||!['repair','apply_external','enqueue','pump','retry','revert','rights','accept','pause'].includes(action))return fail('INVALID_ARGUMENT','Operasi sampul tidak valid.',400);
     const unlock=await validateMaintainerUnlock(request,env,auth);if(!unlock.ok)return unlock.error;
+    const receipt=result=>writeCoverRunReceipt(env,delegatedRequestContext(request),result);
+    if(action==='pause')return json({ok:true,result:await receipt(await pauseCoverRun(env,body.run_id,auth.user.id,body.paused))});
+    if(action==='enqueue'){
+      const delegation=delegatedRequestContext(request),requestId=delegation?.request_id||body.request_id;
+      const run=await enqueueCoverRun(env,{actorUserId:auth.user.id,requestId,books,bookIds:body.book_ids,connection:delegation?.connection||null,resource:delegation?new URL('/mcp',request.url).href:null});
+      return json({ok:true,result:await receipt(run)},202,{'Cache-Control':'private, no-store'});
+    }
+    if(action==='pump'||action==='retry'){
+      if(action==='retry'){
+        const {run}=await readCoverRun(env,body.run_id,auth.user.id);if(!run.items.some(item=>item.book_id===body.book_id))return fail('LIBRARY_BOOK_NOT_FOUND','Buku tidak terdapat dalam antrean.',404);
+        await retryFailedCoverJob(env,body.book_id);
+      }
+      return json({ok:true,result:await receipt(await processLibraryCoverRun(env,auth,body.run_id,{retryBookId:action==='retry'?body.book_id:null}))},200,{'Cache-Control':'private, no-store'});
+    }
+    if(action==='rights'){
+      if(delegatedRequestContext(request))return fail('RIGHTS_NATIVE_REVIEW_REQUIRED','Bukti hak penggunaan harus diperiksa di aplikasi.',403);
+      return json({ok:true,result:await recordExternalCoverRights(env,book,body,auth.user.id,{decodeWebp:decodeCoverWebp})},200,{'Cache-Control':'private, no-store'});
+    }
+    if(action==='revert'){
+      const current=await encephalonVisibleMetadata(env,auth.token,book.id);if(current.updated_at!==body.expected_updated_at||current.cover_version!==body.expected_cover_version)return fail('LIBRARY_BOOK_CONFLICT','Buku berubah. Muat ulang sebelum mengembalikan sampul.',409);
+      const outcome=await revertLibraryCover(env,current,body.target_version,await libraryCoverContext(env,auth,current,body.request_id));
+      await env.ACMS_USER_ASSETS.put(`__system_maintainer/audit/learning-library/${Date.now()}-cover-revert-${crypto.randomUUID()}.json`,JSON.stringify({actor_user_id:auth.user.id,...outcome}),{httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+      return json({ok:true,result:outcome});
+    }
+    if(action==='accept'){
+      const current=await encephalonVisibleMetadata(env,auth.token,book.id);if(current.cover_version!==body.expected_cover_version)return fail('LIBRARY_BOOK_CONFLICT','Sampul berubah. Muat ulang.',409);
+      const audit=await auditLibraryCover(env,current,{source:await readCommittedEncephalonSource(env,book.id),decodeWebp:decodeCoverWebp});if(audit.status!=='COVER_READY')return fail('COVER_REVIEW_UNVERIFIED','Periksa kembali objek sampul.',409);
+      const review={book_id:book.id,reviewed_by:auth.user.id,reviewed_at:new Date().toISOString(),cover_version:current.cover_version,visual_review:'administrator_reported'};
+      await env.ACMS_USER_ASSETS.put(`__system_maintainer/audit/learning-library/${Date.now()}-cover-review-${crypto.randomUUID()}.json`,JSON.stringify(review),{httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+      await env.ACMS_USER_ASSETS.put(`__learning/library/cover-reviews/${book.id}/v${current.cover_version}.json`,JSON.stringify(review),{httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
+      return json({ok:true,result:{book_id:book.id,accepted:true,cover_version:current.cover_version}});
+    }
     const ids=body.book_ids||(book?[book.id]:[]);
     if(!Array.isArray(ids)||ids.length<1||ids.length>10||new Set(ids).size!==ids.length||ids.some(id=>!books.some(item=>item.id===id)))return fail('INVALID_ARGUMENT','Pilih paling banyak 10 buku yang tersedia.',400);
     if(action==='apply_external'&&ids.length!==1)return fail('INVALID_ARGUMENT','Persetujuan sampul berlaku untuk satu buku.',400);
@@ -2196,7 +2277,10 @@ async function handleLibraryCoverManagement(request,env){
       }catch(error){result.items.push({book_id:id,phase:'UNCERTAIN',status:'COVER_UNVERIFIED',code:error.code||'COVER_ITEM_UNAVAILABLE_READBACK_REQUIRED'});}
     }
     return json({ok:true,result},200,{'Cache-Control':'private, no-store'});
-  }catch(error){return fail(/^(COVER_|LIBRARY_)/.test(error.code||'')?error.code:'COVER_OPERATION_UNAVAILABLE','Operasi sampul belum dapat diselesaikan.',error.status||503);}
+  }catch(error){
+    const code=/^(COVER_|LIBRARY_|PROVIDER_|NO_COVER_|IDENTITY_|RIGHTS_)/.test(error.code||'')?error.code:'COVER_OPERATION_UNAVAILABLE';
+    return json({ok:false,error:{code,message:'Operasi sampul belum dapat diselesaikan.',...(error.provider_status?{provider_status:error.provider_status}:{}),...(error.diagnostic?{diagnostic:error.diagnostic}:{}),...(error.retry_after_ms?{retry_after_ms:error.retry_after_ms}:{})}},error.status||503);
+  }
 }
 
 async function handleLearningLibraryBooks(request,env){
@@ -2277,7 +2361,14 @@ async function handleLearningLibraryCover(request,env,bookId){
     const response=await fetch(url,{headers:{Authorization:`Bearer ${visible.token}`,Accept:"application/json"},cache:"no-store"});
     if(!response.ok)return fail("LIBRARY_DATA_API_UNAVAILABLE","Sampul belum dapat dimuat.",503);
     const rows=await response.json();
-    return await serveLibraryCover(request,env,Array.isArray(rows)?rows[0]:null);
+    let book=Array.isArray(rows)?rows[0]:null;
+    const version=new URL(request.url).searchParams.get('version');
+    if(version!==null){
+      const auth=await authorizedMaintainerUser(request,env,{permission:'learning.manage'});if(auth.error)return auth.error;
+      const requested=Number(version);if(!book||!Number.isSafeInteger(requested)||requested<1)return fail('COVER_REVERT_VERSION_INVALID','Versi sampul tidak valid.',400);
+      book={...book,cover_version:requested};
+    }
+    return await serveLibraryCover(request,env,book);
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleEncephalonCoverJob(request,env,bookId){
@@ -2285,8 +2376,9 @@ async function handleEncephalonCoverJob(request,env,bookId){
   const auth=await authorizeEncephalon(request,env,bookId,'cover');if(auth.error)return auth.error;
   try{
     const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId),revision=await librarySourceRevision(source);
-    const state=await inspectLibraryAutoCover(env,book,revision);
-    return json({ok:true,actionable:state.actionable,expected_updated_at:book.updated_at,cover_version:book.cover_version,source_revision:revision,page:1},200,{'Cache-Control':'private, no-store'});
+    const state=await auditLibraryCover(env,book,{source,decodeWebp:decodeCoverWebp});
+    const actionable=Boolean(revision)&&!['COVER_READY','COVER_UNVERIFIED','COVER_RENDER_PENDING'].includes(state.status)||state.code==='COVER_SOURCE_REVISION_CHANGED';
+    return json({ok:true,actionable,cover_status:state.status,expected_updated_at:book.updated_at,cover_version:book.cover_version,source_revision:revision,page:1},200,{'Cache-Control':'private, no-store'});
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleEncephalonCoverPreview(request,env,previewId=null){
@@ -2325,14 +2417,10 @@ async function handleEncephalonAutoCover(request,env,bookId){
     if(!cover||cover.contentType!=='image/webp'||body?.page!==1)return fail('LIBRARY_COVER_FORMAT_INVALID','Sampul otomatis harus WebP halaman pertama.',400);
     const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId),revision=await librarySourceRevision(source);
     if(book.updated_at!==body.expected_updated_at||book.cover_version!==body.expected_cover_version||!revision||revision!==body.source_revision)return fail('LIBRARY_BOOK_CONFLICT','Buku telah berubah. Muat ulang sebelum menyimpan.',409);
-    if(!(await inspectLibraryAutoCover(env,book,revision)).actionable)return fail('LIBRARY_COVER_PRESERVED','Sampul buku yang tersedia dipertahankan.',409);
-    const version=Number(book.cover_version)+1;
-    if(version>2147483647)return fail('LIBRARY_BOOK_CONFLICT','Versi sampul tidak tersedia.',409);
-    const generated={...cover,version,origin:'AUTO',sourceRevision:revision,page:1};
-    written=await writeLibraryCover(env,bookId,generated);
-    if(await librarySourceRevision(await readCommittedEncephalonSource(env,bookId))!==revision)throw Object.assign(Error('LIBRARY_BOOK_CONFLICT'),{code:'LIBRARY_BOOK_CONFLICT',status:409});
-    const updated=await mutateEncephalonBook(env,{bookId,actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,action:'cover',coverVersion:written.version,expectedCoverVersion:book.cover_version,expectedUpdatedAt:book.updated_at});
-    return json({ok:true,book:updated},200,{'Cache-Control':'private, no-store'});
+    const sourceRevision=await lookupEncephalonSourceRevision(env,bookId);
+    const outcome=await repairLibraryCover(env,book,{actorUserId:auth.user.id,isAdmin:auth.capability.isAdmin,source,sourceRevision,requestId:'browser-'+crypto.randomUUID(),generatedImage:cover,decodeWebp:decodeCoverWebp,readBook:id=>encephalonVisibleMetadata(env,auth.token,id),readSourceRevision:id=>lookupEncephalonSourceRevision(env,id),mutate:args=>mutateEncephalonBook(env,args)});
+    if(outcome.status!=='COVER_READY')return fail(outcome.code||'COVER_STORAGE_FAILED','Sampul belum dapat dikonfirmasi. Periksa status sebelum mengulang.',outcome.phase==='UNCERTAIN'?503:409);
+    return json({ok:true,book:await encephalonVisibleMetadata(env,auth.token,bookId),cover:outcome},200,{'Cache-Control':'private, no-store'});
   }catch(error){if(written&&Number(error?.status)<500)await deleteLibraryCoverForRollback(env,bookId,written).catch(()=>{});return directAdminLibraryErrorResponse(error);}
 }
 
@@ -4079,7 +4167,7 @@ function sharedMusicErrorStatus(code){
 function sharedMusicError(error){const code=String(error?.code||"SHARED_MUSIC_FAILED");return fail(code,error?.message||"Shared music library belum dapat diproses.",sharedMusicErrorStatus(code));}
 function handleVersion(request){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
-  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-CONNECTOR-RELIABILITY-COVERS-049"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
+  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-AUTOMATIC-COVER-RECOVERY-050"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
 }
 async function handleAuthMusicDefault(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
@@ -4635,7 +4723,7 @@ const arborWorker = {
   async scheduled(controller,env,ctx){
     ctx.waitUntil(cleanupDeletedLibraryBooks(env));
     const cron=String(controller?.cron||"");
-    if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));return;}
+    if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));ctx.waitUntil(tickLibraryCoverRuns(env));return;}
     if(cron==="23 * * * *"){
       ctx.waitUntil(cleanupStaleR2LibraryUploads(env,{isPublishedSource:async session=>{
         const source=await readCommittedEncephalonSource(env,session.book_id);

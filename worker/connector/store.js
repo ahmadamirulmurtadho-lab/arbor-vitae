@@ -48,7 +48,23 @@ export class ArborConnectorStore {
     if (client) await this.db.put('client:' + c.client_id, { ...client, expires: Number.MAX_SAFE_INTEGER });
     return current;
   }
+  async delegatedSession(connection,resource,forceRefresh=false,verifyCurrent=false){
+    let session=await unseal(connection.encrypted,this.env,resource);
+    if(connection.delegation?.persistent){
+      if(verifyCurrent||session.refresh_token)session.user=await currentDelegatedUser(this.env,connection.user_id);
+      if(forceRefresh||upstreamExpiry(session.token)<=Date.now()+60000){
+        session=session.refresh_token?await refreshDelegatedAuth(this.env,session):await createDelegatedAuth(this.env,{id:connection.user_id});
+        await this.db.put(`connection:${connection.id}`,{...connection,encrypted:await seal(session,this.env,resource)});
+      }
+    }
+    return {...session,connection:connection.id,scopes:connection.scopes,delegation:connection.delegation||null};
+  }
   async run(path, b) {
+    if(path==='/cover/resolve'){
+      const connection=await this.connection(b.connection);
+      if(!connection||connection.user_id!==b.user_id||connection.audience!==b.resource||!connection.delegation?.persistent||!connection.scopes.includes('learning:admin'))throw problem('cover_background_authorization_revoked',403);
+      return this.delegatedSession(connection,b.resource,false,true);
+    }
     if (path.startsWith('/idempotency/') && b.protocol === 2) return operationStore(this, path, b);
     if (path.startsWith('/finance/')) { this.finance ||= new FinanceStore(this.db); return this.finance.run(path, b); }
     if (path.startsWith('/admin/')) return adminStore(this, path, b);
@@ -141,15 +157,7 @@ export class ArborConnectorStore {
       const token = await this.get(`access:${await hash(b.token || '')}`);
       const connection = token && await this.connection(token.connection);
       if (!connection || connection.revoked || token.audience !== b.resource || connection.audience !== b.resource) throw problem('invalid_token', 401);
-      let session = await unseal(connection.encrypted, this.env, b.resource);
-      if (connection.delegation?.persistent) {
-        if (session.refresh_token) session.user = await currentDelegatedUser(this.env, connection.user_id);
-        if (b.force_refresh || upstreamExpiry(session.token) <= Date.now() + 60000) {
-          session = session.refresh_token ? await refreshDelegatedAuth(this.env, session) : await createDelegatedAuth(this.env, { id: connection.user_id });
-          await this.db.put(`connection:${connection.id}`, { ...connection, encrypted: await seal(session, this.env, b.resource) });
-        }
-      }
-      return { ...session, connection: connection.id, scopes: connection.scopes, delegation: connection.delegation || null };
+      return this.delegatedSession(connection,b.resource,b.force_refresh);
     }
     if (path === '/revoke') {
       const tokenHash = await hash(b.token || '');

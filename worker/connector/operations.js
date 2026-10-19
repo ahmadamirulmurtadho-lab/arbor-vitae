@@ -104,6 +104,8 @@ export async function operationStore(s, path, b) {
 }
 
 export async function mutationResource(tool, args, userId) {
+  if(tool.group==='library-cover-run')return 'library:cover-command:'+userId+':'+tool.name+':'+args.request_id;
+  if(tool.group==='library-cover'&&Array.isArray(args.book_ids))return 'library:cover-batch:'+await hash(canonicalCoverIds(args.book_ids));
   if(tool.name==='arbor_import_library_batch')return 'library:batch:'+await hash(JSON.stringify(args.files.map(file=>file.source).sort()));
   if (tool.group === 'thalamus') return 'catalog:thalamus';
   if (tool.group === 'library-book' || tool.group === 'library-cover' || args.book_id) return 'library:book:' + args.book_id;
@@ -115,3 +117,4 @@ export async function mutationResource(tool, args, userId) {
   }
   return 'account:' + userId + ':tool:' + tool.name + ':target:' + String(tool.target ? tool.target(args) : args.id || 'account');
 }
+function canonicalCoverIds(ids){return ids?JSON.stringify([...ids].sort()):'all';}

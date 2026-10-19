@@ -30,6 +30,13 @@ export async function reconcileKnownMutation(env,tool,args,ticket,dispatch,reque
     const items=[];
     for(let index=0;index<args.files.length;index++){const data=await native('/api/learning/library/import-status',{source:args.files[index].source});if(!data?.book)return null;items.push({index,phase:'COMPLETE',book:data.book,cover:data.cover});}
     selected={ok:true,items};
+  }else if(tool.group==='library-cover-run'){
+    const data=await native('/api/learning/library/cover-management?action=command_status&tool_name='+encodeURIComponent(tool.name)+'&request_id='+encodeURIComponent(args.request_id));
+    if(data?.result?.receipt?.digest===ticket.digest)selected={ok:true,result:data.result.receipt.result};
+    else if(['arbor_admin_repair_all_library_covers','arbor_admin_batch_render_library_covers'].includes(tool.name)){
+      const runId=await hash(ticket.user_id+':'+args.request_id),known=await native('/api/learning/library/cover-management?action=report&run_id='+encodeURIComponent(runId));
+      if(known?.result?.run_id===runId)selected={ok:true,result:known.result};
+    }
   }else if(tool.group==='library-cover'){
     const items=[];
     for(const id of args.book_ids||[args.book_id]){const data=await native('/api/learning/library/cover-management?action=status&book_id='+encodeURIComponent(id));if(data?.result?.operation?.phase!=='COMPLETE')return null;items.push({...data.result.cover,phase:'COMPLETE',reconciled:true});}

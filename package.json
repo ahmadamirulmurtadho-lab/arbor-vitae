@@ -13,7 +13,8 @@
     "test:arbor-final": "node --test tests/ARBOR_FINAL_046_sources.mjs",
     "test:arbor-final:browser": "node tests/ARBOR_FINAL_046_browser.mjs",
     "test:connector:reliability": "node --test tests/AI_CONNECTOR_014_reliability.mjs tests/AI_CONNECTOR_014_cover_management.mjs tests/AI_CONNECTOR_014_cover_runtime.mjs tests/AI_CONNECTOR_014_native.mjs tests/AI_CONNECTOR_014_workerd.mjs",
-    "test:connector:covers:browser": "node --test tests/AI_CONNECTOR_014_cover_browser.mjs"
+    "test:connector:covers:browser": "node --test tests/AI_CONNECTOR_014_cover_browser.mjs tests/AI_CONNECTOR_015_cover_recovery_browser.mjs",
+    "test:connector:cover-recovery": "node --test tests/AI_CONNECTOR_015_cover_recovery.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

@@ -87,7 +87,7 @@ async function execute(tool, args, session, request, env, dispatch) {
       if(!response.ok)phase=mutationFailurePhase(parsed.error?.code||parsed.code,response.status);
       const upstreamData = response.ok && tool.select ? tool.select(parsed, args) : parsed;
       const data = Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key => Object.hasOwn(upstreamData, key)).map(key => [key, upstreamData[key]]));
-      if (!response.ok) result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: typeof upstreamData.error?.code === 'string' ? upstreamData.error.code : typeof upstreamData.code === 'string' ? upstreamData.code : 'APPLICATION_ERROR', status: response.status }) }] };
+      if (!response.ok) result = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code: typeof upstreamData.error?.code === 'string' ? upstreamData.error.code : typeof upstreamData.code === 'string' ? upstreamData.code : 'APPLICATION_ERROR', status: response.status,...Object.fromEntries(['provider_status','diagnostic','retry_after_ms'].filter(key=>Object.hasOwn(upstreamData.error||{},key)).map(key=>[key,upstreamData.error[key]])) }) }] };
       else if (!tool.outputValidator(data)) throw problem('invalid_application_response', 502);
       else {
         const visuals = [];

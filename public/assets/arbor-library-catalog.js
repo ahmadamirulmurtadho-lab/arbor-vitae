@@ -73,7 +73,17 @@ async function loadCover(book,cover){
   if(!book.cover_version||!options.coverRequest)return;
   try{
     let promise=coverCache.get(key);
-    if(!promise){promise=options.coverRequest(book.id).then(blob=>URL.createObjectURL(blob));coverCache.set(key,promise);}
+    if(!promise){promise=options.coverRequest(book.id).then(async blob=>{
+      const bitmap=await createImageBitmap(blob);let canvas;
+      try{
+        if(bitmap.width<96||bitmap.height<96)throw Error('COVER_IMAGE_DIMENSIONS_INVALID');
+        canvas=document.createElement('canvas');const scale=Math.min(1,240/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,0,0,canvas.width,canvas.height);const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;let min=Infinity,max=-Infinity,visible=0;
+        for(let at=0;at<pixels.length;at+=4){if(pixels[at+3]<16)continue;visible++;const value=pixels[at]*3+pixels[at+1]*5+pixels[at+2]*2;min=Math.min(min,value);max=Math.max(max,value);}
+        if(visible<canvas.width*canvas.height*.01||max-min<8)throw Error('COVER_IMAGE_BLANK');
+        return URL.createObjectURL(blob);
+      }finally{bitmap.close();if(canvas){canvas.width=0;canvas.height=0;}}
+    });coverCache.set(key,promise);}
     while(coverCache.size>96){const oldest=coverCache.keys().next().value;void coverCache.get(oldest).then(url=>URL.revokeObjectURL(url)).catch(()=>{});coverCache.delete(oldest);}
     const url=await promise;
     if(actor!==userId||!cover.isConnected||cover.dataset.coverKey!==key)return;
@@ -181,7 +191,7 @@ function draw(){
     const card=node('article','library-book-card');card.dataset.libraryBookId=book.id;
     const primary=node('button','encephalon-library-book');primary.type='button';primary.setAttribute('aria-label','Baca '+(book.title||'Buku tanpa judul'));
     const cover=node('span','library-book-cover');cover.dataset.bookId=book.id;
-    cover.append(node('span','library-placeholder-title',book.title||'Buku tanpa judul'),node('span','library-placeholder-brand','Arbor Vitae'));
+    cover.append(node('span','library-placeholder-title',book.title||'Buku tanpa judul'),node('span','library-placeholder-brand','Arbor Vitae'),node('span','library-placeholder-note','Sampul sementara'));
     const coverFrame=node('div','library-cover-frame');
     const favorite=button('',event=>{event.stopPropagation();void toggleFavorite(book);});
     favorite.className='library-book-favorite';favorite.dataset.libraryFavorite=book.id;favorite.disabled=favoriteLoading||favoritePending.has(book.id);
@@ -219,6 +229,10 @@ function renderLabels(){
   }
 }
 function render(next){
+  window.ArborLibraryCoverManagement?.update({...next,edit:id=>{const book=options.books?.find(book=>book.id===id);if(book)openEditor(book,'cover');}});
+  let management=document.getElementById('learningEncephalonManageCovers');
+  if(!management&&window.ArborLibraryCoverManagement&&el('learningEncephalonPanel')){management=button('Kelola sampul',()=>window.ArborLibraryCoverManagement.open());management.id='learningEncephalonManageCovers';management.className='button';el('learningEncephalonPanel').prepend(management);}
+  if(management)management.hidden=next.canManage!==true;
   const shape=book=>JSON.stringify(Object.fromEntries(Object.entries(book).filter(([key])=>!['cover_version','updated_at','needs_auto_cover','cover_needs_generation'].includes(key))));
   if(userId===next.userId&&Array.isArray(options.books)&&Array.isArray(next.books)&&options.canManage===next.canManage&&options.error===next.error&&options.books.length===next.books.length&&options.books.some((book,index)=>book.cover_version!==next.books[index].cover_version)&&options.books.every((book,index)=>shape(book)===shape(next.books[index]))){
     for(const [index,book] of options.books.entries()){

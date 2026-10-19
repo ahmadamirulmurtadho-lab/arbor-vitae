@@ -27,6 +27,8 @@ The founder subsequently deployed from Windows through portable PowerShell/Wrang
 
 The cloud executor's follow-up Cloudflare API request returned HTTP 401, so the new Version/Deployment IDs above are attributed to the founder's Windows verification, not an independent successful cloud API read. Windows credentials remain separate; no replacement token was requested through chat.
 
+Subsequent continuation: client cover tools became available, and actual production audit/search/status calls were performed. The results, independent catalog changes and the not-yet-deployed 050 recovery implementation are recorded in `ENCEPHALON_COVER_RECOVERY_050_CHECKPOINT.md`.
+
 No production imports, cover repairs, role changes, billing changes or secrets changes were performed by the agent during this checkpoint. Shared Cloud remains disabled. The existing connector can list the catalog and read PDF pages, but this session still exposes its previous tool list: none of the eight new registry tools is callable here yet. Plugin discovery did not find a refresh operation. Refreshing the client's tool list and authenticated native cover/browser acceptance remain outstanding; backend deployment alone does not establish these results.
 
 ## Findings and implementation
