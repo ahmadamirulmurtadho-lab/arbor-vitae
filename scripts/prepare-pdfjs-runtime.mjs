@@ -1,15 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {createHash} from "node:crypto";
+import {PDFJS_RUNTIME_HASHES} from './verify-pdfjs-runtime.mjs';
 
 const VERSION="5.6.205";
 const BASE="https://cdn.jsdelivr.net/npm/pdfjs-dist@"+VERSION;
 const TARGET=path.resolve("public/assets/vendor/pdfjs");
 const files=[
-  ["build/pdf.min.mjs","pdf.min.mjs",100000],
-  ["build/pdf.worker.min.mjs","pdf.worker.min.mjs",500000],
+  ["build/pdf.min.mjs","pdf.min.mjs",100000,PDFJS_RUNTIME_HASHES['pdf.min.mjs']],
+  ["build/pdf.worker.min.mjs","pdf.worker.min.mjs",500000,PDFJS_RUNTIME_HASHES['pdf.worker.min.mjs']],
   ["LICENSE","LICENSE",1000],
-  ["wasm/openjpeg_nowasm_fallback.js","wasm/openjpeg_nowasm_fallback.js",400000,"B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ="],
+  ["wasm/openjpeg_nowasm_fallback.js","wasm/openjpeg_nowasm_fallback.js",400000,PDFJS_RUNTIME_HASHES['wasm/openjpeg_nowasm_fallback.js']],
   ["wasm/LICENSE_OPENJPEG","wasm/LICENSE_OPENJPEG",2000],
   ["wasm/LICENSE_PDFJS_OPENJPEG","wasm/LICENSE_PDFJS_OPENJPEG",1000]
 ];

@@ -32,6 +32,11 @@ function git {
 }
 function node {
     $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'scripts/verify-pdfjs-runtime.mjs') {
+        $global:ArborDeployFixtureState.ranRuntimeGate = $true
+        if ($global:ArborDeployFixtureState.scenario -eq 'runtime-check') { $global:LASTEXITCODE = 1 }
+        return
+    }
     if ($args[0] -eq '--test') {
         if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args) { throw 'Both source suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
@@ -40,7 +45,7 @@ function node {
     }
     if ('--dry-run' -in $args) { return }
     if ('deploy' -in $args) {
-        if (-not $global:ArborDeployFixtureState.ranSuites -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
+        if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
         $global:ArborDeployFixtureState.deployed = $true
         return
     }
@@ -79,13 +84,16 @@ function Invoke-RestMethod {
     throw 'Unexpected fixture API path.'
 }
 function Invoke-WebRequest {
-    param([string]$Uri, [int]$MaximumRedirection, $Headers, [string]$OutFile)
+    param([string]$Uri, [int]$MaximumRedirection, $Headers, [string]$OutFile, [switch]$PassThru)
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://mahasiswa.arborvitae.workers.dev/')) { throw 'Unexpected fixture asset request.' }
     if ($OutFile) {
         $asset = ([uri]$Uri).AbsolutePath.TrimStart('/')
         Copy-Item -LiteralPath (Join-Path "$($global:ArborDeployFixtureState.fixtureRepo)/public" $asset) -Destination $OutFile
         if ($global:ArborDeployFixtureState.scenario -in @('asset','verify-assets-stale')) { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
-        return
+        if ($global:ArborDeployFixtureState.scenario -in @('asset-worker','verify-assets-worker-stale') -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { Set-Content -LiteralPath $OutFile -Value 'stale worker' }
+        $type = if ($asset.EndsWith('.css')) {'text/css'} else {'text/javascript'}
+        if ($global:ArborDeployFixtureState.scenario -eq 'worker-mime' -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { $type = 'text/html' }
+        return @{Headers=@{'Content-Type'=$type}}
     }
     return @{StatusCode=200}
 }
@@ -139,7 +147,7 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
         Set-Content (Join-Path "$fixtureRepo/public/assets" $asset) "fixture $asset"
     }
     $env:CLOUDFLARE_ACCOUNT_ID = 'be3b4d7ec6dec24de1474c8dfe2045bc'
@@ -179,11 +187,16 @@ try {
         @{name='verify-assets-canonical';assets=$true;error='';deployed=$false}
         @{name='verify-assets-stale';assets=$true;error='asset content differs';deployed=$false}
         @{name='verify-assets-race';assets=$true;error='changed during asset verification';deployed=$false}
+        @{name='asset-worker';error='asset content differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$true}
+        @{name='verify-assets-worker-stale';assets=$true;error='asset content differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
+        @{name='worker-mime';assets=$true;error='asset content type differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
+        @{name='runtime-check';error='node failed';deployed=$false}
     )
     foreach ($case in $cases) {
         $global:ArborDeployFixtureState.scenario = if ($case.scenario) {$case.scenario} else {$case.name}
         $global:ArborDeployFixtureState.deployed = $false
         $global:ArborDeployFixtureState.ranSuites = $false
+        $global:ArborDeployFixtureState.ranRuntimeGate = $false
         $global:ArborDeployFixtureState.settingsReads = 0
         $global:ArborDeployFixtureState.deploymentReads = 0
         $global:ArborDeployFixtureState.publicReads = 0

@@ -1,9 +1,9 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-034";
+const VERSION="arbor-document-reader-051";
 const PDFJS_VERSION="5.6.205";
-const PDFJS_RUNTIME_REVISION="library-004";
+const PDFJS_RUNTIME_REVISION="library-005";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
 const PDFJS_DECODER_URL="/assets/vendor/pdfjs/wasm/";
@@ -44,6 +44,7 @@ let offlineStartPending="";
 let pdfjsPromise=null;
 let pdfjsRetryPromise=null;
 let pdfjsWorkerState="not_started";
+let pdfjsRuntimeGeneration=0;
 let tesseractPromise=null;
 let pdfDoc=null;
 let libraryLoadTask=null;
@@ -728,13 +729,20 @@ function normalizeRemote(value){
 }
 
 async function pdfjs({retry=false}={}){
+  const cleanup=window.ArborLibraryAutoCover?.whenIdle?.();
+  if(cleanup){
+    let timer;
+    try{await Promise.race([cleanup,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("PDFJS_WORKER_FAILED"),{code:"PDFJS_WORKER_FAILED"})),10000);})]);}
+    finally{clearTimeout(timer);}
+  }
   if(retry&&pdfjsRetryPromise)return pdfjsRetryPromise;
   if(!retry&&pdfjsPromise)return pdfjsPromise;
   status("Memuat mesin PDF…","working");
-  const loading=(retry?import(PDFJS_MODULE_URL+"&retry=1"):import(PDFJS_MODULE_URL)).then(module=>{
+  const generation=pdfjsRuntimeGeneration,suffix=generation?'&worker_retry='+generation:retry?'&retry=1':'';
+  const loading=import(PDFJS_MODULE_URL+suffix).then(module=>{
     if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
     if(module.version&&module.version!==PDFJS_VERSION)throw Object.assign(Error("PDFJS_VERSION_MISMATCH"),{code:"PDFJS_VERSION_MISMATCH"});
-    module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
+    module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL+suffix;
     // The pinned JS decoder works under our existing script-src 'self' CSP.
     // Supply it to streaming, full-buffer and offline loads through the same API.
     return Object.freeze({...module,getDocument:options=>{
@@ -743,12 +751,19 @@ async function pdfjs({retry=false}={}){
       const worker=task._worker;
       if(worker?.promise)void worker.promise.then(()=>{pdfjsWorkerState="ready";},()=>{pdfjsWorkerState="failed";});
       void task.promise.then(()=>{pdfjsWorkerState="ready";},error=>{
-        if(String(error?.message||"").startsWith("Setting up fake worker failed")){pdfjsWorkerState="failed";error.code="PDFJS_WORKER_FAILED";}
+        const message=String(error?.message||"");
+        if(message.startsWith("Setting up fake worker failed")||message.startsWith("The API version")){
+          pdfjsWorkerState="failed";error.code=message.startsWith("The API version")?"PDFJS_VERSION_MISMATCH":"PDFJS_WORKER_FAILED";
+          if(pdfjsPromise===loading)pdfjsPromise=null;
+          if(pdfjsRetryPromise===loading)pdfjsRetryPromise=null;
+          if(pdfjsRuntimeGeneration===generation)pdfjsRuntimeGeneration++;
+        }
       });
       return task;
     }});
   }).catch(async error=>{
-    if(retry)pdfjsRetryPromise=null;else pdfjsPromise=null;
+    if(pdfjsPromise===loading)pdfjsPromise=null;
+    if(pdfjsRetryPromise===loading)pdfjsRetryPromise=null;
     if(!error.code){
       try{
         const response=await fetch(PDFJS_MODULE_URL,{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(2500)});
@@ -758,7 +773,8 @@ async function pdfjs({retry=false}={}){
     }
     throw error;
   });
-  if(retry)pdfjsRetryPromise=loading;else pdfjsPromise=loading;
+  if(retry)pdfjsRetryPromise=loading;
+  pdfjsPromise=loading;
   return loading;
 }
 
@@ -2043,6 +2059,7 @@ async function openLibraryBook(bookId,metadata={}){
   const statusOf=error=>Number(error?.status||0)||0;
   const retryableRangeError=error=>{
     const code=codeOf(error);
+    if(code.startsWith("PDFJS_"))return false;
     const statusCode=statusOf(error);
     if(["LIBRARY_LOAD_CANCELLED","LIBRARY_CONTENT_INVALID","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_BOOK_NOT_FOUND","LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_DATA_API_UNAVAILABLE"].includes(code))return false;
     if([400,401,403,404,409,413,415,416].includes(statusCode))return false;
@@ -2050,6 +2067,7 @@ async function openLibraryBook(bookId,metadata={}){
   };
   const recoverableWithFullFile=error=>{
     const code=codeOf(error);
+    if(code.startsWith("PDFJS_"))return false;
     const statusCode=statusOf(error);
     if(["LIBRARY_LOAD_CANCELLED","LIBRARY_CONTENT_INVALID","LIBRARY_BRIDGE_UNAVAILABLE","LIBRARY_BOOK_NOT_FOUND","LIBRARY_SOURCE_UNAVAILABLE","LIBRARY_SOURCE_NOT_PUBLIC","LIBRARY_SOURCE_TYPE_INVALID","LIBRARY_SOURCE_TOO_LARGE","LIBRARY_DATA_API_UNAVAILABLE"].includes(code))return false;
     if([400,401,403,404,409,413,415,416].includes(statusCode))return false;
@@ -2185,6 +2203,12 @@ async function openLibraryBook(bookId,metadata={}){
             noteLibraryFailureMatrixMark("streamAttempt"+attempt+"Failed");
           }
           await destroyLibraryLoadTask();
+          if(attempt===1&&["PDFJS_WORKER_FAILED","PDFJS_VERSION_MISMATCH"].includes(codeOf(error))){
+            status("Mesin PDF belum siap. Mencoba memuat ulang sekali…","working");
+            module=await bounded(pdfjs({retry:true}),15000,"PDFJS_RETRY_TIMEOUT");
+            if(serial!==renderSerial)return false;
+            continue;
+          }
           // Deadline timers can fire just before the fractional deadline.
           // A budget timeout is terminal even if the clock reports a remainder.
           if(codeOf(error)==="LIBRARY_LOAD_TIMEOUT"||!retryableRangeError(error))break;

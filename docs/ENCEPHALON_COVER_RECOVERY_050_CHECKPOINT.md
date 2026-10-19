@@ -2,6 +2,7 @@
 
 Deployed build: `ARBOR-AUTOMATIC-COVER-RECOVERY-050-RC1`.
 Status: **050 deployment, public assets and authenticated connector runtime verified; production cover/browser acceptance and full backfill remain incomplete**.
+The founder subsequently reported reader worker initialization failures after running cover recovery. See [PDF worker recovery 051](PDF_WORKER_RECOVERY_051_CHECKPOINT.md) for reproduced cleanup/recovery defects, the tested patch and pending Windows deployment.
 Deployment must continue from `D:\arbor-vitae` through portable PowerShell 7 and Wrangler. Do not use GitHub Actions.
 
 ## Verified 050 deployment and next acceptance step

@@ -13,6 +13,8 @@ const EXHAUSTED_RETRY_MS=6*60*60*1000;
 let options={},actor='',epoch=0,busy=false,timer=null,modulePromise=null,attempts={},readerActive=false,activityEpoch=0;
 let activeTask=null,activeRender=null,activeAbort=null,activeCancel=null;
 let interactiveActive=false,previewSequence=0,previewTail=Promise.resolve();
+let runtimeGeneration=0;
+const renderCompletions=new Set();
 
 function error(code){return Object.assign(new Error(code),{code});}
 function persist(){try{sessionStorage.setItem(KEY,JSON.stringify({actor,attempts}));}catch{}}
@@ -49,8 +51,11 @@ function nextWakeDelay(now=Date.now()){
 async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=activityEpoch,{pageNumber=1,signal=null}={}){
   if(readerActive||activityToken!==activityEpoch)throw error('COVER_PAUSED');
   if(typeof contentInfo!=='function'||typeof requestRange!=='function')throw error('COVER_RANGE_TRANSPORT_REQUIRED');
-  const pdfjs=await (modulePromise ||= import(MODULE));
-  pdfjs.GlobalWorkerOptions.workerSrc=WORKER;
+  const generation=runtimeGeneration,suffix=generation?'&worker_retry='+generation:'';
+  let pdfjs;
+  try{pdfjs=await (modulePromise ||= import(MODULE+suffix));}catch(cause){modulePromise=null;throw cause;}
+  if(readerActive||activityToken!==activityEpoch)throw error('COVER_PAUSED');
+  pdfjs.GlobalWorkerOptions.workerSrc=WORKER+suffix;
   if(typeof pdfjs.PDFDataRangeTransport!=='function')throw error('COVER_RANGE_TRANSPORT_UNAVAILABLE');
 
   const started=performance.now();
@@ -59,6 +64,15 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
   let task=null,doc=null,page=null,canvas=null,renderTask=null,transport=null,stallTimer=null,hardTimer=null,terminalError=null,terminalReject=null;
   let uniqueBytes=0,wireBytes=0,rangeCount=0;
   const intervals=[];
+  let finishCleanup,destruction=null;
+  const completion=new Promise(resolve=>{finishCleanup=resolve;});renderCompletions.add(completion);
+  const destroyDocument=()=>{
+    if(!destruction&&(doc||task)){
+      try{destruction=Promise.resolve(doc?doc.destroy():task.destroy());}catch(cause){destruction=Promise.reject(cause);}
+      void destruction.catch(()=>{});
+    }
+    return destruction||Promise.resolve();
+  };
   const terminalPromise=new Promise((_,reject)=>{terminalReject=reject;});
   void terminalPromise.catch(()=>{});
   const paused=()=>readerActive||activityToken!==activityEpoch;
@@ -69,7 +83,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     }
     try{controller.abort();}catch{}
     try{renderTask?.cancel?.();}catch{}
-    try{const pending=task?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
+    void destroyDocument();
   };
   activeCancel=stopWith;
   const relayAbort=()=>stopWith('COVER_PAUSED');
@@ -112,7 +126,7 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
         try{terminalReject?.(terminalError);}catch{}
       }
       try{controller.abort();}catch{}
-      try{const pending=task?.destroy?.();if(pending?.catch)void pending.catch(()=>{});}catch{}
+      void destroyDocument();
     };
     transport.requestDataRange=(begin,end)=>{
       if(terminalError||controller.signal.aborted)return;
@@ -157,6 +171,10 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
   }catch(cause){
     if(paused())throw error('COVER_PAUSED');
     if(terminalError)throw terminalError;
+    if(String(cause?.message||'').startsWith('Setting up fake worker failed')){
+      cause.code='PDFJS_WORKER_FAILED';
+      if(runtimeGeneration===generation){runtimeGeneration++;modulePromise=null;}
+    }
     throw cause;
   }finally{
     clearTimeout(stallTimer);clearTimeout(hardTimer);
@@ -167,11 +185,11 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     if(activeTask===task)activeTask=null;
     if(activeCancel===stopWith)activeCancel=null;
     try{page?.cleanup?.();}catch{}
-    try{
-      const cleanup=doc?.destroy?.()||task?.destroy?.();
-      if(cleanup?.catch)void cleanup.catch(()=>{});
-    }catch{}
-    if(canvas){canvas.width=0;canvas.height=0;}
+    try{await destroyDocument();}catch{}
+    finally{
+      if(canvas){canvas.width=0;canvas.height=0;}
+      renderCompletions.delete(completion);finishCleanup();
+    }
   }
 }
 
@@ -226,8 +244,10 @@ async function previewPage(bookId,contentInfo,range,settings){
     await previous;
     if(sequence!==previewSequence||settings?.signal?.aborted)throw error('COVER_PAUSED');
     while(busy){if(settings?.signal?.aborted)throw error('COVER_PAUSED');await new Promise(resolve=>setTimeout(resolve,20));}
-    return await renderFirstPage(bookId,contentInfo,range,activityEpoch,settings);
+    const activity=activityEpoch,result=await renderFirstPage(bookId,contentInfo,range,activity,settings);
+    if(readerActive||activity!==activityEpoch)throw error('COVER_PAUSED');
+    return result;
   }finally{release();if(sequence===previewSequence){interactiveActive=false;schedule(1500);}}
 }
-window.ArborLibraryAutoCover=Object.freeze({version:VERSION,update,renderFirstPage,previewPage});
+window.ArborLibraryAutoCover=Object.freeze({version:VERSION,update,renderFirstPage,previewPage,whenIdle:()=>Promise.all([...renderCompletions])});
 })();
