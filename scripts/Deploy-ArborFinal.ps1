@@ -2,8 +2,8 @@
 param(
     [switch]$VerifyOnly,
     [switch]$VerifyAssets,
-    [string]$ExpectedProductionVersion = '93dfbd41-25a3-4a39-8928-a453e3957052',
-    [string]$ExpectedProductionSourceCommit = '69ffe2c4c6afaa0e95d64deb038ca1bf926a7375'
+    [string]$ExpectedProductionVersion = '00b15c82-7f8f-4663-b2e1-92c5ecfc699c',
+    [string]$ExpectedProductionSourceCommit = 'bdbb1c5c21835fab297b56f232b465d00ea6a757'
 )
 $ErrorActionPreference = 'Stop'
 if ($VerifyAssets) { $VerifyOnly = $true }

@@ -1,14 +1,28 @@
 # Encephalon automatic cover recovery 050
 
-Candidate build: `ARBOR-AUTOMATIC-COVER-RECOVERY-050-RC1`.
-Status: implemented and tested in the cloud checkout; **050 has not been deployed or accepted in production**.
+Deployed build: `ARBOR-AUTOMATIC-COVER-RECOVERY-050-RC1`.
+Status: **050 deployment, public assets and authenticated connector runtime verified; production cover/browser acceptance and full backfill remain incomplete**.
 Deployment must continue from `D:\arbor-vitae` through portable PowerShell 7 and Wrangler. Do not use GitHub Actions.
+
+## Verified 050 deployment and next acceptance step
+
+The founder's Windows PowerShell/Wrangler output on 2026-10-19 verifies source `bdbb1c5c21835fab297b56f232b465d00ea6a757`, Version ID `00b15c82-7f8f-4663-b2e1-92c5ecfc699c` and Deployment ID `fee3720c-fda7-4501-b7e8-9e50dca63b2d`. All four public routes returned HTTP 200, all eight deployed asset hashes matched the local source, and the deployment script completed its version/source/settings/bindings/secret-name/cron checks. No Cloudflare API credential was transferred from Windows to this executor. Deployment-script defaults and fixture pins now use this verified source/version pair; changing these pins does not deploy another Worker.
+
+An independent authenticated connector read reports build `ARBOR-AUTOMATIC-COVER-RECOVERY-050-RC1`. Current Founder Admin authorization is active, allowed and lifetime while regular Learning remains revoked. This verifies the observed founder access separation, not every delegated-administrator or security-revocation scenario.
+
+The current catalog contains **408 books**, so the earlier 407-book audit below is historical, not a complete current inventory. The agent registered the authorized first priority batch with request ID `cover-priority-050-20261019-v1`, operation ID `wth_ZBB3vVuRsBHMovZhvOn2aKyu7eWKDDC0452RMyc` and run ID `V52K2Gi3UQBdm9WnzYn1oj37DZ1RHhDSOu08BEvH0Zg`. Its registration response persisted 10 QUEUED items with background processing enabled. Registration COMPLETE does not mean cover recovery COMPLETE. No positive new-cover storage/catalog readback has been established by this agent after registration.
+
+Post-deployment authenticated reads still decode Basic Clinical Neuroscience version 1 successfully (600 x 858, keep), detect Kapita Jilid 2 version 1 as `COVER_IMAGE_BLANK`, and report Satyanegara's earlier `COVER_PDF_RENDER_SIZE_LIMIT`. These reads alone do not establish current run progress or a production cron tick. The connected client still exposes the older tool definitions, without the new run-report/continue tools and metadata-only arguments; refreshing that connection is needed for those tool contracts.
+
+Continue through the native authenticated application: Encephalon → **Kelola sampul** → paste the run ID → **Muat laporan** → **Lanjutkan pemulihan**. Keep the tab open for large-PDF browser rendering. If native policy requests System Maintainer unlock, unlock once through its existing UI; do not transfer credentials into chat or bypass it. Use **Periksa hasil** for actual image decoding and visual inspection, then open the corresponding PDF in the reader. Record per-book outcomes before expanding to the full catalog. Do not create a duplicate run to recover an unknown outcome. Shared Cloud/private SharePoint acceptance remains separate and unverified.
+
+A post-deployment production audit page succeeds and returns a snapshot ID with total 408. A separate real external-cover search for Basic Clinical Neuroscience still fails with `PROVIDER_UNAVAILABLE`, HTTP 503, diagnostic `network_or_timeout`. The exact failing upstream is not established by that response. This is an unresolved production provider limitation, not a successful external-cover fallback. No external image was installed. The 34 deployment fixtures pass again after updating the guard pins; these fixture calls do not contact Cloudflare or the providers.
 
 ## Production baseline and actual audit
 
 The founder's completed Windows deployment established source `69ffe2c4c6afaa0e95d64deb038ca1bf926a7375`, Version ID `93dfbd41-25a3-4a39-8928-a453e3957052`, Deployment ID `50e72db4-4112-488e-bdbd-1f0ec5f22494`, public asset hashes, settings/binding/secret-name snapshots and unchanged cron expressions. URL: https://mahasiswa.arborvitae.workers.dev.
 
-Authenticated connector reads on 2026-10-19 still report build `ARBOR-CONNECTOR-RELIABILITY-COVERS-049-RC1`. The cloud executor's Cloudflare credential returned HTTP 401 in the preceding verification; Windows credentials remain separate. The new deployment IDs cannot be inferred before a real Windows deployment succeeds.
+Before the 050 deployment, authenticated connector reads on 2026-10-19 reported build `ARBOR-CONNECTOR-RELIABILITY-COVERS-049-RC1`. The cloud executor's Cloudflare credential returned HTTP 401 in the preceding verification; Windows credentials remain separate. The successful 050 Windows deployment is recorded above.
 
 The 049 cover tools are now available in the client. Actual production audit calls covered 391 distinct books from a 407-book inventory; another 16 books returned MCP internal errors even after single-book status calls. Those 16 are unknown, not presumed missing or corrupt. A later catalog read confirmed the same 407 IDs, with one changed book, Basic Clinical Neuroscience. Its authenticated storage/decode readback now passes. That change was not performed by this agent.
 
@@ -38,7 +52,7 @@ These are production storage observations, not authenticated browser appearance.
 | Robbins Basic Pathology (English) | Missing | Thumbnail, bounded server render, then browser | Not written | Existing canonical source | `COVER_MISSING` | Production repair pending |
 | Guyton and Hall Textbook of Medical Physiology, 15th | Missing | Thumbnail, bounded server render, then browser | Not written | Existing canonical source | `COVER_MISSING` | Production repair pending |
 
-New production covers by this work package: PDF 0, provider thumbnail 0, approved external image 0. Newly deployed labelled placeholders: 0, because activation is pending. The actual number of placeholders visible in production browsers has not been measured. Existing AUTO metadata without a stored method cannot prove whether a thumbnail or browser render produced it; 050 reports `legacy_auto` instead of guessing `drive_thumbnail`.
+At the pre-deployment checkpoint, new production covers by this work package were PDF 0, provider thumbnail 0 and approved external image 0. The post-deployment priority run has since been registered; no new successful cover readback is established in this report. The placeholder code is deployed, but the actual number of placeholders visible in production browsers has not been measured. Existing AUTO metadata without a stored method cannot prove whether a thumbnail or browser render produced it; 050 reports `legacy_auto` instead of guessing `drive_thumbnail`.
 
 ## Findings and implementation
 
@@ -93,9 +107,9 @@ Anti-slop delivery: native dialog follows existing green/neutral controls and ty
 
 Use PowerShell 7 at `D:\Programs\PowerShell\7\pwsh.exe`. Keep npm cache, TEMP/TMP, node-gyp, Playwright, Wrangler logs and optional XDG directories under `D:\ArborVitae-Development-Cache`. Preserve the existing npm-cache junction. No dependency was added in 050; if installed dependencies are inconsistent, use `npm.cmd ci` against the committed lockfile.
 
-Fetch and inspect the exact release commit without overwriting local changes; fast-forward only. First run the deployment fixtures and `Deploy-ArborFinal.ps1 -VerifyOnly` against the verified 93df/69ffe pair. **Do not run pre-deployment VerifyAssets against changed 050 local assets and 049 production.** A version/source mismatch requires reconciliation, not a guard bypass.
+The original 050 rollout used a clean fast-forward, deployment fixtures and `Deploy-ArborFinal.ps1 -VerifyOnly` against the then-current 93df/69ffe pair. That rollout is complete. Future checks must use the now-verified 00b15/bdbb pair recorded above. Fetch and inspect any follow-up commit without overwriting local changes; fast-forward only. VerifyAssets can now compare the deployed 050 assets with matching local 050 assets. A version/source mismatch requires reconciliation, not a guard bypass.
 
-After that output has been checked, deploy with `Deploy-ArborFinal.ps1` through PowerShell/Wrangler. The script reruns release tests, dry-run, exact remote-head/clean-worktree/source-ancestry checks and before/after version/settings/binding/secret-name/cron checks. Public SHA checks now include app JS, automatic-cover JS and management JS. Record the actual new Version ID, Deployment ID and source message. Then verify runtime 050 and tools, process the priority batch, inspect authenticated image/reader appearance, and only then extend recovery over the catalog. Re-audit including the 16 unknown books; use metadata-only diagnostics and safe Worker logs if decoder/transport errors remain.
+The script runs release tests, dry-run, exact remote-head/clean-worktree/source-ancestry checks and before/after version/settings/binding/secret-name/cron checks. Public SHA checks include app JS, automatic-cover JS and management JS. The completed deployment does not need repeating for documentation/guard-pin updates. Continue the already registered priority batch, inspect authenticated image/reader appearance, and only then extend recovery over the catalog. Re-audit including the 16 historically unknown books; use metadata-only diagnostics and safe Worker logs if decoder/transport errors remain.
 
 No verified staging deployment is available. Local workerd/build evidence is not a staging or production deployment. Cloudflare authorization does not grant Google/Microsoft file access. Restricted SharePoint/OAuth reader acceptance remains incomplete and Shared Cloud remains disabled. No unresolved private-source success is claimed.
 

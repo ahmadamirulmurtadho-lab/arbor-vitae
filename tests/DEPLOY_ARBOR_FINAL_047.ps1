@@ -5,9 +5,9 @@ $priorEnvironment = @{}
 foreach ($name in @('CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
     $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
-$oldVersion = '93dfbd41-25a3-4a39-8928-a453e3957052'
+$oldVersion = '00b15c82-7f8f-4663-b2e1-92c5ecfc699c'
 $newVersion = '20000000-0000-4000-8000-000000000002'
-$sourceCommit = '69ffe2c4c6afaa0e95d64deb038ca1bf926a7375'
+$sourceCommit = 'bdbb1c5c21835fab297b56f232b465d00ea6a757'
 $newCommit = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $previousFixtureState = Get-Variable ArborDeployFixtureState -Scope Global -ErrorAction SilentlyContinue
 $previousFixtureValue = if ($previousFixtureState) { $previousFixtureState.Value } else { $null }
