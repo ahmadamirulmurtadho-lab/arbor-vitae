@@ -1,0 +1,176 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {PDFDocument,StandardFonts} from 'pdf-lib';
+import {chromium} from 'playwright';
+import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
+
+const root=new URL('../public/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8');
+const start=html.indexOf('<section class="learning-document-reader hidden"'),end=html.indexOf('</section>',html.indexOf('</section>',html.indexOf('learning-document-text-panel',start))+10)+10;
+const shell=html.slice(start,end),book='10000000-0000-4000-8000-000000000056',user='20000000-0000-4000-8000-000000000056';
+const build='ARBOR-PDF-CACHE-RECOVERY-056-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-056';
+const document=await PDFDocument.create(),font=await document.embedFont(StandardFonts.Helvetica);
+for(let page=1;page<=3;page++)document.addPage([600,800]).drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});
+const original=await document.save({useObjectStreams:false});
+function paddedPdf(length){
+ const trailer=new TextEncoder().encode('\n'+new TextDecoder().decode(original).match(/startxref\s+\d+\s+%%EOF/)[0]);
+ const bytes=new Uint8Array(length).fill(32);bytes.set(original);bytes.set(trailer,length-trailer.length);return bytes;
+}
+const small=paddedPdf(1018044),large=paddedPdf(55*1024*1024);
+const realPdfPath=process.env.ARBOR_PDF_RECOVERY_REAL_PDF;
+const setup=`window.owner='${user}';window.contentRequests=0;window.fullFetches=0;window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:owner}),requestLearningLibraryContentInfo:async()=>({totalBytes:Number(new URL(location).searchParams.get('large')?${large.length}:${small.length}),sourceProvider:'google_drive',httpStatus:200,fullBufferAllowed:false}),requestLearningLibraryDocument:async(id,load)=>load({url:'/api/learning/library/books/'+id+'/content',httpHeaders:{}}),requestLearningLibraryOfflineRange:async(id,{start,end,signal})=>{contentRequests++;const response=await fetch('/api/learning/library/books/'+id+'/content'+location.search,{headers:{Range:'bytes='+start+'-'+end},signal});if(response.status!==206)throw Error('Fixture range');return {bytes:new Uint8Array(await response.arrayBuffer()),totalBytes:Number(response.headers.get('Content-Range').split('/')[1])};},requestLearningLibraryPdfBytes:async()=>{fullFetches++;throw Error('Full fetch prohibited');},requestLearningLibraryWarm:async()=>({warm:{eligible:false}})};`;
+
+async function fixture(run,{persistent=false}={}){
+ const state={legacy:false,assetFailure:false,contentRequests:0,rangeRequests:0},csp=(await readFile(new URL('_headers',root),'utf8')).split('\n').find(x=>x.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
+ const server=http.createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,'http://fixture');res.setHeader('Cache-Control','no-store');
+   if(url.pathname==='/service-worker.js'){
+    res.setHeader('Content-Type','text/javascript');res.setHeader('Service-Worker-Allowed','/');return res.end(await readFile(state.legacy?new URL('fixtures/service-worker-054.js',import.meta.url):new URL('service-worker.js',root)));
+   }
+   if(url.pathname==='/'||url.pathname==='/seed'){
+    res.setHeader('Content-Type','text/html');res.setHeader('Content-Security-Policy',csp);
+    return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>.hidden{display:none!important}</style><link rel="stylesheet" href="/assets/arbor-document-reader.css">'+shell+'<script src="/setup.js"></script><script src="/assets/arbor-library-offline.js"></script><script src="/assets/arbor-pdf-highlights.js"></script>'+(url.pathname==='/seed'?'':'<script src="/assets/arbor-document-reader.js?v=056"></script>'));
+   }
+   if(url.pathname==='/setup.js'){res.setHeader('Content-Type','text/javascript');return res.end(setup);}
+   if(url.pathname.endsWith('/content')){
+    if(state.contentStatus){res.writeHead(state.contentStatus,{'Content-Type':'application/json'});return res.end('{}');}
+    state.contentRequests++;const bytes=state.realBytes||(state.large?large:small);
+    const match=String(req.headers.range||'').match(/bytes=(\d+)-(\d*)/),first=match?Number(match[1]):0,last=match?.[2]?Math.min(Number(match[2]),bytes.length-1):bytes.length-1;
+    if(match)state.rangeRequests++;
+    res.writeHead(match?206:200,{'Content-Type':'application/pdf','Content-Length':String(last-first+1),'Accept-Ranges':'bytes',...(match?{'Content-Range':`bytes ${first}-${last}/${bytes.length}`}:{})});return res.end(Buffer.from(bytes.subarray(first,last+1)));
+   }
+   if(!url.pathname.startsWith('/assets/')){res.writeHead(404);return res.end();}
+   if(state.assetFailure&&url.pathname.endsWith('pdf.worker.min.mjs')){res.writeHead(503);return res.end('Fixture worker outage');}
+   if(state.assetCorrupt&&url.pathname.endsWith('/pdf.min.mjs')){res.setHeader('Content-Type','text/javascript');return res.end('export const version="0.0.0";');}
+   res.setHeader('Content-Type',url.pathname.endsWith('.css')?'text/css':'text/javascript');res.end(await readFile(new URL('.'+url.pathname,root)));
+  }catch{res.writeHead(404);res.end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
+ const options={executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']};
+ const profile=persistent?await mkdtemp(path.join(os.tmpdir(),'arbor-pdf-056-profile-')):null;
+ const browser=persistent?await chromium.launchPersistentContext(profile,options):await chromium.launch(options);
+ try{await run(await browser.newPage(),base,state,browser);}finally{await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(profile)await rm(profile,{recursive:true,force:true});}
+}
+async function open(page){
+ await page.evaluate(book=>{void ArborDocumentReader.openLibraryBook(book,{title:'Controlled 056 PDF',source_provider:'google_drive'});},book);
+ await page.waitForFunction(()=>ArborDocumentReader.getState().firstPageVisible||document.querySelector('#learningDocumentRetry')?.offsetParent,null,{timeout:20000});
+}
+async function message(page,type){return page.evaluate(type=>new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=event=>resolve(event.data);navigator.serviceWorker.controller.postMessage({type},[channel.port2]);}),type);}
+async function seed(page,base,state,{legacy=true,poison=true}={}){
+ state.legacy=legacy;await page.goto(base+'/seed');
+ await page.evaluate(async({book,legacy,poison,legacyCache,currentCache})=>{
+  sessionStorage.setItem('fixture-session','preserve-session');localStorage.setItem('fixture-preference','preserve-preference');
+  const database=await new Promise(resolve=>{const request=indexedDB.open('fixture-annotation-056',1);request.onupgradeneeded=()=>request.result.createObjectStore('notes');request.onsuccess=()=>resolve(request.result);});
+  await new Promise(resolve=>{const tx=database.transaction('notes','readwrite');tx.objectStore('notes').put('preserve-highlight','note');tx.oncomplete=resolve;});database.close();
+  await (await caches.open('unrelated-finance-fixture')).put('/fixture-user-asset',new Response('preserve-cache'));
+  await ArborLibraryOffline.start(book,{totalBytes:1018044});
+  const registration=await navigator.serviceWorker.register('/service-worker.js',{scope:'/',updateViaCache:'none'});await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+  await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=resolve;registration.active.postMessage({type:'ARBOR_CACHE_PDF_RUNTIME_054'},[channel.port2]);});
+  const cache=await caches.open(legacy?legacyCache:currentCache);await cache.put('/fixture-offline.pdf',new Response('preserve-document'));
+  if(poison)for(const path of ['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs'])await cache.put(path,new Response('export const version="0.0.0";',{headers:{'Content-Type':'text/javascript'}}));
+  if(legacy&&poison){const response=await fetch('/assets/vendor/pdfjs/pdf.min.mjs?fixture-probe=056');if(await response.text()!=='export const version="0.0.0";')throw Error('Legacy cache bug was not reproduced');}
+ },{book,legacy,poison,legacyCache,currentCache});
+ state.legacy=false;
+}
+async function assertData(page){
+ const data=await page.evaluate(async book=>{
+  const database=await new Promise(resolve=>{const request=indexedDB.open('fixture-annotation-056');request.onsuccess=()=>resolve(request.result);});
+  const note=await new Promise(resolve=>{const request=database.transaction('notes').objectStore('notes').get('note');request.onsuccess=()=>resolve(request.result);});database.close();
+  return {session:sessionStorage.getItem('fixture-session'),preference:localStorage.getItem('fixture-preference'),note,offline:await ArborLibraryOffline.getStatus(book),cache:await (await (await caches.open('unrelated-finance-fixture')).match('/fixture-user-asset')).text()};
+ },book);
+ assert.equal(data.session,'preserve-session');assert.equal(data.preference,'preserve-preference');assert.equal(data.note,'preserve-highlight');assert.equal(data.cache,'preserve-cache');assert.equal(data.offline.completed,true);assert.equal(data.offline.totalBytes,small.length);
+ const unrelated=await page.evaluate(async names=>{for(const name of names){const response=await (await caches.open(name)).match('/fixture-offline.pdf');if(response)return response.text();}},[legacyCache,currentCache]);assert.equal(unrelated,'preserve-document');
+}
+
+test('054 Service Worker and poisoned runtime cache update without reload, preserve OPFS/session/annotations and reopen offline',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state);const before=state.contentRequests;await page.goto(base);await open(page);
+ assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().sourceMode),'library-offline');
+ assert.equal(state.contentRequests,before);assert.equal((await message(page,'ARBOR_PDF_RUNTIME_STATUS_056')).build,build);await assertData(page);
+ assert.equal((await message(page,'ARBOR_CACHE_PDF_RUNTIME_056')).ok,true);
+ await page.evaluate(()=>ArborDocumentReader.close());await page.context().setOffline(true);await open(page);
+ assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);await assertData(page);
+}));
+
+test('corrupt cache entries in the current build are hashed again instead of being trusted',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state,{legacy:false});const before=state.contentRequests;await page.goto(base);await open(page);
+ assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.equal(state.contentRequests,before);await assertData(page);
+ const cached=await page.evaluate(async current=>{const cache=await caches.open(current);return Promise.all(['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs'].map(async path=>({path,bytes:Array.from(new Uint8Array(await (await cache.match(path)).arrayBuffer()))})));},currentCache);
+ for(const value of cached)assert.equal(createHash('sha256').update(Buffer.from(value.bytes)).digest('base64'),PDFJS_RUNTIME_HASHES[value.path.split('/').at(-1)]);
+ assert.ok((await message(page,'ARBOR_PDF_RUNTIME_STATUS_056')).repaired>=2);
+}));
+
+test('an old valid runtime stays usable without network while its Service Worker update is unavailable',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state,{poison:false});const before=state.contentRequests;await page.goto(base);await page.context().setOffline(true);await open(page);
+ assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.equal(state.contentRequests,before);await assertData(page);
+}));
+
+test('saving before the first reader open warms the paired engine and decoder for a cold offline worker',async()=>fixture(async(page,base,state)=>{
+ await page.goto(base);await page.evaluate(async book=>{await ArborLibraryOffline.start(book,{totalBytes:1018044});await ArborDocumentReader.prepareOfflineRuntime();},book);
+ assert.equal((await message(page,'ARBOR_CACHE_PDF_RUNTIME_056')).ok,true);const before=state.contentRequests;
+ await page.context().setOffline(true);await open(page);assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.equal(state.contentRequests,before);
+}));
+
+test('permanent worker outage retries offline initialization once, reports its cause and preserves the saved document',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state);state.assetFailure=true;const before=state.contentRequests;await page.goto(base);await open(page);
+ const result=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,'WORKER_INITIALIZATION_FAILURE');
+ assert.equal(result.libraryDiagnostic.runtimeRecovery.attempts,1);assert.equal(state.contentRequests,before);assert.match(await page.locator('#learningDocumentStatus').textContent(),/Worker PDF gagal dimulai/);await assertData(page);
+}));
+
+test('authentication denial and invalid PDF bytes have distinct safe diagnostics without full-file fallback',async()=>fixture(async(page,base,state,browser)=>{
+ for(const kind of ['auth','invalid']){
+  state.contentStatus=kind==='auth'?401:0;state.realBytes=kind==='invalid'?new TextEncoder().encode('%PDF-1.7\ninvalid fixture\n%%EOF'):null;
+  const context=await browser.newContext(),tab=await context.newPage();await tab.goto(base);await open(tab);
+  const result=await tab.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,kind==='auth'?'AUTHENTICATION_FAILURE':'INVALID_PDF_RESPONSE');
+  assert.match(await tab.locator('#learningDocumentStatus').textContent(),kind==='auth'?/Sesi atau izin/:/bukan PDF yang valid|struktur PDF rusak/);assert.equal(await tab.evaluate(()=>fullFetches),0);await context.close();
+ }
+}));
+
+test('a server asset with a wrong digest is classified as cache mismatch after bounded repair and preserves offline data',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state);state.assetCorrupt=true;const before=state.contentRequests;await page.goto(base);await open(page);
+ const result=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,'CACHE_MISMATCH');assert.equal(result.libraryDiagnostic.runtimeRecovery.attempts,1);
+ assert.match(await page.locator('#learningDocumentStatus').textContent(),/tidak cocok/);assert.equal(state.contentRequests,before);await assertData(page);
+}));
+
+test('offline corruption stops with a network diagnostic when repair is impossible and never deletes the PDF',async()=>fixture(async(page,base,state)=>{
+ await seed(page,base,state,{legacy:false});const before=state.contentRequests;await page.goto(base);await page.context().setOffline(true);await open(page);
+ const result=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,'NETWORK_FAILURE');assert.equal(result.libraryDiagnostic.runtimeRecovery.attempts,1);
+ assert.equal(state.contentRequests,before);await assertData(page);
+}));
+
+test('fresh profiles stream exact 1 MB and large multipage PDFs, navigate and zoom with the pinned version',async()=>fixture(async(page,base,state,browser)=>{
+ for(const size of ['small','large']){
+  const fresh=await browser.newContext(),tab=await fresh.newPage();await tab.goto(base+(size==='large'?'/?large=1':'/'));
+  state.large=size==='large';
+  await open(tab);assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);
+  assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().pageCount),3);
+  await tab.locator('#learningDocumentNextPage').click();await tab.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
+  const before=await tab.evaluate(()=>ArborDocumentReader.getState().zoom);await tab.locator('#learningDocumentZoomIn').click();await tab.waitForFunction(before=>ArborDocumentReader.getState().zoom>before,before);
+  await tab.locator('#learningDocumentZoomOut').click();await tab.waitForFunction(before=>Math.abs(ArborDocumentReader.getState().zoom-before)<.01,before);
+  if(size==='small'){
+   await tab.locator('#learningDocumentSearchToggle').click();await tab.locator('#learningDocumentSearchInput').fill('fixture page 2');await tab.locator('#learningDocumentSearchInput').press('Enter');
+   await tab.waitForFunction(()=>ArborDocumentReader.getState().searchHighlightPage===2);
+   await tab.locator('#learningDocumentFullscreen').click();await tab.waitForFunction(()=>Boolean(document.fullscreenElement));await tab.locator('#learningDocumentFullscreen').click();await tab.waitForFunction(()=>!document.fullscreenElement);
+  }
+  assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().libraryDiagnostic.pdfjsVersion),'5.6.205');assert.equal(await tab.evaluate(()=>fullFetches),0);await fresh.close();
+ }
+ assert.ok(state.rangeRequests>0);
+}));
+
+test('the authorized original Logika PDF renders in a normal persistent profile with old caches and remains navigable offline',{skip:!realPdfPath},async()=>fixture(async(page,base,state)=>{
+ state.realBytes=new Uint8Array(await readFile(realPdfPath));assert.equal(state.realBytes.length,1018044);assert.equal(new TextDecoder().decode(state.realBytes.slice(0,5)),'%PDF-');
+ await seed(page,base,state);const before=state.contentRequests;await page.goto(base);await open(page);
+ assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.ok(await page.evaluate(()=>ArborDocumentReader.getState().pageCount)>1);await assertData(page);
+ await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
+ assert.equal(state.contentRequests,before);
+ const freshBrowser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ try{const isolated=await freshBrowser.newPage();await isolated.goto(base);await open(isolated);assert.equal(await isolated.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);}finally{await freshBrowser.close();}
+ const beforeOffline=state.contentRequests;
+ await page.evaluate(()=>ArborDocumentReader.close());await page.context().setOffline(true);await open(page);
+ await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);assert.equal(state.contentRequests,beforeOffline);await assertData(page);
+},{persistent:true}));

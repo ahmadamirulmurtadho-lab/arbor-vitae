@@ -67,6 +67,8 @@ test('offline service worker checks pinned bytes and caches only public runtime 
  }});
  const message=async()=>{let pending,result;handlers.get('message')({data:{type:'ARBOR_CACHE_PDF_RUNTIME_054'},ports:[{postMessage:value=>{result=value;}}],waitUntil:promise=>{pending=promise;}});await pending;return result;};
  assert.equal((await message()).ok,true);assert.equal(entries.size,3);
+ entries.set('/assets/vendor/pdfjs/pdf.worker.min.mjs',new Response('stale cached worker',{headers:{'Content-Type':'text/javascript'}}));
+ assert.equal((await message()).ok,true);
  for(const [file,hash] of Object.entries(PDFJS_RUNTIME_HASHES))assert.equal(createHash('sha256').update(Buffer.from(await entries.get('/assets/vendor/pdfjs/'+file).clone().arrayBuffer())).digest('base64'),hash);
  for(const url of [host+'/api/learning/lessons/a/b/materials/private/content','https://other.test/assets/vendor/pdfjs/pdf.min.mjs']){let intercepted=false;handlers.get('fetch')({request:new Request(url),respondWith:()=>{intercepted=true;}});assert.equal(intercepted,false);}
  entries.clear();broken=true;assert.equal((await message()).ok,false);assert.equal(entries.size,0);

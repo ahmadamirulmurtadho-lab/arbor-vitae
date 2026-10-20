@@ -4,6 +4,8 @@ Prepared build: `ARBOR-PORTAL-RECOVERY-055-RC1`. Work package: `ARBOR-MARATHON-0
 
 ## Implemented
 
+Deployment handoff update: before deployment, this prepared release and its limited UI addition were integrated into `ARBOR-PDF-CACHE-RECOVERY-056-RC1`. Use the newer [reader/cache recovery checkpoint](PDF_CACHE_RECOVERY_056_CHECKPOINT.md) and its pushed release commit. The 055 results below remain the historical implementation evidence; neither 055 nor 056 has been deployed from this cloud environment.
+
 ### Materials and Home
 
 - HTML opens in a dialog covering the entire viewport, with the cat loader, file title, close control, and a top-right `⋮` menu. Native browser fullscreen is requested when the browser permits it; the full-viewport layout remains available when native fullscreen is denied. Closing releases only fullscreen acquired by this flow.

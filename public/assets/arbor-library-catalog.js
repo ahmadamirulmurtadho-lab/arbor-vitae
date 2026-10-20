@@ -115,7 +115,9 @@ async function offlineAction(book,action){
     else{
       const status=await store.getStatus(book.id);
       const info=status.totalBytes?{totalBytes:status.totalBytes}:await window.ACMS_APP_BRIDGE.requestLearningLibraryContentInfo(book.id);
-      void store.start(book.id,{totalBytes:info.totalBytes}).catch(()=>announce('Buku belum dapat disimpan offline. Coba lagi.'));
+      void store.start(book.id,{totalBytes:info.totalBytes}).then(async finalState=>{
+        if(finalState?.completed)try{await window.ArborDocumentReader?.prepareOfflineRuntime?.();}catch{announce('PDF tersimpan. Aset mesin reader belum siap untuk penggunaan tanpa jaringan. Coba lagi ketika online.');}
+      }).catch(()=>announce('Buku belum dapat disimpan offline. Coba lagi.'));
     }
     await refreshOffline(book.id);
   }catch{announce('Salinan offline belum dapat diperbarui. Coba lagi.');}

@@ -1,0 +1,69 @@
+{
+  "recorded_at": "2026-10-20T16:30:53.986059+07:00",
+  "build_id": "ARBOR-PDF-CACHE-RECOVERY-056-RC1",
+  "work_package": "ARBOR-PDF-CACHE-RECOVERY-056",
+  "source_baseline": "2edbe035b717522bc4a143b1ae77a4518b08f247",
+  "reader": "arbor-document-reader-056",
+  "runtime_revision": "library-006",
+  "pdfjs_version": "5.6.205",
+  "passed": {
+    "canonical_unit_integration_security": 85,
+    "reader_cache_browser": 16,
+    "existing_browser_regressions": 18,
+    "reader_checks": 71,
+    "strict_csp_jpx_cases": 4,
+    "deployment_fixtures": 54,
+    "powershell_parser_files": 3
+  },
+  "actual_authorized_pdf": {
+    "title": "www-Dasar-Dasar Logika",
+    "bytes": 1018044,
+    "sha256": "d02b1afd762dd264213785db5af85b54a4a81e0f4362dab81c7c90577c89df72",
+    "persistent_profile_with_old_sw_and_poisoned_cache": "PASS",
+    "fresh_isolated_context": "PASS",
+    "offline_first_and_next_page": "PASS",
+    "source_transport": "Actual authorized Google Drive PDF bytes; local native-reader transport/auth fixtures",
+    "file_committed": false
+  },
+  "storage_retention_checks": [
+    "actual OPFS PDF",
+    "IndexedDB annotation sentinel",
+    "actual highlight persistence in reader regression",
+    "sessionStorage session sentinel",
+    "localStorage preference sentinel",
+    "unrelated Finance cache",
+    "non-runtime PDF entry inside legacy runtime cache"
+  ],
+  "dry_run": {
+    "public_files": 6048,
+    "upload_kib": 11395.43,
+    "gzip_kib": 3679.23
+  },
+  "production": {
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "deployed": false,
+    "settings_preflight_error": 10000,
+    "settings_preflight_message": "Authentication error",
+    "public_build_observed": "ARBOR-LESSON-OFFLINE-054-RC1",
+    "public_pinned_assets_verified": 3,
+    "last_founder_verified_version": "16132002-6960-4001-a048-c9de2b6973c9",
+    "last_founder_verified_deployment": "b2aa1c24-63ac-4f3d-946f-8c10102c2773",
+    "last_founder_verified_source": "006bb577a1aa39bf48af9ee39416b3debfc74ab7",
+    "authenticated_hosted_reader_acceptance": "pending Windows deployment"
+  },
+  "sql_migrations": [],
+  "dependency_upgrades": [],
+  "production_records_changed": false,
+  "automatic_page_reloads": 0,
+  "service_workers_unregistered": 0,
+  "bulk_site_storage_cleared": false,
+  "android_ios_hardware_tested": false,
+  "release_file_sha256": {
+    "public/assets/arbor-document-reader.js": "6af6e7d08aa17140fe4761851df06a6f94b0d8bba19251cf3f4702fe30e7eb08",
+    "public/assets/arbor-library-catalog.js": "8b5ffd8c0814f7b911107adcefb207cae7aafabf0e616c2a7cf9be0af230141d",
+    "public/service-worker.js": "32be5a067614c31575bb13eda4024a57a2ce3260a1bd6d5269c94f42aaeb8837",
+    "public/index.html": "1bd2e38897df1a35882b3c9930ed44d913da724b75e3417867bfe93ed32336c0",
+    "worker/index.js": "2cb4f96c01d32c6bfd3b19f9291870fcb1496f9b23e523872210157b697ca2e9",
+    "scripts/Deploy-ArborFinal.ps1": "41be10458598c47f738211d1b97bfa1dbe6e47dfadbaa12a5b200f7e26dc7f45"
+  }
+}

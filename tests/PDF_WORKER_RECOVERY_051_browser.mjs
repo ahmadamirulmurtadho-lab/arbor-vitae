@@ -67,6 +67,16 @@ test('permanent worker failure stops after a bounded retry and a later book can 
  assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);
 }));
 
+test('an incompatible worker version is retried with a fresh compatible pair',async()=>fixture(async(tab,base)=>{
+ let mismatches=0;
+ await tab.route('**/pdf.worker.min.mjs*',async route=>{
+  if(new URL(route.request().url()).searchParams.has('worker_retry'))return route.continue();
+  mismatches++;const source=await readFile(new URL('../public/assets/vendor/pdfjs/pdf.worker.min.mjs',import.meta.url),'utf8');
+  return route.fulfill({contentType:'text/javascript',body:source.replaceAll('5.6.205','5.6.206')});
+ });
+ await tab.goto(base);await open(tab);assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.ok(mismatches>0);assert.equal(await tab.evaluate(()=>fullFetches),0);
+}));
+
 test('ten sequential cover previews await worker destruction before the next cover or native reader',async()=>fixture(async(tab,base)=>{
  await tab.goto(base);
  const result=await tab.evaluate(async({book,bytes})=>{
@@ -91,7 +101,7 @@ test('opening the reader during cover cleanup waits for release and cancels the 
   window.cleanupPending=false;window.readerStartedBeforeRelease=false;
   prototype.destroy=async function(){cleanupPending=true;try{await new Promise(resolve=>setTimeout(resolve,700));return await destroy.call(this);}finally{cleanupPending=false;}};
   const NativeWorker=window.Worker;
-  window.Worker=class extends NativeWorker{constructor(url,options){if(String(url).includes('runtime=library-005')&&cleanupPending)readerStartedBeforeRelease=true;super(url,options);}};
+  window.Worker=class extends NativeWorker{constructor(url,options){if(String(url).includes('runtime=library-006')&&cleanupPending)readerStartedBeforeRelease=true;super(url,options);}};
   window.coverOutcome=ArborLibraryAutoCover.previewPage(book,async()=>({totalBytes:bytes.length}),async(_id,{start,end})=>({bytes:new Uint8Array(bytes.slice(start,end+1)),totalBytes:bytes.length}),{pageNumber:1}).then(()=> 'unexpected_success',error=>error.code);
  },{book,bytes:Array.from(bytes)});
  await tab.waitForFunction(()=>cleanupPending);await open(tab);
@@ -99,4 +109,21 @@ test('opening the reader during cover cleanup waits for release and cancels the 
  assert.equal(await tab.evaluate(()=>readerStartedBeforeRelease),false);
  assert.equal(await tab.evaluate(()=>coverOutcome),'COVER_PAUSED');
  assert.equal(await tab.evaluate(()=>cleanupPending),false);
+}));
+
+test('an abandoned cover cleanup cannot block a normal-profile reader before its worker starts',async()=>fixture(async(tab,base)=>{
+ await tab.goto(base);
+ await tab.evaluate(async({book,bytes})=>{
+  const pdfjs=await import('/assets/vendor/pdfjs/pdf.min.mjs?v=5.6.205&runtime=library-003');pdfjs.GlobalWorkerOptions.workerSrc='/assets/vendor/pdfjs/pdf.worker.min.mjs?v=5.6.205&runtime=library-003';
+  const probe=await pdfjs.getDocument({data:new Uint8Array(bytes)}).promise,prototype=Object.getPrototypeOf(probe);await probe.destroy();
+  window.cleanupPending=false;
+  prototype.destroy=function(){cleanupPending=true;return new Promise(()=>{});};
+  void ArborLibraryAutoCover.previewPage(book,async()=>({totalBytes:bytes.length}),async(_id,{start,end})=>({bytes:new Uint8Array(bytes.slice(start,end+1)),totalBytes:bytes.length}),{pageNumber:1}).catch(()=>{});
+ },{book,bytes:Array.from(bytes)});
+ await tab.waitForFunction(()=>cleanupPending);
+ const started=Date.now();await open(tab);
+ assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);
+ assert.ok(Date.now()-started<10000);
+ assert.equal(await tab.evaluate(()=>fullFetches),0);
+ assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().libraryDiagnostic.runtimeRecovery.coverCleanup),'timeout_isolated');
 }));

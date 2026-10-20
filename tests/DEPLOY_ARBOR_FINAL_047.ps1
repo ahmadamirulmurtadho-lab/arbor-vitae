@@ -53,7 +53,7 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-PORTAL-RECOVERY-055-RC1'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-PDF-CACHE-RECOVERY-056-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++
@@ -100,6 +100,8 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -eq 'description-css-stale' -and $asset -eq 'assets/arbor-library-catalog.css') { Set-Content -LiteralPath $OutFile -Value 'stale description clamp' }
         if ($global:ArborDeployFixtureState.scenario -eq 'mobile-drag-stale' -and $asset -eq 'assets/login-mobile-anchor.css') { Set-Content -LiteralPath $OutFile -Value 'stale mobile pointer events' }
         if ($global:ArborDeployFixtureState.scenario -eq 'anime-loader-stale' -and $asset -eq 'assets/anime-runtime-loader-hotfix7b.js') { Set-Content -LiteralPath $OutFile -Value 'stale mobile CSS cache key' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'reader-stale' -and $asset -eq 'assets/arbor-document-reader.js') { Set-Content -LiteralPath $OutFile -Value 'stale reader cache recovery' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'reader-catalog-stale' -and $asset -eq 'assets/arbor-library-catalog.js') { Set-Content -LiteralPath $OutFile -Value 'stale catalog runtime warmup' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-stale' -and $asset -eq 'assets/library-cover-butterfly-053.png') { Set-Content -LiteralPath $OutFile -Value 'stale icon' }
         if ($global:ArborDeployFixtureState.scenario -eq 'offline-stale' -and $asset -eq 'assets/arbor-library-offline.js') { Set-Content -LiteralPath $OutFile -Value 'stale offline adapter' }
         if ($global:ArborDeployFixtureState.scenario -eq 'picker-stale' -and $asset -eq 'assets/arbor-library-cover-picker.js') { Set-Content -LiteralPath $OutFile -Value 'stale picker' }
@@ -180,6 +182,8 @@ try {
         @{name='description-css-stale';error='Production asset content differs: arbor-library-catalog.css';deployed=$true}
         @{name='mobile-drag-stale';error='Production asset content differs: login-mobile-anchor.css';deployed=$true}
         @{name='anime-loader-stale';error='Production asset content differs: anime-runtime-loader-hotfix7b.js';deployed=$true}
+        @{name='reader-stale';error='Production asset content differs: arbor-document-reader.js';deployed=$true}
+        @{name='reader-catalog-stale';error='Production asset content differs: arbor-library-catalog.js';deployed=$true}
         @{name='version';error='Production changed';deployed=$false}
         @{name='traffic';error='100% traffic';deployed=$false}
         @{name='source';error='source metadata differs';deployed=$false}

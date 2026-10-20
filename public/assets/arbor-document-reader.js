@@ -1,11 +1,17 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-051";
+const VERSION="arbor-document-reader-056";
+const RUNTIME_BUILD="ARBOR-PDF-CACHE-RECOVERY-056-RC1";
 const PDFJS_VERSION="5.6.205";
-const PDFJS_RUNTIME_REVISION="library-005";
-const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
-const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION;
+const PDFJS_RUNTIME_REVISION="library-006";
+const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
+const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
+const PDFJS_RUNTIME_PINS=Object.freeze({
+  '/assets/vendor/pdfjs/pdf.min.mjs':'IiECDqUIR53MEiHzbycxZWM5IwCXxpuh94gCgywK1oU=',
+  '/assets/vendor/pdfjs/pdf.worker.min.mjs':'UaL9HqR/GpsIFOZeDDNsc5xUlXeV7ndOj5PLgegCjdE=',
+  '/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ='
+});
 const PDFJS_DECODER_URL="/assets/vendor/pdfjs/wasm/";
 const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 const MAX_LOCAL_BYTES=100*1024*1024;
@@ -45,6 +51,9 @@ let pdfjsPromise=null;
 let pdfjsRetryPromise=null;
 let pdfjsWorkerState="not_started";
 let pdfjsRuntimeGeneration=0;
+let pdfRuntimeReady=null;
+let coverCleanupState='idle';
+const runtimeRecovery={build:RUNTIME_BUILD,serviceWorker:'not_checked',cache:'not_checked',attempts:0,assetFailure:''};
 let tesseractPromise=null;
 let pdfDoc=null;
 let libraryLoadTask=null;
@@ -247,6 +256,7 @@ const LIBRARY_DIAGNOSTIC_ERROR_CODES=new Set([
   "OFFLINE_RANGE_TIMEOUT","OFFLINE_RANGE_UNAVAILABLE","OFFLINE_SIZE_INVALID","OFFLINE_STORAGE_INSUFFICIENT","OFFLINE_STORAGE_UNSUPPORTED",
   "OFFLINE_USER_UNAVAILABLE","PDFJS_INVALID_MODULE","PDFJS_LOAD_TIMEOUT","PDFJS_RETRY_TIMEOUT","PDF_BYTES_EMPTY",
   "PDFJS_ASSET_MISSING","PDFJS_ASSET_MIME","PDFJS_MODULE_FETCH_FAILED","PDFJS_VERSION_MISMATCH","PDFJS_WORKER_FAILED",
+  "PDFJS_RUNTIME_TIMEOUT","PDFJS_CACHE_MISMATCH","PDFJS_WORKER_TIMEOUT",
   "CANVAS_PAINT_UNAVAILABLE","LIBRARY_IMAGE_DECODE_FAILED","SYNTHETIC_RENDER_FAILURE","SYNTHETIC_RANGE_FAILURE"
 ]);
 const LIBRARY_DIAGNOSTIC_ERROR_NAMES=new Set(["ERROR","TYPEERROR","RANGEERROR","ABORTERROR","RENDERINGCANCELLEDEXCEPTION","INVALIDPDFEXCEPTION","MISSINGPDFEXCEPTION","UNEXPECTEDRESPONSEEXCEPTION","UNKNOWNERROREXCEPTION","PASSWORDEXCEPTION"]);
@@ -266,6 +276,7 @@ function libraryDiagnosticElapsed(){
 }
 
 function startLibraryDiagnostic(){
+  coverCleanupState='idle';
   libraryDiagnostic={
     version:LIBRARY_DIAGNOSTIC_VERSION,
     stage:"pdfjs_module",
@@ -365,6 +376,9 @@ function libraryDiagnosticSnapshot(){
     pdfjsVersion:PDFJS_VERSION,
     runtimeRevision:PDFJS_RUNTIME_REVISION,
     workerInitialization:pdfjsWorkerState,
+    runtimeBuild:RUNTIME_BUILD,
+    runtimeRecovery:Object.freeze({...runtimeRecovery,coverCleanup:coverCleanupState}),
+    failureCategory:libraryDiagnostic.result==='success'?'':libraryFailureCategory(libraryDiagnostic.errorCode,libraryDiagnostic.errorName,libraryDiagnostic.httpStatus,libraryDiagnostic.stage),
     bytesReceived:libraryDiagnostic.bytesReceived,
     httpStatus:libraryDiagnostic.httpStatus,
     sourceProvider:libraryDiagnostic.sourceProvider,
@@ -372,6 +386,19 @@ function libraryDiagnosticSnapshot(){
     errorMessage:libraryDiagnostic.errorMessage,
     errorStack:libraryDiagnostic.errorStack
   });
+}
+
+function libraryFailureCategory(code,name,status,stage){
+  if(/CANCELLED/.test(code)||name==='ABORTERROR')return 'USER_CANCELLED';
+  if([401,403].includes(status)||/FORBIDDEN|USER_UNAVAILABLE/.test(code))return 'AUTHENTICATION_FAILURE';
+  if(/CACHE_MISMATCH/.test(code))return 'CACHE_MISMATCH';
+  if(/VERSION_MISMATCH/.test(code))return 'WORKER_VERSION_MISMATCH';
+  if(/WORKER/.test(code))return 'WORKER_INITIALIZATION_FAILURE';
+  if(/OFFLINE/.test(code))return 'OFFLINE_STORAGE_FAILURE';
+  if(/INVALIDPDF|MISSINGPDF/.test(name)||/SOURCE_TYPE_INVALID|CONTENT_INVALID|FILE_INVALID|PDF_BYTES/.test(code))return 'INVALID_PDF_RESPONSE';
+  if(['page_get','page_render','canvas_paint'].includes(stage))return 'RENDERING_FAILURE';
+  if(status>=500||/FETCH|NETWORK|TIMEOUT|UNAVAILABLE|UPSTREAM/.test(code))return 'NETWORK_FAILURE';
+  return code?'DOCUMENT_FAILURE':'';
 }
 
 function startLibraryFailureMatrix(){
@@ -473,6 +500,11 @@ function libraryDiagnosticShareCode(){
     "name="+safe(snapshot.errorName),
     "pdfjs="+PDFJS_VERSION,
     "runtime="+safe(PDFJS_RUNTIME_REVISION),
+    "build="+safe(snapshot.runtimeBuild),
+    "category="+safe(snapshot.failureCategory),
+    "cache="+safe(snapshot.runtimeRecovery.cache),
+    "asset_failure="+safe(snapshot.runtimeRecovery.assetFailure),
+    "cover_cleanup="+safe(snapshot.runtimeRecovery.coverCleanup),
     "worker="+safe(snapshot.workerInitialization),
     "received="+snapshot.bytesReceived,
     "http="+snapshot.httpStatus,
@@ -675,10 +707,10 @@ async function renderLibraryFirstPage(){
   }
 }
 
-function status(text,kind=""){
+function status(text,kind="",specific=false){
   const node=el("learningDocumentStatus");
   if(!node)return;
-  node.textContent=libraryShell&&kind==='error'?'Buku belum dapat dibuka. Coba lagi.':String(text||"");
+  node.textContent=libraryShell&&kind==='error'&&!specific?'Buku belum dapat dibuka. Periksa kode diagnostik.':String(text||"");
   if(kind)node.dataset.kind=kind;
   else delete node.dataset.kind;
 }
@@ -730,13 +762,99 @@ function normalizeRemote(value){
     : {kind:"direct",preview:url.toString(),download:url.toString(),url:url.toString(),frameSafe:likelyPdf};
 }
 
+function runtimeDeadline(promise,ms){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('PDFJS_RUNTIME_TIMEOUT'),{code:'PDFJS_RUNTIME_TIMEOUT'})),ms);})]).finally(()=>clearTimeout(timer));
+}
+function runtimeMessage(worker,type,ms=500){
+  if(!worker)return Promise.resolve(null);
+  return new Promise(resolve=>{
+    const channel=new MessageChannel();let timer;
+    const finish=value=>{clearTimeout(timer);channel.port1.close();channel.port2.close();resolve(value);};
+    timer=setTimeout(()=>finish(null),ms);channel.port1.onmessage=event=>finish(event.data);
+    try{worker.postMessage({type},[channel.port2]);}catch{finish(null);}
+  });
+}
+function observeRuntime(info){
+  if(info?.build!==RUNTIME_BUILD)return;
+  runtimeRecovery.assetFailure=['PDF_RUNTIME_NETWORK_FAILURE','PDF_RUNTIME_MIME_MISMATCH','PDF_RUNTIME_CACHE_MISMATCH'].includes(info.asset_failure)?info.asset_failure:'';
+  if(info.repaired>0)runtimeRecovery.cache='mismatch_repaired';
+}
+async function sanitizePdfRuntimeCache(){
+  if(!window.caches)return;
+  try{
+    for(const name of await caches.keys()){
+      if(!['arbor-pdf-runtime-5.6.205-054','arbor-pdf-runtime-5.6.205-056'].includes(name))continue;
+      const cache=await caches.open(name);
+      for(const key of await cache.keys()){
+        const url=new URL(key.url);if(url.origin!==location.origin||!Object.hasOwn(PDFJS_RUNTIME_PINS,url.pathname))continue;
+        const response=await cache.match(key);let valid=false;
+        if(response?.ok&&/(?:java|ecma)script/i.test(response.headers.get('Content-Type')||'')){
+          const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()));
+          valid=btoa(String.fromCharCode(...digest))===PDFJS_RUNTIME_PINS[url.pathname];
+        }
+        if(!valid){await cache.delete(key);runtimeRecovery.cache='mismatch_repaired';}
+      }
+    }
+  }catch{runtimeRecovery.cache='storage_unavailable';}
+}
+async function activatePdfRuntime(registration){
+  const worker=registration?.installing||registration?.waiting;
+  if(!worker||worker.state==='activated'||worker.state==='redundant')return;
+  await new Promise(resolve=>{
+    const check=()=>{if(['activated','redundant'].includes(worker.state)){clearTimeout(timer);worker.removeEventListener('statechange',check);resolve();}};
+    const timer=setTimeout(()=>{worker.removeEventListener('statechange',check);resolve();},2000);
+    worker.addEventListener('statechange',check);check();
+  });
+}
+function preparePdfRuntime({repair=false}={}){
+  if(pdfRuntimeReady&&!repair)return pdfRuntimeReady;
+  const pending=(async()=>{
+    if(repair){runtimeRecovery.attempts++;await sanitizePdfRuntimeCache();}
+    if(!navigator.serviceWorker){runtimeRecovery.serviceWorker='unsupported';return;}
+    let registration;
+    try{
+      registration=await runtimeDeadline(navigator.serviceWorker.register('/service-worker.js',{scope:'/',updateViaCache:'none'}),3000);
+      await activatePdfRuntime(registration);
+      let info=await runtimeMessage(registration.active,'ARBOR_PDF_RUNTIME_STATUS_056');
+      if(info?.build!==RUNTIME_BUILD||repair){
+        try{await runtimeDeadline(registration.update(),2000);}catch{}
+        await activatePdfRuntime(registration);
+        info=await runtimeMessage(registration.active,'ARBOR_PDF_RUNTIME_STATUS_056');
+      }
+      if(info?.ok&&info.build===RUNTIME_BUILD){
+        observeRuntime(info);
+        runtimeRecovery.serviceWorker='current';
+        runtimeRecovery.cache=info.repaired>0?'mismatch_repaired':'verified';
+        if(repair){
+          const result=await runtimeMessage(registration.active,'ARBOR_REPAIR_PDF_RUNTIME_056',5000);
+          if(!result?.ok)runtimeRecovery.cache='repair_unavailable';
+        }
+        return;
+      }
+      runtimeRecovery.serviceWorker='legacy';
+    }catch{runtimeRecovery.serviceWorker='unavailable';}
+    await sanitizePdfRuntimeCache();
+  })();
+  pdfRuntimeReady=pending;return pending;
+}
+function runtimeFailureMessage(error){
+  if(error?.code==='PDFJS_VERSION_MISMATCH'||error?.code==='PDFJS_CACHE_MISMATCH')return 'Aset reader tidak cocok setelah pemulihan otomatis. Dokumen offline tetap tersimpan. Coba lagi ketika koneksi tersedia.';
+  if(['PDFJS_WORKER_FAILED','PDFJS_WORKER_TIMEOUT'].includes(error?.code))return 'Worker PDF gagal dimulai setelah pemulihan otomatis. Dokumen offline tetap tersimpan. Coba lagi ketika koneksi tersedia; kode diagnostik dapat disampaikan ke administrator.';
+  return 'Mesin PDF belum dapat dimuat setelah pemulihan otomatis. Dokumen offline tetap tersimpan. Periksa koneksi lalu coba lagi.';
+}
 async function pdfjs({retry=false}={}){
+  if(retry&&pdfjsRetryPromise)return pdfjsRetryPromise;
+  if(!retry&&pdfjsPromise)return pdfjsPromise;
   const cleanup=window.ArborLibraryAutoCover?.whenIdle?.();
   if(cleanup){
     let timer;
-    try{await Promise.race([cleanup,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error("PDFJS_WORKER_FAILED"),{code:"PDFJS_WORKER_FAILED"})),10000);})]);}
+    try{coverCleanupState=await Promise.race([Promise.resolve(cleanup).then(()=> 'released',()=> 'failed'),new Promise(resolve=>{timer=setTimeout(()=>resolve('timeout_isolated'),1500);})]);}
     finally{clearTimeout(timer);}
   }
+  if(retry&&pdfjsRetryPromise)return pdfjsRetryPromise;
+  if(!retry&&pdfjsPromise)return pdfjsPromise;
+  await preparePdfRuntime({repair:retry});
   if(retry&&pdfjsRetryPromise)return pdfjsRetryPromise;
   if(!retry&&pdfjsPromise)return pdfjsPromise;
   status("Memuat mesin PDF…","working");
@@ -752,13 +870,19 @@ async function pdfjs({retry=false}={}){
       const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false});
       const worker=task._worker;
       if(worker?.promise)void worker.promise.then(()=>{pdfjsWorkerState="ready";},()=>{pdfjsWorkerState="failed";});
-      void task.promise.then(()=>{pdfjsWorkerState="ready";},error=>{
+      void task.promise.then(()=>{
+        pdfjsWorkerState="ready";
+        void runtimeMessage(navigator.serviceWorker?.controller,'ARBOR_PDF_RUNTIME_STATUS_056').then(observeRuntime);
+      },error=>{
         const message=String(error?.message||"");
+        if(error?.name==='InvalidPDFException')error.code='LIBRARY_SOURCE_TYPE_INVALID';
+        if(error?.name==='MissingPDFException')error.code='LIBRARY_SOURCE_UNAVAILABLE';
         if(message.startsWith("Setting up fake worker failed")||message.startsWith("The API version")){
           pdfjsWorkerState="failed";error.code=message.startsWith("The API version")?"PDFJS_VERSION_MISMATCH":"PDFJS_WORKER_FAILED";
           if(pdfjsPromise===loading)pdfjsPromise=null;
           if(pdfjsRetryPromise===loading)pdfjsRetryPromise=null;
           if(pdfjsRuntimeGeneration===generation)pdfjsRuntimeGeneration++;
+          void runtimeMessage(navigator.serviceWorker?.controller,'ARBOR_PDF_RUNTIME_STATUS_056').then(observeRuntime);
         }
       });
       return task;
@@ -766,6 +890,7 @@ async function pdfjs({retry=false}={}){
   }).catch(async error=>{
     if(pdfjsPromise===loading)pdfjsPromise=null;
     if(pdfjsRetryPromise===loading)pdfjsRetryPromise=null;
+    if(pdfjsRuntimeGeneration===generation)pdfjsRuntimeGeneration++;
     if(!error.code){
       try{
         const response=await fetch(PDFJS_MODULE_URL,{method:"HEAD",cache:"no-store",signal:AbortSignal.timeout(2500)});
@@ -773,6 +898,8 @@ async function pdfjs({retry=false}={}){
         error.code=response.status===404?"PDFJS_ASSET_MISSING":response.ok&&!/(?:java|ecma)script/i.test(response.headers.get("Content-Type")||"")?"PDFJS_ASSET_MIME":"PDFJS_MODULE_FETCH_FAILED";
       }catch{error.code="PDFJS_MODULE_FETCH_FAILED";}
     }
+    const info=await runtimeMessage(navigator.serviceWorker?.controller,'ARBOR_PDF_RUNTIME_STATUS_056');observeRuntime(info);
+    if(runtimeRecovery.assetFailure==='PDF_RUNTIME_CACHE_MISMATCH'&&error.code==='PDFJS_MODULE_FETCH_FAILED')error.code='PDFJS_CACHE_MISMATCH';
     throw error;
   });
   if(retry)pdfjsRetryPromise=loading;
@@ -1562,8 +1689,8 @@ async function libraryOfflineAction(){
   if(!id||!store)return;
   if(offlineStartPending===id)return;
   let state;
-  try{state=await store.getStatus(id);}catch(error){status(offlineErrorMessage(error),"error");return;}
-  if(!state?.supported){status("Browser ini belum mendukung penyimpanan offline internal Arbor Vitae.","error");return;}
+  try{state=await store.getStatus(id);}catch(error){status(offlineErrorMessage(error),"error",true);return;}
+  if(!state?.supported){status("Browser ini belum mendukung penyimpanan offline internal Arbor Vitae.","error",true);return;}
   if(state.state==="downloading"){
     await store.pause(id);
     await refreshOfflineUi(id);
@@ -1600,14 +1727,18 @@ async function libraryOfflineAction(){
   }).then(async finalState=>{
     if(id!==libraryCurrentBookId)return;
     applyOfflineControls(finalState);
-    if(finalState?.completed)status(finalState.persistent?"Buku selesai disimpan offline di Arbor Vitae.":"Buku selesai disimpan offline. Browser belum memberi jaminan persistent storage.");
+    if(finalState?.completed){
+      try{await prepareLessonOffline();}catch{if(id===libraryCurrentBookId)status('PDF tersimpan. Aset mesin reader belum siap untuk penggunaan tanpa jaringan. Coba lagi ketika online.','error',true);return;}
+      if(id!==libraryCurrentBookId)return;
+      status(finalState.persistent?"Buku selesai disimpan offline di Arbor Vitae.":"Buku selesai disimpan offline. Browser belum memberi jaminan persistent storage.");
+    }
     else if(finalState?.state==="paused")status("Penyimpanan offline dijeda.");
   }).catch(async error=>{
     if(id===libraryCurrentBookId){
       await refreshOfflineUi(id);
       const message=offlineErrorMessage(error),progress=el("learningDocumentOfflineProgress");
       progress?.classList.remove("hidden");if(progress)progress.textContent=message;
-      status(message,"error");
+      status(message,"error",true);
     }
   }).finally(()=>{
     if(offlineStartPending===id)offlineStartPending="";
@@ -2035,7 +2166,6 @@ async function remote(raw){
 
 let lessonWarmPromise=null;
 async function prepareLessonOffline(){
-  if(libraryCurrentBookId)return;
   if(lessonWarmPromise)return lessonWarmPromise;
   const serial=renderSerial;
   publishLibraryReaderActivity(true,{lesson:true,warming:true});
@@ -2045,7 +2175,7 @@ async function prepareLessonOffline(){
     const worker=registration.installing||registration.waiting||registration.active;
     if(!worker)throw Error('OFFLINE_RUNTIME_UNAVAILABLE');
     if(worker.state!=='activated')await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker.removeEventListener('statechange',check);reject(Error('OFFLINE_RUNTIME_TIMEOUT'));},20000);const check=()=>{if(worker.state==='activated'){clearTimeout(timer);worker.removeEventListener('statechange',check);resolve();}else if(worker.state==='redundant'){clearTimeout(timer);worker.removeEventListener('statechange',check);reject(Error('OFFLINE_RUNTIME_UNAVAILABLE'));}};worker.addEventListener('statechange',check);check();});
-    await new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('OFFLINE_RUNTIME_TIMEOUT'));},20000);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();event.data?.ok?resolve():reject(Error('OFFLINE_RUNTIME_UNAVAILABLE'));};worker.postMessage({type:'ARBOR_CACHE_PDF_RUNTIME_054'},[channel.port2]);});
+    await new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('OFFLINE_RUNTIME_TIMEOUT'));},20000);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();event.data?.ok?resolve():reject(Error('OFFLINE_RUNTIME_UNAVAILABLE'));};worker.postMessage({type:'ARBOR_CACHE_PDF_RUNTIME_056'},[channel.port2]);});
     await pdfjs();
   })().finally(()=>{lessonWarmPromise=null;if(serial===renderSerial&&!libraryCurrentBookId)publishLibraryReaderActivity(false);});
   return lessonWarmPromise;
@@ -2171,7 +2301,9 @@ async function openLibraryBook(bookId,metadata={}){
     if(serial!==renderSerial)return false;
     if(saved?.completed){
       status("Membuka salinan offline dari perangkat…","working");
-      module=await bounded(pdfjs(),15000,"PDFJS_LOAD_TIMEOUT");
+      for(let offlineAttempt=0;offlineAttempt<2;offlineAttempt++){
+      try{
+      module=await bounded(pdfjs({retry:offlineAttempt>0}),15000,"PDFJS_LOAD_TIMEOUT");
       if(serial!==renderSerial)return false;
       noteLibraryDiagnostic("document_parse");
       const offlineOpen=Promise.resolve(offlineStore.openDocument(libraryCurrentBookId,module));
@@ -2197,11 +2329,21 @@ async function openLibraryBook(bookId,metadata={}){
         status("Buku dibuka langsung dari penyimpanan offline Arbor Vitae.");
         return true;
       }
+      break;
+      }catch(error){
+        await destroyLibraryLoadTask();
+        if(offlineAttempt||!['PDFJS_WORKER_FAILED','PDFJS_VERSION_MISMATCH','PDFJS_LOAD_TIMEOUT','PDFJS_MODULE_FETCH_FAILED','PDFJS_CACHE_MISMATCH'].includes(error.code))throw error;
+      }
+      }
     }
   }catch(error){
     if(serial!==renderSerial)return false;
     loadError=error;
     await destroyLibraryLoadTask();
+    if(String(error?.code||'').startsWith('PDFJS_')){
+      finishLibraryDiagnostic(libraryDiagnosticResultForError(error),error);
+      failLibraryOpening(bookId);status(runtimeFailureMessage(error),'error',true);return false;
+    }
   }
   const inspect=window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo;
   const contentInfoPromise=typeof inspect==="function"
@@ -2352,7 +2494,8 @@ async function openLibraryBook(bookId,metadata={}){
   if(!loaded){
     finishLibraryDiagnostic(libraryDiagnosticResultForError(loadError),loadError);
     const code=codeOf(loadError);
-    const message=code==="LIBRARY_BOOK_NOT_FOUND"||code==="LIBRARY_SOURCE_UNAVAILABLE"?"Buku atau sumber PDF belum dapat diakses.":
+    const message=String(loadError?.name||'').toUpperCase()==='INVALIDPDFEXCEPTION'?"Sumber yang diterima bukan PDF yang valid atau struktur PDF rusak. Salinan offline tetap dipertahankan.":
+      code==="LIBRARY_BOOK_NOT_FOUND"||code==="LIBRARY_SOURCE_UNAVAILABLE"?"Buku atau sumber PDF belum dapat diakses.":
       code==="LIBRARY_SOURCE_NOT_PUBLIC"?"PDF Google Drive tidak lagi dapat dibaca. Hubungi Administrator.":
       code==="LIBRARY_SOURCE_TYPE_INVALID"?"Sumber buku tidak mengembalikan PDF yang valid.":
       code==="LIBRARY_DATA_API_UNAVAILABLE"?"Verifikasi akses katalog sedang tidak tersedia.":
@@ -2360,14 +2503,15 @@ async function openLibraryBook(bookId,metadata={}){
       code==="LIBRARY_STREAM_RETRY_EXHAUSTED"||code==="LIBRARY_FULL_BUFFER_FORBIDDEN"||code==="LIBRARY_FULL_BUFFER_UNAVAILABLE"?"Streaming buku gagal setelah percobaan ulang. File penuh tidak diunduh untuk melindungi memori perangkat. Periksa koneksi lalu buka buku kembali.":
       code==="LIBRARY_LOAD_TIMEOUT"?"Streaming buku melewati batas waktu setelah percobaan ulang. Periksa koneksi lalu buka buku kembali.":
       code==="PDFJS_ASSET_MISSING"?"Aset mesin PDF tidak tersedia di server (404). Sampaikan kode diagnostik ke administrator.":
-      code==="PDFJS_WORKER_FAILED"?"Worker PDF gagal dimuat. Muat ulang halaman; jika tetap gagal, sampaikan kode diagnostik ke administrator.":
-      code==="PDFJS_ASSET_MIME"||code==="PDFJS_VERSION_MISMATCH"?"Aset mesin PDF tidak cocok dengan reader. Muat ulang halaman; jika tetap gagal, sampaikan kode diagnostik ke administrator.":
+      code==="PDFJS_WORKER_FAILED"||code==="PDFJS_WORKER_TIMEOUT"?"Worker PDF gagal dimulai setelah pemulihan otomatis. Dokumen offline tetap tersimpan. Coba lagi ketika koneksi tersedia; kode diagnostik dapat disampaikan ke administrator.":
+      code==="PDFJS_CACHE_MISMATCH"?"Aset reader tidak cocok setelah pemulihan cache. Dokumen offline tetap tersimpan. Coba lagi ketika koneksi tersedia.":
+      code==="PDFJS_ASSET_MIME"||code==="PDFJS_VERSION_MISMATCH"?"Aset mesin PDF tidak cocok setelah pemulihan otomatis. Coba lagi ketika koneksi tersedia; kode diagnostik dapat disampaikan ke administrator.":
       code==="PDFJS_MODULE_FETCH_FAILED"?"Mesin PDF gagal dimuat. Periksa koneksi, lalu coba lagi. Kode diagnostik tersedia untuk administrator.":
       code==="PDFJS_LOAD_TIMEOUT"||code==="PDFJS_RETRY_TIMEOUT"?"Mesin PDF belum berhasil dimuat setelah percobaan ulang. Muat ulang halaman lalu buka buku kembali.":
       Number(loadError?.status)===401||Number(loadError?.status)===403?"Sesi atau izin membaca buku perlu diperbarui.":
       "PDF buku belum dapat dimuat setelah percobaan ulang. Coba kembali atau hubungi Administrator.";
     publishLibraryReaderActivity(false);
-    failLibraryOpening(bookId);status(message,"error");return false;
+    failLibraryOpening(bookId);status(message,"error",true);return false;
   }
   libraryLoadTask=null;
   pdfDoc=loaded;
@@ -2386,7 +2530,7 @@ async function openLibraryBook(bookId,metadata={}){
   }catch(error){
     if(pdfDoc!==loaded)return false;
     finishLibraryDiagnostic(libraryDiagnosticResultForError(error),error);
-    if(pdfDoc===loaded){failLibraryOpening(bookId);status("Halaman PDF gagal dirender. Coba buka buku kembali.","error");}
+    if(pdfDoc===loaded){failLibraryOpening(bookId);status("Halaman PDF gagal dirender. Coba buka buku kembali.","error",true);}
     return false;
   }
 }
@@ -3165,6 +3309,7 @@ window.ArborDocumentReader=Object.freeze({
   openLibraryBook,
   openLessonPdf,
   prepareLessonOffline,
+  prepareOfflineRuntime:prepareLessonOffline,
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,

@@ -22,9 +22,11 @@ const imagePdf=pdfFixture(),blankPdf=pdfFixture(true),hiddenPdf=pdfFixture(false
 const baseHtml=readerHtml();
 const inline=baseHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
 const html=baseHtml.replace(/<script>[\s\S]*?<\/script>/,'<script src="/fixture-bridge.js"></script>');
+let missingDecoder=false;
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   res.setHeader('Content-Security-Policy',csp);
+  if(missingDecoder&&url.pathname.endsWith('/wasm/openjpeg_nowasm_fallback.js')){res.writeHead(404);return res.end('Missing synthetic decoder');}
   if(url.pathname==='/test'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);}
   if(url.pathname==='/fixture-bridge.js'){res.setHeader('Content-Type','text/javascript');return res.end(inline+';window.ACMS_APP_BRIDGE.requestLearningLibraryContentInfo=async()=>({totalBytes:'+imagePdf.length+',fullBufferAllowed:true});');}
   if(url.pathname.endsWith('/content')){
@@ -42,7 +44,7 @@ const server=http.createServer((req,res)=>{
 async function pixels(page){return page.evaluate(()=>{const c=document.getElementById('learningDocumentCanvas'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let nonWhite=0,red=0,blue=0;for(let i=0;i<p.length;i+=4){if(p[i+3]&&Math.min(p[i],p[i+1],p[i+2])<245)nonWhite++;if(p[i]>180&&p[i+1]<100&&p[i+2]<100)red++;if(p[i+2]>180&&p[i]<100&&p[i+1]<100)blue++;}return {nonWhite,red,blue,width:c.width,height:c.height};});}
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   const report={status:'PENDING',pin:'5.6.205',csp,cases:{}};
   try{
     const page=await browser.newPage();
@@ -71,7 +73,8 @@ async function pixels(page){return page.evaluate(()=>{const c=document.getElemen
     assert.equal((await pixels(page)).nonWhite,0);
     report.cases.valid_blank_page='PASS';
 
-    await page.route('**/wasm/openjpeg_nowasm_fallback.js',route=>route.fulfill({status:404,body:'Missing synthetic decoder'}));
+    missingDecoder=true;
+    await page.evaluate(async()=>{for(const name of ['arbor-pdf-runtime-5.6.205-054','arbor-pdf-runtime-5.6.205-056'])await (await caches.open(name)).delete('/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js');});
     await page.goto(base+'/test');
     const failed=await page.evaluate(id=>window.ArborDocumentReader.openLibraryBook(id,{title:'missing synthetic decoder'}),id);
     assert.equal(failed,false,'unresolved image must not become success');

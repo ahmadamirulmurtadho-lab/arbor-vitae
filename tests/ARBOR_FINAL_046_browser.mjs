@@ -127,7 +127,8 @@ try{
       await native.evaluate(character=>ACMSLoginAppearance.setAnime(character),character);
       await native.waitForSelector('#loginAnimeStage .auth-anime-character-image');await native.waitForFunction(character=>{const wrapper=document.querySelector('#loginAnimeStage .auth-anime-character'),im=wrapper?.querySelector('img');return wrapper?.dataset.anime===character&&im?.complete&&im.naturalWidth>0;},character);await native.evaluate(()=>document.fonts.ready);
       const result=await native.locator('#loginAnimeStage .auth-anime-character').evaluate(wrapper=>{const r=wrapper.getBoundingClientRect(),form=document.querySelector('#loginForm').getBoundingClientRect();return{x:r.x-form.x,y:r.y-form.y,width:r.width,height:r.height,right:r.right<=form.right+1,pointer:getComputedStyle(wrapper.querySelector('img')).pointerEvents};});
-      check(result.right&&result.x>0&&result.y>=40&&result.y<=60&&result.pointer==='none','Login character anchors to right of card without blocking input: '+character+'/'+width+' '+JSON.stringify(result));
+      const reachable=await native.locator('#loginEmail').evaluate(input=>{const r=input.getBoundingClientRect();return document.elementFromPoint(r.left+20,r.top+r.height/2)===input;});
+      check(result.right&&result.x>0&&result.y>=40&&result.y<=60&&result.pointer==='auto'&&reachable,'Login character keeps its anchor, accepts drag and leaves the email input reachable: '+character+'/'+width+' '+JSON.stringify(result));
       if(previous)check(Math.abs(previous.x-result.x)<1&&Math.abs(previous.y-result.y)<1,'Both login characters share initial anchor: '+width);previous=result;
       if(width===390)await native.screenshot({path:'/workspace/arbor-final-evidence/login-'+character+'-mobile.png'});
     }

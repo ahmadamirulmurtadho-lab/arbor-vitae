@@ -149,7 +149,7 @@ test('054 PDF downloads before opening, shares canonical offline highlights, ret
  await open(tab,base);const card=tab.locator('.lesson-material-card');
  await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await card.getByRole('status').filter({hasText:'Tersimpan offline.'}).waitFor({timeout:30000});
  assert.equal(await tab.locator('#learningDocumentReader').getAttribute('aria-hidden'),'true','Download completes without opening the reader');
- const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-054');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
+ const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-056');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
  await tab.context().setOffline(true);
  await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForFunction(()=>ArborDocumentReader.getState().sourceMode==='lesson-offline'&&ArborDocumentReader.getState().pdfLoaded);
  await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();assert.ok(await tab.locator('#learningDocumentReader [data-lesson-file-menu]').getByRole('button',{name:'Simpan offline',exact:true}).isVisible());await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();
