@@ -7,7 +7,7 @@ Prepared build: `ARBOR-PORTAL-RECOVERY-055-RC1`. Work package: `ARBOR-MARATHON-0
 ### Materials and Home
 
 - HTML opens in a dialog covering the entire viewport, with the cat loader, file title, close control, and a top-right `⋮` menu. Native browser fullscreen is requested when the browser permits it; the full-viewport layout remains available when native fullscreen is denied. Closing releases only fullscreen acquired by this flow.
-- `Edit` and `Simpan offline` are in the file menu for lessons. Edit is rendered only when the canonical class catalog grants management; the existing authenticated admin endpoints still enforce permission. HTML download retains the original interactive file; PDF offline storage and stabilo continue through the canonical reader/OPFS/IndexedDB engine. Card downloads before opening remain available.
+- `Edit` and `Simpan offline` are in the file menu for lessons. Edit is rendered only when the canonical class catalog grants management; the existing authenticated admin endpoints still enforce permission. HTML download uses the same destination picker/streaming helper from cards and file menus, with visible progress and a byte-identical browser fallback; PDF offline storage and stabilo continue through the canonical reader/OPFS/IndexedDB engine. Card downloads before opening remain available.
 - The Learning account/avatar/subject-search hero is visible only in Home. It is hidden in lessons and every other Learning section. Existing block/subject separation, consent, history, and module IDs remain intact.
 
 ### Service selection ZIP

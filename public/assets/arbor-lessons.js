@@ -36,7 +36,11 @@
     if(result.completed){try{await window.ArborDocumentReader?.prepareLessonOffline();}catch{if(serial===generation&&progress().isConnected)progress().textContent='PDF tersimpan. Mesin reader perlu dimuat saat online sebelum pembacaan offline.';return;}}
     if(serial===generation&&progress().isConnected)progress().textContent=result.completed?(hasCatalog?'Tersimpan offline. Buka materi untuk membaca dan memberi stabilo.':'PDF tersimpan. Katalog belum tersimpan; buka reader saat online sebelum meninggalkan kelas.'):'Unduhan dijeda. Klik Simpan offline untuk melanjutkan.';
   }
-  async function downloadHtml(item,handle){
+  async function htmlDownloadTarget(item){
+    return window.showSaveFilePicker?window.showSaveFilePicker({suggestedName:item.title.replace(/[\\/:*?"<>|]+/g,'_')+'.html',types:[{description:'HTML interaktif',accept:{'text/html':['.html']}}]}):null;
+  }
+  async function downloadHtml(item,handle,output=null){
+    const report=message=>{status(message);if(output?.isConnected)output.textContent=message;};
     const path=base()+'/materials/'+item.id+'/content',serial=generation,signal=controller.signal,owner=actor();
     const info=await bridge().requestLessonResource(path,{method:'HEAD',signal});
     if(!Number.isSafeInteger(info.totalBytes)||info.totalBytes<1||info.totalBytes>200*1024*1024)throw Error('Ukuran HTML tidak valid.');
@@ -48,11 +52,11 @@
         if(serial!==generation||actor()!==owner)throw Error('Unduhan dibatalkan.');
         if(part.bytes.length!==end-start+1)throw Error('Bagian HTML belum lengkap.');
         if(writable)await writable.write(part.bytes);else parts.push(part.bytes);
-        if(serial===generation)status('Mengunduh HTML: '+Math.round((end+1)/info.totalBytes*100)+'%');
+        if(serial===generation)report('Mengunduh HTML: '+Math.round((end+1)/info.totalBytes*100)+'%');
       }
       if(serial!==generation||actor()!==owner)throw Error('Unduhan dibatalkan.');
       if(writable)await writable.close();else{const url=URL.createObjectURL(new Blob(parts,{type:'text/html'})),anchor=node('a');anchor.href=url;anchor.download=item.title.replace(/[\\/:*?"<>|]+/g,'_')+'.html';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-      status('HTML selesai diunduh.');
+      report('HTML selesai diunduh.');
     }catch(error){await writable?.abort().catch(()=>{});throw error;}
   }
   function status(message){el('learningLessonStatus').textContent=message;}
@@ -142,7 +146,7 @@
         const access=await pdfAccess(item);if(serial!==generation)return;
         await window.ArborDocumentReader.openLessonPdf(item,access.read,{...access,fileActions:{save:()=>savePdf(item,el('learningDocumentStatus')),edit:catalog?.can_manage?()=>{window.ArborDocumentReader.close();return editMaterial(item);}:null}});
       }else{
-        const view=modal(item.title);view.box.classList.add('lesson-html-dialog');if(!document.fullscreenElement&&document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().then(()=>{if(view.serial===dialogGeneration)htmlFullscreenOwned=true;else if(document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});}).catch(()=>{});const header=node('header',undefined,'lesson-file-header'),menu=node('details',undefined,'lesson-file-menu'),summary=node('summary','⋮'),actions=node('div'),back=node('button','Tutup','button');summary.setAttribute('aria-label','Pilihan file');menu.append(summary,actions);back.type='button';back.onclick=closeDialog;header.append(node('strong',item.title),menu,back);view.box.insertBefore(header,view.body);const save=node('button','Simpan offline','button');save.type='button';save.onclick=async()=>{menu.open=false;try{await downloadHtml(item,null);}catch(error){view.message.textContent=error.message;}};actions.append(save);if(catalog?.can_manage){const edit=node('button','Edit','button');edit.type='button';edit.onclick=()=>{closeDialog();void editMaterial(item);};actions.append(edit);}const spinner=loading(view),timer=setTimeout(()=>{if(view.serial===dialogGeneration)view.message.textContent='Materi masih dimuat. Anda dapat menutup dan mencoba lagi.';},60000);
+        const view=modal(item.title);view.box.classList.add('lesson-html-dialog');if(!document.fullscreenElement&&document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().then(()=>{if(view.serial===dialogGeneration)htmlFullscreenOwned=true;else if(document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});}).catch(()=>{});const header=node('header',undefined,'lesson-file-header'),menu=node('details',undefined,'lesson-file-menu'),summary=node('summary','⋮'),actions=node('div'),back=node('button','Tutup','button');summary.setAttribute('aria-label','Pilihan file');menu.append(summary,actions);back.type='button';back.onclick=closeDialog;header.append(node('strong',item.title),menu,back);view.box.insertBefore(header,view.body);const save=node('button','Simpan offline','button');save.type='button';save.onclick=async()=>{menu.open=false;save.disabled=true;try{const handle=await htmlDownloadTarget(item);if(serial!==generation||view.serial!==dialogGeneration)throw new DOMException('Unduhan dibatalkan.','AbortError');await downloadHtml(item,handle,view.message);}catch(error){if(error.name!=='AbortError')view.message.textContent=error.message;}finally{save.disabled=false;}};actions.append(save);if(catalog?.can_manage){const edit=node('button','Edit','button');edit.type='button';edit.onclick=()=>{closeDialog();void editMaterial(item);};actions.append(edit);}const spinner=loading(view),timer=setTimeout(()=>{if(view.serial===dialogGeneration)view.message.textContent='Materi masih dimuat. Anda dapat menutup dan mencoba lagi.';},60000);
         view.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
         try{
           const ticket=await request('/materials/'+item.id+'/view-ticket',{method:'POST',body:{}});if(serial!==generation||view.serial!==dialogGeneration)return;
@@ -169,7 +173,7 @@
       download.onclick=async()=>{
         download.disabled=true;
         try{
-          let handle=null;if(item.kind==='html'&&window.showSaveFilePicker)handle=await window.showSaveFilePicker({suggestedName:item.title.replace(/[\\/:*?"<>|]+/g,'_')+'.html',types:[{description:'HTML interaktif',accept:{'text/html':['.html']}}]});
+          const handle=item.kind==='html'?await htmlDownloadTarget(item):null;if(serial!==generation)throw new DOMException('Unduhan dibatalkan.','AbortError');
           await guarded(()=>item.kind==='pdf'?savePdf(item,progress):downloadHtml(item,handle));
         }catch(error){if(error.name!=='AbortError')progress.textContent=error.message;}finally{download.disabled=false;}
       };
