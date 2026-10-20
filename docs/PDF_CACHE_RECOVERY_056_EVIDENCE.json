@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-20T16:30:53.986059+07:00",
+  "recorded_at": "2026-10-20T16:50:34.775492+07:00",
   "build_id": "ARBOR-PDF-CACHE-RECOVERY-056-RC1",
   "work_package": "ARBOR-PDF-CACHE-RECOVERY-056",
   "source_baseline": "2edbe035b717522bc4a143b1ae77a4518b08f247",
@@ -41,15 +41,384 @@
   },
   "production": {
     "url": "https://mahasiswa.arborvitae.workers.dev",
-    "deployed": false,
-    "settings_preflight_error": 10000,
-    "settings_preflight_message": "Authentication error",
-    "public_build_observed": "ARBOR-LESSON-OFFLINE-054-RC1",
-    "public_pinned_assets_verified": 3,
-    "last_founder_verified_version": "16132002-6960-4001-a048-c9de2b6973c9",
-    "last_founder_verified_deployment": "b2aa1c24-63ac-4f3d-946f-8c10102c2773",
-    "last_founder_verified_source": "006bb577a1aa39bf48af9ee39416b3debfc74ab7",
-    "authenticated_hosted_reader_acceptance": "pending Windows deployment"
+    "deployed": true,
+    "deployment_method": "Founder Windows portable PowerShell 7 and Wrangler; canonical deployment script receipt",
+    "source_commit": "0be6efd0d79488f258c7dae223dd64bb13f88879",
+    "version_id": "0e1a7f73-37d8-4231-a90a-d00f7a207795",
+    "deployment_id": "07e7ea18-ce13-474e-a8ee-a6167b33e917",
+    "public_build_observed": "ARBOR-PDF-CACHE-RECOVERY-056-RC1",
+    "windows_receipt": {
+      "public_routes_verified": 4,
+      "asset_sha256_mime_checks": 42,
+      "canonical_source_settings_and_deployment_guards": "PASS",
+      "cron_schedules": [
+        "* * * * *",
+        "23 * * * *",
+        "17 2 * * *"
+      ],
+      "worktree": "clean"
+    },
+    "independent_public_verification": {
+      "checked_at": "2026-10-20T16:50:34.775492+07:00",
+      "assets_verified": 42,
+      "exact_byte_matches": 10,
+      "windows_crlf_byte_matches": 32,
+      "pinned_vendor_assets_verified": 3,
+      "assets": [
+        {
+          "path": "/assets/arbor-pdf-highlights.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "e5e00cfa2dcbc4ed1105fcb934097ad495c555b70a01b8980060302ed5ef798f",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-catalog.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "321bdf5bf1a855b356fcb00f86bb41ca7171e2f23f463b526acb611688d4e757",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-catalog.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "f828d8d3a7ee2d366c06c72f2eecebb1e30f2cfa87db8cd56c6a026dacadb3ec",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-cover-management.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "ecad2a3521866e14f5d08cef147c86e84858aa545041d8175905b46a12273547",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-auto-cover.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "dcbb08254c7c30f5cb2c5dcb2508bbf7623db9f2c363ff3369cc86240b6ef307",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-lessons.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "2c1e23832e0f1237bbb562dd582253f9a3a0af6c3c89ccf1a2bd498e2110e7eb",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-lessons.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "bb06f19fc65f1f6f23b2487a42817fa074b2f9e5f47625b33ec6eab0648617bb",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-offline.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "6ec5ea2999bf78bc634d7375c77b0341f60af3ca7f82baff2faa204789b0e0f4",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-cover-picker.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "03eedd335466072e64cec902d3c3f05950bec76b15a8c7eaf1d64d67d053b741",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/service-worker.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "cab81b66d192569b41a6bf8b61a201b66dfc8862046c1dc4d31388f1daa690db",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-library-presentation.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "da0a087ecf34bf787f1e7a79fdd2abae4ac151d9f87af06a123e8d4a433bed7f",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/learning-consent.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "edd1f635722187423cd70d0ad376095ea91088e0967e3a2e81d50e665e88d6da",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/library-cover-butterfly-053.png",
+          "status": 200,
+          "content_type": "image/png",
+          "sha256": "048da838023db9ff1896f98bedfb57e1dd2a83fc46a8b0240b589f8f76ddcd89",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/app.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "6bea3592fd683d4f9e027b9ac6a61702d93d08a3f6df8566b55bb422267c94e2",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-document-reader.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "bacb0e6ebe4d72d63be05f6ab88e66b1a11f44aeb4bb30ad35510c7709fbc642",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/vendor/pdfjs/pdf.min.mjs",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/vendor/pdfjs/pdf.worker.min.mjs",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "07c3c3361827308741bc31c561b59e705ebb4d1e8efb84e4d24884e230dbb894",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-portal.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "ca2aea9e4aa0b9305936ef66dc5da731a54745124b92757359dcc694ee065906",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-portal.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "3e53c4e2e94466cebd5344855bc6e968068eff2e5d5ff5e249d679d53adefc87",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/login-mobile-anchor.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "bf210b61a547d1d8c64e14bdcc75e328aa25e35e49063d842cfbb16df0f82e6a",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/anime-runtime-loader-hotfix7b.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "f64d2b82ffa5ad54aba279424ac3f9b5bee072382e5e2744a47cf6a7dcf706e5",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-recovery-onboarding.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "e3547a0df941f2010142e1fad79bd80249e410f347b6a9d1a784ffdb219bfd02",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-recovery-onboarding.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "2b107425874f58411de00c1491ddb3b585af20bc40a869538c3af263583577a1",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/settings-music.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "3f803c395729b743783b02a9c8c3ecf9ebd1b0ecd2a7475ac8711003a1a15c45",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/login-appearance-hotfix7b.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "47b1b2f6bf41f45a66a6dafd99d385f3ab26c17a6b86fbe94129b31c6715ab0b",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/personalization-hotfix7g.js",
+          "status": 200,
+          "content_type": "text/javascript",
+          "sha256": "91dad29776d1cadff43d43f4be1b4794df584e475bbdd5ac193fdaa96e4edbef",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/personalization.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "612b0beedd1152731896b072e6a0879e40d7c4c7358f64533e94fa8b81371c2d",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/styles.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "038abf6b197a37e1c3ff16d918b2381de9658cb7de079d29b8b3c18273ddff0d",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/arbor-vitae-launcher.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "6a61e6c51b9335ddf3e4c805ed09357ddb7484957db94c04584455cb6225eca6",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/anime-experience-login.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "e5910fe6eb167ee4fa988cc5990b22ed2ed6b3f0c30e38451f249b874a649cba",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/comp-ux-006-auth-cleanup.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "b84b341a8300201362eeb3af5119d3d37ffc85cbe6d4643fa5720e26fcc69815",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/comp-ux-006a-corrective.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "417a47eedd2918775b4440250cca1a4b292cb4b93f5a52a4180f89bef4b34f5e",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/comp-ux-008-pay-ux-003.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "feb6a1833ece277c84608cb4081f78a8bc256ab80c9c35f766f5bfbae70db2c6",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/companion-readable-modes.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "f15f31a1d1ef0ed1a9fa35d64c42010895e1bebceb501b5c8f7921ce7807af77",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/layout-theme-fixes.css",
+          "status": 200,
+          "content_type": "text/css",
+          "sha256": "ca10555fa569d957239080a4cd0d4de1599fc6fe411deb96868591cf12e9b4fe",
+          "source_match": "Windows CRLF checkout",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/desktop_portal_optimized.webp",
+          "status": 200,
+          "content_type": "image/webp",
+          "sha256": "77ecc579a9203b2abd5ff09d42d403bb32ad97711446a2bd445e21d04f08b11e",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/mobile_portal_optimized.webp",
+          "status": 200,
+          "content_type": "image/webp",
+          "sha256": "9d1d3c51b0933e53d59f514522d23e4097eea1d65102ef949936b8f2f5239c68",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/icon_music_optimized.webp",
+          "status": 200,
+          "content_type": "image/webp",
+          "sha256": "b1bf9f3882e5fc26e83ca93a0717a362b12eeec9fb7e308440fd5f0271e477e3",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/icon_student_tools_optimized.webp",
+          "status": 200,
+          "content_type": "image/webp",
+          "sha256": "79b5b63c5ac3c581d81a90f72060f1d5a0fbfc858981302bd6db84b1365b9b9e",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/masculine-turns.png",
+          "status": 200,
+          "content_type": "image/png",
+          "sha256": "b17989dffced3e0c59f40c984ccfbb29adc0232aa46ade4f231a9b4fb9d61dbf",
+          "source_match": "exact",
+          "mime_ok": true
+        },
+        {
+          "path": "/assets/portal-055/feminine-turns.png",
+          "status": 200,
+          "content_type": "image/png",
+          "sha256": "8b39512a02d4560757ac0ee367eef6d80f35b74aa968e0c7c6801dce7e6dbb49",
+          "source_match": "exact",
+          "mime_ok": true
+        }
+      ],
+      "authenticated_cloudflare_api_read": false
+    },
+    "cloud_preflight_history": {
+      "settings_error": 10000,
+      "settings_message": "Authentication error",
+      "public_build_observed": "ARBOR-LESSON-OFFLINE-054-RC1",
+      "superseded_by_windows_deployment_receipt": true
+    },
+    "previous_verified_production": {
+      "version_id": "16132002-6960-4001-a048-c9de2b6973c9",
+      "deployment_id": "b2aa1c24-63ac-4f3d-946f-8c10102c2773",
+      "source_commit": "006bb577a1aa39bf48af9ee39416b3debfc74ab7"
+    },
+    "authenticated_hosted_reader_acceptance": "pending user normal Chrome profile confirmation; no site data clearing",
+    "production_registration_payment_acceptance": "pending",
+    "production_authorized_music_acceptance": "pending",
+    "production_provider_access_acceptance": "pending"
   },
   "sql_migrations": [],
   "dependency_upgrades": [],

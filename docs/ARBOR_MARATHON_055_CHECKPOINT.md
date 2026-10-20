@@ -4,7 +4,7 @@ Prepared build: `ARBOR-PORTAL-RECOVERY-055-RC1`. Work package: `ARBOR-MARATHON-0
 
 ## Implemented
 
-Deployment handoff update: before deployment, this prepared release and its limited UI addition were integrated into `ARBOR-PDF-CACHE-RECOVERY-056-RC1`. Use the newer [reader/cache recovery checkpoint](PDF_CACHE_RECOVERY_056_CHECKPOINT.md) and its pushed release commit. The 055 results below remain the historical implementation evidence; neither 055 nor 056 has been deployed from this cloud environment.
+Deployment handoff update: this release and its limited UI addition were integrated into `ARBOR-PDF-CACHE-RECOVERY-056-RC1`, successfully deployed through the Founder's Windows PowerShell/Wrangler workflow at source `0be6efd0d79488f258c7dae223dd64bb13f88879`. Version `0e1a7f73-37d8-4231-a90a-d00f7a207795`, deployment `07e7ea18-ce13-474e-a8ee-a6167b33e917`, build 056 and all 42 assets are verified. See the newer [reader/cache recovery checkpoint](PDF_CACHE_RECOVERY_056_CHECKPOINT.md) for the receipt and remaining authenticated production acceptance. The 055 results below remain historical implementation evidence; the cloud environment itself did not perform a deployment.
 
 ### Materials and Home
 

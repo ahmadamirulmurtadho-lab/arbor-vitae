@@ -1,6 +1,6 @@
 # Arbor Vitae PDF/cache recovery 056
 
-Date: 2026-10-20, Asia/Jakarta. Prepared build: `ARBOR-PDF-CACHE-RECOVERY-056-RC1`. Reader: `arbor-document-reader-056`; runtime: `library-006`; PDF.js remains **5.6.205** with its three existing SHA-256 pins. Baseline: `2edbe035b717522bc4a143b1ae77a4518b08f247`. This includes the pending Marathon 055 work and the approved compact description/mobile login addition.
+Date: 2026-10-20, Asia/Jakarta. Deployed build: `ARBOR-PDF-CACHE-RECOVERY-056-RC1`, source `0be6efd0d79488f258c7dae223dd64bb13f88879`, through Windows PowerShell/Wrangler. Reader: `arbor-document-reader-056`; runtime: `library-006`; PDF.js remains **5.6.205** with its three existing SHA-256 pins. Baseline: `2edbe035b717522bc4a143b1ae77a4518b08f247`. This includes the Marathon 055 work and the approved compact description/mobile login addition. Deployment is verified; authenticated production acceptance remains pending.
 
 ## Evidence and diagnosis
 
@@ -38,15 +38,21 @@ Android/iOS hardware, the user's actual Chrome profile and the authenticated pro
 
 ## Deployment and production acceptance
 
-Target: `https://mahasiswa.arborvitae.workers.dev`, Worker `mahasiswa`. The connected production runtime still reports `ARBOR-LESSON-OFFLINE-054-RC1`. Last authenticated Founder receipt remains version `16132002-6960-4001-a048-c9de2b6973c9`, deployment `b2aa1c24-63ac-4f3d-946f-8c10102c2773`, source `006bb577a1aa39bf48af9ee39416b3debfc74ab7`.
+Target: `https://mahasiswa.arborvitae.workers.dev`, Worker `mahasiswa`. The Founder supplied the completed canonical Windows PowerShell/Wrangler deployment receipt for source `0be6efd0d79488f258c7dae223dd64bb13f88879`:
 
-The three currently public production PDF.js/worker/decoder assets returned HTTP 200 with JavaScript MIME and matched the existing pins. This rules out changed vendor bytes at those sampled production URLs; it does not inspect the user's browser cache. Final production dry-run: 6,048 public files, 11,395.43 KiB upload / 3,679.23 KiB gzip.
+- Active Version ID: `0e1a7f73-37d8-4231-a90a-d00f7a207795`.
+- Deployment ID: `07e7ea18-ce13-474e-a8ee-a6167b33e917`.
+- Runtime build: `ARBOR-PDF-CACHE-RECOVERY-056-RC1`.
+- Four public routes and all **42 asset SHA-256/MIME checks** passed. The canonical verifier completed its source/version/settings and final deployment checks.
+- Existing cron schedules remain `* * * * *`, `23 * * * *`, and `17 2 * * *`. The receipt ended with a clean branch.
 
-A fresh canonical PowerShell `-VerifyOnly` call with that explicit guard failed at Cloudflare settings with **10000 Authentication error**. No production upload/deployment or new Version ID is claimed. Connected Arbor authorization does not supply Cloudflare deployment credentials.
+An independent public read at **2026-10-20 16:50:34 WIB** confirmed `/api/version` reports build 056 and fetched the same 42 public assets with HTTP 200 and expected MIME. Ten match the Linux checkout byte-for-byte; 32 text assets match its Windows CRLF representation byte-for-byte. The three pinned vendor assets match their existing pins exactly. This confirms the deployed source representation without treating normal Windows line endings as an asset regression. It does not inspect the user's browser cache or independently read Cloudflare's authenticated deployment API.
 
-Use the existing `scripts/Deploy-ArborMarathon055.ps1 -TargetCommit <new full pushed commit>` wrapper on Windows. Its name is retained to preserve the combined release workflow; the canonical script now verifies build **056**. Bootstrap with portable PowerShell 7, a clean exact-remote fast-forward and session cache/TEMP/TMP on D:. Missing Windows tokens are entered only with `Read-Host -AsSecureString`. No GitHub Actions, force push, storage clearing or guard bypass is used.
+Historical preflight: the cloud environment previously observed build 054 and its canonical `-VerifyOnly` call failed with Cloudflare **10000 Authentication error**. The former verified version was `16132002-6960-4001-a048-c9de2b6973c9`, deployment `b2aa1c24-63ac-4f3d-946f-8c10102c2773`, source `006bb577a1aa39bf48af9ee39416b3debfc74ab7`. That cloud credential limitation did not prevent the subsequently verified Windows deployment above. Connected Arbor authorization does not supply Cloudflare deployment credentials. Final predeployment dry-run: 6,048 public files, 11,395.43 KiB upload / 3,679.23 KiB gzip.
 
-After deployment, require the actual Version ID/Deployment ID/source, build 056, all 42 asset SHA/MIME checks and unchanged settings/cron. Then open the existing Logika entry in the user's **normal Chrome tab/profile**, navigate pages, test search/fullscreen and offline read/highlight. Its diagnostic should identify reader 056/runtime 006 and a ready worker. Do not clear site data to perform this acceptance. A public asset upload or the local PDF rendering evidence does not establish hosted-browser success.
+No further deployment is needed to record this receipt. Future deployment or verification must first reconcile production against the new Version ID and source above; the script's older default guard must not be bypassed. Continue using portable PowerShell 7 and D: for the Windows workspace/cache/TEMP/TMP, with any missing token entered only through `Read-Host -AsSecureString`. No GitHub Actions or force push is used.
+
+Remaining acceptance: open the existing Logika entry in the user's **normal Chrome tab/profile**, navigate pages, test search/fullscreen and offline read/highlight. Its diagnostic should identify reader 056/runtime 006 and a ready worker. Do not clear site data to perform this acceptance. Production registration/payment, authorized music and provider access also require separate end-to-end acceptance. Public asset checks and local PDF rendering do not establish those outcomes. This documentation receipt does not change the deployed source commit.
 
 ## Rollback
 
