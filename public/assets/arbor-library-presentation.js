@@ -4,6 +4,46 @@
   const request=options=>bridge().requestLearningConsent('/api/learning/library/presentation',options);
   let value=null,canManage=false,serial=0,actor='',editor=null,saveTail=Promise.resolve();
   const fields={title:'learningEncephalonTitle',description:'learningEncephalonDescription'};
+  function setupDescription(){
+    const item=el(fields.description),button=el('learningEncephalonDescriptionToggle');
+    if(!item||!button)return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let expanded=false,motion=null,width=0,lineHeight=0,frame=0;
+    const stop=()=>{motion?.cancel();motion=null;item.classList.remove('description-animating');};
+    function refresh(){
+      stop();
+      item.classList.toggle('description-expanded',expanded);
+      const lines=2*parseFloat(getComputedStyle(item).lineHeight);
+      if(!item.getBoundingClientRect().width)return;
+      button.hidden=item.scrollHeight<=lines+1;
+      button.setAttribute('aria-expanded',String(expanded));
+      button.textContent=expanded?'Tampilkan lebih sedikit':'Baca selengkapnya';
+    }
+    function toggle(next,animate=true){
+      const from=item.getBoundingClientRect().height;
+      stop();expanded=next;
+      item.classList.add('description-expanded');
+      const full=item.getBoundingClientRect().height;
+      const to=expanded?full:Math.min(full,2*parseFloat(getComputedStyle(item).lineHeight));
+      button.setAttribute('aria-expanded',String(expanded));
+      button.textContent=expanded?'Tampilkan lebih sedikit':'Baca selengkapnya';
+      if(reduced.matches||!animate||!item.animate||Math.abs(from-to)<1){refresh();return;}
+      item.classList.add('description-animating');
+      const current=motion=item.animate([{height:from+'px'},{height:to+'px'}],{duration:220,easing:'ease-in-out'});
+      current.finished.then(()=>{if(motion===current)refresh();}).catch(()=>{});
+    }
+    const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh);};
+    button.addEventListener('click',()=>toggle(!expanded));
+    item.addEventListener('focus',()=>{if(item.isContentEditable)toggle(true,false);});
+    new MutationObserver(schedule).observe(item,{childList:true,subtree:true,characterData:true});
+    new ResizeObserver(entries=>{
+      const next=entries[0].contentRect.width,nextLineHeight=parseFloat(getComputedStyle(item).lineHeight);
+      if(next!==width||nextLineHeight!==lineHeight){width=next;lineHeight=nextLineHeight;schedule();}
+    }).observe(item);
+    reduced.addEventListener('change',refresh);
+    document.fonts?.ready.then(schedule);
+    refresh();
+  }
   function message(text){el('learningEncephalonPresentationStatus').textContent=text;}
   function permissions(){
     for(const [key,id] of Object.entries(fields)){
@@ -74,6 +114,7 @@
     item.addEventListener('paste',event=>{if(!canManage)return;event.preventDefault();document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));});
   }
   el('learningEncephalonConsentButton')?.addEventListener('click',editConsent);
+  setupDescription();
   window.addEventListener('acms:session-change',()=>{const user=bridge()?.getCurrentUser?.()?.id||'';if(user!==actor){serial++;actor=user;canManage=false;permissions();editor?.close();}});
   window.ArborLibraryPresentation=Object.freeze({load,version:'library-presentation-053'});
 })();

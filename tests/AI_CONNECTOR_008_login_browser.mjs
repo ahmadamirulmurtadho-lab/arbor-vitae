@@ -9,7 +9,7 @@ import { handleConnector } from '../worker/connector/index.js';
 import { store } from '../worker/connector/store.js';
 import { hash } from '../worker/connector/security.js';
 
-test('Native Back logs out; connector login returns directly with the verified session and requires a separate OAuth consent', async () => {
+test('Native Back logs out; connector login returns directly with the verified session and requires a separate OAuth consent', async t => {
   const f = fixture(); f.env.AV_CONNECTOR_DEV = 'true';
   const root = path.resolve('public');
   const config = { supabaseUrl: 'https://auth-fixture.supabase.co', supabasePublishableKey: 'fixture-publishable-key-not-a-real-secret', neonDataApiUrl: 'https://neon-fixture.test/rest/v1' };
@@ -46,7 +46,7 @@ test('Native Back logs out; connector login returns directly with the verified s
   try {
     const context = await browser.newContext();
     const user = { id: USER_A, email: 'native-login-fixture@example.test', email_confirmed_at: '2026-01-01T00:00:00Z', user_metadata: {} };
-    await context.route('**/*', async route => {
+    const routeHandler=async route => {
       const url = new URL(route.request().url());
       if (url.origin === base) return route.continue();
       if (url.origin === config.supabaseUrl) {
@@ -61,6 +61,42 @@ test('Native Back logs out; connector login returns directly with the verified s
       }
       if (url.origin === 'https://client.test') return route.fulfill({ contentType: 'text/plain', body: 'OAuth fixture callback' });
       return route.abort();
+    };
+    await context.route('**/*',routeHandler);
+    await t.test('mobile login keeps its approved anchor and supports native touch drag for both characters without blocking the form',async()=>{
+      const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await mobile.route('**/*',routeHandler);
+      try{
+        const tab=await mobile.newPage(),errors=[];tab.on('pageerror',error=>errors.push(error.message));
+        const session=await mobile.newCDPSession(tab);
+        for(const width of [320,390,768]){
+        await tab.setViewportSize({width,height:844});await tab.goto(base+'/',{waitUntil:'domcontentloaded'});
+        await tab.waitForFunction(()=>window.ACMSLoginCharacterHotfix7E&&document.documentElement.dataset.animeRuntimeLoaded==='true');
+        for(const anime of ['masculina','feminina']){
+          await tab.evaluate(anime=>ACMSLoginAppearance.setAnime(anime),anime);
+          const image=tab.locator('#loginAnimeStage [data-anime="'+anime+'"] .auth-anime-character-image');await image.waitFor({state:'visible'});
+          await tab.waitForFunction(()=>!document.querySelector('#loginAnimeStage .anime-privacy-transition'));
+          const wrapper=image.locator('..'),initial=await wrapper.boundingBox();
+          assert.equal(await wrapper.evaluate(node=>getComputedStyle(node).top),'48px');assert.equal(await wrapper.evaluate(node=>getComputedStyle(node).right),'0px');
+          assert.equal(Math.round(initial.width),134);assert.equal(Math.round(initial.height),200);
+          const bounds=await image.boundingBox(),start={x:bounds.x+bounds.width*.5,y:bounds.y+bounds.height*.5};
+          await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...start,id:1}]});
+          await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x-75,y:start.y+70,id:1}]});
+          await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+          const moved=await wrapper.boundingBox();assert.ok(moved.x<initial.x-60);assert.ok(moved.y>initial.y+60);
+          assert.ok(moved.x>=0&&moved.x+moved.width<=width&&moved.y>=0&&moved.y+moved.height<=844);
+          await tab.setViewportSize({width,height:844});
+          const after=await wrapper.boundingBox();assert.ok(Math.abs(after.x-moved.x)<1&&Math.abs(after.y-moved.y)<1);
+          const dragged=await image.boundingBox(),back={x:dragged.x+dragged.width*.5,y:dragged.y+dragged.height*.5};
+          await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...back,id:2}]});
+          await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:back.x+75,y:back.y-70,id:2}]});
+          await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+          const restored=await wrapper.boundingBox();assert.ok(Math.abs(restored.x-initial.x)<=4&&Math.abs(restored.y-initial.y)<1);
+        }
+        await tab.locator('#loginEmail').click();await tab.locator('#loginEmail').fill('touch-login-fixture@example.test');assert.equal(await tab.locator('#loginEmail').inputValue(),'touch-login-fixture@example.test');
+        assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+        }
+        assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);
+      }finally{await mobile.close();}
     });
     const page = await context.newPage();
     const errors = []; page.on('pageerror', error => errors.push(error.message));

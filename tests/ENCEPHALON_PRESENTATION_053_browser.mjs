@@ -18,14 +18,14 @@ const csp=(await readFile(path.join(root,'_headers'),'utf8')).split('\n').find(l
 const setup=`const role=new URLSearchParams(location.search).get('role')||'admin';window.fixtureBooks=${JSON.stringify(books)};const request=async(url,options={})=>{if(options.method==='PATCH')window.lastPatch=options.body;const response=await fetch(url,{method:options.method||'GET',headers:{Authorization:'Bearer '+role,'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error?.message||'Fixture error'),{code:data.error?.code,status:response.status});return data;};window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:role==='admin'?'${founder}':'10000000-0000-4000-8000-000000000002'}),requestLearningConsent:request,notify:()=>{},showToast:()=>{}};window.fixtureOptions={books:fixtureBooks,labels:${JSON.stringify(labels)},userId:ACMS_APP_BRIDGE.getCurrentUser().id,canManage:role==='admin',request,reload:async()=>ArborLibraryCatalog.render(fixtureOptions),open:id=>{window.lastOpenedBook=id}};document.addEventListener('DOMContentLoaded',()=>{ArborLibraryCatalog.render(fixtureOptions);document.querySelector('#learningEncephalonAdminAddBookButton').classList.toggle('hidden',role!=='admin');void ArborLibraryPresentation.load();});`;
 
 async function fixture(run){
- const f=lessonFixture();const counts={sourceAdmin:0};
+ const f=lessonFixture();const counts={sourceAdmin:0,presentationWrites:0};
  const server=http.createServer(async(req,res)=>{
   try{
    const url=new URL(req.url,'http://'+req.headers.host);
    if(url.pathname.startsWith('/api/')){
     const chunks=[];for await(const chunk of req)chunks.push(chunk);const request=new Request(url,{method:req.method,headers:req.headers,...(req.method!=='GET'?{body:Buffer.concat(chunks)}:{})});
     let response;
-    if(url.pathname.endsWith('/presentation'))response=await handleLibraryPresentation(request,f.env,f.deps);
+    if(url.pathname.endsWith('/presentation')){if(req.method==='POST')counts.presentationWrites++;response=await handleLibraryPresentation(request,f.env,f.deps);}
     else if(url.pathname.endsWith('/general-consent'))response=await handleLearningConsent(request,f.env,{authenticate:f.deps.authenticate,sameOrigin:f.deps.sameOrigin,readJson:f.deps.readJson,json:f.deps.json,fail:f.deps.fail});
     else if(url.pathname.endsWith('/favorites'))response=Response.json({ok:true,favorites:{ids:[]}});
     else if(url.pathname.endsWith('/admin-source')){counts.sourceAdmin++;response=req.headers.authorization==='Bearer admin'?Response.json({ok:true,source:{private_source_url:'https://drive.google.com/file/d/fixture_original_12345/view'}}):Response.json({ok:false},{status:403});}
@@ -47,6 +47,59 @@ async function fixture(run){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{await run(await browser.newPage(),base,browser,f,counts);}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
+
+test('two-line description expands intact by keyboard across responsive widths, respects reduced motion and never writes data',async()=>fixture(async(admin,base,browser,f,counts)=>{
+ await admin.goto(base);await admin.waitForFunction(()=>document.getElementById('learningEncephalonDescription').isContentEditable);
+ const description='Teks fixture deskripsi asli yang harus tetap utuh, termasuk tanda baca dan baris baru. '.repeat(6)+('ReferensiTanpaSpasi'.repeat(12));
+ await admin.locator('#learningEncephalonDescription').fill(description);await admin.locator('#learningEncephalonDescription').press('Enter');
+ await admin.locator('#learningEncephalonPresentationStatus').filter({hasText:'Perubahan tersimpan'}).waitFor();
+ const writes=counts.presentationWrites,viewer=await browser.newPage();const errors=[];viewer.on('pageerror',error=>errors.push(error.message));
+ for(const reducedMotion of ['no-preference','reduce'])for(const width of [320,390,768,1024,1440]){
+  await viewer.setViewportSize({width,height:900});await viewer.emulateMedia({reducedMotion});await viewer.goto(base+'/?role=user');
+  const text=viewer.locator('#learningEncephalonDescription'),button=viewer.locator('#learningEncephalonDescriptionToggle');
+  await button.waitFor({state:'visible'});assert.equal(await text.textContent(),description);
+  assert.equal(await button.getAttribute('aria-expanded'),'false');assert.equal(await text.evaluate(node=>getComputedStyle(node).webkitLineClamp),'2');
+  assert.ok(await text.evaluate(node=>node.getBoundingClientRect().height<=2*parseFloat(getComputedStyle(node).lineHeight)+1));
+  await button.focus();await viewer.keyboard.press('Enter');
+  if(reducedMotion==='no-preference')assert.ok(await text.evaluate(node=>node.getAnimations().some(animation=>animation.effect.getTiming().duration===220)));
+  await viewer.waitForFunction(()=>!document.querySelector('#learningEncephalonDescription').classList.contains('description-animating'));
+  assert.equal(await button.textContent(),'Tampilkan lebih sedikit');assert.equal(await button.getAttribute('aria-expanded'),'true');
+  assert.equal(await text.textContent(),description);assert.ok(await text.evaluate(node=>node.clientHeight>=node.scrollHeight-1));
+  assert.equal(await viewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const textBox=await text.boundingBox(),toggleBox=await button.boundingBox();assert.ok(toggleBox.y>=textBox.y+textBox.height-1);
+  await viewer.keyboard.press('Space');await viewer.waitForFunction(()=>!document.querySelector('#learningEncephalonDescription').classList.contains('description-animating'));
+  assert.equal(await button.textContent(),'Baca selengkapnya');assert.equal(await text.textContent(),description);
+  if(reducedMotion==='reduce')assert.equal(await text.evaluate(node=>node.getAnimations().length),0);
+  assert.equal(await viewer.locator('#learningEncephalonConsentButton').isVisible(),true);assert.equal(await viewer.locator('#learningEncephalonFilterToggle').isVisible(),true);
+ }
+ await viewer.emulateMedia({reducedMotion:'no-preference'});
+ await viewer.locator('#learningEncephalonDescriptionToggle').evaluate(button=>{button.click();button.click();button.click();});
+ await viewer.waitForFunction(()=>!document.getElementById('learningEncephalonDescription').classList.contains('description-animating'));
+ assert.equal(await viewer.locator('#learningEncephalonDescriptionToggle').getAttribute('aria-expanded'),'true');
+ await viewer.locator('#learningEncephalonDescriptionToggle').click();
+ await viewer.waitForFunction(()=>!document.getElementById('learningEncephalonDescription').classList.contains('description-animating'));
+ await viewer.locator('#learningEncephalonDescriptionToggle').click();await viewer.setViewportSize({width:320,height:900});
+ await viewer.waitForFunction(()=>!document.querySelector('#learningEncephalonDescription').classList.contains('description-animating'));
+ assert.equal(await viewer.locator('#learningEncephalonDescription').textContent(),description);
+ assert.equal(counts.presentationWrites,writes);assert.deepEqual(errors,[]);
+}));
+
+test('description disclosure preserves native admin editing, cancel, global readback and short-text behavior',async()=>fixture(async(admin,base,browser)=>{
+ await admin.goto(base);await admin.waitForFunction(()=>document.getElementById('learningEncephalonDescription').isContentEditable);
+ const text=admin.locator('#learningEncephalonDescription'),button=admin.locator('#learningEncephalonDescriptionToggle');
+ const original=await text.textContent();assert.equal(await button.isVisible(),false);
+ const description='Fixture panjang untuk memastikan administrator dapat mengedit seluruh deskripsi tanpa kehilangan teks. '.repeat(8).trim();
+ await text.fill(description);await text.press('Enter');await admin.locator('#learningEncephalonPresentationStatus').filter({hasText:'Perubahan tersimpan'}).waitFor();
+ await button.click();await admin.waitForFunction(()=>!document.getElementById('learningEncephalonDescription').classList.contains('description-animating'));
+ assert.equal(await button.getAttribute('aria-expanded'),'false');
+ await text.focus();assert.equal(await button.getAttribute('aria-expanded'),'true');assert.equal(await text.textContent(),description);
+ await text.fill('Draf batal');await text.press('Escape');assert.equal(await text.textContent(),description);
+ const viewer=await browser.newPage();await viewer.goto(base+'/?role=user');await viewer.waitForFunction(()=>document.getElementById('learningEncephalonDescription').textContent.startsWith('Fixture panjang'));
+ assert.equal(await viewer.locator('#learningEncephalonDescription').evaluate(node=>node.isContentEditable),false);
+ await button.click();await button.click();await button.click();await admin.waitForFunction(()=>!document.getElementById('learningEncephalonDescription').classList.contains('description-animating'));
+ assert.equal(await text.textContent(),description);
+ await text.fill(original);await text.press('Enter');await button.waitFor({state:'hidden'});assert.equal(await text.textContent(),original);
+}));
 
 test('all labels scroll, multi-select and deselect in sync with aligned filters; chosen cover icon and actions sit below title',async()=>fixture(async(tab,base)=>{
  await tab.goto(base);await tab.waitForFunction(()=>document.getElementById('learningEncephalonTitle').isContentEditable);

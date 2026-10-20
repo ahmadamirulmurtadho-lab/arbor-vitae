@@ -96,6 +96,10 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -eq 'portal-stale' -and $asset -eq 'assets/arbor-portal.js') { Set-Content -LiteralPath $OutFile -Value 'stale portal' }
         if ($global:ArborDeployFixtureState.scenario -eq 'recovery-ui-stale' -and $asset -eq 'assets/arbor-recovery-onboarding.js') { Set-Content -LiteralPath $OutFile -Value 'stale recovery' }
         if ($global:ArborDeployFixtureState.scenario -eq 'universal-music-stale' -and $asset -eq 'assets/settings-music.js') { Set-Content -LiteralPath $OutFile -Value 'stale music' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'description-stale' -and $asset -eq 'assets/arbor-library-presentation.js') { Set-Content -LiteralPath $OutFile -Value 'stale description disclosure' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'description-css-stale' -and $asset -eq 'assets/arbor-library-catalog.css') { Set-Content -LiteralPath $OutFile -Value 'stale description clamp' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'mobile-drag-stale' -and $asset -eq 'assets/login-mobile-anchor.css') { Set-Content -LiteralPath $OutFile -Value 'stale mobile pointer events' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'anime-loader-stale' -and $asset -eq 'assets/anime-runtime-loader-hotfix7b.js') { Set-Content -LiteralPath $OutFile -Value 'stale mobile CSS cache key' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-stale' -and $asset -eq 'assets/library-cover-butterfly-053.png') { Set-Content -LiteralPath $OutFile -Value 'stale icon' }
         if ($global:ArborDeployFixtureState.scenario -eq 'offline-stale' -and $asset -eq 'assets/arbor-library-offline.js') { Set-Content -LiteralPath $OutFile -Value 'stale offline adapter' }
         if ($global:ArborDeployFixtureState.scenario -eq 'picker-stale' -and $asset -eq 'assets/arbor-library-cover-picker.js') { Set-Content -LiteralPath $OutFile -Value 'stale picker' }
@@ -157,7 +161,7 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','login-mobile-anchor.css','anime-runtime-loader-hotfix7b.js','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
         $assetDirectory = if ($asset -eq 'service-worker.js') { "$fixtureRepo/public" } else { "$fixtureRepo/public/assets" }
         New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $assetDirectory $asset) -Parent) | Out-Null
         Set-Content (Join-Path $assetDirectory $asset) "fixture $asset"
@@ -172,6 +176,10 @@ try {
         @{name='portal-stale';error='Production asset content differs';deployed=$true}
         @{name='recovery-ui-stale';error='Production asset content differs';deployed=$true}
         @{name='universal-music-stale';error='Production asset content differs';deployed=$true}
+        @{name='description-stale';error='Production asset content differs: arbor-library-presentation.js';deployed=$true}
+        @{name='description-css-stale';error='Production asset content differs: arbor-library-catalog.css';deployed=$true}
+        @{name='mobile-drag-stale';error='Production asset content differs: login-mobile-anchor.css';deployed=$true}
+        @{name='anime-loader-stale';error='Production asset content differs: anime-runtime-loader-hotfix7b.js';deployed=$true}
         @{name='version';error='Production changed';deployed=$false}
         @{name='traffic';error='100% traffic';deployed=$false}
         @{name='source';error='source metadata differs';deployed=$false}

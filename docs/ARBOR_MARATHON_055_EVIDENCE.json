@@ -1,17 +1,17 @@
 {
-  "recorded_at_utc": "2026-10-20T08:14:48.131412+00:00",
+  "recorded_at_utc": "2026-10-20T08:42:56.006744+00:00",
   "build_id": "ARBOR-PORTAL-RECOVERY-055-RC1",
   "baseline_commit": "db110f15f473366b2b1c0dca156cbe2a1faad138",
   "passed": {
     "backend_canonical": 85,
     "recovery_browser": 2,
     "portal_browser": 1,
-    "native_login_home_browser": 1,
+    "native_login_home_browser": 2,
     "lesson_browser_supplied_html": 8,
-    "encephalon_cover_worker_browser": 9,
+    "encephalon_cover_worker_browser": 11,
     "recovery_workerd_cross_isolate": 1,
     "reader_checks": 71,
-    "deployment_fixtures": 48
+    "deployment_fixtures": 52
   },
   "dry_run": {
     "public_files": 6048,
@@ -30,5 +30,30 @@
   "remote_r2_objects_deleted": [],
   "sql_migrations": [],
   "dependency_upgrades": [],
-  "session_only_auth": "Publishable-key verification; legacy login has no new admin-secret dependency"
+  "session_only_auth": "Publishable-key verification; legacy login has no new admin-secret dependency",
+  "limited_ui_addition": {
+    "baseline_commit": "ad3399c3e9d3a266ff13c46cbbde736dbb0650af",
+    "scope": [
+      "General Library two-line description disclosure",
+      "Existing mobile login character touch drag"
+    ],
+    "backend_changed": false,
+    "catalog_or_consent_content_changed": false,
+    "description_widths": [
+      320,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "login_touch_widths": [
+      320,
+      390,
+      768
+    ],
+    "browser_cases_rerun": 18,
+    "production_asset_checks": 42,
+    "public_production_build_read": "ARBOR-LESSON-OFFLINE-054-RC1",
+    "production_deployed": false
+  }
 }

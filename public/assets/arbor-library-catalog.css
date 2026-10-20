@@ -232,6 +232,13 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 #learningEncephalonTitle[contenteditable=plaintext-only],#learningEncephalonDescription[contenteditable=plaintext-only]{cursor:text;white-space:pre-wrap;overflow-wrap:anywhere}
 #learningEncephalonTitle[contenteditable=plaintext-only]:focus,#learningEncephalonDescription[contenteditable=plaintext-only]:focus{outline:2px solid #087965;outline-offset:4px;border-radius:3px}
 .library-presentation-status:empty{display:none}
+#learningWorkspaceView #learningEncephalonPanel .encephalon-library-header>div{min-width:0;max-width:100%}
+#learningWorkspaceView #learningEncephalonDescription{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
+#learningWorkspaceView #learningEncephalonDescription.description-expanded{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+#learningWorkspaceView #learningEncephalonDescription.description-animating{overflow:hidden}
+#learningWorkspaceView #learningEncephalonPanel .library-description-toggle{display:block;max-width:100%;min-height:44px;padding:6px 0;margin:2px 0 0;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:start;white-space:normal;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#learningWorkspaceView #learningEncephalonPanel .library-description-toggle[hidden]{display:none}
+#learningWorkspaceView #learningEncephalonPanel .library-description-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
 .library-presentation-status{font-size:.85rem;color:#34473e;overflow-wrap:anywhere}
 .learning-consent-dialog form label{display:grid;gap:6px;margin:12px 0}
 .learning-consent-dialog form :is(input,textarea){width:100%;box-sizing:border-box;min-height:44px;background:#fff;color:#24343c;border:1px solid #7c8d94;padding:8px;font:inherit}
