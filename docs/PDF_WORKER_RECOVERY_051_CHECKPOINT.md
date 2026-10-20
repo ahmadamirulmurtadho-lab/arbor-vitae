@@ -1,8 +1,18 @@
 # PDF worker recovery 051
 
-Candidate build: `ARBOR-PDF-WORKER-RECOVERY-051-RC1`. Reader identifier: `arbor-document-reader-051`; paired browser runtime: `library-005`, PDF.js **5.6.205**.
+Deployed build: `ARBOR-PDF-WORKER-RECOVERY-051-RC1`. Reader identifier: `arbor-document-reader-051`; paired browser runtime: `library-005`, PDF.js **5.6.205**.
 
-Status: implemented and tested; **051 has not been deployed or accepted in the founder's Chrome session**. Deploy only through Windows PowerShell 7 and Wrangler from `D:\arbor-vitae`, preserving D: caches and temporary directories.
+Status: **051 deployment and ten public assets verified; authenticated acceptance in the founder's Chrome session remains pending**. Deployment used Windows PowerShell 7 and Wrangler from `D:\arbor-vitae`, preserving D: caches and temporary directories.
+
+## Verified production deployment, 2026-10-20
+
+The founder's Windows output verifies source `f87ed3e558df1431b75e838a63bf533e5da41efe`, Version ID `18d55527-032b-455d-a0b1-0a5a77b6cf4a` and Deployment ID `59dd495b-7093-47d6-8f7f-ee849ec1bd5b` at https://mahasiswa.arborvitae.workers.dev. The guarded deployment completed version/source/settings/bindings/secret-name/cron checks; all four public routes returned HTTP 200 and all ten asset hashes matched, including the engine, worker and decoder. Successful script completion also verifies their expected MIME types.
+
+An independent authenticated AI Connector runtime call reports `ARBOR-PDF-WORKER-RECOVERY-051-RC1`. The deployment-script defaults and fixture source/version pins now use this verified 18d555/f87ed3 pair. These guard/documentation updates do not deploy another Worker.
+
+A post-deployment Chromium 154 check on the actual public production origin observes reader `arbor-document-reader-051`, generates ten sequential cover previews from a controlled in-memory PDF through the deployed automatic-cover code, awaits cleanup, and then parses and renders that PDF using the deployed library-005 engine/worker into a 600 x 800 canvas. All ten images have positive dimensions and bytes. No image is uploaded and no catalog/source/queue record is changed by that check. Evidence is saved outside Git at `/workspace/.cache/arbor-worker-recovery-051/production-public-runtime.json`. This verifies the public runtime with a fixture, not an authenticated real book. All 38 deployment fixtures pass again after the guard-pin update; those fixtures do not contact Cloudflare.
+
+Keep the existing cover queue paused for the first acceptance check. Hard-reload Chrome and open one actual Encephalon book, then check page navigation. Only after that result should a bounded cover batch resume, followed by opening the reader again. Preserve annotations and offline storage. The successful deployment and public runtime check do not establish recovery in the founder's authenticated session or private SharePoint authorization.
 
 ## Incident and evidence
 
@@ -43,10 +53,10 @@ Anti-slop delivery gate: PASS, no layout/color/control redesign; PASS, bounded l
 
 ## Guarded Windows continuation
 
-The last verified production source is `bdbb1c5c21835fab297b56f232b465d00ea6a757`, Version ID `00b15c82-7f8f-4663-b2e1-92c5ecfc699c`, Deployment ID `fee3720c-fda7-4501-b7e8-9e50dca63b2d`, at https://mahasiswa.arborvitae.workers.dev. Deployment-script defaults remain pinned to that pair; they do not point to candidate 051.
+The 051 rollout reconciled the former production source `bdbb1c5c21835fab297b56f232b465d00ea6a757`, Version ID `00b15c82-7f8f-4663-b2e1-92c5ecfc699c`, Deployment ID `fee3720c-fda7-4501-b7e8-9e50dca63b2d` before uploading. That rollout is complete. Future checks use the verified 18d555/f87ed3 pair recorded above; do not reuse the former guard pair against current production.
 
 Pause the cover queue in the native UI while investigating. A hard reload preserves offline files and annotations. Fetch and fast-forward only from a clean checkout to the reviewed release commit; preserve any local changes and stop on divergence. Set npm/TEMP/TMP/node-gyp/Playwright/Wrangler/XDG directories under `D:\ArborVitae-Development-Cache`. Use locked `npm.cmd ci` if dependency inspection fails. Enter any missing Windows Cloudflare token through `Read-Host -AsSecureString`, never through chat or Git.
 
-Run deployment fixtures and VerifyOnly against the existing 00b15/bdbb pair, then the existing guarded deployment script. Do not use VerifyAssets to compare changed candidate assets with older production before uploading. Stop on any unexpected version, source, settings or remote-head change. Record the actual new version/deployment IDs and verify ten asset hashes and MIME types after deployment.
+For a future code change, run deployment fixtures and VerifyOnly against the reconciled current version/source pair, then the existing guarded deployment script. Do not use VerifyAssets to compare changed candidate assets with older production before uploading. Stop on any unexpected version, source, settings or remote-head change. Verify ten asset hashes and MIME types after a deployment. No repeat deployment is required for the present guard/documentation update.
 
 After deployment, hard-reload Chrome, verify reader identifier 051/runtime library-005, open an actual book before cover work, process a bounded cover batch, then open the book again while cover work yields. Check first-page canvas, navigation and retained annotations/offline data. The authenticated reader acceptance cannot be inferred from asset upload or the public diagnostic PDF. Reconcile pending writes before any rollback; preserve existing covers, PDF sources and all queue records. Rolling back to 050 can reintroduce this cleanup/recovery defect, so prefer a compatible forward fix.
