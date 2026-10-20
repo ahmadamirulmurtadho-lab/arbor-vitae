@@ -13,11 +13,6 @@
   --companion-reading-user:#203a55;
   --companion-reading-shadow:0 16px 38px rgba(0,0,0,.18);
 }
-body[data-companion-appearance="classic"][data-acms-theme="neon"] .focus-companion-panel{
-  --companion-reading-bg:#0b1624;--companion-reading-surface:#12243a;--companion-reading-surface-2:#172c45;
-  --companion-reading-text:#f4f9ff;--companion-reading-muted:#b8c9dc;--companion-reading-line:#365473;
-  --companion-reading-accent:#66b7ff;--companion-reading-accent-strong:#2b78bd;--companion-reading-user:#173b5b;
-}
 body[data-companion-appearance="classic"][data-acms-theme="senja"] .focus-companion-panel{
   --companion-reading-bg:#251710;--companion-reading-surface:#342116;--companion-reading-surface-2:#40291b;
   --companion-reading-text:#fff8f1;--companion-reading-muted:#dec7b2;--companion-reading-line:#75513a;
@@ -41,7 +36,6 @@ body[data-companion-appearance="paper"] .focus-companion-panel{
   --companion-reading-accent:#405f7c;--companion-reading-accent-strong:#294a67;--companion-reading-user:#e8eef3;
   --companion-reading-shadow:0 14px 34px rgba(49,39,27,.10);
 }
-body[data-companion-appearance="paper"][data-acms-theme="neon"] .focus-companion-panel{--companion-reading-accent:#2f6394;--companion-reading-accent-strong:#214b72;--companion-reading-user:#e7eff7}
 body[data-companion-appearance="paper"][data-acms-theme="senja"] .focus-companion-panel{--companion-reading-accent:#8a4c20;--companion-reading-accent-strong:#643717;--companion-reading-user:#f5e9dd}
 body[data-companion-appearance="paper"][data-acms-theme="feminina"] .focus-companion-panel,
 body[data-companion-appearance="paper"][data-anime-theme-active="feminina"] .focus-companion-panel{--companion-reading-accent:#8e4b68;--companion-reading-accent-strong:#68364c;--companion-reading-user:#f5e7ed}

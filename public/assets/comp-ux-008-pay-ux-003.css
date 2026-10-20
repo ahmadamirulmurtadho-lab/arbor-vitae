@@ -21,7 +21,7 @@
   min-height: 100dvh !important;
   padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
   background-color: #08162a !important;
-  background-image: url("./acms-background.jpg") !important;
+  background-image: none !important;
   background-position: center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;

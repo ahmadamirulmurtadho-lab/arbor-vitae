@@ -1,0 +1,30 @@
+{
+  "baseline": "db110f15f473366b2b1c0dca156cbe2a1faad138",
+  "removed_local_assets": [
+    {
+      "path": "public/assets/acms-background.jpg",
+      "bytes": 246145,
+      "sha256": "234e75f71f1ab867c1ab7739b6c8a4a12223fb011dac1eb02270d58309853b51"
+    }
+  ],
+  "compatibility_preserved": [
+    "anime-neon-residue-fix8.css (shared Anime contrast)",
+    "Neon database and project",
+    "custom user backgrounds"
+  ],
+  "remote_objects_deleted": [],
+  "changed_styles": [
+    "public/assets/personalization-hotfix7g.js",
+    "public/assets/login-appearance-hotfix7b.js",
+    "public/assets/anime-experience-login.css",
+    "public/assets/arbor-vitae-launcher.css",
+    "public/assets/comp-ux-006-auth-cleanup.css",
+    "public/assets/comp-ux-006a-corrective.css",
+    "public/assets/comp-ux-008-pay-ux-003.css",
+    "public/assets/companion-readable-modes.css",
+    "public/assets/layout-theme-fixes.css",
+    "public/assets/personalization.css",
+    "public/assets/styles.css"
+  ],
+  "remote_deletion_status": "No remote objects deleted. Cloudflare API preflight rejected the configured cloud token with code 10000; exclusive R2 ownership cannot be verified."
+}

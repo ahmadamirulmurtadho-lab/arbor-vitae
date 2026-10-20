@@ -42,7 +42,7 @@
   place-items: center !important;
   overflow: auto !important;
   background-color: #1d1715 !important;
-  background-image: url("./acms-background.jpg") !important;
+  background-image: none !important;
   background-position: center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;

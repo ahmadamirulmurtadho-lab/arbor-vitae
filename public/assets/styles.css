@@ -56,7 +56,7 @@ body::before{
   background:
     linear-gradient(90deg,rgba(2,7,24,.97) 0,rgba(2,7,24,.87) 19%,rgba(2,7,24,.48) 54%,rgba(2,7,24,.72) 100%),
     linear-gradient(180deg,rgba(0,7,31,.32),rgba(0,5,24,.88)),
-    url("./acms-background.jpg") center center/cover no-repeat;
+    none center center/cover no-repeat;
 }
 body::after{
   content:"";
@@ -189,7 +189,7 @@ tr:hover td{background:rgba(16,44,92,.76)}
 .line-axis{stroke:rgba(126,158,213,.3)}.line-area{fill:rgba(18,128,255,.14)}.line-path{stroke:#2ca5ff}.line-point{fill:#7bd2ff}.line-label{fill:#9fb1cf}
 
 /* Authentication & overlays */
-.center-screen{background:linear-gradient(90deg,rgba(1,8,28,.9),rgba(1,8,28,.56)),url("./acms-background.jpg") center/cover fixed}
+.center-screen{background:linear-gradient(90deg,rgba(1,8,28,.9),rgba(1,8,28,.56)),none center/cover fixed}
 .auth-card{color:#fff;max-width:430px}
 .brand-mark{background:linear-gradient(145deg,#1aa1ff,#075bd2);box-shadow:0 0 35px rgba(15,126,255,.55)}
 .loading-overlay{background:rgba(1,7,25,.76);backdrop-filter:blur(12px)}
@@ -216,7 +216,7 @@ tr:hover td{background:rgba(16,44,92,.76)}
   .tab-button{width:auto;text-align:center}
 }
 @media(max-width:650px){
-  body::before{background:linear-gradient(180deg,rgba(2,7,24,.76),rgba(2,7,24,.93)),url("./acms-background.jpg") center/cover no-repeat}
+  body::before{background:linear-gradient(180deg,rgba(2,7,24,.76),rgba(2,7,24,.93)),none center/cover no-repeat}
   .topbar-inner{flex-wrap:wrap}.period-controls{order:3;width:100%;justify-content:center}.period-label{min-width:0;flex:1}
   .account-card-grid{grid-template-columns:1fr}.account-card{min-height:132px}
   .account-logo{max-width:132px;height:38px}
@@ -228,7 +228,7 @@ body::before{
   background:
     linear-gradient(90deg,rgba(1,8,28,.88) 0,rgba(1,8,28,.74) 18%,rgba(1,8,28,.34) 52%,rgba(1,8,28,.62) 100%),
     linear-gradient(180deg,rgba(0,11,35,.14),rgba(0,7,28,.70)),
-    url('./acms-background.jpg') center center/cover no-repeat fixed !important;
+    none center center/cover no-repeat fixed !important;
 }
 .main{
   position:relative;
@@ -263,9 +263,9 @@ body::before{
 .summary-card,.panel{background:linear-gradient(160deg,rgba(6,20,59,.82),rgba(3,12,36,.74));}
 .period-controls{gap:10px}
 .period-label{backdrop-filter:blur(20px);}
-.center-screen{background:linear-gradient(90deg,rgba(1,8,28,.82),rgba(1,8,28,.56)),url('./acms-background.jpg') center/cover fixed no-repeat}
+.center-screen{background:linear-gradient(90deg,rgba(1,8,28,.82),rgba(1,8,28,.56)),none center/cover fixed no-repeat}
 @media(max-width:650px){
-  body::before{background:linear-gradient(180deg,rgba(2,7,24,.55),rgba(2,7,24,.86)),url('./acms-background.jpg') center/cover no-repeat fixed !important;}
+  body::before{background:linear-gradient(180deg,rgba(2,7,24,.55),rgba(2,7,24,.86)),none center/cover no-repeat fixed !important;}
 }
 
 
@@ -281,7 +281,7 @@ body{
   background-image:
     linear-gradient(90deg,rgba(1,7,27,.86) 0%,rgba(1,8,30,.70) 21%,rgba(1,8,30,.36) 56%,rgba(1,8,30,.64) 100%),
     linear-gradient(180deg,rgba(2,9,34,.12),rgba(1,6,25,.74)),
-    url('./acms-background.jpg')!important;
+    none!important;
   background-position:center center!important;
   background-size:cover!important;
   background-repeat:no-repeat!important;
@@ -309,7 +309,7 @@ body::after{
   background:
     linear-gradient(90deg,rgba(1,7,27,.84) 0%,rgba(1,8,30,.67) 20%,rgba(1,8,30,.31) 55%,rgba(1,8,30,.61) 100%),
     linear-gradient(180deg,rgba(1,7,27,.06),rgba(1,7,27,.70)),
-    url('./acms-background.jpg') center center/cover no-repeat fixed;
+    none center center/cover no-repeat fixed;
 }
 .app::after{
   content:"";
@@ -434,7 +434,7 @@ body::after{
 .center-screen{
   background:
     linear-gradient(90deg,rgba(1,8,28,.80),rgba(1,8,28,.52)),
-    url('./acms-background.jpg') center center/cover fixed no-repeat!important;
+    none center center/cover fixed no-repeat!important;
 }
 
 @media(max-width:1180px){

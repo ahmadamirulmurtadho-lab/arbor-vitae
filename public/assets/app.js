@@ -569,7 +569,7 @@
   function sanitizeLauncherAppearance(value={}){
     const anime=["off","feminina","masculina"].includes(String(value?.anime||"").toLowerCase())?String(value.anime).toLowerCase():"masculina";
     let background=String(value?.background||"").toLowerCase();
-    if(!["masculina","feminina","museum"].includes(background))background=anime==="feminina"?"feminina":anime==="masculina"?"masculina":"museum";
+    if(!["masculina","feminina","theme"].includes(background))background=anime==="feminina"?"feminina":anime==="masculina"?"masculina":"theme";
     return {anime,background};
   }
   function captureLauncherAppearanceFromAuth(){
@@ -607,6 +607,7 @@
   function launcherAnimeAsset(anime){return anime==="feminina"?"./assets/anime/feminina/founder-rc30-canonical/feminina_front-640.webp?v=perf-launch-012":"./assets/anime/masculina/turnaround/masculina_turn_0000_front_neutral-640.webp?v=perf-launch-012";}
   function clearLauncherAnime(){if(typeof launcherAnimeCleanup==="function")launcherAnimeCleanup();launcherAnimeCleanup=null;const stage=el("launcherAnimeStage");if(stage){stage.replaceChildren();stage.hidden=true;stage.classList.add("hidden");}}
   function renderLauncherAnime(){
+    if(window.ArborPortal){window.ArborPortal.show();return;}
     clearLauncherAnime();
     const view=el("launcherView"),stage=el("launcherAnimeStage");if(!view||!stage||view.classList.contains("hidden"))return;
     const appearance=applyLauncherAppearance(),anime=String(appearance?.anime||"masculina");if(anime==="off")return;
@@ -634,7 +635,7 @@
       if(current!==spec.src||image.complete&&image.naturalWidth===0)image.setAttribute("src",spec.src);
     }
   }
-  function hideLauncher(){window.ArborLessons?.leave();clearLauncherAnime();["launcherView","learningActivationView","learningWorkspaceView"].forEach(id=>el(id)?.classList.add("hidden"));}
+  function hideLauncher(){window.ArborPortal?.hide();window.ArborLessons?.leave();clearLauncherAnime();["launcherView","learningActivationView","learningWorkspaceView"].forEach(id=>el(id)?.classList.add("hidden"));}
   function syncLauncherAccess(access=state.access||{}){
     const hasAccessState=Boolean(access&&typeof access==="object"&&Object.keys(access).length);
     const acms=access?.services?.acms||{},learning=access?.services?.learning||{};
@@ -657,27 +658,9 @@
   }
   function showLauncher(access=state.access){clearPaymentAccessRefreshTimer();if(access)state.access=access;hideLauncher();applyLauncherAppearance();el("loginView")?.classList.add("hidden");hideAccessAuthViews();el("appView")?.classList.add("hidden");el("appClosedView")?.classList.add("hidden");el("appClosedView")?.setAttribute("aria-hidden","true");el("configErrorView")?.classList.add("hidden");el("forgotPasswordView")?.classList.add("hidden");syncLauncherAccess();restoreLauncherServiceMarks();el("launcherView")?.classList.remove("hidden");requestAnimationFrame(()=>restoreLauncherServiceMarks());try{window.scrollTo({top:0,left:0,behavior:"auto"});}catch{}document.title="Arbor Vitae — Pilih Layanan";renderLauncherAnime();emitSessionState();guardPostLoginSurface("launcherView","halaman pemilihan layanan");}
   async function enterAuthenticatedLauncher({silent=false}={}){
-    let access=state.access||null,error=null;
-    try{
-      const payload=await fetchAccessStatus();
-      access=payload?.access||{};
-      state.access=access;
-      if(access?.allowed!==true){
-        showPaymentGate(access);
-        return {access,error:null,gated:true};
-      }
-      showLauncher(access);
-      recordLauncherNavigation();
-      return {access,error:null,gated:false};
-    }catch(caught){
-      error=caught;
-      reportError("arbor.launcher.access",caught);
-      const fallback={status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance tetap terkunci sampai status akses dapat diperiksa."};
-      state.access=fallback;
-      showPaymentGate(fallback);
-      if(!silent)toast(safeErrorText("arbor.launcher.access",caught,"Status aktivasi Arbor Vitae belum dapat diperiksa."),"warning",7000);
-      return {access:null,error,gated:true};
-    }
+    const gate=await enforceAccessGate();
+    if(!gate.allowed)return {access:gate.access||null,error:gate.error||null,gated:true,recoveryPending:Boolean(gate.recoveryPending)};
+    showLauncher(gate.access);recordLauncherNavigation();return {access:gate.access,error:null,gated:false};
   }
   async function openAcmsWorkspace({historyMode="push"}={}){
     const button=el("openAcmsWorkspaceButton");setButtonBusy(button,true,"Memeriksa ACMS…");
@@ -1268,7 +1251,7 @@
     if(next==="encephalon"){void loadEncephalonBooks();void window.ArborLibraryPresentation?.load();}
     if(next==="lesson"&&historyMode==="none"){const lesson=current?.lesson;if(lesson){state.learningBlockId=lesson.blockId;state.learningSubject={id:lesson.subjectId,name:lesson.name};syncLearningContextLabels();void window.ArborLessons?.open(lesson);}else void window.ArborLessons?.restore();}
     const workspace=el("learningWorkspaceView");
-    if(workspace)workspace.dataset.learningSection=next;
+    if(workspace){workspace.dataset.learningSection=next;const hero=workspace.querySelector(".learning-rg-hero");if(hero)hero.hidden=next!=="home";}
     for(const id of learningPanelIds()){const node=el(id);if(node)node.classList.toggle("hidden",node.dataset.learningPanel!==next);}
     all("button[data-learning-section]",workspace||document).forEach(button=>{
       const active=button.dataset.learningSection===next||(button.dataset.learningSection==="sinaps"&&["bimbel","neurometric"].includes(next));
@@ -1525,8 +1508,20 @@
       const canUpload=["PAYMENT_REQUIRED","EXPIRED"].includes(String(access.status||"PAYMENT_REQUIRED").toUpperCase());renderPaymentSubmission(data?.submission||null,{canUpload});errorBox?.classList.add("hidden");
     }catch(error){if(errorBox){errorBox.textContent=safeErrorText("payment.config",error,"Informasi pembayaran belum dapat dimuat.");errorBox.classList.remove("hidden");}}
   }
+  async function requestAccountRecoveryKey(body){
+          return state.api.withSessionRetry(async session=>{const response=await fetch('/api/auth/recovery-key',{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{Authorization:`Bearer ${session.access_token}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const data=await response.json();if(!response.ok||data?.ok!==true||typeof data.required!=='boolean')throw Object.assign(Error('Recovery Key belum dapat diperiksa.'),{code:data.code,status:response.status});return data;});
+  }
+  function manageAccountRecoveryKey(){
+    if(!state.user?.id)return;
+    void window.ArborRecoveryOnboarding?.ensure({userId:state.user.id,request:requestAccountRecoveryKey,hide:()=>{},complete:async()=>{},force:true});
+  }
   async function enforceAccessGate(){
     try{
+      if(window.ArborRecoveryOnboarding){
+        const ready=await window.ArborRecoveryOnboarding.ensure({userId:state.user?.id,request:requestAccountRecoveryKey,hide:()=>{hideLauncher();for(const id of ['loginView','registrationView','appView','paymentGateView'])el(id)?.classList.add('hidden');},complete:async()=>{const gate=await enforceAccessGate();if(gate.allowed){showLauncher(gate.access);recordLauncherNavigation();}}});
+        if(!ready)return {allowed:false,recoveryPending:true};
+      }
+
       const payload=await fetchAccessStatus(),access=payload?.access||{};state.access=access;
       if(access.allowed===true){clearPaymentAccessRefreshTimer();return {allowed:true,access};}
       showPaymentGate(access);return {allowed:false,access};
@@ -1544,19 +1539,10 @@
     catch(error){if(box){box.textContent=safeErrorText("access.refresh",error,"Status akses belum dapat diperiksa.");box.classList.remove("hidden");}return false;}finally{if(!silent)setButtonBusy(button,false);}
   }
 
-  async function completeArborRegistrationToLogin({email="",notice=null}={}){
-    const targetEmail=String(email||state.user?.email||state.session?.user?.email||"").trim().toLowerCase();
-    const token=state.session?.access_token||"";
-    if(token&&state.api?.signOut){try{await state.api.signOut(token);}catch(error){reportError("auth.registration.signout",error);}}
-    clearSession();
-    clearPendingAuthVerificationRetry({resetIndex:true});
-    registrationResumeEmail="";
-    if(el("loginEmail")&&targetEmail)el("loginEmail").value=targetEmail;
-    showLogin();
-    writeArborNavigation("login",{mode:"replace"});
-    const loginNotice=el("loginNotice");
-    if(loginNotice){loginNotice.textContent="Akun Arbor Vitae berhasil dibuat. Silakan masuk; status aktivasi akan diperiksa sebelum Learning atau Finance dapat dibuka.";loginNotice.classList.remove("hidden");}
-    return {completed:true,destination:"LOGIN",email:targetEmail,notice};
+  async function completeArborRegistrationToLogin(){
+    clearPendingAuthVerificationRetry({resetIndex:true});registrationResumeEmail="";
+    const gate=await enforceAccessGate();if(gate.allowed){showLauncher(gate.access);recordLauncherNavigation();}
+    return {completed:true,destination:gate.recoveryPending?"RECOVERY_KEY":"PAYMENT"};
   }
 
   const privateAssetRequests=new Map();
@@ -2891,6 +2877,7 @@
     });
     el("openRegistrationButton")?.addEventListener("click",()=>{const email=String(el("loginEmail")?.value||"").trim();if(el("registrationEmail")&&email)el("registrationEmail").value=email;el("registrationError")?.classList.add("hidden");el("registrationNotice")?.classList.add("hidden");showRegistration();requestAnimationFrame(()=>el("registrationEmail")?.focus());});
     el("registrationBackToLoginButton")?.addEventListener("click",()=>{const email=String(el("registrationEmail")?.value||"").trim();if(el("loginEmail")&&email)el("loginEmail").value=email;["registrationPassword","registrationPasswordConfirm"].forEach(id=>{if(el(id))el(id).value="";});showLogin();});
+    all("[data-recovery-key-manage]").forEach(button=>button.addEventListener("click",manageAccountRecoveryKey));
     el("registrationForm")?.addEventListener("submit",async event=>{
       event.preventDefault();
       if(registrationAttemptPromise)return;

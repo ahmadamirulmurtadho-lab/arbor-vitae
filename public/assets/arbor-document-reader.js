@@ -2056,7 +2056,14 @@ async function openLessonPdf(material,read,options={}){
   const serial=renderSerial;
   libraryOpeningController=new AbortController();const signal=libraryOpeningController.signal;
   open({id:material.id,title:material.title,author_text:"Materi pelajaran Arbor Vitae"});
-  lessonReader={material,read,options};libraryCurrentBookId=options.offlineId||material.id;libraryContentBytes=Number(material.total_bytes)||0;
+  lessonReader={material,read,options};
+  el('learningDocumentReader').classList.add('lesson-reading-view');
+  if(options.fileActions){
+    const header=el('learningDocumentReader').querySelector('.learning-document-reader-header-actions'),menu=document.createElement('details');menu.className='lesson-file-menu';menu.dataset.lessonFileMenu='true';
+    const summary=document.createElement('summary');summary.textContent='⋮';summary.setAttribute('aria-label','Pilihan file');menu.append(summary);const list=document.createElement('div');menu.append(list);
+    for(const [label,action] of [['Simpan offline',options.fileActions.save],['Edit',options.fileActions.edit]]){if(!action)continue;const button=document.createElement('button');button.type='button';button.className='button';button.textContent=label;button.onclick=()=>{menu.open=false;Promise.resolve(action()).catch(error=>status(error.message,'error'));};list.append(button);}header?.prepend(menu);
+  }
+  libraryCurrentBookId=options.offlineId||material.id;libraryContentBytes=Number(material.total_bytes)||0;
   setLoadingState("loading");el("learningDocumentPlaceholder").hidden=true;
   void refreshOfflineUi(libraryCurrentBookId);
   status("Mengambil PDF pelajaran…","working");publishLibraryReaderActivity(true,{lesson:true});
@@ -2839,6 +2846,8 @@ function open(book=null){
   }
   libraryShell=nextLibraryShell;
   reader.classList.toggle('library-reading-view',libraryShell);
+  reader.classList.remove('lesson-reading-view');
+  reader.querySelectorAll('[data-lesson-file-menu]').forEach(menu=>menu.remove());
   el('learningDocumentReaderTitle').textContent=libraryShell?(book.title||'Buku tanpa judul'):'PDF Reader';
   el('learningDocumentReaderSubtitle').textContent=libraryShell?[book.author_text,book.edition].filter(Boolean).join(' · '):'Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.';
   el('learningDocumentLibraryBack')?.classList.toggle('hidden',!libraryShell);

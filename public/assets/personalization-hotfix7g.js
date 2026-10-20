@@ -116,7 +116,7 @@
     custom_stamp_path: null,
     selected_builtin_stamp: null,
     show_powered_by: true,
-    theme_key: "neon"
+    theme_key: "senja"
   });
 
   const IDENTITY_SESSION_CACHE_VERSION = "v1";
@@ -130,7 +130,7 @@
       app_name: String(value.app_name ?? "").slice(0, 80),
       app_short_name: String(value.app_short_name ?? "").slice(0, 12),
       app_subtitle: String(value.app_subtitle ?? "").slice(0, 120),
-      theme_key: ["neon","senja","feminina"].includes(String(value.theme_key || "")) ? String(value.theme_key) : "neon"
+      theme_key: ["senja","feminina"].includes(String(value.theme_key || "")) ? String(value.theme_key) : "senja"
     };
   }
   function readIdentitySessionCache(userId = sessionUserId()) {
@@ -200,11 +200,11 @@
   function themeStorageKey() { return `${SESSION_KEY}:theme:${sessionUserId() || "guest"}`; }
   function savedThemeKey() {
     const remote=state.userBranding?.theme_key;
-    if (["neon","senja","feminina"].includes(remote)) return remote;
-    try { return localStorage.getItem(themeStorageKey()) || "neon"; } catch { return "neon"; }
+    if (["senja","feminina"].includes(remote)) return remote;
+    try { return localStorage.getItem(themeStorageKey()) || "senja"; } catch { return "senja"; }
   }
   function persistThemeKey(key) {
-    try { localStorage.setItem(themeStorageKey(), ["neon","senja","feminina"].includes(key) ? key : "neon"); } catch {}
+    try { localStorage.setItem(themeStorageKey(), ["senja","feminina"].includes(key) ? key : "senja"); } catch {}
   }
   function topbarHeaderStorageKey() { return `${SESSION_KEY}:topbar-header:${sessionUserId() || "guest"}`; }
   function savedTopbarHeaderVisible() {
@@ -248,8 +248,8 @@
   function animeBackgroundActive() { const s = animeVisualState(); return s.anime !== "off" && Boolean(s.animeBackgroundActive); }
   function activateConventionalVisual(overrides = {}, reason = "personalization-conventional") {
     const patch = {};
-    if (["neon","senja","feminina"].includes(overrides.theme)) patch.theme = overrides.theme;
-    if (["theme","museum","custom"].includes(overrides.background)) patch.background = overrides.background;
+    if (["senja","feminina"].includes(overrides.theme)) patch.theme = overrides.theme;
+    if (["theme","custom"].includes(overrides.background)) patch.background = overrides.background;
     window.ACMSLoginAppearance?.overrideWithConventional?.(patch, reason);
     return {
       theme: patch.theme || (el("personalThemeKey")?.value || savedThemeKey()),
@@ -259,22 +259,22 @@
   function savedBackgroundMode() {
     try {
       const saved = localStorage.getItem(backgroundModeStorageKey());
-      if (["theme", "museum", "custom"].includes(saved)) return saved;
+      if (["theme", "custom"].includes(saved)) return saved;
     } catch {}
-    return state.userBranding?.use_custom_background && state.userBranding?.background_path ? "custom" : "museum";
+    return state.userBranding?.use_custom_background && state.userBranding?.background_path ? "custom" : "theme";
   }
   function persistBackgroundMode(mode) {
-    const safe = ["theme", "museum", "custom"].includes(mode) ? mode : "museum";
+    const safe = ["theme", "custom"].includes(mode) ? mode : "theme";
     try { localStorage.setItem(backgroundModeStorageKey(), safe); } catch {}
     return safe;
   }
   function activeBackgroundMode() {
     const saved = savedBackgroundMode();
-    if (saved === "custom" && !(state.userBranding?.use_custom_background && state.userBranding?.background_path)) return "museum";
+    if (saved === "custom" && !(state.userBranding?.use_custom_background && state.userBranding?.background_path)) return "theme";
     return saved;
   }
   function applyThemeKey(key) {
-    const requested = ["neon","senja","feminina"].includes(key) ? key : "neon";
+    const requested = ["senja","feminina"].includes(key) ? key : "senja";
     const visual = animeVisualState();
     const animeOwnsTheme = visual.anime !== "off" && Boolean(visual.animeThemeActive);
     const effective = animeOwnsTheme
@@ -364,13 +364,13 @@
     return state.userBranding.logo_path ? (cachedAssetUrl("acms-branding", state.userBranding.logo_path) || "./assets/logos/acms-founder-finance-tree-20260917-640.webp") : "./assets/logos/acms-founder-finance-tree-20260917-640.webp";
   }
 
-  const MUSEUM_BACKGROUND_URL = new URL("./assets/acms-background.jpg", document.baseURI).href;
+  const THEME_BACKGROUND_URL = "";
 
   function backgroundUrl() {
     if (activeBackgroundMode() === "custom" && state.userBranding.use_custom_background && state.userBranding.background_path) {
-      return cachedAssetUrl("acms-branding", state.userBranding.background_path) || MUSEUM_BACKGROUND_URL;
+      return cachedAssetUrl("acms-branding", state.userBranding.background_path) || THEME_BACKGROUND_URL;
     }
-    return MUSEUM_BACKGROUND_URL;
+    return THEME_BACKGROUND_URL;
   }
 
   function applyThemeOnlyBackground() {
@@ -384,8 +384,8 @@
   function applyBackgroundImage(candidateUrl) {
     document.documentElement.classList.remove("acms-theme-background-only");
     document.body?.classList.remove("acms-theme-background-only");
-    const requested = candidateUrl || MUSEUM_BACKGROUND_URL;
-    const isMuseum = requested === MUSEUM_BACKGROUND_URL;
+    if(!candidateUrl){applyThemeOnlyBackground();return;}
+    const requested = candidateUrl;
     const commit = (url, source) => {
       const escaped = encodeURI(String(url));
       const cssValue = `url("${escaped}")`;
@@ -393,16 +393,12 @@
       document.body?.style.setProperty("--acms-custom-background", cssValue);
       document.documentElement.dataset.acmsBackgroundSource = source;
     };
-    if (isMuseum) {
-      commit(MUSEUM_BACKGROUND_URL, "museum");
-      return;
-    }
     commit(requested, "custom");
     const probe = new Image();
     probe.onload = () => commit(requested, "custom");
     probe.onerror = () => {
-      console.warn("Latar khusus gagal dimuat. Menggunakan latar museum.");
-      commit(MUSEUM_BACKGROUND_URL, "museum-fallback");
+      console.warn("Latar khusus gagal dimuat. Menggunakan warna tema.");
+      applyThemeOnlyBackground();
     };
     probe.src = requested;
   }
@@ -501,7 +497,7 @@
     try {
       const rows = await restAuth("acms_user_branding", { query: { select: "*", user_id: `eq.${userId}`, limit: 1 } });
       state.userBranding = { ...DEFAULTS, ...(Array.isArray(rows) && rows[0] ? rows[0] : {}) };
-      persistThemeKey(state.userBranding.theme_key || "neon");
+      persistThemeKey(state.userBranding.theme_key || "senja");
       writeIdentitySessionCache(state.userBranding, userId);
       return true;
     } catch (error) {
@@ -534,7 +530,7 @@
       logo_path: null,
       background_path: null,
       use_custom_background: false,
-      theme_key: "neon"
+      theme_key: "senja"
     }];
     try {
       const rows = await restAuth("acms_user_branding", {
@@ -562,7 +558,7 @@
     node.alt = alt;
     node.onerror = () => {
       if (node.getAttribute("src") !== "./assets/logos/acms-founder-finance-tree-20260917-640.webp" && id.toLowerCase().includes("logo")) node.src = "./assets/logos/acms-founder-finance-tree-20260917-640.webp";
-      if (id === "personalBackgroundPreview" || id === "assetPreviewImage") node.src = "./assets/acms-background.jpg";
+      if (id === "personalBackgroundPreview" || id === "assetPreviewImage") node.src = "./assets/logos/arbor-vitae-founder-20260917-640.webp";
       node.onerror = null;
     };
   }
@@ -579,13 +575,13 @@
       const shortName = activeData.app_short_name || GENERIC_BRANDING.app_short_name;
       const subtitle = activeData.app_subtitle || GENERIC_BRANDING.app_subtitle;
       const appLogo = signedIn ? logoUrl() : "./assets/logos/acms-founder-finance-tree-20260917-640.webp";
-      const backgroundMode = signedIn ? activeBackgroundMode() : "museum";
-      const background = signedIn ? backgroundUrl() : MUSEUM_BACKGROUND_URL;
+      const backgroundMode = signedIn ? activeBackgroundMode() : "theme";
+      const background = signedIn ? backgroundUrl() : THEME_BACKGROUND_URL;
 
       document.title = signedIn ? `${appName} — Treasury Dashboard` : "Arbor Vitae — ACMS & Personal Learning";
       // HOTFIX7-B: built-in Anime visual layers and conventional appearance are independent.
       const visualState = animeVisualState();
-      const conventionalTheme = ["neon","senja","feminina"].includes(visualState.conventionalTheme)
+      const conventionalTheme = ["senja","feminina"].includes(visualState.conventionalTheme)
         ? visualState.conventionalTheme
         : (activeData.theme_key || savedThemeKey());
       // RC14: resolver always applies a concrete foundation. While Anime owns
@@ -682,11 +678,10 @@
     el("deleteCustomBackgroundButton")?.classList.toggle("hidden", !pub.background_path);
     const backgroundMode = activeBackgroundMode();
     const backgroundStatus = el("backgroundModeStatus");
-    if (backgroundStatus) backgroundStatus.textContent = `Mode aktif: ${backgroundMode === "theme" ? "Tanpa latar belakang — warna tema" : backgroundMode === "custom" ? "Gambar latar pribadi" : "Latar museum"}`;
+    if (backgroundStatus) backgroundStatus.textContent = `Mode aktif: ${backgroundMode === "theme" ? "Tanpa latar belakang — warna tema" : backgroundMode === "custom" ? "Gambar latar pribadi" : "Warna tema"}`;
     el("useThemeBackgroundButton")?.classList.toggle("active", backgroundMode === "theme");
     el("useCustomBackgroundButton")?.classList.toggle("hidden", !pub.background_path);
     el("useCustomBackgroundButton")?.classList.toggle("active", backgroundMode === "custom");
-    el("useMuseumBackgroundButton")?.classList.toggle("active", backgroundMode === "museum");
     updatePrintSettingsSummary();
   }
 
@@ -782,7 +777,7 @@
       logo_path: merged.logo_path || null,
       background_path: merged.background_path || null,
       use_custom_background: Boolean(merged.use_custom_background),
-      theme_key: ["neon","senja","feminina"].includes(merged.theme_key) ? merged.theme_key : "neon"
+      theme_key: ["senja","feminina"].includes(merged.theme_key) ? merged.theme_key : "senja"
     }];
 
     const rows = await restAuth("acms_user_branding", {
@@ -820,7 +815,7 @@
       logo_path: state.userBranding.logo_path || null,
       background_path: state.userBranding.background_path || null,
       use_custom_background: Boolean(state.userBranding.use_custom_background),
-      theme_key: el("personalThemeKey")?.value || "neon"
+      theme_key: el("personalThemeKey")?.value || "senja"
     };
     const privatePatch = privateSettingsPayload({
       report_title: el("personalReportTitle").value.trim(),
@@ -835,7 +830,7 @@
       state.userBranding = { ...DEFAULTS, ...(brandingRows?.[0] || brandingPatch) };
       state.privateSettings = { ...DEFAULTS, ...(privateRows?.[0] || privatePatch) };
       writeIdentitySessionCache(state.userBranding, userId);
-      persistThemeKey(state.userBranding.theme_key || el("personalThemeKey")?.value || "neon");
+      persistThemeKey(state.userBranding.theme_key || el("personalThemeKey")?.value || "senja");
       const showTopbarHeader = el("showTopbarHeader")?.checked !== false;
       const showWorkspaceHeader = el("showWorkspaceHeader")?.checked !== false;
       persistTopbarHeaderVisible(showTopbarHeader);
@@ -908,7 +903,7 @@
       logo_path: merged.logo_path || null,
       background_path: merged.background_path || null,
       use_custom_background: Boolean(merged.use_custom_background),
-      theme_key: ["neon", "senja", "feminina"].includes(merged.theme_key) ? merged.theme_key : DEFAULTS.theme_key
+      theme_key: ["senja", "feminina"].includes(merged.theme_key) ? merged.theme_key : DEFAULTS.theme_key
     }];
     const rows = await restAuth("acms_user_branding", { method: "POST", query: { on_conflict: "user_id" }, body: payload, headers: { Prefer: "resolution=merge-duplicates,return=representation" } });
     state.userBranding = { ...DEFAULTS, ...(rows?.[0] || payload[0]) };
@@ -1441,22 +1436,14 @@
     toast("Gambar latar pribadi berhasil diterapkan kembali.");
   }
 
-  async function useMuseumBackground() {
-    persistBackgroundMode("museum");
-    await updateUserBranding({ use_custom_background: false });
-    activateConventionalVisual({ background: "museum" }, "background-museum-selected");
-    applyBranding();
-    toast("Latar museum ACMS berhasil diterapkan. Gambar khusus tetap tersimpan sampai dihapus.");
-  }
-
   async function deleteCustomBackground() {
     const oldPath = state.userBranding.background_path;
-    persistBackgroundMode("museum");
+    persistBackgroundMode("theme");
     await updateUserBranding({ background_path: null, use_custom_background: false });
-    activateConventionalVisual({ background: "museum" }, "background-custom-deleted");
+    activateConventionalVisual({ background: "theme" }, "background-custom-deleted");
     applyBranding();
     if (oldPath) { forgetAssetUrl("acms-branding", oldPath); await deleteBrandingAssets([oldPath]); }
-    toast("Latar khusus dihapus. Latar museum berhasil diterapkan kembali.");
+    toast("Latar khusus dihapus. Warna tema berhasil diterapkan kembali.");
   }
 
   async function deleteCustomStamp() {
@@ -1558,7 +1545,6 @@
     el("previewBackgroundButton")?.addEventListener("click", openAssetPreview);
     el("useThemeBackgroundButton")?.addEventListener("click", () => useThemeBackground().catch((error) => toast(safeErrorText("personalization.operation", error), "error")));
     el("useCustomBackgroundButton")?.addEventListener("click", () => useCustomBackground().catch((error) => toast(safeErrorText("personalization.operation", error), "error")));
-    el("useMuseumBackgroundButton")?.addEventListener("click", () => useMuseumBackground().catch((error) => toast(safeErrorText("personalization.operation", error), "error")));
     el("deleteCustomBackgroundButton")?.addEventListener("click", () => deleteCustomBackground().catch((error) => toast(safeErrorText("personalization.operation", error), "error")));
     el("deleteCustomStampButton")?.addEventListener("click", () => deleteCustomStamp().catch((error) => toast(safeErrorText("personalization.operation", error), "error")));
     el("personalThemeKey")?.addEventListener("change", (event) => {

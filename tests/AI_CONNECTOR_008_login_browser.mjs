@@ -18,6 +18,9 @@ test('Native Back logs out; connector login returns directly with the verified s
       const url = new URL(req.url, f.env.AV_CONNECTOR_ORIGIN);
       res.setHeader('Cache-Control', 'no-store');
       if (url.pathname === '/config.js') { res.setHeader('Content-Type', 'text/javascript'); res.end('window.ACMS_CONFIG=Object.freeze(' + JSON.stringify(config) + ');'); return; }
+      if(url.pathname==='/api/auth/recovery-key'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ok:true,required:false,issued:false,acknowledged:false,state:'MISSING'}));return;}
+      if(url.pathname==='/api/learning/catalog'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({ok:true,catalog:{version:'arbor-vitae.learning-catalog.v1',blocks:[{id:'foundation-medicine-1',name:'Foundation Medicine I',subjects:[{id:'bismillah',name:'Bismillah'}]}]}}));return;}
+      if(url.pathname.startsWith('/api/learning/lessons/')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(url.pathname.endsWith('/consent')?{accepted:true,document:{content_hash:'fixture',text:'Fixture consent'}}:{ok:true,materials:[],can_manage:false}));return;}
       if (url.pathname.startsWith('/api/')) {
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({ ok: true, access: { allowed: true, status: 'ACTIVE', services: { acms: { allowed: true }, learning: { allowed: true } } } })); return;
@@ -69,6 +72,19 @@ test('Native Back logs out; connector login returns directly with the verified s
     await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
     await login(); await page.locator('#launcherView').waitFor({ state: 'visible' });
     assert.equal(await page.evaluate(() => !!sessionStorage.getItem('acms_supabase_session_v2')), true);
+    assert.equal(await page.locator('#personalThemeKey option[value=neon]').count(),0);
+    assert.equal(await page.locator('#useMuseumBackgroundButton').count(),0);
+    const portalBackground=await page.locator('#launcherView').evaluate(el=>getComputedStyle(el).backgroundImage);
+    await page.evaluate(()=>{document.body.dataset.acmsTheme='feminina';});
+    assert.equal(await page.locator('#launcherView').evaluate(el=>getComputedStyle(el).backgroundImage),portalBackground);
+    assert.equal(await page.locator('.portal-scene').evaluate(el=>Math.round(el.getBoundingClientRect().width)),page.viewportSize().width);
+    await page.locator('#openLearningWorkspaceButton').click();await page.locator('#learningWorkspaceView').waitFor({state:'visible'});
+    assert.equal(await page.locator('.learning-rg-hero').isVisible(),true);
+    await page.getByRole('button',{name:'Bismillah',exact:true}).click();await page.locator('#learningLessonTitle').filter({hasText:'Bismillah'}).waitFor();assert.equal(await page.locator('.learning-rg-hero').isVisible(),false);
+    await page.locator('#learningBottomHome').click();await page.locator('.learning-rg-hero').waitFor({state:'visible'});
+    await page.locator('#learningMenuArea17').click();assert.equal(await page.locator('.learning-rg-hero').isVisible(),false);
+    await page.locator('#learningBottomHome').click();await page.locator('.learning-rg-hero').waitFor({state:'visible'});
+    await page.goBack();await page.locator('#launcherView').waitFor({state:'visible'});
     await page.goBack();
     await page.locator('#loginView').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !sessionStorage.getItem('acms_supabase_session_v2'));

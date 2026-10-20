@@ -1,3 +1,4 @@
+import { recoveryEligible,readRecoveryKey,recoveryStatus,issueRecoveryKey,acknowledgeRecoveryKey,claimRecoveryKey,completeRecoveryKey,releaseRejectedRecoveryKey } from "./recovery-key.js";
 import { normalizeReferralCode, prepareRegistrationReferral, captureRegistrationReferral } from "./referral.js";
 import { neon } from "@neondatabase/serverless";
 
@@ -87,8 +88,8 @@ function isJsonRequest(request) {
 async function readJsonBody(request) {
   const rawLength = Number(request.headers.get("Content-Length") || 0);
   if (Number.isFinite(rawLength) && rawLength > MAX_BODY_BYTES) throw Object.assign(new Error("Request too large"), { status: 413 });
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) throw Object.assign(new Error("Request too large"), { status: 413 });
+  const reader=request.body?.getReader();let length=0,raw="";const decoder=new TextDecoder();
+  if(reader)try{for(;;){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>MAX_BODY_BYTES){await reader.cancel();throw Object.assign(new Error("Request too large"),{status:413});}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();}finally{reader.releaseLock();}
   try { return raw ? JSON.parse(raw) : {}; }
   catch (_) { throw Object.assign(new Error("Invalid JSON"), { status: 400 }); }
 }
@@ -342,7 +343,7 @@ async function revokeAllSessionsAfterRecovery(config, email, password) {
   }
 }
 
-async function handleRecovery(request, env) {
+async function handleRecovery(request, env, policy) {
   const ip = clientIp(request);
   const globalLimit = consumeRateLimit(`recovery:ip:${ip}`, IP_LIMIT);
   if (!globalLimit.allowed) return genericRecoveryFailure(429, "RATE_LIMITED");
@@ -371,20 +372,33 @@ async function handleRecovery(request, env) {
   let neonConfig;
   try {
     supabaseConfig = getSupabaseConfig(env);
-    neonConfig = getNeonRecoveryConfig(env);
+
   } catch (_) {
     return genericRecoveryFailure(503, "RECOVERY_SERVICE_UNAVAILABLE");
   }
 
   const verificationStartedAt = Date.now();
   try {
+    await durableRecoveryRate(env,`proof-ip:${ip}`,30);
+    await durableRecoveryRate(env,`proof:${emailHash}`,5);
     const userId = await lookupUserIdByEmail(supabaseConfig, email);
     if (!userId) return genericRecoveryFailureAfter(verificationStartedAt, 400, "RECOVERY_NOT_VERIFIED");
-    const vault = await fetchVaultRecoveryRecord(neonConfig, userId);
-    if (!vault) return genericRecoveryFailureAfter(verificationStartedAt, 400, "RECOVERY_NOT_VERIFIED");
-    if (!(await verifyRecoveryKeyProof(recoveryKey, vault, userId))) return genericRecoveryFailureAfter(verificationStartedAt, 400, "RECOVERY_NOT_VERIFIED");
-
-    await updatePasswordAsAdmin(supabaseConfig, userId, newPassword);
+    const user = await supabaseAdminJson(supabaseConfig, `/auth/v1/admin/users/${userId}`);
+    if(!await recoveryAccountAllowed(env,user,policy))return genericRecoveryFailureAfter(verificationStartedAt,400,"RECOVERY_NOT_VERIFIED");
+    const current = await readRecoveryKey(env,userId);
+    let claim=null;
+    if(current.record){claim=await claimRecoveryKey(env,userId,recoveryKey);}
+    else {
+      if(recoveryEligible(user))return genericRecoveryFailureAfter(verificationStartedAt,400,"RECOVERY_NOT_VERIFIED");
+      neonConfig=getNeonRecoveryConfig(env);
+      const vault=await fetchVaultRecoveryRecord(neonConfig,userId);
+      if(!vault||!(await verifyRecoveryKeyProof(recoveryKey,vault,userId)))return genericRecoveryFailureAfter(verificationStartedAt,400,"RECOVERY_NOT_VERIFIED");
+    }
+    try{await updatePasswordAsAdmin(supabaseConfig, userId, newPassword);}catch(error){
+      if(claim&&[400,401,403,422,429].includes(error.status))await releaseRejectedRecoveryKey(env,userId,claim);
+      throw error;
+    }
+    if(claim)await completeRecoveryKey(env,userId,claim);
     const sessionsRevoked = await revokeAllSessionsAfterRecovery(supabaseConfig, email, newPassword);
     resetRateLimit(rateKey);
     return jsonResponse(200, {
@@ -395,6 +409,7 @@ async function handleRecovery(request, env) {
     });
   } catch (error) {
     const status = Number(error?.status || 0);
+    if(error?.code==="RECOVERY_NOT_VERIFIED"||error?.code==="RECOVERY_REVISION_CHANGED")return genericRecoveryFailureAfter(verificationStartedAt,400,"RECOVERY_NOT_VERIFIED");
     if (status === 422) return genericRecoveryFailure(422, "PASSWORD_REJECTED");
     return genericRecoveryFailure(status === 429 ? 429 : 503, status === 429 ? "RATE_LIMITED" : "RECOVERY_SERVICE_UNAVAILABLE");
   }
@@ -473,7 +488,7 @@ async function getUserWithAccessToken(config, accessToken) {
 }
 
 async function createConfirmedSelfRegisteredUser(config, email, password, { referralCode = "" } = {}) {
-  const appMetadata = referralCode ? { registration_referral_code: String(referralCode).slice(0, 32) } : undefined;
+  const appMetadata = { recovery_key_onboarding: "055", ...(referralCode ? { registration_referral_code: String(referralCode).slice(0, 32) } : {}) };
   return supabaseAdminJson(config, "/auth/v1/admin/users", {
     method: "POST",
     body: {
@@ -703,7 +718,7 @@ async function handleSelfRegistrationRequest(request, env) {
   return handleSelfRegistration(request, env);
 }
 
-async function handleRecoveryRequest(request, env) {
+async function handleRecoveryRequest(request, env, policy) {
   const url = new URL(request.url);
   if (url.pathname !== RECOVERY_PATH) return null;
   if (request.method === "OPTIONS") {
@@ -718,7 +733,57 @@ async function handleRecoveryRequest(request, env) {
     });
   }
   if (request.method !== "POST") return genericRecoveryFailure(405, "METHOD_NOT_ALLOWED");
-  return handleRecovery(request, env);
+  return handleRecovery(request, env, policy);
+}
+
+
+async function durableRecoveryRate(env,identity,limit=12){
+  if(!env.ACMS_USER_ASSETS)throw Object.assign(Error('RECOVERY_STORE_UNAVAILABLE'),{status:503});
+  const path='__auth/recovery-rate/'+await sha256Hex(identity)+'.json',object=await env.ACMS_USER_ASSETS.get(path),previous=object?await object.json():null;
+  const now=Date.now(),record=previous&&previous.until>now?{...previous,count:previous.count+1}:{count:1,until:now+15*60*1000};
+  if(record.count>limit)throw Object.assign(Error('RATE_LIMITED'),{status:429});
+  const saved=await env.ACMS_USER_ASSETS.put(path,JSON.stringify(record),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
+  if(!saved)throw Object.assign(Error('RATE_LIMITED'),{status:429});
+}
+async function recoveryAccountAllowed(env,user,policy){
+  if(!user?.id||user.deleted_at||(user.banned_until&&Date.parse(user.banned_until)>Date.now())||user.app_metadata?.account_disabled===true)return false;
+  if(typeof policy==='function')return await policy(user);
+  // Standalone bridge deployments fail closed on the same native suspension record.
+  if(!env.ACMS_USER_ASSETS)return false;
+  const object=await env.ACMS_USER_ASSETS.get(`__access/subscription/${user.id}.json`);
+  return !object||String((await object.json()).status).toUpperCase()!=='SUSPENDED';
+}
+export async function recoveryPaymentReady(env,user){
+  if(!recoveryEligible(user))return true;
+  const {record}=await readRecoveryKey(env,user.id);return record?.state==='ISSUED'&&Boolean(record.acknowledged_at);
+}
+export async function handleRecoveryKeyRequest(request,env,policy){
+  if(new URL(request.url).pathname!=='/api/auth/recovery-key')return null;
+  if(!sameOriginRequest(request))return jsonResponse(403,{ok:false,code:'REQUEST_REJECTED'});
+  if(!['GET','POST'].includes(request.method))return jsonResponse(405,{ok:false,code:'METHOD_NOT_ALLOWED'});
+  try{
+    const token=(request.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];if(!token)return jsonResponse(401,{ok:false,code:'AUTH_REQUIRED'});
+    const config=getSupabaseConfig(env),user=await getUserWithAccessToken(config,token);
+    if(!await recoveryAccountAllowed(env,user,policy))return jsonResponse(403,{ok:false,code:'ACCOUNT_RESTRICTED'});
+    if(request.method==='GET'){const {record}=await readRecoveryKey(env,user.id);return jsonResponse(200,{ok:true,...recoveryStatus(user,record)});}
+    if(!isJsonRequest(request))return jsonResponse(415,{ok:false,code:'INVALID_REQUEST'});
+    const body=await readJsonBody(request);await durableRecoveryRate(env,'issue:'+user.id,20);
+    let result;
+    if(body.action==='acknowledge'){
+      if(body.saved!==true)return jsonResponse(400,{ok:false,code:'RECOVERY_CONFIRM_REQUIRED'});
+      result=await acknowledgeRecoveryKey(env,user,body.revision);
+    }else if(body.action==='issue')result=await issueRecoveryKey(env,user);
+    else if(body.action==='regenerate'){
+      if(typeof body.current_password!=='string'||body.current_password.length>128)return jsonResponse(400,{ok:false,code:'RECOVERY_REAUTH_REQUIRED'});
+      const session=await signInWithPassword(config,user.email,body.current_password);
+      const verified=await getUserWithAccessToken(config,session.access_token);
+      if(verified?.id!==user.id)return jsonResponse(403,{ok:false,code:'RECOVERY_REAUTH_REQUIRED'});
+      // Reauthentication's temporary refresh session is never returned to the client.
+      try{await fetch(`${config.supabaseUrl}/auth/v1/logout?scope=local`,{method:'POST',signal:AbortSignal.timeout(6000),headers:{apikey:config.publishableKey||config.adminKey,Authorization:`Bearer ${session.access_token}`}});}catch{}
+      result=await issueRecoveryKey(env,user,{regenerate:true,expectedRevision:body.revision,reauthenticated:true});
+    }else return jsonResponse(400,{ok:false,code:'INVALID_ACTION'});
+    return jsonResponse(200,{ok:true,...result});
+  }catch(error){const status=[400,401,403,409,429].includes(error.status)?error.status:503;return jsonResponse(status,{ok:false,code:status===503?'RECOVERY_SERVICE_UNAVAILABLE':error.code||'RECOVERY_REAUTH_REQUIRED'});}
 }
 
 export {

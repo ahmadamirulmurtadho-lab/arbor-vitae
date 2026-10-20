@@ -1,0 +1,102 @@
+{
+  "source_zip": "Arbor_Vitae_Codex_Marathon_2026-10-20.zip",
+  "source_zip_sha256": "3fbff125b7e5e57ed67314b98bdb3b8b7bdf2f403866d61439187d20e7844e5c",
+  "archive_checksums": "all entries in FILE_SHA256SUMS.txt verified",
+  "reference_art_served": false,
+  "assets": [
+    {
+      "path": "public/assets/portal-055/desktop_portal_optimized.webp",
+      "bytes": 333742,
+      "sha256": "77ecc579a9203b2abd5ff09d42d403bb32ad97711446a2bd445e21d04f08b11e",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "mode": "RGB"
+    },
+    {
+      "path": "public/assets/portal-055/feminine-turns.png",
+      "bytes": 2057486,
+      "sha256": "8b39512a02d4560757ac0ee367eef6d80f35b74aa968e0c7c6801dce7e6dbb49",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "angles": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "source": "imagegen restoration from supplied character references; not a byte-identical cutout"
+    },
+    {
+      "path": "public/assets/portal-055/icon_music_optimized.webp",
+      "bytes": 102122,
+      "sha256": "b1bf9f3882e5fc26e83ca93a0717a362b12eeec9fb7e308440fd5f0271e477e3",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "public/assets/portal-055/icon_student_tools_optimized.webp",
+      "bytes": 152486,
+      "sha256": "79b5b63c5ac3c581d81a90f72060f1d5a0fbfc858981302bd6db84b1365b9b9e",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "path": "public/assets/portal-055/masculine-turns.png",
+      "bytes": 1929386,
+      "sha256": "b17989dffced3e0c59f40c984ccfbb29adc0232aa46ade4f231a9b4fb9d61dbf",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "angles": [
+        0,
+        45,
+        90,
+        135,
+        180,
+        225,
+        270,
+        315
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "source": "imagegen restoration from supplied character references; not a byte-identical cutout"
+    },
+    {
+      "path": "public/assets/portal-055/mobile_portal_optimized.webp",
+      "bytes": 294738,
+      "sha256": "9d1d3c51b0933e53d59f514522d23e4097eea1d65102ef949936b8f2f5239c68",
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "mode": "RGB"
+    }
+  ]
+}

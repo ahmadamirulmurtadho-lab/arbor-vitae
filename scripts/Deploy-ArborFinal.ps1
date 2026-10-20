@@ -2,10 +2,11 @@
 param(
     [switch]$VerifyOnly,
     [switch]$VerifyAssets,
-    [string]$ExpectedProductionVersion = '18d55527-032b-455d-a0b1-0a5a77b6cf4a',
-    [string]$ExpectedProductionSourceCommit = 'f87ed3e558df1431b75e838a63bf533e5da41efe'
+    [string]$ExpectedProductionVersion = '16132002-6960-4001-a048-c9de2b6973c9',
+    [string]$ExpectedProductionSourceCommit = '006bb577a1aa39bf48af9ee39416b3debfc74ab7'
 )
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Use D:\Programs\PowerShell\7\pwsh.exe (PowerShell 7).' }
 if ($VerifyAssets) { $VerifyOnly = $true }
 $repo = Split-Path $PSScriptRoot -Parent
 $oldLocation = Get-Location
@@ -13,6 +14,8 @@ $previousTemp = $env:TEMP
 $previousTmp = $env:TMP
 $previousCache = $env:npm_config_cache
 $previousProxyMode = $env:NODE_USE_ENV_PROXY
+$priorBuildEnvironment = @{}
+foreach ($name in @('XDG_CONFIG_HOME','XDG_CACHE_HOME','WRANGLER_LOG_PATH','npm_config_devdir','PLAYWRIGHT_BROWSERS_PATH')) { $priorBuildEnvironment[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 function Run-Native([string]$Command, [string[]]$Arguments) {
     & $Command @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE" }
@@ -90,12 +93,12 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
     }
     $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
     try {
-        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
             $assetUrl = if ($asset -eq 'service-worker.js') { "$base/${asset}?arbor_version=$VersionId" } else { "$base/assets/${asset}?arbor_version=$VersionId" }
             $localAsset = if ($asset -eq 'service-worker.js') { "public/$asset" } else { "public/assets/$asset" }
             $assetResponse = Invoke-WebRequest $assetUrl -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp -PassThru
             $assetType = [string]$assetResponse.Headers['Content-Type']
-            $expectedType = if ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } elseif ($asset.EndsWith('.png')) { '^image/png(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
+            $expectedType = if ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } elseif ($asset.EndsWith('.png')) { '^image/png(?:;|$)' } elseif ($asset.EndsWith('.webp')) { '^image/webp(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
             if ($assetType -notmatch $expectedType) { throw "Production asset content type differs: $asset" }
             if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash $localAsset -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
             Write-Host "Verified asset SHA256: $asset"
@@ -103,6 +106,9 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
     } finally {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
+    $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
+    if ($runtime.build_id -cne 'ARBOR-PORTAL-RECOVERY-055-RC1') { throw 'Production build differs from the tested release.' }
+    Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
     Write-Host "Verified public routes and asset content: $base ; version: $VersionId ; deployment: $($Deployment.id)"
@@ -112,8 +118,11 @@ try {
     if ($IsWindows -and -not $repo.StartsWith('D:\', [System.StringComparison]::OrdinalIgnoreCase)) { throw 'Windows development and deployment workspace must be on D:.' }
     if ($IsWindows -and (Test-Path 'D:\')) {
         $scratch = 'D:\ArborVitae-Development-Cache'
-        New-Item -ItemType Directory -Force -Path "$scratch\temp", "$scratch\npm" | Out-Null
+        New-Item -ItemType Directory -Force -Path "$scratch\temp", "$scratch\npm", "$scratch\config", "$scratch\cache", "$scratch\wrangler-logs", "$scratch\node-gyp", "$scratch\playwright" | Out-Null
         $env:TEMP = "$scratch\temp"; $env:TMP = $env:TEMP; $env:npm_config_cache = "$scratch\npm"
+        $env:XDG_CONFIG_HOME = "$scratch\config"; $env:XDG_CACHE_HOME = "$scratch\cache"
+        $env:WRANGLER_LOG_PATH = "$scratch\wrangler-logs\deploy-$([guid]::NewGuid().ToString('N')).log"
+        $env:npm_config_devdir = "$scratch\node-gyp"; $env:PLAYWRIGHT_BROWSERS_PATH = "$scratch\playwright"
         $disk = Get-PSDrive D
     } else { $disk = Get-PSDrive -PSProvider FileSystem | Where-Object { $repo.StartsWith($_.Root) } | Sort-Object { $_.Root.Length } -Descending | Select-Object -First 1 }
     if ($disk -and $disk.Free -lt 1GB) { throw 'Less than 1 GiB available. Free development space before building.' }
@@ -126,6 +135,9 @@ try {
     $headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN" }
     $api = "https://api.cloudflare.com/client/v4/accounts/$env:CLOUDFLARE_ACCOUNT_ID/workers/scripts/mahasiswa"
     $before = Read-Cloudflare 'settings'
+    foreach ($flag in @($before.bindings | Where-Object name -eq 'AV_SHARED_CLOUD_ENABLED')) {
+        if ($flag.type -ne 'plain_text' -or $flag.text -cne 'false') { throw 'Partial Shared Cloud must remain disabled. Reconcile its production flag before deployment.' }
+    }
     $currentDeployment = Read-ActiveDeployment
     $beforeSchedules = Read-Cloudflare 'schedules'
     if ($currentDeployment.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Production changed since source reconciliation. Reconcile the new version before deploying.' }
@@ -158,7 +170,7 @@ try {
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs')
+    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment
     if ($latest.id -ne $currentDeployment.id -or $latest.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Another production deployment occurred during checks. Reconcile it before continuing.' }
@@ -175,8 +187,9 @@ try {
     Assert-Cron (Read-Cloudflare 'schedules') $beforeSchedules.schedules.cron
     Assert-PublicDeployment $active $activeVersion
     Write-Host "Verified deployment and assets: https://mahasiswa.arborvitae.workers.dev ; commit: $head ; version: $activeVersion ; deployment: $($active.id)"
-    Write-Host 'SharePoint/provider authorization and authenticated PDF rendering in the reader are not verified by this script.'
+    Write-Host 'Production registration/payment, authorized music, provider access and authenticated PDF rendering need separate acceptance; fixture tests and asset hashes do not prove them.'
 } finally {
     $env:TEMP = $previousTemp; $env:TMP = $previousTmp; $env:npm_config_cache = $previousCache; $env:NODE_USE_ENV_PROXY = $previousProxyMode
+    foreach ($name in $priorBuildEnvironment.Keys) { [Environment]::SetEnvironmentVariable($name,$priorBuildEnvironment[$name],'Process') }
     Set-Location $oldLocation
 }

@@ -10,7 +10,7 @@
     name: "A Gloomy Day — Kim Moongo",
     url: "./assets/audio/a-gloomy-day-default.mp3"
   });
-  const DEFAULT_PREFS = Object.freeze({ enabled: true, source: "global", selectionExplicit: false, volume: 0.34 });
+  const DEFAULT_PREFS = Object.freeze({ enabled: true, source: "global", selectionExplicit: false, volume: 0.34, autoNext:true, repeatMode:"all" });
 
   const audio = new Audio();
   audio.loop = true;
@@ -32,7 +32,8 @@
   const ANONYMOUS_DEFAULT_REFRESH_MS = 30_000;
   let currentResolvedSource = "";
   let gestureHandlersArmed = false;
-  let activationSerial = 0;
+  let activationSerial = 0, playbackSerial = 0, playbackError = "";
+  const playHistory=[];
 
   const el = (id) => document.getElementById(id);
   const featureAllowed=()=>window.ACMSAccountFeaturePolicy?.allows?.("music")!==false;
@@ -51,6 +52,8 @@
       const parsed = JSON.parse(localStorage.getItem(userSettingsKey(userId)) || "null");
       const rawSource=String(parsed?.source||""),source=rawSource==="local"?"local":rawSource.startsWith("shared:")?rawSource:rawSource==="builtin:default"?rawSource:"global";
       return {
+        autoNext: parsed?.autoNext !== false,
+        repeatMode:["all","one","shuffle"].includes(parsed?.repeatMode)?parsed.repeatMode:"all",
         enabled: parsed?.enabled !== false,
         source,
         selectionExplicit:source==="global"?false:parsed?.selectionExplicit!==false,
@@ -65,6 +68,7 @@
     if (!currentUserId) return;
     try {
       localStorage.setItem(userSettingsKey(currentUserId), JSON.stringify({
+        autoNext:prefs.autoNext!==false, repeatMode:prefs.repeatMode||"all",
         enabled: Boolean(prefs.enabled),
         source: String(prefs.source||"global"),
         selectionExplicit:Boolean(prefs.selectionExplicit),
@@ -252,12 +256,13 @@
     return anonymousLoadPromise;
   }
 
-  async function sharedTrackUrl(descriptor) {
+  async function sharedTrackUrl(descriptor,serial) {
     if (sharedObjectUrl && sharedObjectMusicId === descriptor.musicId) return sharedObjectUrl;
     revokeSharedObjectUrl();
     const response = await window.ACMS_APP_BRIDGE?.requestAIMaintainer?.(`/api/shared-music/file?music_id=${encodeURIComponent(descriptor.musicId)}`, { unlockToken: "" });
     if (!response?.ok) throw new Error("File musik bersama tidak tersedia.");
-    sharedObjectUrl = URL.createObjectURL(await response.blob());
+    const blob=await response.blob();if(serial!==playbackSerial)throw new DOMException("Selection changed","AbortError");
+    sharedObjectUrl = URL.createObjectURL(blob);
     sharedObjectMusicId = descriptor.musicId;
     return sharedObjectUrl;
   }
@@ -268,6 +273,7 @@
   }
 
   function render() {
+    window.dispatchEvent(new CustomEvent("acms:music-state"));
     const badge = el("musicStatusBadge");
     const toggle = el("musicEnabledToggle");
     const source = el("musicSourceSelect");
@@ -334,6 +340,7 @@
   }
 
   async function applyPlayback({ userGesture = false } = {}) {
+    const serial=++playbackSerial;audio.loop=!currentUserId;playbackError="";if(audio.error)currentResolvedSource="";
     audio.volume = clamp(Number(prefs.volume) || 0, 0, 1);
     if(!featureAllowed()){audio.pause();disarmGestureResume();setStatus("Musik dinonaktifkan sementara oleh System Maintainer.");render();return;}
     const enabled = currentUserId ? prefs.enabled : true;
@@ -358,10 +365,11 @@
     }
     if (descriptor.shared) {
       try {
-        descriptor = { ...descriptor, url: await sharedTrackUrl(descriptor) };
+        descriptor = { ...descriptor, url: await sharedTrackUrl(descriptor,serial) };
       } catch {
+        if(serial!==playbackSerial)return;
         revokeSharedObjectUrl();
-        audio.pause();currentResolvedSource="";
+        audio.pause();currentResolvedSource="";playbackError="SOURCE_UNAVAILABLE";
         setStatus("Musik bersama belum dapat dibaca; ACMS tetap hening agar tidak memutar default lama.");
         render();
         return;
@@ -369,6 +377,7 @@
     } else if (!descriptor.publicStream) {
       revokeSharedObjectUrl();
     }
+    if(serial!==playbackSerial)return;
     if (currentResolvedSource !== descriptor.url) {
       const wasPlaying = !audio.paused;
       audio.pause();
@@ -381,6 +390,7 @@
     render();
     try {
       await audio.play();
+      if(serial!==playbackSerial)return;
       disarmGestureResume();
       setStatus(`Memutar ${descriptor.name}.`);
     } catch (error) {
@@ -389,7 +399,7 @@
         setStatus("Musik aktif — akan mulai pada sentuhan/interaksi pertama di ACMS.");
         return;
       }
-      setStatus("Audio belum dapat diputar. Coba nonaktifkan lalu aktifkan Musik.");
+      playbackError="PLAYBACK_FAILED";render();setStatus("Audio belum dapat diputar. Coba nonaktifkan lalu aktifkan Musik.");
     }
   }
 
@@ -403,6 +413,7 @@
       return;
     }
     const serial = ++activationSerial;
+    ++playbackSerial;playHistory.length=0;
     audio.pause();
     revokeLocalObjectUrl();
     revokeSharedObjectUrl();
@@ -431,6 +442,7 @@
 
   async function activateAnonymousAuthMusic() {
     const serial=++activationSerial;
+    ++playbackSerial;playHistory.length=0;
     audio.pause();
     disarmGestureResume();
     try{audio.removeAttribute("src");audio.load();}catch{}
@@ -503,6 +515,9 @@
       sharedTrackCount: (sharedCatalog.items || []).length,
       globalDefault: sharedCatalog.global_default,
       maxUploadBytes: MAX_FILE_BYTES,
+      playbackError:audio.error?"MEDIA_UNAVAILABLE":playbackError,featureAllowed:featureAllowed(),
+      autoNext:prefs.autoNext!==false,repeatMode:prefs.repeatMode||"all",
+      playlist:playlist(),selectedTrackId:descriptor?.id==="default"?"builtin:default":descriptor?.id||null,
       authenticated: Boolean(currentUserId),
       playing: Boolean(currentUserId && prefs.enabled && !audio.paused),
       waitingForGesture: Boolean(gestureHandlersArmed),
@@ -639,7 +654,21 @@
     else activateAnonymousAuthMusic().catch(() => {});
   }, 0);
 
+  function playlist(){return [{id:"builtin:default",title:DEFAULT_TRACK.name},...(sharedCatalog.items||[]).map(item=>({id:"shared:"+item.music_id,title:item.title})),...(localTrack?[{id:"local",title:localTrack.name||"Musik lokal"}]:[])];}
+  async function selectTrack(id,{history=true}={}){
+    if(!currentUserId||!featureAllowed())throw Error("AUTH_OR_FEATURE_REQUIRED");
+    if(!playlist().some(item=>item.id===id))throw Error("TRACK_NOT_AVAILABLE");
+    if(history){const old=currentTrackDescriptor()?.id;if(old)playHistory.push(old==="default"?"builtin:default":old);if(playHistory.length>100)playHistory.shift();}
+    prefs.source=id;prefs.selectionExplicit=true;prefs.enabled=true;savePrefs();currentResolvedSource="";await applyPlayback({userGesture:true});render();return publicState();
+  }
+  async function nextTrack(){const items=playlist(),current=currentTrackDescriptor()?.id,index=items.findIndex(item=>item.id===(current==="default"?"builtin:default":current));let next=(index+1)%items.length;if(prefs.repeatMode==="shuffle"&&items.length>1){const choices=items.map((_,i)=>i).filter(i=>i!==index);next=choices[Math.floor(Math.random()*choices.length)];}return selectTrack(items[next].id);}
+  async function previousTrack(){if(audio.currentTime>3){audio.currentTime=0;await applyPlayback({userGesture:true});return publicState();}const id=playHistory.pop();if(id&&playlist().some(item=>item.id===id))return selectTrack(id,{history:false});const items=playlist(),current=currentTrackDescriptor()?.id,index=items.findIndex(item=>item.id===(current==="default"?"builtin:default":current));return selectTrack(items[(index-1+items.length)%items.length].id,{history:false});}
+  function configure(settings){if(!currentUserId||!featureAllowed())throw Error("AUTH_OR_FEATURE_REQUIRED");if(typeof settings.autoNext==="boolean")prefs.autoNext=settings.autoNext;if(["all","one","shuffle"].includes(settings.repeatMode))prefs.repeatMode=settings.repeatMode;savePrefs();render();return publicState();}
+  function setVolume(value){if(!currentUserId||!featureAllowed())return;const number=Number(value);if(!Number.isFinite(number))return;prefs.volume=clamp(number,0,1);audio.volume=prefs.volume;savePrefs();render();}
+  audio.addEventListener("ended",()=>{if(!currentUserId||!prefs.enabled||prefs.autoNext===false){render();return;}if(prefs.repeatMode==="one"){audio.currentTime=0;void applyPlayback({userGesture:false});}else void nextTrack().catch(()=>setStatus("Musik berikutnya belum tersedia."));});
+  for(const event of ["play","pause","error"])audio.addEventListener(event,render);
   window.ACMS_MUSIC = Object.freeze({
+    selectTrack,next:nextTrack,previous:previousTrack,configure,setVolume,
     getState: publicState,
     setEnabled
   });

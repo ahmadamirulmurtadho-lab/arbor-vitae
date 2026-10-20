@@ -1,0 +1,33 @@
+{
+  "recorded_at_utc": "2026-10-20T08:09:31.874988+00:00",
+  "build_id": "ARBOR-PORTAL-RECOVERY-055-RC1",
+  "baseline_commit": "db110f15f473366b2b1c0dca156cbe2a1faad138",
+  "passed": {
+    "backend_canonical": 84,
+    "recovery_browser": 2,
+    "portal_browser": 1,
+    "native_login_home_browser": 1,
+    "lesson_browser_supplied_html": 8,
+    "encephalon_cover_worker_browser": 9,
+    "recovery_workerd_cross_isolate": 1,
+    "reader_checks": 71,
+    "deployment_fixtures": 48
+  },
+  "dry_run": {
+    "public_files": 6048,
+    "upload": "11395.33 KiB / gzip: 3679.18 KiB"
+  },
+  "production_deployment_performed": false,
+  "production_blocker": "Cloudflare authenticated settings preflight: error 10000 Authentication error",
+  "last_verified_production": {
+    "source": "006bb577a1aa39bf48af9ee39416b3debfc74ab7",
+    "version": "16132002-6960-4001-a048-c9de2b6973c9",
+    "deployment": "b2aa1c24-63ac-4f3d-946f-8c10102c2773",
+    "build": "ARBOR-LESSON-OFFLINE-054-RC1"
+  },
+  "provider_and_auth_test_scope": "fixtures; no production account or recovery key modified",
+  "production_authenticated_acceptance": "pending Windows deployment and designated test account",
+  "remote_r2_objects_deleted": [],
+  "sql_migrations": [],
+  "dependency_upgrades": []
+}

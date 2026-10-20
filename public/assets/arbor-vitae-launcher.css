@@ -32,9 +32,7 @@
   background-image:url("./anime/feminina/experience-background-approved.png")!important;
 }
 
-#launcherView[data-login-background="museum"]{
-  background-image:var(--acms-custom-background,url("./acms-background.jpg"))!important;
-}
+
 
 .arbor-launcher-screen::before{
   content:none;

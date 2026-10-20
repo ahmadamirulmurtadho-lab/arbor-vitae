@@ -5,19 +5,19 @@
 
   const VERSION = '1.6.0-alpha5-auth-pref-001-account-synced-masculina-default';
   const STORAGE_PREFIX = 'acms:login-appearance:v1:';
-  const VALID_THEMES = new Set(['neon', 'senja', 'feminina']);
-  const VALID_BACKGROUNDS = new Set(['theme', 'museum', 'custom']);
+  const VALID_THEMES = new Set(['senja', 'feminina']);
+  const VALID_BACKGROUNDS = new Set(['theme', 'custom']);
   const VALID_ANIME = new Set(['off', 'feminina', 'masculina']);
   const EXPERIENCE_PRESETS = Object.freeze({
-    off: Object.freeze({ theme: 'neon', background: 'museum', label: 'Standard Experience' }),
+    off: Object.freeze({ theme: 'senja', background: 'theme', label: 'Standard Experience' }),
     feminina: Object.freeze({ theme: 'feminina', background: 'anime-feminina', package: 'feminina', label: 'Anime Experience Feminina' }),
     masculina: Object.freeze({ theme: 'senja', background: 'anime-masculina', package: 'masculina', label: 'Anime Experience Masculina' })
   });
   const DEFAULT_APPEARANCE = Object.freeze({
     theme: 'senja',
     anime: 'masculina',
-    conventionalTheme: 'neon',
-    conventionalBackground: 'museum',
+    conventionalTheme: 'senja',
+    conventionalBackground: 'theme',
     animeThemeActive: true,
     animeBackgroundActive: true
   });
@@ -58,18 +58,17 @@
     const anime = VALID_ANIME.has(candidate.anime) ? candidate.anime : fallbackAnime;
     const preset = EXPERIENCE_PRESETS[anime] || EXPERIENCE_PRESETS.masculina;
 
-    // Legacy stored records only had {theme, anime}. For Anime-active legacy records,
-    // theme was the package preset, so conventional Theme safely falls back to Neon.
+    // Retired Neon/Museum preferences resolve to Senja/theme; custom images stay intact.
     const legacyTheme = VALID_THEMES.has(candidate.theme) ? candidate.theme : '';
     const fallbackConventionalTheme = VALID_THEMES.has(safeFallback.conventionalTheme)
       ? safeFallback.conventionalTheme
-      : (safeFallback.anime === 'off' && VALID_THEMES.has(safeFallback.theme) ? safeFallback.theme : 'neon');
+      : (safeFallback.anime === 'off' && VALID_THEMES.has(safeFallback.theme) ? safeFallback.theme : 'senja');
     const conventionalTheme = VALID_THEMES.has(candidate.conventionalTheme)
       ? candidate.conventionalTheme
       : (anime === 'off' && legacyTheme ? legacyTheme : fallbackConventionalTheme);
     const conventionalBackground = VALID_BACKGROUNDS.has(candidate.conventionalBackground)
       ? candidate.conventionalBackground
-      : (VALID_BACKGROUNDS.has(safeFallback.conventionalBackground) ? safeFallback.conventionalBackground : 'museum');
+      : (VALID_BACKGROUNDS.has(safeFallback.conventionalBackground) ? safeFallback.conventionalBackground : 'theme');
 
     const hasBackgroundFlag = typeof candidate.animeBackgroundActive === 'boolean';
     // RC14 hard isolation: an active Anime package always owns the rendered Theme.
@@ -295,7 +294,7 @@
     state.manualAnimeOverride = false;
     let forcedOff = false;
     try { forcedOff = sessionStorage.getItem('acms:r7b:force-anime-off-session') === '1'; } catch {}
-    state.current = { ...(forcedOff ? { ...DEFAULT_APPEARANCE, anime: 'off', theme: 'neon', animeThemeActive: false, animeBackgroundActive: false } : BOOT_APPEARANCE) };
+    state.current = { ...(forcedOff ? { ...DEFAULT_APPEARANCE, anime: 'off', theme: 'senja', animeThemeActive: false, animeBackgroundActive: false } : BOOT_APPEARANCE) };
     applyToDom(reason);
   }
 

@@ -73,6 +73,8 @@ test('the supplied HTML files retain disclosure, random-question and checklist i
   for(const [i,file] of fixtures.entries()){
    const title='Materi HTML '+(i+1);await upload(tab,file,title);await tab.getByRole('button',{name:new RegExp(title)}).click();
    const frame=tab.frameLocator('.lesson-html-frame');await frame.locator('h1').waitFor();
+   const bounds=await tab.locator('.lesson-html-dialog').boundingBox(),viewport=tab.viewportSize();assert.equal(bounds.x,0);assert.equal(bounds.y,0);assert.equal(bounds.width,viewport.width);assert.equal(bounds.height,viewport.height);
+   await tab.locator('.lesson-file-header summary').click();assert.ok(await tab.locator('.lesson-file-header').getByRole('button',{name:'Simpan offline',exact:true}).isVisible());assert.ok(await tab.locator('.lesson-file-header').getByRole('button',{name:'Edit',exact:true}).isVisible());await tab.locator('.lesson-file-header summary').click();
    const images=await frame.locator('img').evaluateAll(items=>Promise.all(items.map(async image=>{try{await image.decode();return image.naturalWidth>0;}catch{return false;}})));assert.ok(images.every(Boolean),'Embedded source images remain decodable');
    if(await frame.locator('details').count()){await frame.locator('details').first().locator('summary').click();assert.equal(await frame.locator('details').first().getAttribute('open'),'');}
    assert.ok(await frame.locator('a[href^="#"]').count()>0,'Internal section navigation remains present');
@@ -149,6 +151,7 @@ test('054 PDF downloads before opening, shares canonical offline highlights, ret
  const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-054');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
  await tab.context().setOffline(true);
  await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForFunction(()=>ArborDocumentReader.getState().sourceMode==='lesson-offline'&&ArborDocumentReader.getState().pdfLoaded);
+ await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();assert.ok(await tab.locator('#learningDocumentReader [data-lesson-file-menu]').getByRole('button',{name:'Simpan offline',exact:true}).isVisible());await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();
  await tab.waitForSelector('#learningDocumentTextLayer span');
  await tab.evaluate(()=>{const span=document.querySelector('#learningDocumentTextLayer span'),range=document.createRange();range.selectNodeContents(span);getSelection().removeAllRanges();getSelection().addRange(range);});
  await tab.getByRole('button',{name:'Stabilo',exact:true}).click();await tab.waitForSelector('#learningDocumentTextLayer .av-pdf-highlight-box');

@@ -3,7 +3,7 @@
    Lapisan personalisasi tanpa mengubah mesin keuangan inti.
    ========================================================= */
 :root{
-  --acms-custom-background:url('./acms-background.jpg');
+  --acms-custom-background:none;
 }
 
 body{
@@ -158,12 +158,6 @@ body{
   }
   .app::before,.center-screen{background-position:58% center!important}
 }
-
-
-/* =========================================================
-   ACMS audit patch v1.4.1 — theme system and print stamp/signature overlay
-   ========================================================= */
-body[data-acms-theme="neon"]{--primary:#0b63c8;--primary-dark:#06458a;--primary-soft:rgba(12,112,255,.16);--line:rgba(80,137,255,.36);--theme-glow:rgba(63,158,255,.25)}
 body[data-acms-theme="senja"]{--primary:#944713;--primary-dark:#6f310b;--primary-soft:rgba(255,209,159,.22);--line:rgba(206,152,89,.35);--theme-glow:rgba(233,151,62,.26)}
 body[data-acms-theme="feminina"]{--primary:#934761;--primary-dark:#6d3349;--primary-soft:rgba(250,217,227,.28);--line:rgba(214,160,181,.40);--theme-glow:rgba(228,149,184,.28)}
 body[data-acms-theme="senja"] .personalization-panel,body[data-acms-theme="senja"] .panel,body[data-acms-theme="senja"] .summary-card,body[data-acms-theme="senja"] .account-card{border-color:rgba(214,151,87,.28)!important}
@@ -204,16 +198,8 @@ body[data-acms-theme="feminina"] :is(.panel,.summary-card,.account-card,.workspa
 body[data-acms-theme="senja"] :is(input,select,textarea),body[data-acms-theme="feminina"] :is(input,select,textarea){border-color:var(--theme-border)!important}
 body[data-acms-theme="senja"] .desktop-sidebar{background:linear-gradient(180deg,rgba(52,26,17,.97),rgba(19,17,35,.96))!important}
 body[data-acms-theme="feminina"] .desktop-sidebar{background:linear-gradient(180deg,rgba(65,32,50,.97),rgba(28,21,39,.96))!important}
-
-
-/* =========================================================
-   ACMS v1.4.4 — contrast-safe theme controls
-   Every white-text action color is WCAG AA at normal text size.
-   ========================================================= */
-body[data-acms-theme="neon"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active){background:linear-gradient(135deg,#0b63c8,#06458a)!important;border-color:#0b63c8!important;color:#fff!important}
 body[data-acms-theme="senja"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active){background:linear-gradient(135deg,#944713,#6f310b)!important;border-color:#944713!important;color:#fff!important}
 body[data-acms-theme="feminina"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active){background:linear-gradient(135deg,#934761,#6d3349)!important;border-color:#934761!important;color:#fff!important}
-body[data-acms-theme="neon"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active):hover{background:#06458a!important}
 body[data-acms-theme="senja"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active):hover{background:#6f310b!important}
 body[data-acms-theme="feminina"] :is(.button.primary,.tab-button.active,.sidebar-tab-button.active):hover{background:#6d3349!important}
 
@@ -567,7 +553,6 @@ body[data-acms-theme="senja"] :is(.report-powered-by,.powered-by){color:#d9b28f!
 .app.sidebar-collapsed .desktop-sidebar::before,
 .app.sidebar-collapsed .desktop-sidebar::after{display:none!important;content:none!important}
 body[data-acms-theme="senja"] .app.sidebar-collapsed .desktop-sidebar,
-body[data-acms-theme="feminina"] .app.sidebar-collapsed .desktop-sidebar,
-body[data-acms-theme="neon"] .app.sidebar-collapsed .desktop-sidebar{background:transparent!important;border-right:none!important;box-shadow:none!important}
+body[data-acms-theme="feminina"] .app.sidebar-collapsed .desktop-sidebar{background:transparent!important;border-right:none!important;box-shadow:none!important}
 body[data-acms-theme="senja"] .sidebar-flyout-toggle{background:rgba(58,31,20,.95)!important;border-color:rgba(236,179,114,.44)!important;color:#fff7f0!important;box-shadow:0 12px 28px rgba(52,24,8,.28)!important}
 body[data-acms-theme="feminina"] .sidebar-flyout-toggle{background:rgba(52,24,46,.95)!important;border-color:rgba(230,165,192,.42)!important;color:#fff3f8!important;box-shadow:0 12px 28px rgba(45,14,30,.28)!important}

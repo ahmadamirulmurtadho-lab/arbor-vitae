@@ -141,8 +141,6 @@ body[data-acms-theme="senja"] .focus-note-actions{border-top-color:rgba(236,179,
 .background-asset-preview .theme-only-preview{opacity:0!important}
 html.acms-theme-background-only,body.acms-theme-background-only{background-image:none!important}
 body.acms-theme-background-only::before,.acms-theme-background-only .app::before,.acms-theme-background-only .center-screen{background-image:none!important}
-body[data-acms-theme="neon"].acms-theme-background-only{background:linear-gradient(135deg,#020818 0%,#071b42 48%,#06122d 100%)!important}
-body[data-acms-theme="neon"].acms-theme-background-only::before,.acms-theme-background-only[data-acms-theme="neon"] .app::before,.acms-theme-background-only[data-acms-theme="neon"] .center-screen{background:linear-gradient(135deg,rgba(2,8,24,.98),rgba(6,31,74,.96) 52%,rgba(3,15,40,.98))!important}
 body[data-acms-theme="senja"].acms-theme-background-only{background:linear-gradient(135deg,#21130d 0%,#6b3519 48%,#271723 100%)!important}
 body[data-acms-theme="senja"].acms-theme-background-only::before,.acms-theme-background-only[data-acms-theme="senja"] .app::before,.acms-theme-background-only[data-acms-theme="senja"] .center-screen{background:linear-gradient(135deg,rgba(36,18,11,.98),rgba(105,54,25,.96) 52%,rgba(35,20,31,.98))!important}
 body[data-acms-theme="feminina"].acms-theme-background-only{background:linear-gradient(135deg,#1b101d 0%,#6d2f54 48%,#251428 100%)!important}

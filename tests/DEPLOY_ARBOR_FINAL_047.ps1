@@ -5,9 +5,9 @@ $priorEnvironment = @{}
 foreach ($name in @('CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
     $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
-$oldVersion = '18d55527-032b-455d-a0b1-0a5a77b6cf4a'
+$oldVersion = '16132002-6960-4001-a048-c9de2b6973c9'
 $newVersion = '20000000-0000-4000-8000-000000000002'
-$sourceCommit = 'f87ed3e558df1431b75e838a63bf533e5da41efe'
+$sourceCommit = '006bb577a1aa39bf48af9ee39416b3debfc74ab7'
 $newCommit = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $previousFixtureState = Get-Variable ArborDeployFixtureState -Scope Global -ErrorAction SilentlyContinue
 $previousFixtureValue = if ($previousFixtureState) { $previousFixtureState.Value } else { $null }
@@ -38,7 +38,7 @@ function node {
         return
     }
     if ($args[0] -eq '--test') {
-        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
+        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055_workerd.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
         return
@@ -53,11 +53,13 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-PORTAL-RECOVERY-055-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++
         $bindings = @([pscustomobject]@{name='ACMS_USER_ASSETS';type='r2_bucket';bucket_name='acms-user-assets-production'})
         if (($global:ArborDeployFixtureState.scenario -eq 'settings-race' -and $global:ArborDeployFixtureState.settingsReads -ge 2) -or ($global:ArborDeployFixtureState.scenario -eq 'bindings' -and $global:ArborDeployFixtureState.deployed)) { $bindings[0].bucket_name = 'different-bucket' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'partial-shared-cloud') { $bindings += @{name='AV_SHARED_CLOUD_ENABLED';type='plain_text';text='true'} }
         return @{success=$true;result=@{bindings=$bindings}}
     }
     if ($Uri.EndsWith('/deployments')) {
@@ -91,11 +93,14 @@ function Invoke-WebRequest {
         Copy-Item -LiteralPath (Join-Path "$($global:ArborDeployFixtureState.fixtureRepo)/public" $asset) -Destination $OutFile
         if ($global:ArborDeployFixtureState.scenario -in @('asset','verify-assets-stale')) { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
         if ($global:ArborDeployFixtureState.scenario -in @('asset-worker','verify-assets-worker-stale') -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { Set-Content -LiteralPath $OutFile -Value 'stale worker' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'portal-stale' -and $asset -eq 'assets/arbor-portal.js') { Set-Content -LiteralPath $OutFile -Value 'stale portal' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'recovery-ui-stale' -and $asset -eq 'assets/arbor-recovery-onboarding.js') { Set-Content -LiteralPath $OutFile -Value 'stale recovery' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'universal-music-stale' -and $asset -eq 'assets/settings-music.js') { Set-Content -LiteralPath $OutFile -Value 'stale music' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-stale' -and $asset -eq 'assets/library-cover-butterfly-053.png') { Set-Content -LiteralPath $OutFile -Value 'stale icon' }
         if ($global:ArborDeployFixtureState.scenario -eq 'offline-stale' -and $asset -eq 'assets/arbor-library-offline.js') { Set-Content -LiteralPath $OutFile -Value 'stale offline adapter' }
         if ($global:ArborDeployFixtureState.scenario -eq 'picker-stale' -and $asset -eq 'assets/arbor-library-cover-picker.js') { Set-Content -LiteralPath $OutFile -Value 'stale picker' }
         if ($global:ArborDeployFixtureState.scenario -eq 'runtime-cache-stale' -and $asset -eq 'service-worker.js') { Set-Content -LiteralPath $OutFile -Value 'stale runtime cache' }
-        $type = if ($asset.EndsWith('.css')) {'text/css'} elseif ($asset.EndsWith('.png')) {'image/png'} else {'text/javascript'}
+        $type = if ($asset.EndsWith('.css')) {'text/css'} elseif ($asset.EndsWith('.png')) {'image/png'} elseif ($asset.EndsWith('.webp')) {'image/webp'} else {'text/javascript'}
         if ($global:ArborDeployFixtureState.scenario -eq 'worker-mime' -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { $type = 'text/html' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-mime' -and $asset -eq 'assets/library-cover-butterfly-053.png') { $type = 'text/html' }
         return @{Headers=@{'Content-Type'=$type}}
@@ -152,15 +157,21 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
         $assetDirectory = if ($asset -eq 'service-worker.js') { "$fixtureRepo/public" } else { "$fixtureRepo/public/assets" }
+        New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $assetDirectory $asset) -Parent) | Out-Null
         Set-Content (Join-Path $assetDirectory $asset) "fixture $asset"
     }
     $env:CLOUDFLARE_ACCOUNT_ID = 'be3b4d7ec6dec24de1474c8dfe2045bc'
     $env:CLOUDFLARE_API_TOKEN = 'fixture-token-not-a-credential'
     $cases = @(
         @{name='verify';verify=$true;error='';deployed=$false}
+        @{name='partial-shared-cloud';error='Partial Shared Cloud must remain disabled';deployed=$false}
         @{name='pass';error='';deployed=$true}
+        @{name='build';error='Production build differs';deployed=$true}
+        @{name='portal-stale';error='Production asset content differs';deployed=$true}
+        @{name='recovery-ui-stale';error='Production asset content differs';deployed=$true}
+        @{name='universal-music-stale';error='Production asset content differs';deployed=$true}
         @{name='version';error='Production changed';deployed=$false}
         @{name='traffic';error='100% traffic';deployed=$false}
         @{name='source';error='source metadata differs';deployed=$false}

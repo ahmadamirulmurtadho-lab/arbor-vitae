@@ -57,8 +57,11 @@
   }
   function status(message){el('learningLessonStatus').textContent=message;}
   function closeDialog(){
+    if(htmlFullscreenOwned){htmlFullscreenOwned=false;if(document.fullscreenElement===document.documentElement)void document.exitFullscreen?.().catch(()=>{});}
     dialogGeneration++;dialogController?.abort();dialogController=null;if(dialog?.open)dialog.close();dialog?.remove();dialog=null;
   }
+  let htmlFullscreenOwned=false;
+  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement!==document.documentElement)htmlFullscreenOwned=false;});
   function modal(title){
     closeDialog();const box=node('dialog',undefined,'lesson-dialog');box.setAttribute('aria-label',title);
     const heading=node('h2',title),body=node('div'),message=node('p');message.setAttribute('role','status');
@@ -137,9 +140,9 @@
       if(item.kind==='pdf'){
         activeMaterial=true;
         const access=await pdfAccess(item);if(serial!==generation)return;
-        await window.ArborDocumentReader.openLessonPdf(item,access.read,access);
+        await window.ArborDocumentReader.openLessonPdf(item,access.read,{...access,fileActions:{save:()=>savePdf(item,el('learningDocumentStatus')),edit:catalog?.can_manage?()=>{window.ArborDocumentReader.close();return editMaterial(item);}:null}});
       }else{
-        const view=modal(item.title),spinner=loading(view),timer=setTimeout(()=>{if(view.serial===dialogGeneration)view.message.textContent='Materi masih dimuat. Anda dapat menutup dan mencoba lagi.';},60000);
+        const view=modal(item.title);view.box.classList.add('lesson-html-dialog');if(!document.fullscreenElement&&document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().then(()=>{if(view.serial===dialogGeneration)htmlFullscreenOwned=true;else if(document.fullscreenElement===document.documentElement)void document.exitFullscreen().catch(()=>{});}).catch(()=>{});const header=node('header',undefined,'lesson-file-header'),menu=node('details',undefined,'lesson-file-menu'),summary=node('summary','⋮'),actions=node('div'),back=node('button','Tutup','button');summary.setAttribute('aria-label','Pilihan file');menu.append(summary,actions);back.type='button';back.onclick=closeDialog;header.append(node('strong',item.title),menu,back);view.box.insertBefore(header,view.body);const save=node('button','Simpan offline','button');save.type='button';save.onclick=async()=>{menu.open=false;try{await downloadHtml(item,null);}catch(error){view.message.textContent=error.message;}};actions.append(save);if(catalog?.can_manage){const edit=node('button','Edit','button');edit.type='button';edit.onclick=()=>{closeDialog();void editMaterial(item);};actions.append(edit);}const spinner=loading(view),timer=setTimeout(()=>{if(view.serial===dialogGeneration)view.message.textContent='Materi masih dimuat. Anda dapat menutup dan mencoba lagi.';},60000);
         view.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
         try{
           const ticket=await request('/materials/'+item.id+'/view-ticket',{method:'POST',body:{}});if(serial!==generation||view.serial!==dialogGeneration)return;

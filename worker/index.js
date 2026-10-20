@@ -38,7 +38,7 @@ import { resolveAdministratorActor, administratorHasPermission, publicAdministra
 import { THALAMUS_VERSION, readThalamusCatalog, saveThalamusCatalog, readThalamusFavorites, setThalamusFavorite, auditThalamusCatalog, thalamusViewerResponse } from "./thalamus.js";
 import { storeTemporaryMedia, readTemporaryMedia, deleteTemporaryMedia, purgeExpiredTemporaryMedia, TEMP_MEDIA_TTL_SECONDS, TEMP_MEDIA_WORK_PACKAGE, TEMP_MEDIA_PURGE_WORK_PACKAGE } from "./ephemeral-media-store.js";
 import { uploadSharedMusic, listSharedMusic, readSharedMusicObject, updateSharedMusicMetadata, setGlobalMusicDefault, deleteSharedMusic, publicAuthMusicDefault, readPublicAuthMusicObject, SHARED_MUSIC_MAX_BYTES, SHARED_MUSIC_WORK_PACKAGE } from "./shared-music-library.js";
-import { handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
+import { handleRecoveryKeyRequest, recoveryPaymentReady, handleRecoveryRequest, handleCredentialChangeRequest, handleSelfRegistrationRequest } from "./recovery-auth.js";
 import { cleanLibraryBookId, writeLibrarySource, writeR2LibrarySource, deleteLibrarySourceForRollback, librarySourceStatus, readLibrarySource, visibleLibraryBookExists, proxyLibraryPdf, warmLibraryPdfSegments, fetchLibraryFirstPageThumbnail, LEARNING_LIBRARY_SOURCE_WORK_PACKAGE } from "./learning-library-source.js";
 import { touchEphemeralLibrarySession, cleanupIdleEphemeralLibrarySessions, LEARNING_LIBRARY_PROGRESSIVE_WARMING_WORK_PACKAGE } from "./learning-library-buffer.js";
 import { cleanDirectAdminBookDraft, createDirectAdminLibraryBook, mutateLibraryBook, validateCatalogMetadata, LEARNING_LIBRARY_DIRECT_ADMIN_WORK_PACKAGE } from "./learning-library-direct-admin.js";
@@ -55,7 +55,7 @@ import { appendAmiChatMessage, readAmiChatMessages, readAmiChatState, purgeAmiCh
 export { ACMSBackgroundReminderScheduler };
 
 const ACMS_CONTRACT_VERSION = "rc35ab.v2";
-const ACMS_BUILD_ID = "ARBOR-LESSON-OFFLINE-054-RC1";
+const ACMS_BUILD_ID = "ARBOR-PORTAL-RECOVERY-055-RC1";
 const ACMS_CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
 const ACMS_CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
 const ACMS_CONSENT_PROVIDER_IDS = Object.freeze(["gemini","gemini_premium","cloudflare_workers_ai","mistral","groq","openrouter","openai_premium"]);
@@ -1095,12 +1095,13 @@ function maintainerFounderId(env){return String(env.ACMS_FOUNDER_USER_ID||"").tr
 
 const LOGIN_APPEARANCE_PREFERENCE_VERSION="hcms.login-appearance-preference.v1";
 const LOGIN_APPEARANCE_VALID_ANIME=Object.freeze(new Set(["off","feminina","masculina"]));
-const LOGIN_APPEARANCE_VALID_THEME=Object.freeze(new Set(["neon","senja","feminina"]));
-const LOGIN_APPEARANCE_VALID_BACKGROUND=Object.freeze(new Set(["theme","museum","custom"]));
+const LOGIN_APPEARANCE_VALID_THEME=Object.freeze(new Set(["senja","feminina"]));
+const LOGIN_APPEARANCE_VALID_BACKGROUND=Object.freeze(new Set(["theme","custom"]));
 function loginAppearancePreferenceKey(userId){return `__preferences/login-appearance/${String(userId||"").trim()}.json`;}
 function cleanLoginAppearancePreference(value,userId,{forWrite=false}={}){
   if(!value||typeof value!=="object"||Array.isArray(value))return null;
   const anime=String(value.anime||"").trim().toLowerCase();
+  value={...value,conventionalTheme:(value.conventionalTheme||value.conventional_theme)==="neon"?"senja":value.conventionalTheme||value.conventional_theme,conventionalBackground:(value.conventionalBackground||value.conventional_background)==="museum"?"theme":value.conventionalBackground||value.conventional_background};
   const conventionalTheme=String(value.conventionalTheme||value.conventional_theme||"").trim().toLowerCase();
   const conventionalBackground=String(value.conventionalBackground||value.conventional_background||"").trim().toLowerCase();
   if(!LOGIN_APPEARANCE_VALID_ANIME.has(anime))return null;
@@ -2755,6 +2756,7 @@ async function handlePaymentProof(request,env){
   if(request.method!=="POST")return fail("METHOD_NOT_ALLOWED","Gunakan POST.",405);if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
   if(!env.ACMS_USER_ASSETS)return fail("SERVER_CONFIG_MISSING","Penyimpanan pembayaran belum tersedia.",503);
   const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth.error;
+  try{if(!await recoveryPaymentReady(env,auth.user))return fail("RECOVERY_KEY_REQUIRED","Simpan dan konfirmasikan Recovery Key sebelum pembayaran.",409);}catch{return fail("RECOVERY_UNAVAILABLE","Status Recovery Key belum dapat diperiksa.",503);}
   let access;try{access=await resolveAuthenticatedAccess(auth.user,env);}catch{return fail("ACCESS_UNAVAILABLE","Status akses belum dapat diverifikasi.",503);}
   if(access.allowed)return fail("ACCESS_ALREADY_ACTIVE","Akun sudah aktif dan tidak memerlukan unggah bukti pembayaran.",409);
   if(["PENDING_REVIEW","ON_HOLD","SCHEDULED","SUSPENDED"].includes(access.status))return fail("ACCESS_REVIEW_REQUIRED","Akun masih memiliki proses aktivasi yang belum selesai dan tidak menerima bukti baru sampai status tersebut diselesaikan Administrator.",409);
@@ -4183,7 +4185,7 @@ function sharedMusicErrorStatus(code){
 function sharedMusicError(error){const code=String(error?.code||"SHARED_MUSIC_FAILED");return fail(code,error?.message||"Shared music library belum dapat diproses.",sharedMusicErrorStatus(code));}
 function handleVersion(request){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
-  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-LESSON-OFFLINE-054"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
+  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-MARATHON-055"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
 }
 async function handleAuthMusicDefault(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
@@ -4625,7 +4627,13 @@ const arborWorker = {
     if (connectorResponse) return connectorResponse;
     const financeResponse = await handleFinanceRequest(request,env,{authenticate:authenticatedRequestUser,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});
     if (financeResponse) return financeResponse;
-    const recoveryResponse = await handleRecoveryRequest(request, env);
+    const recoveryPolicy=async user=>{
+      const stored=await readAccessEntitlement(env,user.id);
+      return String(stored?.status||'').toUpperCase()!=='SUSPENDED';
+    };
+    const recoveryKeyResponse=await handleRecoveryKeyRequest(request,env,recoveryPolicy);
+    if(recoveryKeyResponse)return recoveryKeyResponse;
+    const recoveryResponse = await handleRecoveryRequest(request, env, recoveryPolicy);
     if (recoveryResponse) return recoveryResponse;
     const credentialChangeResponse = await handleCredentialChangeRequest(request, env);
     if (credentialChangeResponse) return credentialChangeResponse;
