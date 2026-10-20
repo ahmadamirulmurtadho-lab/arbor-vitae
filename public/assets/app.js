@@ -391,6 +391,7 @@
         prepared.body=window.ACMSAdminFees.encode(path,prepared.body);
       }
       const rpcName=String(path||"").startsWith("rpc/")?String(path).slice(4):"";
+      if(!rpcName&&window.ACMS_PRIVACY?.requiresVault?.(path)&&!window.ACMS_PRIVACY.isUnlocked?.(state.user?.id))await window.ACMS_PRIVACY.unlock(this,state.user);
       if(!rpcName&&window.ACMS_PRIVACY)prepared=await window.ACMS_PRIVACY.prepareRequest(path,prepared);
       const result=await this.rawRestRequest(path,prepared);
       if(!rpcName&&window.ACMS_PRIVACY)result.data=await window.ACMS_PRIVACY.processResponse(path,result.data);
@@ -600,7 +601,7 @@
   }
   function applyLauncherAppearance(){
     const appearance=currentLauncherAppearance();
-    [el("launcherView"),el("learningActivationView"),el("learningWorkspaceView")].filter(Boolean).forEach(view=>{view.dataset.loginBackground=appearance.background;view.dataset.loginAnime=appearance.anime;});
+    [el("launcherView"),el("learningActivationView"),el("learningWorkspaceView")].filter(Boolean).forEach(view=>{delete view.dataset.loginBackground;delete view.dataset.loginAnime;});
     return appearance;
   }
   let launcherAnimeCleanup=null;
@@ -1109,7 +1110,7 @@
     }
     const block=currentLearningBlock(),query=String(el("learningSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID"),root=el("learningSubjectGrid"),empty=el("learningSubjectEmpty");
     if(root){root.replaceChildren();const subjects=(block?.subjects||[]).filter(subject=>!query||subject.name.toLocaleLowerCase("id-ID").includes(query));
-      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();setLearningSection("lesson");void window.ArborLessons?.open({blockId:block.id,subjectId:subject.id,name:subject.name});});root.appendChild(button);}
+      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span"),image=document.createElement("img");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");image.src=subject.cover_url||"./assets/logos/arbor-vitae-founder-20260917-640.webp";image.alt="";image.width=52;image.height=52;image.loading="lazy";image.onerror=()=>{image.onerror=null;image.src="./assets/logos/arbor-vitae-founder-20260917-640.webp";};icon.append(image);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();setLearningSection("lesson");void window.ArborLessons?.open({blockId:block.id,subjectId:subject.id,name:subject.name});});root.appendChild(button);}
       if(empty){empty.hidden=subjects.length>0;const title=el("learningSubjectEmptyTitle"),copy=el("learningSubjectEmptyText");if(title)title.textContent=query?"Tidak ada hasil di "+(block?.name||"blok ini"):"Materi "+(block?.name||"blok")+" sedang disiapkan";if(copy)copy.textContent=query?"Coba kata kunci lain atau ganti blok pembelajaran.":"Administrator dapat menambahkan mata pelajaran melalui System Maintainer.";}
     }
     syncLearningContextLabels();
@@ -1474,11 +1475,11 @@
     if(!submission){box.classList.add("hidden");box.textContent="";return;}
     const when=submission.submitted_at?new Date(submission.submitted_at).toLocaleString("id-ID"):"",status=String(submission.status||"PENDING_REVIEW").toUpperCase();
     let text=`Bukti pembayaran sudah dikirim${when?` pada ${when}`:""}. `;
-    if(status==="PENDING_REVIEW"){const auto=submission.auto_activate_at?new Date(submission.auto_activate_at).toLocaleString("id-ID"):"";text+=auto?`Menunggu review Administrator. Jika tidak di-Hold atau ditolak, akses akan diaktifkan otomatis sesuai kebijakan pada ${auto}. Status auto-aktif tetap belum berarti pembayaran terverifikasi.`:"Menunggu review Administrator. Auto-aktivasi sedang nonaktif.";schedulePaymentAccessRefresh(submission);}
+    if(status==="PENDING_REVIEW"){const auto=submission.auto_activate_at?new Date(submission.auto_activate_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"}):"";text+=auto?`Bukti menunggu pemeriksaan Administrator. Aktivasi sementara dijadwalkan pada ${auto} WIB sesuai kebijakan yang berlaku, selama tidak ditahan atau ditolak. Pembayaran baru dinyatakan terverifikasi setelah pemeriksaan bukti selesai.`:"Bukti menunggu pemeriksaan Administrator. Akses diaktifkan setelah memenuhi kebijakan verifikasi yang berlaku.";schedulePaymentAccessRefresh(submission);}
     else if(status==="ON_HOLD")text+="Aktivasi sedang ditahan Administrator; auto-aktivasi dihentikan.";
     else if(status==="REJECTED")text+="Bukti ditolak Administrator. Anda dapat mengunggah bukti baru jika status akses mengizinkan.";
     else if(status==="APPROVED")text+="Bukti telah disetujui Administrator.";
-    else if(status==="AUTO_ACTIVE_UNVERIFIED")text+="Akses telah aktif otomatis berdasarkan kebijakan 10-menit/konfigurasi Administrator; pembayaran belum ditandai sebagai terverifikasi.";
+    else if(status==="AUTO_ACTIVE_UNVERIFIED")text+="Akses sementara telah diaktifkan sesuai kebijakan Administrator. Bukti pembayaran masih menunggu verifikasi; masa aktif mengikuti keputusan yang tercatat pada akun.";
     else text+=`Status: ${status.replaceAll("_"," ")}.`;
     box.textContent=text;box.classList.remove("hidden");
   }

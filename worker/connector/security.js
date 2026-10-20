@@ -1,6 +1,8 @@
 export const SCOPES = Object.freeze({
   'arbor:read': 'Read your account access, policies and shared music catalog.',
   'learning:read': 'Read accessible Learning catalogs, Thalamus favorites and supported source content with page/section references.',
+  'productivity:read':'Read native calendar, alarms, notes and focus through a separately paired device and explicit result sharing. Device keys remain local.',
+  'productivity:write':'Request native calendar, alarm, note and focus changes on a paired device with per-operation review. Does not grant Finance or administrator access.',
   'learning:write': 'Add or remove your Thalamus favorites.',
   'learning:admin': 'Curate Encephalon/Thalamus with current learning.manage permission. Explicit administrator delegation permits covered changes without app unlock/review; other connections require native confirmation.',
   'finance:read': 'Read your payment/referral/reward status and Finance records. Direct server Finance requires separate persistent Finance consent and verified migration; legacy device mode keeps results local unless explicitly shared.',

@@ -131,7 +131,7 @@ function key(bookId,version,extension){
 export function libraryCoverFromThumbnail(thumbnail,sourceRevision){
   const extension=STORED_TYPES[thumbnail?.contentType];
   if(!extension||!thumbnail.bytes?.byteLength||thumbnail.bytes.byteLength>LIBRARY_COVER_MAX_BYTES)throw error('LIBRARY_THUMBNAIL_UNAVAILABLE',404);
-  return {bytes:thumbnail.bytes,contentType:thumbnail.contentType,extension,version:1,origin:'AUTO',sourceRevision,page:1};
+  return {bytes:thumbnail.bytes,contentType:thumbnail.contentType,extension,version:1,origin:'AUTO',sourceRevision,page:thumbnail.page||1};
 }
 export async function writeLibraryCover(env,bookId,cover){
   if(!env?.ACMS_USER_ASSETS)throw error("LIBRARY_STORE_UNAVAILABLE",503);

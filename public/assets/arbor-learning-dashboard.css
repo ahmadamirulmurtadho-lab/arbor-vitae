@@ -58,7 +58,7 @@
 #learningWorkspaceView .learning-rg-profile-copy{min-width:0}
 #learningWorkspaceView .learning-rg-name-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
 #learningWorkspaceView .learning-rg-name-row h1{margin:0;color:#fff;font-size:1.08rem;line-height:1.2;font-weight:800;letter-spacing:-.015em}
-#learningWorkspaceView #learningProfileName{margin:5px 0 0;font-size:.92rem;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#learningWorkspaceView #learningProfileName{margin:5px 0 0;font-size:.92rem;font-weight:650;color:#fff;white-space:normal;overflow-wrap:anywhere}
 #learningWorkspaceView #learningProfileMeta{display:block;margin-top:2px;font-size:.72rem;color:rgba(255,255,255,.86)}
 #learningWorkspaceView .learning-rg-access-badge{
   display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border-radius:999px;
@@ -117,7 +117,7 @@
 #learningWorkspaceView .learning-rg-subject-empty[hidden]{display:none}
 #learningWorkspaceView .learning-rg-subject-empty strong{display:block;color:#3b474e;font-size:.82rem}
 #learningWorkspaceView .learning-rg-subject-empty p{margin:5px auto 0;max-width:55ch;font-size:.74rem;line-height:1.45}
-#learningWorkspaceView .learning-rg-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:17px}
+#learningWorkspaceView .learning-rg-quick-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:17px}
 #learningWorkspaceView .learning-rg-quick-grid button{
   min-height:52px;border:0;border-radius:9px;background:#eaf7fb;color:#34424a;padding:9px 11px;
   display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;font-size:.78rem;font-weight:700
@@ -903,4 +903,24 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   #learningWorkspaceView .learning-rg-recommendation-thumbnail{
     margin-bottom:12px;
   }
+}
+
+#learningWorkspaceView .learning-rg-profile-copy{flex:1;min-width:0}
+html[data-arbor-surface="learning"],body[data-arbor-surface="learning"]{background:#edf4f6!important;--acms-custom-background:none!important;--anime-package-background:none!important;--anime-session-background:none!important}
+#learningWorkspaceView{--text:#23343b;--muted:#4c5e66;--surface:#fff;--border:#a0b0b8;--primary:#007d6b;font-family:system-ui,sans-serif;color:#23343b}
+#learningWorkspaceView .learning-rg-name-row{align-items:baseline;gap:6px 10px}
+#learningWorkspaceView .learning-rg-name-row h1{font-size:clamp(1.05rem,2.1vw,1.5rem);line-height:1.3;overflow-wrap:normal}
+#learningWorkspaceView #learningProfileName{font-size:clamp(.8rem,1.5vw,.95rem);line-height:1.45}
+#learningWorkspaceView #learningProfileMeta{font-size:clamp(.72rem,1.3vw,.85rem);line-height:1.5}
+#learningWorkspaceView .learning-rg-quick-grid{grid-template-columns:minmax(0,1fr)}
+#learningWorkspaceView .learning-subject-icon img{width:90%;height:90%;object-fit:contain}
+@media(min-width:1024px) and (max-width:1250px){
+  #learningWorkspaceView .learning-rg-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px}
+}
+@media(max-width:599px){
+  #learningWorkspaceView .learning-rg-hero{padding:18px 14px 20px}
+  #learningWorkspaceView .learning-rg-profile{gap:10px;align-items:flex-start}
+  #learningWorkspaceView .learning-rg-name-row h1{font-size:1.05rem}
+  #learningWorkspaceView .learning-rg-access-badge{font-size:.65rem;min-height:22px}
+  #learningWorkspaceView .learning-rg-search-wrap{margin-top:14px;padding:0 12px}
 }

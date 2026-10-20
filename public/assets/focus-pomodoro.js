@@ -4,6 +4,8 @@
   const VERSION = "1.6.0-alpha5-r7-fix9-rc34-companion-reset";
   const STATE_KEY = "acms.focus.pomodoro.state.v1";
   const SETTINGS_KEY = "acms.focus.pomodoro.settings.v1";
+  let account=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||'';
+  const accountKey=key=>key+':account:'+(account||'signed-out');
 
   const DEFAULT_SETTINGS = Object.freeze({
     focusMinutes: 25,
@@ -33,7 +35,7 @@
 
   function safeParse(key) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(accountKey(key));
       return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
@@ -42,7 +44,7 @@
 
   function safeStore(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(accountKey(key), JSON.stringify(value));
     } catch (_) {}
   }
 
@@ -76,6 +78,7 @@
       remainingMs: durationFor("focus"),
       endsAt: null,
       completedFocusSessions: 0,
+      history:[],
       updatedAt: Date.now()
     };
   }
@@ -93,6 +96,7 @@
       remainingMs,
       endsAt: running ? Number(source.endsAt) : null,
       completedFocusSessions,
+      history:Array.isArray(source.history)?source.history.slice(-200):[],
       updatedAt: Number(source.updatedAt) || Date.now()
     };
   }
@@ -191,6 +195,7 @@
 
   function completeCurrentPhase() {
     const completedPhase = state.phase;
+    state.history.push({phase:completedPhase,completed_at:new Date().toISOString(),duration_ms:durationFor(completedPhase)});state.history=state.history.slice(-200);
     const nextPhase = nextPhaseAfterCompletion();
     state.phase = nextPhase;
     state.running = false;
@@ -299,7 +304,7 @@
 
   function resetAll() {
     cancelTick();
-    try { localStorage.removeItem(STATE_KEY); localStorage.removeItem(SETTINGS_KEY); } catch (_) {}
+    try { localStorage.removeItem(accountKey(STATE_KEY)); localStorage.removeItem(accountKey(SETTINGS_KEY)); } catch (_) {}
     settings = normalizeSettings(DEFAULT_SETTINGS);
     state = defaultState();
     syncSettingsForm();
@@ -340,6 +345,18 @@
     scheduleTick();
   }
 
+  function ensureAccount(){
+    const next=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||'';
+    if(next===account)return;
+    cancelTick();account=next;settings=readSettings();state=readState();reconcile();syncSettingsForm();syncUI();scheduleTick();
+  }
+  window.addEventListener('acms:session-change',ensureAccount);
+  function configure(input={}){
+    ensureAccount();const limits={focusMinutes:[5,120],shortMinutes:[1,30],longMinutes:[5,60],sessionsBeforeLong:[1,8]};
+    for(const [key,value]of Object.entries(input)){if(!limits[key]||!Number.isInteger(value)||value<limits[key][0]||value>limits[key][1])throw Error('Pengaturan durasi fokus tidak valid.');}
+    pause();settings={...settings,...input};saveSettings();state.remainingMs=durationFor(state.phase);saveState();syncSettingsForm();syncUI();return {...settings};
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
@@ -348,11 +365,13 @@
 
   window.ACMSFocusPomodoro = Object.freeze({
     version: VERSION,
-    getState: () => Object.freeze({ ...state, remainingMs: remainingNow() }),
-    getSettings: () => Object.freeze({ ...settings }),
-    start,
-    pause,
-    reset: resetCurrent,
+    getState: () => {ensureAccount();return Object.freeze({ ...state, remainingMs: remainingNow() });},
+    getSettings: () => {ensureAccount();return Object.freeze({ ...settings });},
+    getHistory:()=>{ensureAccount();return state.history.map(row=>({...row}));},
+    configure,
+    start:()=>{ensureAccount();return start();},
+    pause:()=>{ensureAccount();return pause();},
+    reset:()=>{ensureAccount();return resetCurrent();},
     resetAll,
     sync: () => { reconcile(); syncUI(); scheduleTick(); }
   });

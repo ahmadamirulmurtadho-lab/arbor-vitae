@@ -48,6 +48,8 @@
   }
 
   function safeUserMessage(error, operation = "general", fallback = "") {
+    if(error?.code==='LEGACY_KEY_UNAVAILABLE')return 'Kunci catatan terenkripsi belum tersedia pada perangkat ini. Buka di perangkat yang sebelumnya digunakan atau hubungi Administrator untuk pemulihan resmi. Data lama dipertahankan.';
+    if(['WRITE_FAILED','WRITE_UNCONFIRMED','WRITE_UNCERTAIN'].includes(error?.code))return 'Penyimpanan catatan belum terkonfirmasi. Muat ulang catatan sebelum membuat ulang atau mengubah permintaan.';
     const localMessage = safeLocalErrorMessage(error);
     if (localMessage) return localMessage;
     const category = classifyError(error, operation);
@@ -95,6 +97,7 @@
     requestSerial: 0,
     userId: null
   };
+  let noteDraft=null;
 
   const el = (id) => document.getElementById(id);
   const bridge = () => window.ACMS_APP_BRIDGE;
@@ -257,7 +260,7 @@
     try {
       const { data } = await restRequest(TABLE, {
         query: {
-          select: "id,user_id,title,content,color,is_pinned,sort_order,created_at,updated_at",
+          select: "id,user_id,title,content,title_cipher,content_cipher,color,is_pinned,sort_order,created_at,updated_at",
           user_id: `eq.${user.id}`,
           order: "is_pinned.desc,sort_order.asc,updated_at.desc"
         }
@@ -296,6 +299,7 @@
       notify("Masuk terlebih dahulu untuk menggunakan Focus First.", "warning");
       return;
     }
+    noteDraft=null;
     el("focusNoteModalTitle").textContent = note ? "Edit Catatan" : "Tambah Catatan";
     el("focusNoteId").value = note?.id || "";
     el("focusNoteTitle").value = note?.title || "";
@@ -341,24 +345,19 @@
         is_pinned: el("focusNotePinned").checked,
         sort_order: sortOrder
       };
-      if (id) {
-        await restRequest(TABLE, {
-          method: "PATCH",
-          query: { id: `eq.${id}`, user_id: `eq.${user.id}` },
-          body: payload,
-          headers: { Prefer: "return=representation" }
-        });
-      } else {
-        await restRequest(TABLE, {
-          method: "POST",
-          body: [{ ...payload, id: uid(), user_id: user.id }],
-          headers: { Prefer: "return=representation" }
-        });
-      }
+      const signature=JSON.stringify([user.id,id,payload]);
+      if(noteDraft&&noteDraft.signature!==signature&&noteDraft.uncertain)throw canonicalError('WRITE_UNCERTAIN','Periksa catatan tersimpan sebelum mengubah permintaan yang belum terkonfirmasi.');
+      if(!noteDraft||noteDraft.signature!==signature)noteDraft={signature,mutation_id:uid(),uncertain:false};
+      noteDraft.uncertain=true;
+      if(id)await updateNoteCanonical({...payload,note_id:id,mutation_id:noteDraft.mutation_id});
+      else await createNoteCanonical({...payload,mutation_id:noteDraft.mutation_id});
+      noteDraft.uncertain=false;
+      if(currentUser()?.id!==user.id)throw canonicalError('AUTH_REQUIRED','Akun berubah. Masuk kembali untuk memeriksa catatan.');
       closeNoteModal();
       notify(id ? "Catatan berhasil diperbarui." : "Catatan berhasil disimpan.");
       await loadNotes();
     } catch (error) {
+      if(error?.code==='INVALID_ARGUMENT'&&noteDraft)noteDraft.uncertain=false;
       const report = reportError("focus.note.save", error, "Catatan gagal disimpan.");
       notify(formatErrorReport(report), "error", 7000);
     } finally {
@@ -450,21 +449,23 @@
     return user;
   }
 
-  function canonicalMutationKey(kind, mutationId) {
+  function canonicalMutationKey(kind, mutationId,input={}) {
     const id = String(mutationId || "").trim();
-    return id ? `${kind}:${id}` : "";
+    const signature=JSON.stringify(Object.fromEntries(Object.entries(input).filter(([name])=>name!=='mutation_id').sort(([a],[b])=>a.localeCompare(b))));
+    return id ? {id:`${currentUser()?.id}:${kind}:${id}`,signature} : null;
   }
 
   function rememberCanonicalMutation(key, value) {
     if (!key) return value;
-    canonicalMutationReceipts.set(key, Object.freeze({ ...value }));
+    canonicalMutationReceipts.set(key.id, {signature:key.signature,value:Object.freeze({ ...value })});
     if (canonicalMutationReceipts.size > 80) canonicalMutationReceipts.delete(canonicalMutationReceipts.keys().next().value);
     return value;
   }
 
   function replayCanonicalMutation(key) {
-    const receipt = key ? canonicalMutationReceipts.get(key) : null;
-    return receipt ? { ...receipt, duplicate: true } : null;
+    const receipt = key ? canonicalMutationReceipts.get(key.id) : null;
+    if(receipt&&receipt.signature!==key.signature)throw canonicalError('IDEMPOTENCY_CONFLICT','ID permintaan catatan telah digunakan untuk isi yang berbeda.');
+    return receipt ? { ...receipt.value, duplicate: true } : null;
   }
 
   function normalizeCanonicalNoteInput(input = {}, { partial = false } = {}) {
@@ -498,7 +499,7 @@
     const user = requireCanonicalUser();
     const { data } = await restRequest(TABLE, {
       query: {
-        select: "id,user_id,title,content,color,is_pinned,sort_order,created_at,updated_at",
+        select: "id,user_id,title,content,title_cipher,content_cipher,color,is_pinned,sort_order,created_at,updated_at",
         user_id: `eq.${user.id}`,
         order: "is_pinned.desc,sort_order.asc,updated_at.desc"
       }
@@ -511,7 +512,7 @@
     if (!id) throw canonicalError("INVALID_ARGUMENT", "ID catatan wajib diisi.");
     const { data } = await restRequest(TABLE, {
       query: {
-        select: "id,user_id,title,content,color,is_pinned,sort_order,created_at,updated_at",
+        select: "id,user_id,title,content,title_cipher,content_cipher,color,is_pinned,sort_order,created_at,updated_at",
         id: `eq.${id}`,
         user_id: `eq.${userId}`,
         limit: "1"
@@ -524,18 +525,23 @@
 
   async function createNoteCanonical(input = {}) {
     const user = requireCanonicalUser();
-    const key = canonicalMutationKey("create", input.mutation_id);
+    const key = canonicalMutationKey("create", input.mutation_id,input);
     const replay = replayCanonicalMutation(key); if (replay) return replay;
     const payload = normalizeCanonicalNoteInput(input);
     if (payload.sort_order === undefined) payload.sort_order = nextSortOrder();
-    const id = uid();
-    const { data } = await restRequest(TABLE, {
+    const digest=input.mutation_id?new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.id+':focus-note:'+input.mutation_id))):null;
+    if(digest){digest[6]=(digest[6]&15)|64;digest[8]=(digest[8]&63)|128;}
+    const hex=digest?[...digest.slice(0,16)].map(n=>n.toString(16).padStart(2,'0')).join(''):null;
+    const id=hex?`${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`:uid();
+    let data;
+    try {({data}=await restRequest(TABLE, {
       method: "POST",
       body: [{ ...payload, id, user_id: user.id }],
       headers: { Prefer: "return=representation" }
-    });
-    const note = Array.isArray(data) ? data[0] : null;
+    }));}catch(error){if(error.status!==409)throw error;data=[await getCanonicalNote(id,user.id)];}
+    let note = Array.isArray(data) ? data[0] : null;
     if (!note?.id) throw canonicalError("WRITE_FAILED", "Catatan Papan Fokus gagal dibuat.");
+    note=await verifyNoteWrite(id,user.id,payload);
     if (state.userId === user.id) await loadNotes();
     return rememberCanonicalMutation(key, { note, after: note, duplicate: false });
   }
@@ -543,7 +549,7 @@
   async function updateNoteCanonical(input = {}) {
     const user = requireCanonicalUser();
     const noteId = String(input.note_id || input.id || "").trim();
-    const key = canonicalMutationKey(`update:${noteId}`, input.mutation_id);
+    const key = canonicalMutationKey(`update:${noteId}`, input.mutation_id,input);
     const replay = replayCanonicalMutation(key); if (replay) return replay;
     const before = await getCanonicalNote(noteId, user.id);
     const patch = normalizeCanonicalNoteInput(input, { partial: true });
@@ -554,16 +560,24 @@
       body: patch,
       headers: { Prefer: "return=representation" }
     });
-    const note = Array.isArray(data) ? data[0] : null;
+    let note = Array.isArray(data) ? data[0] : null;
     if (!note?.id) throw canonicalError("WRITE_FAILED", "Catatan Papan Fokus gagal diperbarui.");
+    note=await verifyNoteWrite(noteId,user.id,patch);
     if (state.userId === user.id) await loadNotes();
     return rememberCanonicalMutation(key, { before, note, after: note, duplicate: false });
+  }
+
+  async function verifyNoteWrite(id,userId,expected){
+    const note=await getCanonicalNote(id,userId);
+    if(currentUser()?.id!==userId)throw canonicalError('AUTH_REQUIRED','Akun berubah saat menyimpan catatan.');
+    if(Object.entries(expected).some(([field,value])=>note[field]!==value))throw canonicalError('WRITE_UNCONFIRMED','Catatan belum sesuai dengan hasil baca ulang. Muat ulang sebelum mencoba lagi.');
+    return note;
   }
 
   async function deleteNoteCanonical(input = {}) {
     const user = requireCanonicalUser();
     const noteId = String(input.note_id || input.id || "").trim();
-    const key = canonicalMutationKey(`delete:${noteId}`, input.mutation_id);
+    const key = canonicalMutationKey(`delete:${noteId}`, input.mutation_id,input);
     const replay = replayCanonicalMutation(key); if (replay) return replay;
     const before = await getCanonicalNote(noteId, user.id);
     await restRequest(TABLE, {
@@ -571,6 +585,9 @@
       query: { id: `eq.${noteId}`, user_id: `eq.${user.id}` },
       headers: { Prefer: "return=minimal" }
     });
+    const readback=await restRequest(TABLE,{query:{select:'id',id:`eq.${noteId}`,user_id:`eq.${user.id}`,limit:'1'}});
+    if(currentUser()?.id!==user.id)throw canonicalError('AUTH_REQUIRED','Akun berubah saat menghapus catatan.');
+    if(!Array.isArray(readback.data)||readback.data.length)throw canonicalError('WRITE_UNCONFIRMED','Penghapusan catatan belum terkonfirmasi. Muat ulang sebelum mencoba lagi.');
     if (state.userId === user.id) await loadNotes();
     return rememberCanonicalMutation(key, { before, note_id: noteId, deleted: true, duplicate: false });
   }

@@ -20,7 +20,7 @@
   ];
   const RUNTIME_JS = [
     './assets/anime-controller-hotfix7f.js?v=1.6.0-alpha5-r7-fix9-rc32a-r2-founder-canonical',
-    './assets/anime-package-r7b-hotfix7b.js?v=1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background',
+    './assets/anime-package-r7b-hotfix7b.js?v=surface-057',
     './assets/anime-rotation-core-hotfix7e.js?v=1.6.0-alpha5-r7-fix9-rc32a-r2-founder-canonical',
     './assets/login-character-interaction-hotfix7e.js?v=1.6.0-alpha5-r7-fix9-rc7-login-anchor',
         './assets/character-message-r7-hotfix4.js?v=1.6.0-alpha5-r7-fix9-rc2',
@@ -30,6 +30,7 @@
 
   const state = { loaded: false, loading: null, reloadScheduled: false, pendingHardUnload: '' };
   const activeAnime = () => {
+    if(['learning','portal'].includes(window.ArborSurface?.getCurrent?.()))return 'off';
     const anime = window.ACMSLoginAppearance?.getCurrent?.()?.anime || 'off';
     return anime === 'feminina' || anime === 'masculina' ? anime : 'off';
   };
@@ -77,11 +78,12 @@
 
       // Corrective1: OFF may be selected while CSS/JS are still loading.
       // Preserve that intent and hard-unload immediately after loading completes.
-      if (activeAnime() === 'off' || state.pendingHardUnload) {
+      if ((window.ACMSLoginAppearance?.getCurrent?.()?.anime||'off') === 'off' || state.pendingHardUnload) {
         const unloadReason = state.pendingHardUnload || 'runtime-finished-after-off';
         state.pendingHardUnload = '';
         window.setTimeout(() => scheduleHardUnload(unloadReason), 0);
       }
+      if(['learning','portal'].includes(window.ArborSurface?.getCurrent?.()))document.querySelectorAll('link[data-anime-runtime]').forEach(link=>{link.disabled=true;});
       return true;
     })().catch((error) => {
       console.error('[ACMS Anime Runtime]', error);
@@ -107,6 +109,11 @@
   }
 
   function scheduleHardUnload(reason = 'off') {
+    if(['learning','portal'].includes(window.ArborSurface?.getCurrent?.())){
+      clearRenderedAnime(reason);
+      state.pendingHardUnload='';
+      return;
+    }
     if (state.reloadScheduled) return;
     if (!state.loaded) {
       if (state.loading) state.pendingHardUnload = reason;
@@ -130,8 +137,16 @@
     return true;
   }
 
+  window.addEventListener('arbor:surface-change',()=>{
+    const isolated=['learning','portal'].includes(window.ArborSurface?.getCurrent?.());
+    document.querySelectorAll('link[data-anime-runtime]').forEach(link=>{link.disabled=isolated;});
+    if(isolated){clearRenderedAnime('isolated-surface');window.ACMSAnimePackageR7B?.release?.('isolated-surface');}
+    else if(window.ArborSurface?.getCurrent?.()==='login'&&activeAnime()==='off'&&state.loaded)scheduleHardUnload('return-login-off');
+    else sync('surface-change');
+  });
+
   window.addEventListener('acms:login-appearance-change', (event) => {
-    const anime = event.detail?.appearance?.anime || activeAnime();
+    const anime = activeAnime();
     if (anime !== 'off') {
       ensureLoaded('appearance-change');
       return;

@@ -7,7 +7,7 @@
 .lesson-search{display:grid;gap:6px;max-width:40rem}
 .lesson-search input,.lesson-dialog input:not([type=checkbox]),.lesson-dialog select,.lesson-dialog textarea{width:100%;min-height:44px;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #65747a;border-radius:8px;background:#fff;color:#23343b}
 .lesson-material-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
-.lesson-material-card{min-width:0;color:#23343b}
+.lesson-material-card{position:relative;min-width:0;color:#23343b}
 .lesson-material-open{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:start;cursor:pointer;font:inherit}
 .lesson-material-title{font-weight:700;overflow-wrap:anywhere}
 .lesson-cover{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;background:#e0eeeb;border:1px solid #65747a;border-radius:8px;color:#334f49;font-weight:700;font-size:1.25rem;overflow:hidden}
@@ -45,3 +45,9 @@
 .lesson-file-menu button{display:block;width:100%;margin:0!important;text-align:start}
 
 .lesson-reading-view #learningDocumentDownload{display:none!important}
+.lesson-card-menu{position:absolute;right:5px;top:5px;z-index:2}
+.lesson-card-menu>summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;background:#fff;color:#23343b;border:1px solid #65747a;border-radius:8px;font:600 1.5rem/1 system-ui}
+.lesson-card-menu>summary::-webkit-details-marker{display:none}
+.lesson-card-menu[open]{z-index:4}
+.lesson-card-menu .lesson-card-actions{position:absolute;right:0;top:100%;width:min(180px,70vw);padding:8px;background:#fff;border:1px solid #65747a;border-radius:8px;box-shadow:0 4px 12px #14222630;display:grid}
+.lesson-card-menu .lesson-card-actions button{width:100%;text-align:start}

@@ -169,7 +169,8 @@
       const card=node('article',undefined,'lesson-material-card'),button=node('button',undefined,'lesson-material-open'),cover=node('span',item.kind==='pdf'?'PDF':'HTML','lesson-cover');button.type='button';
       button.append(cover,node('span',item.title,'lesson-material-title'));button.onclick=()=>void openMaterial(item).catch(error=>status(error.message));
       card.dataset.lessonMaterialId=item.id;
-      const actions=node('div',undefined,'lesson-card-actions'),progress=node('p',undefined,'lesson-material-progress'),download=node('button',item.kind==='pdf'?'Simpan offline':'Unduh HTML','button');download.type='button';progress.setAttribute('role','status');
+      const menu=node('details',undefined,'lesson-card-menu'),toggle=node('summary','⋮'),actions=node('div',undefined,'lesson-card-actions'),progress=node('p',undefined,'lesson-material-progress'),download=node('button',item.kind==='pdf'?'Simpan offline':'Unduh HTML','button');download.type='button';progress.setAttribute('role','status');toggle.setAttribute('aria-label','Pilihan materi '+item.title);menu.append(toggle,actions);
+      actions.addEventListener('click',()=>{menu.open=false;});menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;toggle.focus();}});
       download.onclick=async()=>{
         download.disabled=true;
         try{
@@ -179,7 +180,7 @@
       };
       actions.append(download);
       if(catalog.can_manage){const edit=node('button','Edit info','button');edit.type='button';edit.onclick=()=>void guarded(()=>editMaterial(item));actions.append(edit);}
-      card.append(button,node('p',item.kind==='pdf'?'Dokumen PDF':'Materi interaktif'),actions,progress);root.append(card);
+      card.append(button,menu,node('p',item.kind==='pdf'?'Dokumen PDF':'Materi interaktif'),progress);root.append(card);
       if(acceptedHash&&item.cover_status==='COVER_READY')void resource(item,'cover',{as:'blob',signal:controller.signal}).then(blob=>{
         if(serial!==generation||!cover.isConnected)return;const url=URL.createObjectURL(blob);objectUrls.push(url);const image=node('img');image.alt='Sampul '+item.title;image.src=url;cover.replaceChildren(image);
       }).catch(()=>{cover.textContent='Sampul belum dapat dimuat';});
@@ -246,7 +247,7 @@
       void request('/materials/'+item.id+'/metadata').then(data=>{if(view.serial===dialogGeneration)original.value=data.private_source_url||'';}).catch(()=>{if(view.serial===dialogGeneration)view.message.textContent='Tautan sumber belum dapat dimuat.';});
     }
     const manual=node('input');manual.type='file';manual.accept='image/png,image/jpeg,image/webp';const remove=node('input');remove.type='checkbox';remove.name='remove_cover';
-    if(item.kind==='pdf'){form.append(field('Ganti sampul',manual),field('Hapus sampul saat ini',remove));}
+    form.append(field('Ganti sampul (JPG, PNG, WEBP, maksimal 2 MiB)',manual),field('Hapus sampul saat ini',remove));
     view.body.append(form);
     const picker=item.kind==='pdf'?window.ArborLibraryCoverPicker?.attach(form,()=>({bookId:item.id,source:item.source_revision}),async()=>({id:item.id,info:(_id,{signal}={})=>resource(item,'content',{method:'HEAD',signal}),range:(_id,{start,end,signal})=>resource(item,'content',{range:'bytes='+start+'-'+end,signal}),release:async()=>{}})):null;
     if(picker)view.signal.addEventListener('abort',()=>picker.destroy(),{once:true});

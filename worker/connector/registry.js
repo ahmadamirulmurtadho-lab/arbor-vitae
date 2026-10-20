@@ -4,6 +4,7 @@ import { problem, SCOPES } from './security.js';
 import { adminTools, approvalSchema } from './admin-definitions.js';
 import { learningTools } from './learning-definitions.js';
 import { deviceTools } from './device-definitions.js';
+import {productivityTools} from './productivity-definitions.js';
 
 const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
@@ -77,7 +78,8 @@ export const moduleDefinitions = [
   { id: 'admin', tools: adminTools },
   { id: 'library', tools: learningTools },
   { id: 'device', tools: deviceTools },
-  { id: 'finance', tools: financeTools }
+  { id: 'finance', tools: financeTools },
+  { id: 'productivity',tools:productivityTools }
 ];
 
 export function buildRegistry(modules) {
@@ -87,9 +89,10 @@ export function buildRegistry(modules) {
       if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || typeof tool.scope !== 'string' || !Object.hasOwn(SCOPES, tool.scope) || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
       const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
       if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
-      if ((tool.handler && !['device', 'finance', 'operation'].includes(tool.handler)) || (tool.handler === 'device' && tool.module !== 'device') || (tool.handler === 'finance' && tool.module !== 'finance') || (tool.handler === 'operation' && (tool.module !== 'account' || tool.mutation)) || (tool.nativeMethod && !['POST', 'PATCH', 'DELETE'].includes(tool.nativeMethod))) throw problem('invalid_handler', 503);
+      if ((tool.handler && !['device', 'finance', 'operation','personal-device'].includes(tool.handler)) || (tool.handler === 'personal-device'&&tool.module!=='productivity') || (tool.handler === 'device' && tool.module !== 'device') || (tool.handler === 'finance' && tool.module !== 'finance') || (tool.handler === 'operation' && (tool.module !== 'account' || tool.mutation)) || (tool.nativeMethod && !['POST', 'PATCH', 'DELETE'].includes(tool.nativeMethod))) throw problem('invalid_handler', 503);
       const finance = tool.handler === 'finance' || tool.handler === 'device' && Boolean(tool.capability);
-      const capability = Object.freeze({ module: module.id, operation: tool.mutation ? 'write' : 'read', scope: tool.scope, nativePermission: tool.permission || 'authenticated_account', risk: finance ? tool.mutation ? 'account_ledger_write' : 'read' : tool.confirmation ? 'administrator_operation' : tool.mutation ? 'account_write' : 'read', confirmation: finance ? 'initial_oauth_scope' : tool.scope === 'learning:admin' ? 'initial_learning_scope_and_live_permission' : tool.confirmation ? 'initial_admin_delegation_or_native_review' : 'none', nativeHandler: finance ? 'finance_server:' + tool.capability : tool.path, status: finance ? 'direct_server' : tool.deprecated ? 'deprecated' : 'native_adapter' });
+      const personal = tool.handler === 'personal-device';
+      const capability = Object.freeze({ module: module.id, operation: tool.mutation ? 'write' : 'read', scope: tool.scope, nativePermission: tool.permission || 'authenticated_account', risk: finance ? tool.mutation ? 'account_ledger_write' : 'read' : tool.confirmation ? 'administrator_operation' : tool.mutation ? 'account_write' : 'read', confirmation: personal ? 'scoped_device_pairing_and_each_native_review' : finance ? 'initial_oauth_scope' : tool.scope === 'learning:admin' ? 'initial_learning_scope_and_live_permission' : tool.confirmation ? 'initial_admin_delegation_or_native_review' : 'none', nativeHandler: personal ? 'native_productivity:' + (tool.capability || 'pair') : finance ? 'finance_server:' + tool.capability : tool.path, status: personal ? 'native_device_review' : finance ? 'direct_server' : tool.deprecated ? 'deprecated' : 'native_adapter' });
       map.set(tool.name, Object.freeze({ ...tool, ...(tool.confirmation ? { description: tool.description.replace(/ Prepares a request; requires native System Maintainer unlock and human confirmation in Arbor Vitae\. No change occurs at preparation\./, '') + (tool.scope === 'learning:admin' ? ' Executes directly with learning:admin scope and current native learning.manage permission, without application unlock or repeated confirmation. Complete means the resource was persisted; verify through catalog read tools.' : ' With an explicit persistent administrator delegation grant, executes directly through native permissions and revision checks. Otherwise prepares a request for native unlock and human confirmation.') } : {}), capabilityDescriptor: capability, inputValidator, outputValidator }));
     }
   }
@@ -101,7 +104,7 @@ const operationOutput=object({ok:{const:true},state:{enum:['queued','validating'
 export function describe(tool) {
   const securitySchemes = [{ type: 'oauth2', scopes: [tool.scope] }];
   const nativeOutput=tool.confirmation?approvalSchema:tool.outputSchema;
-  const dataOutput=tool.mutation&&!['finance','device'].includes(tool.handler)?{anyOf:[nativeOutput,operationOutput]}:nativeOutput;
+  const dataOutput=tool.mutation&&!['finance','device','personal-device'].includes(tool.handler)?{anyOf:[nativeOutput,operationOutput]}:nativeOutput;
   return { name: tool.name, title: tool.name.replace(/^arbor_/, '').replace(/_/g, ' '), description: tool.description, inputSchema: tool.inputSchema, outputSchema: object({ data:dataOutput, untrusted_content: { const: true } }, ['data', 'untrusted_content']), securitySchemes,
     annotations: { readOnlyHint: !tool.mutation, destructiveHint: Boolean(tool.destructive || tool.nativeMethod === 'DELETE' || tool.module === 'admin' && tool.mutation), idempotentHint: true, openWorldHint: Boolean(tool.openWorld) },
     _meta: { securitySchemes, 'arbor/capability': tool.capabilityDescriptor } };

@@ -223,7 +223,7 @@
       ? safe.anime
       : safe.conventionalBackground;
 
-    [el('loginView'), el('registrationView'), el('launcherView'), el('learningActivationView'), el('learningWorkspaceView')].filter(Boolean).forEach((view) => {
+    [el('loginView'), el('registrationView')].filter(Boolean).forEach((view) => {
       view.dataset.loginTheme = safe.theme;
       view.dataset.loginAnime = safe.anime;
       view.dataset.loginAnimeEffective = effective;

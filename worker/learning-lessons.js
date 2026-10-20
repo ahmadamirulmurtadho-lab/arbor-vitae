@@ -224,7 +224,7 @@ export async function handleLessonRequest(request,env,route,deps){
 }
 
 async function storeCover(bucket,route,item,body,decodeWebp,actor){
- if(item.kind!=='pdf'||!['pdf_page_1','pdf_page','manual_upload'].includes(body.source)||typeof body.base64!=='string'||body.base64.length>2800000)throw error('INVALID_COVER',400);
+ if(!['pdf','html'].includes(item.kind)||!['pdf_page_1','pdf_page','manual_upload'].includes(body.source)||item.kind==='html'&&body.source!=='manual_upload'||typeof body.base64!=='string'||body.base64.length>2800000)throw error('INVALID_COVER',400);
  const page=body.page??1;if(body.source!=='manual_upload'&&(!Number.isSafeInteger(page)||page<1||page>5000||body.source==='pdf_page_1'&&page!==1))throw error('INVALID_COVER',400);
  let bytes;try{bytes=Uint8Array.from(atob(body.base64),c=>c.charCodeAt(0));}catch{throw error('INVALID_COVER',400);}
  const image=await inspectCoverImage(bytes,body.content_type,{decodeWebp});if(!image.verified)throw error('COVER_UNVERIFIED',422);

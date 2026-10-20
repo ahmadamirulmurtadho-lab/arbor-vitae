@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Read-only compatibility for historical ciphertext. New Finance uses the server.
+  // Historical Vault compatibility; native Focus Notes still require encrypted columns.
   const META = 'acms.trusted-device.meta.v1';
   const encoder = new TextEncoder(), decoder = new TextDecoder();
   let owner = null, key = null;
@@ -31,7 +31,7 @@
       let raw;
       try {
         raw = await load(); if (!raw) continue;
-        const candidate = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        const candidate = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']);
         const result = await client.rawRestRequest('acms_privacy_vaults', { query: { select: '*', user_id: 'eq.' + account, limit: '1' } });
         const record = result.data?.[0];
         if (record && decoder.decode(await decrypt(candidate, record.verification_iv, record.verification_ciphertext, `ACMS|VAULT-VERIFY|v1|${account}`)) === 'ACMS-VAULT-OK:' + account && owner === account) { key = candidate; break; }
@@ -41,10 +41,13 @@
     return true;
   }
   async function field(table, name, packed) {
+    if(window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id&&window.ACMS_APP_BRIDGE.getCurrentUser().id!==owner)throw Object.assign(Error('Identitas kunci catatan berubah.'),{code:'LEGACY_KEY_UNAVAILABLE'});
     if (!key) throw Object.assign(Error('Data lama masih terenkripsi dan kuncinya tidak tersedia di browser ini. Buka pada browser yang pernah digunakan; data asal tetap tersimpan. Hubungi administrator jika browser tersebut tidak tersedia.'), { code: 'LEGACY_KEY_UNAVAILABLE' });
     const parts = String(packed).split('.');
     if (parts.length !== 3 || parts[0] !== 'v1') throw Error('Format data lama tidak dikenali. Data asal tetap tersimpan.');
-    return JSON.parse(decoder.decode(await decrypt(key, parts[1], parts[2], `ACMS|OWNER-BLIND|v1|${owner}|${table}|${name}`)));
+    const identity=owner,plain=await decrypt(key, parts[1], parts[2], `ACMS|OWNER-BLIND|v1|${identity}|${table}|${name}`);
+    if(identity!==owner||window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id&&window.ACMS_APP_BRIDGE.getCurrentUser().id!==identity)throw Object.assign(Error('Identitas kunci catatan berubah.'),{code:'LEGACY_KEY_UNAVAILABLE'});
+    return JSON.parse(decoder.decode(plain));
   }
   async function processResponse(table, source) {
     if (Array.isArray(source)) return Promise.all(source.map(row => processResponse(table, row)));
@@ -55,6 +58,15 @@
       delete row[name];
     }
     return row;
+  }
+  async function encryptNoteField(name,value){
+    const identity=owner,current=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;if(current&&current!==identity)throw Object.assign(Error('Identitas kunci catatan berubah.'),{code:'LEGACY_KEY_UNAVAILABLE'});
+    if(!owner||!key)throw Object.assign(Error('Catatan memerlukan kunci enkripsi akun pada perangkat ini. Buka pada perangkat yang memiliki kunci lama atau hubungi Administrator untuk pemulihan resmi. Data lama tetap tersimpan.'),{code:'LEGACY_KEY_UNAVAILABLE'});
+    const iv=crypto.getRandomValues(new Uint8Array(12)),aad=encoder.encode(`ACMS|OWNER-BLIND|v1|${owner}|acms_focus_notes|${name}`);
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},key,encoder.encode(JSON.stringify(value))));
+    if(identity!==owner||window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id&&window.ACMS_APP_BRIDGE.getCurrentUser().id!==identity)throw Object.assign(Error('Identitas kunci catatan berubah.'),{code:'LEGACY_KEY_UNAVAILABLE'});
+    const base64=bytes=>btoa(String.fromCharCode(...bytes));
+    return 'v1.'+base64(iv)+'.'+base64(ciphertext);
   }
   async function decodeFinanceClosure(source) {
     const row = { ...source };
@@ -68,14 +80,14 @@
     return row;
   }
   window.ACMS_PRIVACY = Object.freeze({
-    unlock, lock: () => { owner = null; key = null; }, isUnlocked: () => Boolean(key),
-    requiresVault: () => false, getTrustedDeviceMeta: meta,
+    unlock, lock: () => { owner = null; key = null; }, isUnlocked: id => Boolean(key&&(!id||owner===id)),
+    requiresVault: path => path==='acms_focus_notes', getTrustedDeviceMeta: meta,
     isTrustedDeviceEnabledForUser: id => Boolean(meta()?.enabled && meta()?.userId === id),
     processResponse, decodeFinanceClosure,
     prepareRequest: async (path, options) => {
       if (path !== 'acms_focus_notes' || !options.body) return options;
-      const clean = row => ({ ...row, ...(Object.hasOwn(row, 'title') ? { title_cipher: null } : {}), ...(Object.hasOwn(row, 'content') ? { content_cipher: null } : {}) });
-      return { ...options, body: Array.isArray(options.body) ? options.body.map(clean) : clean(options.body) };
+      const encrypted = async row => ({ ...row, ...(Object.hasOwn(row, 'title') ? {title:'',title_cipher:await encryptNoteField('title',row.title)} : {}), ...(Object.hasOwn(row, 'content') ? {content:'••••••',content_cipher:await encryptNoteField('content',row.content)} : {}) });
+      return { ...options, body: Array.isArray(options.body) ? await Promise.all(options.body.map(encrypted)) : await encrypted(options.body) };
     },
     encryptRpcBody: async (name, body) => body
   });

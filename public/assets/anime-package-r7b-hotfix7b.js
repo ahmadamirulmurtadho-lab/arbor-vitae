@@ -61,6 +61,7 @@
 
   function applyPackage(reason = 'package-apply') {
     if (!state.authenticated) return false;
+    if(['learning','portal'].includes(window.ArborSurface?.getCurrent?.()))return clearPackage('isolated-surface');
     const mode = activeMode();
     const pkg = PACKAGES[mode];
     if (!pkg) return clearPackage(`${reason}:off`);

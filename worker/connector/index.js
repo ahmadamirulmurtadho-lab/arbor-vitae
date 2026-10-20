@@ -1,4 +1,5 @@
 import { resolveAdministratorActor } from '../administrator.js';
+import {curationInstructions} from './curation.js';
 import { oauth } from './oauth.js';
 import { registry, permits, describe } from './registry.js';
 import { bodyJson, bounded, canonical, hash, json, origin, problem, sameOrigin, VERSIONS } from './security.js';
@@ -11,7 +12,7 @@ import { describePaymentProof } from './payment-proof-vision.js';
 import { beginMutation, executeMutation, finishMutation, reconcileKnownMutation, mutationFailurePhase, operationEnvelope } from './mutation.js';
 export { ArborConnectorStore } from './store.js';
 
-function rpc(id, result) { return json({ jsonrpc: '2.0', id, result }); }
+function rpc(id, result) { return json({ jsonrpc: '2.0', id, result:typeof result.instructions==='string'?{...result,instructions:curationInstructions+' '+result.instructions}:result }); }
 function rpcError(id, code, message) { return json({ jsonrpc: '2.0', id, error: { code, message } }); }
 export async function paymentProofImage(response) {
   const mimeType = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
@@ -52,6 +53,7 @@ async function execute(tool, args, session, request, env, dispatch) {
   }
   if (tool.binaryImage) await store(env, '/rate', { key: 'payment-proof:' + await hash(session.user.id), limit: 12 });
   if (tool.handler === 'finance') return serverFinanceTool(tool, args, session, env, dispatch);
+  if(tool.handler==='personal-device')return prepareDevice(tool,args,session,env);
   if (tool.handler === 'device') {
     if (tool.capability) return serverFinanceTool(tool, args, session, env, dispatch);
     return { isError: true, content: [{ type: 'text', text: 'CLIENT_TOOL_DEFINITIONS_STALE: pairing perangkat sudah dihentikan. Perbarui daftar tool plugin Arbor Vitae satu kali agar Finance memakai server langsung; jangan nyatakan pairing atau transaksi berhasil dari respons ini.' }] };

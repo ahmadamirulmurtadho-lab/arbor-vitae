@@ -116,8 +116,8 @@ async function renderBrowser(item,{standalone=false}={}){
   if(!job.actionable){status.textContent='Sampul dipertahankan atau pekerjaan lain sedang berlangsung. Muat ulang status.';if(!standalone)await report();return;}
   const bridge=window.ACMS_APP_BRIDGE;status.textContent='Merender halaman pertama dengan byte range terautentikasi…';
   browserAbort=new AbortController();
-  const rendered=await window.ArborLibraryAutoCover.previewPage(item.book_id,bridge.requestLearningLibraryContentInfo,bridge.requestLearningLibraryOfflineRange,{pageNumber:1,signal:browserAbort.signal});if(serial!==generation)return;
-  const form=new FormData();form.set('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:1}));form.set('cover',rendered.blob,'cover.webp');
+  const rendered=await window.ArborLibraryAutoCover.previewPage(item.book_id,bridge.requestLearningLibraryContentInfo,bridge.requestLearningLibraryOfflineRange,{pageNumber:1,autoSelect:true,signal:browserAbort.signal});if(serial!==generation)return;
+  const form=new FormData();form.set('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:rendered.pageNumber}));form.set('cover',rendered.blob,'cover.webp');
   await options.request('/api/learning/library/books/'+item.book_id+'/cover',{method:'POST',body:form});if(serial!==generation)return;
   if(runId&&!standalone){await request('pump',{run_id:runId});await report();}await options.reload?.();status.textContent='Readback sampul selesai. Gunakan Periksa hasil untuk melihat gambar melalui sesi aplikasi.';
 }

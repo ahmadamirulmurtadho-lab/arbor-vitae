@@ -1,0 +1,9 @@
+{
+  "curation_batch_size": 10,
+  "upload_batch_size": 5,
+  "manifest_storage": "conversation_only",
+  "backend_manifest_persistence": false,
+  "recuration_on_context_loss": "require_user_permission",
+  "repeat_full_curation_during_upload": false,
+  "timezone_default": "Asia/Jakarta"
+}

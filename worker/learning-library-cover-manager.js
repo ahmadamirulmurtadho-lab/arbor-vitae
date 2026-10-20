@@ -34,16 +34,17 @@ export async function auditLibraryCover(env,book,{source,decodeWebp,metadataOnly
       const inspected=await inspectCoverImage(bytes,type,{decodeWebp});
       if(!inspected.verified)return {...base,status:'COVER_UNVERIFIED',code:inspected.reason};
       if(meta.origin==='AUTO'&&meta.source_revision!==fingerprint)return {...base,status:'COVER_UNVERIFIED',code:'COVER_SOURCE_REVISION_CHANGED'};
-      return {...base,status:'COVER_READY',storage_verified:true,width:inspected.width,height:inspected.height,source:meta.cover_source||(meta.origin==='AUTO'?'legacy_auto':'manual'),method_verified:Boolean(meta.cover_source)||meta.origin==='MANUAL',source_revision:meta.source_revision||null};
+      return {...base,status:'COVER_READY',storage_verified:true,width:inspected.width,height:inspected.height,pdf_page:meta.page?Number(meta.page):null,source:meta.cover_source||(meta.origin==='AUTO'?'legacy_auto':'manual'),method_verified:Boolean(meta.cover_source)||meta.origin==='MANUAL',source_revision:meta.source_revision||null};
     }catch(error){return {...base,status:'COVER_CORRUPTED',code:error.code||'COVER_IMAGE_DECODE_FAILED'};}
   }
   return {...base,status:'COVER_MISSING',code:'COVER_OBJECT_NOT_FOUND'};
 }
 export async function repairLibraryCover(env,book,context){
-  const {actorUserId,isAdmin,source,sourceRevision,readBook,readSourceRevision,mutate,renderPdf,decodeWebp,requestId,external,generatedImage,heartbeat=async()=>{}}=context;
+  const {actorUserId,isAdmin,source,sourceRevision,readBook,readSourceRevision,mutate,renderPdf,decodeWebp,requestId,external,generatedImage,page:requestedPage,heartbeat=async()=>{}}=context;
+  if(requestedPage!==undefined&&(!isAdmin||!Number.isSafeInteger(requestedPage)||requestedPage<1||requestedPage>5000))throw fail('COVER_PAGE_INVALID',400);
   const audit=await auditLibraryCover(env,book,{source,decodeWebp});
   const browserRecovery=source?.total_bytes>COVER_PDF_MAX_BYTES?{needs_browser:true,recovery_method:'authenticated_browser_ranges'}:{};
-  if(!external&&['COVER_READY','COVER_UNVERIFIED'].includes(audit.status)&&audit.code!=='COVER_SOURCE_REVISION_CHANGED')return {...audit,kept:true};
+  if(!external&&requestedPage===undefined&&['COVER_READY','COVER_UNVERIFIED'].includes(audit.status)&&audit.code!=='COVER_SOURCE_REVISION_CHANGED')return {...audit,kept:true};
   if(!source&&!external)return {...audit,status:'COVER_SOURCE_UNAVAILABLE'};
   const bucket=env.ACMS_USER_ASSETS,key=jobKey(book.id),priorObject=await bucket.get(key),prior=priorObject?JSON.parse(await priorObject.text()):null;
   if(prior?.phase==='UNCERTAIN')return {...audit,status:'COVER_RENDER_PENDING',phase:'UNCERTAIN',code:'COVER_RECONCILIATION_REQUIRED'};
@@ -57,10 +58,11 @@ export async function repairLibraryCover(env,book,context){
     }
     return {...audit,status:'COVER_RENDER_PENDING',retry_after_ms:prior.lease_until-Date.now()};
   }
-  if(!external&&!generatedImage&&prior?.phase==='FAILED'&&prior.source_revision===sourceRevision&&prior.retry_at>Date.now())return {...audit,status:'COVER_RENDER_FAILED',code:prior.code,retry_after_ms:prior.retry_at-Date.now(),...browserRecovery};
-  if(!external&&!generatedImage&&prior?.attempts>=3&&prior.source_revision===sourceRevision)return {...audit,status:'COVER_RENDER_FAILED',code:'COVER_RETRY_LIMIT_EXTERNAL_APPROVAL_OR_SOURCE_CHANGE_REQUIRED',...browserRecovery};
-  const token=crypto.randomUUID(),attempts=prior?.source_revision===sourceRevision?(prior.attempts||0)+1:1;
-  let job={book_id:book.id,request_id:requestId,token,phase:'VALIDATING',source_revision:sourceRevision,attempts,previous_cover_version:book.cover_version||0,lease_until:Date.now()+120000,updated_at:now()};
+  const sameSelection=(prior?.requested_page??null)===(requestedPage??null);
+  if(!external&&!generatedImage&&sameSelection&&prior?.phase==='FAILED'&&prior.source_revision===sourceRevision&&prior.retry_at>Date.now())return {...audit,status:'COVER_RENDER_FAILED',code:prior.code,retry_after_ms:prior.retry_at-Date.now(),...browserRecovery};
+  if(!external&&!generatedImage&&sameSelection&&prior?.attempts>=3&&prior.source_revision===sourceRevision)return {...audit,status:'COVER_RENDER_FAILED',code:'COVER_RETRY_LIMIT_EXTERNAL_APPROVAL_OR_SOURCE_CHANGE_REQUIRED',...browserRecovery};
+  const token=crypto.randomUUID(),attempts=prior?.source_revision===sourceRevision&&sameSelection?(prior.attempts||0)+1:1;
+  let job={book_id:book.id,request_id:requestId,requested_page:requestedPage??null,token,phase:'VALIDATING',source_revision:sourceRevision,attempts,previous_cover_version:book.cover_version||0,lease_until:Date.now()+120000,updated_at:now()};
   let owned=await bucket.put(key,JSON.stringify(job),{onlyIf:priorObject?{etagMatches:priorObject.etag}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}});
   if(!owned)return {...audit,status:'COVER_RENDER_PENDING',code:'COVER_OWNER_CHANGED'};
   const advance=async(phase,extra={})=>{
@@ -72,14 +74,14 @@ export async function repairLibraryCover(env,book,context){
   };
   let written,metadataAttempted=false,metadataCommitted=false;
   try{
-    let image=external||generatedImage,provider=external?'approved_external':generatedImage?'pdf_page_1_browser':null;
+    let image=external||generatedImage,provider=external?'approved_external':generatedImage?(generatedImage.page>1?'pdf_page_browser':'pdf_page_1_browser'):null;
     await advance('RENDERING');
-    if(!image&&source?.provider==='google_drive')try{image=await fetchLibraryFirstPageThumbnail(source);const check=await inspectCoverImage(image.bytes,image.contentType,{decodeWebp});if(!check.verified)throw fail('COVER_THUMBNAIL_UNVERIFIED');provider='drive_thumbnail';}catch{image=null;}
+    if(!image&&requestedPage===undefined&&source?.provider==='google_drive')try{image=await fetchLibraryFirstPageThumbnail(source);const check=await inspectCoverImage(image.bytes,image.contentType,{decodeWebp});if(!check.verified)throw fail('COVER_THUMBNAIL_UNVERIFIED');provider='drive_thumbnail';}catch{image=null;}
     if(!image){
       if(!source||source.total_bytes>COVER_PDF_MAX_BYTES)throw fail('COVER_PDF_RENDER_SIZE_LIMIT',413);
       const response=await proxyLibraryPdf(new Request('https://arbor.invalid/cover-source',{headers:{Range:`bytes=0-${source.total_bytes-1}`},signal:AbortSignal.timeout(15000)}),source,env,{actorUserId});
       if(!response.ok)throw fail('COVER_SOURCE_UNAVAILABLE',response.status);
-      image=await renderPdf(await readBytes(response,COVER_PDF_MAX_BYTES));provider='pdf_page_1';
+      image=await renderPdf(await readBytes(response,COVER_PDF_MAX_BYTES),requestedPage===undefined?{}:{page:requestedPage});provider=image.page>1?'pdf_page':'pdf_page_1';
     }
     const inspected=await inspectCoverImage(image.bytes,image.contentType,{decodeWebp});if(!inspected.verified)throw fail('COVER_IMAGE_UNVERIFIED',422);
     await advance('UPLOADING');

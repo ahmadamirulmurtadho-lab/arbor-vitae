@@ -38,9 +38,9 @@
     return { rows, inventory };
   }
   async function initialize() {
-    await window.ACMS_PRIVACY.unlock(api, { id: owner });
     const status = await call('status');
     if (status.enabled) return status;
+    await window.ACMS_PRIVACY.unlock(api, { id: owner });
     const snapshot = await legacySnapshot(api, owner), d = await domain;
     if (!snapshot.rows.length) return call('activate-empty');
     const migrationId = crypto.randomUUID(), batches = [];

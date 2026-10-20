@@ -236,7 +236,7 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 #learningWorkspaceView #learningEncephalonDescription{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
 #learningWorkspaceView #learningEncephalonDescription.description-expanded{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
 #learningWorkspaceView #learningEncephalonDescription.description-animating{overflow:hidden}
-#learningWorkspaceView #learningEncephalonPanel .library-description-toggle{display:block;max-width:100%;min-height:44px;padding:6px 0;margin:2px 0 0;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:start;white-space:normal;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#learningWorkspaceView #learningEncephalonPanel .library-description-toggle{display:block;max-width:100%;min-height:44px;padding:6px 0;margin:2px 0 0;border:0;background:transparent;color:inherit;font:inherit;font-size:.875rem;font-weight:400;text-align:start;white-space:normal;overflow-wrap:anywhere;text-decoration:none;cursor:pointer}
 #learningWorkspaceView #learningEncephalonPanel .library-description-toggle[hidden]{display:none}
 #learningWorkspaceView #learningEncephalonPanel .library-description-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
 .library-presentation-status{font-size:.85rem;color:#34473e;overflow-wrap:anywhere}

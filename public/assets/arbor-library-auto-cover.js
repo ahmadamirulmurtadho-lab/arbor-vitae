@@ -48,7 +48,7 @@ function nextWakeDelay(now=Date.now()){
   return Number.isFinite(next)?Math.max(1000,next-now):10000;
 }
 
-async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=activityEpoch,{pageNumber=1,signal=null}={}){
+async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=activityEpoch,{pageNumber=1,autoSelect=false,signal=null}={}){
   if(readerActive||activityToken!==activityEpoch)throw error('COVER_PAUSED');
   if(typeof contentInfo!=='function'||typeof requestRange!=='function')throw error('COVER_RANGE_TRANSPORT_REQUIRED');
   const generation=runtimeGeneration,suffix=generation?'&worker_retry='+generation:'';
@@ -154,6 +154,8 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     try{doc=await awaitActive(task.promise);}catch(cause){if(terminalError)throw terminalError;throw cause;}
     verifyActive();
     if(!Number.isSafeInteger(pageNumber)||pageNumber<1||pageNumber>doc.numPages)throw error('COVER_PAGE_INVALID');
+    const lastPage=autoSelect?Math.min(doc.numPages,7):pageNumber;
+    for(;pageNumber<=lastPage;pageNumber++){
     page=await awaitActive(doc.getPage(pageNumber));
     verifyActive();
     const original=page.getViewport({scale:1});
@@ -164,10 +166,15 @@ async function renderFirstPage(bookId,contentInfo,requestRange,activityToken=act
     renderTask=page.render({canvasContext:canvas.getContext('2d'),viewport,background:'#ffffff'});activeRender=renderTask;
     try{await awaitActive(renderTask.promise);}catch(cause){if(terminalError)throw terminalError;if(paused())throw error('COVER_PAUSED');throw cause;}
     verifyActive();
+    const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let min=Infinity,max=-Infinity;
+    for(let at=0;at<pixels.length;at+=4){const value=pixels[at]*3+pixels[at+1]*5+pixels[at+2]*2;min=Math.min(min,value);max=Math.max(max,value);}
+    if(max-min<8){page.cleanup();page=null;canvas.width=canvas.height=0;canvas=null;if(!autoSelect)throw error('COVER_IMAGE_BLANK');continue;}
     const blob=await awaitActive(new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78)));
     verifyActive();
     if(!blob||blob.type!=='image/webp'||!blob.size||blob.size>2*1024*1024)throw error('COVER_ENCODING_FAILED');
     return {blob,width:canvas.width,height:canvas.height,bytes:blob.size,milliseconds:Math.round(performance.now()-started),rangeCount,rangeBytes:wireBytes,uniqueRangeBytes:uniqueBytes,totalBytes,pageNumber,pageCount:doc.numPages};
+    }
+    throw error('COVER_IMAGE_BLANK');
   }catch(cause){
     if(paused())throw error('COVER_PAUSED');
     if(terminalError)throw terminalError;
@@ -209,9 +216,9 @@ async function drain(){
     const job=await current.request('/api/learning/library/books/'+book.id+'/cover-job');
     if(serial!==epoch)return;
     if(!job?.actionable){attempts[book.id]={count:0,next:0,done:true,revision:book.updated_at};persist();return;}
-    const result=await renderFirstPage(book.id,current.contentInfo,current.range,activityToken);
+    const result=await renderFirstPage(book.id,current.contentInfo,current.range,activityToken,{autoSelect:true});
     if(serial!==epoch||readerActive||activityToken!==activityEpoch)return;
-    const body=new FormData();body.append('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:1}));body.append('cover',result.blob,'cover.webp');
+    const body=new FormData();body.append('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:result.pageNumber}));body.append('cover',result.blob,'cover.webp');
     await current.request('/api/learning/library/books/'+book.id+'/cover',{method:'POST',body});
     if(serial!==epoch)return;
     attempts[book.id]={count:0,next:0,done:true,revision:book.updated_at};persist();

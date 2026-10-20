@@ -37,10 +37,10 @@
 <link href="./assets/auth-experience.css?v=1.6.0-alpha5-r7-fix9-m4a-recovery-auth" rel="stylesheet"/>
 <link href="./assets/access-subscription.css?v=subscription-001c&retention=001d" rel="stylesheet"/>
 <link href="./assets/arbor-vitae-launcher.css?v=arbor-vitae-learning-experience-011&amp;marathon=055" rel="stylesheet"/>
-<link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07&amp;thalamus=041" rel="stylesheet"/>
+<link href="./assets/arbor-learning-dashboard.css?v=057&amp;catalog=001&amp;upload=lb07&amp;thalamus=041" rel="stylesheet"/>
 <link href="./assets/thalamus.css?v=thalamus-044" rel="stylesheet"/>
 <link href="./assets/learning-consent.css?v=final-046" rel="stylesheet"/>
-<link rel="stylesheet" href="./assets/arbor-lessons.css?v=054&amp;marathon=055"/>
+<link rel="stylesheet" href="./assets/arbor-lessons.css?v=057"/>
 <link href="./assets/arbor-document-reader.css?v=final-046" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -83,7 +83,7 @@
 <link href="./assets/comp-ux-008-pay-ux-003.css?v=comp-ux-008-pay-ux-003&amp;marathon=055" rel="stylesheet"/>
 <link href="./assets/finance-style-learning.css?v=finance-style-023a" rel="stylesheet"/>
 <link rel="stylesheet" href="./assets/arbor-recovery-onboarding.css?v=055&amp;marathon=055"/>
-<link rel="stylesheet" href="./assets/arbor-portal.css?v=055&amp;marathon=055"/>
+<link rel="stylesheet" href="./assets/arbor-portal.css?v=057"/>
 </head>
 <body data-auth-access-release="AUTH-ACCESS-LAUNCHER-014-20260921" data-acms-build="ACMS-MEDIA-PICKER-SIMPLIFY-014B-RC1-20260910" data-companion-appearance="paper">
 <noscript><div class="fatal">Situs web ini membutuhkan JavaScript.</div></noscript>
@@ -178,7 +178,7 @@
 </div>
 <button class="button primary wide" id="loginButton" type="submit">Masuk</button>
 <button class="button wide access-register-entry" id="openRegistrationButton" type="button">Daftar Arbor Vitae</button>
-<a class="access-plugin-entry" href="https://chatgpt.com/plugins/plugin_asdk_app_6ad1fcda478481919c60a9f4b4e0a6eb">Akses Plugin GPT</a>
+<a class="access-plugin-entry" href="/ai-connector">Hubungkan Plugin GPT</a>
 <div aria-live="assertive" class="form-error hidden" id="loginError" role="alert"></div>
 <div class="auth-notice hidden" id="loginNotice" role="status"></div>
 <p aria-live="polite" class="login-appearance-status-visually-hidden" id="loginAppearanceStatus">Anime Experience mengikuti preferensi akun.</p>
@@ -348,10 +348,6 @@
     </div>
 
     <div class="learning-rg-quick-grid" aria-label="Akses cepat Learning">
-      <button type="button" data-learning-section="encephalon" id="learningMenuEncephalon"><span class="learning-rg-quick-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><span>Encephalon</span></button>
-      <button type="button" data-learning-section="area17" id="learningMenuArea17"><span class="learning-rg-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="15" rx="3"/><path d="m10 8 6 3.5-6 3.5z"/></svg></span><span>Area 17</span></button>
-      <button type="button" data-learning-section="neuroscribe" id="learningMenuNeuroScribe"><span class="learning-rg-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H5v18h14V8M9 8h3m-3 4h6m-6 4h6M14 8l1-4 3-3 3 3-3 3z"/></svg></span><span>NeuroScribe</span></button>
-      <button type="button" data-learning-section="thalamus" id="learningMenuThalamus"><span class="learning-rg-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c-5 0-8 4-8 9s3 9 8 9 8-4 8-9-3-9-8-9Zm0 0v18M7 8c2 1 3 2 5 4m5-4c-2 1-3 2-5 4m-5 4c2-1 3-2 5-4m5 4c-2-1-3-2-5-4"/></svg></span><span>Thalamus</span></button>
       <button type="button" data-learning-section="neurometric" id="learningDashboardNeurometric" aria-describedby="learningNeuroMetricAccess"><span class="learning-rg-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V4m0 16h17M8 17v-4m5 4V9m5 8V6"/></svg></span><span>NeuroMetric</span></button>
     </div>
   </section>
@@ -359,10 +355,10 @@
   <section class="learning-rg-feature-section" aria-labelledby="learningFeaturedHeading">
     <div class="learning-rg-section-title"><h2 id="learningFeaturedHeading">Ruang belajarmu</h2><span id="learningCurrentBlockLabel">Foundation Medicine I</span></div>
     <nav aria-label="Menu Arbor Vitae Learning" class="arbor-learning-primary-nav">
-      <button class="arbor-learning-nav-card" data-learning-section="encephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small></button>
-      <button class="arbor-learning-nav-card" data-learning-section="area17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small></button>
-      <button class="arbor-learning-nav-card" data-learning-section="neuroscribe" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18 5H6v23h20V16M11 11h4m-4 6h3m-3 5h10M18 17l1-5L26 5l4 4-7 7-5 1Zm6-10 4 4"/></svg></span><strong>NeuroScribe</strong><small>Notes &amp; Ideas</small></button>
-      <button class="arbor-learning-nav-card" data-learning-section="thalamus" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><img src="./assets/thalamus/thalamus-mark.svg" alt="" width="24" height="24"/></span><strong>Thalamus</strong><small>Medical knowledge</small></button>
+      <button class="arbor-learning-nav-card" data-learning-section="encephalon" id="learningMenuEncephalon" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></span><strong>Encephalon</strong><small>General Library</small></button>
+      <button class="arbor-learning-nav-card" data-learning-section="area17" id="learningMenuArea17" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="21" rx="5"/><path d="m13 11 8 5-8 5Z"/></svg></span><strong>Area 17</strong><small>Visual Learning</small></button>
+      <button class="arbor-learning-nav-card" data-learning-section="neuroscribe" id="learningMenuNeuroScribe" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18 5H6v23h20V16M11 11h4m-4 6h3m-3 5h10M18 17l1-5L26 5l4 4-7 7-5 1Zm6-10 4 4"/></svg></span><strong>NeuroScribe</strong><small>Notes &amp; Ideas</small></button>
+      <button class="arbor-learning-nav-card" data-learning-section="thalamus" id="learningMenuThalamus" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><img src="./assets/thalamus/thalamus-mark.svg" alt="" width="24" height="24"/></span><strong>Thalamus</strong><small>Medical knowledge</small></button>
       <button class="arbor-learning-nav-card is-sinaps" data-learning-section="sinaps" id="learningMenuSinaps" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><circle cx="5" cy="6" r="3"/><circle cx="27" cy="6" r="3"/><circle cx="16" cy="28" r="2"/><path d="m7 8 5 5m13-5-5 5m-4 8v5"/></svg></span><strong>Ruang Sinaps</strong><small>Bimbingan eksklusif</small></button>
       <button class="arbor-learning-nav-card is-companion" id="learningCompanionFeatureButton" type="button"><span class="arbor-learning-module-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 25c-3-2-5-5-5-9C3 9 8 4 15 4s12 5 12 12-5 12-12 12c-2 0-4-.5-5.5-1.3L4 28z"/><path d="M10 14h.01M20 14h.01M10 20c3 2 7 2 10 0"/></svg></span><strong>Companion</strong><small>Pendamping belajar</small></button>
     </nav>
@@ -2692,7 +2688,7 @@
 </div>
 </div>
 <script src="./config.js?v=1.6.0-alpha5-r7-fix9-rc35nr-a1-2"></script>
-<script defer="" src="./assets/privacy-vault.js?v=lifestyle-015"></script>
+<script defer="" src="./assets/privacy-vault.js?v=notes-057"></script>
 <script defer="" src="./assets/classification-r7-hotfix4.js?v=lifestyle-015-load-016&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-r7-hotfix4.js?v=treasury-slide-header-cleanup-001&amp;langcaps=001&amp;langbaku=r2"></script>
 <script defer="" src="./assets/dashboard-hotfix7h.js?v=am2-c1-hard-refresh-identity-language&amp;langcaps=001"></script>
@@ -2705,19 +2701,20 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902&amp;marathon=055"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/arbor-library-cover-management.js?v=health-053"></script>
+<script defer="" src="./assets/arbor-library-cover-management.js?v=057"></script>
 <script defer="" src="./assets/arbor-library-catalog.js?v=cache-recovery-056"></script>
-<script defer="" src="./assets/arbor-library-auto-cover.js?v=worker-recovery-051&amp;picker=037&amp;connector=005"></script>
+<script defer="" src="./assets/arbor-library-auto-cover.js?v=057&amp;picker=037&amp;connector=005"></script>
 <script defer="" src="./assets/arbor-library-cover-picker.js?v=lessons-054"></script>
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
-<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=compact-055"/>
+<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=compact-057"/>
 <script defer="" src="./assets/learning-consent.js?v=053"></script>
-<script defer="" src="./assets/finance-sync.js?v=lifestyle-015-load-016"></script>
-<script defer="" src="./assets/arbor-lessons.js?v=054&amp;marathon=055"></script>
+<script defer="" src="./assets/finance-sync.js?v=057"></script>
+<script defer="" src="./assets/arbor-lessons.js?v=057"></script>
 <script defer="" src="./assets/arbor-library-presentation.js?v=compact-055"></script>
-<script defer="" src="./assets/arbor-portal.js?v=055&amp;marathon=055"></script>
+<script defer="" src="./assets/arbor-portal.js?v=057"></script>
 <script defer="" src="./assets/arbor-recovery-onboarding.js?v=055&amp;marathon=055"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050&amp;lessons=054&amp;presentation=053&amp;marathon=055"></script>
+<script defer="" src="./assets/arbor-surface.js?v=057"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050&amp;lessons=054&amp;presentation=053&amp;marathon=057"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
@@ -2726,9 +2723,10 @@
 <script defer="" src="./assets/privacy-status.js?v=lifestyle-015"></script>
 <script defer="" src="./assets/personalization-hotfix7g.js?v=auth-pref-001&amp;inlineedit=001&amp;langcaps=001&amp;langbaku=r2&amp;arbor=005&amp;marathon=055"></script>
 <script defer="" src="./assets/inline-personalization-edit.js?v=inline-edit-001"></script>
-<script defer="" src="./assets/focus-board.js?v=ux-comp-fullscreen-001"></script>
-<script defer="" src="./assets/focus-pomodoro.js?v=am2-c1-hard-refresh-identity-language"></script>
-<script defer="" src="./assets/focus-calendar.js?v=cal-001-corr-r1"></script>
+<script defer="" src="./assets/focus-board.js?v=057"></script>
+<script defer="" src="./assets/focus-pomodoro.js?v=057"></script>
+<script defer="" src="./assets/arbor-calendar-schedule.js?v=057"></script>
+<script defer="" src="./assets/focus-calendar.js?v=057"></script>
 <script defer="" src="./assets/acms-reminder.js?v=bg-alarm-push-001&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-ami-wellness-engine.js?v=ami-local-003-asia-pacific-kemenkes-macro"></script>
 <script defer="" src="./assets/companion-ami-profile.js?v=ami-local-001-r1"></script>
@@ -2787,8 +2785,8 @@
 <script defer="" src="./assets/system-maintainer-provider-observability.js?v=observability-001e-r1&amp;payload=001c&amp;obsux=001"></script>
 <script defer="" src="./assets/system-maintainer-storage-health.js?v=storage-003a-r1"></script>
 <script defer="" src="./assets/companion-premium-presence-r8.js?v=companion-r8-character-drag-isolation-soft-touch"></script>
-<script defer="" src="./assets/login-appearance-hotfix7b.js?v=1.6.0-alpha5-auth-pref-001-account-sync&amp;authcleanup=002&amp;arbor=005&amp;marathon=055"></script>
-<script defer="" src="./assets/anime-runtime-loader-hotfix7b.js?v=mobile-drag-055"></script>
+<script defer="" src="./assets/login-appearance-hotfix7b.js?v=1.6.0-alpha5-auth-pref-001-account-sync&amp;authcleanup=002&amp;arbor=005&amp;marathon=057"></script>
+<script defer="" src="./assets/anime-runtime-loader-hotfix7b.js?v=surface-057"></script>
 <script defer="" src="./assets/comp-ux-007-auth-character.js?v=comp-ux-007"></script>
 <script defer="" src="./assets/pay-ux-002.js?v=pay-ux-002"></script>
 <script defer="" src="./assets/login-logo-cache.js?v=1.6.0-alpha5-r7-fix9-rc2"></script>
@@ -2807,6 +2805,7 @@
 <link rel="stylesheet" href="./assets/ai-connector-admin.css?v=admin-001&amp;pairing=014"/>
 <script defer="" src="./assets/ai-connector-admin.js?v=admin-001"></script>
 <script defer="" src="./assets/ai-connector-login.js?v=login-001"></script>
+<script type="module" src="./assets/ai-connector-productivity.js?v=057"></script>
 <script defer src="./assets/finance-lifestyle.js?v=lifestyle-015"></script>
 </body>
 </html>
