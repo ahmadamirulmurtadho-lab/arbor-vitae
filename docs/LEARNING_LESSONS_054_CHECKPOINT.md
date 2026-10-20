@@ -34,7 +34,7 @@ Development checks passed:
 
 Provider HTTP responses in automated PDF tests are fixtures. No authenticated production lesson, actual Drive file, SharePoint OAuth, production PDF repair or production 200 MiB HTML upload is claimed tested here. The two supplied HTML originals remain outside Git and are not automatically published to a production class. Historical Connector baseline limitations and Shared Cloud's disabled state remain unchanged.
 
-## Production reconciliation and deployment
+## Predeployment reconciliation (historical)
 
 The user reported successful 053 upload. Independent public and authenticated Connector runtime reads returned `ARBOR-ENCEPHALON-ADMIN-053-RC1`; 15 public assets matched `c7d85ab71a02834a61681a1e8ac56d2b9759386c` (first-party text matched Windows CRLF checkout bytes). The new 053 Version ID/Deployment ID has not been supplied. The older 051 pair is historical and must not be passed as the expected active version for deploying 054.
 
@@ -45,3 +45,18 @@ Reconcile read-only through the Cloudflare deployments API: require one version 
 The deployment script now runs the new tests and verifies 18 assets/routes, including the root service worker, by SHA256/MIME after upload. Record the actual new version and deployment before claiming production completion. Then accept the feature in an authorized real class: upload HTML, edit metadata and both cover modes, download PDF before opening, go offline in the same app, create/reopen a stabilo, and verify another class/account remains separate. Also test the selected D: save destination for HTML on the user's Chrome.
 
 Rollback requires reconciling and recording the actual 054 and previous 053 version IDs, then using the installed Wrangler rollback command to the verified 053 version. Preserve all R2 objects, upload staging, browser offline files and marks. The 053 UI cannot use the new lesson offline/metadata capabilities but can read compatible class catalogs. Do not delete the 054 runtime cache automatically or remove existing reminder registration; the cached assets are the same pinned PDF runtime. This is a prepared procedure, not an executed rollback or deployment.
+
+## Verified production 054
+
+On 2026-10-20 the user supplied the completed Windows PowerShell/Wrangler deployment output:
+
+- Worker: `mahasiswa`; URL: `https://mahasiswa.arborvitae.workers.dev`.
+- Deployed source: `006bb577a1aa39bf48af9ee39416b3debfc74ab7`.
+- Active Version ID: `16132002-6960-4001-a048-c9de2b6973c9`.
+- Deployment ID: `b2aa1c24-63ac-4f3d-946f-8c10102c2773`.
+- The canonical script confirmed source/version/deployment, public routes, SHA256/MIME for all 18 assets including the service worker, and its preserved settings/binding/cron guards. The three schedules remained `* * * * *`, `23 * * * *`, and `17 2 * * *`. Windows Git status was clean.
+- An independent public `/api/version` read returned `ARBOR-LESSON-OFFLINE-054-RC1`, work package `ARBOR-LESSON-OFFLINE-054`.
+
+These are deployment and asset verification results. Authenticated production class separation, actual Drive reader/cover operations, stabilo while offline, the native Windows HTML save picker, and a real production 200 MiB HTML upload have not yet been supplied as acceptance evidence. SharePoint/provider authorization remains unverified by the deployment script.
+
+For a subsequent deployment, reconcile against this 054 version and the deployed source above. The script's older default expected version/source is historical; do not use it or bypass the guard. The documentation-only follow-up recording this result does not change the deployed source commit and needs no deployment. No rollback was performed.
