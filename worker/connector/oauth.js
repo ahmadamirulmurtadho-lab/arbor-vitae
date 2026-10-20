@@ -36,7 +36,7 @@ export async function oauth(request, env, authenticate) {
     const b = await bodyJson(request, 2048);
     if (!b || typeof b.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(b.id)) throw problem('invalid_request');
     const pending = await store(env, '/pending/get', { id: b.id, csrf: await hash(cookie(request, env)) });
-    return json({ client_name: pending.client_name, redirect_host: new URL(pending.redirect_uri).host, scopes: pending.scopes.map(name => ({ name, description: SCOPES[name] })), ...(pending.scopes.some(name => name.startsWith('learning:')) ? { learning_consent: await learningConsentDocument() } : {}) });
+    return json({ client_name: pending.client_name, redirect_host: new URL(pending.redirect_uri).host, scopes: pending.scopes.map(name => ({ name, description: SCOPES[name] })), ...(pending.scopes.some(name => name.startsWith('learning:')) ? { learning_consent: await learningConsentDocument(env.ACMS_USER_ASSETS) } : {}) });
   }
   if (path === '/oauth/approve') {
     sameOrigin(request, env, true);

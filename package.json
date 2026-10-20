@@ -17,7 +17,9 @@
     "test:connector:cover-recovery": "node --test tests/AI_CONNECTOR_015_cover_recovery.mjs",
     "test:reader:worker-recovery": "node --test tests/PDF_WORKER_RECOVERY_051_browser.mjs",
     "test:lessons": "node --test tests/LEARNING_LESSONS_052.mjs tests/LEARNING_LESSONS_052_workerd.mjs",
-    "test:lessons:browser": "node --test tests/LEARNING_LESSONS_052_browser.mjs"
+    "test:lessons:browser": "node --test tests/LEARNING_LESSONS_052_browser.mjs",
+    "test:encephalon:admin": "node --test tests/ENCEPHALON_PRESENTATION_053.mjs tests/ENCEPHALON_PRESENTATION_053_workerd.mjs tests/LEARNING_CONSENT_044_worker.mjs",
+    "test:encephalon:admin:browser": "node --test tests/ENCEPHALON_PRESENTATION_053_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

@@ -110,16 +110,37 @@ function showCandidates(book,data){
     review.append(section);
   }
 }
-async function renderBrowser(item){
+async function renderBrowser(item,{standalone=false}={}){
   const serial=generation,job=await options.request('/api/learning/library/books/'+item.book_id+'/cover-job');
   if(serial!==generation)return;
-  if(!job.actionable){status.textContent='Sampul dipertahankan atau pekerjaan lain sedang berlangsung. Muat ulang status.';await report();return;}
+  if(!job.actionable){status.textContent='Sampul dipertahankan atau pekerjaan lain sedang berlangsung. Muat ulang status.';if(!standalone)await report();return;}
   const bridge=window.ACMS_APP_BRIDGE;status.textContent='Merender halaman pertama dengan byte range terautentikasi…';
   browserAbort=new AbortController();
   const rendered=await window.ArborLibraryAutoCover.previewPage(item.book_id,bridge.requestLearningLibraryContentInfo,bridge.requestLearningLibraryOfflineRange,{pageNumber:1,signal:browserAbort.signal});if(serial!==generation)return;
   const form=new FormData();form.set('metadata',JSON.stringify({expected_updated_at:job.expected_updated_at,expected_cover_version:job.cover_version,source_revision:job.source_revision,page:1}));form.set('cover',rendered.blob,'cover.webp');
   await options.request('/api/learning/library/books/'+item.book_id+'/cover',{method:'POST',body:form});if(serial!==generation)return;
-  if(runId){await request('pump',{run_id:runId});await report();}await options.reload?.();status.textContent='Readback sampul selesai. Gunakan Periksa hasil untuk melihat gambar melalui sesi aplikasi.';
+  if(runId&&!standalone){await request('pump',{run_id:runId});await report();}await options.reload?.();status.textContent='Readback sampul selesai. Gunakan Periksa hasil untuk melihat gambar melalui sesi aplikasi.';
+}
+function bookSearch(){
+  const section=node('section',null,'library-cover-book-search'),label=node('label','Cari judul buku'),input=node('input'),results=node('div'),count=node('p');
+  input.type='search';input.placeholder='Judul atau penulis buku…';input.autocomplete='off';label.append(input);section.append(label,count,results);
+  input.addEventListener('input',()=>{
+    results.replaceChildren();const query=input.value.trim().toLocaleLowerCase('id-ID');
+    if(query.length<2){count.textContent='Ketik sedikitnya dua huruf untuk memilih buku.';return;}
+    const found=(options.books||[]).filter(book=>[book.title,book.author_text,book.edition].filter(Boolean).join(' ').toLocaleLowerCase('id-ID').includes(query));
+    count.textContent=found.length?found.length+' buku cocok'+(found.length>30?'; tampilkan 30 pertama. Persempit kata pencarian.':'.'):'Tidak ada judul yang cocok. Coba sebagian judul atau nama penulis.';
+    for(const book of found.slice(0,30)){
+      const row=node('article',null,'library-cover-search-row'),detail=node('p'),actions=node('div');detail.setAttribute('role','status');
+      row.append(node('strong',book.title),node('p',[book.author_text,book.edition].filter(Boolean).join(' · ')),actions,detail);
+      actions.append(button('Cek file dan sampul',async()=>{
+        detail.textContent='Memeriksa sumber PDF dan objek sampul…';const serial=generation;
+        const data=await options.request('/api/learning/library/health?book_id='+encodeURIComponent(book.id));if(serial!==generation||!row.isConnected)return;
+        const names={AVAILABLE:'Sumber tersedia; header PDF valid',NOT_CONFIGURED:'Sumber belum dikonfigurasi',AUTH_REQUIRED:'Sumber memerlukan otorisasi',MISSING:'File sumber tidak ditemukan',UNAVAILABLE:'Sumber belum dapat diakses',INVALID_PDF_RESPONSE:'Sumber tidak memberikan header PDF yang valid'};
+        detail.textContent=(names[data.health.source_status]||data.health.source_status)+'. Sampul: '+data.cover.status+'. Pemeriksaan ini belum membuktikan seluruh PDF dapat diproses atau disimpan offline.';
+      }),button('Pulihkan sampul',()=>renderBrowser({book_id:book.id,title:book.title},{standalone:true})),button('Uji reader',()=>{dialog.close();void options.open?.(book.id);},true),button('Edit info buku',()=>{dialog.close();options.edit?.(book.id,'title');},true));
+      results.append(row);
+    }
+  });count.textContent='Ketik sedikitnya dua huruf untuk memilih buku.';return section;
 }
 function open(){
   if(options.canManage!==true)return;
@@ -128,7 +149,7 @@ function open(){
     const heading=node('h2','Sampul Encephalon');heading.id='learningEncephalonCoverManagementTitle';status=node('p');status.setAttribute('role','status');summary=node('p');tools=node('div',null,'library-cover-manager-tools');rows=node('ul');review=node('section');
     const runLabel=node('label','ID antrean (termasuk dari plugin)');runInput=node('input');runInput.maxLength=80;runInput.autocomplete='off';runLabel.append(runInput);
     tools.append(button('Audit katalog',audit),button('Perbaiki semua sampul yang perlu',()=>enqueue(true)),button('Antrekan pilihan (maks. 10)',()=>enqueue(false)),button('Lanjutkan pemulihan',drain),button('Muat laporan',async()=>{runId=runInput.value.trim();await report();if(runId)sessionStorage.setItem(storageKey(),runId);}),button('Jeda',pause,true),button('Tutup',()=>dialog.close(),true));
-    dialog.append(heading,node('p','Sampul valid dipertahankan. PDF besar dapat dirender di browser. Gambar eksternal memerlukan bukti izin penyimpanan; kecocokan visual dapat diperiksa setelah pemasangan.'),runLabel,tools,status,summary,rows,review);dialog.addEventListener('close',()=>{generation++;browserAbort?.abort();clearUrls();});document.body.append(dialog);
+    dialog.append(heading,node('p','Sampul valid dipertahankan. PDF besar dapat dirender di browser. Gambar eksternal memerlukan bukti izin penyimpanan; kecocokan visual dapat diperiksa setelah pemasangan.'),bookSearch(),runLabel,tools,status,summary,rows,review);dialog.addEventListener('close',()=>{generation++;browserAbort?.abort();clearUrls();});document.body.append(dialog);
   }
   runId=sessionStorage.getItem(storageKey())||runId;runInput.value=runId;draw();dialog.showModal();if(runId)void perform(report);
 }

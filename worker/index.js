@@ -1,3 +1,5 @@
+import {administratorLibrarySource,inspectPdfHealth} from './learning-library-health.js';
+import {handleLibraryPresentation} from './learning-library-presentation.js';
 import {handleLessonRequest,lessonRoute} from './learning-lessons.js';
 import {executeMutation as assertMutationLease} from './connector/mutation.js';
 import {auditLibraryCover,repairLibraryCover,readCoverJob,reconcileLibraryCoverJob,retryFailedCoverJob,revertLibraryCover} from './learning-library-cover-manager.js';
@@ -53,7 +55,7 @@ import { appendAmiChatMessage, readAmiChatMessages, readAmiChatState, purgeAmiCh
 export { ACMSBackgroundReminderScheduler };
 
 const ACMS_CONTRACT_VERSION = "rc35ab.v2";
-const ACMS_BUILD_ID = "ARBOR-LEARNING-LESSONS-052-RC1";
+const ACMS_BUILD_ID = "ARBOR-ENCEPHALON-ADMIN-053-RC1";
 const ACMS_CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
 const ACMS_CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
 const ACMS_CONSENT_PROVIDER_IDS = Object.freeze(["gemini","gemini_premium","cloudflare_workers_ai","mistral","groq","openrouter","openai_premium"]);
@@ -1980,7 +1982,7 @@ async function handleLearningLibrarySourceAdmin(request,env){
     try{
       if(!(await visibleLibraryBookExists(env,auth.token,bookId)))return fail("LIBRARY_BOOK_NOT_FOUND","Buku tidak ditemukan atau belum diterbitkan.",404);
       const source=await readCommittedEncephalonSource(env,bookId);
-      return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,book_id:bookId,source:source?{configured:true,provider:source.provider,updated_at:source.updated_at,total_bytes:source.total_bytes}:{configured:false}},200,{"Cache-Control":"private, no-store, max-age=0"});
+      return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,book_id:bookId,source:administratorLibrarySource(source)},200,{"Cache-Control":"private, no-store, max-age=0"});
     }catch(error){return librarySourceErrorResponse(error);}
   }
   if(!sameOriginAllowed(request))return fail("FORBIDDEN","Origin tidak diizinkan.",403);
@@ -1996,7 +1998,20 @@ async function handleLearningLibrarySourceAdmin(request,env){
     const response=await handleLearningLibraryBookMutation(mutation,env,target,{waitUntil:promise=>promise.catch(()=>{})});
     if(!response.ok)return response;
     const source=await readCommittedEncephalonSource(env,target);
-    return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source:source?{configured:true,provider:source.provider,updated_at:source.updated_at,total_bytes:source.total_bytes}:{configured:false}},200,{"Cache-Control":"private, no-store, max-age=0"});
+    return json({ok:true,work_package:LEARNING_LIBRARY_SOURCE_WORK_PACKAGE,source:administratorLibrarySource(source)},200,{"Cache-Control":"private, no-store, max-age=0"});
+  }catch(error){return librarySourceErrorResponse(error);}
+}
+async function handleLibraryBookHealth(request,env){
+  if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);
+  const auth=await authorizedMaintainerUser(request,env,{permission:'learning.manage'});if(auth.error)return auth.error;
+  const bookId=cleanLibraryBookId(new URL(request.url).searchParams.get('book_id'));if(!bookId)return fail('INVALID_ARGUMENT','Pilih buku yang valid.',400);
+  try{
+    await requireLearningConsent(env.ACMS_USER_ASSETS,auth.user.id);
+    if(!await visibleLibraryBookExists(env,auth.token,bookId))return fail('LIBRARY_BOOK_NOT_FOUND','Buku tidak tersedia.',404);
+    const book=await encephalonVisibleMetadata(env,auth.token,bookId),source=await readCommittedEncephalonSource(env,bookId);
+    const health=await inspectPdfHealth(request,source,env);let cover;
+    try{cover=await auditLibraryCover(env,book,{source,decodeWebp:decodeCoverWebp});}catch{cover={status:'COVER_UNVERIFIED',code:'COVER_AUDIT_UNAVAILABLE'};}
+    return json({ok:true,book_id:bookId,health,cover,checked_at:new Date().toISOString()},200,{'Cache-Control':'private, no-store'});
   }catch(error){return librarySourceErrorResponse(error);}
 }
 async function handleLearningLibraryContent(request,env,bookId,ctx){
@@ -4168,7 +4183,7 @@ function sharedMusicErrorStatus(code){
 function sharedMusicError(error){const code=String(error?.code||"SHARED_MUSIC_FAILED");return fail(code,error?.message||"Shared music library belum dapat diproses.",sharedMusicErrorStatus(code));}
 function handleVersion(request){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
-  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-LEARNING-LESSONS-052"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
+  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-ENCEPHALON-ADMIN-053"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
 }
 async function handleAuthMusicDefault(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
@@ -4642,6 +4657,10 @@ const arborWorker = {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
+    if(url.pathname==='/api/learning/library/presentation')return handleLibraryPresentation(request,env,{
+      authenticate:authenticatedRequestUser,authorizeAdmin:async user=>administratorHasPermission(await resolveAdministratorActor(env,user),'learning.manage'),
+      access:user=>resolveAuthenticatedAccess(user,env,{repairNewAccount:false}),sameOrigin:sameOriginAllowed,readJson:readBoundedJson,json,fail
+    });
     if(url.pathname.startsWith('/api/learning/lessons/')){
       const route=lessonRoute(url.pathname);if(!route)return fail('NOT_FOUND','Pelajaran tidak ditemukan.',404);
       return handleLessonRequest(request,env,route,{
@@ -4673,6 +4692,7 @@ const arborWorker = {
     {const match=url.pathname.match(/^\/api\/learning\/library\/cover-preview\/([0-9a-f-]{36})$/i);if(match){const id=cleanLibraryBookId(match[1]);if(!id)return fail('INVALID_ARGUMENT','ID preview tidak valid.',400);return handleEncephalonCoverPreview(request,env,id);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryBookMutation(request,env,bookId,ctx);}}
     if (url.pathname === "/api/learning/library/admin-source") return handleLearningLibrarySourceAdmin(request,env);
+    if(url.pathname==='/api/learning/library/health')return handleLibraryBookHealth(request,env);
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover-job$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail('INVALID_ARGUMENT','ID buku tidak valid.',400);return handleEncephalonCoverJob(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/cover$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryCover(request,env,bookId);}}
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/content$/i);if(match){const bookId=cleanLibraryBookId(match[1]);if(!bookId)return fail("INVALID_ARGUMENT","ID buku tidak valid.",400);return handleLearningLibraryContent(request,env,bookId,ctx);}}

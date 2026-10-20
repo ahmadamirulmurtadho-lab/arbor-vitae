@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const VERSION='arbor-library-catalog-036';
+const VERSION='arbor-library-catalog-053';
 const el=id=>document.getElementById(id);
 const labels=book=>Array.isArray(book.labels)?book.labels:[];
 const fold=value=>String(value||'').toLocaleLowerCase('id');
@@ -215,24 +215,29 @@ function draw(){
 }
 
 function renderLabels(){
-  const all=[...new Map((options.books||[]).flatMap(book=>labels(book)).map(label=>[label.id,label])).values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
+  const all=[...new Map([...(options.labels||[]),...(options.books||[]).flatMap(book=>labels(book))].map(label=>[label.id,label])).values()].sort((a,b)=>a.name.localeCompare(b.name,'id'));
   const bar=el('learningEncephalonLabelBar'),filters=el('learningEncephalonFilterLabels');if(!bar||!filters)return;
-  const focused=document.activeElement?.dataset.libraryCategory;
-  bar.replaceChildren();filters.replaceChildren();
-  for(const label of [{id:'',name:'Semua'},...all.slice(0,8)]){
-    const chip=button(label.name,()=>{category=label.id;renderLabels();draw();});chip.dataset.libraryCategory=label.id;chip.className='encephalon-library-label';chip.classList.toggle('is-active',category===label.id);chip.setAttribute('aria-pressed',String(category===label.id));bar.appendChild(chip);
+  const focused=document.activeElement?.dataset.libraryCategory,checkboxFocus=document.activeElement?.dataset.libraryFilter;
+  const scroll=bar.scrollLeft;bar.replaceChildren();filters.replaceChildren();
+  for(const label of [{id:'',name:'Semua'},...all]){
+    const chip=button(label.name,()=>{category='';if(!label.id)selected.clear();else if(selected.has(label.id))selected.delete(label.id);else selected.add(label.id);renderLabels();draw();});
+    chip.dataset.libraryCategory=label.id;chip.className='encephalon-library-label';const active=label.id?selected.has(label.id):selected.size===0;
+    chip.classList.toggle('is-active',active);chip.setAttribute('aria-pressed',String(active));bar.appendChild(chip);
     if(focused===label.id)chip.focus({preventScroll:true});
   }
+  bar.scrollLeft=scroll;
   for(const label of all){
-    const item=node('label'),input=node('input');input.type='checkbox';input.checked=selected.has(label.id);
-    input.addEventListener('change',()=>{if(input.checked)selected.add(label.id);else selected.delete(label.id);draw();});item.append(input,document.createTextNode(label.name));filters.appendChild(item);
+    const item=node('label'),input=node('input');input.type='checkbox';input.checked=selected.has(label.id);input.dataset.libraryFilter=label.id;
+    input.addEventListener('change',()=>{category='';if(input.checked)selected.add(label.id);else selected.delete(label.id);renderLabels();draw();});item.append(input,node('span','',label.name));filters.appendChild(item);
+    if(checkboxFocus===label.id)input.focus({preventScroll:true});
   }
 }
+
 function render(next){
-  window.ArborLibraryCoverManagement?.update({...next,edit:id=>{const book=options.books?.find(book=>book.id===id);if(book)openEditor(book,'cover');}});
+  window.ArborLibraryCoverManagement?.update({...next,edit:(id,field='cover')=>{const book=options.books?.find(book=>book.id===id);if(book)openEditor(book,field);}});
   let management=document.getElementById('learningEncephalonManageCovers');
-  if(!management&&window.ArborLibraryCoverManagement&&el('learningEncephalonPanel')){management=button('Kelola sampul',()=>window.ArborLibraryCoverManagement.open());management.id='learningEncephalonManageCovers';management.className='button';el('learningEncephalonPanel').prepend(management);}
-  if(management)management.hidden=next.canManage!==true;
+  if(!management&&window.ArborLibraryCoverManagement&&el('learningEncephalonPanel')){management=button('Kelola sampul',()=>window.ArborLibraryCoverManagement.open());management.id='learningEncephalonManageCovers';management.className='button';management.dataset.bound='true';el('learningEncephalonPanel').querySelector('.encephalon-compact-actions')?.prepend(management);}
+  if(management){management.hidden=next.canManage!==true;if(!management.dataset.bound){management.addEventListener('click',()=>window.ArborLibraryCoverManagement?.open());management.dataset.bound='true';}}
   const shape=book=>JSON.stringify(Object.fromEntries(Object.entries(book).filter(([key])=>!['cover_version','updated_at','needs_auto_cover','cover_needs_generation'].includes(key))));
   if(userId===next.userId&&Array.isArray(options.books)&&Array.isArray(next.books)&&options.canManage===next.canManage&&options.error===next.error&&options.books.length===next.books.length&&options.books.some((book,index)=>book.cover_version!==next.books[index].cover_version)&&options.books.every((book,index)=>shape(book)===shape(next.books[index]))){
     for(const [index,book] of options.books.entries()){
@@ -244,7 +249,7 @@ function render(next){
   const accountChanged=userId!==next.userId;
   if(accountChanged){
     favorites=new Set();favoritePending=new Set();favoriteGeneration++;favoriteLoading=false;favoritesLoadedActor='';
-    el('learningEncephalonInfoDialog')?.close();
+    el('learningEncephalonInfoDialog')?.close();el('learningEncephalonEditDialog')?.close();if(el('learningEncephalonOriginalSource'))el('learningEncephalonOriginalSource').value='';
     for(const promise of coverCache.values())void promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
     coverCache.clear();offlineStates.clear();missingCoverEvents.clear();selected.clear();category='';offlineOnly=false;sort='az';
     if(el('learningEncephalonSearchInput'))el('learningEncephalonSearchInput').value='';
@@ -253,6 +258,7 @@ function render(next){
     userId=next.userId;
   }
   options=next;
+  if(!options.canManage){if(el('learningEncephalonOriginalSourceLabel'))el('learningEncephalonOriginalSourceLabel').hidden=true;if(el('learningEncephalonOriginalSource'))el('learningEncephalonOriginalSource').value='';}
   if(userId&&options.request&&Array.isArray(options.books)&&favoritesLoadedActor!==userId&&!favoriteLoading)void loadFavorites();
   if(!options.canManage&&editing?.can_edit!==true)el('learningEncephalonEditDialog')?.close();
   if(!options.canManage&&deleting?.can_delete!==true)el('learningEncephalonDeleteDialog')?.close();
@@ -270,6 +276,15 @@ function openEditor(book,field='title'){
   const existing=form.elements.namedItem('existing_labels');existing.replaceChildren(...availableLabels.map(label=>{const option=node('option','',label.name);option.value=label.name;option.selected=labels(book).some(value=>value.id===label.id);return option;}));existing.classList.toggle('hidden',options.canManage===true);
   form.elements.namedItem('labels').closest('label').classList.toggle('hidden',options.canManage!==true);
   form.elements.namedItem('source').disabled=!options.canManage&&book.can_change_source!==true;
+  const sourceLabel=el('learningEncephalonOriginalSourceLabel'),sourceValue=el('learningEncephalonOriginalSource'),actor=userId;
+  if(sourceValue)sourceValue.value='';if(sourceLabel)sourceLabel.hidden=true;
+  if(options.canManage&&sourceLabel&&sourceValue){
+    sourceLabel.hidden=false;sourceValue.placeholder='Memuat tautan sumber…';
+    void options.request('/api/learning/library/admin-source?book_id='+encodeURIComponent(book.id)).then(data=>{
+      if(actor!==userId||editing?.id!==book.id||!options.canManage)return;
+      sourceValue.value=data.source?.private_source_url||'';sourceValue.placeholder=sourceValue.value?'':'Sumber Cloudflare atau tautan belum tersedia';
+    }).catch(()=>{if(actor===userId&&editing?.id===book.id)sourceValue.placeholder='Tautan belum dapat dimuat. Tutup dan coba lagi.';});
+  }
   el('learningEncephalonEditStatus').textContent='';el('learningEncephalonEditDialog').showModal();form.elements.namedItem(field)?.focus();
 }
 async function saveEditor(event){
@@ -312,6 +327,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   el('learningEncephalonResetFilters')?.addEventListener('click',()=>{selected.clear();category='';offlineOnly=false;el('learningEncephalonOfflineOnly').checked=false;renderLabels();draw();});
   el('learningEncephalonRetry')?.addEventListener('click',()=>void options.reload?.());
   el('learningEncephalonEditForm')?.addEventListener('submit',event=>void saveEditor(event));
+  el('learningEncephalonCopySource')?.addEventListener('click',async()=>{const source=el('learningEncephalonOriginalSource');if(!options.canManage||!source?.value)return;try{await navigator.clipboard.writeText(source.value);}catch{source.select();}});
   el('learningEncephalonDeleteConfirm')?.addEventListener('click',()=>void deleteBook());
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenus();});
 });

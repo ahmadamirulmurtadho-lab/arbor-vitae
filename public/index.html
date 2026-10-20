@@ -413,14 +413,20 @@
   <button class="button hidden" id="learningEncephalonOpenCreatedBook" type="button">Buka Buku</button>
 </dialog>
 <section class="arbor-learning-panel hidden" data-learning-panel="encephalon" data-library-scope="global" data-block-independent="true" id="learningEncephalonPanel">
-<div class="learning-consent-links encephalon-compact-actions"><button class="button" data-learning-consent-read type="button">Informed Consent</button><button class="button primary hidden" id="learningEncephalonAdminAddBookButton" type="button" aria-label="Tambah Buku" title="Tambah Buku">+</button></div>
+
 <header class="arbor-learning-panel-header encephalon-library-header">
   <div>
     <p class="arbor-learning-eyebrow hidden" id="learningEncephalonContext">Encephalon</p>
-    <h2 tabindex="-1">General Library</h2>
-    <p class="encephalon-library-intro">Koleksi referensi medis untuk mendukung perjalanan belajarmu.</p>
+    <h2 id="learningEncephalonTitle" tabindex="-1">General Library</h2>
+    <p class="encephalon-library-intro" id="learningEncephalonDescription">Koleksi referensi medis untuk mendukung perjalanan belajarmu.</p>
   </div>
 </header>
+<div class="learning-consent-links encephalon-compact-actions">
+<button class="button" id="learningEncephalonManageCovers" type="button" aria-label="Kelola sampul" title="Kelola sampul" hidden><img src="/assets/library-cover-butterfly-053.png" width="36" height="36" alt=""/></button>
+<button class="button" id="learningEncephalonConsentButton" data-learning-consent-read type="button">Informed Consent</button>
+<button class="button primary hidden" id="learningEncephalonAdminAddBookButton" type="button" aria-label="Tambah Buku" title="Tambah Buku">+</button>
+</div>
+<p id="learningEncephalonPresentationStatus" class="library-presentation-status" role="status" aria-live="polite"></p>
 <div class="encephalon-library-toolbar" aria-label="Pencarian dan label General Library">
   <label class="encephalon-library-search" for="learningEncephalonSearchInput">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -429,9 +435,9 @@
   </label>
   <button class="button" id="learningEncephalonFilterToggle" type="button" aria-expanded="false" aria-controls="learningEncephalonFilters">Filter</button>
 </div>
-<div class="encephalon-library-labels" id="learningEncephalonLabelBar" aria-label="Kategori buku"></div>
+<div class="encephalon-library-labels" id="learningEncephalonLabelBar" tabindex="0" aria-label="Semua label buku, geser untuk melihat lainnya" aria-description="Pilih beberapa label. Buku harus memiliki semua label yang dipilih. Klik label kembali untuk membatalkan."></div>
 <div class="hidden library-filter-panel" id="learningEncephalonFilters">
-  <fieldset><legend>Label</legend><div id="learningEncephalonFilterLabels"></div></fieldset>
+  <fieldset><legend>Label</legend><p>Pilih satu atau beberapa label. Buku harus memiliki semua label yang dipilih.</p><div id="learningEncephalonFilterLabels"></div></fieldset>
   <label><input id="learningEncephalonOfflineOnly" type="checkbox"/> Tersedia offline</label>
   <button class="button" id="learningEncephalonResetFilters" type="button">Reset filter</button>
 </div>
@@ -457,6 +463,7 @@
     <label>Deskripsi<textarea name="description" maxlength="5000" rows="4"></textarea></label>
     <label>Label (pisahkan dengan koma)<input name="labels" maxlength="1600"/></label>
     <select class="hidden" name="existing_labels" multiple aria-label="Pilih label yang tersedia"></select>
+    <label id="learningEncephalonOriginalSourceLabel" hidden>Tautan sumber asli (khusus admin)<input id="learningEncephalonOriginalSource" type="url" readonly autocomplete="off"/><button class="button" id="learningEncephalonCopySource" type="button">Salin tautan sumber</button></label>
     <label>Ganti sumber Google Drive (opsional)<input name="source" type="url" maxlength="2048" autocomplete="off" placeholder="Link file PDF baru; kosongkan untuk mempertahankan sumber"/></label>
     <label>Ganti sampul<input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"/></label>
     <label><input name="remove_cover" type="checkbox"/> Hapus sampul saat ini</label>
@@ -473,7 +480,7 @@
 <section class="arbor-learning-panel hidden" data-learning-panel="lesson" id="learningLessonPanel" aria-labelledby="learningLessonTitle">
 <header class="arbor-learning-panel-header"><div><h2 id="learningLessonTitle" tabindex="-1">Pelajaran</h2><p>Materi belajar Arbor Vitae.</p></div></header>
 <div class="lesson-actions" aria-label="Tindakan pelajaran">
-<button class="button lesson-icon" id="learningLessonCovers" type="button" aria-label="Kelola sampul pelajaran" title="Kelola sampul" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></button>
+<button class="button lesson-icon" id="learningLessonCovers" type="button" aria-label="Kelola sampul pelajaran" title="Kelola sampul" hidden><img src="/assets/library-cover-butterfly-053.png" width="36" height="36" alt=""/></button>
 <button class="button" id="learningLessonConsent" type="button">Informed Consent</button>
 <button class="button primary lesson-icon" id="learningLessonAdd" type="button" aria-label="Tambah materi pelajaran" title="Tambah materi" hidden>+</button>
 </div>
@@ -2693,16 +2700,17 @@
 <script defer="" src="./assets/settings-music.js?v=ACMS-LAUNCH-FINALIZATION-012-PERF-AUTH-FIRST-20260902"></script>
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
-<script defer="" src="./assets/arbor-library-cover-management.js?v=recovery-050"></script>
-<script defer="" src="./assets/arbor-library-catalog.js?v=recovery-050"></script>
+<script defer="" src="./assets/arbor-library-cover-management.js?v=health-053"></script>
+<script defer="" src="./assets/arbor-library-catalog.js?presentation=053&amp;v=recovery-050"></script>
 <script defer="" src="./assets/arbor-library-auto-cover.js?v=worker-recovery-051&amp;picker=037&amp;connector=005"></script>
 <script defer="" src="./assets/arbor-library-cover-picker.js?v=cover-preview-038"></script>
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
-<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=recovery-050"/>
-<script defer="" src="./assets/learning-consent.js?v=044"></script>
+<link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=presentation-053"/>
+<script defer="" src="./assets/learning-consent.js?v=053"></script>
 <script defer="" src="./assets/finance-sync.js?v=lifestyle-015-load-016"></script>
 <script defer="" src="./assets/arbor-lessons.js?v=052"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050&amp;lessons=052"></script>
+<script defer="" src="./assets/arbor-library-presentation.js?v=053"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050&amp;lessons=052&amp;presentation=053"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>

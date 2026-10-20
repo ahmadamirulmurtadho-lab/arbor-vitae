@@ -47,6 +47,7 @@ test('MCP to native import preserves source identity and labels, readbacks each 
   const g=await grant(handler,ADMIN,'arbor:read learning:read learning:write learning:admin');
   let data=await call(g,'arbor_add_book_from_drive',{source:'https://drive.google.com/file/d/source_fixture_12345/view',metadata:{title:'SOAL 1',labels:['Latihan Soal']},request_id:'native_import_fixture_001'});
   assert.equal(data.result?.isError,undefined,JSON.stringify(data));const first=data.result.structuredContent.data.book;assert.equal(creates,1);assert.equal(first.title,'SOAL 1');
+  const nativeSource=await call(g,'arbor_admin_get_library_source',{book_id:first.id});assert.equal(nativeSource.result.structuredContent.data.source.private_source_url,'https://drive.google.com/file/d/source_fixture_12345/view');
   data=await call(g,'arbor_add_book_from_drive',{source:'https://drive.google.com/open?id=source_fixture_12345',metadata:{title:'Different title must not replace original'},request_id:'native_import_fixture_002'});
   assert.equal(data.result.structuredContent.data.book.id,first.id);assert.equal(data.result.structuredContent.data.book.title,'SOAL 1');assert.equal(creates,1);
   data=await call(g,'arbor_import_library_batch',{files:[{source:'https://drive.google.com/file/d/source_no_cover_12345/view',metadata:{title:'PEMBAHASAN 1',labels:['Latihan Soal']}},{source:'https://drive.google.com/drive/folders/not_a_file',metadata:{title:'Invalid'}},{source:'https://drive.google.com/file/d/source_second_12345/view',metadata:{title:'SOAL 1'}}],request_id:'native_import_batch_001'});
@@ -65,6 +66,8 @@ test('MCP to native import preserves source identity and labels, readbacks each 
   assert.equal(data.result.structuredContent.data.operation_id,registeredOperationId);assert.equal(data.result.structuredContent.data.result.result.phase,'QUEUED');assert.equal((await f.db.get(entry[0])).phase,'COMPLETE');assert.equal(creates,3);
   const nonAdmin=await grant(handler,USER_A,'learning:admin learning:read');data=await call(nonAdmin,'arbor_admin_render_library_cover',{book_id:first.id,request_id:'native_no_admin_001'});assert.ok(data.error||data.result?.isError);
   await acceptLearningConsent(bucket,USER_A,{version:doc.version,content_hash:doc.content_hash,entry_point:'encephalon',affirmations:{C1:true,C2:true,C3:true,C4:true}});
+  const deniedSource=await handler(new Request('https://arbor.test/api/learning/library/admin-source?book_id='+first.id,{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(deniedSource.status,403);
+  const deniedHealth=await handler(new Request('https://arbor.test/api/learning/library/health?book_id='+first.id,{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(deniedHealth.status,403);
   const normalCover=await handler(new Request('https://arbor.test/api/learning/library/books/'+first.id+'/cover',{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(normalCover.status,200);
   const oldCover=await handler(new Request('https://arbor.test/api/learning/library/books/'+first.id+'/cover?version=1',{headers:{Authorization:'Bearer '+jwt(USER_A)}}));assert.equal(oldCover.status,403);
   const fixtures=JSON.parse(await readFile(new URL('./fixtures/library-cover-images.json',import.meta.url),'utf8')),coverBytes=Buffer.from(fixtures.webp,'base64'),form=new FormData();

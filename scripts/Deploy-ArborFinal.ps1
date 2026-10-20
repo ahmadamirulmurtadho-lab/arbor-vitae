@@ -90,10 +90,10 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
     }
     $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
     try {
-        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
             $assetResponse = Invoke-WebRequest "$base/assets/${asset}?arbor_version=$VersionId" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp -PassThru
             $assetType = [string]$assetResponse.Headers['Content-Type']
-            $expectedType = if ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
+            $expectedType = if ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } elseif ($asset.EndsWith('.png')) { '^image/png(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
             if ($assetType -notmatch $expectedType) { throw "Production asset content type differs: $asset" }
             if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash "public/assets/$asset" -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
             Write-Host "Verified asset SHA256: $asset"
@@ -156,7 +156,7 @@ try {
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs')
+    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment
     if ($latest.id -ne $currentDeployment.id -or $latest.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Another production deployment occurred during checks. Reconcile it before continuing.' }

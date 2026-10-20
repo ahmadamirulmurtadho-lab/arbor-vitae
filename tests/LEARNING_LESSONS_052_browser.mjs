@@ -124,3 +124,16 @@ test('a cancelled lesson cannot replace the next PDF; a failed lesson worker rec
  await tab.waitForFunction(()=>ArborDocumentReader.getState().pageCount===1);
  assert.equal(await tab.locator('#learningDocumentReaderTitle').textContent(),'Current');assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().sourceMode),'lesson-pdfjs');
 }));
+
+test('additional subjects from the canonical Maintainer catalog and same-named subjects in another block keep browser materials separate',async()=>runFixture(async(tab,base,f)=>{
+ let blocks=[{id:'foundation-medicine-1',subjects:[{id:'bismillah'}]}];f.deps.readCatalog=async()=>({blocks});
+ await open(tab,base);await agree(tab);
+ const file={name:'class-a.html',mimeType:'text/html',buffer:Buffer.from('<html><body><h1>Materi kelas A</h1></body></html>')};
+ await upload(tab,file,'Kelas A');
+ blocks[0].subjects.push({id:'kelas-b'});blocks.push({id:'foundation-medicine-2',subjects:[{id:'bismillah'}]});
+ await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'kelas-b',name:'Kelas B'}));await agree(tab);assert.equal(await tab.locator('.lesson-material-card').count(),0);
+ await upload(tab,{...file,name:'class-b.html',buffer:Buffer.from('<html><body><h1>Materi kelas B</h1></body></html>')},'Kelas B');
+ await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'bismillah',name:'Bismillah'}));assert.equal(await tab.locator('.lesson-material-card').count(),1);assert.equal(await tab.locator('.lesson-material-title').textContent(),'Kelas A');
+ await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-2',subjectId:'bismillah',name:'Bismillah blok kedua'}));await agree(tab);assert.equal(await tab.locator('.lesson-material-card').count(),0);
+ await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'kelas-b',name:'Kelas B'}));assert.equal(await tab.locator('.lesson-material-card').count(),1);assert.equal(await tab.locator('.lesson-material-title').textContent(),'Kelas B');
+}));

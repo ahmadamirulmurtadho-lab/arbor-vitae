@@ -75,6 +75,8 @@ Rollback, if needed after a verified 052 deployment: first record/reconcile its 
 
 ## Accepted follow-ups retained
 
+Update 2026-10-20: the Encephalon follow-ups below are implemented in revision 053; see `ENCEPHALON_ADMIN_053_CHECKPOINT.md` for current implementation and test evidence. The following paragraph records the original 052 boundary.
+
 This phase implements subject materials. It does not claim completion of the separately discussed Encephalon redesign: the butterfly cover icon row, global inline-editable General Library heading/description and general consent, original-source display for admins, title-based file health/recovery, all-label horizontal scrolling, symmetric filter layout and multi-label toggle behavior. Those requirements remain accepted follow-ups. Neither this phase nor the local fixture PDF diagnoses the reported original anatomy/physiology book.
 
 Shared Cloud 047 stays disabled; private Google/Microsoft OAuth, real SharePoint PDF rendering, original FDI/Nuclear backfill, and existing cover-queue acceptance retain their earlier checkpoint status. Cloudflare authorization is never treated as Microsoft/Google file authorization.

@@ -1242,10 +1242,10 @@
     catch(error){reportError("arbor.learning.history",error);}
   }
   let learningConsentNavigationSerial=0;
-  function setLearningSection(section="home",{historyMode="auto",focus=true}={}){
+  function setLearningSection(section="home",{historyMode="auto",focus=true,consentChecked=false}={}){
     const consentNavigation=++learningConsentNavigationSerial;
-    if(["encephalon","thalamus"].includes(section)&&!window.ArborLearningConsent?.hasAccepted()){
-      void window.ArborLearningConsent?.ensure(section).then(accepted=>{if(accepted&&consentNavigation===learningConsentNavigationSerial)setLearningSection(section,{historyMode,focus});});
+    if(["encephalon","thalamus"].includes(section)&&!consentChecked){
+      void window.ArborLearningConsent?.ensure(section).then(accepted=>{if(accepted&&consentNavigation===learningConsentNavigationSerial)setLearningSection(section,{historyMode,focus,consentChecked:true});});
       return state.learningSection;
     }
     if(!["encephalon","thalamus"].includes(section))window.ArborLearningConsent?.cancelPending();
@@ -1265,7 +1265,7 @@
     }else if(historyMode==="replace")writeLearningSectionHistory(next);
     if(next!=="lesson")window.ArborLessons?.leave();
     state.learningSection=next;
-    if(next==="encephalon")void loadEncephalonBooks();
+    if(next==="encephalon"){void loadEncephalonBooks();void window.ArborLibraryPresentation?.load();}
     if(next==="lesson"&&historyMode==="none"){const lesson=current?.lesson;if(lesson){state.learningBlockId=lesson.blockId;state.learningSubject={id:lesson.subjectId,name:lesson.name};syncLearningContextLabels();void window.ArborLessons?.open(lesson);}else void window.ArborLessons?.restore();}
     const workspace=el("learningWorkspaceView");
     if(workspace)workspace.dataset.learningSection=next;

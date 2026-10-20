@@ -7,7 +7,7 @@
   const request=(options)=>window.ACMS_APP_BRIDGE.requestLearningConsent('/api/learning/general-consent',options);
   const node=(tag,text,className)=>{const value=document.createElement(tag);if(text!==undefined)value.textContent=text;if(className)value.className=className;return value;};
   function cache(data,actor){try{localStorage.setItem(PREFIX+actor,JSON.stringify(data));}catch{}}
-  function cached(actor){try{const data=JSON.parse(localStorage.getItem(PREFIX+actor)||'null');return data?.accepted&&data.document?.version===VERSION&&data.acceptance?.content_hash===data.document.content_hash?data:null;}catch{return null;}}
+  function cached(actor){try{const data=JSON.parse(localStorage.getItem(PREFIX+actor)||'null');return data?.accepted&&data.document?.version===data.acceptance?.version&&data.acceptance?.content_hash===data.document.content_hash?data:null;}catch{return null;}}
   function close(value=false){
     if(dialog?.open)dialog.close();
     const resolve=finish;finish=null;if(resolve)resolve(value);
@@ -36,7 +36,7 @@
   function show(data,{readOnly=false,entry='encephalon',actor=user(),serial=generation}={}){
     mount();trigger=document.activeElement;
     const heading=node('h2',data.document.title);heading.id='learningConsentTitle';heading.tabIndex=-1;
-    const meta=node('p',`Arbor Vitae · ${data.document.version} · ${data.document.date}`,'learning-consent-meta');
+    const meta=node('p',`Arbor Vitae · ${data.document.version} · ${data.document.updated_at?new Date(data.document.updated_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB':data.document.date}`,'learning-consent-meta');
     const shared=node('p','Satu persetujuan umum berlaku bersama untuk Encephalon dan Thalamus, bukan per dokumen atau situs.');
     const status=node('p',data.accepted?`Persetujuan tersimpan: ${new Date(data.acceptance.accepted_at).toLocaleString('id-ID')}`:'','learning-consent-status');status.id='learningConsentStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const actions=node('div',undefined,'learning-consent-actions'),report=node('a','Laporkan hak cipta');report.href='/copyright-report.html';report.target='_blank';report.rel='noopener noreferrer';report.referrerPolicy='no-referrer';
@@ -76,7 +76,6 @@
   async function ensure(entry){
     const actor=user();if(!actor)return false;
     if(observedUser!==actor){cancel();observedUser=actor;}
-    if(acceptedUser===actor)return true;
     if(pending)return pending;
     const serial=generation;
     const operation=(async()=>{
@@ -121,7 +120,7 @@
     if(!button&&canManage){button=node('button','Laporan hak cipta','button');button.type='button';button.id='learningCopyrightReports';button.onclick=reports;document.getElementById('learningEncephalonPanel')?.append(button);}
     if(button)button.hidden=!canManage;
   }
-  window.ArborLearningConsent=Object.freeze({ensure,read,cancelPending:()=>{if(pending)cancel();},hasAccepted:()=>Boolean(user()&&acceptedUser===user()),updateAdmin});
+  window.ArborLearningConsent=Object.freeze({ensure,read,invalidate:()=>{try{localStorage.removeItem(PREFIX+user());}catch{}cancel();},cancelPending:()=>{if(pending)cancel();},hasAccepted:()=>Boolean(user()&&acceptedUser===user()),updateAdmin});
   window.addEventListener('acms:session-change',event=>{const actor=event.detail?.authenticated===false?'':user();if(actor!==observedUser){observedUser=actor;cancel();updateAdmin(false);}});
   window.addEventListener('popstate',()=>{if(dialog?.open)cancel();},{capture:true});
   document.addEventListener('click',event=>{if(event.target.closest('[data-learning-consent-read]')){event.preventDefault();void read();}});
