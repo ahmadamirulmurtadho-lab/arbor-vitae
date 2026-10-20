@@ -1,0 +1,27 @@
+▲ [WARNING] Proxy environment variables detected. We'll use your proxy for fetch requests.
+
+
+
+ ⛅️ wrangler 4.151.0 (update available 4.151.3)
+───────────────────────────────────────────────
+✨ Read 6038 files from the assets directory /workspace/.cache/arbor-baseline-057/public
+Total Upload: 11398.75 KiB / gzip: 3679.47 KiB
+Your Worker has access to the following bindings:
+Binding                                                                            Resource
+env.AV_CONNECTOR_STORE (ArborConnectorStore)                                       Durable Object
+env.ACMS_BG_REMINDER (ACMSBackgroundReminderScheduler)                             Durable Object
+env.ACMS_USER_ASSETS (acms-user-assets-production)                                 R2 Bucket
+env.ACMS_AMI_CHAT_VAULT (acms-ami-conversation-vault)                              R2 Bucket
+env.ACMS_SYSTEM_VAULT (acms-system-provider-vault)                                 R2 Bucket
+env.AI                                                                             AI
+env.ASSETS                                                                         Assets
+env.ACMS_ACCESS_GATE_CUTOFF_ISO ("2026-08-24T14:55:00.000Z")                       Environment Variable
+env.ACMS_GEMINI_SERVICE_MODE ("unpaid")                                            Environment Variable
+env.ACMS_MISTRAL_SHADOW_MODEL ("mistral-small-2603")                               Environment Variable
+env.ACMS_NEON_DATA_API_URL ("https://ep-green-term-azp31bhm.apires...")            Environment Variable
+env.ACMS_NEON_PROJECT_ID ("small-term-68708547")                                   Environment Variable
+env.ACMS_WORKERS_AI_SHADOW_MODEL ("@cf/meta/llama-3.1-8b-instruct-fast")           Environment Variable
+env.AV_CONNECTOR_ENABLED ("true")                                                  Environment Variable
+env.AV_CONNECTOR_ORIGIN ("https://mahasiswa.arborvitae.workers....")               Environment Variable
+
+--dry-run: exiting now.

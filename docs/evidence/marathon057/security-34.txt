@@ -1,0 +1,45 @@
+✔ OAuth discovery exposes resource, PKCE, endpoints, tool auth metadata and safe DCR (51.52295ms)
+✔ Authorization success and denial bind the advertised issuer and original state (14.895423ms)
+✔ Authorization rejects inherited object properties as scopes before creating consent (9.746145ms)
+✔ Authorization code is PKCE-bound, single-use, audience-bound, redirect-bound and client-bound (9.087563ms)
+✔ Bad verifier and client cannot consume a valid unused code (5.375566ms)
+✔ CSRF cookie and same-origin consent are required; no redirects to unregistered clients (9.417385ms)
+✔ Refresh retries preserve the current successor, obsolete chains fail closed and client cannot revoke another connection (21.246141ms)
+✔ User isolation, scoped read/write and encrypted upstream session storage (16.379863ms)
+✔ System Maintainer is hidden and forbidden for users; delegation revocation takes effect next request (24.948464ms)
+✔ Idempotency serializes concurrent writes, rejects changed payload, and returns stored result on retry (38.490101ms)
+✔ Input schema blocks identity spoofing and model-injected operations; results are labelled untrusted (17.528924ms)
+✔ Token expiry, revocation, unknown tokens, wrong audience, host and origin fail closed (6.748311ms)
+✔ Disconnect is owner-bound and invalidates already-issued access tokens (5.961057ms)
+✔ Rate limits are atomic, return Retry-After; oversized input is rejected (10.615529ms)
+✔ Registry is extensible with validation; duplicate tools and unguarded maintainer endpoints fail build (0.858819ms)
+✔ Expired records are removed while live connections survive storage cleanup (6.071782ms)
+✔ Transport rejects malformed envelopes, unsupported protocol, invalid media and unexpected host (13.904868ms)
+✔ Expired codes are rejected; unavailable persistent source-session renewal never authenticates a request (7.620077ms)
+✔ Application errors and malformed output become safe tool errors without leaking internal data (9.210047ms)
+✔ Registry cannot activate undeclared scopes or arbitrary URL/path adapters (0.361739ms)
+✔ Distinct concurrent write operations are locked per user across connections and can safely retry (14.556918ms)
+✔ Persistent opt-in grant survives source session expiry, rotates server credentials and enforces account status, scope reduction and revocation (57.488985ms)
+✔ Explicit administrator delegation uses native handlers with UI locked, is idempotent and loses access immediately after role downgrade (408.241368ms)
+✔ Native transport routes migrated Finance without PIN while other private tables still unlock and encrypt through the original vault (6.476985ms)
+✔ Focus Notes retain the native encrypted-column contract and existing local key; missing keys never fall back to plaintext (9.491836ms)
+(node:78454) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Finance fixture performance: {"scope":"controlled local activation fixture, not production Core Web Vitals","before":{"milliseconds":89.3,"historical_vault_reads":1,"status_requests":1},"after":{"milliseconds":5.85,"historical_vault_reads":0,"status_requests":1}}
+✔ already-migrated Finance avoids an unnecessary historical Vault read; controlled baseline and after timings are recorded (106.094254ms)
+✔ conversation-only curation covers 30 books in 3 sessions, uploads in 6 and stops safely on lost context or uncertain imports (1.306495ms)
+✔ HTML manual covers use canonical validated storage, retain the HTML and previous cover; users and PDF-page forgery are denied (233.650652ms)
+✔ native Notes checks actual readback, retries a lost create response without duplicates and isolates receipt identities (12.099849ms)
+✔ productivity registry derives each adapter from the native contract and requires its own OAuth scopes (0.96655ms)
+✔ productivity device operations enforce family, scope, readback handoff, idempotency, sharing and revocation (61.987879ms)
+✔ calendar rejects malformed dates and DST gaps, bounds expansion and uses Jakarta instants (10.262213ms)
+✔ native Finance device pairing retains the historical index and does not create a second grant on retry (1.051777ms)
+✔ a failed manual page replacement retains the verified original cover and automatic repair keeps it (15.080929ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2163.92469

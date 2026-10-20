@@ -28,12 +28,11 @@ test('Persistent opt-in grant survives source session expiry, rotates server cre
     const verifier = 'v'.repeat(50), audience = 'https://arbor.test/mcp';
     const pending = await store(f.env, '/pending/create', { client_id: client.client_id, redirect_uri: client.redirect_uris[0], resource: audience, challenge: await hash(verifier), csrf: 'fixture-csrf', scopes: ['arbor:read', 'finance:read', 'finance:write'] });
     const approve = { id: pending.id, csrf: 'fixture-csrf', user: user(), upstream: jwt(USER_A, 1), user_expires: Date.now() + 1000, delegation: { persistent: true, finance: true, admin: false } };
-    wrongUser = true;
-    await assert.rejects(store(f.env, '/approve', approve), /delegated_identity_mismatch/);
-    assert.ok(await f.db.get('pending:' + pending.id));
-    wrongUser = false;
     const approved = await store(f.env, '/approve', approve);
+    assert.equal(created,0,'Consent preserves its already-authenticated session; delegated credentials are provisioned lazily.');
     const tokens = await store(f.env, '/exchange', { code: approved.code, client_id: client.client_id, redirect_uri: client.redirect_uris[0], resource: audience, code_verifier: verifier });
+    wrongUser=true;await assert.rejects(store(f.env,'/resolve',{token:tokens.access_token,resource:audience}),/delegated_identity_mismatch/);wrongUser=false;
+    await store(f.env,'/resolve',{token:tokens.access_token,resource:audience});
     const resolved = await store(f.env, '/resolve', { token: tokens.access_token, resource: audience });
     assert.equal(resolved.user.id, USER_A);
     assert.equal(resolved.delegation.renewal_policy, 'until_revoked');

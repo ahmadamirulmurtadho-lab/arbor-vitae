@@ -1,0 +1,102 @@
+✖ Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth (39.878084ms)
+✖ Operations stay pending until device approval, reject stale/replayed review and deduplicate requests (8.878956ms)
+✖ Pair/account revocation, wrong device secrets and native access denial stop execution (6.868225ms)
+✖ Uncertain writes retain the account lock, including across OAuth connections; no blind retry (6.585145ms)
+✖ Read-only pairing cannot run writes, and registry rejects identity or credential override fields (8.420564ms)
+✔ Device execution uses canonical handlers, refuses demo/locked vault and leaves reconciliation as a native handoff (1.25055ms)
+✖ Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention (6.740225ms)
+✔ Finance questions use the existing canonical query engine with the actual loaded period (16.225273ms)
+✖ Native readiness distinguishes empty loaded Finance from failed/incomplete loading, another account and an unloaded period (12.683114ms)
+✖ Server Finance persists while the app is absent, isolates accounts, uses approved defaults and deduplicates writes across restart (3270.420978ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 2
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5872.205895
+
+✖ failing tests:
+
+test at tests/AI_CONNECTOR_006_device.mjs:32:1
+✖ Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth (39.878084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  200 !== 403
+
+      at TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:34:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/AI_CONNECTOR_006_device.mjs:45:1
+✖ Operations stay pending until device approval, reject stale/replayed review and deduplicate requests (8.878956ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:46:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:67:1
+✖ Pair/account revocation, wrong device secrets and native access denial stop execution (6.868225ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:68:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:82:1
+✖ Uncertain writes retain the account lock, including across OAuth connections; no blind retry (6.585145ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:83:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:93:1
+✖ Read-only pairing cannot run writes, and registry rejects identity or credential override fields (8.420564ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:94:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:118:1
+✖ Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention (6.740225ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_006_device.mjs:119:78)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_readiness.mjs:6:1
+✖ Native readiness distinguishes empty loaded Finance from failed/incomplete loading, another account and an unloaded period (12.683114ms)
+  ReferenceError: reportError is not defined
+      at evalmachine.<anonymous>:45:112
+
+test at tests/AI_CONNECTOR_009_finance.mjs:11:1
+✖ Server Finance persists while the app is absent, isolates accounts, uses approved defaults and deduplicates writes across restart (3270.420978ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'needs_account'
+  - 'complete'
+
+      at TestContext.<anonymous> (file:///workspace/.cache/arbor-baseline-057/tests/AI_CONNECTOR_009_finance.mjs:38:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'needs_account',
+    expected: 'complete',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

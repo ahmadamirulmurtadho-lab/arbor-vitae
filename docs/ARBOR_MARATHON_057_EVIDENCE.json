@@ -1,0 +1,641 @@
+{
+  "release": "ARBOR-MARATHON-057-RC1",
+  "date_wib": "2026-10-20",
+  "repository_baseline": "71d76de9e1641f619349c431736ca12f7cc54e9f",
+  "archive": {
+    "name": "Arbor_Vitae_Codex_Marathon_UPDATED_2026-10-20 (36).zip",
+    "sha256": "f653e4ff187b5e94d0d2b3ebc99c2cf63d3a5dc23d730b2b2b523e11ace958c2",
+    "entries": 29,
+    "uncompressed_bytes": 10103485
+  },
+  "production": {
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "worker": "mahasiswa",
+    "last_authenticated_windows_receipt": {
+      "version_id": "0e1a7f73-37d8-4231-a90a-d00f7a207795",
+      "deployment_id": "07e7ea18-ce13-474e-a8ee-a6167b33e917",
+      "source_commit": "0be6efd0d79488f258c7dae223dd64bb13f88879"
+    },
+    "public_api_version_observed": "ARBOR-PDF-CACHE-RECOVERY-056-RC1",
+    "cloudflare_preflight": {
+      "result": "rejected",
+      "code": 10000,
+      "message": "Authentication error"
+    },
+    "new_deployment_performed": false,
+    "new_version_id": null,
+    "staging_deployed": false
+  },
+  "tests": {
+    "canonical_backend": {
+      "passed": 85,
+      "failed": 0,
+      "concurrency": 1
+    },
+    "security_and_integration": {
+      "passed": 34,
+      "failed": 0
+    },
+    "unique_browser_cases": {
+      "passed": 39,
+      "failed": 0,
+      "includes_mobile_subtest": true,
+      "physical_android_ios": false,
+      "hosted_oauth": false,
+      "production_provider_acceptance": false
+    },
+    "powershell_deployment_fixtures": {
+      "passed": 58,
+      "real_deployment": false
+    },
+    "additional_legacy_suites": {
+      "tests": 10,
+      "passed": 2,
+      "failed": 8,
+      "same_failures_on_unmodified_baseline": true,
+      "files": [
+        "tests/AI_CONNECTOR_006_device.mjs",
+        "tests/AI_CONNECTOR_006_readiness.mjs",
+        "tests/AI_CONNECTOR_009_finance.mjs"
+      ]
+    },
+    "initial_parallel_backend_socket_failure": {
+      "failed": 1,
+      "resolution": "same 85 cases passed serially; canonical deployment gate now serializes heavy test files"
+    },
+    "initial_login_navigation_race": {
+      "fixed": true,
+      "final_evidence": "login-and-marathon-6.txt"
+    },
+    "javascript_syntax_files": 38,
+    "pdfjs_pinned_hashes": "passed",
+    "git_whitespace": "passed",
+    "standalone_lint_typecheck_scripts": "not defined"
+  },
+  "registry": {
+    "total": 126,
+    "productivity_capabilities": 27,
+    "productivity_tools_including_pair": 28,
+    "new_scopes": [
+      "productivity:read",
+      "productivity:write"
+    ],
+    "shared_cloud_default": "disabled"
+  },
+  "build": {
+    "wrangler_version": "4.151.0",
+    "final": {
+      "raw_kib": 11414.09,
+      "gzip_kib": 3684.29
+    },
+    "baseline": {
+      "raw_kib": 11398.75,
+      "gzip_kib": 3679.47
+    },
+    "production_bundling_dryrun": "passed",
+    "expected_runtime_assets_postdeploy": 65
+  },
+  "finance_activation_fixture": {
+    "scope": "controlled local activation fixture, not production Core Web Vitals",
+    "before": {
+      "milliseconds": 89.3,
+      "historical_vault_reads": 1,
+      "status_requests": 1
+    },
+    "after": {
+      "milliseconds": 5.85,
+      "historical_vault_reads": 0,
+      "status_requests": 1
+    }
+  },
+  "approved_assets": [
+    {
+      "path": "public/assets/portal-057/arbor_vitae_logo.png",
+      "source": "assets/approved/arbor_vitae_logo.png",
+      "sha256": "ef678e7801f0a54c1c7e26a80eec668f7e5c4b46f430766dd53d38152900c288",
+      "dimensions": [
+        396,
+        470
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_01.png",
+      "source": "assets/approved/music_orb_01.png",
+      "sha256": "0a5041ba64252e7610e0f125f978bee74b679dcce2aacdf9f8dd9fda8c37f047",
+      "dimensions": [
+        259,
+        255
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_02.png",
+      "source": "assets/approved/music_orb_02.png",
+      "sha256": "8692a27233be82407421f676a22b446ca370d567ba644e2db225a120c22e88dd",
+      "dimensions": [
+        268,
+        283
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_03.png",
+      "source": "assets/approved/music_orb_03.png",
+      "sha256": "7f75804379faf57653ac4f19d23bdba8333f81650e8f768ab0e4f22ccf66769a",
+      "dimensions": [
+        270,
+        252
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_04.png",
+      "source": "assets/approved/music_orb_04.png",
+      "sha256": "62834a14aba01949475eaed898c85cf3bb0c5bf0b4c613952f8c2042ab1df532",
+      "dimensions": [
+        237,
+        240
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_05.png",
+      "source": "assets/approved/music_orb_05.png",
+      "sha256": "aaae39ebc9321df2dcb88a944ba08b20f0f180f98c0a26a9af51261ea53dfa07",
+      "dimensions": [
+        251,
+        230
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_06.png",
+      "source": "assets/approved/music_orb_06.png",
+      "sha256": "944ed6d405ce78ac05d084f1676b40665c13775e5e629c262f5d1633942e2e9e",
+      "dimensions": [
+        251,
+        266
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_07.png",
+      "source": "assets/approved/music_orb_07.png",
+      "sha256": "d32985d3e6bb62be0dd13d9b6ca218850d30561d33c9400031cba7e6f26b23c0",
+      "dimensions": [
+        254,
+        257
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_08.png",
+      "source": "assets/approved/music_orb_08.png",
+      "sha256": "c645840cf962061f58a678ca4880b9405aca4a6b44bfd5aece3b2fca044da65b",
+      "dimensions": [
+        262,
+        242
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "modified": false
+    },
+    {
+      "path": "public/assets/portal-057/student_tools_bag.png",
+      "source": "assets/approved/student_tools_bag.png",
+      "sha256": "fa90be84ef557c117886fb4a13552cbfb04a20d6057bcd9cc9499bf900b6ab2b",
+      "dimensions": [
+        372,
+        318
+      ],
+      "mode": "RGBA",
+      "corner_alpha": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "modified": false
+    }
+  ],
+  "runtime_assets": [
+    {
+      "path": "public/assets/arbor-pdf-highlights.js",
+      "sha256": "a48924ab382f2b9b8f713d3bc5cdc1a78b2fb8a607a22c753f2dea6278ba46fb"
+    },
+    {
+      "path": "public/assets/arbor-library-catalog.css",
+      "sha256": "cfda3e4a971cb58aa96a449c1f2bd06047257aba83940f3af985e3a34afdf542"
+    },
+    {
+      "path": "public/assets/arbor-library-catalog.js",
+      "sha256": "8b5ffd8c0814f7b911107adcefb207cae7aafabf0e616c2a7cf9be0af230141d"
+    },
+    {
+      "path": "public/assets/arbor-library-cover-management.js",
+      "sha256": "0df5f33701f1dbfc23cfa9d2cca97db7e86e1c62bc01891bc97784a3f672b67f"
+    },
+    {
+      "path": "public/assets/arbor-library-auto-cover.js",
+      "sha256": "81ed890a133084458484668ffd044493e57116a854845ae3bce7a9bbe14cfbc9"
+    },
+    {
+      "path": "public/assets/arbor-lessons.js",
+      "sha256": "fcde73ba3e41fee6230a134e9325ec49f999590806bca78d9e052702785cddcb"
+    },
+    {
+      "path": "public/assets/arbor-lessons.css",
+      "sha256": "d5959dd0896538e45c0b1ba7cf6f15e71073eec4e924556d0ca3a5ab13a4c78f"
+    },
+    {
+      "path": "public/assets/arbor-library-offline.js",
+      "sha256": "ebc3813c3c0c2926aa64911c75872ee8255f8ef917005fb3043dc7b8b218f8ec"
+    },
+    {
+      "path": "public/assets/arbor-library-cover-picker.js",
+      "sha256": "3b6081c6fb3032e56e111f4f1b0ae3b51fb9ef2ec1be2a10d60fd74da04deb3d"
+    },
+    {
+      "path": "public/service-worker.js",
+      "sha256": "32be5a067614c31575bb13eda4024a57a2ce3260a1bd6d5269c94f42aaeb8837"
+    },
+    {
+      "path": "public/assets/arbor-library-presentation.js",
+      "sha256": "823337df8f909a1152922b2011dcb2c90ea6e7079576a22a7220727dd99ac17f"
+    },
+    {
+      "path": "public/assets/learning-consent.js",
+      "sha256": "72a0123239bf40314fd094628ef0561f1d88dbc9695bd3352fa61c3a3baea0d2"
+    },
+    {
+      "path": "public/assets/library-cover-butterfly-053.png",
+      "sha256": "048da838023db9ff1896f98bedfb57e1dd2a83fc46a8b0240b589f8f76ddcd89"
+    },
+    {
+      "path": "public/assets/app.js",
+      "sha256": "be14d7c755befa782100fbeb66b07af6c7298461e554a885b53dbe0cdb7d44af"
+    },
+    {
+      "path": "public/assets/arbor-document-reader.js",
+      "sha256": "6af6e7d08aa17140fe4761851df06a6f94b0d8bba19251cf3f4702fe30e7eb08"
+    },
+    {
+      "path": "public/assets/vendor/pdfjs/pdf.min.mjs",
+      "sha256": "2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685"
+    },
+    {
+      "path": "public/assets/vendor/pdfjs/pdf.worker.min.mjs",
+      "sha256": "51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1"
+    },
+    {
+      "path": "public/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+      "sha256": "07c3c3361827308741bc31c561b59e705ebb4d1e8efb84e4d24884e230dbb894"
+    },
+    {
+      "path": "public/assets/arbor-portal.js",
+      "sha256": "a9e1836b8cf5639c0ca915de18552138651d195b8e92107d124139a34c499756"
+    },
+    {
+      "path": "public/assets/arbor-portal.css",
+      "sha256": "c559f631cba22604ca7c95b343f2414fb9217f02b94be2a707b232d2c38e22cf"
+    },
+    {
+      "path": "public/assets/login-mobile-anchor.css",
+      "sha256": "900c83d2d7be80849ac40e7ded9fa1d49267dacb6f4d6f0f9b8d20a424f1104a"
+    },
+    {
+      "path": "public/assets/anime-runtime-loader-hotfix7b.js",
+      "sha256": "4910065451daf0b970cc936313a767ea028e395650c6b524fd7e839d3a1159c3"
+    },
+    {
+      "path": "public/assets/arbor-recovery-onboarding.js",
+      "sha256": "fad80a050924a7ce2e4ddf685b607c5a07edfdb0f8b07ba760c83c1e53c56924"
+    },
+    {
+      "path": "public/assets/arbor-recovery-onboarding.css",
+      "sha256": "b491b4023fbbdc9bc4e943f7b9eb3c331526a6752516e924fe5541c94b6667e3"
+    },
+    {
+      "path": "public/assets/settings-music.js",
+      "sha256": "e9d1eeec4be9dd938adfa2d7711d9deb42eca017d91421c4816a106d3bfe0cfc"
+    },
+    {
+      "path": "public/assets/login-appearance-hotfix7b.js",
+      "sha256": "f41916f193252c5a9898355492a71fe50825b746bb61199feb9b380462fd7db7"
+    },
+    {
+      "path": "public/assets/personalization-hotfix7g.js",
+      "sha256": "ea3057aeceed98ef7b2035b5211bba0f2affdc7b13b6d99eed927e45ed829352"
+    },
+    {
+      "path": "public/assets/personalization.css",
+      "sha256": "81e54a9b73c865a75592e334349f1c5e6a95593cfb241e5698e6f6b6bd3c19d6"
+    },
+    {
+      "path": "public/assets/styles.css",
+      "sha256": "d8c1e1e20c80a3bc273608ad2badae12147d8cd1d70bdd135bba4c082ab39f84"
+    },
+    {
+      "path": "public/assets/arbor-vitae-launcher.css",
+      "sha256": "9b695682026aa4424ac7a87bee3f5d1f562dce954a8aee70eebec4d97e0671aa"
+    },
+    {
+      "path": "public/assets/anime-experience-login.css",
+      "sha256": "077e314d8f6340e6ca48ef3c35a99e4bbcb329a0bfbe67e415ce516919dd31ce"
+    },
+    {
+      "path": "public/assets/comp-ux-006-auth-cleanup.css",
+      "sha256": "b4babfa279ca032a319ca68eb9fad1f768c3cb883ac2d59ae7dedd532038b88b"
+    },
+    {
+      "path": "public/assets/comp-ux-006a-corrective.css",
+      "sha256": "55be79f14636ee9d9ae06dbc186c3b7bd7b840e535be28e04073fc84281f0c94"
+    },
+    {
+      "path": "public/assets/comp-ux-008-pay-ux-003.css",
+      "sha256": "d2bd802c9eafd2d77729009673b42d80f69d089b8bd31ef6f5ef0e5097eb3e1d"
+    },
+    {
+      "path": "public/assets/companion-readable-modes.css",
+      "sha256": "24ef0b91f2ed00917cf0f27bf4ca2316dfd7c180b43cda965715b10666a36958"
+    },
+    {
+      "path": "public/assets/layout-theme-fixes.css",
+      "sha256": "e539eb9c9c35db1304b1b068f87ec5b7e4c13ae68466905000b4201ba8ee12aa"
+    },
+    {
+      "path": "public/assets/portal-055/desktop_portal_optimized.webp",
+      "sha256": "77ecc579a9203b2abd5ff09d42d403bb32ad97711446a2bd445e21d04f08b11e"
+    },
+    {
+      "path": "public/assets/portal-055/mobile_portal_optimized.webp",
+      "sha256": "9d1d3c51b0933e53d59f514522d23e4097eea1d65102ef949936b8f2f5239c68"
+    },
+    {
+      "path": "public/assets/portal-055/icon_music_optimized.webp",
+      "sha256": "b1bf9f3882e5fc26e83ca93a0717a362b12eeec9fb7e308440fd5f0271e477e3"
+    },
+    {
+      "path": "public/assets/portal-055/icon_student_tools_optimized.webp",
+      "sha256": "79b5b63c5ac3c581d81a90f72060f1d5a0fbfc858981302bd6db84b1365b9b9e"
+    },
+    {
+      "path": "public/assets/portal-055/masculine-turns.png",
+      "sha256": "b17989dffced3e0c59f40c984ccfbb29adc0232aa46ade4f231a9b4fb9d61dbf"
+    },
+    {
+      "path": "public/assets/portal-055/feminine-turns.png",
+      "sha256": "8b39512a02d4560757ac0ee367eef6d80f35b74aa968e0c7c6801dce7e6dbb49"
+    },
+    {
+      "path": "public/assets/arbor-surface.js",
+      "sha256": "614169eaad400d785fef3d6fab63fe2e2cffe443910ed042542eac40f62dd33b"
+    },
+    {
+      "path": "public/assets/arbor-learning-dashboard.css",
+      "sha256": "2b291bb3e7e351243ac2ef479cb5ac306b2329c240859fa49d6638eecc9d0fc0"
+    },
+    {
+      "path": "public/assets/ai-connector-productivity-contract.js",
+      "sha256": "7b48ce6dd5f36be37a4a726d3b17ba0928be489bf9c1e79d961b3675f44e8f3e"
+    },
+    {
+      "path": "public/assets/ai-connector-productivity.js",
+      "sha256": "27d1eb2663fec1c9736a75690c76f4c95d01b358001f69b0ded8dda9819b2645"
+    },
+    {
+      "path": "public/assets/ai-connector.js",
+      "sha256": "0dced89558fafa0f98d203bfe20b92d9717b8dde98b4f7ee0fca187ee9e552f2"
+    },
+    {
+      "path": "public/assets/ai-connector-login.js",
+      "sha256": "8af954fcc36769e2f5539d09354acd18d70932e052477b77e6195fdbfdb47c68"
+    },
+    {
+      "path": "public/assets/finance-sync.js",
+      "sha256": "f3b46846eb7a84d38afde1bdc60cd81c83f94da1122dac9c6b033aa92c806eec"
+    },
+    {
+      "path": "public/assets/focus-board.js",
+      "sha256": "ebe95972880475cb3d92876ac6cfdb21f3d34442f6d73947f04b667db969ee20"
+    },
+    {
+      "path": "public/assets/focus-calendar.js",
+      "sha256": "cde724387e31739c8fbdb6a74850af8d83653693d35f8b7d5548e11858900d98"
+    },
+    {
+      "path": "public/assets/focus-pomodoro.js",
+      "sha256": "d35e823d8c8934d449471fb654c319b3305af66bcdcb051a3ccea45658aa7330"
+    },
+    {
+      "path": "public/assets/arbor-calendar-schedule.js",
+      "sha256": "f844a8b80e6a26f04ad7354ec00460f5aff80221004bc7121e789094fd5fb655"
+    },
+    {
+      "path": "public/assets/privacy-vault.js",
+      "sha256": "a4ca11f1207728e99718d7e16cc54085a5dfb319c948cc63c2dfec9f62f016bd"
+    },
+    {
+      "path": "public/assets/anime-package-r7b-hotfix7b.js",
+      "sha256": "eb671c88a7ea965279cbbdd286246e379fb6e2a285d8bd19cdc61b316af28986"
+    },
+    {
+      "path": "public/assets/portal-057/arbor_vitae_logo.png",
+      "sha256": "ef678e7801f0a54c1c7e26a80eec668f7e5c4b46f430766dd53d38152900c288"
+    },
+    {
+      "path": "public/assets/portal-057/student_tools_bag.png",
+      "sha256": "fa90be84ef557c117886fb4a13552cbfb04a20d6057bcd9cc9499bf900b6ab2b"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_01.png",
+      "sha256": "0a5041ba64252e7610e0f125f978bee74b679dcce2aacdf9f8dd9fda8c37f047"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_02.png",
+      "sha256": "8692a27233be82407421f676a22b446ca370d567ba644e2db225a120c22e88dd"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_03.png",
+      "sha256": "7f75804379faf57653ac4f19d23bdba8333f81650e8f768ab0e4f22ccf66769a"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_04.png",
+      "sha256": "62834a14aba01949475eaed898c85cf3bb0c5bf0b4c613952f8c2042ab1df532"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_05.png",
+      "sha256": "aaae39ebc9321df2dcb88a944ba08b20f0f180f98c0a26a9af51261ea53dfa07"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_06.png",
+      "sha256": "944ed6d405ce78ac05d084f1676b40665c13775e5e629c262f5d1633942e2e9e"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_07.png",
+      "sha256": "d32985d3e6bb62be0dd13d9b6ca218850d30561d33c9400031cba7e6f26b23c0"
+    },
+    {
+      "path": "public/assets/portal-057/music_orb_08.png",
+      "sha256": "c645840cf962061f58a678ca4880b9405aca4a6b44bfd5aece3b2fca044da65b"
+    }
+  ],
+  "data_safety": {
+    "sql_migrations": [],
+    "dependency_upgrades": [],
+    "new_buckets_bindings_secrets_cron": [],
+    "original_pdf_modified": false,
+    "offline_user_storage_deleted": false,
+    "production_keys_rotated": false,
+    "backend_curation_manifest_created": false
+  },
+  "limitations": [
+    "Legacy Vault key required for encrypted Focus Notes; newer accounts without that DEK remain blocked safely.",
+    "No live-provider/private SharePoint acceptance, no 30 real imports and no production OAuth client acceptance.",
+    "Notes groups/labels and native study-target CRUD remain unavailable; no parallel model introduced.",
+    "External images still require provenance, reuse rights and explicit approval.",
+    "Recurrence push best effort; browser resync and OS permission required.",
+    "UNCERTAIN reconciliation requires original receipt and explicit native readback.",
+    "HTML relative navigation across uploaded documents not added.",
+    "Automatic cover selection is first nonblank among seven, not semantic edition recognition.",
+    "Production Finance CWV/DB query plans unavailable."
+  ],
+  "evidence_files": [
+    {
+      "path": "docs/evidence/marathon057/SOURCE_LEARNING_HOME_ADDENDUM.md",
+      "sha256": "328c8d091d73e5b4487df0a42525dce9dbad5ca68c21cadd4d45d777b5241861"
+    },
+    {
+      "path": "docs/evidence/marathon057/SOURCE_MASTER_PROMPT.md",
+      "sha256": "6aad4b0cf2c15be7505e5ae898ef12e2b5beb20ea3aa7ab17d7649ef067d25ea"
+    },
+    {
+      "path": "docs/evidence/marathon057/backend-85.txt",
+      "sha256": "4be20464cb27bdf212026f6fae372fca4cca73e84a639c0491979303f0c139ba"
+    },
+    {
+      "path": "docs/evidence/marathon057/cloudflare-preflight-rejected.txt",
+      "sha256": "215262fadd02f033928c7108c7fa73b5e58a2d1090b7c7c9a7902d5ff44b088b"
+    },
+    {
+      "path": "docs/evidence/marathon057/deployment-fixtures-58.txt",
+      "sha256": "35b42af243f8320d2822048d07a942d57d9283d97ec343a067926a5877bdfe25"
+    },
+    {
+      "path": "docs/evidence/marathon057/dryrun-057.txt",
+      "sha256": "0c9cd814f3f3c39f8a117e973efb20b450708174f2e5106640578005f3ac5e8c"
+    },
+    {
+      "path": "docs/evidence/marathon057/dryrun-baseline-056.txt",
+      "sha256": "1b95fdab50577b773ec2281dbad03bb99dc65df97d8858d9f9e19df00bd57655"
+    },
+    {
+      "path": "docs/evidence/marathon057/finance-fixture-performance.json",
+      "sha256": "2b8564dc3d9cbca6ce5a22baeba08c875ff761a2195be497f2557a1163f5a91b"
+    },
+    {
+      "path": "docs/evidence/marathon057/home-1366.png",
+      "sha256": "f1404b27e99e72e7c63a01b664ef9e95f35449d56283028098ea85af96660287"
+    },
+    {
+      "path": "docs/evidence/marathon057/home-390.png",
+      "sha256": "c28ec8a4e831e8901b3a94e62567b3b6d0191a14c2d661f6ee9cc4217784f00c"
+    },
+    {
+      "path": "docs/evidence/marathon057/legacy-additional-baseline-8-failures.txt",
+      "sha256": "aec957fc9a239aeb8bb5552d9524be50b16d509828aa5a0f9d15a7d227636d53"
+    },
+    {
+      "path": "docs/evidence/marathon057/legacy-additional-current-8-failures.txt",
+      "sha256": "da2b96ef959d41310f88608e3ee9cd9f24906b5301d94bec663972c588732c2a"
+    },
+    {
+      "path": "docs/evidence/marathon057/login-and-marathon-6.txt",
+      "sha256": "b3d422628658be18792591358b27d6e9b55a6e1726fdd74e040070b2c146d4a9"
+    },
+    {
+      "path": "docs/evidence/marathon057/native-device-including-superseded-login-race.txt",
+      "sha256": "4cd664dc052db4549a80b85f232defcc1bd297982acf3a43582893a9361ce87c"
+    },
+    {
+      "path": "docs/evidence/marathon057/pdf-presentation-recovery-23.txt",
+      "sha256": "bf02ea3b9fd4879891e9da4ab7a86e987f3b58a03ce0b6a5d5b709e60af784c6"
+    },
+    {
+      "path": "docs/evidence/marathon057/portal-390.png",
+      "sha256": "494ad7c01903cb083cd0f50ac8c14856d05227ad104c8501db75679580a30b50"
+    },
+    {
+      "path": "docs/evidence/marathon057/portal-lessons-including-first-three-marathon.txt",
+      "sha256": "8cac47f59a88941e52bbae3ad6c1a5739ba53f750c4cf271c264f5cedaf6c058"
+    },
+    {
+      "path": "docs/evidence/marathon057/security-34.txt",
+      "sha256": "e742f10b1a5276136fbb93307b6b37131a509fd5fc3ccd953a4171d79f2df29e"
+    }
+  ],
+  "implementation_commit": "005c29b670c784e667eae39ad5bbf3f979c5f40d",
+  "transcript_normalization": "ANSI terminal styling and trailing whitespace removed; original outputs retained outside Git in /workspace/.cache."
+}

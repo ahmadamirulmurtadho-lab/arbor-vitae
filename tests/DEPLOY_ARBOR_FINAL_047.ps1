@@ -5,9 +5,9 @@ $priorEnvironment = @{}
 foreach ($name in @('CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
     $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
-$oldVersion = '16132002-6960-4001-a048-c9de2b6973c9'
+$oldVersion = '0e1a7f73-37d8-4231-a90a-d00f7a207795'
 $newVersion = '20000000-0000-4000-8000-000000000002'
-$sourceCommit = '006bb577a1aa39bf48af9ee39416b3debfc74ab7'
+$sourceCommit = '0be6efd0d79488f258c7dae223dd64bb13f88879'
 $newCommit = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $previousFixtureState = Get-Variable ArborDeployFixtureState -Scope Global -ErrorAction SilentlyContinue
 $previousFixtureValue = if ($previousFixtureState) { $previousFixtureState.Value } else { $null }
@@ -38,6 +38,12 @@ function node {
         return
     }
     if ($args[0] -eq '--test') {
+        if ('tests/MARATHON_057.mjs' -in $args) {
+            foreach ($required in @('tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
+            $global:ArborDeployFixtureState.ranMarathonGate = $true
+            if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
+            return
+        }
         if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055_workerd.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
@@ -45,7 +51,7 @@ function node {
     }
     if ('--dry-run' -in $args) { return }
     if ('deploy' -in $args) {
-        if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
+        if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or -not $global:ArborDeployFixtureState.ranMarathonGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
         $global:ArborDeployFixtureState.deployed = $true
         return
     }
@@ -53,7 +59,7 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-PDF-CACHE-RECOVERY-056-RC1'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-MARATHON-057-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++
@@ -94,6 +100,9 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -in @('asset','verify-assets-stale')) { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
         if ($global:ArborDeployFixtureState.scenario -in @('asset-worker','verify-assets-worker-stale') -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { Set-Content -LiteralPath $OutFile -Value 'stale worker' }
         if ($global:ArborDeployFixtureState.scenario -eq 'portal-stale' -and $asset -eq 'assets/arbor-portal.js') { Set-Content -LiteralPath $OutFile -Value 'stale portal' }
+        foreach ($entry in @(@{scenario='portal-logo-stale';asset='assets/portal-057/arbor_vitae_logo.png'},@{scenario='productivity-stale';asset='assets/ai-connector-productivity.js'},@{scenario='schedule-stale';asset='assets/arbor-calendar-schedule.js'},@{scenario='vault-stale';asset='assets/privacy-vault.js'})) {
+            if ($global:ArborDeployFixtureState.scenario -eq $entry.scenario -and $asset -eq $entry.asset) { Set-Content -LiteralPath $OutFile -Value 'stale marathon asset' }
+        }
         if ($global:ArborDeployFixtureState.scenario -eq 'recovery-ui-stale' -and $asset -eq 'assets/arbor-recovery-onboarding.js') { Set-Content -LiteralPath $OutFile -Value 'stale recovery' }
         if ($global:ArborDeployFixtureState.scenario -eq 'universal-music-stale' -and $asset -eq 'assets/settings-music.js') { Set-Content -LiteralPath $OutFile -Value 'stale music' }
         if ($global:ArborDeployFixtureState.scenario -eq 'description-stale' -and $asset -eq 'assets/arbor-library-presentation.js') { Set-Content -LiteralPath $OutFile -Value 'stale description disclosure' }
@@ -157,13 +166,14 @@ function New-Object {
 }
 
 try {
-    foreach ($directory in @('scripts','node_modules/wrangler/bin','public/assets/vendor/pdfjs/wasm')) {
+    foreach ($directory in @('scripts','config','node_modules/wrangler/bin','public/assets/vendor/pdfjs/wasm')) {
         New-Item -ItemType Directory -Force -Path (Join-Path $fixtureRepo $directory) | Out-Null
     }
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
+    Copy-Item "$sourceRepo/config/deployment-assets.json" "$fixtureRepo/config/deployment-assets.json"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','login-mobile-anchor.css','anime-runtime-loader-hotfix7b.js','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
+    foreach ($asset in (Get-Content "$sourceRepo/config/deployment-assets.json" -Raw | ConvertFrom-Json)) {
         $assetDirectory = if ($asset -eq 'service-worker.js') { "$fixtureRepo/public" } else { "$fixtureRepo/public/assets" }
         New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $assetDirectory $asset) -Parent) | Out-Null
         Set-Content (Join-Path $assetDirectory $asset) "fixture $asset"
@@ -225,12 +235,17 @@ try {
         @{name='picker-stale';assets=$true;error='asset content differs: arbor-library-cover-picker.js';deployed=$false}
         @{name='icon-stale';assets=$true;error='asset content differs: library-cover-butterfly-053.png';deployed=$false}
         @{name='icon-mime';assets=$true;error='asset content type differs: library-cover-butterfly-053.png';deployed=$false}
+        @{name='portal-logo-stale';assets=$true;error='asset content differs: portal-057/arbor_vitae_logo.png';deployed=$false}
+        @{name='productivity-stale';assets=$true;error='asset content differs: ai-connector-productivity.js';deployed=$false}
+        @{name='schedule-stale';assets=$true;error='asset content differs: arbor-calendar-schedule.js';deployed=$false}
+        @{name='vault-stale';assets=$true;error='asset content differs: privacy-vault.js';deployed=$false}
     )
     foreach ($case in $cases) {
         $global:ArborDeployFixtureState.scenario = if ($case.scenario) {$case.scenario} else {$case.name}
         $global:ArborDeployFixtureState.deployed = $false
         $global:ArborDeployFixtureState.ranSuites = $false
         $global:ArborDeployFixtureState.ranRuntimeGate = $false
+        $global:ArborDeployFixtureState.ranMarathonGate = $false
         $global:ArborDeployFixtureState.settingsReads = 0
         $global:ArborDeployFixtureState.deploymentReads = 0
         $global:ArborDeployFixtureState.publicReads = 0

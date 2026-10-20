@@ -1,0 +1,15 @@
+▶ Native Back logs out; connector login returns directly with the verified session and requires a separate OAuth consent
+  ✔ mobile login keeps its approved anchor and supports native touch drag for both characters without blocking the form (5161.12737ms)
+✔ Native Back logs out; connector login returns directly with the verified session and requires a separate OAuth consent (11028.431523ms)
+✔ Learning Home uses real components, one shortcut, reachable original modules, readable account/header and no Finance anime loads (2111.506029ms)
+✔ native encrypted recurring calendar, Jakarta time, real delivery history and account-scoped focus survive reload without touching legacy keys (807.135053ms)
+✔ calendar first-use concurrency keeps one encryption key and rejects changed idempotent payloads after reload (675.238951ms)
+✔ GPT productivity pairing and reviewed execution run through the real coordinator, work across tabs, and never repeat the saved calendar item (1318.347137ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17334.411615

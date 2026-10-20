@@ -1,0 +1,21 @@
+Interactive HTML files tested: latihan_soca_sindrom_nefrotik.html, modul_soca_sindrom_nefrotik-1.html
+✔ the supplied HTML files retain disclosure, random-question and checklist interactions under the actual application CSP (7164.629558ms)
+✔ sandboxed HTML cannot read the parent session or use network fetch; ordinary users cannot see management controls (1845.9941ms)
+✔ Drive PDF opens in the canonical PDF.js reader and its first page renders into a verified stored cover (3407.693906ms)
+✔ a cancelled lesson cannot replace the next PDF; a failed lesson worker recovers with the existing bounded runtime retry (2089.690647ms)
+✔ additional subjects from the canonical Maintainer catalog and same-named subjects in another block keep browser materials separate (1590.800924ms)
+✔ 054 PDF downloads before opening, shares canonical offline highlights, retains them after reopen and isolates another account (3662.671421ms)
+✔ 054 metadata editor selects a PDF page or manual cover and HTML loading reuses the cat until the frame loads (2601.331166ms)
+✔ 054 browser uploads a multi-part HTML larger than the old limit and downloads its original bytes before opening (3652.898332ms)
+✔ Learning Home uses real components, one shortcut, reachable original modules, readable account/header and no Finance anime loads (4955.300771ms)
+✔ native encrypted recurring calendar, Jakarta time, real delivery history and account-scoped focus survive reload without touching legacy keys (1420.981402ms)
+✔ GPT productivity pairing and reviewed execution run through the real coordinator, work across tabs, and never repeat the saved calendar item (2469.032799ms)
+✔ responsive portal, eight frames, drag cancellation, disappearance-before-navigation, Student Tools and one shared race-safe music engine (5539.706677ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43459.070421

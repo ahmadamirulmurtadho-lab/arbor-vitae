@@ -110,12 +110,14 @@ test('CSRF cookie and same-origin consent are required; no redirects to unregist
   assert.equal(pending.status, 400);
 });
 
-test('Refresh rotates and replay revokes the whole connection; client cannot revoke another connection', async () => {
+test('Refresh retries preserve the current successor, obsolete chains fail closed and client cannot revoke another connection', async () => {
   const s = setup(), g = await grant(s.handler);
   const next = await (await g.exchange({ grant_type: 'refresh_token', refresh_token: g.tokens.refresh_token, client_id: g.client.client_id, resource: g.form.resource })).json();
   assert.notEqual(next.refresh_token, g.tokens.refresh_token);
+  const replay=await g.exchange({grant_type:'refresh_token',refresh_token:g.tokens.refresh_token,client_id:g.client.client_id,resource:g.form.resource});assert.equal(replay.status,200);assert.equal((await replay.json()).refresh_token,next.refresh_token);
+  const successor=await (await g.exchange({grant_type:'refresh_token',refresh_token:next.refresh_token,client_id:g.client.client_id,resource:g.form.resource})).json();
   assert.equal((await g.exchange({ grant_type: 'refresh_token', refresh_token: g.tokens.refresh_token, client_id: g.client.client_id, resource: g.form.resource })).status, 400);
-  assert.equal((await s.mcp(next, 'ping')).response.status, 401);
+  assert.equal((await s.mcp(successor, 'ping')).response.status, 200);
   const h = await grant(s.handler, USER_B);
   await store(s.env, '/revoke', { token: h.tokens.access_token, client_id: g.client.client_id });
   assert.equal((await s.mcp(h.tokens, 'ping')).response.status, 200);
@@ -234,14 +236,14 @@ test('Transport rejects malformed envelopes, unsupported protocol, invalid media
   assert.equal(noToken.status, 401); assert.match(noToken.headers.get('WWW-Authenticate'), /resource_metadata/);
 });
 
-test('Expired code and upstream session are rejected, including for an otherwise valid OAuth access token', async () => {
+test('Expired codes are rejected; unavailable persistent source-session renewal never authenticates a request', async () => {
   const s = setup(), g = await grant(s.handler);
   const refreshKey = `refresh:${await hash(g.tokens.refresh_token)}`;
   const refresh = s.db.items.get(refreshKey);
   const connectionKey = `connection:${refresh.connection}`;
   const connection = s.db.items.get(connectionKey);
   s.db.items.set(connectionKey, { ...connection, encrypted: await seal({ token: jwt(USER_A, -1), user: { id: USER_A } }, s.env, g.form.resource) });
-  assert.equal((await s.mcp(g.tokens, 'ping')).response.status, 401);
+  assert.equal((await s.mcp(g.tokens, 'ping')).response.status, 503);
   const pending = await store(s.env, '/pending/create', { client_id: g.client.client_id, redirect_uri: g.form.redirect_uri, resource: g.form.resource, challenge: await hash(g.verifier), scopes: ['arbor:read'], csrf: 'csrf' });
   const issued = await store(s.env, '/approve', { id: pending.id, csrf: 'csrf', user: { id: USER_A }, upstream: jwt(USER_A), user_expires: Date.now() + 3600000 });
   const codeKey = `code:${await hash(issued.code)}`;

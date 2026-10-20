@@ -1,0 +1,31 @@
+✔ two-line description expands intact by keyboard across responsive widths, respects reduced motion and never writes data (8024.799158ms)
+✔ description disclosure preserves native admin editing, cancel, global readback and short-text behavior (3499.700253ms)
+✔ all labels scroll, multi-select and deselect in sync with aligned filters; chosen cover icon and actions sit below title (1323.998222ms)
+✔ inline admin edits persist globally; consent edits require renewed acceptance from administrator and ordinary user (2569.336954ms)
+✔ title search exposes bounded health diagnostics and opens the selected book; original source is admin-only and never rewrites metadata source (1797.647072ms)
+✔ 054 Service Worker and poisoned runtime cache update without reload, preserve OPFS/session/annotations and reopen offline (4809.64605ms)
+✔ corrupt cache entries in the current build are hashed again instead of being trusted (8391.31056ms)
+✔ an old valid runtime stays usable without network while its Service Worker update is unavailable (4701.055095ms)
+✔ saving before the first reader open warms the paired engine and decoder for a cold offline worker (2210.748995ms)
+✔ permanent worker outage retries offline initialization once, reports its cause and preserves the saved document (6046.069236ms)
+✔ authentication denial and invalid PDF bytes have distinct safe diagnostics without full-file fallback (3233.630827ms)
+✔ a server asset with a wrong digest is classified as cache mismatch after bounded repair and preserves offline data (4642.815907ms)
+✔ offline corruption stops with a network diagnostic when repair is impossible and never deletes the PDF (3125.690779ms)
+✔ fresh profiles stream exact 1 MB and large multipage PDFs, navigate and zoom with the pinned version (2901.849072ms)
+✔ the authorized original Logika PDF renders in a normal persistent profile with old caches and remains navigable offline (10613.630488ms)
+✔ transient worker import failure recovers with a fresh paired runtime without downloading the full PDF (2098.427149ms)
+✔ permanent worker failure stops after a bounded retry and a later book can recover in the same tab (2383.731589ms)
+✔ an incompatible worker version is retried with a fresh compatible pair (2085.667829ms)
+✔ ten sequential cover previews await worker destruction before the next cover or native reader (5276.068095ms)
+✔ opening the reader during cover cleanup waits for release and cancels the cover handoff (2375.217ms)
+✔ an abandoned cover cleanup cannot block a normal-profile reader before its worker starts (3243.641374ms)
+✔ native registration UI before payment, reload and mobile; lost issuance response=false (6285.409697ms)
+✔ native registration UI before payment, reload and mobile; lost issuance response=true (6612.915388ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100529.19925

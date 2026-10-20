@@ -1,0 +1,102 @@
+✖ Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth (43.550533ms)
+✖ Operations stay pending until device approval, reject stale/replayed review and deduplicate requests (9.445069ms)
+✖ Pair/account revocation, wrong device secrets and native access denial stop execution (8.333595ms)
+✖ Uncertain writes retain the account lock, including across OAuth connections; no blind retry (9.820497ms)
+✖ Read-only pairing cannot run writes, and registry rejects identity or credential override fields (7.138868ms)
+✔ Device execution uses canonical handlers, refuses demo/locked vault and leaves reconciliation as a native handoff (1.181847ms)
+✖ Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention (6.986351ms)
+✔ Finance questions use the existing canonical query engine with the actual loaded period (18.945189ms)
+✖ Native readiness distinguishes empty loaded Finance from failed/incomplete loading, another account and an unloaded period (13.666196ms)
+✖ Server Finance persists while the app is absent, isolates accounts, uses approved defaults and deduplicates writes across restart (3267.689404ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 2
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6014.372202
+
+✖ failing tests:
+
+test at tests/AI_CONNECTOR_006_device.mjs:32:1
+✖ Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth (43.550533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  200 !== 403
+
+      at TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:34:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/AI_CONNECTOR_006_device.mjs:45:1
+✖ Operations stay pending until device approval, reject stale/replayed review and deduplicate requests (9.445069ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:46:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:67:1
+✖ Pair/account revocation, wrong device secrets and native access denial stop execution (8.333595ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:68:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:82:1
+✖ Uncertain writes retain the account lock, including across OAuth connections; no blind retry (9.820497ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:83:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:93:1
+✖ Read-only pairing cannot run writes, and registry rejects identity or credential override fields (7.138868ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:94:92)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_device.mjs:118:1
+✖ Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention (6.986351ms)
+  TypeError: Cannot read properties of undefined (reading 'device_id')
+      at Object.pair (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:24:72)
+      at async TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_006_device.mjs:119:78)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/AI_CONNECTOR_006_readiness.mjs:6:1
+✖ Native readiness distinguishes empty loaded Finance from failed/incomplete loading, another account and an unloaded period (13.666196ms)
+  ReferenceError: reportError is not defined
+      at evalmachine.<anonymous>:45:112
+
+test at tests/AI_CONNECTOR_009_finance.mjs:11:1
+✖ Server Finance persists while the app is absent, isolates accounts, uses approved defaults and deduplicates writes across restart (3267.689404ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'needs_account'
+  - 'complete'
+
+      at TestContext.<anonymous> (file:///workspace/arbor-vitae/tests/AI_CONNECTOR_009_finance.mjs:38:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'needs_account',
+    expected: 'complete',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

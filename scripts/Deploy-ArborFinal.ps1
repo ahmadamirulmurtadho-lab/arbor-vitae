@@ -2,8 +2,8 @@
 param(
     [switch]$VerifyOnly,
     [switch]$VerifyAssets,
-    [string]$ExpectedProductionVersion = '16132002-6960-4001-a048-c9de2b6973c9',
-    [string]$ExpectedProductionSourceCommit = '006bb577a1aa39bf48af9ee39416b3debfc74ab7'
+    [string]$ExpectedProductionVersion = '0e1a7f73-37d8-4231-a90a-d00f7a207795',
+    [string]$ExpectedProductionSourceCommit = '0be6efd0d79488f258c7dae223dd64bb13f88879'
 )
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Use D:\Programs\PowerShell\7\pwsh.exe (PowerShell 7).' }
@@ -93,7 +93,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
     }
     $assetTemp = Join-Path ([System.IO.Path]::GetTempPath()) "arbor-asset-$([guid]::NewGuid().ToString('N'))"
     try {
-        foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js','arbor-portal.js','arbor-portal.css','login-mobile-anchor.css','anime-runtime-loader-hotfix7b.js','arbor-recovery-onboarding.js','arbor-recovery-onboarding.css','settings-music.js','login-appearance-hotfix7b.js','personalization-hotfix7g.js','personalization.css','styles.css','arbor-vitae-launcher.css','anime-experience-login.css','comp-ux-006-auth-cleanup.css','comp-ux-006a-corrective.css','comp-ux-008-pay-ux-003.css','companion-readable-modes.css','layout-theme-fixes.css','portal-055/desktop_portal_optimized.webp','portal-055/mobile_portal_optimized.webp','portal-055/icon_music_optimized.webp','portal-055/icon_student_tools_optimized.webp','portal-055/masculine-turns.png','portal-055/feminine-turns.png')) {
+        foreach ($asset in (Get-Content 'config/deployment-assets.json' -Raw | ConvertFrom-Json)) {
             $assetUrl = if ($asset -eq 'service-worker.js') { "$base/${asset}?arbor_version=$VersionId" } else { "$base/assets/${asset}?arbor_version=$VersionId" }
             $localAsset = if ($asset -eq 'service-worker.js') { "public/$asset" } else { "public/assets/$asset" }
             $assetResponse = Invoke-WebRequest $assetUrl -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp -PassThru
@@ -107,7 +107,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
     $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
-    if ($runtime.build_id -cne 'ARBOR-PDF-CACHE-RECOVERY-056-RC1') { throw 'Production build differs from the tested release.' }
+    if ($runtime.build_id -cne 'ARBOR-MARATHON-057-RC1') { throw 'Production build differs from the tested release.' }
     Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
@@ -170,7 +170,8 @@ try {
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
+    Run-Native 'node' @('--test','tests/MARATHON_057.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')
+    Run-Native 'node' @('--test','--test-concurrency=1','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment
     if ($latest.id -ne $currentDeployment.id -or $latest.versions[0].version_id -ne $ExpectedProductionVersion) { throw 'Another production deployment occurred during checks. Reconcile it before continuing.' }

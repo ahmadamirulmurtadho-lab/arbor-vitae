@@ -1,0 +1,13 @@
+{
+  "scope": "controlled local activation fixture, not production Core Web Vitals",
+  "before": {
+    "milliseconds": 89.3,
+    "historical_vault_reads": 1,
+    "status_requests": 1
+  },
+  "after": {
+    "milliseconds": 5.85,
+    "historical_vault_reads": 0,
+    "status_requests": 1
+  }
+}

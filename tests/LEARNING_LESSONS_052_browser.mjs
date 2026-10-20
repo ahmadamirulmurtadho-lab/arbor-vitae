@@ -147,7 +147,7 @@ test('additional subjects from the canonical Maintainer catalog and same-named s
 test('054 PDF downloads before opening, shares canonical offline highlights, retains them after reopen and isolates another account',async()=>runFixture(async(tab,base,f)=>{
  await f.agree();const id='00000000-0000-4000-8000-000000000054';await f.call('/materials',{id,title:'Offline lesson 054',kind:'pdf',source:'https://drive.google.com/file/d/lesson_pdf_fixture_054/view',expected_revision:''});
  await open(tab,base);const card=tab.locator('.lesson-material-card');
- await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await card.getByRole('status').filter({hasText:'Tersimpan offline.'}).waitFor({timeout:30000});
+ await card.locator('.lesson-card-menu summary').click();await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await card.getByRole('status').filter({hasText:'Tersimpan offline.'}).waitFor({timeout:30000});
  assert.equal(await tab.locator('#learningDocumentReader').getAttribute('aria-hidden'),'true','Download completes without opening the reader');
  const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-056');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
  await tab.context().setOffline(true);
@@ -171,12 +171,12 @@ test('054 PDF downloads before opening, shares canonical offline highlights, ret
 
 test('054 metadata editor selects a PDF page or manual cover and HTML loading reuses the cat until the frame loads',async()=>runFixture(async(tab,base,f)=>{
  await f.agree();const id='00000000-0000-4000-8000-000000000055';const created=await f.call('/materials',{id,title:'Metadata fixture',kind:'pdf',source:'https://drive.google.com/file/d/lesson_pdf_fixture_055/view',expected_revision:''});assert.equal(created.status,201);
- await open(tab,base);await tab.getByRole('button',{name:'Edit info',exact:true}).click();const form=tab.locator('.lesson-dialog form');
+ await open(tab,base);await tab.locator('.lesson-card-menu summary').click();await tab.getByRole('button',{name:'Edit info',exact:true}).click();const form=tab.locator('.lesson-dialog form');
  await form.locator('input[name=title]').fill('Judul yang diperbarui');await form.locator('input[name=author_text]').fill('Penulis fixture');await form.locator('input[name=labels]').fill('SOCA, Ginjal');
  await form.getByRole('checkbox',{name:'Gunakan cover PDF'}).check();await form.getByRole('button',{name:'Tampilkan preview',exact:true}).click();await form.locator('.library-cover-picker img').waitFor();
  await form.getByRole('button',{name:'Simpan perubahan',exact:true}).click();await tab.locator('.lesson-dialog').waitFor({state:'detached'});
  assert.equal((await f.call('/catalog')).data.materials[0].author_text,'Penulis fixture');await tab.locator('.lesson-cover img').waitFor();
- await tab.getByRole('button',{name:'Edit info',exact:true}).click();await tab.locator('.lesson-dialog form input[type=file]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(encode({width:120,height:180,data:Uint8Array.from({length:120*180*4},(_,i)=>i%4===3?255:i%251)}))});
+ await tab.locator('.lesson-card-menu summary').click();await tab.getByRole('button',{name:'Edit info',exact:true}).click();await tab.locator('.lesson-dialog form input[type=file]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(encode({width:120,height:180,data:Uint8Array.from({length:120*180*4},(_,i)=>i%4===3?255:i%251)}))});
  await tab.locator('.lesson-dialog form').getByRole('button',{name:'Simpan perubahan',exact:true}).click();await tab.locator('.lesson-dialog').waitFor({state:'detached'});
  const html=f.html('HTML loading fixture');html.expected_revision=(await f.call('/catalog')).data.revision;await f.call('/materials',html);await tab.evaluate(()=>ArborLessons.restore());
  let release;const gate=new Promise(resolve=>{release=resolve;});await tab.route('**/view?ticket=*',async route=>{await gate;await route.continue();});
@@ -187,6 +187,6 @@ test('054 browser uploads a multi-part HTML larger than the old limit and downlo
  const bytes=Buffer.alloc(10*1024*1024,32);bytes.set(Buffer.from('<!doctype html><html><body><h1>Large controlled fixture</h1><!--'));bytes.set(Buffer.from('--></body></html>'),bytes.length-17);
  await open(tab,base);await agree(tab);await upload(tab,{name:'large.html',mimeType:'text/html',buffer:bytes},'HTML 10 MiB');
  assert.equal(await tab.locator('.lesson-html-frame').count(),0);await tab.evaluate(()=>{window.showSaveFilePicker=undefined;});
- const pending=tab.waitForEvent('download');await tab.getByRole('button',{name:'Unduh HTML',exact:true}).click();const download=await pending;
+ const pending=tab.waitForEvent('download');await tab.locator('.lesson-card-menu summary').click();await tab.getByRole('button',{name:'Unduh HTML',exact:true}).click();const download=await pending;
  assert.deepEqual(await readFile(await download.path()),bytes);assert.equal(await tab.locator('.lesson-html-frame').count(),0);
 }));
