@@ -7,6 +7,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {PDFDocument,rgb} from 'pdf-lib';
+import {encode} from 'fast-png';
 import decode,{init} from '@jsquash/webp/decode.js';
 import {lessonFixture,lessonBase} from './helpers/lesson-fixture.mjs';
 
@@ -18,7 +19,7 @@ const reader=index.slice(readerStart,readerEnd);
 const csp=(await readFile(path.join(publicRoot,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
 await init(await WebAssembly.compile(await readFile(new URL('../node_modules/@jsquash/webp/codec/dec/webp_dec.wasm',import.meta.url))));
 const fixturePdf=await PDFDocument.create(),page=fixturePdf.addPage([600,800]);page.drawRectangle({x:0,y:0,width:600,height:800,color:rgb(.1,.4,.3)});page.drawText('Materi pelajaran fixture',{x:40,y:700,size:24,color:rgb(1,1,1)});const pdf=await fixturePdf.save({useObjectStreams:false});
-const setup=`window.fixtureRole=new URLSearchParams(location.search).get('role')||'admin';window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:fixtureRole==='admin'?'10000000-0000-4000-8000-000000000001':'10000000-0000-4000-8000-000000000002'}),requestLesson:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error.message),{code:data.error.code});return data;},requestLessonResource:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,...(options.range?{Range:options.range}:{})},signal:options.signal});if(!r.ok)throw Error('HTTP '+r.status);const total=Number(r.headers.get('Content-Range')?.split('/').at(-1)||r.headers.get('Content-Length'));if(options.method==='HEAD')return {totalBytes:total};if(options.as==='blob')return r.blob();if(options.range)return {bytes:new Uint8Array(await r.arrayBuffer()),totalBytes:total};return r.arrayBuffer();}};`;
+const setup=`window.fixtureRole=new URLSearchParams(location.search).get('role')||'admin';window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:fixtureRole==='admin'?'10000000-0000-4000-8000-000000000001':'10000000-0000-4000-8000-000000000002'}),requestLesson:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error.message),{code:data.error.code});return data;},requestLessonUpload:async(path,options={})=>{const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+fixtureRole,'Content-Type':'application/octet-stream','X-Arbor-Content-SHA256':options.digest},body:options.body,signal:options.signal});const data=await r.json();if(!r.ok)throw Error(data.error?.message||JSON.stringify(data));return data;},requestLessonResource:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,...(options.range?{Range:options.range}:{})},signal:options.signal});if(!r.ok)throw Error('HTTP '+r.status);const total=Number(r.headers.get('Content-Range')?.split('/').at(-1)||r.headers.get('Content-Length'));if(options.method==='HEAD')return {totalBytes:total};if(options.as==='blob')return r.blob();if(options.range)return {bytes:new Uint8Array(await r.arrayBuffer()),totalBytes:total};return r.arrayBuffer();}};`;
 
 async function runFixture(run){
  const f=lessonFixture({decodeWebp:bytes=>decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))});
@@ -38,8 +39,9 @@ async function runFixture(run){
    }
    if(url.pathname==='/'){
     res.setHeader('Content-Type','text/html');res.setHeader('Content-Security-Policy',csp);
-    return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>.hidden,[hidden]{display:none!important}.button{background:white;color:#23343b;border:1px solid #65747a;padding:10px}body{font-family:Arial;margin:16px;background:#edf4f6}</style><link rel="stylesheet" href="/assets/arbor-lessons.css"><link rel="stylesheet" href="/assets/arbor-document-reader.css">'+lesson+reader+'<script src="/setup.js"></script><script src="/assets/arbor-library-auto-cover.js"></script><script src="/assets/arbor-document-reader.js"></script><script src="/assets/arbor-lessons.js"></script>');
+    return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>.hidden,[hidden]{display:none!important}.button{background:white;color:#23343b;border:1px solid #65747a;padding:10px}body{font-family:Arial;margin:16px;background:#edf4f6}</style><link rel="stylesheet" href="/assets/arbor-lessons.css"><link rel="stylesheet" href="/assets/arbor-document-reader.css">'+lesson+reader+'<script src="/setup.js"></script><script src="/assets/arbor-library-auto-cover.js"></script><script src="/assets/arbor-library-cover-picker.js"></script><script src="/assets/arbor-library-offline.js"></script><script src="/assets/arbor-pdf-highlights.js"></script><script src="/assets/arbor-document-reader.js"></script><script src="/assets/arbor-lessons.js"></script>');
    }
+   if(url.pathname==='/service-worker.js'){res.setHeader('Content-Type','text/javascript');res.setHeader('Service-Worker-Allowed','/');return res.end(await readFile(path.join(publicRoot,'service-worker.js')));}
    if(url.pathname==='/setup.js'){res.setHeader('Content-Type','text/javascript');return res.end(setup);}
    const file=path.resolve(publicRoot,'.'+url.pathname);
    if(!file.startsWith(publicRoot)||!url.pathname.startsWith('/assets/')){res.writeHead(404);return res.end();}
@@ -114,7 +116,8 @@ test('Drive PDF opens in the canonical PDF.js reader and its first page renders 
 
 test('a cancelled lesson cannot replace the next PDF; a failed lesson worker recovers with the existing bounded runtime retry',async()=>runFixture(async(tab,base)=>{
  await open(tab,base);await agree(tab);
- await tab.evaluate(()=>{window.delayedLesson=null;void ArborDocumentReader.openLessonPdf({id:'00000000-0000-4000-8000-000000000009',title:'Cancelled'},()=>new Promise(resolve=>{window.delayedLesson=resolve;}));ArborDocumentReader.close();});
+ await tab.evaluate(()=>{window.delayedLesson=null;void ArborDocumentReader.openLessonPdf({id:'00000000-0000-4000-8000-000000000009',title:'Cancelled'},()=>new Promise(resolve=>{window.delayedLesson=resolve;}));});
+ await tab.waitForFunction(()=>typeof window.delayedLesson==='function');await tab.evaluate(()=>ArborDocumentReader.close());
  await tab.route('**/pdf.worker.min.mjs*',route=>new URL(route.request().url()).searchParams.has('worker_retry')?route.continue():route.fulfill({status:503,contentType:'text/plain',body:'Controlled fixture outage'}));
  await tab.evaluate(async bytes=>{
   const value=new Uint8Array(bytes).buffer;
@@ -136,4 +139,50 @@ test('additional subjects from the canonical Maintainer catalog and same-named s
  await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'bismillah',name:'Bismillah'}));assert.equal(await tab.locator('.lesson-material-card').count(),1);assert.equal(await tab.locator('.lesson-material-title').textContent(),'Kelas A');
  await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-2',subjectId:'bismillah',name:'Bismillah blok kedua'}));await agree(tab);assert.equal(await tab.locator('.lesson-material-card').count(),0);
  await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'kelas-b',name:'Kelas B'}));assert.equal(await tab.locator('.lesson-material-card').count(),1);assert.equal(await tab.locator('.lesson-material-title').textContent(),'Kelas B');
+}));
+
+test('054 PDF downloads before opening, shares canonical offline highlights, retains them after reopen and isolates another account',async()=>runFixture(async(tab,base,f)=>{
+ await f.agree();const id='00000000-0000-4000-8000-000000000054';await f.call('/materials',{id,title:'Offline lesson 054',kind:'pdf',source:'https://drive.google.com/file/d/lesson_pdf_fixture_054/view',expected_revision:''});
+ await open(tab,base);const card=tab.locator('.lesson-material-card');
+ await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await card.getByRole('status').filter({hasText:'Tersimpan offline.'}).waitFor({timeout:30000});
+ assert.equal(await tab.locator('#learningDocumentReader').getAttribute('aria-hidden'),'true','Download completes without opening the reader');
+ const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-054');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
+ await tab.context().setOffline(true);
+ await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForFunction(()=>ArborDocumentReader.getState().sourceMode==='lesson-offline'&&ArborDocumentReader.getState().pdfLoaded);
+ await tab.waitForSelector('#learningDocumentTextLayer span');
+ await tab.evaluate(()=>{const span=document.querySelector('#learningDocumentTextLayer span'),range=document.createRange();range.selectNodeContents(span);getSelection().removeAllRanges();getSelection().addRange(range);});
+ await tab.getByRole('button',{name:'Stabilo',exact:true}).click();await tab.waitForSelector('#learningDocumentTextLayer .av-pdf-highlight-box');
+ await tab.locator('#learningDocumentLibraryBack').click();await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForSelector('#learningDocumentTextLayer .av-pdf-highlight-box');
+ assert.equal(await tab.locator('#learningDocumentCatLoader').isVisible(),false);
+ await tab.locator('#learningDocumentLibraryBack').click();await tab.context().setOffline(false);
+ f.deps.readCatalog=async()=>({blocks:[{id:'foundation-medicine-1',subjects:[{id:'bismillah'},{id:'second'}]}]});
+ const originalManifest=await (await f.bucket.get('__learning/lessons/foundation-medicine-1/bismillah/catalog.json')).text();await f.bucket.put('__learning/lessons/foundation-medicine-1/second/catalog.json',originalManifest);
+ await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'second',name:'Second class'}));await agree(tab);
+ let release;const gate=new Promise(resolve=>{release=resolve;});await tab.route('**/second/materials/'+id+'/content',async route=>{await gate;await route.continue();});
+ await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.locator('#learningDocumentCatLoader').waitFor();release();await tab.waitForSelector('#learningDocumentTextLayer span');
+ assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().sourceMode),'lesson-pdfjs','Equal material IDs in another class never open the first class offline copy');assert.equal(await tab.locator('#learningDocumentTextLayer .av-pdf-highlight-box').count(),0);
+ await tab.locator('#learningDocumentLibraryBack').click();await open(tab,base,'user');await agree(tab);
+ await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForSelector('#learningDocumentTextLayer span');assert.equal(await tab.locator('#learningDocumentTextLayer .av-pdf-highlight-box').count(),0);
+}));
+
+test('054 metadata editor selects a PDF page or manual cover and HTML loading reuses the cat until the frame loads',async()=>runFixture(async(tab,base,f)=>{
+ await f.agree();const id='00000000-0000-4000-8000-000000000055';const created=await f.call('/materials',{id,title:'Metadata fixture',kind:'pdf',source:'https://drive.google.com/file/d/lesson_pdf_fixture_055/view',expected_revision:''});assert.equal(created.status,201);
+ await open(tab,base);await tab.getByRole('button',{name:'Edit info',exact:true}).click();const form=tab.locator('.lesson-dialog form');
+ await form.locator('input[name=title]').fill('Judul yang diperbarui');await form.locator('input[name=author_text]').fill('Penulis fixture');await form.locator('input[name=labels]').fill('SOCA, Ginjal');
+ await form.getByRole('checkbox',{name:'Gunakan cover PDF'}).check();await form.getByRole('button',{name:'Tampilkan preview',exact:true}).click();await form.locator('.library-cover-picker img').waitFor();
+ await form.getByRole('button',{name:'Simpan perubahan',exact:true}).click();await tab.locator('.lesson-dialog').waitFor({state:'detached'});
+ assert.equal((await f.call('/catalog')).data.materials[0].author_text,'Penulis fixture');await tab.locator('.lesson-cover img').waitFor();
+ await tab.getByRole('button',{name:'Edit info',exact:true}).click();await tab.locator('.lesson-dialog form input[type=file]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(encode({width:120,height:180,data:Uint8Array.from({length:120*180*4},(_,i)=>i%4===3?255:i%251)}))});
+ await tab.locator('.lesson-dialog form').getByRole('button',{name:'Simpan perubahan',exact:true}).click();await tab.locator('.lesson-dialog').waitFor({state:'detached'});
+ const html=f.html('HTML loading fixture');html.expected_revision=(await f.call('/catalog')).data.revision;await f.call('/materials',html);await tab.evaluate(()=>ArborLessons.restore());
+ let release;const gate=new Promise(resolve=>{release=resolve;});await tab.route('**/view?ticket=*',async route=>{await gate;await route.continue();});
+ await tab.getByRole('button',{name:/HTML HTML loading fixture/}).click();await tab.locator('.lesson-loading .av-pdf-cat-loader').waitFor();release();await tab.frameLocator('.lesson-html-frame').locator('summary').waitFor();assert.equal(await tab.locator('.lesson-loading').isVisible(),false);
+}));
+
+test('054 browser uploads a multi-part HTML larger than the old limit and downloads its original bytes before opening',async()=>runFixture(async(tab,base)=>{
+ const bytes=Buffer.alloc(10*1024*1024,32);bytes.set(Buffer.from('<!doctype html><html><body><h1>Large controlled fixture</h1><!--'));bytes.set(Buffer.from('--></body></html>'),bytes.length-17);
+ await open(tab,base);await agree(tab);await upload(tab,{name:'large.html',mimeType:'text/html',buffer:bytes},'HTML 10 MiB');
+ assert.equal(await tab.locator('.lesson-html-frame').count(),0);await tab.evaluate(()=>{window.showSaveFilePicker=undefined;});
+ const pending=tab.waitForEvent('download');await tab.getByRole('button',{name:'Unduh HTML',exact:true}).click();const download=await pending;
+ assert.deepEqual(await readFile(await download.path()),bytes);assert.equal(await tab.locator('.lesson-html-frame').count(),0);
 }));

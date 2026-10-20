@@ -3387,6 +3387,18 @@
     });
   }
 
+  async function requestLessonUpload(path,{body,digest,signal}={}){
+    if(!/^\/api\/learning\/lessons\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\/materials\/[0-9a-f-]{36}\/upload\?part=\d+$/.test(path)||!(body instanceof Blob)||body.size>8*1024*1024||!/^[a-f0-9]{64}$/.test(digest))throw Error("LESSON_UPLOAD_INVALID");
+    if(!state.user?.id||!state.api)throw Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async session=>{
+      const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();const timer=setTimeout(abort,90000);
+      try{
+        const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/octet-stream','X-Arbor-Content-SHA256':digest},body});
+        const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error?.message||'Bagian unggahan belum tersimpan.'),{status:response.status,code:data.error?.code});return data;
+      }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+    });
+  }
+
   async function requestLessonResource(path,{method="GET",range=null,as="bytes",signal=null}={}){
     if(!/^\/api\/learning\/lessons\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\/materials\/[0-9a-f-]{36}\/(content|cover)$/.test(path))throw Error("LESSON_RESOURCE_INVALID");
     if(!state.user?.id||!state.api)throw Error("Sesi login tidak tersedia.");
@@ -3405,7 +3417,7 @@
         const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
         if(as==="text")return new TextDecoder().decode(bytes);
         if(as==="blob")return new Blob([bytes],{type:response.headers.get("Content-Type")||"application/octet-stream"});
-        if(range)return {bytes,totalBytes:total};
+        if(range){const match=String(range).match(/^bytes=(\d+)-(\d+)$/),start=match?Number(match[1]):NaN,end=match?Number(match[2]):NaN;if(response.status!==206||response.headers.get("Content-Range")!==`bytes ${start}-${end}/${total}`||size!==end-start+1)throw Error("LESSON_RANGE_INVALID");return {bytes,totalBytes:total};}
         if(String.fromCharCode(...bytes.subarray(0,5))!=="%PDF-")throw Error("LESSON_PDF_INVALID");
         return bytes.buffer;
       }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort);}
@@ -3692,6 +3704,7 @@
     requestLearningConsent:accessControlRequest,
     requestLesson:accessControlRequest,
     requestLessonResource,
+    requestLessonUpload,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,

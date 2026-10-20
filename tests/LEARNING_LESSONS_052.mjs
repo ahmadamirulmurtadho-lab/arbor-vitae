@@ -31,7 +31,7 @@ test('HTML publication is read back, private, scoped and idempotent; the source 
   assert.equal(html.status,200);assert.match(new TextDecoder().decode(html.data),/window.interactive=true/);
   assert.match(html.response.headers.get('Content-Security-Policy'),/sandbox allow-scripts allow-modals/);
   assert.match(html.response.headers.get('Cache-Control'),/private, no-store/);
-  assert.equal((await f.call('/materials',{...f.html(),html:'<html>'+ 'a'.repeat(LESSON_HTML_LIMIT)+'</html>',expected_revision:catalog.data.revision})).data.error.code,'LESSON_HTML_INVALID');
+  assert.equal((await f.call('/materials',{...f.html(),html:'<html>'+ 'a'.repeat(2*1024*1024)+'</html>',expected_revision:catalog.data.revision})).data.error.code,'LESSON_HTML_INVALID');
 });
 test('concurrent additions use conditional writes; a safe retry preserves both materials',async()=>{
   const f=lessonFixture();await f.agree();const a=f.html('A'),b=f.html('B');

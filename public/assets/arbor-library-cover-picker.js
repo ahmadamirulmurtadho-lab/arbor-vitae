@@ -2,7 +2,7 @@
 'use strict';
 const instances=new WeakMap();let sessionActor='';
 window.addEventListener('arbor-library-cover-picker-session',event=>{const next=event.detail?.userId||'';if(next!==sessionActor){sessionActor=next;window.dispatchEvent(new Event('arbor-library-cover-picker-reset'));}});
-function attach(form,resolveSource){
+function attach(form,resolveSource,resolveAccess=null){
   if(!form)return null;
   if(instances.has(form))return instances.get(form);
   const region=document.createElement('fieldset');region.className='library-cover-picker';
@@ -40,7 +40,7 @@ function attach(form,resolveSource){
     if(!Number.isSafeInteger(source.page)||source.page<1){status.textContent='Masukkan nomor halaman mulai dari 1.';return;}
     preview.disabled=true;status.textContent='Menyiapkan preview halaman '+source.page+'…';let access;
     try{
-      access=await window.ACMS_APP_BRIDGE.requestLearningLibraryCoverPreview({...source,signal});
+      access=await (resolveAccess||window.ACMS_APP_BRIDGE.requestLearningLibraryCoverPreview)({...source,signal});
       if(token!==serial)return;
       let rendered=null;
       if(source.page===1&&typeof access.thumbnail==='function'){
@@ -57,9 +57,10 @@ function attach(form,resolveSource){
   enabled.addEventListener('change',sync);page.addEventListener('input',clear);
   form.addEventListener('input',event=>{const previous=resultSource||requestedSource;if(!region.contains(event.target)&&previous&&!equal(previous,signature()))clear();});
   preview.addEventListener('click',runPreview);
-  const api={getCover(){if(!enabled.checked)return null;if(!result||!equal(resultSource,signature())){status.textContent='Tampilkan preview halaman pilihan sebelum menyimpan.';throw Error('COVER_PREVIEW_REQUIRED');}return result;},reset(){enabled.checked=false;page.value='1';sync();},cancel:clear};
+  const resetForSession=()=>api.reset();
+  const api={destroy(){clear();window.removeEventListener('arbor-library-cover-picker-reset',resetForSession);},getPage:()=>Number(page.value),getCover(){if(!enabled.checked)return null;if(!result||!equal(resultSource,signature())){status.textContent='Tampilkan preview halaman pilihan sebelum menyimpan.';throw Error('COVER_PREVIEW_REQUIRED');}return result;},reset(){enabled.checked=false;page.value='1';sync();},cancel:clear};
   form.addEventListener('reset',()=>api.reset());form.closest('dialog')?.addEventListener('close',clear);
-  window.addEventListener('arbor-library-cover-picker-reset',()=>api.reset());
+  window.addEventListener('arbor-library-cover-picker-reset',resetForSession);
   instances.set(form,api);return api;
 }
 window.ArborLibraryCoverPicker=Object.freeze({attach,forForm:form=>instances.get(form)});

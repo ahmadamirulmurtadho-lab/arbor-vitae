@@ -2,6 +2,8 @@
 
 Date: 2026-10-20. Prepared build: `ARBOR-ENCEPHALON-ADMIN-053-RC1`.
 
+Revision 054 subsequently extends lesson HTML limits, metadata/covers and offline/stabilo support. See `LEARNING_LESSONS_054_CHECKPOINT.md`; the 053 boundaries below describe this revision's original state.
+
 ## Implemented behavior
 
 This revision includes the previously committed lesson implementation 052. It extends the existing Learning catalog, reader, native administrator authorization, consent and cover services; it does not replace them.

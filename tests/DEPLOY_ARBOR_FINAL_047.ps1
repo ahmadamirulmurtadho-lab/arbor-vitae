@@ -38,7 +38,7 @@ function node {
         return
     }
     if ($args[0] -eq '--test') {
-        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
+        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
         return
@@ -92,6 +92,9 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -in @('asset','verify-assets-stale')) { Set-Content -LiteralPath $OutFile -Value 'stale asset' }
         if ($global:ArborDeployFixtureState.scenario -in @('asset-worker','verify-assets-worker-stale') -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { Set-Content -LiteralPath $OutFile -Value 'stale worker' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-stale' -and $asset -eq 'assets/library-cover-butterfly-053.png') { Set-Content -LiteralPath $OutFile -Value 'stale icon' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'offline-stale' -and $asset -eq 'assets/arbor-library-offline.js') { Set-Content -LiteralPath $OutFile -Value 'stale offline adapter' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'picker-stale' -and $asset -eq 'assets/arbor-library-cover-picker.js') { Set-Content -LiteralPath $OutFile -Value 'stale picker' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'runtime-cache-stale' -and $asset -eq 'service-worker.js') { Set-Content -LiteralPath $OutFile -Value 'stale runtime cache' }
         $type = if ($asset.EndsWith('.css')) {'text/css'} elseif ($asset.EndsWith('.png')) {'image/png'} else {'text/javascript'}
         if ($global:ArborDeployFixtureState.scenario -eq 'worker-mime' -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { $type = 'text/html' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-mime' -and $asset -eq 'assets/library-cover-butterfly-053.png') { $type = 'text/html' }
@@ -149,8 +152,9 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
-        Set-Content (Join-Path "$fixtureRepo/public/assets" $asset) "fixture $asset"
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','arbor-library-offline.js','arbor-library-cover-picker.js','service-worker.js','arbor-library-presentation.js','learning-consent.js','library-cover-butterfly-053.png','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+        $assetDirectory = if ($asset -eq 'service-worker.js') { "$fixtureRepo/public" } else { "$fixtureRepo/public/assets" }
+        Set-Content (Join-Path $assetDirectory $asset) "fixture $asset"
     }
     $env:CLOUDFLARE_ACCOUNT_ID = 'be3b4d7ec6dec24de1474c8dfe2045bc'
     $env:CLOUDFLARE_API_TOKEN = 'fixture-token-not-a-credential'
@@ -193,6 +197,9 @@ try {
         @{name='verify-assets-worker-stale';assets=$true;error='asset content differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
         @{name='worker-mime';assets=$true;error='asset content type differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
         @{name='runtime-check';error='node failed';deployed=$false}
+        @{name='runtime-cache-stale';assets=$true;error='asset content differs: service-worker.js';deployed=$false}
+        @{name='offline-stale';assets=$true;error='asset content differs: arbor-library-offline.js';deployed=$false}
+        @{name='picker-stale';assets=$true;error='asset content differs: arbor-library-cover-picker.js';deployed=$false}
         @{name='icon-stale';assets=$true;error='asset content differs: library-cover-butterfly-053.png';deployed=$false}
         @{name='icon-mime';assets=$true;error='asset content type differs: library-cover-butterfly-053.png';deployed=$false}
     )

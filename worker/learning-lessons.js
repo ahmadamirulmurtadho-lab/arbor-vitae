@@ -1,8 +1,10 @@
+import {lessonUpload,LESSON_HTML_LIMIT} from './learning-lesson-upload.js';
+export {LESSON_HTML_LIMIT} from './learning-lesson-upload.js';
 import {extractLibraryDriveFileId,writeLibrarySource,readLibrarySource,proxyLibraryPdf} from './learning-library-source.js';
 import {inspectCoverImage} from './learning-library-cover-image.js';
 
 export const LESSON_VERSION='learning-lessons-052';
-export const LESSON_HTML_LIMIT=2*1024*1024;
+const LEGACY_HTML_LIMIT=2*1024*1024;
 export const LESSON_PDF_LIMIT=100*1024*1024;
 export const LESSON_HTML_CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const PRIVATE={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
@@ -13,7 +15,7 @@ const hash=async value=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',
 const text=(value,max)=>typeof value==='string'?value.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max):'';
 
 export function lessonRoute(path){
-  const match=path.match(/^\/api\/learning\/lessons\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,80})\/(catalog|consent|materials)(?:\/([0-9a-f-]{36})\/(content|cover|view-ticket|view))?$/);
+  const match=path.match(/^\/api\/learning\/lessons\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,80})\/(catalog|consent|materials)(?:\/([0-9a-f-]{36})\/(content|cover|metadata|upload|view-ticket|view))?$/);
   if(!match||match[4]&&!UUID.test(match[4])||match[4]&&match[3]!=='materials')return null;
   return {blockId:match[1],subjectId:match[2],action:match[5]||match[3],id:match[4]||''};
 }
@@ -37,7 +39,7 @@ async function save(bucket,route,previous,next,actor,action){
   await bucket.put(prefix(route)+`audit/${revision}-committed.json`,JSON.stringify({action,actor_user_id:actor,changed_at:now,revision}),{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:META});
   return readback;
 }
-const publicMaterial=item=>({id:item.id,title:item.title,kind:item.kind,source_revision:item.source_revision,created_at:item.created_at,cover_status:item.cover?'COVER_READY':'COVER_MISSING',cover_revision:item.cover?.hash||null});
+const publicMaterial=item=>({id:item.id,title:item.title,subtitle:item.subtitle||'',author_text:item.author_text||'',edition:item.edition||'',description:item.description||'',labels:item.labels||[],kind:item.kind,total_bytes:item.total_bytes||0,source_revision:item.source_revision,created_at:item.created_at,updated_at:item.updated_at||item.created_at,cover_status:item.cover?(item.cover.source_revision===item.source_revision?'COVER_READY':'COVER_UNVERIFIED'):'COVER_MISSING',cover_revision:item.cover?.hash||null});
 async function consentDocument(value){return {...value,content_hash:await hash(JSON.stringify(value))};}
 async function acceptanceKey(route,user,document){return prefix(route)+`consents/${await hash(user.toLowerCase())}/${document.content_hash}.json`;}
 async function accepted(bucket,route,user,document){
@@ -108,17 +110,25 @@ export async function handleLessonRequest(request,env,route,deps){
       return json({ok:true,document,accepted:Boolean(acceptance),acceptance,can_manage:canManage,revision:manifest.revision},200,PRIVATE);
     }
     if(!await accepted(bucket,route,auth.user.id,document))throw error('LESSON_CONSENT_REQUIRED',403);
+    if(route.action==='upload'){
+      if(method!=='POST')throw error('METHOD_NOT_ALLOWED',405);
+      if(!canManage)throw error('ADMIN_PERMISSION_DENIED',403);
+      const result=await lessonUpload(request,bucket,prefix(route),route.id,auth.user.id,readJson);
+      return json({ok:true,...Object.fromEntries(Object.entries(result).filter(([key])=>!['storage_key','digest'].includes(key)))},200,PRIVATE);
+    }
     if(route.action==='materials'){
       if(method!=='POST')throw error('METHOD_NOT_ALLOWED',405);
       if(!canManage)throw error('ADMIN_PERMISSION_DENIED',403);
-      const body=await readJson(request,LESSON_HTML_LIMIT*6+20000);
+      const body=await readJson(request,LEGACY_HTML_LIMIT*6+20000);
       if(!UUID.test(String(body.id||''))||!['pdf','html'].includes(body.kind)||!text(body.title,160))throw error('INVALID_LESSON_MATERIAL',400);
       const title=text(body.title,160),id=body.id.toLowerCase(),kind=body.kind;
       const html=typeof body.html==='string'?body.html:'';
       const driveId=kind==='pdf'?extractLibraryDriveFileId(body.source):'';
       if(kind==='pdf'&&!driveId)throw error('LESSON_DRIVE_LINK_INVALID',400);
-      if(kind==='html'&&(!/<(?:!doctype\s+html|html|body|main|section)\b/i.test(html)||new TextEncoder().encode(html).length>LESSON_HTML_LIMIT))throw error('LESSON_HTML_INVALID',400);
-      const digest=await hash(JSON.stringify({title,kind,content:kind==='html'?html:driveId}));
+      if(kind==='html'&&!body.upload_id&&(!/<(?:!doctype\s+html|html|body|main|section)\b/i.test(html)||new TextEncoder().encode(html).length>LEGACY_HTML_LIMIT))throw error('LESSON_HTML_INVALID',400);
+      let uploaded=null;
+      if(kind==='html'&&body.upload_id){if(body.upload_id!==id)throw error('INVALID_LESSON_MATERIAL',400);uploaded=await lessonUpload(new Request(request.url,{method:'POST',body:JSON.stringify({action:'complete'})}),bucket,prefix(route),id,auth.user.id,readJson);}
+      const digest=await hash(JSON.stringify({title,kind,content:kind==='html'?(uploaded?.digest||html):driveId}));
       const existing=manifest.materials.find(item=>item.id===id);
       if(existing){if(existing.digest!==digest)throw error('IDEMPOTENCY_CONFLICT',409);return json({ok:true,material:publicMaterial(existing),revision:manifest.revision,replayed:true},200,PRIVATE);}
       const duplicate=manifest.materials.find(item=>item.source_identity===(kind==='pdf'?'drive:'+driveId:'html:'+digest));
@@ -126,21 +136,43 @@ export async function handleLessonRequest(request,env,route,deps){
       if(body.expected_revision!==manifest.revision)throw error('LESSON_REVISION_CONFLICT',409);
       if(manifest.materials.length>=500)throw error('LESSON_MATERIAL_LIMIT',409);
       const item={id,title,kind,digest,source_identity:kind==='pdf'?'drive:'+driveId:'html:'+digest,source_revision:id,created_at:new Date().toISOString(),created_by:auth.user.id};
-      if(kind==='html'){
-        item.storage_key=prefix(route)+`materials/${id}/${digest}.html`;
+      if(kind==='html'&&uploaded){item.storage_key=uploaded.storage_key;item.total_bytes=uploaded.total_bytes;}
+      else if(kind==='html'){
+        item.total_bytes=new TextEncoder().encode(html).length;item.storage_key=prefix(route)+`materials/${id}/${digest}.html`;
         await bucket.put(item.storage_key,html,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'text/html; charset=utf-8',cacheControl:'private, no-store'}});
         const readback=await bucket.get(item.storage_key);if(!readback||await hash(await readback.text())!==await hash(html))throw error('LESSON_STORAGE_READBACK_FAILED',503);
       }else{
         const stored=await readLibrarySource(env,id,id);
         if(stored&&stored.locator!==driveId)throw error('IDEMPOTENCY_CONFLICT',409);
         const source=stored||await writeLibrarySource(env,{bookId:id,sourceInput:body.source,actorUserId:auth.user.id,sourceRevision:id});
-        if(source.total_bytes>LESSON_PDF_LIMIT)throw error('LESSON_PDF_TOO_LARGE',413);
+        if(source.total_bytes>LESSON_PDF_LIMIT)throw error('LESSON_PDF_TOO_LARGE',413);item.total_bytes=source.total_bytes;
       }
       const saved=await save(bucket,route,current,{...manifest,materials:[...manifest.materials,item]},auth.user.id,'ADD_MATERIAL');
       return json({ok:true,material:publicMaterial(saved.value.materials.find(x=>x.id===id)),revision:saved.value.revision,readback:true},201,PRIVATE);
     }
     const item=manifest.materials.find(material=>material.id===route.id);
     if(!item)throw error('LESSON_MATERIAL_NOT_FOUND',404);
+    if(route.action==='metadata'){
+      if(!canManage)throw error('ADMIN_PERMISSION_DENIED',403);
+      if(method==='GET'){
+        const source=item.kind==='pdf'?await readLibrarySource(env,item.id,item.source_revision):null;
+        return json({ok:true,material:publicMaterial(item),revision:manifest.revision,private_source_url:source?.provider==='google_drive'?'https://drive.google.com/file/d/'+source.locator+'/view':null},200,PRIVATE);
+      }
+      if(method!=='POST')throw error('METHOD_NOT_ALLOWED',405);
+      const body=await readJson(request,3*1024*1024),fields=body.fields;
+      if(body.expected_revision!==manifest.revision)throw error('LESSON_REVISION_CONFLICT',409);
+      const limits={title:160,subtitle:240,author_text:320,edition:160,description:5000};
+      if(!fields||typeof fields!=='object'||Array.isArray(fields)||Object.keys(fields).some(key=>key!=='labels'&&(!Object.hasOwn(limits,key)||typeof fields[key]!=='string'||fields[key].length>limits[key])))throw error('INVALID_LESSON_METADATA',400);
+      if(fields.title!==undefined&&!fields.title.trim())throw error('INVALID_LESSON_METADATA',400);
+      if(fields.labels!==undefined&&(!Array.isArray(fields.labels)||fields.labels.length>30||fields.labels.some(x=>typeof x!=='string'||!x.trim()||x.length>80)))throw error('INVALID_LESSON_METADATA',400);
+      const next={...item,updated_at:new Date().toISOString()};
+      for(const [key,value] of Object.entries(fields))next[key]=key==='labels'?[...new Set(value.map(x=>x.trim()))]:value.trim();
+      if(body.cover&&body.remove_cover)throw error('INVALID_COVER',400);
+      if(body.cover)next.cover=await storeCover(bucket,route,item,body.cover,decodeWebp,auth.user.id);
+      if(body.remove_cover===true)delete next.cover;
+      const saved=await save(bucket,route,current,{...manifest,materials:manifest.materials.map(x=>x.id===item.id?next:x)},auth.user.id,'EDIT_MATERIAL');
+      return json({ok:true,material:publicMaterial(next),revision:saved.value.revision,readback:true},200,PRIVATE);
+    }
     if(route.action==='view-ticket'){
       if(method!=='POST'||item.kind!=='html')throw error('METHOD_NOT_ALLOWED',405);
       const token=[...crypto.getRandomValues(new Uint8Array(32))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -154,8 +186,17 @@ export async function handleLessonRequest(request,env,route,deps){
       if(route.action==='view'&&(item.kind!=='html'||item.source_revision!==auth.viewSourceRevision))throw error('LESSON_VIEW_EXPIRED',403);
       if(!['GET','HEAD'].includes(method))throw error('METHOD_NOT_ALLOWED',405);
       if(item.kind==='html'){
-        const object=await bucket.get(item.storage_key);if(!object)throw error('LESSON_FILE_NOT_FOUND',404);
-        return new Response(method==='HEAD'?null:await object.text(),{headers:{...PRIVATE,'Content-Type':'text/html; charset=utf-8','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()','Content-Security-Policy':LESSON_HTML_CSP+"; sandbox allow-scripts allow-modals; frame-ancestors 'self'",...(auth.viewCookie?{'Set-Cookie':`${auth.viewCookie}=; Path=${new URL(request.url).pathname}; Max-Age=0; HttpOnly; Secure; SameSite=Strict`}:{})}});
+        const object=await (method==='HEAD'||request.headers.has('Range')?bucket.head(item.storage_key):bucket.get(item.storage_key));if(!object)throw error('LESSON_FILE_NOT_FOUND',404);
+        const size=object.size??(await bucket.head(item.storage_key))?.size;
+        let body=object.body,status=200,rangeHeaders={};
+        const range=request.headers.get('Range');
+        if(range){
+          const match=range.match(/^bytes=(\d+)-(\d*)$/),start=match?Number(match[1]):NaN,end=match&&match[2]?Math.min(Number(match[2]),size-1):size-1;
+          if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{...PRIVATE,'Content-Range':'bytes */'+size}});
+          await object.body?.cancel();const partial=method==='HEAD'?{body:null}:await bucket.get(item.storage_key,{range:{offset:start,length:end-start+1}});if(!partial)throw error('LESSON_FILE_NOT_FOUND',404);
+          body=partial.body;status=206;rangeHeaders={'Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1)};
+        }else if(size)rangeHeaders={'Content-Length':String(size)};
+        return new Response(method==='HEAD'?null:body,{status,headers:{...PRIVATE,...rangeHeaders,'Accept-Ranges':'bytes','Content-Type':'text/html; charset=utf-8','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), usb=()','Content-Security-Policy':LESSON_HTML_CSP+"; sandbox allow-scripts allow-modals; frame-ancestors 'self'",...(auth.viewCookie?{'Set-Cookie':`${auth.viewCookie}=; Path=${new URL(request.url).pathname}; Max-Age=0; HttpOnly; Secure; SameSite=Strict`}:{})}});
       }
       const source=await readLibrarySource(env,item.id,item.source_revision);if(!source)throw error('LESSON_FILE_NOT_FOUND',404);
       return proxyLibraryPdf(request,source,env);
@@ -165,13 +206,7 @@ export async function handleLessonRequest(request,env,route,deps){
         if(!canManage)throw error('ADMIN_PERMISSION_DENIED',403);
         const body=await readJson(request,3*1024*1024);
         if(body.expected_revision!==manifest.revision||body.source_revision!==item.source_revision)throw error('LESSON_REVISION_CONFLICT',409);
-        if(item.kind!=='pdf'||body.source!=='pdf_page_1'||typeof body.base64!=='string'||body.base64.length>2800000)throw error('INVALID_COVER',400);
-        let bytes;try{bytes=Uint8Array.from(atob(body.base64),c=>c.charCodeAt(0));}catch{throw error('INVALID_COVER',400);}
-        const image=await inspectCoverImage(bytes,body.content_type,{decodeWebp});if(!image.verified)throw error('COVER_UNVERIFIED',422);
-        const digest=await hash(bytes),key=prefix(route)+`covers/${item.id}/${digest}`;
-        await bucket.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:body.content_type,cacheControl:'private, no-store'}});
-        const readback=await bucket.get(key);if(!readback||await hash(await readback.arrayBuffer())!==digest)throw error('LESSON_STORAGE_READBACK_FAILED',503);
-        const cover={key,hash:digest,source:'pdf_page_1',source_revision:item.source_revision,verified_at:new Date().toISOString(),content_type:body.content_type,...image};
+        const cover=await storeCover(bucket,route,item,body,decodeWebp,auth.user.id);
         const saved=await save(bucket,route,current,{...manifest,materials:manifest.materials.map(x=>x.id===item.id?{...x,cover}:x)},auth.user.id,'SAVE_COVER');
         return json({ok:true,material:publicMaterial(saved.value.materials.find(x=>x.id===item.id)),revision:saved.value.revision,readback:true},200,PRIVATE);
       }
@@ -183,7 +218,18 @@ export async function handleLessonRequest(request,env,route,deps){
     throw error('NOT_FOUND',404);
   }catch(cause){
     const code=cause.code||'LESSON_UNAVAILABLE',status=Number(cause.status)||(code==='REQUEST_TOO_LARGE'?413:code==='INVALID_ARGUMENT'?400:503);
-    const messages={LESSON_CONSENT_REQUIRED:'Baca dan setujui consent terbaru sebelum membuka materi.',CONSENT_VERSION_CHANGED:'Consent telah berubah. Baca dan setujui versi terbaru.',LESSON_REVISION_CONFLICT:'Materi berubah. Muat ulang sebelum menyimpan.',ADMIN_PERMISSION_DENIED:'Hanya administrator dengan izin Learning yang dapat mengubah materi.',LESSON_PDF_TOO_LARGE:'Tahap awal mendukung PDF sampai 100 MiB.',LIBRARY_SOURCE_NOT_PUBLIC:'Tautan Drive belum dapat dibaca sebagai PDF. Periksa izin sumber; materi belum diterbitkan.',LIBRARY_SOURCE_UPSTREAM_FAILED:'Google Drive belum dapat dihubungi. Materi belum diterbitkan.',IDEMPOTENCY_CONFLICT:'ID permintaan sudah digunakan untuk isi yang berbeda.'};
+    const messages={LESSON_CONSENT_REQUIRED:'Baca dan setujui consent terbaru sebelum membuka materi.',CONSENT_VERSION_CHANGED:'Consent telah berubah. Baca dan setujui versi terbaru.',LESSON_REVISION_CONFLICT:'Materi berubah. Muat ulang sebelum menyimpan.',ADMIN_PERMISSION_DENIED:'Hanya administrator dengan izin Learning yang dapat mengubah materi.',LESSON_PDF_TOO_LARGE:'PDF pelajaran mendukung sampai 100 MiB.',LESSON_HTML_TOO_LARGE:'Pilih HTML sampai 200 MiB.',LESSON_UPLOAD_PART_SIZE:'Bagian unggahan tidak lengkap atau terlalu besar. Coba bagian yang sama kembali.',LIBRARY_SOURCE_NOT_PUBLIC:'Tautan Drive belum dapat dibaca sebagai PDF. Periksa izin sumber; materi belum diterbitkan.',LIBRARY_SOURCE_UPSTREAM_FAILED:'Google Drive belum dapat dihubungi. Materi belum diterbitkan.',IDEMPOTENCY_CONFLICT:'ID permintaan sudah digunakan untuk isi yang berbeda.'};
     return fail(code,messages[code]||'Materi belum dapat diproses. Muat ulang lalu coba lagi.',status);
   }
+}
+
+async function storeCover(bucket,route,item,body,decodeWebp,actor){
+ if(item.kind!=='pdf'||!['pdf_page_1','pdf_page','manual_upload'].includes(body.source)||typeof body.base64!=='string'||body.base64.length>2800000)throw error('INVALID_COVER',400);
+ const page=body.page??1;if(body.source!=='manual_upload'&&(!Number.isSafeInteger(page)||page<1||page>5000||body.source==='pdf_page_1'&&page!==1))throw error('INVALID_COVER',400);
+ let bytes;try{bytes=Uint8Array.from(atob(body.base64),c=>c.charCodeAt(0));}catch{throw error('INVALID_COVER',400);}
+ const image=await inspectCoverImage(bytes,body.content_type,{decodeWebp});if(!image.verified)throw error('COVER_UNVERIFIED',422);
+ const digest=await hash(bytes),key=prefix(route)+`covers/${item.id}/${digest}`;
+ await bucket.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:body.content_type,cacheControl:'private, no-store'}});
+ const readback=await bucket.get(key);if(!readback||await hash(await readback.arrayBuffer())!==digest)throw error('LESSON_STORAGE_READBACK_FAILED',503);
+ return {key,hash:digest,source:body.source,page:body.source==='manual_upload'?null:page,source_revision:item.source_revision,verified_at:new Date().toISOString(),approved_by:actor,content_type:body.content_type,...image};
 }

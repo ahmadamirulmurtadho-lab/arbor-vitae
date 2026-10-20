@@ -2,6 +2,8 @@
 
 Date: 2026-10-20. Build prepared: `ARBOR-LEARNING-LESSONS-052-RC1`.
 
+Revision 054 extends the limits and capabilities recorded in this historical checkpoint: HTML 200 MiB, metadata/cover editing, loading, downloads and lesson offline PDF/stabilo. See `LEARNING_LESSONS_054_CHECKPOINT.md` for current behavior and evidence.
+
 ## Result and deployment boundary
 
 Subject cards previously only displayed an unpublished-material toast. They now open a subject-scoped material catalog using the existing Learning section/history system. Blocks and subjects continue to come from the canonical Learning catalog; this revision neither seeds nor replaces the production Bismillah class.

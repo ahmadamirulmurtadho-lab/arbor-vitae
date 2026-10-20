@@ -3,17 +3,19 @@ import {handleLessonRequest,lessonRoute} from '../../worker/learning-lessons.js'
 
 export class LessonBucket {
   records=new Map();
-  async get(key){
+  async get(key,options={}){
     const record=this.records.get(key);if(!record)return null;
-    const bytes=record.bytes.slice();
-    return {etag:record.etag,body:new Blob([bytes]).stream(),text:async()=>new TextDecoder().decode(bytes),arrayBuffer:async()=>bytes.buffer,httpMetadata:record.httpMetadata};
+    const bytes=options.range?record.bytes.slice(options.range.offset,options.range.offset+options.range.length):record.bytes.slice();
+    return {size:record.bytes.length,etag:record.etag,body:new Blob([bytes]).stream(),text:async()=>new TextDecoder().decode(bytes),arrayBuffer:async()=>bytes.buffer,httpMetadata:record.httpMetadata};
   }
+  async head(key){const r=this.records.get(key);return r?{size:r.bytes.length,etag:r.etag,customMetadata:r.customMetadata}:null;}
+  async list({prefix=''}){return {objects:[...this.records].filter(([key])=>key.startsWith(prefix)).map(([key,r])=>({key,size:r.bytes.length,customMetadata:r.customMetadata})),truncated:false};}
   async put(key,value,options={}){
     const current=this.records.get(key),condition=options.onlyIf;
     if(condition?.etagMatches&&current?.etag!==condition.etagMatches||condition?.etagDoesNotMatch==='*'&&current)return null;
-    const bytes=typeof value==='string'?new TextEncoder().encode(value):new Uint8Array(value);
+    const bytes=value?.getReader?new Uint8Array(await new Response(value).arrayBuffer()):typeof value==='string'?new TextEncoder().encode(value):new Uint8Array(value);
     const etag=createHash('sha256').update(bytes).digest('hex');
-    this.records.set(key,{bytes,etag,httpMetadata:options.httpMetadata});return {etag};
+    this.records.set(key,{bytes,etag,httpMetadata:options.httpMetadata,customMetadata:options.customMetadata});return {etag};
   }
 }
 export const lessonBase='/api/learning/lessons/foundation-medicine-1/bismillah';

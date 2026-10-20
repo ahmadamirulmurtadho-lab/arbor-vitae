@@ -74,6 +74,7 @@ let resizeRenderTimer=0;
 let pointerGesture=null;
 let libraryActiveBookId="";
 let libraryCurrentBookId="";
+let lessonReader=null;
 let libraryContentBytes=0;
 let offlineUiSerial=0;
 let libraryWarmSerial=0;
@@ -626,6 +627,7 @@ function failLibraryOpening(bookId){
 }
 
 async function retryLibraryReader(){
+  if(lessonReader)return openLessonPdf(lessonReader.material,lessonReader.read,lessonReader.options);
   const retry=libraryRetryBook,doc=pdfDoc;
   if(!retry)return;
   if(!doc||!["page_get","page_render","canvas_paint"].includes(libraryDiagnostic?.stage))return openLibraryBook(retry.bookId,retry.metadata);
@@ -1578,7 +1580,7 @@ async function libraryOfflineAction(){
   let total=Number(state.totalBytes||libraryContentBytes||0);
   if(!total){
     try{
-      const info=await window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo?.(id);
+      const info=await (lessonReader?.options.inspect?lessonReader.options.inspect():window.ACMS_APP_BRIDGE?.requestLearningLibraryContentInfo?.(id));
       total=Number(info?.totalBytes||0)||0;
       libraryContentBytes=total;
     }catch(error){status("Ukuran buku belum dapat diverifikasi untuk penyimpanan offline.","error");return;}
@@ -1592,6 +1594,7 @@ async function libraryOfflineAction(){
   pagePreRenderSerial++;pagePreRenderTask?.cancel?.();pagePreRenderTask=null;
   void store.start(id,{
     totalBytes:total,
+    readRange:lessonReader?.options.readRange,
     beforeChunk:()=>new Promise(resolve=>setTimeout(resolve,renderTask?40:0)),
     onProgress:next=>{if(offlineStartPending===id)offlineStartPending="";if(id===libraryCurrentBookId)applyOfflineControls(next);}
   }).then(async finalState=>{
@@ -1661,7 +1664,7 @@ function reset(){
   clearSearchHighlightLayer();
   stopLibraryWarmSession();
   clearPageRenderCache();
-  libraryCurrentBookId="";
+  libraryCurrentBookId="";lessonReader=null;
   libraryContentBytes=0;
   libraryFirstPageVisible=false;
   libraryFirstPageVisibleAt=0;
@@ -2030,16 +2033,50 @@ async function remote(raw){
   }
 }
 
-async function openLessonPdf(material,read){
+let lessonWarmPromise=null;
+async function prepareLessonOffline(){
+  if(libraryCurrentBookId)return;
+  if(lessonWarmPromise)return lessonWarmPromise;
+  const serial=renderSerial;
+  publishLibraryReaderActivity(true,{lesson:true,warming:true});
+  lessonWarmPromise=(async()=>{
+    if(!navigator.serviceWorker)throw Error('OFFLINE_RUNTIME_UNSUPPORTED');
+    const registration=await navigator.serviceWorker.register('/service-worker.js',{scope:'/',updateViaCache:'none'});
+    const worker=registration.installing||registration.waiting||registration.active;
+    if(!worker)throw Error('OFFLINE_RUNTIME_UNAVAILABLE');
+    if(worker.state!=='activated')await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker.removeEventListener('statechange',check);reject(Error('OFFLINE_RUNTIME_TIMEOUT'));},20000);const check=()=>{if(worker.state==='activated'){clearTimeout(timer);worker.removeEventListener('statechange',check);resolve();}else if(worker.state==='redundant'){clearTimeout(timer);worker.removeEventListener('statechange',check);reject(Error('OFFLINE_RUNTIME_UNAVAILABLE'));}};worker.addEventListener('statechange',check);check();});
+    await new Promise((resolve,reject)=>{const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('OFFLINE_RUNTIME_TIMEOUT'));},20000);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();event.data?.ok?resolve():reject(Error('OFFLINE_RUNTIME_UNAVAILABLE'));};worker.postMessage({type:'ARBOR_CACHE_PDF_RUNTIME_054'},[channel.port2]);});
+    await pdfjs();
+  })().finally(()=>{lessonWarmPromise=null;if(serial===renderSerial&&!libraryCurrentBookId)publishLibraryReaderActivity(false);});
+  return lessonWarmPromise;
+}
+
+async function openLessonPdf(material,read,options={}){
   reset();libraryDiagnostic=null;libraryFailureMatrix=null;libraryRetryBook=null;
   const serial=renderSerial;
   libraryOpeningController=new AbortController();const signal=libraryOpeningController.signal;
   open({id:material.id,title:material.title,author_text:"Materi pelajaran Arbor Vitae"});
-  applyOfflineControls(null);
+  lessonReader={material,read,options};libraryCurrentBookId=options.offlineId||material.id;libraryContentBytes=Number(material.total_bytes)||0;
+  setLoadingState("loading");el("learningDocumentPlaceholder").hidden=true;
+  void refreshOfflineUi(libraryCurrentBookId);
   status("Mengambil PDF pelajaran…","working");publishLibraryReaderActivity(true,{lesson:true});
   try{
+    const saved=await window.ArborLibraryOffline?.getStatus(libraryCurrentBookId);if(serial!==renderSerial)return;
+    if(saved?.completed){
+      let local;
+      for(let attempt=0;attempt<2;attempt++){
+        const module=await pdfjs({retry:attempt>0});if(serial!==renderSerial)return;
+        local=await window.ArborLibraryOffline.openDocument(libraryCurrentBookId,module);libraryLoadTask=local.task;
+        try{const loaded=await local.task.promise;if(serial!==renderSerial){await loaded.destroy();return;}pdfDoc=loaded;break;}catch(error){await local.task.destroy().catch(()=>{});if(attempt||!['PDFJS_WORKER_FAILED','PDFJS_VERSION_MISMATCH'].includes(error.code))throw error;}
+      }
+      if(serial!==renderSerial){await pdfDoc?.destroy?.();return;}
+      libraryLoadTask=null;sourceMode="lesson-offline";libraryContentBytes=local.totalBytes;await refreshOfflineUi(libraryCurrentBookId);
+      const doc=pdfDoc;await prepareDocumentNavigation();if(serial!==renderSerial)return;await render(1);
+      if(pdfDoc===doc){setLoadingState("");status("Materi dibuka dari salinan offline perangkat.");}return;
+    }
     const bytes=await read(signal);if(serial!==renderSerial)return;
     if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength||bytes.byteLength>MAX_LOCAL_BYTES)throw Error("LESSON_PDF_SIZE_INVALID");
+    libraryContentBytes=bytes.byteLength;
     const sourceBlob=new Blob([bytes],{type:"application/pdf"});localUrl=URL.createObjectURL(sourceBlob);downloadUrl=localUrl;
     localFileName=String(material.title||"materi").replace(/[\\/:*?"<>|]+/g,"_").slice(0,150)+".pdf";
     let loaded;
@@ -2057,8 +2094,9 @@ async function openLessonPdf(material,read){
     if(serial!==renderSerial){await loaded?.destroy?.();return;}
     libraryLoadTask=null;pdfDoc=loaded;sourceMode="lesson-pdfjs";el("learningDocumentDownload").disabled=false;
     await prepareDocumentNavigation();if(serial!==renderSerial)return;
-    await render(1);if(pdfDoc===loaded)status(material.title);
-  }catch(error){if(serial===renderSerial)status("PDF pelajaran belum dapat dibuka: "+String(error?.message||error),"error");}
+    await refreshOfflineUi(libraryCurrentBookId);if(serial!==renderSerial)return;
+    await render(1);if(pdfDoc===loaded){setLoadingState("");status(material.title);}
+  }catch(error){if(serial===renderSerial){setLoadingState("error");status("PDF pelajaran belum dapat dibuka: "+String(error?.message||error),"error");}}
 }
 
 async function openLibraryBook(bookId,metadata={}){
@@ -2989,7 +3027,7 @@ function init(){
   const downloadButton=el("learningDocumentDownload");
   if(downloadButton&&!el("learningDocumentOfflineOpen")){
     const button=document.createElement("button");button.id="learningDocumentOfflineOpen";button.type="button";button.className="button";button.textContent="Buka salinan offline";button.hidden=true;
-    button.addEventListener("click",()=>{if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});downloadButton.after(button);
+    button.addEventListener("click",()=>{if(lessonReader)void openLessonPdf(lessonReader.material,lessonReader.read,lessonReader.options);else if(libraryRetryBook)void openLibraryBook(libraryRetryBook.bookId,libraryRetryBook.metadata);});downloadButton.after(button);
   }
   if(!el("learningDocumentReader"))return;
   readPreferences();
@@ -3117,6 +3155,7 @@ window.ArborDocumentReader=Object.freeze({
   open,
   openLibraryBook,
   openLessonPdf,
+  prepareLessonOffline,
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,

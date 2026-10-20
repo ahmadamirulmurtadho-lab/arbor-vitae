@@ -172,7 +172,7 @@ function notifyProgress(bookId,callback,manifest,fileSize){
   emit(bookId,state);
   return state;
 }
-async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
+async function start(bookId,{totalBytes,onProgress,beforeChunk,readRange}={}){
   const id=cleanBookId(bookId),total=Number(totalBytes||0),owner=currentUserId();
   if(!id)throw Object.assign(Error("OFFLINE_BOOK_INVALID"),{code:"OFFLINE_BOOK_INVALID"});
   if(!supported())throw Object.assign(Error("OFFLINE_STORAGE_UNSUPPORTED"),{code:"OFFLINE_STORAGE_UNSUPPORTED"});
@@ -224,7 +224,7 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk}={}){
         await ensureQuota(Math.max(0,total-offset));
         const end=Math.min(total-1,offset+CHUNK_BYTES-1),expected=end-offset+1;
         const controller=new AbortController();task.controller=controller;
-        const request=window.ACMS_APP_BRIDGE?.requestLearningLibraryOfflineRange;
+        const request=readRange||window.ACMS_APP_BRIDGE?.requestLearningLibraryOfflineRange;
         if(typeof request!=="function")throw Object.assign(Error("OFFLINE_BRIDGE_UNAVAILABLE"),{code:"OFFLINE_BRIDGE_UNAVAILABLE"});
         const release=await acquireRangeSlot(controller.signal);
         try{
