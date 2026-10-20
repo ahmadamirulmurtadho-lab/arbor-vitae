@@ -38,7 +38,7 @@ function node {
         return
     }
     if ($args[0] -eq '--test') {
-        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args) { throw 'Both source suites must run.' }
+        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
         return
@@ -147,7 +147,7 @@ try {
     Copy-Item "$sourceRepo/scripts/Deploy-ArborFinal.ps1" "$fixtureRepo/scripts/Deploy-ArborFinal.ps1"
     Copy-Item "$sourceRepo/wrangler.mahasiswa.jsonc" "$fixtureRepo/wrangler.mahasiswa.jsonc"
     Set-Content "$fixtureRepo/node_modules/wrangler/bin/wrangler.js" 'fixture'
-    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+    foreach ($asset in @('arbor-pdf-highlights.js','arbor-library-catalog.css','arbor-library-catalog.js','arbor-library-cover-management.js','arbor-library-auto-cover.js','arbor-lessons.js','arbor-lessons.css','app.js','arbor-document-reader.js','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
         Set-Content (Join-Path "$fixtureRepo/public/assets" $asset) "fixture $asset"
     }
     $env:CLOUDFLARE_ACCOUNT_ID = 'be3b4d7ec6dec24de1474c8dfe2045bc'

@@ -2030,6 +2030,37 @@ async function remote(raw){
   }
 }
 
+async function openLessonPdf(material,read){
+  reset();libraryDiagnostic=null;libraryFailureMatrix=null;libraryRetryBook=null;
+  const serial=renderSerial;
+  libraryOpeningController=new AbortController();const signal=libraryOpeningController.signal;
+  open({id:material.id,title:material.title,author_text:"Materi pelajaran Arbor Vitae"});
+  applyOfflineControls(null);
+  status("Mengambil PDF pelajaran…","working");publishLibraryReaderActivity(true,{lesson:true});
+  try{
+    const bytes=await read(signal);if(serial!==renderSerial)return;
+    if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength||bytes.byteLength>MAX_LOCAL_BYTES)throw Error("LESSON_PDF_SIZE_INVALID");
+    const sourceBlob=new Blob([bytes],{type:"application/pdf"});localUrl=URL.createObjectURL(sourceBlob);downloadUrl=localUrl;
+    localFileName=String(material.title||"materi").replace(/[\\/:*?"<>|]+/g,"_").slice(0,150)+".pdf";
+    let loaded;
+    for(let attempt=0;attempt<2;attempt++){
+      const module=await pdfjs({retry:attempt>0});if(serial!==renderSerial)return;
+      const data=new Uint8Array(attempt?await sourceBlob.arrayBuffer():bytes);if(serial!==renderSerial)return;
+      const task=module.getDocument({data});libraryLoadTask=task;
+      try{loaded=await task.promise;break;}
+      catch(error){
+        if(libraryLoadTask===task)libraryLoadTask=null;await task.destroy().catch(()=>{});
+        if(serial!==renderSerial)return;
+        if(attempt||!["PDFJS_WORKER_FAILED","PDFJS_VERSION_MISMATCH"].includes(error.code))throw error;
+      }
+    }
+    if(serial!==renderSerial){await loaded?.destroy?.();return;}
+    libraryLoadTask=null;pdfDoc=loaded;sourceMode="lesson-pdfjs";el("learningDocumentDownload").disabled=false;
+    await prepareDocumentNavigation();if(serial!==renderSerial)return;
+    await render(1);if(pdfDoc===loaded)status(material.title);
+  }catch(error){if(serial===renderSerial)status("PDF pelajaran belum dapat dibuka: "+String(error?.message||error),"error");}
+}
+
 async function openLibraryBook(bookId,metadata={}){
   if(libraryDiagnostic?.result==="pending")finishLibraryDiagnostic("cancelled",{code:"LIBRARY_LOAD_CANCELLED",name:"AbortError"});
   open({...metadata,id:bookId});
@@ -3085,6 +3116,7 @@ window.ArborDocumentReader=Object.freeze({
   version:VERSION,
   open,
   openLibraryBook,
+  openLessonPdf,
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,

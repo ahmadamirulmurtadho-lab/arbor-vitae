@@ -522,7 +522,7 @@
     if(!nav||typeof nav!=="object")return null;
     const screen=String(nav.screen||"");
     if(!(screen in ARBOR_HISTORY_DEPTH))return null;
-    return {screen,depth:Number.isFinite(Number(nav.depth))?Number(nav.depth):ARBOR_HISTORY_DEPTH[screen],section:nav.section||"home",learningLevel:Number(nav.learningLevel)||0};
+    return {screen,depth:Number.isFinite(Number(nav.depth))?Number(nav.depth):ARBOR_HISTORY_DEPTH[screen],section:nav.section||"home",learningLevel:Number(nav.learningLevel)||0,lesson:nav.lesson||null};
   }
   function writeArborNavigation(screen,{mode="push"}={}){
     if(!(screen in ARBOR_HISTORY_DEPTH))return false;
@@ -634,7 +634,7 @@
       if(current!==spec.src||image.complete&&image.naturalWidth===0)image.setAttribute("src",spec.src);
     }
   }
-  function hideLauncher(){clearLauncherAnime();["launcherView","learningActivationView","learningWorkspaceView"].forEach(id=>el(id)?.classList.add("hidden"));}
+  function hideLauncher(){window.ArborLessons?.leave();clearLauncherAnime();["launcherView","learningActivationView","learningWorkspaceView"].forEach(id=>el(id)?.classList.add("hidden"));}
   function syncLauncherAccess(access=state.access||{}){
     const hasAccessState=Boolean(access&&typeof access==="object"&&Object.keys(access).length);
     const acms=access?.services?.acms||{},learning=access?.services?.learning||{};
@@ -1126,7 +1126,7 @@
     }
     const block=currentLearningBlock(),query=String(el("learningSearchInput")?.value||"").trim().toLocaleLowerCase("id-ID"),root=el("learningSubjectGrid"),empty=el("learningSubjectEmpty");
     if(root){root.replaceChildren();const subjects=(block?.subjects||[]).filter(subject=>!query||subject.name.toLocaleLowerCase("id-ID").includes(query));
-      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();toast("Materi kelas "+subject.name+" belum diterbitkan di area pembelajaran berbasis blok.","info",4200);});root.appendChild(button);}
+      for(const subject of subjects){const button=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span");button.type="button";button.className="learning-subject-button";button.dataset.learningSubject=subject.id;icon.className="learning-subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=learningSubjectInitials(subject.name);label.textContent=subject.name;button.append(icon,label);button.addEventListener("click",()=>{state.learningSubject={id:subject.id,name:subject.name};syncLearningContextLabels();setLearningSection("lesson");void window.ArborLessons?.open({blockId:block.id,subjectId:subject.id,name:subject.name});});root.appendChild(button);}
       if(empty){empty.hidden=subjects.length>0;const title=el("learningSubjectEmptyTitle"),copy=el("learningSubjectEmptyText");if(title)title.textContent=query?"Tidak ada hasil di "+(block?.name||"blok ini"):"Materi "+(block?.name||"blok")+" sedang disiapkan";if(copy)copy.textContent=query?"Coba kata kunci lain atau ganti blok pembelajaran.":"Administrator dapat menambahkan mata pelajaran melalui System Maintainer.";}
     }
     syncLearningContextLabels();
@@ -1175,7 +1175,7 @@
     }catch(error){reportError("arbor.learning.administrator",error);toast(safeErrorText("arbor.learning.administrator",error,"System Maintainer belum dapat dibuka."),"warning",6500);}
   }
   function openLearningActivationShortcut(){if(state.access?.services?.learning?.allowed===true)setLearningSection("sinaps");else showLearningActivation();}
-  function learningPanelIds(){return ["learningHomePanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningThalamusPanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel","learningMorePanel"];}
+  function learningPanelIds(){return ["learningHomePanel","learningLessonPanel","learningEncephalonPanel","learningArea17Panel","learningNeuroScribePanel","learningThalamusPanel","learningSinapsPanel","learningBimbelPanel","learningNeurometricPanel","learningMorePanel"];}
   function syncLearningSinapsState(access=state.access||{}){
     const allowed=access?.services?.learning?.allowed===true,locked=el("learningSinapsLockedState"),unlocked=el("learningSinapsUnlockedState"),status=el("learningSinapsStatus"),welcome=el("learningSinapsWelcome"),entry=el("openLearningActivationButton");
     locked?.classList.toggle("hidden",allowed);unlocked?.classList.toggle("hidden",!allowed);
@@ -1237,7 +1237,7 @@
   function writeLearningSectionHistory(section,mode="replace"){
     const current=readArborNavigation();if(current?.screen!=="learning")return;
     const learningLevel=section==="home"?0:["bimbel","neurometric"].includes(section)?2:1;
-    const nav={...(history.state?.[ARBOR_HISTORY_KEY]||{}),section,learningLevel};
+    const nav={...(history.state?.[ARBOR_HISTORY_KEY]||{}),section,learningLevel,...(section==="lesson"&&state.learningSubject?{lesson:{blockId:state.learningBlockId,subjectId:state.learningSubject.id,name:state.learningSubject.name}}:{})};
     try{history[mode==="push"?"pushState":"replaceState"]({...history.state,[ARBOR_HISTORY_KEY]:nav},"");}
     catch(error){reportError("arbor.learning.history",error);}
   }
@@ -1249,7 +1249,7 @@
       return state.learningSection;
     }
     if(!["encephalon","thalamus"].includes(section))window.ArborLearningConsent?.cancelPending();
-    const allowed=new Set(["home","encephalon","area17","neuroscribe","thalamus","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
+    const allowed=new Set(["home","lesson","encephalon","area17","neuroscribe","thalamus","sinaps","bimbel","neurometric","more"]);let next=allowed.has(section)?section:"home";
     const sinapsAllowed=state.access?.services?.learning?.allowed===true;
     if(["bimbel","neurometric"].includes(next)&&!sinapsAllowed)next="sinaps";
     const current=readArborNavigation();
@@ -1263,8 +1263,10 @@
       }
       writeLearningSectionHistory(next,nextLevel>current.learningLevel?"push":"replace");
     }else if(historyMode==="replace")writeLearningSectionHistory(next);
+    if(next!=="lesson")window.ArborLessons?.leave();
     state.learningSection=next;
     if(next==="encephalon")void loadEncephalonBooks();
+    if(next==="lesson"&&historyMode==="none"){const lesson=current?.lesson;if(lesson){state.learningBlockId=lesson.blockId;state.learningSubject={id:lesson.subjectId,name:lesson.name};syncLearningContextLabels();void window.ArborLessons?.open(lesson);}else void window.ArborLessons?.restore();}
     const workspace=el("learningWorkspaceView");
     if(workspace)workspace.dataset.learningSection=next;
     for(const id of learningPanelIds()){const node=el(id);if(node)node.classList.toggle("hidden",node.dataset.learningPanel!==next);}
@@ -3385,6 +3387,31 @@
     });
   }
 
+  async function requestLessonResource(path,{method="GET",range=null,as="bytes",signal=null}={}){
+    if(!/^\/api\/learning\/lessons\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\/materials\/[0-9a-f-]{36}\/(content|cover)$/.test(path))throw Error("LESSON_RESOURCE_INVALID");
+    if(!state.user?.id||!state.api)throw Error("Sesi login tidak tersedia.");
+    return state.api.withSessionRetry(async session=>{
+      const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener("abort",abort,{once:true});
+      if(signal?.aborted)controller.abort();const timer=setTimeout(abort,90000);
+      try{
+        const response=await fetch(path,{method,cache:"no-store",credentials:"same-origin",signal:controller.signal,headers:{Authorization:`Bearer ${session.access_token}`,...(range?{Range:range}:{})}});
+        if(!response.ok){let data=null;try{data=await response.json();}catch{}throw Object.assign(Error(data?.error?.message||"Materi belum dapat diambil."),{status:response.status,code:data?.error?.code});}
+        const total=Number(response.headers.get("Content-Range")?.split("/").at(-1)||response.headers.get("Content-Length"));
+        if(method==="HEAD")return {totalBytes:total};
+        const limit=as==="text"?3*1024*1024:as==="blob"?2*1024*1024:100*1024*1024;
+        if(Number(response.headers.get("Content-Length"))>limit)throw Error("LESSON_RESOURCE_TOO_LARGE");
+        const reader=response.body.getReader(),parts=[];let size=0;
+        try{for(;;){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.length;if(size>limit)throw Error("LESSON_RESOURCE_TOO_LARGE");parts.push(chunk.value);}}finally{await reader.cancel().catch(()=>{});}
+        const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
+        if(as==="text")return new TextDecoder().decode(bytes);
+        if(as==="blob")return new Blob([bytes],{type:response.headers.get("Content-Type")||"application/octet-stream"});
+        if(range)return {bytes,totalBytes:total};
+        if(String.fromCharCode(...bytes.subarray(0,5))!=="%PDF-")throw Error("LESSON_PDF_INVALID");
+        return bytes.buffer;
+      }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort);}
+    });
+  }
+
   async function requestLearningDocumentDrive(fileId,{signal}={}){
     const id=String(fileId||"").trim();
     if(!/^[A-Za-z0-9_-]{10,200}$/.test(id))throw new Error("ID Google Drive tidak valid.");
@@ -3663,6 +3690,8 @@
     requestLearningLibraryPdfBytes,
     requestThalamus:accessControlRequest,
     requestLearningConsent:accessControlRequest,
+    requestLesson:accessControlRequest,
+    requestLessonResource,
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,

@@ -15,7 +15,9 @@
     "test:connector:reliability": "node --test tests/AI_CONNECTOR_014_reliability.mjs tests/AI_CONNECTOR_014_cover_management.mjs tests/AI_CONNECTOR_014_cover_runtime.mjs tests/AI_CONNECTOR_014_native.mjs tests/AI_CONNECTOR_014_workerd.mjs",
     "test:connector:covers:browser": "node --test tests/AI_CONNECTOR_014_cover_browser.mjs tests/AI_CONNECTOR_015_cover_recovery_browser.mjs",
     "test:connector:cover-recovery": "node --test tests/AI_CONNECTOR_015_cover_recovery.mjs",
-    "test:reader:worker-recovery": "node --test tests/PDF_WORKER_RECOVERY_051_browser.mjs"
+    "test:reader:worker-recovery": "node --test tests/PDF_WORKER_RECOVERY_051_browser.mjs",
+    "test:lessons": "node --test tests/LEARNING_LESSONS_052.mjs tests/LEARNING_LESSONS_052_workerd.mjs",
+    "test:lessons:browser": "node --test tests/LEARNING_LESSONS_052_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

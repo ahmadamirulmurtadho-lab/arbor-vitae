@@ -1,3 +1,4 @@
+import {handleLessonRequest,lessonRoute} from './learning-lessons.js';
 import {executeMutation as assertMutationLease} from './connector/mutation.js';
 import {auditLibraryCover,repairLibraryCover,readCoverJob,reconcileLibraryCoverJob,retryFailedCoverJob,revertLibraryCover} from './learning-library-cover-manager.js';
 import {auditCoverPage} from './learning-library-cover-audit.js';
@@ -52,7 +53,7 @@ import { appendAmiChatMessage, readAmiChatMessages, readAmiChatState, purgeAmiCh
 export { ACMSBackgroundReminderScheduler };
 
 const ACMS_CONTRACT_VERSION = "rc35ab.v2";
-const ACMS_BUILD_ID = "ARBOR-PDF-WORKER-RECOVERY-051-RC1";
+const ACMS_BUILD_ID = "ARBOR-LEARNING-LESSONS-052-RC1";
 const ACMS_CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
 const ACMS_CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
 const ACMS_CONSENT_PROVIDER_IDS = Object.freeze(["gemini","gemini_premium","cloudflare_workers_ai","mistral","groq","openrouter","openai_premium"]);
@@ -4167,7 +4168,7 @@ function sharedMusicErrorStatus(code){
 function sharedMusicError(error){const code=String(error?.code||"SHARED_MUSIC_FAILED");return fail(code,error?.message||"Shared music library belum dapat diproses.",sharedMusicErrorStatus(code));}
 function handleVersion(request){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
-  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-PDF-WORKER-RECOVERY-051"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
+  return json({ok:true,build_id:ACMS_BUILD_ID,work_package:"ARBOR-LEARNING-LESSONS-052"},200,{"X-ACMS-Build":ACMS_BUILD_ID});
 }
 async function handleAuthMusicDefault(request,env){
   if(request.method!=="GET")return fail("METHOD_NOT_ALLOWED","Gunakan GET.",405);
@@ -4641,6 +4642,15 @@ const arborWorker = {
     if (url.pathname === "/api/access/status") return handleAccessStatus(request,env);
     if (url.pathname === "/api/access/register") return handleAccessRegister(request,env);
     if (url.pathname === "/api/learning/catalog") return handleLearningCatalog(request,env);
+    if(url.pathname.startsWith('/api/learning/lessons/')){
+      const route=lessonRoute(url.pathname);if(!route)return fail('NOT_FOUND','Pelajaran tidak ditemukan.',404);
+      return handleLessonRequest(request,env,route,{
+        authenticate:authenticatedRequestUser,
+        authorizeAdmin:async user=>administratorHasPermission(await resolveAdministratorActor(env,user),'learning.manage'),
+        access:user=>resolveAuthenticatedAccess(user,env,{repairNewAccount:false}),
+        readCatalog:readLearningCatalog,sameOrigin:sameOriginAllowed,readJson:readBoundedJson,json,fail,decodeWebp:decodeCoverWebp
+      });
+    }
     if (url.pathname === "/api/learning/thalamus/viewer") return thalamusViewerResponse(request);
     if (url.pathname === "/api/learning/thalamus/catalog") return handleThalamus(request,env,"catalog");
     if (url.pathname === "/api/learning/thalamus/favorites") return handleThalamus(request,env,"favorites");

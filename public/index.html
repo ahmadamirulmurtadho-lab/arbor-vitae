@@ -40,6 +40,7 @@
 <link href="./assets/arbor-learning-dashboard.css?v=learning-ui-021&amp;catalog=001&amp;upload=lb07&amp;thalamus=041" rel="stylesheet"/>
 <link href="./assets/thalamus.css?v=thalamus-044" rel="stylesheet"/>
 <link href="./assets/learning-consent.css?v=final-046" rel="stylesheet"/>
+<link rel="stylesheet" href="./assets/arbor-lessons.css?v=052"/>
 <link href="./assets/arbor-document-reader.css?v=final-046" rel="stylesheet"/>
 <link href="./assets/auth-access-launcher-014.css?v=auth-access-launcher-014" rel="stylesheet"/>
 <link data-acms-deferred-style="app" data-href="./assets/hcms-reward.css?v=reward-access-conversion-001a-chat-card-004" rel="stylesheet"/>
@@ -469,6 +470,18 @@
   <p role="status" id="learningEncephalonDeleteStatus"></p>
   <form method="dialog"><button class="button" type="submit">Batal</button><button class="button danger" id="learningEncephalonDeleteConfirm" type="button">Hapus buku</button></form>
 </dialog>
+<section class="arbor-learning-panel hidden" data-learning-panel="lesson" id="learningLessonPanel" aria-labelledby="learningLessonTitle">
+<header class="arbor-learning-panel-header"><div><h2 id="learningLessonTitle" tabindex="-1">Pelajaran</h2><p>Materi belajar Arbor Vitae.</p></div></header>
+<div class="lesson-actions" aria-label="Tindakan pelajaran">
+<button class="button lesson-icon" id="learningLessonCovers" type="button" aria-label="Kelola sampul pelajaran" title="Kelola sampul" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9C12 6 7 6 3 8v18c4-2 9-2 13 1 4-3 9-3 13-1V8c-4-2-9-2-13 1Zm0 0v18M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg></button>
+<button class="button" id="learningLessonConsent" type="button">Informed Consent</button>
+<button class="button primary lesson-icon" id="learningLessonAdd" type="button" aria-label="Tambah materi pelajaran" title="Tambah materi" hidden>+</button>
+</div>
+<label class="lesson-search">Cari materi <input id="learningLessonSearch" type="search" placeholder="Judul materi…" autocomplete="off"/></label>
+<p id="learningLessonStatus" role="status" aria-live="polite"></p>
+<button class="button" id="learningLessonRetry" type="button" hidden>Muat ulang materi</button>
+<div id="learningLessonMaterials" class="lesson-material-grid"></div>
+</section>
 <section class="arbor-learning-panel hidden" data-learning-panel="area17" id="learningArea17Panel">
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningArea17Context">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
 <div class="arbor-learning-media-grid" aria-label="Koleksi pembelajaran visual"><div class="arbor-learning-empty"><h3>Belum ada materi visual tersedia</h3><p>Video pembelajaran dan materi visual akan tampil di sini setelah diterbitkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div></div>
@@ -2688,7 +2701,8 @@
 <link rel="stylesheet" href="./assets/arbor-library-catalog.css?v=recovery-050"/>
 <script defer="" src="./assets/learning-consent.js?v=044"></script>
 <script defer="" src="./assets/finance-sync.js?v=lifestyle-015-load-016"></script>
-<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050"></script>
+<script defer="" src="./assets/arbor-lessons.js?v=052"></script>
+<script defer="" src="./assets/app.js?v=ACMS-LIFESTYLE-015-LOAD-016-20261017&amp;final=046&amp;covers=050&amp;lessons=052"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
@@ -2751,7 +2765,7 @@
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
 <script defer="" src="./assets/arbor-library-offline.js?v=offline-books-001&amp;continuous=040&amp;connector=005&amp;reliability=018"></script>
 <script defer="" src="./assets/arbor-pdf-highlights.js?v=final-046"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=worker-recovery-051"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=lessons-052"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
