@@ -32,13 +32,15 @@ The existing recovery bridge supports a v2 account-recovery format in the existi
 
 The screen supports local clipboard copy and local TXT download (`Arbor-Vitae-Recovery-Key.txt`), with no password/session token in the file. It keeps plaintext in memory only. Refresh cannot retrieve the old plaintext. Page-hide wipes the display and in-memory key; restoring a back/forward-cached page rechecks status instead of resurrecting the secret. A lost issuance response is reconciled through status and offers explicit password-authenticated replacement. Payment continuation requires the saved-key checkbox and server ACK. The payment-proof endpoint independently checks ACK for eligible new accounts. Key issuance never activates a subscription or modifies an access entitlement.
 
+Session-only status/issuance/ACK/regeneration uses the existing publishable-key identity verification contract; legacy login does not gain a dependency on an administrator credential. Self-registration and actual password reset still require the existing server admin credential.
+
 Same-origin checks, bounded streaming JSON, verified Supabase identity, native suspension policy, Supabase bans, persistent account/IP rate counters, and no-store responses apply. Neither an ordinary profile response nor the AI Connector tool registry returns the key. The frontend never sends it to AI. No new bucket, binding, secret, SQL migration, dependency upgrade, cron, billing or plan change is required.
 
 ## Verification
 
 All provider/Auth behavior below is fixture behavior unless explicitly described as a public production read.
 
-- Canonical backend gate: **84 tests passed**, including actual local workerd/R2, the exact **200 MiB** lesson upload/readback and oversize rejection, native RBAC, consent, cover/import reliability, and the new recovery tests. The updated recovery workerd test additionally checks persistent rate enforcement across Worker isolate restart.
+- Canonical backend gate: **85 tests passed**, including actual local workerd/R2, the exact **200 MiB** lesson upload/readback and oversize rejection, native RBAC, consent, cover/import reliability, and the new recovery tests. The updated recovery workerd test additionally checks persistent rate enforcement across Worker isolate restart.
 - New recovery unit coverage: 256-bit issuance, verifier-only storage, once-only delivery, revision ACK, competing issuance/claims, safe regeneration, cross-account rejection, consumed-key reuse rejection, stale-owner rejection, and real legacy Vault cryptographic proof compatibility.
 - New recovery browser cases: **2 passed**, using the actual application registration form and native recovery handlers against a fixture Auth provider. Both normal and lost-response paths exercise copy, TXT download, saved-key confirmation, payment ordering, refresh, password-authenticated replacement, account uniqueness, no plaintext browser persistence, and mobile layout.
 - Lesson browser cases: **8 passed**, including both original supplied SOCA HTML files, interactive behavior under the actual CSP, full-viewport bounds and file menu, PDF download before opening, offline highlights, covers, and class/account isolation. The upload/browser roundtrip remains byte-identical.

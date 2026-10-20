@@ -1,9 +1,9 @@
 {
-  "recorded_at_utc": "2026-10-20T08:09:31.874988+00:00",
+  "recorded_at_utc": "2026-10-20T08:14:48.131412+00:00",
   "build_id": "ARBOR-PORTAL-RECOVERY-055-RC1",
   "baseline_commit": "db110f15f473366b2b1c0dca156cbe2a1faad138",
   "passed": {
-    "backend_canonical": 84,
+    "backend_canonical": 85,
     "recovery_browser": 2,
     "portal_browser": 1,
     "native_login_home_browser": 1,
@@ -15,7 +15,7 @@
   },
   "dry_run": {
     "public_files": 6048,
-    "upload": "11395.33 KiB / gzip: 3679.18 KiB"
+    "upload": "11395.42 KiB / gzip: 3679.22 KiB"
   },
   "production_deployment_performed": false,
   "production_blocker": "Cloudflare authenticated settings preflight: error 10000 Authentication error",
@@ -29,5 +29,6 @@
   "production_authenticated_acceptance": "pending Windows deployment and designated test account",
   "remote_r2_objects_deleted": [],
   "sql_migrations": [],
-  "dependency_upgrades": []
+  "dependency_upgrades": [],
+  "session_only_auth": "Publishable-key verification; legacy login has no new admin-secret dependency"
 }

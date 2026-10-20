@@ -39,3 +39,12 @@ test('historical encrypted Vault Recovery Keys still verify without conversion o
  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv:wrap,additionalData:new TextEncoder().encode(`ACMS|WRAP-RECOVERY|v1|${user.id}`)},key,dek),proof=await crypto.subtle.encrypt({name:'AES-GCM',iv:verify,additionalData:new TextEncoder().encode(`ACMS|VAULT-VERIFY|v1|${user.id}`)},dataKey,new TextEncoder().encode(`ACMS-VAULT-OK:${user.id}`));
  const text=Buffer.from(raw).toString('hex'),record={recovery_wrap_iv:Buffer.from(wrap).toString('base64'),wrapped_dek_recovery:Buffer.from(encrypted).toString('base64'),verification_iv:Buffer.from(verify).toString('base64'),verification_ciphertext:Buffer.from(proof).toString('base64')};assert.equal(await verifyRecoveryKeyProof(text,record,user.id),true);assert.equal(await verifyRecoveryKeyProof(text,record,'20000000-0000-4000-8000-000000000002'),false);
 });
+
+test('session-only recovery status uses the existing publishable-key auth contract, without requiring an admin credential for legacy login',async t=>{
+ const {handleRecoveryKeyRequest}=await import('../worker/recovery-auth.js'),native=globalThis.fetch;t.after(()=>{globalThis.fetch=native;});let calls=0;
+ globalThis.fetch=async(url,options)=>{assert.equal(new URL(url).pathname,'/auth/v1/user');assert.equal(options.headers.apikey,'fixture-public');calls++;return Response.json({id:user.id,app_metadata:{}});};
+ const env={...store(),ACMS_SUPABASE_URL:'https://fixture.supabase.co',ACMS_SUPABASE_PUBLISHABLE_KEY:'fixture-public'};
+ const request=new Request('https://fixture.test/api/auth/recovery-key',{headers:{Authorization:'Bearer fixture-session'}}),response=await handleRecoveryKeyRequest(request,env,async()=>true);
+ assert.equal(response.status,200);assert.equal((await response.json()).required,false);assert.equal(calls,1);
+ assert.equal((await handleRecoveryKeyRequest(request,{...env,ACMS_SUPABASE_PUBLISHABLE_KEY:''},async()=>true)).status,503);
+});

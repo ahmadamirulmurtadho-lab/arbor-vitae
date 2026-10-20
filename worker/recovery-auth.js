@@ -156,11 +156,11 @@ function cleanSupabaseUrl(value) {
   return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(raw) ? raw : "";
 }
 
-function getSupabaseConfig(env) {
+function getSupabaseConfig(env, {requireAdmin=true}={}) {
   const supabaseUrl = cleanSupabaseUrl(env?.ACMS_SUPABASE_URL);
   const adminKey = String(env?.ACMS_SUPABASE_SECRET_KEY || env?.ACMS_SUPABASE_SERVICE_ROLE_KEY || "").trim();
   const publishableKey = String(env?.ACMS_SUPABASE_PUBLISHABLE_KEY || "").trim();
-  if (!supabaseUrl || !adminKey) throw Object.assign(new Error("Supabase recovery bridge not configured"), { status: 503 });
+  if (!supabaseUrl || (requireAdmin ? !adminKey : !publishableKey)) throw Object.assign(new Error("Supabase recovery bridge not configured"), { status: 503 });
   return Object.freeze({ supabaseUrl, adminKey, publishableKey });
 }
 
@@ -763,7 +763,7 @@ export async function handleRecoveryKeyRequest(request,env,policy){
   if(!['GET','POST'].includes(request.method))return jsonResponse(405,{ok:false,code:'METHOD_NOT_ALLOWED'});
   try{
     const token=(request.headers.get('Authorization')||'').match(/^Bearer (.+)$/)?.[1];if(!token)return jsonResponse(401,{ok:false,code:'AUTH_REQUIRED'});
-    const config=getSupabaseConfig(env),user=await getUserWithAccessToken(config,token);
+    const config=getSupabaseConfig(env,{requireAdmin:false}),user=await getUserWithAccessToken(config,token);
     if(!await recoveryAccountAllowed(env,user,policy))return jsonResponse(403,{ok:false,code:'ACCOUNT_RESTRICTED'});
     if(request.method==='GET'){const {record}=await readRecoveryKey(env,user.id);return jsonResponse(200,{ok:true,...recoveryStatus(user,record)});}
     if(!isJsonRequest(request))return jsonResponse(415,{ok:false,code:'INVALID_REQUEST'});
