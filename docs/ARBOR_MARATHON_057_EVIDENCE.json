@@ -1,6 +1,6 @@
 {
   "release": "ARBOR-MARATHON-057-RC1",
-  "date_wib": "2026-10-20",
+  "date_wib": "2026-10-21",
   "repository_baseline": "71d76de9e1641f619349c431736ca12f7cc54e9f",
   "archive": {
     "name": "Arbor_Vitae_Codex_Marathon_UPDATED_2026-10-20 (36).zip",
@@ -637,5 +637,6 @@
     }
   ],
   "implementation_commit": "005c29b670c784e667eae39ad5bbf3f979c5f40d",
-  "transcript_normalization": "ANSI terminal styling and trailing whitespace removed; original outputs retained outside Git in /workspace/.cache."
+  "transcript_normalization": "ANSI terminal styling and trailing whitespace removed; original outputs retained outside Git in /workspace/.cache.",
+  "recorded_at_utc": "2026-10-20T17:57:00.070835+00:00"
 }

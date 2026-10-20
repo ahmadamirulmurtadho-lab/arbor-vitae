@@ -1,6 +1,6 @@
 # Arbor Vitae Marathon 057
 
-Tanggal: 20 Oktober 2026 WIB. Build yang disiapkan: `ARBOR-MARATHON-057-RC1`. Baseline repository: `71d76de9e1641f619349c431736ca12f7cc54e9f`. Paket sumber: `Arbor_Vitae_Codex_Marathon_UPDATED_2026-10-20 (36).zip`, termasuk master prompt, Learning Home addendum, checklist, kebijakan kurasi, sepuluh aset yang disetujui, dan referensi visual. Screenshot referensi tidak dipasang sebagai UI.
+Tanggal laporan: 21 Oktober 2026 WIB (20 Oktober UTC). Build yang disiapkan: `ARBOR-MARATHON-057-RC1`. Baseline repository: `71d76de9e1641f619349c431736ca12f7cc54e9f`. Paket sumber: `Arbor_Vitae_Codex_Marathon_UPDATED_2026-10-20 (36).zip`, termasuk master prompt, Learning Home addendum, checklist, kebijakan kurasi, sepuluh aset yang disetujui, dan referensi visual. Screenshot referensi tidak dipasang sebagai UI.
 
 **Status: implementasi dan pengujian lokal tersedia; rilis 057 belum di-deploy.** Pemeriksaan produksi melalui PowerShell mendapat Cloudflare `10000 Authentication error`. Guard tidak dilewati. Pembacaan publik `/api/version` masih HTTP 200 dengan build `ARBOR-PDF-CACHE-RECOVERY-056-RC1`; itu tidak membuktikan akses API pengelolaan Cloudflare.
 
