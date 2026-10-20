@@ -60,3 +60,13 @@ On 2026-10-20 the user supplied the completed Windows PowerShell/Wrangler deploy
 These are deployment and asset verification results. Authenticated production class separation, actual Drive reader/cover operations, stabilo while offline, the native Windows HTML save picker, and a real production 200 MiB HTML upload have not yet been supplied as acceptance evidence. SharePoint/provider authorization remains unverified by the deployment script.
 
 For a subsequent deployment, reconcile against this 054 version and the deployed source above. The script's older default expected version/source is historical; do not use it or bypass the guard. The documentation-only follow-up recording this result does not change the deployed source commit and needs no deployment. No rollback was performed.
+
+## Catatan penyempurnaan tampilan berikutnya
+
+Permintaan pengguna: catat dahulu untuk dikerjakan pukul 1. Ini merupakan catatan pekerjaan tertunda, bukan implementasi, deployment, atau jadwal eksekusi otomatis.
+
+- Saat HTML dibuka, tampilan materi wajib langsung memenuhi layar (fullscreen).
+- Pada header file/materi, tempatkan tindakan Edit dan Simpan offline dalam menu titik tiga di ujung kanan atas. Hak edit tetap mengikuti izin administrator yang sudah berlaku.
+- Header dashboard Arbor Vitae yang berisi keterangan akun dan pencarian mata pelajaran hanya ditampilkan di Home. Sembunyikan header tersebut pada menu Pelajaran maupun seluruh menu lainnya. Judul dan kontrol khusus tiap modul/file tetap mengikuti kebutuhan modulnya.
+
+Produksi tetap pada versi 054 yang terverifikasi di atas. Pengerjaan kode menunggu instruksi melanjutkan; tidak ada pengingat atau eksekusi otomatis yang dibuat dari catatan waktu ini.
