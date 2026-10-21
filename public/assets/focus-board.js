@@ -142,6 +142,10 @@
     if (!api?.restRequest) throw new Error("Koneksi aplikasi belum siap.");
     return api.restRequest(path, options);
   }
+  async function readNotes(options){
+    if(bridge()?.selectFocusNotes)return {data:await bridge().selectFocusNotes(options.query)};
+    return restRequest(TABLE,options);
+  }
 
   function formatUpdatedAt(value) {
     if (!value) return "Belum diperbarui";
@@ -283,7 +287,7 @@
     el("reloadFocusNotesButton")?.classList.add("hidden");
     renderNotes();
     try {
-      const { data } = await restRequest(TABLE, {
+      const { data } = await readNotes({
         query: {
           select: "id,user_id,title,content,title_cipher,content_cipher,color,is_pinned,sort_order,created_at,updated_at",
           user_id: `eq.${user.id}`,
@@ -525,7 +529,7 @@
 
   async function listNotesCanonical() {
     const user = requireCanonicalUser();
-    const { data } = await restRequest(TABLE, {
+    const { data } = await readNotes({
       query: {
         select: "id,user_id,title,content,title_cipher,content_cipher,color,is_pinned,sort_order,created_at,updated_at",
         user_id: `eq.${user.id}`,

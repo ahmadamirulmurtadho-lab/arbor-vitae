@@ -3872,6 +3872,7 @@
     getDemoSandboxStats:()=>state.api?.__sandboxStats?{...state.api.__sandboxStats}:null,
     restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},
     selectAllMany:queries=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query)));},
+    selectFocusNotes:query=>{if(!state.api||!state.user?.id)throw transactionWriteError('AUTH_REQUIRED','Masuk untuk membaca catatan.');return state.api.selectAll('acms_focus_notes',query);},
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
     getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods(),server_revision:financeSnapshotRevision,loaded_at:financeLoadedAt}),
     prepareFinanceMutation,
