@@ -3,7 +3,7 @@
   // Historical Vault compatibility; native Focus Notes still require encrypted columns.
   const META = 'acms.trusted-device.meta.v1';
   const encoder = new TextEncoder(), decoder = new TextDecoder();
-  let owner = null, key = null;
+  let owner = null, key = null, epoch = 0, unlockFlight = null;
   const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
   const meta = () => { try { return JSON.parse(localStorage.getItem(META)) || null; } catch { return null; } };
   const decrypt = async (candidate, iv, ciphertext, aad) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv), additionalData: encoder.encode(aad), tagLength: 128 }, candidate, bytes(ciphertext));
@@ -21,11 +21,11 @@
       };
     });
   }
-  async function unlock(client, user) {
-    if (owner !== user?.id) key = null;
+  async function loadKey(client, user) {
+    if (owner !== user?.id) { key = null; epoch++; }
     owner = user?.id || null;
     if (!owner || key) return Boolean(owner);
-    const account = owner;
+    const account = owner, serial = epoch;
     const candidates = [async () => { const saved = sessionStorage.getItem('acms_owner_blind_dek_v1:' + account); return saved ? bytes(saved) : null; }, async () => { const record = await storedKey(account); return record ? new Uint8Array(await decrypt(record.wrappingKey, record.iv, record.wrappedDek, `ACMS|TRUSTED-DEVICE|v1|${account}`)) : null; }];
     for (const load of candidates) {
       let raw;
@@ -34,11 +34,38 @@
         const candidate = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']);
         const result = await client.rawRestRequest('acms_privacy_vaults', { query: { select: '*', user_id: 'eq.' + account, limit: '1' } });
         const record = result.data?.[0];
-        if (record && decoder.decode(await decrypt(candidate, record.verification_iv, record.verification_ciphertext, `ACMS|VAULT-VERIFY|v1|${account}`)) === 'ACMS-VAULT-OK:' + account && owner === account) { key = candidate; break; }
+        if (record && decoder.decode(await decrypt(candidate, record.verification_iv, record.verification_ciphertext, `ACMS|VAULT-VERIFY|v1|${account}`)) === 'ACMS-VAULT-OK:' + account && owner === account && epoch === serial) { key = candidate; break; }
       } catch { /* Retain historical keys and try the other existing key. */ }
       finally { raw?.fill(0); }
     }
     return true;
+  }
+  function unlock(client,user){
+    const account=user?.id;
+    if(unlockFlight?.account===account&&unlockFlight.epoch===epoch)return unlockFlight.promise;
+    const flight={account};
+    flight.promise=loadKey(client,user).finally(()=>{if(unlockFlight===flight)unlockFlight=null;});
+    flight.epoch=epoch;unlockFlight=flight;return flight.promise;
+  }
+  async function unlockWithRecoveryKey(client,user,value){
+    const account=user?.id,serial=epoch,current=()=>window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+    const clean=String(value||'').replace(/[\s-]/g,'');
+    if(!account||current()!==account||!/^[0-9a-f]{64}$/i.test(clean))throw Object.assign(Error('Recovery Key belum dapat diverifikasi.'),{code:'VAULT_RECOVERY_REJECTED'});
+    let raw,dek;
+    try{
+      const result=await client.rawRestRequest('acms_privacy_vaults',{query:{select:'user_id,recovery_wrap_iv,wrapped_dek_recovery,verification_iv,verification_ciphertext',user_id:'eq.'+account,limit:'1'}});
+      const record=result.data?.[0];
+      if(!record||record.user_id!==account)throw Error('VAULT_RECORD_UNAVAILABLE');
+      raw=Uint8Array.from(clean.match(/../g),part=>parseInt(part,16));
+      const wrapping=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      dek=new Uint8Array(await decrypt(wrapping,record.recovery_wrap_iv,record.wrapped_dek_recovery,`ACMS|WRAP-RECOVERY|v1|${account}`));
+      const candidate=await crypto.subtle.importKey('raw',dek,'AES-GCM',false,['encrypt','decrypt']);
+      const proof=decoder.decode(await decrypt(candidate,record.verification_iv,record.verification_ciphertext,`ACMS|VAULT-VERIFY|v1|${account}`));
+      if(proof!=='ACMS-VAULT-OK:'+account||current()!==account||serial!==epoch)throw Error('VAULT_PROOF_REJECTED');
+      epoch++;owner=account;key=candidate;
+      return true;
+    }catch{throw Object.assign(Error('Recovery Key lama belum dapat membuka catatan akun ini. Periksa kunci dan koneksi Anda.'),{code:'VAULT_RECOVERY_REJECTED'});}
+    finally{raw?.fill(0);dek?.fill(0);}
   }
   async function field(table, name, packed) {
     if(window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id&&window.ACMS_APP_BRIDGE.getCurrentUser().id!==owner)throw Object.assign(Error('Identitas kunci catatan berubah.'),{code:'LEGACY_KEY_UNAVAILABLE'});
@@ -80,7 +107,7 @@
     return row;
   }
   window.ACMS_PRIVACY = Object.freeze({
-    unlock, lock: () => { owner = null; key = null; }, isUnlocked: id => Boolean(key&&(!id||owner===id)),
+    unlock, unlockWithRecoveryKey, lock: () => { epoch++; owner = null; key = null; unlockFlight = null; }, isUnlocked: id => Boolean(key&&(!id||owner===id)),
     requiresVault: path => path==='acms_focus_notes', getTrustedDeviceMeta: meta,
     isTrustedDeviceEnabledForUser: id => Boolean(meta()?.enabled && meta()?.userId === id),
     processResponse, decodeFinanceClosure,

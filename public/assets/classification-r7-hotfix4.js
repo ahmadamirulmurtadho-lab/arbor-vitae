@@ -26,7 +26,7 @@
     if (status === 403) return "forbidden";
     if (status === 409 || /CONFLICT|DUPLICATE|UNIQUE/.test(code)) return "conflict";
     if (status === 429) return "rate_limit";
-    if (name === "AbortError" || status === 408 || status === 504) return "network";
+    if (code === 'FINANCE_READ_UNAVAILABLE' || name === "AbortError" || status === 408 || status === 504) return "network";
     const message = typeof error?.message === "string" ? error.message : "";
     const fetchNetworkFailure = name === "TypeError"
       && /(?:failed to fetch|networkerror|network request failed|load failed|fetch failed)/i.test(message);
@@ -71,6 +71,7 @@
       operation: String(operation || "general").slice(0, 64),
       category: classifyError(error, operation),
       status: errorStatus(error),
+      code: /^[A-Z0-9_]{1,64}$/.test(String(error?.code||'')) ? error.code : null,
       timestamp: new Date().toISOString()
     });
     console.error("[ACMS]", diagnostic);
@@ -112,6 +113,9 @@
     investmentBase: 0,
     orderSaving: false
   };
+  let generation = 0, periodFlight = null;
+  const financeActive = () => { const view = document.getElementById('appView'); return Boolean(view && !view.hidden && !view.classList.contains('hidden')); };
+  const activeOwner = () => financeActive() && state.userId === currentUser()?.id;
 
   const el = (id) => document.getElementById(id);
   const bridge = () => window.ACMS_APP_BRIDGE;
@@ -141,7 +145,9 @@
   async function rest(path, options = {}) {
     const api = bridge();
     if (!api?.restRequest) throw new Error("Koneksi aplikasi belum siap.");
+    const account=currentUser()?.id;
     const result = await api.restRequest(path, options);
+    if(currentUser()?.id!==account)throw Object.assign(new Error('Akun berubah saat Finance dimuat.'),{code:'ACCOUNT_CHANGED'});
     return result?.data;
   }
 
@@ -150,7 +156,7 @@
     const data = await rest(table, { query });
     return Array.isArray(data) ? data : [];
   }
-  async function selectRowsMany(queries){return bridge()?.selectAllMany?bridge().selectAllMany(queries):Promise.all(queries.map(item=>selectRows(item.table,item.query)));}
+  async function selectRowsMany(queries){const account=currentUser()?.id,result=await (bridge()?.selectAllMany?bridge().selectAllMany(queries):Promise.all(queries.map(item=>selectRows(item.table,item.query))));if(currentUser()?.id!==account)throw Object.assign(new Error('Akun berubah saat Finance dimuat.'),{code:'ACCOUNT_CHANGED'});return result;}
 
   async function insertRows(table, rows, { upsert = false, conflict = "" } = {}) {
     const query = upsert && conflict ? { on_conflict: conflict } : {};
@@ -186,6 +192,7 @@
   }
 
   function clearState() {
+    generation++; periodFlight = null;
     state.userId = null;
     state.available = null;
     state.loading = false;
@@ -295,7 +302,8 @@
   }
 
   async function loadPeriodData() {
-    if (!state.available || !state.userId) return;
+    if (!state.available || !activeOwner()) return;
+    const account = state.userId, serial = generation;
     const period = snapshot().period;
     if (!period) return;
     const ids = periodTransactions().map((tx) => tx.id).filter(Boolean);
@@ -322,6 +330,7 @@
         return { can_reopen: false, reason: formatErrorReport(report) };
       })
     ]);
+    if (serial !== generation || !activeOwner() || state.userId !== account || snapshot().period?.start !== period.start || snapshot().period?.end !== period.end) return;
     state.transactionClassifications = classifications;
     state.debtSummary = debtRows[0] || null;
     state.reopenCheck = reopenResult && typeof reopenResult === "object" ? reopenResult : null;
@@ -333,26 +342,35 @@
       clearState();
       return;
     }
-    if (state.loading) { await state.loading; return initialize({force}); }
+    if (!financeActive()) return;
+    if(state.userId&&state.userId!==user.id)clearState();
+    if (state.loading) return state.loading;
     if (!force && state.userId === user.id && state.available === true) {
       await refreshForCurrentPeriod();
       return;
     }
 
     let finishLoading;
+    const serial = generation;
+    const valid = () => serial === generation && financeActive() && currentUser()?.id === user.id;
     state.loading = new Promise(resolve=>{finishLoading=resolve;});
     state.userId = user.id;
     try {
       await ensureTaxonomyDefaults(user.id);
+      if (!valid()) return;
       await loadTaxonomies();
+      if (!valid()) return;
       await ensureStarterCategoryMappings();
+      if (!valid()) return;
       state.available = true;
       state.migrationMessage = "";
       showMigrationNotice("");
       await loadPeriodData();
+      if (!valid()) return;
       renderOwnedUi();
       bridge()?.renderCurrentTab?.();
     } catch (error) {
+      if (!valid()) return;
       const report = reportError("classification.initialize", error, "Fitur v1.3 gagal dimuat.");
       if (migrationMissing(error)) {
         state.available = false;
@@ -365,21 +383,29 @@
         showMigrationNotice(state.migrationMessage);
       }
     } finally {
-      state.loading = false;
+      if (serial === generation) state.loading = false;
       finishLoading();
     }
   }
 
   async function refreshForCurrentPeriod() {
-    if (!state.available || !currentUser()) return;
-    try {
+    if (!state.available || !activeOwner()) return;
+    const serial = generation, account = state.userId, period = snapshot().period?.start;
+    if (periodFlight?.serial === serial && periodFlight.account === account && periodFlight.period === period) return periodFlight.promise;
+    const flight = {serial, account, period};
+    const valid = () => serial === generation && activeOwner() && state.userId === account && snapshot().period?.start === period;
+    flight.promise = (async () => { try {
       await loadPeriodData();
+      if (!valid()) return;
       renderOwnedUi();
       bridge()?.renderCurrentTab?.();
     } catch (error) {
+      if (!valid()) return;
       const report = reportError("classification.period.load", error, "Data tambahan v1.3 gagal dimuat.");
       notify(formatErrorReport(report), "error", 7000);
-    }
+    } finally { if (periodFlight === flight) periodFlight = null; } })();
+    periodFlight = flight;
+    return flight.promise;
   }
 
   const characterById = (id) => state.characters.find((item) => item.id === id) || null;
@@ -1161,7 +1187,10 @@
 
     window.addEventListener("acms:session-change", (event) => {
       if (!event.detail?.authenticated) clearState();
-      else initialize({ force: state.userId !== event.detail.userId });
+      else if (financeActive()) initialize({ force: state.userId !== event.detail.userId });
+    });
+    window.addEventListener('arbor:surface-change', () => {
+      if (!financeActive()) { generation++; periodFlight = null; state.loading = false; }
     });
     window.addEventListener("acms:period-change", refreshForCurrentPeriod);
     window.addEventListener("acms:app-render", (event) => renderOwnedUi(event.detail?.tab));

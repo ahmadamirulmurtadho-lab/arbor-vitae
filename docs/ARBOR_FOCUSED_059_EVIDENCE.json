@@ -1,0 +1,166 @@
+{
+  "build": "ARBOR-MARATHON-059-RC1",
+  "date_wib": "2026-10-21",
+  "baseline_commit": "07bded0c21528dc4aa1403e1935606381482e2b9",
+  "deployment": {
+    "status": "not_deployed",
+    "executor": "Founder Windows PowerShell 7 + Wrangler",
+    "expected_version": "6b2d1731-8883-4176-9eff-6014c55ef251",
+    "expected_deployment": "f9415c88-1fa4-4b71-b1ba-cd617686dc06",
+    "expected_source": "4ee6120cce36cab9dcc0faf7410f79ba22487fdf",
+    "public_build_observed": "ARBOR-MARATHON-058-RC1",
+    "independent_cloudflare_api": "rejected: 10000 Authentication error; Windows preflight required",
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "assets_to_verify": 67
+  },
+  "tests": {
+    "canonical_passed": 125,
+    "canonical_failed": 0,
+    "focused_browser_cases": 6,
+    "release_browser_passed": 10,
+    "additional_browser_regression": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 1,
+      "skipped_original_pdf_separately_passed": true
+    },
+    "native_login_parent_and_subtest": 2,
+    "deployment_fixtures": 60,
+    "additional_finance_legacy_test": {
+      "passed": 0,
+      "failed": 1,
+      "same_failure_on_clean_baseline": true,
+      "failure": "needs_account != complete at AI_CONNECTOR_009_finance.mjs:38"
+    },
+    "physical_android_ios_instagram": false,
+    "authenticated_production_finance_or_original_key": false
+  },
+  "data_safety": {
+    "migrations": 0,
+    "dependency_changes": 0,
+    "production_data_writes": false,
+    "new_keys_created": false,
+    "ciphertext_rewritten": false,
+    "recovery_key_sent_to_server": false,
+    "recovery_key_persisted": false,
+    "offline_data_deleted": false
+  },
+  "logs": [
+    {
+      "file": "focused059-canonical-gates.log",
+      "sha256": "985822ff3a1c24d68589e94bc4ec402ca1a916bd97b941de54834e8f88c0e6d5",
+      "bytes": 15481,
+      "summary": [
+        "ℹ tests 40",
+        "ℹ pass 40",
+        "ℹ fail 0",
+        "ℹ skipped 0",
+        "ℹ tests 85",
+        "ℹ pass 85",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-browser-final.log",
+      "sha256": "ae8485f41e5e744d15aed1d27ef338ddb5d7052c35ae703b14786ac51bf9bcfb",
+      "bytes": 1612,
+      "summary": [
+        "ℹ tests 10",
+        "ℹ pass 10",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-browser-regression.log",
+      "sha256": "9ba53881ef5ee74819b6d9118e4ce91e2a9f65d878ae4ffea8efb305c4bfadb1",
+      "bytes": 2188,
+      "summary": [
+        "ℹ tests 16",
+        "ℹ pass 15",
+        "ℹ fail 0",
+        "ℹ skipped 1"
+      ]
+    },
+    {
+      "file": "focused059-real-pdf.log",
+      "sha256": "eb2ce97afabad20e5272472976ae0fcd72384ee074d8606300a2dbcae850bba8",
+      "bytes": 255,
+      "summary": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-native-login.log",
+      "sha256": "7e21d13b7910b7b2509e1f49689bbebfc19c7c187cc60284ea7ba4602024b801",
+      "bytes": 517,
+      "summary": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-deployment-fixtures.log",
+      "sha256": "01a963eaa7735ef9d6f907811a2944b39ad29dbda3d0f64f89b45ebd43ae96ea",
+      "bytes": 1212,
+      "summary": [
+        "60 deployment fixture cases passed. No real provider, Cloudflare or Wrangler deployment was used."
+      ]
+    },
+    {
+      "file": "focused059-dryrun-final.log",
+      "sha256": "982d184493373ffdbc81499df684796f932355d91009712db15cda021e3dfe55",
+      "bytes": 2289,
+      "summary": [
+        "Total Upload: 11414.69 KiB / gzip: 3684.48 KiB"
+      ]
+    },
+    {
+      "file": "focused059-baseline-finance.log",
+      "sha256": "82e16c72560f1d053a850c23ae98f89fb2bf843fb1d04f5571529132cdbe9f65",
+      "bytes": 1135,
+      "summary": [
+        "ℹ tests 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-production-preflight.log",
+      "sha256": "c5f763c9dbab138e731e942fb43b1d6496d301e255a7d6cc025bd3e8be5743f4",
+      "bytes": 478,
+      "summary": [
+        "     | \"message\": \"Authentication error\"     }   ],   \"messages\": [],  "
+      ]
+    },
+    {
+      "file": "focused059-unit-final.log",
+      "sha256": "8ca092bb98ccdc7f0d11a84d29469a60fc4cb3e9b9d2288e7f7fd4618f1f56e1",
+      "bytes": 538,
+      "summary": [
+        "ℹ tests 3",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "focused059-browser-commit.log",
+      "sha256": "ebc972738da21ac4444f418133f5f639ccd0e9af8cad03f6125e3c0f1e99edf0",
+      "bytes": 1612,
+      "summary": [
+        "ℹ tests 10",
+        "ℹ pass 10",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    }
+  ]
+}

@@ -98,6 +98,22 @@
     userId: null
   };
   let noteDraft=null;
+  let recoveryDialog=null;
+  const financeVisible=()=>{const view=document.getElementById('appView');return Boolean(view&&!view.hidden&&!view.classList.contains('hidden'));};
+  function openKeyRecovery(){
+    if(recoveryDialog||!currentUser()||!financeVisible())return;
+    const account=currentUser().id,dialog=document.createElement('dialog');recoveryDialog=dialog;
+    dialog.className='privacy-vault-card';dialog.style.width='min(460px, calc(100% - 32px))';dialog.style.boxSizing='border-box';
+    const title=document.createElement('h2');title.id='notesRecoveryTitle';title.textContent='Buka catatan terenkripsi';dialog.setAttribute('aria-labelledby',title.id);
+    const description=document.createElement('p');description.textContent='Gunakan Recovery Key Privacy Vault lama milik akun ini. Kunci hanya diproses pada browser dan tidak dikirim ke server. Recovery Key pendaftaran baru tidak menggantikan kunci catatan lama.';
+    const form=document.createElement('form'),label=document.createElement('label'),input=document.createElement('input'),message=document.createElement('p'),submit=document.createElement('button'),close=document.createElement('button');
+    label.textContent='Recovery Key Privacy Vault';input.id='notesRecoveryKey';label.htmlFor=input.id;input.type='password';input.autocomplete='off';input.spellcheck=false;input.required=true;input.style.width='100%';input.style.boxSizing='border-box';
+    message.setAttribute('role','status');submit.type='submit';submit.className='button';submit.textContent='Buka catatan';close.type='button';close.className='button';close.textContent='Batal';close.onclick=()=>dialog.close();
+    form.append(label,input,message,submit,close);dialog.append(title,description,form);document.body.append(dialog);
+    dialog.addEventListener('close',()=>{input.value='';dialog.remove();if(recoveryDialog===dialog)recoveryDialog=null;el('reloadFocusNotesButton')?.focus();},{once:true});
+    form.onsubmit=async event=>{event.preventDefault();if(submit.disabled)return;submit.disabled=true;message.textContent='Memverifikasi kunci pada perangkat ini…';const value=input.value;input.value='';try{if(currentUser()?.id!==account)throw Error();await bridge().unlockLegacyNotes(value);if(currentUser()?.id!==account||!dialog.isConnected)return;dialog.close();await loadNotes();}catch{if(dialog.isConnected)message.textContent='Kunci belum dapat membuka catatan. Periksa Recovery Key Privacy Vault lama dan koneksi Anda.';}finally{submit.disabled=false;}};
+    dialog.showModal();input.focus();
+  }
 
   const el = (id) => document.getElementById(id);
   const bridge = () => window.ACMS_APP_BRIDGE;
@@ -228,6 +244,7 @@
     el("reloadFocusNotesButton")?.classList.add("hidden");
     setLoadState("");
     closeNoteModal();
+    recoveryDialog?.close();
     exitBackgroundMode();
   }
 
@@ -244,6 +261,7 @@
       clearNotesFromView();
       return;
     }
+    if(!financeVisible())return;
     if (state.userId !== user.id) {
       state.notes = [];
       state.loading = false;
@@ -280,6 +298,9 @@
         ? `Tabel Focus First belum tersedia. Jalankan upgrade_v1.1_to_v1.2.sql pada Supabase, lalu muat ulang. Referensi: ${report.referenceId}`
         : formatErrorReport(report);
       setLoadState(message, "error");
+      if(error?.code==='LEGACY_KEY_UNAVAILABLE'){
+        const button=document.createElement('button');button.type='button';button.className='button';button.textContent='Buka dengan Recovery Key lama';button.onclick=openKeyRecovery;el('focusLoadState')?.append(document.createElement('br'),button);
+      }
       el("reloadFocusNotesButton")?.classList.remove("hidden");
     } finally {
       if (serial === state.requestSerial) {
@@ -639,7 +660,7 @@
         clearNotesFromView();
         state.userId = event.detail.userId || null;
       }
-      if (el("tab-focus")?.classList.contains("active")) loadNotes();
+      if (financeVisible()&&el("tab-focus")?.classList.contains("active")) loadNotes();
     });
     window.addEventListener("acms:tab-change", (event) => {
       if (event.detail?.tab === "focus") loadNotes();
@@ -651,8 +672,9 @@
       else if (document.body.classList.contains("focus-background-mode")) exitBackgroundMode();
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && el("tab-focus")?.classList.contains("active")) loadNotes();
+      if (!document.hidden && financeVisible()&&el("tab-focus")?.classList.contains("active")) loadNotes();
     });
+    window.addEventListener('arbor:surface-change',()=>{if(!financeVisible()){state.requestSerial++;state.loading=false;recoveryDialog?.close();}});
   }
 
   function init() {

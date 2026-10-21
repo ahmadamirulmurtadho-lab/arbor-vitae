@@ -2,8 +2,8 @@
 param(
     [switch]$VerifyOnly,
     [switch]$VerifyAssets,
-    [string]$ExpectedProductionVersion = '11fd4b3c-fe05-4698-8054-094862bfa740',
-    [string]$ExpectedProductionSourceCommit = '6e192ec3dec76a7613ff3744620e300c7a0b6d27'
+    [string]$ExpectedProductionVersion = '6b2d1731-8883-4176-9eff-6014c55ef251',
+    [string]$ExpectedProductionSourceCommit = '4ee6120cce36cab9dcc0faf7410f79ba22487fdf'
 )
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Use D:\Programs\PowerShell\7\pwsh.exe (PowerShell 7).' }
@@ -107,7 +107,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
     $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
-    if ($runtime.build_id -cne 'ARBOR-MARATHON-058-RC1') { throw 'Production build differs from the tested release.' }
+    if ($runtime.build_id -cne 'ARBOR-MARATHON-059-RC1') { throw 'Production build differs from the tested release.' }
     Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
@@ -170,7 +170,7 @@ try {
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')
+    Run-Native 'node' @('--test','tests/FOCUSED_059.mjs','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')
     Run-Native 'node' @('--test','--test-concurrency=1','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment

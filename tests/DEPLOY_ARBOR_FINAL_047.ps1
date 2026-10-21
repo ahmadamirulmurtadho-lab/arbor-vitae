@@ -5,9 +5,9 @@ $priorEnvironment = @{}
 foreach ($name in @('CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
     $priorEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
-$oldVersion = '11fd4b3c-fe05-4698-8054-094862bfa740'
+$oldVersion = '6b2d1731-8883-4176-9eff-6014c55ef251'
 $newVersion = '20000000-0000-4000-8000-000000000002'
-$sourceCommit = '6e192ec3dec76a7613ff3744620e300c7a0b6d27'
+$sourceCommit = '4ee6120cce36cab9dcc0faf7410f79ba22487fdf'
 $newCommit = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 $previousFixtureState = Get-Variable ArborDeployFixtureState -Scope Global -ErrorAction SilentlyContinue
 $previousFixtureValue = if ($previousFixtureState) { $previousFixtureState.Value } else { $null }
@@ -39,7 +39,7 @@ function node {
     }
     if ($args[0] -eq '--test') {
         if ('tests/MARATHON_057.mjs' -in $args) {
-            foreach ($required in @('tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
+            foreach ($required in @('tests/FOCUSED_059.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
             $global:ArborDeployFixtureState.ranMarathonGate = $true
             if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
             return
@@ -59,7 +59,7 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-MARATHON-058-RC1'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-MARATHON-059-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++
@@ -111,6 +111,7 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -eq 'description-css-stale' -and $asset -eq 'assets/arbor-library-catalog.css') { Set-Content -LiteralPath $OutFile -Value 'stale description clamp' }
         if ($global:ArborDeployFixtureState.scenario -eq 'mobile-drag-stale' -and $asset -eq 'assets/login-mobile-anchor.css') { Set-Content -LiteralPath $OutFile -Value 'stale mobile pointer events' }
         if ($global:ArborDeployFixtureState.scenario -eq 'anime-loader-stale' -and $asset -eq 'assets/anime-runtime-loader-hotfix7b.js') { Set-Content -LiteralPath $OutFile -Value 'stale mobile CSS cache key' }
+        if ($global:ArborDeployFixtureState.scenario -eq 'classification-stale' -and $asset -eq 'assets/classification-r7-hotfix4.js') { Set-Content -LiteralPath $OutFile -Value 'stale finance lifecycle' }
         if ($global:ArborDeployFixtureState.scenario -eq 'reader-stale' -and $asset -eq 'assets/arbor-document-reader.js') { Set-Content -LiteralPath $OutFile -Value 'stale reader cache recovery' }
         if ($global:ArborDeployFixtureState.scenario -eq 'reader-catalog-stale' -and $asset -eq 'assets/arbor-library-catalog.js') { Set-Content -LiteralPath $OutFile -Value 'stale catalog runtime warmup' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-stale' -and $asset -eq 'assets/library-cover-butterfly-053.png') { Set-Content -LiteralPath $OutFile -Value 'stale icon' }
@@ -195,6 +196,7 @@ try {
         @{name='description-css-stale';error='Production asset content differs: arbor-library-catalog.css';deployed=$true}
         @{name='mobile-drag-stale';error='Production asset content differs: login-mobile-anchor.css';deployed=$true}
         @{name='anime-loader-stale';error='Production asset content differs: anime-runtime-loader-hotfix7b.js';deployed=$true}
+        @{name='classification-stale';error='Production asset content differs: classification-r7-hotfix4.js';deployed=$true}
         @{name='reader-stale';error='Production asset content differs: arbor-document-reader.js';deployed=$true}
         @{name='reader-catalog-stale';error='Production asset content differs: arbor-library-catalog.js';deployed=$true}
         @{name='version';error='Production changed';deployed=$false}

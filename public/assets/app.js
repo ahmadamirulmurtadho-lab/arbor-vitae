@@ -1713,7 +1713,7 @@
     }finally{setButtonBusy(button,false);}
   }
 
-  let financeDataOwner="";
+  let financeDataOwner="",financeLoadSerial=0;
   function isFinanceDataReady(){
     if(!state.user?.id||financeDataOwner!==state.user.id)return false;
     const period=selectedPeriod(),range=transactionRangeForPeriod(period);
@@ -1722,9 +1722,16 @@
   async function loadAllData({keepPeriod=true}={}){
     financeDataOwner="";
     const loadingUserId=state.user?.id||"";
+    const serial=++financeLoadSerial;
+    const current=()=>serial===financeLoadSerial&&state.user?.id===loadingUserId&&!el('appView')?.classList.contains('hidden');
+    let ownsLoading=true;
+    const releaseLoading=()=>{if(ownsLoading){ownsLoading=false;hideLoading();}};
+    const surfaceChanged=()=>{if(!current())releaseLoading();};
     showLoading("Mengambil data ACMS…");
+    window.addEventListener('arbor:surface-change',surfaceChanged);
     try{
       await refreshNetworkTodayISO();
+      if(!current())return;
       if(state.demoMode)ensureDemoApi();
       const queries=[
         {table:"acms_settings",query:{select:"*"}},{table:"acms_accounts",query:{select:"*",order:"sort_order.asc,created_at.asc"}},
@@ -1732,13 +1739,16 @@
         {table:"acms_period_balances",query:{select:"*",order:"period_start.asc,created_at.asc"}},{table:"acms_periods",query:{select:"*",order:"period_start.asc"}}
       ];
       let [settings,accounts,categories,recurring,periodBalances,periods]=await (state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query))));
+      if(!current())return;
       if(!state.demoMode&&!settings.length){await ensureDefaults();settings=await state.api.selectAll("acms_settings",{select:"*"});}
+      if(!current())return;
       const networkDate=currentNetworkDateISO();
       const containsNetworkDate=(row)=>{const start=row?.period_start||row?.start||"",end=row?.period_end||row?.end||"";return start&&end&&compareISO(networkDate,start)>=0&&compareISO(networkDate,end)<=0;};
       if(!periods.length||!periods.some(containsNetworkDate)){
         await state.api.rpc("acms_ensure_period_for_date_v1_4",{p_date:networkDate});
         periods=await state.api.selectAll("acms_periods",{select:"*",order:"period_start.asc"});
       }
+      if(!current())return;
       state.settings={period_start_day:1,base_date:networkDate,report_note:"",...(settings[0]||{})};
       state.accounts=accounts.map(a=>({...a,icon_key:a.icon_key||"acms"}));state.categories=categories;state.recurring=recurring;
       state.periodBalances=periodBalances;state.periods=periods;state.reportDeleteStatus.clear();state.reportDeleteLoading.clear();
@@ -1766,16 +1776,18 @@
       if(!keepPeriod||!periodByStart(state.currentPeriodStart)) state.currentPeriodStart=active?.start||calendarPeriodForDate(networkDateForPeriod).start;
       applySidebarState(loadSidebarCollapsed());
       await loadTransactionsForCurrentPeriod({force:true});
+      if(!current())return;
       renderAll();
       await window.ACMS_V13?.initialize?.();
+      if(!current())return;
       financeDataOwner=state.user?.id===loadingUserId?loadingUserId:"";
       if(state.demoMode){
         window.dispatchEvent(new CustomEvent("acms:session-change",{detail:{authenticated:true,userId:demoBridgeUser()?.id||null}}));
         window.dispatchEvent(new CustomEvent("acms:demo-mode-change",{detail:{active:true}}));
         setTimeout(applyDemoReadOnlyUi,0);
       }
-    }catch(error){toast(safeErrorText("data.load",error,"Gagal memuat data."),"error",8000);if(isExplicitSessionRejection(error)){clearSession();showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login tidak lagi berlaku. Silakan masuk kembali; akun dan data Anda tidak dihapus.";notice.classList.remove("hidden");}}}
-    finally{hideLoading();}
+    }catch(error){if(!current())return;toast(safeErrorText("data.load",error,"Gagal memuat data."),"error",8000);if(isExplicitSessionRejection(error)){clearSession();showLogin();const notice=el("loginNotice");if(notice){notice.textContent="Sesi login tidak lagi berlaku. Silakan masuk kembali; akun dan data Anda tidak dihapus.";notice.classList.remove("hidden");}}}
+    finally{window.removeEventListener('arbor:surface-change',surfaceChanged);releaseLoading();}
   }
 
   const accountById=(id)=>state.accounts.find(x=>x.id===id); const categoryById=(id)=>state.categories.find(x=>x.id===id);
@@ -3282,7 +3294,10 @@
 
   async function requestAIMaintainer(path,{method="GET",body=null,signal,unlockToken=maintainerUnlockToken}={}){
     if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const account=state.user.id;
     const session=await state.api.ensureFreshSession();
+    if(signal?.aborted)throw new DOMException('Permintaan dibatalkan','AbortError');
+    if(state.user?.id!==account||session?.user?.id&&session.user.id!==account)throw Object.assign(new Error('Akun berubah saat permintaan disiapkan.'),{status:401});
     const token=session?.access_token||"";
     if(!token)throw new Error("Token sesi System Maintainer tidak tersedia.");
     const headers={"Authorization":`Bearer ${token}`,"Accept":"application/json"};
@@ -3693,6 +3708,7 @@
 
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
+    unlockLegacyNotes:async recoveryKey=>{const user=state.user;if(!user?.id||!state.api)throw new Error('Login diperlukan.');return window.ACMS_PRIVACY.unlockWithRecoveryKey(state.api,user,recoveryKey);},
     isDemoMode:()=>state.demoMode,
     getDemoSandboxStats:()=>state.api?.__sandboxStats?{...state.api.__sandboxStats}:null,
     restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},

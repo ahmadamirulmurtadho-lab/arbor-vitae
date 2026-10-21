@@ -4,11 +4,22 @@
   const domain = import('./finance-server-domain.js');
   async function call(action, body = {}) {
     const account = owner;
+    const readOnly = ['status', 'native/query', 'native/query-batch'].includes(action);
     return api.withSessionRetry(async session => {
       if (account !== owner || session.user?.id !== account) throw Object.assign(Error('Identitas sesi Finance berubah.'), { status: 401 });
       let response;
-      try { response = await fetch('/api/finance/' + action, { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) }); }
-      catch { throw Object.assign(Error('Server belum mengonfirmasi penyimpanan. Periksa data saat koneksi pulih sebelum mencatat ulang.'), { uncertain: true }); }
+      for (let attempt = 0; attempt < (readOnly ? 2 : 1); attempt++) {
+        if (account !== owner || window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id !== account) throw Object.assign(Error('Akun berubah saat Finance dimuat.'), {status:401});
+        try {
+          response = await fetch('/api/finance/' + action, { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(readOnly ? 15000 : 60000) });
+          if (!readOnly || attempt || ![408,500,502,503,504].includes(response.status)) break;
+          await response.body?.cancel();
+        } catch (error) {
+          if (!readOnly) throw Object.assign(Error('Server belum mengonfirmasi penyimpanan. Periksa data saat koneksi pulih sebelum mencatat ulang.'), { uncertain: true });
+          if (attempt) throw Object.assign(Error('Pembacaan Finance belum tersedia. Coba muat ulang saat koneksi pulih.'), {code:'FINANCE_READ_UNAVAILABLE',name:error.name});
+        }
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
       const data = await response.json().catch(() => null);
       if (account !== owner) throw Object.assign(Error('Akun berubah saat Finance dimuat.'), { status: 401 });
       if (!data) throw Object.assign(Error('Respons server belum dapat dibaca. Periksa data sebelum mencatat ulang.'), { uncertain: true });

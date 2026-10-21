@@ -5,7 +5,7 @@
   const VERSION = '1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background';
   const RUNTIME_CSS = [
     './assets/anime.css?v=1.6.0-alpha5-r7-fix9-rc25-focus-parity',
-    './assets/anime-experience-login.css?v=1.6.0-alpha5-r7-fix9-rc2',
+    './assets/anime-experience-login.css?v=059',
     './assets/anime-package-hotfix7b.css?v=1.6.0-alpha5-r7-fix9-rc34-r1-feminina-background',
     './assets/login-character-interaction-hotfix7d.css?v=1.6.0-alpha5-r7-fix9-rc7-login-lock',
     './assets/anime-foreground-hotfix7f.css?v=1.6.0-alpha5-r7-fix9-rc31r1-desktop-feminina',
@@ -69,6 +69,7 @@
     if (state.loading) return state.loading;
     state.loading = (async () => {
       document.documentElement.dataset.animeRuntimeLoading = activeAnime();
+      for(const src of RUNTIME_JS){const href=new URL(src,document.baseURI).href;if(!document.querySelector('link[rel="preload"][href="'+href+'"]')){const link=document.createElement('link');link.rel='preload';link.as='script';link.href=href;document.head.append(link);}}
       await Promise.all(RUNTIME_CSS.map(loadCss));
       for (const src of RUNTIME_JS) await loadScript(src);
       state.loaded = true;
@@ -198,6 +199,5 @@
     getState: () => ({ loaded: state.loaded, loading: Boolean(state.loading), anime: activeAnime(), pendingHardUnload: state.pendingHardUnload, reloadScheduled: state.reloadScheduled })
   });
 
-  // Initial unresolved login is deliberately OFF. No Anime CSS/JS/image is fetched until a resolved/manual Anime choice is active.
   sync('initial');
 })();

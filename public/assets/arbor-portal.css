@@ -44,11 +44,23 @@
 .portal-055 .portal-music-options{padding:12px 0;border-bottom:1px solid #8c978d}
 .portal-music-options label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;color:#182f26}
 .portal-music-options input{width:22px;height:22px;margin:0;accent-color:#28513c}
-.portal-055 .portal-music-choices{max-height:36dvh;overflow:auto;padding:8px 0;border-bottom:1px solid #8c978d}
+.portal-055 .portal-music-choices{max-height:min(176px,24dvh);overflow:auto;padding:6px 0;border-bottom:1px solid #8c978d}
 .portal-055 .portal-music-choices button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
 .portal-055 .portal-music-choices button[aria-pressed=true]{background:#e0ebdf;font-weight:700;box-shadow:inset 3px 0 #28513c}
 .portal-music-message{margin:12px 0 0;font-size:.875rem;line-height:1.5;color:#40554a}
 .portal-055 .portal-music-panel button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:767px){
+ .portal-055 .portal-music-panel{width:min(330px,calc(100% - 32px));padding:12px;border-radius:20px}
+ .portal-055 .portal-music-header{margin-bottom:8px}
+ .portal-055 .portal-music-header h2{font-size:1.125rem}
+ .portal-055 .portal-music-track{padding:8px;gap:10px}
+ .portal-music-track img{width:44px;height:44px}
+ .portal-music-track span{font-size:1rem}
+ .portal-055 .portal-music-transport{margin:10px 0;gap:8px}
+ .portal-055 .portal-music-transport button{width:44px;height:44px}
+ .portal-055 .portal-music-transport .portal-music-play{width:56px;height:56px}
+ .portal-055 .portal-music-choices button{font-size:.9375rem}
+}
 .portal-tools-fallback,.portal-brand-fallback{padding:6px;background:#fffdf8;color:#182f26;border-radius:6px}
 .portal-055 .portal-tools-view{position:absolute;inset:0;z-index:10;background:#f5f4ec;color:#234b3b;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}.portal-tools-view button{min-height:44px;padding:10px 20px;font:inherit}
 .portal-055 [hidden]{display:none!important}.portal-055 :focus-visible{outline:3px solid #174d81!important;outline-offset:4px}.portal-hitbox:focus-visible{background:#ffffff30!important}

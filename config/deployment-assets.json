@@ -49,6 +49,7 @@
   "ai-connector.js",
   "ai-connector-login.js",
   "finance-sync.js",
+  "classification-r7-hotfix4.js",
   "focus-board.js",
   "focus-calendar.js",
   "focus-pomodoro.js",
