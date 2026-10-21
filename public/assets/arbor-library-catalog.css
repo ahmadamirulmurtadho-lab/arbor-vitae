@@ -30,7 +30,6 @@ body #learningWorkspaceView #learningEncephalonPanel[data-library-scope=global] 
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-search svg{stroke:#52646c}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-search input{min-height:44px;padding:6px 0}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-search input::placeholder{color:#52646c}
-#learningWorkspaceView #learningEncephalonPanel .encephalon-library-search:focus-within{outline:2px solid #087965;outline-offset:2px}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-labels{justify-content:flex-start;max-width:100%;gap:8px;margin:8px 0 12px;padding:3px 2px 7px}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-label{min-height:44px;border:0;background:#e8eeeb;color:#34473e;font-size:.82rem;padding:8px 14px;cursor:pointer}
 #learningWorkspaceView #learningEncephalonPanel .encephalon-library-label.is-active{background:#087965!important;color:#fff!important}

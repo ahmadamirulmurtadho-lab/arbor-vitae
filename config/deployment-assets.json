@@ -15,6 +15,7 @@
   "library-cover-butterfly-053.png",
   "app.js",
   "arbor-document-reader.js",
+  "arbor-document-reader.css",
   "vendor/pdfjs/pdf.min.mjs",
   "vendor/pdfjs/pdf.worker.min.mjs",
   "vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",

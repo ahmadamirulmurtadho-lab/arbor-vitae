@@ -109,7 +109,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
     $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
-    if ($runtime.build_id -cne 'ARBOR-STABILIZATION-060-RC2') { throw 'Production build differs from the tested release.' }
+    if ($runtime.build_id -cne 'ARBOR-STABILIZATION-060-RC3') { throw 'Production build differs from the tested release.' }
     Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }

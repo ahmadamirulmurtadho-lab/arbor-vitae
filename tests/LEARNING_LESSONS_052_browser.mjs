@@ -11,6 +11,7 @@ import {encode} from 'fast-png';
 import {createHash} from 'node:crypto';
 import decode,{init} from '@jsquash/webp/decode.js';
 import {lessonFixture,lessonBase} from './helpers/lesson-fixture.mjs';
+import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
 
 const publicRoot=fileURLToPath(new URL('../public/',import.meta.url));
 const index=await readFile(path.join(publicRoot,'index.html'),'utf8');
@@ -48,7 +49,8 @@ async function runFixture(run){
    if(url.pathname==='/setup.js'){res.setHeader('Content-Type','text/javascript');return res.end(setup);}
    const file=path.resolve(publicRoot,'.'+url.pathname);
    if(!file.startsWith(publicRoot)||!url.pathname.startsWith('/assets/')){res.writeHead(404);return res.end();}
-   res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.mjs')||file.endsWith('.js')?'text/javascript':'application/octet-stream');res.end(await readFile(file));
+   if(url.pathname.endsWith('/pdf.worker.min.mjs'))res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
+   res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.wasm')?'application/wasm':file.endsWith('.mjs')||file.endsWith('.js')?'text/javascript':'application/octet-stream');res.end(await readFile(file));
   }catch(error){res.writeHead(500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:error.message}));}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
@@ -152,7 +154,7 @@ test('054 PDF downloads before opening, shares canonical offline highlights, ret
  await open(tab,base);const card=tab.locator('.lesson-material-card');
  await card.locator('.lesson-card-menu summary').click();await card.getByRole('button',{name:'Simpan offline',exact:true}).click();await card.getByRole('status').filter({hasText:'Tersimpan offline.'}).waitFor({timeout:30000});
  assert.equal(await tab.locator('#learningDocumentReader').getAttribute('aria-hidden'),'true','Download completes without opening the reader');
- const cachedPaths=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-056');return (await cache.keys()).map(request=>new URL(request.url).pathname);});assert.deepEqual(cachedPaths.sort(),['/assets/vendor/pdfjs/pdf.min.mjs','/assets/vendor/pdfjs/pdf.worker.min.mjs','/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js'].sort());
+ const cached=await tab.evaluate(async()=>{const cache=await caches.open('arbor-pdf-runtime-5.6.205-060'),entries={};for(const request of await cache.keys()){const bytes=await (await cache.match(request)).arrayBuffer(),digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));entries[new URL(request.url).pathname]=btoa(String.fromCharCode(...digest));}return entries;});assert.deepEqual(cached,Object.fromEntries(Object.entries(PDFJS_RUNTIME_HASHES).map(([file,hash])=>['/assets/vendor/pdfjs/'+file,hash])));
  await tab.context().setOffline(true);
  await tab.getByRole('button',{name:/PDF Offline lesson 054/}).click();await tab.waitForFunction(()=>ArborDocumentReader.getState().sourceMode==='lesson-offline'&&ArborDocumentReader.getState().pdfLoaded);
  await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();assert.ok(await tab.locator('#learningDocumentReader [data-lesson-file-menu]').getByRole('button',{name:'Simpan offline',exact:true}).isVisible());await tab.locator('#learningDocumentReader [data-lesson-file-menu] summary').click();

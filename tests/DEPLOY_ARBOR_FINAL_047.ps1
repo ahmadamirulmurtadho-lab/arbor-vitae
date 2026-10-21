@@ -65,7 +65,7 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-STABILIZATION-060-RC2'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-STABILIZATION-060-RC3'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++

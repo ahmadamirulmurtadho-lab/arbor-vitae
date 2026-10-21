@@ -123,7 +123,7 @@
 #learningDocumentReader.library-reading-view .library-reader-search input{width:min(230px,50vw);min-height:44px;border:1px solid #7c8d94!important;border-radius:7px;color:#24343c!important;background:#fff!important;padding:8px;font:inherit;box-shadow:none!important}
 #learningDocumentReader.library-reading-view .library-reader-search button{min-height:44px;background:#fff!important;color:#34473e!important;border:1px solid #7c8d94!important;border-radius:7px;box-shadow:none!important}
 #learningDocumentReader.library-reading-view :is(button,input){font-family:inherit!important}
-#learningDocumentReader.library-reading-view :is(button,input):focus-visible{outline:2px solid #087965!important;outline-offset:2px}
+#learningDocumentReader.library-reading-view :is(button,input:not([type="search"])):focus-visible{outline:2px solid #087965!important;outline-offset:2px}
 #learningDocumentReader.library-reading-view .hidden{display:none!important}
 #learningDocumentReader.library-reading-view.is-fullscreen .learning-document-workspace{height:100dvh}
 #learningDocumentReader.library-reading-view.is-fullscreen .learning-document-reader-header{display:block!important;position:absolute;z-index:6;top:0;right:0;padding:0}

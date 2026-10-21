@@ -95,3 +95,55 @@ test('058 consent starts collapsed, opens only on request, and payment receipt d
  const box=tab.locator('#paymentSubmissionStatus');assert.equal(await box.locator('strong').textContent(),'Bukti Pembayaran Berhasil Dikirim');assert.ok((await box.textContent()).includes('Instagram: @ahmadamirulmurtadho'));assert.ok((await box.textContent()).includes('LINE: 170845dr'));assert.ok(!(await box.textContent()).includes('diperiksa secara otomatis oleh sistem AI'));
  await tab.evaluate(()=>renderPaymentFixture({status:'ON_HOLD'}));assert.ok((await box.textContent()).includes('auto-aktivasi dihentikan'));await tab.evaluate(()=>renderPaymentFixture({status:'APPROVED'}));assert.ok((await box.textContent()).includes('disetujui Administrator'));
 }));
+
+test('060 RC3 searches keep pointer focus flat and one keyboard ring across modules, themes and dynamic dialogs',{timeout:60000},async()=>fixture(async(tab,base)=>{
+ await tab.goto(base);
+ for(const width of [390,1366]){
+  await tab.setViewportSize({width,height:900});
+  for(const item of [
+   ['home','learningSearchInput'],['encephalon','learningEncephalonSearchInput'],['thalamus','thalamusSearch'],
+   ['lesson','learningLessonSearch'],['reader','learningDocumentSearchInput'],
+   ['finance','transactionSearch','feminina'],['finance','transactionSearch','senja'],['cover','dynamicSearch'],['lesson-cover','dynamicSearch']
+  ]){
+   await tab.evaluate(([section,id,theme])=>{
+    document.querySelector('#searchFocusDialog')?.remove();
+    const reader=document.getElementById('learningDocumentReader');reader.classList.add('hidden');
+    if(section==='finance'){
+     setView('appView');for(const node of [document.documentElement,document.body])node.dataset.acmsTheme=theme;
+    }else sectionFixture(section==='reader'?'encephalon':section==='cover'||section==='lesson-cover'?'lesson':section);
+    if(section==='reader'){reader.classList.remove('hidden');reader.classList.add('library-reading-view');document.getElementById('learningDocumentSearchForm').classList.remove('hidden');}
+    if(section==='cover'||section==='lesson-cover'){
+     const dialog=document.createElement('dialog');dialog.id='searchFocusDialog';dialog.className=section==='cover'?'ai-admin-dialog library-cover-manager':'lesson-dialog';
+     dialog.innerHTML='<label>Cari judul PDF<input type="search" id="dynamicSearch"></label>';document.body.append(dialog);dialog.showModal();
+    }
+    const input=document.getElementById(id);
+    for(let ancestor=input.parentElement;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){ancestor.hidden=false;ancestor.classList.remove('hidden');if(ancestor.classList.contains('tab-panel'))ancestor.classList.add('active');}
+    const before=document.createElement('button');before.id='beforeSearchFocus';before.type='button';before.textContent='Before search';before.style.cssText='position:fixed;left:0;top:0;opacity:0;width:1px;height:1px';input.before(before);
+   },item);
+   const input=tab.locator('#'+item[1]);await input.waitFor({state:'visible'});
+   const describe=()=>input.evaluate(input=>{
+    const wrapper=input.closest('.encephalon-library-search,.learning-rg-search-wrap,.thalamus-search-label');
+    const nodes=wrapper?[input,wrapper]:[input],styles=nodes.map(node=>{const css=getComputedStyle(node);return {outline:css.outlineStyle,width:parseFloat(css.outlineWidth),color:css.outlineColor,background:css.backgroundColor,shadow:css.boxShadow};});
+    return {mode:document.documentElement.dataset.arborFocusMode,focused:document.activeElement===input,styles,bounds:input.getBoundingClientRect().toJSON(),transition:getComputedStyle(input).transitionDuration};
+   });
+   await input.click();await input.pressSequentially('uji');const pointer=await describe();
+   assert.equal(pointer.mode,'pointer');assert.equal(pointer.focused,true);assert.equal(pointer.styles.filter(css=>css.outline!=='none'&&css.width>0).length,0,item.join(':')+' pointer must not add another frame');assert.equal(pointer.styles[0].shadow,'none');assert.equal(pointer.transition,'0s');assert.ok((await input.inputValue()).endsWith('uji'));
+   await tab.locator('#beforeSearchFocus').evaluate(node=>node.focus());await tab.keyboard.press('Tab');const keyboard=await describe();
+   assert.equal(keyboard.mode,'keyboard');assert.equal(keyboard.focused,true);const rings=keyboard.styles.filter(css=>css.outline!=='none'&&css.width>0);assert.equal(rings.length,1,'keyboard must retain exactly one focus ring: '+item.join(':'));
+   const background=keyboard.styles.find(css=>css.background!=='rgba(0, 0, 0, 0)')?.background;assert.ok(contrast(rings[0].color,background)>=3,'keyboard focus contrast: '+item.join(':'));
+   assert.equal(keyboard.bounds.width,pointer.bounds.width);assert.equal(keyboard.bounds.height,pointer.bounds.height);
+   await input.click();assert.equal((await describe()).styles.filter(css=>css.outline!=='none'&&css.width>0).length,0,'clicking a keyboard-focused search removes the extra ring');
+   if(width===390){
+    await tab.locator('#beforeSearchFocus').evaluate(node=>node.focus());await tab.keyboard.press('Tab');
+    const cdp=await tab.context().newCDPSession(tab),box=await input.boundingBox();
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+    const touch=await describe();assert.equal(touch.mode,'pointer');assert.equal(touch.styles.filter(css=>css.outline!=='none'&&css.width>0).length,0,'native touch removes the extra search ring');
+   }
+   await tab.locator('#beforeSearchFocus').evaluate(node=>node.remove());
+  }
+ }
+ await tab.evaluate(()=>document.querySelector('#searchFocusDialog')?.remove());
+ await tab.evaluate(()=>sectionFixture('encephalon'));await tab.locator('#learningEncephalonFilterToggle').focus();await tab.keyboard.press('Tab');await tab.keyboard.press('Shift+Tab');
+ assert.equal(await tab.locator('#learningEncephalonFilterToggle').evaluate(node=>getComputedStyle(node).outlineStyle),'solid','non-search controls retain their keyboard focus indicator');
+}));

@@ -791,6 +791,15 @@ body.focus-background-mode .sidebar-flyout-toggle{display:none!important}
 body.modal-open{overflow:hidden}
 .modal-card:focus,.privacy-vault-card:focus{outline:3px solid rgba(126,190,255,.55);outline-offset:3px}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #8bc7ff!important;outline-offset:2px!important}
+/* Search fields share one keyboard ring; pointer clicks keep the existing border. */
+body[data-arbor-surface="learning"]{--arbor-search-focus:#006b5b}
+html body input[type="search"]:focus{outline:none!important;box-shadow:none!important}
+html body input[type="search"]{transition:none!important}
+html:not([data-arbor-focus-mode="pointer"]) body input[type="search"]:focus-visible{outline:2px solid var(--arbor-search-focus,var(--primary,#087965))!important;outline-offset:2px!important}
+@supports selector(:has(input:focus-visible)){
+  html:not([data-arbor-focus-mode="pointer"]) body :is(.encephalon-library-search,.learning-rg-search-wrap,.thalamus-search-label):has(input[type="search"]:focus-visible){outline:2px solid var(--arbor-search-focus,var(--primary,#087965))!important;outline-offset:2px!important}
+  html:not([data-arbor-focus-mode="pointer"]) body :is(.encephalon-library-search,.learning-rg-search-wrap,.thalamus-search-label) input[type="search"]:focus-visible{outline:none!important}
+}
 .table-shell[tabindex="0"]:focus-visible{box-shadow:0 0 0 3px rgba(87,166,255,.28);border-color:#72b7ff!important}
 .table-shell{overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 .tabs{scrollbar-width:thin;scroll-snap-type:x proximity}

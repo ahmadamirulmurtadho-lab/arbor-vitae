@@ -3,6 +3,12 @@
   const surfaces={learningWorkspaceView:'learning',learningActivationView:'learning',launcherView:'portal',appView:'finance',loginView:'login',registrationView:'login'};
   let current='';
   const themes=new Map();
+  const setFocusMode=mode=>{
+    if(document.documentElement.dataset.arborFocusMode!==mode)document.documentElement.dataset.arborFocusMode=mode;
+  };
+  setFocusMode('keyboard');
+  document.addEventListener('pointerdown',()=>setFocusMode('pointer'),{capture:true,passive:true});
+  document.addEventListener('keydown',event=>{if(event.key==='Tab')setFocusMode('keyboard');},{capture:true});
   const isolateTheme=()=>{
     const isolated=current==='learning'||current==='portal';
     for(const node of [document.documentElement,document.body]){

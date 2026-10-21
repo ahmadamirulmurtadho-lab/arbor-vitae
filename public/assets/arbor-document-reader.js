@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-060-r2";
-const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC2";
+const VERSION="arbor-document-reader-060-r3";
+const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC3";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-007";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
@@ -80,6 +80,7 @@ let zoomResizeGuardUntil=0;
 let fullscreenFallback=false;
 let fullscreenSnapshot=null;
 let fullscreenRestoreToken=0;
+let fullscreenRestoring=false;
 let fullscreenResizeGuardUntil=0;
 let resizeRenderTimer=0;
 let pointerGesture=null;
@@ -214,7 +215,7 @@ function requestContinuousViewport(){
   if(continuousFrame||!continuousMode())return;
   continuousFrame=requestAnimationFrame(()=>{
     continuousFrame=0;
-    if(!continuousMode()||libraryOpening)return;
+    if(!continuousMode()||libraryOpening||fullscreenRestoring)return;
     ensureContinuousPages();
     const targets=continuousWindow(),active=targets[0];if(!active)return;
     continuousWanted=new Set(targets);
@@ -1582,7 +1583,7 @@ function scheduleInitialPagePreRender(currentPage){
   clearTimeout(pagePreRenderTimer);pagePreRenderTimer=0;
   pagePreRenderTask?.cancel?.();pagePreRenderTask=null;
   const doc=pdfDoc;
-  if(!doc||libraryShell&&!libraryFirstPageVisible||offlineDownloadActive&&!continuousMode())return;
+  if(!doc||fullscreenRestoring||libraryShell&&!libraryFirstPageVisible||offlineDownloadActive&&!continuousMode())return;
   if(continuousMode()){
     const viewportTargets=continuousWindow();
     continuousWanted=new Set(viewportTargets[0]===Number(currentPage)?viewportTargets:[Number(currentPage),Number(currentPage)-1,Number(currentPage)+1].filter(n=>n>=1&&n<=doc.numPages));
@@ -2758,6 +2759,7 @@ function nativeFullscreenActive(){
 
 function captureFullscreenSnapshot(){
   if(fullscreenSnapshot)return;
+  fullscreenRestoreToken+=1;fullscreenRestoring=false;
   fullscreenSnapshot={
     pageNumber,
     zoom,
@@ -2771,7 +2773,10 @@ async function restoreFullscreenSnapshot(){
   const snapshot=fullscreenSnapshot;
   fullscreenSnapshot=null;
   if(!snapshot||!pdfDoc)return;
-  const token=++fullscreenRestoreToken;
+  const token=++fullscreenRestoreToken,doc=pdfDoc;
+  fullscreenRestoring=true;
+  cancelAnimationFrame(continuousFrame);continuousFrame=0;
+  clearPageRenderCache();
   fullscreenResizeGuardUntil=performance.now()+520;
   clearTimeout(resizeRenderTimer);
   pageNumber=snapshot.pageNumber;
@@ -2780,15 +2785,20 @@ async function restoreFullscreenSnapshot(){
   flowMode=snapshot.flowMode;
   applyPreferenceControls();
 
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  if(token!==fullscreenRestoreToken)return;
-  await render(pageNumber,{preserveScroll:false,stageAnchor:snapshot.stageAnchor});
-  if(token!==fullscreenRestoreToken)return;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(token!==fullscreenRestoreToken)return;
+  try{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(token!==fullscreenRestoreToken||doc!==pdfDoc)return;
+    await render(snapshot.pageNumber,{preserveScroll:false,stageAnchor:snapshot.stageAnchor});
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(token!==fullscreenRestoreToken||doc!==pdfDoc)return;
     restoreStageAnchor(snapshot.stageAnchor);
     fullscreenResizeGuardUntil=performance.now()+180;
-  }));
+  }finally{
+    if(token===fullscreenRestoreToken){
+      fullscreenRestoring=false;
+      if(doc===pdfDoc){requestContinuousViewport();scheduleInitialPagePreRender(pageNumber);}
+    }
+  }
 }
 
 function updateFullscreenUi(){
@@ -2809,7 +2819,8 @@ function updateFullscreenUi(){
   if(active&&!wasActive&&pdfDoc&&fitMode!=="actual"){
     fullscreenResizeGuardUntil=performance.now()+420;
     clearTimeout(resizeRenderTimer);
-    setTimeout(()=>void render(pageNumber,{preserveScroll:true}),70);
+    const doc=pdfDoc;
+    setTimeout(()=>{if(nativeFullscreenActive()&&pdfDoc===doc&&!fullscreenRestoring)void render(pageNumber,{preserveScroll:true});},70);
   }
 }
 
@@ -3039,6 +3050,7 @@ function close(){
   if(document.fullscreenElement===reader)void document.exitFullscreen?.();
   fullscreenFallback=false;
   fullscreenSnapshot=null;
+  fullscreenRestoreToken+=1;fullscreenRestoring=false;
   reader.classList.remove("is-fullscreen");
   reader.classList.add("hidden");
   reader.setAttribute("aria-hidden","true");
@@ -3342,6 +3354,7 @@ window.ArborDocumentReader=Object.freeze({
     effectiveFitMode:effectiveFitMode(),
     flowMode,
     fullscreen:nativeFullscreenActive(),
+    fullscreenRestoring,
     pdfLoaded:Boolean(pdfDoc),
     nativeTextSpans:el("learningDocumentTextLayer")?.querySelectorAll("span").length||0,
     libraryOpening,

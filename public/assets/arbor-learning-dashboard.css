@@ -783,10 +783,6 @@ body[data-anime-theme-active] #learningActivationView :is(input,select,textarea)
   box-shadow:0 5px 16px rgba(72,104,136,.09);
 }
 #learningWorkspaceView .learning-rg-search-wrap input::placeholder{color:#586872}
-#learningWorkspaceView .learning-rg-search-wrap:focus-within{
-  outline:3px solid #285e86;
-  outline-offset:2px;
-}
 
 #learningWorkspaceView .learning-character-picker{position:relative;flex:none;z-index:8}
 #learningWorkspaceView .learning-character-button{

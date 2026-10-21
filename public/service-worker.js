@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="ARBOR-STABILIZATION-060-RC2";
+const VERSION="ARBOR-STABILIZATION-060-RC3";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",event=>event.waitUntil(migratePdfRuntime().catch(()=>{}).then(()=>self.clients.claim())));
 self.addEventListener("push",(event)=>{

@@ -56,7 +56,7 @@ import { appendAmiChatMessage, readAmiChatMessages, readAmiChatState, purgeAmiCh
 export { ACMSBackgroundReminderScheduler };
 
 const ACMS_CONTRACT_VERSION = "rc35ab.v2";
-const ACMS_BUILD_ID = "ARBOR-STABILIZATION-060-RC2";
+const ACMS_BUILD_ID = "ARBOR-STABILIZATION-060-RC3";
 const ACMS_CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
 const ACMS_CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
 const ACMS_CONSENT_PROVIDER_IDS = Object.freeze(["gemini","gemini_premium","cloudflare_workers_ai","mistral","groq","openrouter","openai_premium"]);
