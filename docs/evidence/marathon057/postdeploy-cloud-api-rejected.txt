@@ -1,0 +1,8 @@
+Workspace: /workspace/arbor-vitae; free space: 29.04 GiB
+Invoke-RestMethod: /workspace/arbor-vitae/scripts/Deploy-ArborFinal.ps1:31
+Line |
+  31 |  … $response = Invoke-RestMethod "$api/$Path" -Headers $headers -Maximum …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     |  {   "success": false,   "errors": [     {       "code": 10000,
+     | "message": "Authentication error"     }   ],   "messages": [],
+     | "result": null }

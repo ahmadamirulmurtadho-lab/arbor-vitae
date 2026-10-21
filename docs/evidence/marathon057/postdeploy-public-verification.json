@@ -1,0 +1,557 @@
+{
+  "observed_at_utc": "2026-10-21T00:26:24.821359+00:00",
+  "origin": "https://mahasiswa.arborvitae.workers.dev",
+  "build_id": "ARBOR-MARATHON-057-RC1",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "final_path": "/",
+      "content_type": "text/html"
+    },
+    {
+      "route": "/copyright-report.html",
+      "status": 200,
+      "final_path": "/copyright-report",
+      "content_type": "text/html"
+    },
+    {
+      "route": "/assets/arbor-pdf-highlights.js",
+      "status": 200,
+      "final_path": "/assets/arbor-pdf-highlights.js",
+      "content_type": "text/javascript"
+    },
+    {
+      "route": "/.well-known/oauth-protected-resource",
+      "status": 200,
+      "final_path": "/.well-known/oauth-protected-resource",
+      "content_type": "application/json"
+    }
+  ],
+  "assets": [
+    {
+      "asset": "arbor-pdf-highlights.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "e5e00cfa2dcbc4ed1105fcb934097ad495c555b70a01b8980060302ed5ef798f",
+      "repository_lf_sha256": "a48924ab382f2b9b8f713d3bc5cdc1a78b2fb8a607a22c753f2dea6278ba46fb",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-catalog.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "e74e4d1759872ec56db98468957deb490ff24a3bff349f5e46d3a91bbbe6e888",
+      "repository_lf_sha256": "cfda3e4a971cb58aa96a449c1f2bd06047257aba83940f3af985e3a34afdf542",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-catalog.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "f828d8d3a7ee2d366c06c72f2eecebb1e30f2cfa87db8cd56c6a026dacadb3ec",
+      "repository_lf_sha256": "8b5ffd8c0814f7b911107adcefb207cae7aafabf0e616c2a7cf9be0af230141d",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-cover-management.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "1cab72cf0397dc217c23f41804859201ecf056146b67562b5b4d246abc575d61",
+      "repository_lf_sha256": "0df5f33701f1dbfc23cfa9d2cca97db7e86e1c62bc01891bc97784a3f672b67f",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-auto-cover.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "a8d9458d18ef3ff94a614eddb85b79465cfadd2568c26494f9dd5771678c23a4",
+      "repository_lf_sha256": "81ed890a133084458484668ffd044493e57116a854845ae3bce7a9bbe14cfbc9",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-lessons.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "b0248aee973285423aa5365554754765b085ddd5879b595ef356d8694a7fa67e",
+      "repository_lf_sha256": "fcde73ba3e41fee6230a134e9325ec49f999590806bca78d9e052702785cddcb",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-lessons.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "34032fcd1e4685849a72efacf88a69319b3ff29a953b2a5b59df1b1ebc81c7fb",
+      "repository_lf_sha256": "d5959dd0896538e45c0b1ba7cf6f15e71073eec4e924556d0ca3a5ab13a4c78f",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-offline.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "6ec5ea2999bf78bc634d7375c77b0341f60af3ca7f82baff2faa204789b0e0f4",
+      "repository_lf_sha256": "ebc3813c3c0c2926aa64911c75872ee8255f8ef917005fb3043dc7b8b218f8ec",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-cover-picker.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "03eedd335466072e64cec902d3c3f05950bec76b15a8c7eaf1d64d67d053b741",
+      "repository_lf_sha256": "3b6081c6fb3032e56e111f4f1b0ae3b51fb9ef2ec1be2a10d60fd74da04deb3d",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "service-worker.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "cab81b66d192569b41a6bf8b61a201b66dfc8862046c1dc4d31388f1daa690db",
+      "repository_lf_sha256": "32be5a067614c31575bb13eda4024a57a2ce3260a1bd6d5269c94f42aaeb8837",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-library-presentation.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "da0a087ecf34bf787f1e7a79fdd2abae4ac151d9f87af06a123e8d4a433bed7f",
+      "repository_lf_sha256": "823337df8f909a1152922b2011dcb2c90ea6e7079576a22a7220727dd99ac17f",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "learning-consent.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "edd1f635722187423cd70d0ad376095ea91088e0967e3a2e81d50e665e88d6da",
+      "repository_lf_sha256": "72a0123239bf40314fd094628ef0561f1d88dbc9695bd3352fa61c3a3baea0d2",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "library-cover-butterfly-053.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "048da838023db9ff1896f98bedfb57e1dd2a83fc46a8b0240b589f8f76ddcd89",
+      "repository_lf_sha256": "048da838023db9ff1896f98bedfb57e1dd2a83fc46a8b0240b589f8f76ddcd89",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "app.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "0a5c373baaac932413298a1352a9c99c1f886cd8b8c7a32865a2058d77238f5f",
+      "repository_lf_sha256": "be14d7c755befa782100fbeb66b07af6c7298461e554a885b53dbe0cdb7d44af",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-document-reader.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "bacb0e6ebe4d72d63be05f6ab88e66b1a11f44aeb4bb30ad35510c7709fbc642",
+      "repository_lf_sha256": "6af6e7d08aa17140fe4761851df06a6f94b0d8bba19251cf3f4702fe30e7eb08",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "vendor/pdfjs/pdf.min.mjs",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685",
+      "repository_lf_sha256": "2221020ea508479dcc1221f36f2731656339230097c69ba1f78802832c0ad685",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "vendor/pdfjs/pdf.worker.min.mjs",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1",
+      "repository_lf_sha256": "51a2fd1ea47f1a9b0814e65e0c336c739c54957795ee774e8f93cb81e8028dd1",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "07c3c3361827308741bc31c561b59e705ebb4d1e8efb84e4d24884e230dbb894",
+      "repository_lf_sha256": "07c3c3361827308741bc31c561b59e705ebb4d1e8efb84e4d24884e230dbb894",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "arbor-portal.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "027a594452423b5f71bbaf7f972e5bf56cd62a1985c806957f0fd9c451f71263",
+      "repository_lf_sha256": "a9e1836b8cf5639c0ca915de18552138651d195b8e92107d124139a34c499756",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-portal.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "ff4891c75191a26f346b760ab5f4c0bf1eec7a16d4b958a3cdeddb170ae188ec",
+      "repository_lf_sha256": "c559f631cba22604ca7c95b343f2414fb9217f02b94be2a707b232d2c38e22cf",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "login-mobile-anchor.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "bf210b61a547d1d8c64e14bdcc75e328aa25e35e49063d842cfbb16df0f82e6a",
+      "repository_lf_sha256": "900c83d2d7be80849ac40e7ded9fa1d49267dacb6f4d6f0f9b8d20a424f1104a",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "anime-runtime-loader-hotfix7b.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "b8a0f4e185728dd2cd1300fef8633ab4592475b25bb1987b76743e388d6f3d98",
+      "repository_lf_sha256": "4910065451daf0b970cc936313a767ea028e395650c6b524fd7e839d3a1159c3",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-recovery-onboarding.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "e3547a0df941f2010142e1fad79bd80249e410f347b6a9d1a784ffdb219bfd02",
+      "repository_lf_sha256": "fad80a050924a7ce2e4ddf685b607c5a07edfdb0f8b07ba760c83c1e53c56924",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-recovery-onboarding.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "2b107425874f58411de00c1491ddb3b585af20bc40a869538c3af263583577a1",
+      "repository_lf_sha256": "b491b4023fbbdc9bc4e943f7b9eb3c331526a6752516e924fe5541c94b6667e3",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "settings-music.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "3f803c395729b743783b02a9c8c3ecf9ebd1b0ecd2a7475ac8711003a1a15c45",
+      "repository_lf_sha256": "e9d1eeec4be9dd938adfa2d7711d9deb42eca017d91421c4816a106d3bfe0cfc",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "login-appearance-hotfix7b.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "e3c22b8546e0b5fe43c368b711d2d668227ee452aac3f5fdb7a19eaf1d3b149f",
+      "repository_lf_sha256": "f41916f193252c5a9898355492a71fe50825b746bb61199feb9b380462fd7db7",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "personalization-hotfix7g.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "91dad29776d1cadff43d43f4be1b4794df584e475bbdd5ac193fdaa96e4edbef",
+      "repository_lf_sha256": "ea3057aeceed98ef7b2035b5211bba0f2affdc7b13b6d99eed927e45ed829352",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "personalization.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "612b0beedd1152731896b072e6a0879e40d7c4c7358f64533e94fa8b81371c2d",
+      "repository_lf_sha256": "81e54a9b73c865a75592e334349f1c5e6a95593cfb241e5698e6f6b6bd3c19d6",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "styles.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "038abf6b197a37e1c3ff16d918b2381de9658cb7de079d29b8b3c18273ddff0d",
+      "repository_lf_sha256": "d8c1e1e20c80a3bc273608ad2badae12147d8cd1d70bdd135bba4c082ab39f84",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-vitae-launcher.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "6a61e6c51b9335ddf3e4c805ed09357ddb7484957db94c04584455cb6225eca6",
+      "repository_lf_sha256": "9b695682026aa4424ac7a87bee3f5d1f562dce954a8aee70eebec4d97e0671aa",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "anime-experience-login.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "e5910fe6eb167ee4fa988cc5990b22ed2ed6b3f0c30e38451f249b874a649cba",
+      "repository_lf_sha256": "077e314d8f6340e6ca48ef3c35a99e4bbcb329a0bfbe67e415ce516919dd31ce",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "comp-ux-006-auth-cleanup.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "b84b341a8300201362eeb3af5119d3d37ffc85cbe6d4643fa5720e26fcc69815",
+      "repository_lf_sha256": "b4babfa279ca032a319ca68eb9fad1f768c3cb883ac2d59ae7dedd532038b88b",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "comp-ux-006a-corrective.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "417a47eedd2918775b4440250cca1a4b292cb4b93f5a52a4180f89bef4b34f5e",
+      "repository_lf_sha256": "55be79f14636ee9d9ae06dbc186c3b7bd7b840e535be28e04073fc84281f0c94",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "comp-ux-008-pay-ux-003.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "feb6a1833ece277c84608cb4081f78a8bc256ab80c9c35f766f5bfbae70db2c6",
+      "repository_lf_sha256": "d2bd802c9eafd2d77729009673b42d80f69d089b8bd31ef6f5ef0e5097eb3e1d",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "companion-readable-modes.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "f15f31a1d1ef0ed1a9fa35d64c42010895e1bebceb501b5c8f7921ce7807af77",
+      "repository_lf_sha256": "24ef0b91f2ed00917cf0f27bf4ca2316dfd7c180b43cda965715b10666a36958",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "layout-theme-fixes.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "ca10555fa569d957239080a4cd0d4de1599fc6fe411deb96868591cf12e9b4fe",
+      "repository_lf_sha256": "e539eb9c9c35db1304b1b068f87ec5b7e4c13ae68466905000b4201ba8ee12aa",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "portal-055/desktop_portal_optimized.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "sha256": "77ecc579a9203b2abd5ff09d42d403bb32ad97711446a2bd445e21d04f08b11e",
+      "repository_lf_sha256": "77ecc579a9203b2abd5ff09d42d403bb32ad97711446a2bd445e21d04f08b11e",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-055/mobile_portal_optimized.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "sha256": "9d1d3c51b0933e53d59f514522d23e4097eea1d65102ef949936b8f2f5239c68",
+      "repository_lf_sha256": "9d1d3c51b0933e53d59f514522d23e4097eea1d65102ef949936b8f2f5239c68",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-055/icon_music_optimized.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "sha256": "b1bf9f3882e5fc26e83ca93a0717a362b12eeec9fb7e308440fd5f0271e477e3",
+      "repository_lf_sha256": "b1bf9f3882e5fc26e83ca93a0717a362b12eeec9fb7e308440fd5f0271e477e3",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-055/icon_student_tools_optimized.webp",
+      "status": 200,
+      "content_type": "image/webp",
+      "sha256": "79b5b63c5ac3c581d81a90f72060f1d5a0fbfc858981302bd6db84b1365b9b9e",
+      "repository_lf_sha256": "79b5b63c5ac3c581d81a90f72060f1d5a0fbfc858981302bd6db84b1365b9b9e",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-055/masculine-turns.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "b17989dffced3e0c59f40c984ccfbb29adc0232aa46ade4f231a9b4fb9d61dbf",
+      "repository_lf_sha256": "b17989dffced3e0c59f40c984ccfbb29adc0232aa46ade4f231a9b4fb9d61dbf",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-055/feminine-turns.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "8b39512a02d4560757ac0ee367eef6d80f35b74aa968e0c7c6801dce7e6dbb49",
+      "repository_lf_sha256": "8b39512a02d4560757ac0ee367eef6d80f35b74aa968e0c7c6801dce7e6dbb49",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "arbor-surface.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "dc81cf84486bde75d7037d78c32ebeab872ebf6203f6492f2a09b0f0e15c70ee",
+      "repository_lf_sha256": "614169eaad400d785fef3d6fab63fe2e2cffe443910ed042542eac40f62dd33b",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-learning-dashboard.css",
+      "status": 200,
+      "content_type": "text/css",
+      "sha256": "7b04054d4760b841bcc132fb4cf27a85546ae860168a23d05941ac09b474707c",
+      "repository_lf_sha256": "2b291bb3e7e351243ac2ef479cb5ac306b2329c240859fa49d6638eecc9d0fc0",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "ai-connector-productivity-contract.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "aae5ef6468e12b5e67ef0598c08b9d1d5753362f8a187dfdffd0c169dabcbb20",
+      "repository_lf_sha256": "7b48ce6dd5f36be37a4a726d3b17ba0928be489bf9c1e79d961b3675f44e8f3e",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "ai-connector-productivity.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "283589c66dae16bfd9fe28dc5bdb0e76a3f9fda24df21f461d5c3628dfb55a05",
+      "repository_lf_sha256": "27d1eb2663fec1c9736a75690c76f4c95d01b358001f69b0ded8dda9819b2645",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "ai-connector.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "d2875af6c541302f2f018fcf67d2952fcc0aec5caeea276be86c2eae9993eb68",
+      "repository_lf_sha256": "0dced89558fafa0f98d203bfe20b92d9717b8dde98b4f7ee0fca187ee9e552f2",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "ai-connector-login.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "e485ced478cbe0597f2acd891e65b12af198bec4894cc32560f116c00dcedaf4",
+      "repository_lf_sha256": "8af954fcc36769e2f5539d09354acd18d70932e052477b77e6195fdbfdb47c68",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "finance-sync.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "28e9b2a61d847c38fdc5f36f99abd2cc88764897a583fcfa8fc3e007a154ccbd",
+      "repository_lf_sha256": "f3b46846eb7a84d38afde1bdc60cd81c83f94da1122dac9c6b033aa92c806eec",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "focus-board.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "1ea2d24af0d2765a29aba2a8c0c33462bb43af8a7aed9cae1e163e9fe1760651",
+      "repository_lf_sha256": "ebe95972880475cb3d92876ac6cfdb21f3d34442f6d73947f04b667db969ee20",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "focus-calendar.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "a2ed951f5101c0465be2c85d46ff496bfaae4e78eac06a3284a0bb35e9aa58e5",
+      "repository_lf_sha256": "cde724387e31739c8fbdb6a74850af8d83653693d35f8b7d5548e11858900d98",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "focus-pomodoro.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "48a0d30fc489c38e301d05393e5fcead1175040cf5fec06049446273b5dbbfee",
+      "repository_lf_sha256": "d35e823d8c8934d449471fb654c319b3305af66bcdcb051a3ccea45658aa7330",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "arbor-calendar-schedule.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "e3ab0618d5608db8b6d57e9d9a0686c9a7a30fe837d7d92eec8d26be8476c797",
+      "repository_lf_sha256": "f844a8b80e6a26f04ad7354ec00460f5aff80221004bc7121e789094fd5fb655",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "privacy-vault.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "2b921ea1b7c7be492085281eacf514a9f791ad044b4218dbaf7bcdc725412285",
+      "repository_lf_sha256": "a4ca11f1207728e99718d7e16cc54085a5dfb319c948cc63c2dfec9f62f016bd",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "anime-package-r7b-hotfix7b.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "sha256": "46e25f4812bc13ec742aacb9fcafdb3092f9458c2e7d57f267e31f950e2a3d4f",
+      "repository_lf_sha256": "eb671c88a7ea965279cbbdd286246e379fb6e2a285d8bd19cdc61b316af28986",
+      "match": "windows_crlf_equivalent"
+    },
+    {
+      "asset": "portal-057/arbor_vitae_logo.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "ef678e7801f0a54c1c7e26a80eec668f7e5c4b46f430766dd53d38152900c288",
+      "repository_lf_sha256": "ef678e7801f0a54c1c7e26a80eec668f7e5c4b46f430766dd53d38152900c288",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/student_tools_bag.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "fa90be84ef557c117886fb4a13552cbfb04a20d6057bcd9cc9499bf900b6ab2b",
+      "repository_lf_sha256": "fa90be84ef557c117886fb4a13552cbfb04a20d6057bcd9cc9499bf900b6ab2b",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_01.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "0a5041ba64252e7610e0f125f978bee74b679dcce2aacdf9f8dd9fda8c37f047",
+      "repository_lf_sha256": "0a5041ba64252e7610e0f125f978bee74b679dcce2aacdf9f8dd9fda8c37f047",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_02.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "8692a27233be82407421f676a22b446ca370d567ba644e2db225a120c22e88dd",
+      "repository_lf_sha256": "8692a27233be82407421f676a22b446ca370d567ba644e2db225a120c22e88dd",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_03.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "7f75804379faf57653ac4f19d23bdba8333f81650e8f768ab0e4f22ccf66769a",
+      "repository_lf_sha256": "7f75804379faf57653ac4f19d23bdba8333f81650e8f768ab0e4f22ccf66769a",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_04.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "62834a14aba01949475eaed898c85cf3bb0c5bf0b4c613952f8c2042ab1df532",
+      "repository_lf_sha256": "62834a14aba01949475eaed898c85cf3bb0c5bf0b4c613952f8c2042ab1df532",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_05.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "aaae39ebc9321df2dcb88a944ba08b20f0f180f98c0a26a9af51261ea53dfa07",
+      "repository_lf_sha256": "aaae39ebc9321df2dcb88a944ba08b20f0f180f98c0a26a9af51261ea53dfa07",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_06.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "944ed6d405ce78ac05d084f1676b40665c13775e5e629c262f5d1633942e2e9e",
+      "repository_lf_sha256": "944ed6d405ce78ac05d084f1676b40665c13775e5e629c262f5d1633942e2e9e",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_07.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "d32985d3e6bb62be0dd13d9b6ca218850d30561d33c9400031cba7e6f26b23c0",
+      "repository_lf_sha256": "d32985d3e6bb62be0dd13d9b6ca218850d30561d33c9400031cba7e6f26b23c0",
+      "match": "exact_bytes"
+    },
+    {
+      "asset": "portal-057/music_orb_08.png",
+      "status": 200,
+      "content_type": "image/png",
+      "sha256": "c645840cf962061f58a678ca4880b9405aca4a6b44bfd5aece3b2fca044da65b",
+      "repository_lf_sha256": "c645840cf962061f58a678ca4880b9405aca4a6b44bfd5aece3b2fca044da65b",
+      "match": "exact_bytes"
+    }
+  ],
+  "exact_byte_matches": 20,
+  "windows_crlf_matches": 45,
+  "cloudflare_management_api_used": false,
+  "authenticated_provider_reader_tested": false
+}

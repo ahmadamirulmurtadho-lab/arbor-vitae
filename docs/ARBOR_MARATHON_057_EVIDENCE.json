@@ -12,19 +12,46 @@
     "url": "https://mahasiswa.arborvitae.workers.dev",
     "worker": "mahasiswa",
     "last_authenticated_windows_receipt": {
+      "version_id": "11fd4b3c-fe05-4698-8054-094862bfa740",
+      "deployment_id": "a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf",
+      "source_commit": "6e192ec3dec76a7613ff3744620e300c7a0b6d27",
+      "build_id": "ARBOR-MARATHON-057-RC1",
+      "asset_sha256_verifications": 65,
+      "public_routes_verified": 4,
+      "cron": [
+        "* * * * *",
+        "23 * * * *",
+        "17 2 * * *"
+      ],
+      "evidence_source": "Founder-pasted canonical Windows PowerShell/Wrangler deployment output on 2026-10-21"
+    },
+    "public_api_version_observed": "ARBOR-MARATHON-057-RC1",
+    "cloudflare_preflight": {
+      "result": "rejected",
+      "code": 10000,
+      "message": "Authentication error",
+      "scope": "managed executor only; still rejected on postdeployment read, does not negate Windows receipt"
+    },
+    "new_deployment_performed": true,
+    "new_version_id": "11fd4b3c-fe05-4698-8054-094862bfa740",
+    "staging_deployed": false,
+    "previous_authenticated_windows_receipt": {
       "version_id": "0e1a7f73-37d8-4231-a90a-d00f7a207795",
       "deployment_id": "07e7ea18-ce13-474e-a8ee-a6167b33e917",
       "source_commit": "0be6efd0d79488f258c7dae223dd64bb13f88879"
     },
-    "public_api_version_observed": "ARBOR-PDF-CACHE-RECOVERY-056-RC1",
-    "cloudflare_preflight": {
-      "result": "rejected",
-      "code": 10000,
-      "message": "Authentication error"
-    },
-    "new_deployment_performed": false,
-    "new_version_id": null,
-    "staging_deployed": false
+    "deployed_from_this_executor": false,
+    "deployment_transport": "Founder Windows PowerShell 7 + Wrangler",
+    "new_deployment_id": "a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf",
+    "independent_public_verification": {
+      "observed_at_utc": "2026-10-21T00:26:24.821359+00:00",
+      "routes": 4,
+      "assets": 65,
+      "exact_byte_matches": 20,
+      "windows_crlf_matches": 45,
+      "authenticated_management_api_verified": false,
+      "evidence_file": "docs/evidence/marathon057/postdeploy-public-verification.json"
+    }
   },
   "tests": {
     "canonical_backend": {
@@ -70,7 +97,8 @@
     "javascript_syntax_files": 38,
     "pdfjs_pinned_hashes": "passed",
     "git_whitespace": "passed",
-    "standalone_lint_typecheck_scripts": "not defined"
+    "standalone_lint_typecheck_scripts": "not defined",
+    "production_authenticated_acceptance": "not yet verified"
   },
   "registry": {
     "total": 126,
@@ -632,11 +660,20 @@
       "sha256": "8cac47f59a88941e52bbae3ad6c1a5739ba53f750c4cf271c264f5cedaf6c058"
     },
     {
+      "path": "docs/evidence/marathon057/postdeploy-cloud-api-rejected.txt",
+      "sha256": "8b1523570f1ab404376b65512ea2922e46a987ec2168cab91a7080006f0b340a"
+    },
+    {
+      "path": "docs/evidence/marathon057/postdeploy-public-verification.json",
+      "sha256": "8a9dd9ad0d6e01d122e55c25e3dd4b84b6ef09c118c6ed047492177d451fb093"
+    },
+    {
       "path": "docs/evidence/marathon057/security-34.txt",
       "sha256": "e742f10b1a5276136fbb93307b6b37131a509fd5fc3ccd953a4171d79f2df29e"
     }
   ],
   "implementation_commit": "005c29b670c784e667eae39ad5bbf3f979c5f40d",
   "transcript_normalization": "ANSI terminal styling and trailing whitespace removed; original outputs retained outside Git in /workspace/.cache.",
-  "recorded_at_utc": "2026-10-20T17:57:00.070835+00:00"
+  "recorded_at_utc": "2026-10-20T17:57:00.070835+00:00",
+  "updated_at_utc": "2026-10-21T00:26:24.821359+00:00"
 }

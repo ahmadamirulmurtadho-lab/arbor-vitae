@@ -2,7 +2,7 @@
 
 Tanggal laporan: 21 Oktober 2026 WIB (20 Oktober UTC). Build yang disiapkan: `ARBOR-MARATHON-057-RC1`. Baseline repository: `71d76de9e1641f619349c431736ca12f7cc54e9f`. Paket sumber: `Arbor_Vitae_Codex_Marathon_UPDATED_2026-10-20 (36).zip`, termasuk master prompt, Learning Home addendum, checklist, kebijakan kurasi, sepuluh aset yang disetujui, dan referensi visual. Screenshot referensi tidak dipasang sebagai UI.
 
-**Status: implementasi dan pengujian lokal tersedia; rilis 057 belum di-deploy.** Pemeriksaan produksi melalui PowerShell mendapat Cloudflare `10000 Authentication error`. Guard tidak dilewati. Pembacaan publik `/api/version` masih HTTP 200 dengan build `ARBOR-PDF-CACHE-RECOVERY-056-RC1`; itu tidak membuktikan akses API pengelolaan Cloudflare.
+**Status terbaru: rilis 057 berhasil di-deploy melalui PowerShell/Wrangler di Windows Founder.** Receipt 21 Oktober 2026 mencatat version `11fd4b3c-fe05-4698-8054-094862bfa740`, deployment `a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf`, source `6e192ec3dec76a7613ff3744620e300c7a0b6d27`, build 057 dan 65 aset terverifikasi. Pemeriksaan publik terpisah dari executor ini pada 07:26 WIB juga memperoleh build 057, empat route HTTP 200 dan 65 aset yang cocok: 20 identik byte, 45 file teks setara setelah normalisasi CRLF Windows. Pemeriksaan API pengelolaan Cloudflare dari executor ini masih ditolak dengan `10000 Authentication error`; receipt versi/deployment berasal dari Windows, bukan pembacaan API independen di sini. Acceptance fitur dengan akun/provider produksi tetap terbuka.
 
 ## Audit dan hasil implementasi
 
@@ -51,20 +51,30 @@ PDF Logika berizin (1.018.044 bytes) diuji dengan bytes asli pada transport fixt
 
 ## Deployment, handoff dan rollback
 
-Baseline produksi yang terakhir diterima melalui PowerShell Windows:
+Receipt produksi 057 yang diterima melalui PowerShell Windows:
 
 - URL: `https://mahasiswa.arborvitae.workers.dev`
-- Version ID: `0e1a7f73-37d8-4231-a90a-d00f7a207795`
-- Deployment ID: `07e7ea18-ce13-474e-a8ee-a6167b33e917`
-- Source: `0be6efd0d79488f258c7dae223dd64bb13f88879`
+- Version ID: `11fd4b3c-fe05-4698-8054-094862bfa740`
+- Deployment ID: `a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf`
+- Source: `6e192ec3dec76a7613ff3744620e300c7a0b6d27`
+- Build: `ARBOR-MARATHON-057-RC1`
+- Empat route publik, 65 SHA256 aset, dan tiga jadwal cron dilaporkan terverifikasi oleh skrip canonical.
 
-`Deploy-ArborFinal.ps1` dan wrapper yang sudah ada `Deploy-ArborMarathon055.ps1` sekarang mengharapkan baseline ini, bukan versi lama. Guard source, traffic 100%, bindings/secret names/variables, tiga cron, remote/clean commit, race, dry-run, build baru serta **65** aset SHA/MIME tetap wajib. Tidak ada deploy staging/produksi 057 karena preflight Cloudflare ditolak. Tidak ada Version ID 057 untuk dilaporkan.
+Baseline sebelum rilis ini adalah version `0e1a7f73-37d8-4231-a90a-d00f7a207795`, deployment `07e7ea18-ce13-474e-a8ee-a6167b33e917`, source `0be6efd0d79488f258c7dae223dd64bb13f88879`. Riwayat penolakan Cloudflare executor tetap disimpan sebagai bukti hambatan lokal, bukan status gagal deployment Windows. Tidak ada deployment staging yang dilakukan.
 
-Di laptop, buka PowerShell dengan `& 'D:\Programs\PowerShell\7\pwsh.exe' -NoLogo -NoProfile`, lalu jalankan wrapper dengan full hash commit 057 yang sudah didorong. Bootstrap harus memeriksa branch/origin, worktree bersih, fetch target yang tepat dan fast-forward saja sebelum membaca wrapper baru. Wrapper menggunakan TEMP/TMP/npm/node-gyp/Playwright/XDG/Wrangler log di D:, `npm.cmd ci` sesuai lockfile bila diperlukan, serta `Read-Host -AsSecureString` untuk token yang belum tersedia. Jangan kirim token melalui chat. Tidak ada GitHub Actions.
+Default guard dalam source yang di-deploy masih menunjuk baseline 056 yang benar ketika rilis ini dimulai. **Jangan menjalankan ulang deployment atau melewati guard.** Pemeriksaan ulang saat ini harus memasukkan versi dan source 057 secara eksplisit. Sebelum rilis berikutnya, rekonsiliasi lagi source/versi/settings aktif dan uji perubahan guard; commit dokumentasi receipt ini bukan source Worker yang sudah di-deploy. Skrip tetap mewajibkan guard traffic 100%, bindings/secrets/variables, tiga cron, remote/clean commit, race, dry-run, build dan aset.
 
-Setelah deploy: simpan Version ID, Deployment ID, build, source dan keluaran pemeriksaan 65 aset. Gunakan akun pengujian untuk uji login/OAuth ChatGPT, Notes pada perangkat berkunci, kalender/push, portal/music, kedua HTML, cover, dan PDF normal/offline. Laporan asset upload tidak cukup sebagai acceptance fitur.
+```powershell
+& .\scripts\Deploy-ArborFinal.ps1 -VerifyAssets `
+    -ExpectedProductionVersion '11fd4b3c-fe05-4698-8054-094862bfa740' `
+    -ExpectedProductionSourceCommit '6e192ec3dec76a7613ff3744620e300c7a0b6d27'
+```
 
-Rollback hanya setelah membaca ulang versi/source/settings aktif. Versi baseline di atas dapat dipulihkan melalui **PowerShell + Wrangler rollback**, dengan konfigurasi Worker yang sama; prosedur belum dijalankan. Pertahankan R2/Neon/Supabase, key/verifier recovery, semua ciphertext dan IndexedDB/OPFS pengguna, pairing dan audit, bindings/secrets/cron. Lebih baik forward fix untuk field kalender/fokus baru; kode lama mungkin tidak menampilkan recurrence/history baru walau datanya tetap tersimpan. Jangan purge cache privat atau melakukan reset database untuk rollback UI.
+PowerShell 7 portabel, TEMP/TMP/npm/node-gyp/Playwright/XDG/Wrangler log di D:, dependency lockfile, secure terminal input dan deployment langsung Wrangler tetap berlaku. Tidak ada GitHub Actions. Tidak ada deployment tambahan dari executor ini.
+
+Bukti publik terbaru ada di `docs/evidence/marathon057/postdeploy-public-verification.json`. Gunakan akun pengujian untuk acceptance login/OAuth ChatGPT, Notes pada perangkat berkunci, kalender/push, portal/music, kedua HTML, cover, dan PDF normal/offline. Pemeriksaan asset/build tidak membuktikan alur tersebut. Seluruh batas pada bagian sebelumnya tetap berlaku.
+
+Rollback hanya setelah membaca ulang versi/source/settings aktif. Versi baseline **056** di atas dapat dipulihkan melalui **PowerShell + Wrangler rollback**, dengan konfigurasi Worker yang sama; prosedur belum dijalankan. Pertahankan R2/Neon/Supabase, key/verifier recovery, semua ciphertext dan IndexedDB/OPFS pengguna, pairing dan audit, bindings/secrets/cron. Lebih baik forward fix untuk field kalender/fokus baru; kode lama mungkin tidak menampilkan recurrence/history baru walau datanya tetap tersimpan. Jangan purge cache privat atau melakukan reset database untuk rollback UI.
 
 ## Delivery Gate anti-slop
 
