@@ -12,6 +12,11 @@
   const VALID_TABS = new Set(["focus","dashboard","transactions","balances","report","settings"]);
   const VALID_COMPANION_APPS = new Set(["home","fifi","fafa","podomoro","calendar","settings"]);
   const providerPending = { fifi:null, fafa:null };
+  let actionEpoch=0;
+  function actionIdentity(){return {owner:String(window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||""),demo:Boolean(window.ACMS_APP_BRIDGE?.isDemoMode?.()),generation:window.ACMS_APP_BRIDGE?.getSessionGeneration?.(),epoch:actionEpoch};}
+  function sameActionIdentity(identity){const current=actionIdentity();return identity&&identity.owner===current.owner&&identity.demo===current.demo&&identity.generation===current.generation&&identity.epoch===current.epoch;}
+  function assertActionIdentity(identity){if(!sameActionIdentity(identity))throw acmsError("SESSION_CHANGED","Akun atau sesi berubah. Ulangi permintaan dari akun yang sedang masuk.");}
+  function invalidateActions(){actionEpoch++;providerPending.fifi=null;providerPending.fafa=null;actionPlanLedger.clear();}
   const ACTION_PLAN_RETRY_WINDOW_MS = 120000;
   const MAX_ACTION_PLAN_LEDGER = 40;
   const actionPlanLedger = new Map();
@@ -209,9 +214,10 @@
 
   function undoJournal(){return window.ACMSCompanionUndoJournal;}
   function mutationId(prefix="mut"){try{return `${prefix}-${crypto.randomUUID()}`;}catch(_){return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;}}
-  function recordUndo(capabilityId,entityType,entityId,result,label,meta={}){if(result?.duplicate)return null;const before=result?.before??null;if(!before)return null;return undoJournal()?.record?.({capabilityId,entityType,entityId,before,after:result?.after??result?.transaction??result?.treasury??result?.category??result?.recurring??result?.calendar_event??result?.note??null,label,meta});}
-  function recordCreateUndo(capabilityId,entityType,entityId,result,label,meta={}){if(result?.duplicate||!entityId)return null;return undoJournal()?.record?.({capabilityId,entityType,entityId,before:{__created:true},after:result?.transaction??result?.category??result?.recurring??result?.calendar_event??result?.note??result,label,meta});}
+  function recordOwnedUndo(capabilityId,entityType,entityId,result,label,meta={}){if(result?.duplicate)return null;const before=result?.before??null;if(!before)return null;return undoJournal()?.record?.({capabilityId,entityType,entityId,before,after:result?.after??result?.transaction??result?.treasury??result?.category??result?.recurring??result?.calendar_event??result?.note??null,label,meta});}
+  function recordOwnedCreateUndo(capabilityId,entityType,entityId,result,label,meta={}){if(result?.duplicate||!entityId)return null;return undoJournal()?.record?.({capabilityId,entityType,entityId,before:{__created:true},after:result?.transaction??result?.category??result?.recurring??result?.calendar_event??result?.note??result,label,meta});}
   async function executeUndo(args={}){
+    const identity=actionIdentity();
     const filter={};if(args.entity_type)filter.entityType=cleanText(args.entity_type,40);if(args.capability_id)filter.capabilityId=cleanText(args.capability_id,80);
     const entry=undoJournal()?.latest?.(filter);if(!entry)throw acmsError("NOT_FOUND","Tidak ada perubahan yang masih dapat di-Undo pada sesi ini.");
     let result=null;const b=entry.before||{},app=window.ACMS_APP_BRIDGE;
@@ -238,10 +244,14 @@
       case "period.finalize": result=await window.ACMS_V13?.reopenPeriodCanonical?.({period_start:entry.meta?.period_start||entry.entityId});break;
       default: throw acmsError("UNAVAILABLE","Jenis perubahan ini belum memiliki handler Undo yang aman.");
     }
+    assertActionIdentity(identity);
     if(!result)throw acmsError("WRITE_FAILED","Undo tidak dikonfirmasi oleh canonical owner.");undoJournal()?.consume?.(entry.id);return{undone:true,entry_id:entry.id,capability_id:entry.capabilityId,entity_type:entry.entityType,entity_id:entry.entityId,label:entry.label,result};
   }
 
   async function executeCanonical(canonical, args = {}) {
+    const identity=actionIdentity();
+    const recordUndo=(...values)=>{assertActionIdentity(identity);return recordOwnedUndo(...values);};
+    const recordCreateUndo=(...values)=>{assertActionIdentity(identity);return recordOwnedCreateUndo(...values);};
     const status = runtimeStatus();
     switch (canonical) {
       case "system.get_runtime_status":
@@ -303,8 +313,8 @@
       case "calendar.delete": {runtimeStatus();const api=window.ACMSFocusCalendar;if(!api?.deleteEventCanonical)throw acmsError("UNAVAILABLE","Canonical Calendar delete owner belum tersedia.");const result=await api.deleteEventCanonical({mutation_id:cleanText(args.mutation_id,160),event_id:cleanText(args.event_id||args.id,120)});recordUndo("calendar.delete","calendar",result?.id,result,"Hapus agenda/reminder");return result;}
       case "focus.note.update": {runtimeStatus();const api=window.ACMSFocusBoard;if(!api?.updateNoteCanonical)throw acmsError("UNAVAILABLE","Canonical Focus update owner belum tersedia.");const result=await api.updateNoteCanonical({mutation_id:cleanText(args.mutation_id,160),note_id:cleanText(args.note_id||args.id,120),title:args.title===undefined?undefined:cleanText(args.title,160),content:args.content===undefined?undefined:cleanText(args.content,4000),color:args.color===undefined?undefined:cleanText(args.color,20),is_pinned:args.is_pinned===undefined?undefined:Boolean(args.is_pinned)});recordUndo("focus.note.update","focus_note",result?.note?.id,result,"Ubah catatan Papan Fokus");return result;}
       case "focus.note.delete": {runtimeStatus();const api=window.ACMSFocusBoard;if(!api?.deleteNoteCanonical)throw acmsError("UNAVAILABLE","Canonical Focus delete owner belum tersedia.");const result=await api.deleteNoteCanonical({mutation_id:cleanText(args.mutation_id,160),note_id:cleanText(args.note_id||args.id,120)});recordUndo("focus.note.delete","focus_note",result?.note_id,result,"Hapus catatan Papan Fokus");return result;}
-      case "period.finalize": {runtimeStatus();const api=window.ACMS_V13;if(!api?.finalizePeriodCanonical)throw acmsError("UNAVAILABLE","Canonical period finalize owner belum tersedia.");const result=await api.finalizePeriodCanonical({});undoJournal()?.record?.({capabilityId:"period.finalize",entityType:"period",entityId:result?.period_start||"",before:{period_start:result?.period_start},after:result,label:`Finalisasi periode ${result?.period_start||""}`,meta:{period_start:result?.period_start}});return result;}
-      case "period.reopen": {runtimeStatus();const api=window.ACMS_V13;if(!api?.reopenPeriodCanonical)throw acmsError("UNAVAILABLE","Canonical period reopen owner belum tersedia.");return await api.reopenPeriodCanonical({period_start:iso(args.period_start)});}
+      case "period.finalize": {runtimeStatus();const api=window.ACMS_V13;if(!api?.finalizePeriodCanonical)throw acmsError("UNAVAILABLE","Canonical period finalize owner belum tersedia.");return await api.finalizePeriodCanonical(args);}
+      case "period.reopen": {runtimeStatus();const api=window.ACMS_V13;if(!api?.reopenPeriodCanonical)throw acmsError("UNAVAILABLE","Canonical period reopen owner belum tersedia.");return await api.reopenPeriodCanonical({...args,period_start:iso(args.period_start)});}
       case "undo.last": {runtimeStatus();return await executeUndo(args);}
 
       case "finance.search_transactions": {
@@ -490,7 +500,7 @@
       case "investment.valuation.create": {
         runtimeStatus();
         const writer=window.ACMS_V13?.createInvestmentValuationCanonical;if(typeof writer!=="function")throw acmsError("UNAVAILABLE","Canonical Investment Valuation owner belum tersedia.");
-        return await writer({mutation_id:cleanText(args.mutation_id,160),account_id:cleanText(args.account_id,120),transaction_date:iso(args.transaction_date||args.date),current_value:Number(args.current_value),percent:Number(args.percent),direction:Number(args.direction)});
+        return await writer({mutation_id:cleanText(args.mutation_id,160),period_start:args.period_start,expected_revision:args.expected_revision,account_id:cleanText(args.account_id,120),transaction_date:iso(args.transaction_date||args.date),current_value:args.current_value==null?NaN:Number(args.current_value),percent:Number(args.percent),direction:Number(args.direction)});
       }
       case "focus.note.list": {
         runtimeStatus();
@@ -685,14 +695,14 @@
     };
     rows.push(labels[canonical]||canonical);
     const ordered=[["transaction_type","Jenis"],["amount","Nominal"],["transaction_date","Tanggal"],["from_account_id","Treasury asal ID"],["to_account_id","Treasury tujuan ID"],["category_id","Kategori ID"],["purpose","Kepentingan"],["name","Nama"],["kind","Jenis"],["title","Judul"],["content","Isi"],["date","Tanggal"],["start_time","Jam"],["due_day","Tanggal rutin"],["active","Aktif"]];
-    for(const [key,label] of ordered){if(args[key]!==undefined&&args[key]!==null&&args[key]!=="")rows.push(`${label}: ${previewValue(args[key])}`);}
+    for(const [key,label] of [...ordered,['period_start','Periode'],['expected_revision','Revisi data'],['account_id','Treasury ID'],['current_value','Nilai investasi'],['percent','Persentase'],['direction','Arah']]){if(args[key]!==undefined&&args[key]!==null&&args[key]!=="")rows.push(`${label}: ${previewValue(args[key])}`);}
     return rows.join("\n");
   }
   function pendingResult(call,canonical,cap,args,persona){
     const safeArgs={...args};
     delete safeArgs.confirmed; delete safeArgs.confirmation; delete safeArgs.strong_confirmed; delete safeArgs.strongConfirmed;
     if(!safeArgs.mutation_id)safeArgs.mutation_id=mutationId(`gemini-${canonical.replace(/[^a-z0-9]+/gi,"-")}`);
-    providerPending[persona]={canonical,args:safeArgs,cap,createdAt:Date.now(),providerName:String(call?.tool||canonical)};
+    providerPending[persona]={canonical,args:safeArgs,cap,identity:actionIdentity(),createdAt:Date.now(),providerName:String(call?.tool||canonical)};
     const strong=cap?.confirmationPolicy==="strong_confirm";
     return Object.freeze({kind:"tool_result",call_id:String(call.call_id||""),provider_name:String(call.tool||""),tool:canonical,ok:false,data:Object.freeze({preview:mutationPreview(canonical,safeArgs),confirmation:strong?"strong":"normal",pending:true}),error:Object.freeze({code:strong?"STRONG_CONFIRMATION_REQUIRED":"CONFIRMATION_REQUIRED",message:strong?"Aksi sudah disiapkan. Minta konfirmasi kuat pengguna sebelum eksekusi.":"Aksi sudah disiapkan. Minta konfirmasi pengguna sebelum eksekusi."}),context:contextMeta()});
   }
@@ -715,6 +725,7 @@
   async function continuePendingAction(personaId,text){
     const persona=pendingPersona(personaId),pending=providerPending[persona];
     if(!pending)return Object.freeze({handled:false});
+    if(!sameActionIdentity(pending.identity)){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:"Draft dibatalkan karena akun atau sesi berubah."});}
     if(Date.now()-pending.createdAt>5*60*1000){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:"Draft aksi tadi sudah kedaluwarsa. Tolong minta lagi ya."});}
     const clean=String(text||"").trim();
     if(CANCEL_RE.test(clean)){providerPending[persona]=null;return Object.freeze({handled:true,ok:true,cancelled:true,reply:"Oke, dibatalkan. Tidak ada perubahan yang dijalankan."});}
@@ -724,7 +735,7 @@
     const policy=registry()?.executionPolicy?.(pending.canonical,{demo:Boolean(window.ACMS_APP_BRIDGE?.isDemoMode?.()),confirmed:true,strongConfirmed:strong});
     if(policy&&!policy.allowed){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:fail({call_id:"",tool:pending.providerName},pending.canonical,acmsError(policy.code||"UNAVAILABLE","Capability policy menolak eksekusi.")).error.message});}
     try{
-      const result=await executeCanonical(pending.canonical,pending.args);providerPending[persona]=null;
+      const result=await executeCanonical(pending.canonical,pending.args);assertActionIdentity(pending.identity);providerPending[persona]=null;
       return Object.freeze({handled:true,ok:true,result,reply:formatMutationSuccess(pending.canonical,result)});
     }catch(error){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:error?.message||"Perubahan gagal dijalankan."});}
   }
@@ -829,10 +840,12 @@
   }
   function publicPlanStep(definition,state){return Object.freeze({step_id:String(definition.step_id),action:String(definition.action),status:state?.status||"pending",result_reference:clonePlanValue(state?.result_reference??null),error:state?.error?Object.freeze({...state.error}):null,reused:Boolean(state?.reused),mutation_id:state?.mutation_id||null,provider_call_id:definition?.provider_call_id||null});}
   async function executeActionPlan(plan,options={}){
+    const identity=actionIdentity();
     const at=Number(options.now_ms)||Date.now();
     if(!plan?.is_compound||plan?.status==="needs_clarification")return Object.freeze({plan_id:String(plan?.plan_id||""),action_session_id:null,semantic_key:String(plan?.semantic_key||""),overall_status:"blocked",clarification:String(plan?.clarification||"Rencana aksi belum cukup jelas."),context:Object.freeze({...plan?.context}),steps:Object.freeze([]),provider_results:Object.freeze([]),retry_reused:false});
     const {execution,retry}=planExecutionFor(plan,{at,merge_steps:Boolean(options.merge_steps)}),incomingCallIds=new Set((plan.steps||[]).map((step)=>String(step.provider_call_id||"")).filter(Boolean));
     for(const definition of execution.definitions){
+      assertActionIdentity(identity);
       const id=String(definition.step_id),state=execution.states.get(id);if(!state)continue;
       const mutation=isPlanMutation(definition.action);
       if(state.status==="success"&&mutation){state.reused=retry||state.reused;continue;}
@@ -856,6 +869,7 @@
         if(mutation){state.mutation_id=`${execution.action_session_id}:${id}`.slice(0,160);args.mutation_id=state.mutation_id;}
         state.status="running";
         const toolResult=await executeTool({call_id:String(definition.provider_call_id||`${execution.action_session_id}:${id}`),tool:String(definition.action),args,persona_id:options.persona_id});
+        assertActionIdentity(identity);
         state.tool_result=toolResult;
         if(!toolResult?.ok){state.status="failed";state.error={...(toolResult?.error||{code:"UNAVAILABLE",message:"Langkah gagal dijalankan."})};continue;}
         state.result_reference=planResultReference(definition,toolResult);state.status="success";state.error=null;state.reused=false;
@@ -870,13 +884,21 @@
   function getActionPlanLedger(){return Object.freeze([...actionPlanLedger.values()].map((entry)=>Object.freeze({scope:entry.scope,semantic_key:entry.semantic_key,plan_id:entry.plan_id,action_session_id:entry.action_session_id,created_at:new Date(entry.createdAt).toISOString(),last_touched:new Date(entry.lastTouched).toISOString(),step_count:entry.definitions.length})));}
 
   async function executeTool(call) {
+    const identity=actionIdentity();
     const providerName = String(call?.tool || "");
     const canonical = PROVIDER_TO_CANONICAL[providerName] || (CANONICAL.has(providerName) ? providerName : "");
     let capturedAt = null;
     try {
-      const rawArgs=call?.args || {};
+      let rawArgs=call?.args || {};
       const cap=registry()?.getByTool?.(canonical)||null;
       const persona=pendingPersona(call?.persona_id);
+      if(['period.finalize','period.reopen','investment.valuation.create'].includes(canonical)){
+        const prepare=window.ACMS_APP_BRIDGE?.prepareFinanceMutation;
+        if(!prepare)throw acmsError('FINANCE_NOT_READY','Buka Finance untuk menyiapkan tindakan ini.');
+        const snapshot=await prepare();assertActionIdentity(identity);
+        if(rawArgs.period_start&&rawArgs.period_start!==snapshot.period_start)throw acmsError('REVISION_CONFLICT','Pilih periode yang dimaksud di Finance terlebih dahulu.');
+        rawArgs={...rawArgs,...snapshot};
+      }
       if(cap&&registry()?.isMutation?.(cap)&&registry()?.requiresConfirmation?.(cap))return pendingResult(call,canonical,cap,rawArgs,persona);
       const args={...rawArgs};
       if(cap&&registry()?.isMutation?.(cap)&&!args.mutation_id)args.mutation_id=mutationId(`fast-${canonical.replace(/[^a-z0-9]+/gi,"-")}`);
@@ -884,6 +906,7 @@
       if(policy && !policy.allowed)throw acmsError(policy.code||"UNAVAILABLE","Capability policy menolak eksekusi.");
       capturedAt = canonical.startsWith("finance.") ? financeSnapshot()?.captured_at : now();
       const data = await executeCanonical(canonical, args);
+      assertActionIdentity(identity);
       if(cap&&registry()?.isMutation?.(cap))return ok(call,canonical,{result:data,receipt:executionReceipt(canonical,data)},capturedAt);
       return ok(call,canonical,data,capturedAt);
     } catch (error) {
@@ -893,9 +916,11 @@
 
   window.ACMSCompanionActions = Object.freeze({
     version: VERSION,
-    executeTool, executeActionPlan, formatMutationSuccess, executionReceipt, continuePendingAction, clearPendingAction:(persona)=>{providerPending[pendingPersona(persona)]=null;}, getPendingAction:(persona)=>providerPending[pendingPersona(persona)]?Object.freeze({...providerPending[pendingPersona(persona)],args:Object.freeze({...providerPending[pendingPersona(persona)].args})}):null,
+    executeTool, executeActionPlan, formatMutationSuccess, executionReceipt, continuePendingAction, clearPendingAction:(persona)=>{providerPending[pendingPersona(persona)]=null;}, getPendingAction:(persona)=>{const pending=providerPending[pendingPersona(persona)];return pending&&sameActionIdentity(pending.identity)?Object.freeze({...pending,args:Object.freeze({...pending.args})}):null;},
     actionPlanRetryWindowMs:ACTION_PLAN_RETRY_WINDOW_MS, clearActionPlanLedger, getActionPlanLedger,
     getAvailableTools: () => Object.freeze([...CANONICAL]),
     getCapabilityMatrix: () => Object.freeze(registry()?.all?.() || [])
   });
+  window.addEventListener?.("acms:session-change",invalidateActions);
+  window.addEventListener?.("acms:demo-mode-change",invalidateActions);
 })();

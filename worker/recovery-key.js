@@ -26,7 +26,7 @@ export function recoveryStatus(user,record){
 }
 export async function issueRecoveryKey(env,user,{regenerate=false,expectedRevision=null,reauthenticated=false}={}){
   const current=await readRecoveryKey(env,user.id);
-  if(!recoveryEligible(user)&&!current.record)throw fail('RECOVERY_LEGACY_PRESERVED',403);
+  if(!recoveryEligible(user)&&!current.record&&!reauthenticated)throw fail('RECOVERY_REAUTH_REQUIRED',403);
   if(current.record&&!regenerate)throw fail('RECOVERY_ALREADY_ISSUED');
   if(regenerate&&(!reauthenticated||!current.record||current.record.revision!==expectedRevision))throw fail('RECOVERY_REAUTH_REQUIRED',403);
   // A password mutation may still be in flight. Never release this fence by timeout.

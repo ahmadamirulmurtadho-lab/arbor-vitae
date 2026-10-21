@@ -15,7 +15,8 @@ src=src
   .replace(/^import .*recovery-auth\.js.*$/m,'const handleRecoveryRequest=async()=>null; const handleSelfRegistrationRequest=async()=>null;')
   .replace(/^import .*background-reminder\.js.*$/m,'const handleBackgroundReminderRequest=async()=>null; class ACMSBackgroundReminderScheduler {}')
   .replace(/^export \{ ACMSBackgroundReminderScheduler \};$/m,'');
-src=src.replace('export default {','export { amiClinicalNumericValues, amiEvidenceSupportsOutputNumericClaim, amiGroundingViolation, guardAmiGuidelineNumericOutput, decorateAmiSourceText, collectAmiVerifiedSourceLinks, collectAmiVerifiedSourceLinksForOutput, medlinePlusEvidence, systemInstruction } ;\n\nexport default {');
+assert.ok(src.includes('export default arborWorker;'),'native Worker export is available for test instrumentation');
+src=src.replace('export default arborWorker;','export { amiClinicalNumericValues, amiEvidenceSupportsOutputNumericClaim, amiGroundingViolation, guardAmiGuidelineNumericOutput, decorateAmiSourceText, collectAmiVerifiedSourceLinks, collectAmiVerifiedSourceLinksForOutput, medlinePlusEvidence, systemInstruction } ;\n\nexport default arborWorker;');
 await fs.writeFile(instrumented,src,'utf8');
 
 try{

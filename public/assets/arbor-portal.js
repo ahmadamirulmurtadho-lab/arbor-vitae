@@ -3,14 +3,16 @@
  const root=document.getElementById('launcherView');if(!root)return;
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const learning=document.getElementById('openLearningWorkspaceButton'),finance=document.getElementById('openAcmsWorkspaceButton'),logout=document.getElementById('launcherLogoutButton'),title=document.getElementById('arborLauncherTitle');
+ const pendingImages=new Map();
+ const syncPortalImages=()=>{if(root.hidden||root.classList.contains('hidden'))return;for(const [image,source] of pendingImages){image.src=source;pendingImages.delete(image);}};
  function loadImage(image,path,onFailure=()=>{}){
    image.decoding='async';image.loading='eager';let retried=false;
    image.onerror=()=>{if(!retried){retried=true;image.src=path+'?portal=058&retry=1';}else{image.hidden=true;onFailure();}};
-   image.src=path+'?portal=058';
+   pendingImages.set(image,path+'?portal=058');syncPortalImages();
  }
  const scene=node('div',undefined,'portal-scene'),brand=node('header',undefined,'portal-brand'),mark=node('img');loadImage(mark,'/assets/portal-057/arbor_vitae_logo.png',()=>{title.className='portal-brand-fallback';});mark.alt='Arbor Vitae';title.textContent='Arbor Vitae';title.className='sr-only';brand.append(mark,title);scene.append(brand);
  const portals=[learning,finance];portals.forEach((button,i)=>{button.className='portal-hitbox '+(i?'portal-finance':'portal-learning');button.setAttribute('aria-label',i?'Buka Arbor Vitae Finance':'Buka Arbor Vitae Learning');for(const child of button.children)child.hidden=true;scene.append(button);});
- const musicButtons=[1,3,7].map((variant,index)=>{const button=node('button',undefined,'portal-corner portal-music-toggle portal-music-'+index),icon=node('img');icon.src='./assets/portal-057/music_orb_0'+variant+'.png';icon.alt='';button.type='button';button.setAttribute('aria-label','Musik Universal');button.setAttribute('aria-expanded','false');button.append(icon);return button;});
+ const musicButtons=[1,3,7].map((variant,index)=>{const button=node('button',undefined,'portal-corner portal-music-toggle portal-music-'+index),icon=node('img');loadImage(icon,'/assets/portal-057/music_orb_0'+variant+'.png');icon.alt='';button.type='button';button.setAttribute('aria-label','Musik Universal');button.setAttribute('aria-expanded','false');button.append(icon);return button;});
  const tools=node('button',undefined,'portal-corner portal-tools-toggle'),toolsIcon=node('img'),toolsFallback=node('span','Student Tools','portal-tools-fallback');toolsFallback.hidden=true;loadImage(toolsIcon,'/assets/portal-057/student_tools_bag.png',()=>{toolsFallback.hidden=false;});toolsIcon.alt='';tools.type='button';tools.setAttribute('aria-label','Student Tools');tools.append(toolsIcon,toolsFallback);
  const hint=node('p',undefined,'portal-hint');hint.append(node('span','Tahan dan geser karakter ke portal untuk masuk.'),node('small','Portal kiri Arbor Learning dan portal kanan Arbor Finance'));
  const icons={settings:'M12 5h.01M12 12h.01M12 19h.01',previous:'M5 5v14M19 5 8 12l11 7Z',next:'M19 5v14M5 5l11 7L5 19Z',play:'m8 5 11 7-11 7Z',pause:'M8 5v14M16 5v14',chevron:'m9 5 7 7-7 7',low:'m11 5-6 4H2v6h3l6 4ZM15 9q3 3 0 6',high:'m11 5-6 4H2v6h3l6 4ZM15 8q4 4 0 8M18 5q7 7 0 14',close:'m6 6 12 12M18 6 6 18'};
@@ -18,7 +20,7 @@
  function control(label,name,cls=''){const button=node('button',undefined,cls);button.type='button';button.setAttribute('aria-label',label);button.append(icon(name));return button;}
  const panel=node('section',undefined,'portal-music-panel');panel.id='arborUniversalMusicPanel';musicButtons.forEach(button=>button.setAttribute('aria-controls',panel.id));panel.hidden=true;panel.setAttribute('aria-label','Musik Universal');
  const musicHeader=node('header',undefined,'portal-music-header'),settings=control('Pengaturan musik','settings'),closeMusic=control('Tutup musik','close','portal-music-close');musicHeader.append(node('h2','Musik Universal'),settings,closeMusic);
- const track=node('span','Memuat katalog musik…'),trackButton=node('button',undefined,'portal-music-track'),art=node('img');art.src='/assets/portal-057/music_orb_01.png';art.alt='';trackButton.type='button';trackButton.setAttribute('aria-label','Pilih musik');trackButton.append(art,track,icon('chevron'));
+ const track=node('span','Memuat katalog musik…'),trackButton=node('button',undefined,'portal-music-track'),art=node('img');loadImage(art,'/assets/portal-057/music_orb_01.png');art.alt='';trackButton.type='button';trackButton.setAttribute('aria-label','Pilih musik');trackButton.append(art,track,icon('chevron'));
  const choices=node('div',undefined,'portal-music-choices');choices.id='arborMusicChoices';choices.hidden=true;choices.setAttribute('role','group');choices.setAttribute('aria-label','Pilihan lagu');trackButton.setAttribute('aria-controls',choices.id);trackButton.setAttribute('aria-expanded','false');
  const options=node('div',undefined,'portal-music-options');options.id='arborMusicOptions';options.hidden=true;settings.setAttribute('aria-controls',options.id);settings.setAttribute('aria-expanded','false');
  const auto=node('input');auto.type='checkbox';auto.checked=true;const autoLabel=node('label');autoLabel.append(auto,node('span','Lanjut otomatis'));
@@ -77,5 +79,6 @@
  play.onclick=()=>void action(()=>window.ACMS_MUSIC.togglePlayback());prev.onclick=()=>void action(()=>window.ACMS_MUSIC.previous());next.onclick=()=>void action(()=>window.ACMS_MUSIC.next());volume.oninput=()=>window.ACMS_MUSIC.setVolume(Number(volume.value)/100);auto.onchange=()=>{const value=auto.checked;void action(()=>window.ACMS_MUSIC.configure({autoNext:value}));};shuffle.onchange=()=>{const value=shuffle.checked;void action(()=>window.ACMS_MUSIC.configure({repeatMode:value?'shuffle':'all'}));};window.addEventListener('acms:music-state',renderMusic);
  function reset(){++navGeneration;busy=false;characters.forEach(c=>c.reset());toolsView?.remove();toolsView=null;panel.hidden=true;musicButtons.forEach(button=>button.setAttribute('aria-expanded','false'));}
  window.ArborPortal=Object.freeze({show:()=>{reset();renderMusic();},hide:reset});
- new MutationObserver(()=>{if(root.classList.contains('hidden'))reset();}).observe(root,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(root.classList.contains('hidden'))reset();syncPortalImages();}).observe(root,{attributes:true,attributeFilter:['class','hidden']});
+ syncPortalImages();
 })();

@@ -223,6 +223,9 @@
     );
 
     card.append(heading, content, meta, actions);
+    if(note.legacy_locked){
+      actions.replaceChildren();const recover=document.createElement('button');recover.type='button';recover.className='button';recover.textContent='Pulihkan catatan lama';recover.onclick=openKeyRecovery;actions.append(recover);
+    }
     return card;
   }
 
@@ -541,6 +544,7 @@
     });
     const note = Array.isArray(data) ? data[0] : null;
     if (!note) throw canonicalError("NOT_FOUND", "Catatan Papan Fokus tidak ditemukan.");
+    if(note.legacy_locked)throw canonicalError('LEGACY_KEY_UNAVAILABLE','Catatan lama belum dapat dibuka; pulihkan kunci lama terlebih dahulu.');
     return note;
   }
 

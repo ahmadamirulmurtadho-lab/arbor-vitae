@@ -267,7 +267,10 @@ export class FinanceStore {
   nativeRpc(body) {
     if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
     if (['acms_check_reopen_period_v1_4', 'acms_preview_period_split_v1_4', 'acms_period_delete_preview_v1_4'].includes(body.name)) return periodOperation(this, body);
-    return this.atomic(body.request_id, body.digest, () => periodOperation(this, body), { action: body.name });
+    return this.atomic(body.request_id, body.digest, () => {
+      if(body.input?.expected_revision!==undefined&&body.input.expected_revision!==this.meta('revision',0))throw financeError('REVISION_CONFLICT',409);
+      return periodOperation(this, body);
+    }, { action: body.name });
   }
   async run(path, body) {
     this.owner(body.user_id);
@@ -278,9 +281,9 @@ export class FinanceStore {
     if (path === '/finance/native/query-batch') {
       if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
       if (!Array.isArray(body.queries) || !body.queries.length || body.queries.length > 8) throw financeError('INVALID_QUERY_BATCH');
-      return { data: body.queries.map(item => this.query(item.table, item.query, item.range)) };
+      return { data: body.queries.map(item => this.query(item.table, item.query, item.range)), revision:this.meta('revision',0) };
     }
-    if (path === '/finance/native/query') { if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409); return { data: this.query(body.table, body.query, body.range) }; }
+    if (path === '/finance/native/query') { if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409); return { data: this.query(body.table, body.query, body.range), revision:this.meta('revision',0) }; }
     if (path === '/finance/enable-empty') {
       if (!body.legacy_checked_empty) throw financeError('MIGRATION_REQUIRED', 409);
       this.setMeta('enabled', true); return this.status();
@@ -294,7 +297,10 @@ export class FinanceStore {
     }
     if (path === '/finance/push') {
       if (!this.meta('enabled', false)) throw financeError('MIGRATION_REQUIRED', 409);
-      return this.atomic(body.request_id, body.digest, () => this.changes(body.changes, body.user_id), { action: body.action, connection: body.connection, targets: (body.changes || []).map(row => row.id) });
+      return this.atomic(body.request_id, body.digest, () => {
+        if(body.expected_revision!==undefined&&body.expected_revision!==this.meta('revision',0))throw financeError('REVISION_CONFLICT',409);
+        return this.changes(body.changes, body.user_id);
+      }, { action: body.action, connection: body.connection, targets: (body.changes || []).map(row => row.id) });
     }
     if (path === '/finance/defaults') {
       const d = body.defaults;

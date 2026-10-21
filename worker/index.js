@@ -16,6 +16,7 @@ import {connectSharedFolder,scanSharedFolder,listSharedFolder,sharedBookSource} 
 import { handleConnector } from "./connector/index.js";
 import { delegatedRequestContext,inheritDelegatedRequest,bindDelegatedRequest } from "./connector/delegation.js";
 import { handleFinanceRequest } from "./connector/finance.js";
+import {handleFocusNotes} from './focus-notes.js';
 import { connectorPublicConfig } from "./connector/public-config.js";
 export { ArborConnectorStore } from "./connector/index.js";
 import { searchMedlinePlus, extractMedlinePlusConcept, AMI_MEDLINEPLUS_CONFIG } from "./ami-medlineplus.js";
@@ -4620,6 +4621,12 @@ async function handleCompanionChat(request, env, executionCtx = null) {
 const arborWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if(url.pathname==='/assets/vendor/pdfjs/pdf.worker.min.mjs'){
+      if(!['GET','HEAD'].includes(request.method))return fail('METHOD_NOT_ALLOWED','Gunakan GET atau HEAD.',405);
+      const response=await env.ASSETS.fetch(new Request(url,{method:request.method})),headers=new Headers(response.headers);
+      headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
+      return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+    }
     if (url.pathname === "/config.js" && env.AV_CONNECTOR_SERVE_CONFIG === "true") return connectorPublicConfig(env);
     const connectorResponse = await handleConnector(request, env, {
       authenticate: authenticatedRequestUser,
@@ -4628,6 +4635,8 @@ const arborWorker = {
     if (connectorResponse) return connectorResponse;
     const financeResponse = await handleFinanceRequest(request,env,{authenticate:authenticatedRequestUser,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});
     if (financeResponse) return financeResponse;
+    const notesResponse=await handleFocusNotes(request,env,{authenticate:authenticatedRequestUser,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});
+    if(notesResponse)return notesResponse;
     const recoveryPolicy=async user=>{
       const stored=await readAccessEntitlement(env,user.id);
       return String(stored?.status||'').toUpperCase()!=='SUSPENDED';

@@ -26,7 +26,7 @@ test('regeneration requires authenticated owner proof and revision; old keys and
  await assert.rejects(issueRecoveryKey(env,user,{regenerate:true,expectedRevision:next.revision,reauthenticated:true}),e=>e.code==='RECOVERY_OPERATION_UNCERTAIN');
 });
 test('user_metadata cannot enable recovery onboarding; legacy vaults are not silently replaced',async()=>{
- const legacy={id:user.id,user_metadata:{recovery_key_onboarding:'055'}};assert.equal(recoveryEligible(legacy),false);assert.equal(recoveryStatus(legacy,null).required,false);await assert.rejects(issueRecoveryKey(store(),legacy),e=>e.code==='RECOVERY_LEGACY_PRESERVED');
+ const legacy={id:user.id,user_metadata:{recovery_key_onboarding:'055'}};assert.equal(recoveryEligible(legacy),false);assert.equal(recoveryStatus(legacy,null).required,false);await assert.rejects(issueRecoveryKey(store(),legacy),e=>e.code==='RECOVERY_REAUTH_REQUIRED');
 });
 
 test('definitively rejected Auth mutation releases only its own fence; ambiguous work remains fenced',async()=>{

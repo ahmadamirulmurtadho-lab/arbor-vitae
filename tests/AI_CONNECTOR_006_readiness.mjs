@@ -14,6 +14,7 @@ test('Native readiness distinguishes empty loaded Finance from failed/incomplete
   } } };
   const noop = () => {};
   const context = { state, window: { ACMS_V13: { initialize: async () => {} } }, showLoading: noop, hideLoading: noop, refreshNetworkTodayISO: async () => {}, ensureDefaults: async () => {}, currentNetworkDateISO: () => '2026-10-16', refreshLogoAssetUrls: async () => {}, sortedPeriods: () => [period], loadPeriodOverrideStart: () => null, periodByStart: () => period, clearPeriodOverride: noop, compareISO: (a, b) => a.localeCompare(b), calendarPeriodForDate: () => period, applySidebarState: noop, loadSidebarCollapsed: () => false, selectedPeriod: () => period, transactionRangeForPeriod: () => period, renderAll: noop, toast: noop, safeErrorText: () => 'Fixture failure', isExplicitSessionRejection: () => false };
+  Object.assign(context.window,{addEventListener:noop,removeEventListener:noop});context.el=()=>({hidden:false,classList:{contains:()=>false}});context.reportError=noop;context.renderBranding=noop;
   vm.createContext(context); vm.runInContext(ownerAndLoad + '\n' + transactionLoad + '\nglobalThis.probe={isFinanceDataReady,loadAllData};', context);
   assert.equal(context.probe.isFinanceDataReady(), false);
   await context.probe.loadAllData(); assert.equal(context.probe.isFinanceDataReady(), true); assert.equal(state.transactions.length, 0);

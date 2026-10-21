@@ -8,7 +8,7 @@ function setup() {
   let revision = 'revision-1';
   const handler = request => handleConnector(request, f.env, { authenticate: f.authenticate, dispatch: async request => {
     const path = new URL(request.url).pathname;
-    if (request.method !== 'GET') { writes.push({ path, method: request.method, body: await request.json() }); return Response.json({ ok: true, book: { id: bookId }, catalog: { revision: 'next' } }); }
+    if (request.method !== 'GET') { const body=await request.json();writes.push({ path, method: request.method, body }); return Response.json({ ok: true, book: { id: bookId }, catalog: { ...body.catalog,revision: 'next' } }); }
     if (path.endsWith('/maintainer-status')) return Response.json({ ok: true, unlocked: request.headers.get('X-ACMS-Maintainer-Unlock') === 'unlock' });
     if (path.endsWith('/thalamus/catalog')) return Response.json({ ok: true, catalog: { revision, resources: [{ id: 'retained' }] } });
     return Response.json({ ok: true, books: [{ id: bookId, title: 'Cardiology', description: 'Heart', labels: [{ id: USER_A, name: 'Medicine' }], updated_at: revision, publisher: 'Retained' }, { id: USER_B, title: 'Other' }], labels: [{ id: USER_A, name: 'Medicine' }] });
@@ -36,42 +36,38 @@ test('Library search filters only the native account-visible catalog; scopes nev
   assert.equal((await f.mcp(g, 'arbor_admin_add_library_book', {})).data.error.code, -32602);
   assert.equal(f.writes.length, 0);
 });
-test('Library metadata patch waits for review, detects native changes and preserves unspecified fields', async () => {
+test('Scoped Learning patch executes directly, rejects stale revisions and preserves unspecified fields', async () => {
   const f = setup(), g = await grant(f.handler, ADMIN, 'learning:admin');
   const prepared = (await f.mcp(g, 'arbor_admin_update_library_book', { book_id: bookId, expected_updated_at: 'revision-1', metadata: { title: 'Updated' }, request_id: 'learning_update_001' })).data.result.structuredContent.data;
-  assert.equal(prepared.state, 'awaiting_confirmation'); assert.equal(f.writes.length, 0);
-  const preview = (await f.browser('preview', { id: prepared.operation_id })).data;
+  assert.equal(prepared.state, 'complete'); assert.equal(f.writes.length, 1);
   f.bump();
-  const stale = await f.browser('confirm', { id: prepared.operation_id, nonce: preview.nonce, digest: preview.digest, approved: true, confirmation_text: 'SETUJU' });
-  assert.equal(stale.status, 409); assert.equal(f.writes.length, 0);
+  const stale = await f.mcp(g,'arbor_admin_update_library_book',{book_id:bookId,expected_updated_at:'revision-1',metadata:{title:'Stale'},request_id:'learning_stale_001'});
+  assert.ok(stale.data.result?.isError||stale.data.error);assert.equal(f.writes.length,1);
   const renewed = (await f.mcp(g, 'arbor_admin_update_library_book', { book_id: bookId, expected_updated_at: 'revision-2', metadata: { title: 'Updated' }, request_id: 'learning_update_002' })).data.result.structuredContent.data;
-  const fresh = (await f.browser('preview', { id: renewed.operation_id })).data;
-  const result = await f.browser('confirm', { id: renewed.operation_id, nonce: fresh.nonce, digest: fresh.digest, approved: true, confirmation_text: 'SETUJU' });
-  assert.equal(result.data.state, 'complete');
+  assert.equal(renewed.state, 'complete');
   assert.equal(f.writes[0].method, 'PATCH'); assert.equal(f.writes[0].path, '/api/learning/library/books/' + bookId);
-  assert.equal(f.writes[0].body.publisher, 'Retained'); assert.equal(f.writes[0].body.expected_updated_at, 'revision-2');
+  assert.equal(f.writes[1].body.publisher, 'Retained'); assert.equal(f.writes[1].body.expected_updated_at, 'revision-2');
   assert.deepEqual(f.writes[0].body.labels, ['Medicine']);
 });
-test('Thalamus confirmed replacement preserves unrelated resources and native expected revision', async () => {
+test('Scoped Thalamus replacement preserves unrelated resources and native expected revision', async () => {
   const f = setup(), g = await grant(f.handler, ADMIN, 'learning:admin');
   const resource = { id: 'new-resource', name: 'New', organization: 'Org', specialty: 'Medicine', type: 'Reference', description: 'Resource', access: 'free', url: 'https://example.org/', category_id: 'medicine', published: false };
   const prepared = (await f.mcp(g, 'arbor_admin_save_thalamus_resource', { resource, expected_revision: 'revision-1', request_id: 'thalamus_change_001' })).data.result.structuredContent.data;
-  const preview = (await f.browser('preview', { id: prepared.operation_id })).data;
-  const r = await f.browser('confirm', { id: prepared.operation_id, nonce: preview.nonce, digest: preview.digest, approved: true, confirmation_text: 'SETUJU' });
-  assert.equal(r.data.state, 'complete'); assert.equal(f.writes[0].body.catalog.resources.length, 2);
+  assert.equal(prepared.state, 'complete'); assert.equal(f.writes[0].body.catalog.resources.length, 2);
   assert.equal(f.writes[0].body.catalog.resources[0].id, 'retained');
   assert.equal(f.writes[0].body.expected_revision, 'revision-1');
 });
 
-test('New curation needs renewed OAuth consent and a still-active curator role at confirmation', async () => {
+test('Curation requires its OAuth scope and a still-active curator role on every operation', async () => {
   const f = setup(), old = await grant(f.handler, ADMIN, 'system:write admin:read');
   assert.ok(!(await f.mcp(old, 'tools/list')).data.result.tools.some(tool => tool.name === 'arbor_admin_delete_library_book'));
   f.records.set(`__administrator/role/${USER_A}.json`, JSON.stringify({ user_id: USER_A, status: 'ACTIVE' }));
   const g = await grant(f.handler, USER_A, 'learning:admin');
   const op = (await f.mcp(g, 'arbor_admin_delete_library_book', { book_id: bookId, expected_updated_at: 'revision-1', request_id: 'learning_delete_request01' })).data.result.structuredContent.data;
   f.records.set(`__administrator/role/${USER_A}.json`, JSON.stringify({ user_id: USER_A, status: 'REVOKED' }));
-  const request = new Request('https://arbor.test/oauth/admin/preview', { method: 'POST', headers: { Origin: 'https://arbor.test', Authorization: 'Bearer ' + jwt(USER_A), 'Content-Type': 'application/json', 'X-ACMS-Maintainer-Unlock': 'unlock' }, body: JSON.stringify({ id: op.operation_id }) });
-  assert.equal((await f.handler(request)).status, 403); assert.equal(f.writes.length, 0);
+  assert.equal(op.state,'complete');assert.equal(f.writes.length,1);
+  const rejected=await f.mcp(g,'arbor_admin_delete_library_book',{book_id:bookId,expected_updated_at:'revision-1',request_id:'learning_delete_request02'});
+  assert.ok(rejected.data.error||rejected.data.result?.isError);assert.equal(f.writes.length,1);
 });
 
 test('Single-book deletion, cover removal and ready-upload publication preserve typed native contracts', async () => {
@@ -82,9 +78,6 @@ test('Single-book deletion, cover removal and ready-upload publication preserve 
   ]) {
     const f = setup(), g = await grant(f.handler, ADMIN, 'learning:admin');
     const op = (await f.mcp(g, name, { ...args, request_id: 'learning_contract_001' })).data.result.structuredContent.data;
-    assert.equal(f.writes.length, 0);
-    const review = (await f.browser('preview', { id: op.operation_id })).data;
-    const done = await f.browser('confirm', { id: op.operation_id, nonce: review.nonce, digest: review.digest, approved: true, confirmation_text: 'SETUJU' });
-    assert.equal(done.data.state, 'complete'); assert.equal(f.writes.length, 1); assert.equal(f.writes[0].method, method); check(f.writes[0].body);
+    assert.equal(op.state, 'complete'); assert.equal(f.writes.length, 1); assert.equal(f.writes[0].method, method); check(f.writes[0].body);
   }
 });

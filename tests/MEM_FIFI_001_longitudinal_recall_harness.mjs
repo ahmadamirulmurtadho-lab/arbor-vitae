@@ -19,9 +19,10 @@ const launch=pair("launch","Aku sedang menyiapkan rencana launching ACMS bulan d
 const bca=pair("bca","Dulu saldo BCA-ku Rp50.000 dan aku ingin lebih disiplin.","Kita membahas kebiasaan pencatatan, bukan menetapkan saldo saat ini.",40);
 const campus=pair("campus","Aku mempertimbangkan kuliah di Universitas Indonesia.","Kita membandingkan program studi dan jadwal persiapannya.",70);
 
+class FixtureDate extends Date {constructor(...args){super(...(args.length?args:[NOW]));}static now(){return NOW;}}
 function runtime({owner="user-a",byOwner={"user-a":{taught_pairs:[],conversation_pairs:[launch,bca,campus]}}}={}){
   let current=owner,personalCalls=0;
-  const context={console,Intl,Date,Map,Set,WeakMap,Promise,Math,JSON,Object,Array,String,Number,Boolean,RegExp,Error,TypeError};
+  const context={console,Intl,Date:FixtureDate,Map,Set,WeakMap,Promise,Math,JSON,Object,Array,String,Number,Boolean,RegExp,Error,TypeError};
   context.window=context;context.ACMS_APP_BRIDGE={getCurrentUser:()=>current?{id:current}:null,isDemoMode:()=>false};
   context.ACMSCompanionChatStore={getPersonalConversationMemory:async(persona)=>{personalCalls+=1;if(persona!=="fifi")return{taught_pairs:[],conversation_pairs:[],isolated:true};const value=byOwner[current]||{taught_pairs:[],conversation_pairs:[]};return{authenticated:Boolean(current),demo:false,memory_enabled:true,persona:"fifi",scanned_messages:(value.conversation_pairs?.length||0)*2,...value};}};
   context.ACMSCompanionMemoryStore={loadBundle:async()=>null,getStatus:async()=>({ready:false,encrypted:true})};

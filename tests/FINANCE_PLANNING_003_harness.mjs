@@ -30,10 +30,10 @@ check("003 adjustment ledger keeps owner-blind masks and RLS",()=>{
   assert.match(sql,/enable row level security/i);
   assert.match(sql,/budget adjustments select own/i);
 });
-check("Privacy Vault encrypts adjustment amount and reason",()=>{
-  assert.match(privacy,/acms_treasury_budget_adjustments:\s*\{/);
-  assert.match(privacy,/adjustment_amount:\s*\["adjustment_amount_cipher",\s*0\]/);
-  assert.match(privacy,/reason:\s*\["reason_cipher",\s*""\]/);
+check("server Finance retains adjustment amount/reason and the historical ciphertext decoder",()=>{
+  assert.match(read('public/assets/finance-server-domain.js'),/acms_treasury_budget_adjustments:[^\n]*adjustment_amount reason/);
+  assert.match(read('public/assets/finance-sync.js'),/api\.withSessionRetry/);
+  assert.match(privacy,/name\.endsWith\('_cipher'\)/);
 });
 check("Original Budget is separate from Effective Budget",()=>{
   assert.match(planning,/originalBudgetImmutableByReconciliation:\s*true/);

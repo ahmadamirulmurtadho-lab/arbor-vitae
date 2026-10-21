@@ -381,16 +381,35 @@
     async signIn(email,password){const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/token?grant_type=password`,{method:"POST",headers:{apikey:this.key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});return this.normalizeSession(data);}
     normalizeSession(data,fallback={}){return {access_token:data?.access_token||fallback?.access_token||"",refresh_token:data?.refresh_token||fallback?.refresh_token||"",expires_at:Number(data?.expires_at||Math.floor(Date.now()/1000)+Number(data?.expires_in||3600)),user:data?.user||fallback?.user||null};}
     async refreshSession(refreshToken,fallback=state.session){const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/token?grant_type=refresh_token`,{method:"POST",headers:{apikey:this.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:refreshToken})});const refreshed=this.normalizeSession(data,fallback||{});if(!refreshed.access_token||!refreshed.refresh_token)throw Object.assign(new Error("Sesi baru dari layanan login tidak lengkap."),{code:"ACMS_AUTH_REFRESH_INCOMPLETE"});return refreshed;}
-    async forceRefreshSession(){if(!state.session?.refresh_token)throw Object.assign(new Error("Sesi login tidak dapat diperbarui."),{code:"ACMS_AUTH_REFRESH_UNAVAILABLE"});if(this.refreshPromise)return this.refreshPromise;const baseSession=state.session;this.refreshPromise=(async()=>{const refreshed=await this.refreshSession(baseSession.refresh_token,baseSession);state.session=refreshed;state.user=refreshed.user||state.user;saveSession({...refreshed,user:state.user});window.dispatchEvent(new CustomEvent("acms:session-refreshed",{detail:{expiresAt:refreshed.expires_at}}));return state.session;})().finally(()=>{this.refreshPromise=null;});return this.refreshPromise;}
+    async forceRefreshSession(){
+      const base=state.session,owner=base?.user?.id||state.user?.id,epoch=authSessionEpoch;
+      if(!base?.refresh_token)throw Object.assign(new Error("Sesi login tidak dapat diperbarui."),{code:"ACMS_AUTH_REFRESH_UNAVAILABLE"});
+      if(this.refreshFlight?.session===base)return this.refreshFlight.promise;
+      const flight={session:base};this.refreshFlight=flight;
+      flight.promise=(async()=>{
+        const refreshed=await this.refreshSession(base.refresh_token,base);
+        if(state.session!==base||epoch!==authSessionEpoch||!owner||refreshed.user?.id!==owner)throw Object.assign(new Error("Sesi berubah saat diperbarui."),{code:"ACMS_AUTH_SESSION_CHANGED"});
+        state.session=refreshed;state.user=refreshed.user;saveSession(refreshed);
+        window.dispatchEvent(new CustomEvent("acms:session-refreshed",{detail:{expiresAt:refreshed.expires_at}}));return refreshed;
+      })().finally(()=>{if(this.refreshFlight===flight){this.refreshFlight=null;this.refreshPromise=null;}});
+      this.refreshPromise=flight.promise;return flight.promise;
+    }
     async ensureFreshSession({force=false}={}){if(!state.session)throw Object.assign(new Error("Sesi login tidak tersedia."),{code:"ACMS_AUTH_SESSION_MISSING"});if(!force&&Number(state.session.expires_at||0)-Math.floor(Date.now()/1000)>300)return state.session;return this.forceRefreshSession();}
     async getUser(token){const request=async(accessToken)=>{const {data}=await this.fetchJson(`${this.baseUrl}/auth/v1/user`,{headers:{apikey:this.key,Authorization:`Bearer ${accessToken}`}});return data;};try{return await request(token);}catch(error){if(!this.shouldRefreshAfterAuthError(error)||!state.session?.refresh_token||token!==state.session?.access_token)throw error;const refreshed=await this.ensureFreshSession({force:true});return request(refreshed.access_token);}}
     async signOut(token){try{await this.fetchJson(`${this.baseUrl}/auth/v1/logout`,{method:"POST",headers:{apikey:this.key,Authorization:`Bearer ${token}`}});}catch(error){reportError("auth.signOut",error);}}
-    async withSessionRetry(operation){let session=await this.ensureFreshSession();try{return await operation(session);}catch(error){if(!this.shouldRefreshAfterAuthError(error))throw error;session=await this.ensureFreshSession({force:true});return operation(session);}}
+    async withSessionRetry(operation){
+      const owner=state.session?.user?.id||state.user?.id,epoch=authSessionEpoch;
+      const current=()=>{if(!owner||epoch!==authSessionEpoch||(state.session?.user?.id||state.user?.id)!==owner)throw Object.assign(Error("Identitas sesi berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});};
+      let session=await this.ensureFreshSession();current();
+      try{const result=await operation(session);current();return result;}
+      catch(error){current();if(!this.shouldRefreshAfterAuthError(error))throw error;session=await this.ensureFreshSession({force:true});current();const result=await operation(session);current();return result;}
+    }
     async rawRestRequest(path,{method="GET",query={},body=null,headers={}}={}){
       const url=new URL(`${this.dataBaseUrl}/${path}`); Object.entries(query).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")url.searchParams.set(k,String(v));});
       return this.withSessionRetry((session)=>this.fetchJson(url.toString(),{method,headers:{Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",...headers},body:body===null?undefined:JSON.stringify(body)}));
     }
     async restRequest(path,options={}){
+      if(path==="acms_focus_notes")return this.focusNotesRequest(options);
       const server=await window.ACMS_FINANCE_SYNC?.rest?.(path,options);if(server)return server;
       let prepared={...options};
       if(prepared.body && window.ACMSAdminFees){
@@ -408,7 +427,44 @@
       if(!rpcName&&window.ACMSAdminFees)result.data=window.ACMSAdminFees.decode(path,result.data);
       return result;
     }
-    async selectAll(table,query={}){const pageSize=500,result=[];for(let start=0;start<100000;start+=pageSize){const {data}=await this.restRequest(table,{query,headers:{"Range-Unit":"items",Range:`${start}-${start+pageSize-1}`}});const rows=Array.isArray(data)?data:[];result.push(...rows);if(rows.length<pageSize)break;}return result;}
+    async focusNotesRequest(options={}){
+      const owner=state.user?.id,epoch=authSessionEpoch;
+      const current=()=>{if(!owner||state.user?.id!==owner||authSessionEpoch!==epoch)throw Object.assign(Error("Akun catatan berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});};
+      const request=async payload=>this.withSessionRetry(async session=>{
+        current();if(session.user?.id!==owner)throw Object.assign(Error("Sesi catatan berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});
+        let response;
+        try{response=await fetch('/api/focus-notes',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});}
+        catch{throw Object.assign(Error(payload.method==='GET'?'Catatan belum dapat dimuat.':'Penyimpanan catatan belum terkonfirmasi.'),{code:payload.method==='GET'?'NOTES_READ_UNAVAILABLE':'WRITE_UNCERTAIN',uncertain:payload.method!=='GET'});}
+        const result=await response.json().catch(()=>null);current();
+        if(!response.ok||!result)throw Object.assign(Error(result?.error||'NOTES_RESPONSE_INVALID'),{status:response.status,code:result?.error||'NOTES_RESPONSE_INVALID',uncertain:result?.error==='NOTES_WRITE_UNCERTAIN'});
+        return result;
+      });
+      const method=String(options.method||'GET').toUpperCase(),query=options.query||{},range=String(options.headers?.Range||'0-499').split('-').map(Number);
+      if(['PATCH','DELETE'].includes(method)){
+        if(!/^eq\.[0-9a-f-]{36}$/i.test(query.id||''))throw Object.assign(Error('Pilih catatan yang akan diubah.'),{code:'NOTES_ID_REQUIRED'});
+        const existing=(await request({method:'GET',query:{id:query.id,limit:1}})).data?.[0];
+        if(existing?.legacy_locked){
+          await window.ACMS_PRIVACY?.unlock?.(this,state.user);current();
+          const decoded=await window.ACMS_PRIVACY.processResponse('acms_focus_notes',existing);current();
+          const values={};for(const key of ['title','content','color','is_pinned','sort_order'])values[key]=decoded[key];
+          const migrated=await request({method:'MIGRATE',query:{id:query.id},expected_updated_at:existing.updated_at,body:{...values,...(method==='PATCH'?options.body:{})}});
+          if(method==='PATCH')return migrated;
+        }
+      }
+      const result=await request({method,query,range,body:options.body});
+      noteServerStatus={owner,epoch,state:'ready',verified_at:new Date().toISOString()};
+      window.dispatchEvent(new CustomEvent('acms:notes-storage-change'));
+      if(method==='GET'&&result.data?.some(row=>row.legacy_locked)){
+        await window.ACMS_PRIVACY?.unlock?.(this,state.user);current();
+        result.data=await Promise.all(result.data.map(async row=>{
+          if(!row.legacy_locked)return row;
+          try{const decoded=await window.ACMS_PRIVACY.processResponse('acms_focus_notes',row);current();return {...decoded,legacy_locked:false};}
+          catch(error){current();const locked={...row,title:'Catatan lama terenkripsi',content:'Catatan ini memerlukan pemulihan kunci lama. Catatan baru tetap dapat dibuat tanpa PIN.',legacy_error:error.code==='LEGACY_KEY_UNAVAILABLE'?'LEGACY_KEY_UNAVAILABLE':'LEGACY_DECRYPT_FAILED'};delete locked.title_cipher;delete locked.content_cipher;return locked;}
+        }));
+      }
+      return result;
+    }
+    async selectAll(table,query={}){const pageSize=500,result=[];let revision;for(let start=0;start<100000;start+=pageSize){const response=await this.restRequest(table,{query,headers:{"Range-Unit":"items",Range:`${start}-${start+pageSize-1}`}});if(start&&revision!==response.revision)throw Object.assign(Error('Data berubah saat dimuat.'),{code:'REVISION_CONFLICT'});revision=response.revision;const rows=Array.isArray(response.data)?response.data:[];result.push(...rows);if(rows.length<pageSize)break;}Object.defineProperty(result,'serverRevision',{value:revision});return result;}
     async selectAllMany(queries){return window.ACMS_FINANCE_SYNC?.isEnabled?.()?window.ACMS_FINANCE_SYNC.selectAllMany(queries):Promise.all(queries.map(item=>this.selectAll(item.table,item.query)));}
     async insert(table,rows){const {data}=await this.restRequest(table,{method:"POST",body:rows,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data:[];}
     async update(table,id,patch){const {data}=await this.restRequest(table,{method:"PATCH",query:{id:`eq.${id}`},body:patch,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data[0]:null;}
@@ -432,11 +488,14 @@
   }
 
   let memorySession=null;
+  let authSessionEpoch=0;
+  let noteServerStatus=null;
   let maintainerUnlockToken="";
   function parseStoredSession(raw){if(!raw)return null;try{const parsed=JSON.parse(raw);return parsed&&typeof parsed==="object"?parsed:null;}catch{return null;}}
   function trustedMeta(){return window.ACMS_PRIVACY?.getTrustedDeviceMeta?.()||null;}
   function shouldPersistSession(session){const meta=trustedMeta(),userId=session?.user?.id||state.user?.id||null;return Boolean(meta?.enabled&&meta?.userId&&userId&&meta.userId===userId);}
   function saveSession(session){
+    if(memorySession?.user?.id!==session?.user?.id)authSessionEpoch++;
     memorySession=session;
     let raw="";try{raw=JSON.stringify(session);}catch(error){reportError("session.serialize",error);return;}
     try{sessionStorage.setItem(SESSION_KEY,raw);}catch(error){reportError("session.save.tab",error);}
@@ -467,6 +526,7 @@
     return true;
   }
   function clearSession(){
+    authSessionEpoch++;
     if(state.demoMode)saveDemoModeFlag(false);
     if(state.realApi)state.api=state.realApi;
     state.demoMode=false;state.demoDataset=null;state.demoReturnPeriodStart=null;state.realApi=null;
@@ -483,6 +543,7 @@
     if(el("userEmail"))el("userEmail").textContent=""; if(el("sidebarUserEmail"))el("sidebarUserEmail").textContent="";
   }
   function clearRuntimeForTrustedExit(){
+    authSessionEpoch++;
     if(state.demoMode)saveDemoModeFlag(false);
     if(state.realApi)state.api=state.realApi;
     state.demoMode=false;state.demoDataset=null;state.demoReturnPeriodStart=null;state.realApi=null;
@@ -1397,8 +1458,24 @@
     window.setTimeout(()=>{try{window.close();}catch(_){}},40);
   }
   function isExplicitSessionRejection(error){const status=Number(error?.status||0),code=String(error?.details?.error_code||error?.code||"").toLowerCase(),message=String(error?.message||"").toLowerCase();return status===401||(status===403&&/bad_jwt|expired|session/.test(`${code} ${message}`))||(status===400&&/refresh_token|session_not_found/.test(`${code} ${message}`));}
-  function clearLiveSessionOnly(){memorySession=null;try{sessionStorage.removeItem(SESSION_KEY);}catch{}state.session=null;state.user=null;}
-  async function restoreSession({trustedStartup=false}={}){const saved=loadSavedSession();if(!saved?.access_token||!saved?.refresh_token)return false;state.session=saved;try{await state.api.ensureFreshSession();state.user=await state.api.getUser(state.session.access_token);state.session={...state.session,user:state.user};saveSession(state.session);return true;}catch(error){reportError("session.restore",error);if(isExplicitSessionRejection(error)){clearSession();return false;}if(trustedStartup&&shouldPersistSession(saved)){clearLiveSessionOnly();const transient=Object.assign(new Error("Koneksi ke layanan login sementara tidak tersedia."),{code:"ACMS_TRUSTED_SESSION_TEMPORARY",cause:error});throw transient;}state.session=saved;state.user=saved.user||null;const transient=Object.assign(new Error("Sesi tersimpan belum dapat diverifikasi karena gangguan sementara. Sesi tidak dihapus."),{code:"ACMS_SESSION_TEMPORARY",cause:error});throw transient;}}
+  function clearLiveSessionOnly(){authSessionEpoch++;memorySession=null;try{sessionStorage.removeItem(SESSION_KEY);}catch{}state.session=null;state.user=null;}
+  async function restoreSession({trustedStartup=false}={}){
+    const saved=loadSavedSession();if(!saved?.access_token||!saved?.refresh_token)return false;
+    state.session=saved;const epoch=authSessionEpoch,owner=saved.user?.id;
+    const current=()=>epoch===authSessionEpoch&&(state.session?.user?.id||state.user?.id)===owner;
+    try{
+      await state.api.ensureFreshSession();if(!current())throw Object.assign(Error("Sesi berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});
+      const user=await state.api.getUser(state.session.access_token);
+      if(!current()||user?.id!==owner)throw Object.assign(Error("Identitas sesi berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});
+      state.user=user;state.session={...state.session,user};saveSession(state.session);return true;
+    }catch(error){
+      if(!current())throw Object.assign(Error("Sesi berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});
+      reportError("session.restore",error);if(isExplicitSessionRejection(error)){clearSession();return false;}
+      if(trustedStartup&&shouldPersistSession(saved)){clearLiveSessionOnly();throw Object.assign(new Error("Koneksi ke layanan login sementara tidak tersedia."),{code:"ACMS_TRUSTED_SESSION_TEMPORARY",cause:error});}
+      state.user=state.session?.user||saved.user||null;
+      throw Object.assign(new Error("Sesi tersimpan belum dapat diverifikasi karena gangguan sementara. Sesi tidak dihapus."),{code:"ACMS_SESSION_TEMPORARY",cause:error});
+    }
+  }
 
   async function secureSelfRegistrationRequest(body){
     if(typeof navigator!=="undefined"&&navigator.onLine===false){
@@ -1713,7 +1790,7 @@
     }finally{setButtonBusy(button,false);}
   }
 
-  let financeDataOwner="",financeLoadSerial=0;
+  let financeDataOwner="",financeLoadSerial=0,financeSnapshotRevision=null,financeLoadedAt=null;
   function isFinanceDataReady(){
     if(!state.user?.id||financeDataOwner!==state.user.id)return false;
     const period=selectedPeriod(),range=transactionRangeForPeriod(period);
@@ -1721,6 +1798,7 @@
   }
   async function loadAllData({keepPeriod=true}={}){
     financeDataOwner="";
+    financeSnapshotRevision=null;financeLoadedAt=null;
     const loadingUserId=state.user?.id||"";
     const serial=++financeLoadSerial;
     const current=()=>serial===financeLoadSerial&&state.user?.id===loadingUserId&&!el('appView')?.classList.contains('hidden');
@@ -1738,7 +1816,8 @@
         {table:"acms_categories",query:{select:"*",order:"sort_order.asc,created_at.asc"}},{table:"acms_recurring_transfers",query:{select:"*",order:"created_at.asc"}},
         {table:"acms_period_balances",query:{select:"*",order:"period_start.asc,created_at.asc"}},{table:"acms_periods",query:{select:"*",order:"period_start.asc"}}
       ];
-      let [settings,accounts,categories,recurring,periodBalances,periods]=await (state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query))));
+      const batch=await (state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query))));
+      let [settings,accounts,categories,recurring,periodBalances,periods]=batch;
       if(!current())return;
       if(!state.demoMode&&!settings.length){await ensureDefaults();settings=await state.api.selectAll("acms_settings",{select:"*"});}
       if(!current())return;
@@ -1777,6 +1856,8 @@
       applySidebarState(loadSidebarCollapsed());
       await loadTransactionsForCurrentPeriod({force:true});
       if(!current())return;
+      financeSnapshotRevision=Number.isSafeInteger(batch.serverRevision)&&batch.serverRevision===state.transactions.serverRevision?batch.serverRevision:null;
+      financeLoadedAt=new Date().toISOString();
       renderAll();
       await window.ACMS_V13?.initialize?.();
       if(!current())return;
@@ -2266,6 +2347,56 @@
   // MIG-M2-001: canonical Generic read/write bridge contract adapted to the existing Hybrid data owner.
   // Persistence still flows only through state.api (AcmsHybridDataClient -> Neon Data API / existing runtime).
   function transactionWriteError(code,message){const error=new Error(message);error.code=code;return error;}
+  async function prepareFinanceMutation(){
+    const owner=state.user?.id,epoch=authSessionEpoch;
+    if(!owner||state.demoMode||!isFinanceDataReady())throw transactionWriteError('FINANCE_NOT_READY','Buka Finance dan muat data sebelum menyiapkan tindakan ini.');
+    await loadAllData({keepPeriod:true});
+    if(state.user?.id!==owner||authSessionEpoch!==epoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah saat menyiapkan tindakan.');
+    if(!isFinanceDataReady()||!Number.isSafeInteger(financeSnapshotRevision))throw transactionWriteError('REVISION_CONFLICT','Data berubah saat dimuat. Muat ulang Finance sebelum melanjutkan.');
+    return {period_start:selectedPeriod().start,expected_revision:financeSnapshotRevision,loaded_at:financeLoadedAt};
+  }
+  function requireFinanceMutationSnapshot(input){
+    if(!state.user?.id||state.demoMode||!isFinanceDataReady())throw transactionWriteError('FINANCE_NOT_READY','Data Finance akun belum siap.');
+    if(!Number.isSafeInteger(input.expected_revision)||input.expected_revision!==financeSnapshotRevision||input.period_start!==selectedPeriod().start)throw transactionWriteError('REVISION_CONFLICT','Periode atau data berubah sejak konfirmasi disiapkan. Minta pratinjau baru.');
+    return {owner:state.user.id,epoch:authSessionEpoch,period:selectedPeriod()};
+  }
+  async function mutatePeriodCanonical(input={},reopen=false){
+    return runCompanionMutation(reopen?'period.reopen':'period.finalize',input,async()=>{
+      const {owner,epoch,period}=requireFinanceMutationSnapshot(input),s=summarizePeriod();
+      const p={p_period_start:period.start,expected_revision:input.expected_revision};
+      if(!reopen){
+        if(!s.metrics.length||s.finalized)throw transactionWriteError('INVALID_FINALIZATION','Periode tidak dapat ditutup.');
+        if(s.metrics.some(m=>m.actual!==null&&m.actualDate!==period.end))throw transactionWriteError('INVALID_ACTUAL_DATE','Saldo aktual harus bertanggal akhir periode.');
+        p.p_next_period_start=period.nextStart;
+        p.p_balances=s.metrics.map(m=>({account_id:m.account.id,opening_balance:Math.round(m.opening*100)/100,theoretical_closing_balance:Math.round(m.theoretical*100)/100,actual_closing_balance:m.actual}));
+      }
+      const response=await state.api.restRequest('rpc/'+(reopen?'acms_reopen_period_v1_4':'acms_finalize_period_v1_4'),{method:'POST',body:p,requestId:input.mutation_id});
+      if(state.user?.id!==owner||authSessionEpoch!==epoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah setelah tindakan dikirim.');
+      await loadAllData({keepPeriod:true});
+      const row=state.periods.find(item=>item.period_start===period.start);
+      if(state.user?.id!==owner||authSessionEpoch!==epoch||!isFinanceDataReady()||!row||((row.status==='finalized')===reopen))throw transactionWriteError('READBACK_REQUIRED','Hasil periode perlu dimuat ulang sebelum dikonfirmasi.');
+      return {...response.data,period_start:period.start,revision:financeSnapshotRevision,readback:true};
+    });
+  }
+  async function createInvestmentValuationCanonical(input={}){
+    return runCompanionMutation('investment.valuation',input,async()=>{
+      const {owner,epoch,period}=requireFinanceMutationSnapshot(input),account=state.accounts.find(row=>row.id===input.account_id&&row.kind==='investment'&&row.active!==false),date=String(input.transaction_date||'');
+      if(!account||date<period.start||date>period.end||period.status==='finalized')throw transactionWriteError('INVALID_VALUATION','Pilih treasury investasi dan tanggal pada periode terbuka.');
+      const base=investmentValueBefore(account.id,date),current=Number.isFinite(input.current_value)?input.current_value:base*(1+Number(input.percent)/100*Number(input.direction));
+      if(!Number.isFinite(current)||current<0||(!Number.isFinite(input.current_value)&&(!(input.percent>0)||![1,-1].includes(input.direction)||base<=0)))throw transactionWriteError('INVALID_VALUATION','Nilai atau persentase investasi tidak valid.');
+      const delta=Math.round(current-base);if(Math.abs(delta)<1)throw transactionWriteError('INVALID_VALUATION','Tidak ada perubahan nilai untuk disimpan.');
+      const bytes=input.mutation_id?new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+':valuation:'+input.mutation_id))).slice(0,16):null;
+      const hex=bytes?[...bytes].map(n=>n.toString(16).padStart(2,'0')).join(''):null;
+      const id=hex?`${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`:uid(),payload={id,user_id:owner,transaction_date:date,transaction_type:'valuation',amount:Math.abs(delta),from_account_id:null,to_account_id:account.id,category_id:null,valuation_direction:delta>=0?1:-1,compliance_status:'Patuh',purpose:'Pembaruan nilai investasi',evaluation:null,reconciliation_plan:null,notes:null};
+      const existing=(await state.api.selectAll('acms_transactions',{id:'eq.'+id}))[0];
+      if(existing){if(existing.amount!==payload.amount||existing.transaction_type!=='valuation'||existing.to_account_id!==account.id||existing.transaction_date!==date||existing.valuation_direction!==payload.valuation_direction)throw transactionWriteError('IDEMPOTENCY_CONFLICT','ID valuasi telah dipakai untuk isi berbeda.');return{transaction:existing,readback:true,duplicate:true};}
+      await state.api.restRequest('acms_transactions',{method:'POST',body:[payload],expectedRevision:input.expected_revision,requestId:input.mutation_id});
+      if(state.user?.id!==owner||authSessionEpoch!==epoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah setelah valuasi dikirim.');
+      const rows=await state.api.selectAll('acms_transactions',{id:'eq.'+id});
+      if(!rows[0]||rows[0].amount!==payload.amount||rows[0].valuation_direction!==payload.valuation_direction)throw transactionWriteError('READBACK_REQUIRED','Valuasi belum terkonfirmasi melalui pembacaan ulang.');
+      await loadAllData({keepPeriod:true});return {transaction:rows[0],readback:true};
+    });
+  }
   function canonicalWriteUserId(){return demoBridgeUser()?.id||state.user?.id||"";}
   function validateCanonicalTransactionInput(input={}){
     if(!state.user?.id)throw transactionWriteError("AUTH_REQUIRED","Login diperlukan untuk mencatat transaksi.");
@@ -2288,7 +2419,7 @@
   }
   function trimCompanionMutationReceipts(){while(companionMutationReceipts.size>50){const first=companionMutationReceipts.keys().next().value;companionMutationReceipts.delete(first);}}
   async function createCanonicalTransaction(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('transaction.create',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){
       const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};
     }
@@ -2315,7 +2446,7 @@
     return {name,kind,existing:existing||null};
   }
   async function createCanonicalTreasury(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('treasury.create',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
     const task=(async()=>{
       const validated=validateCanonicalTreasuryInput(input);
@@ -2347,7 +2478,7 @@
     return {account,accountId,value,period,actualDate};
   }
   async function setCanonicalOpeningBalance(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('balance.opening',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
     const task=(async()=>{
       const v=validateCanonicalBalanceInput(input,"opening"),existing=periodBalanceRow(v.accountId,v.period.start);
@@ -2360,7 +2491,7 @@
     try{const result=await task;if(mutationId)companionMutationReceipts.set(mutationId,Promise.resolve(result));return result;}catch(error){if(mutationId)companionMutationReceipts.delete(mutationId);throw error;}
   }
   async function setCanonicalActualBalance(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('balance.actual',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return {...prior,duplicate:true};}
     const task=(async()=>{
       const v=validateCanonicalBalanceInput(input,"actual"),existing=periodBalanceRow(v.accountId,v.period.start),opening=existing?num(existing.opening_balance):openingBalanceFor(v.accountId,v.period.start);
@@ -2382,7 +2513,7 @@
     return{name,group,existing:existing||null};
   }
   async function createCanonicalCategory(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('category.create',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return{...prior,duplicate:true};}
     const task=(async()=>{
       const v=validateCanonicalCategoryInput(input);
@@ -2408,7 +2539,7 @@
     return{name,from,to,amount,dueDay};
   }
   async function createCanonicalRecurring(input={}){
-    const mutationId=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);
+    const mutationId=companionReceiptKey('recurring.create',input);
     if(mutationId&&companionMutationReceipts.has(mutationId)){const prior=await companionMutationReceipts.get(mutationId);return{...prior,duplicate:true};}
     const task=(async()=>{
       const v=validateCanonicalRecurringInput(input),payload={id:uid(),user_id:canonicalWriteUserId(),name:v.name,from_account_id:v.from,to_account_id:v.to,amount:v.amount,due_day:v.dueDay,active:true};
@@ -2422,7 +2553,7 @@
   }
   function cloneCanonicalRow(row){return row&&typeof row==="object"?JSON.parse(JSON.stringify(row)):row;}
   function requireCanonicalRow(list,id,label){const row=(list||[]).find(x=>String(x.id)===String(id));if(!row)throw transactionWriteError("NOT_FOUND",`${label} tidak ditemukan.`);return row;}
-  function companionReceiptKey(scope,input={}){const id=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);return id?`${scope}:${id}`:"";}
+  function companionReceiptKey(scope,input={}){const id=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);return id?`${canonicalWriteUserId()}:${authSessionEpoch}:${scope}:${id}`:"";}
   async function runCompanionMutation(scope,input,taskFactory){const key=companionReceiptKey(scope,input);if(key&&companionMutationReceipts.has(key)){const prior=await companionMutationReceipts.get(key);return{...prior,duplicate:true};}const task=Promise.resolve().then(taskFactory);if(key){companionMutationReceipts.set(key,task);trimCompanionMutationReceipts();}try{const result=await task;if(key)companionMutationReceipts.set(key,Promise.resolve(result));return result;}catch(error){if(key)companionMutationReceipts.delete(key);throw error;}}
 
   async function updateCanonicalTransaction(input={}){
@@ -2858,14 +2989,17 @@
   }
 
   async function authenticateExistingAccount(email,password){
+    const epoch=authSessionEpoch;
     const session=assertCompleteLoginSession(await withOneTransientLoginRetry(()=>state.api.signIn(email,password)));
+    if(epoch!==authSessionEpoch)throw Object.assign(Error("Sesi berubah saat masuk."),{code:"ACMS_AUTH_SESSION_CHANGED"});
     state.session=session;
     state.user=null;
     // Password grant has succeeded, but app identity remains locked until /auth/v1/user verifies it. Persist the provisional session before the secondary
     // identity check so a temporary /auth/v1/user outage is not mislabelled as bad credentials.
-    saveSession(state.session);
+    saveSession(state.session);const loginEpoch=authSessionEpoch;
     try{
       const verified=await withOneTransientLoginRetry(()=>state.api.getUser(state.session?.access_token||session.access_token));
+      if(loginEpoch!==authSessionEpoch)throw Object.assign(Error("Sesi berubah saat diverifikasi."),{code:"ACMS_AUTH_SESSION_CHANGED"});
       const activeSession=state.session?.access_token?state.session:session;
       if(!verified?.id||verified.id!==session.user.id||activeSession?.user?.id&&activeSession.user.id!==session.user.id){
         throw Object.assign(new Error("Identitas sesi login tidak dapat diverifikasi."),{code:"ACMS_AUTH_IDENTITY_MISMATCH"});
@@ -3262,6 +3396,9 @@
     const cloneRows=(rows)=>Array.isArray(rows)?rows.map(row=>({...row})):[];
     return Object.freeze({
       captured_at:new Date().toISOString(),
+      loaded_at:financeLoadedAt,
+      server_revision:financeSnapshotRevision,
+      freshness:financeDataOwner===state.user?.id&&financeLoadedAt?'loaded_snapshot':'not_ready',
       source:"acms-runtime",
       network_refetch:false,
       accounts:Object.freeze(cloneRows(state.accounts)),
@@ -3708,13 +3845,19 @@
 
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
+    getSessionGeneration:()=>authSessionEpoch,
     unlockLegacyNotes:async recoveryKey=>{const user=state.user;if(!user?.id||!state.api)throw new Error('Login diperlukan.');return window.ACMS_PRIVACY.unlockWithRecoveryKey(state.api,user,recoveryKey);},
     isDemoMode:()=>state.demoMode,
     getDemoSandboxStats:()=>state.api?.__sandboxStats?{...state.api.__sandboxStats}:null,
     restRequest:(path,options={})=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.restRequest(path,options);},
     selectAllMany:queries=>{if(!state.api)throw new Error("Koneksi data ACMS belum siap.");return state.api.selectAllMany?state.api.selectAllMany(queries):Promise.all(queries.map(item=>state.api.selectAll(item.table,item.query)));},
     notify:(message,type="success",duration=3500)=>toast(message,type,duration),
-    getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods()}),
+    getSnapshot:()=>({accounts:state.accounts,categories:state.categories,recurring:state.recurring,transactions:state.transactions,period:selectedPeriod(),periods:sortedPeriods(),server_revision:financeSnapshotRevision,loaded_at:financeLoadedAt}),
+    prepareFinanceMutation,
+    getNotesStorageStatus:()=>noteServerStatus?.owner===state.user?.id&&noteServerStatus?.epoch===authSessionEpoch?{state:noteServerStatus.state,verified_at:noteServerStatus.verified_at}:{state:'not_checked'},
+    finalizePeriodCanonical:input=>mutatePeriodCanonical(input,false),
+    reopenPeriodCanonical:input=>mutatePeriodCanonical(input,true),
+    createInvestmentValuationCanonical,
     isFinanceDataReady,
     openFinanceWorkspace:async()=>{if(!state.user?.id||state.demoMode)throw new Error("Masuk dengan akun Arbor Vitae untuk membuka Finance.");await openAcmsWorkspace();},
     refreshFinanceServer:async()=>{if(!state.user?.id||state.demoMode||!window.ACMS_FINANCE_SYNC?.isEnabled?.())throw new Error("Finance server belum aktif.");await loadAllData({keepPeriod:true});},

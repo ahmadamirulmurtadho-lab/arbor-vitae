@@ -13,7 +13,7 @@
       clear();hide();owner=userId;activeOptions={request,userId,hide,complete,force};const root=node('dialog');root.id='arborRecoveryOnboarding';root.className='recovery-onboarding';const card=node('div');card.append(node('h1','Recovery Key belum dapat diperiksa'),node('p',error.status===403?'Akun sedang dibatasi. Gunakan prosedur dukungan resmi Arbor Vitae.':'Akun Anda tetap tersimpan. Sambungkan kembali untuk melanjutkan sebelum pembayaran.'));const retry=node('button','Coba lagi');retry.type='button';retry.onclick=()=>{clear();void ensure({request,userId,hide,complete,force});};const exit=node('button','Keluar akun');exit.type='button';exit.onclick=signOut;card.append(retry,exit);root.append(card);document.body.append(root);active=root;root.addEventListener('cancel',event=>event.preventDefault());root.showModal();retry.focus();return false;
     }
     if(!sameAccount())return false;
-    if(!current.required){clear();if(force)window.ACMS_APP_BRIDGE?.notify?.('Akun ini tetap memakai prosedur pemulihan Privacy Vault lama. Kuncinya tidak diganti otomatis.','info',6500);return true;}
+    if(!current.required&&!current.issued&&!force){clear();return true;}
     if(!force&&current.acknowledged&&current.state==='ISSUED'){clear();return true;}
     if(active&&owner===userId){hide();return false;}
     clear();owner=userId;activeOptions={request,userId,hide,complete,force};hide();
@@ -27,7 +27,9 @@
     const label=node('label'),check=node('input');check.type='checkbox';label.append(check,node('span','Saya telah menyimpan Recovery Key di tempat yang aman'));label.hidden=true;
     const next=node('button',force?'Selesai':'Lanjutkan ke Pembayaran');next.type='button';next.disabled=true;next.hidden=true;
     const retry=node('button',current.issued?'Buat kunci pengganti':'Terbitkan Recovery Key');retry.type='button';
-    const password=node('input');password.type='password';password.autocomplete='current-password';password.maxLength=128;password.setAttribute('aria-label','Kata sandi saat ini');password.placeholder='Kata sandi saat ini';password.hidden=!current.issued;
+    const reauthenticate=current.issued||!current.required;
+    const password=node('input');password.type='password';password.autocomplete='current-password';password.maxLength=128;password.setAttribute('aria-label','Kata sandi saat ini');password.placeholder='Kata sandi saat ini';password.hidden=!reauthenticate;
+    if(!current.required&&!current.issued)message.textContent='Masukkan kata sandi saat ini untuk menerbitkan Recovery Key akun. Catatan lama yang masih terenkripsi tetap memerlukan kunci lamanya untuk dipulihkan.';
     if(current.issued)message.textContent=current.state==='RECOVERING'?'Pemulihan sebelumnya belum memiliki hasil pasti. Hubungi dukungan melalui prosedur resmi; kunci tidak akan diganti selama operasi tersebut berlangsung.':'Kunci sebelumnya tidak dapat ditampilkan kembali. Masukkan kata sandi saat ini untuk menggantinya; kunci lama akan dinonaktifkan.';
     if(force){const cancel=node('button','Tutup');cancel.type='button';cancel.onclick=()=>{clear();};card.append(cancel);}
     retry.disabled=current.state==='RECOVERING';
@@ -38,7 +40,7 @@
       if(!live())return;
       retry.disabled=true;message.textContent='Menyiapkan kunci pemulihan…';
       try{
-        const result=await request({action:revision?'regenerate':'issue',...(revision?{revision,current_password:password.value}:{})});password.value='';
+        const result=await request({action:revision?'regenerate':'issue',...(revision?{revision}:{}),...(revision||reauthenticate?{current_password:password.value}:{})});password.value='';
         if(!live())return;issuedKey=result.recovery_key;revision=result.revision;if(!issuedKey)throw Error('RECOVERY_KEY_NOT_RETURNED');
         secret.textContent=issuedKey;secret.hidden=false;controls.hidden=false;label.hidden=false;next.hidden=false;retry.hidden=true;password.hidden=true;message.textContent='Simpan kunci sebelum melanjutkan. Kunci ini tidak mengaktifkan layanan berbayar.';
       }catch(error){password.value='';if(!live())return;message.textContent=error.code==='RECOVERY_ALREADY_ISSUED'?'Kunci sudah diterbitkan, tetapi tanggapan terputus. Muat ulang halaman untuk menggantinya dengan kata sandi.':error.code==='RATE_LIMITED'?'Terlalu banyak percobaan. Tunggu 15 menit sebelum mencoba kembali.':'Kunci belum dapat diterbitkan. Periksa koneksi dan kata sandi. Akun yang sama tetap tersimpan.';retry.disabled=false;
@@ -53,7 +55,7 @@
       const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=node('a');link.href=url;link.download='Arbor-Vitae-Recovery-Key.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);message.textContent='Unduhan Recovery Key disiapkan di perangkat ini.';
     };
     next.onclick=async()=>{if(!live()||!check.checked||!issuedKey)return;next.disabled=true;try{await request({action:'acknowledge',revision,saved:true});if(!live())return;clear();await complete();}catch{message.textContent='Konfirmasi belum tersimpan. Coba lagi; simpan salinan kunci Anda.';next.disabled=false;}};
-    if(!current.issued)await issue();return false;
+    if(!current.issued&&current.required)await issue();return false;
   }
   window.addEventListener('pagehide',()=>{resumeOptions=activeOptions;clear();});
   window.addEventListener('pageshow',event=>{const options=resumeOptions;resumeOptions=null;if(event.persisted&&options&&window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id===options.userId)void ensure(options);});

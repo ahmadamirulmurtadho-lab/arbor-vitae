@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { registry } from '../worker/connector/registry.js';
-import { financeDeviceCapabilities } from '../public/assets/ai-connector-finance-contract.js';
+import { productivityCapabilities } from '../public/assets/ai-connector-productivity-contract.js';
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync('public/assets/companion-capability-registry.js', 'utf8'), context);
 const browser = context.window.ACMSCompanionCapabilityRegistry.all();
@@ -10,10 +10,13 @@ const paths = [...new Set([...source.matchAll(/url\.pathname\s*===\s*["']([^"']+
 const adapters = [...registry.values()];
 const coverage = paths.map(path => ({ path, adapters: adapters.filter(x => x.path === path).map(x => x.name), disposition: adapters.some(x => x.path === path) ? 'adapter' : path.startsWith('/api/maintainer') ? 'requires-reviewed-contract-and-existing-unlock-or-step-up' : 'requires-reviewed-schema-privacy-and-risk-adapter' }));
 const readDevice = { 'treasury.list': 'read_treasury', 'transaction.search': 'read_transactions', 'category.list': 'read_categories', 'recurring.list': 'read_recurring', 'finance.query': 'query', 'finance.summary': 'query', 'treasury.balance.read': 'query', 'finance.planning.read': 'read_planning' };
-const report = { schema: 'arbor.ai-capability-audit.v2', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => {
-  const device = financeDeviceCapabilities.find(cap => readDevice[x.id] === cap.id || x.canonicalOwner === 'ACMS_APP_BRIDGE.' + cap.handler || (cap.id === 'set_planning' && x.canonicalOwner === 'ACMS_FINANCE_PLANNING.savePlan'));
-  return { ...x, remote_status: device ? 'paired_device_human_review_required' : 'not_adapted', device_capability: device?.id || null, reason: device ? 'Canonical execution on an explicitly paired unlocked device. Financial data remains local; only the query tool has a separately approved bounded summary share.' : 'No reviewed connector adapter for this browser capability. Native UI remains available.' };
-}), limitations: ['Hosted real-account OAuth/device/role integration is not verified.', 'No unattended financial execution, full plaintext sync or key transfer.', 'Device review detects changes in its loaded snapshot; cross-client native persistence retains existing concurrency limitations.', 'Telencephalon: MODULE_NOT_FOUND / NEEDS_FOUNDER_CLARIFICATION.'] };
+const financeAliases={...readDevice,'transaction.create':'create_transaction','transaction.update':'update_transaction','transaction.delete':'delete_transaction','treasury.create':'create_treasury','treasury.update':'update_treasury','category.create':'create_category','category.update':'update_category','recurring.create':'create_recurring','recurring.update':'update_recurring','recurring.delete':'delete_recurring','balance.set_opening':'set_opening_balance','balance.set_actual':'set_actual_balance'};
+const report = { schema: 'arbor.ai-capability-audit.v3', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => {
+  const server=adapters.find(tool=>tool.handler==='finance'&&tool.capability===financeAliases[x.id]);
+  const device=productivityCapabilities.find(cap=>x.canonicalOwner===cap.owner+'.'+cap.method);
+  const deviceTool=device&&adapters.find(tool=>tool.handler==='personal-device'&&tool.capability===device.id);
+  return {...x,remote_status:server?'direct_server_scoped_oauth':deviceTool?'paired_device_human_review_required':'not_adapted',remote_tool:server?.name||deviceTool?.name||null,device_capability:deviceTool?.capability||null,reason:server?'Finance executes on the authenticated owner server using its granted scope, revision validation and idempotent request ID.':deviceTool?'Productivity requires owner pairing, each native review and separate bounded result sharing. Notes use server encryption without PIN; historical ciphertext still requires its original key.':'No reviewed remote adapter for this browser capability. Native UI policy remains in force.'};
+}), limitations: ['Hosted real-account OAuth/device/role integration is not verified.','Canonical handler presence and fixture success do not prove production acceptance.','Account recovery rotation does not recover missing historical document encryption keys.','Telencephalon: MODULE_NOT_FOUND / NEEDS_FOUNDER_CLARIFICATION.'] };
 const target = process.argv[2];
 if (target) fs.writeFileSync(target, JSON.stringify(report, null, 2) + '\n');
 else process.stdout.write(JSON.stringify(report, null, 2) + '\n');

@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+import {jwt} from './AI_CONNECTOR_001_helpers.mjs';
 
 test('SQLite device operation lease survives restart and cannot be redeemed twice', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'arbor-device-'));
@@ -21,7 +22,7 @@ test('SQLite device operation lease survives restart and cannot be redeemed twic
     const verifier = 'a'.repeat(50);
     const { hash } = await import('../worker/connector/security.js');
     const pending = (await call('/pending/create', { client_id: client.client_id, csrf: 'csrf', redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp', challenge: await hash(verifier), scopes: ['finance:read', 'finance:write'] })).data;
-    const approved = (await call('/approve', { id: pending.id, csrf: 'csrf', user: { id: 'fixture-user' }, upstream: 'fixture-token', user_expires: Date.now() + 3600000 })).data;
+    const approved = (await call('/approve', { id: pending.id, csrf: 'csrf', user: { id: 'fixture-user' }, upstream: jwt('fixture-user'), user_expires: Date.now() + 3600000 })).data;
     const tokens = (await call('/exchange', { client_id: client.client_id, code: approved.code, code_verifier: verifier, redirect_uri: 'https://client.test/cb', resource: 'https://arbor.test/mcp' })).data;
     const session = (await call('/resolve', { token: tokens.access_token, resource: 'https://arbor.test/mcp' })).data;
     const owner = { connection: session.connection, user_id: 'fixture-user' };

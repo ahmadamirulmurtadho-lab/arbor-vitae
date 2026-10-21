@@ -12,6 +12,7 @@ const moduleJs=read("public/assets/finance-planning.js");
 const style=read("public/assets/finance-planning.css");
 const index=read("public/index.html");
 const demo=read("public/assets/demo-mode.js");
+const domain=read('public/assets/finance-server-domain.js'),sync=read('public/assets/finance-sync.js');
 
 const checks=[];
 const check=(name,fn)=>{fn();checks.push(name);};
@@ -22,11 +23,11 @@ check("schema enforces owner-blind mask",()=>assert.match(sql,/acms_treasury_pla
 check("schema enables RLS",()=>assert.match(sql,/alter table public\.acms_treasury_plans enable row level security/i));
 check("schema has own-user policies",()=>assert.match(sql,/ACMS treasury plans select own/));
 check("dynamic budget is not persisted",()=>assert.doesNotMatch(sql,/dynamic_budget\s+(numeric|integer|text)/i));
-check("privacy encrypts planning_mode",()=>assert.match(privacy,/planning_mode:\s*\["planning_mode_cipher",\s*"non_budget"\]/));
-check("privacy encrypts budget amount",()=>assert.match(privacy,/budget_amount:\s*\["budget_amount_cipher",\s*0\]/));
-check("privacy encrypts explicit budget presence",()=>assert.match(privacy,/budget_is_set:\s*\["budget_is_set_cipher",\s*false\]/));
-check("privacy encrypts potential income amount",()=>assert.match(privacy,/potential_income_amount:\s*\["potential_income_amount_cipher",\s*0\]/));
-check("privacy encrypts potential income presence",()=>assert.match(privacy,/potential_income_is_set:\s*\["potential_income_is_set_cipher",\s*false\]/));
+check("server domain retains planning mode",()=>assert.match(domain,/acms_accounts:[^\n]*planning_mode/));
+check("server domain retains budget amount and explicit presence",()=>assert.match(domain,/acms_treasury_plans:[^\n]*budget_amount budget_is_set/));
+check("server domain retains potential income and explicit presence",()=>assert.match(domain,/acms_treasury_plans:[^\n]*potential_income_amount potential_income_is_set/));
+check("native Finance routes only its canonical tables to the server",()=>assert.match(sync,/d\.financeTables\.includes\(path\)/));
+check("historical encrypted columns retain the native decoder",()=>assert.match(privacy,/name\.endsWith\('_cipher'\)/));
 check("calculation policy is expense-only",()=>assert.match(moduleJs,/budgetConsumption:\s*"expense_only"/));
 check("potential income does not affect budget math",()=>assert.match(moduleJs,/potentialIncomeAffectsBudget:\s*false/));
 check("module distinguishes blank potential from explicit zero",()=>assert.match(moduleJs,/potential_income_is_set:potentialRaw!==""/));

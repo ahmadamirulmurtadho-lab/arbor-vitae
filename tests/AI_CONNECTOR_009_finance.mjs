@@ -25,12 +25,12 @@ test('Server Finance persists while the app is absent, isolates accounts, uses a
     assert.equal((await call('enable-empty')).status, 409);
     assert.equal((await call('enable-empty', { legacy_checked_empty: true })).data.enabled, true);
     const changes = [
-      { table: 'acms_accounts', id: treasury, expected_revision: 0, record: { id: treasury, user_id: owner, name: 'Kas uji', kind: 'cash', opening_balance: 0, active: true } },
+      { table: 'acms_accounts', id: treasury, expected_revision: 0, record: { id: treasury, user_id: owner, name: 'Kas uji', kind: 'cash', planning_mode:'budget', opening_balance: 0, active: true } },
       { table: 'acms_categories', id: category, expected_revision: 0, record: { id: category, user_id: owner, name: 'Makan uji', group_kind: 'expense', active: true } },
       { table: 'acms_periods', id: period, expected_revision: 0, record: { id: period, user_id: owner, period_start: '2026-10-01', period_end: '2026-10-31', status: 'draft', is_active: true } }
     ];
     assert.equal((await call('push', { request_id: 'finance_seed_request_01', digest: 'seed-digest', changes })).data.state, 'complete');
-    await call('defaults', { defaults: { treasury_id: treasury, category_id: category, time_zone: 'Asia/Jakarta' } });
+    assert.equal((await call('defaults', { defaults: { treasury_id: treasury, category_id: category, time_zone: 'Asia/Jakarta' } })).status,200);
     const input = { transaction_type: 'expense', amount: 35000, transaction_date: 'hari ini', purpose: 'makan siang', notes: 'beli batagor' };
     const request = { capability: 'create_transaction', input, request_id: 'finance_batagor_request_01', digest: await hash(canonical(['create_transaction', input])), record_id: transaction, connection: 'fixture-connection' };
     const outcomes = await Promise.all(Array.from({ length: 5 }, () => call('tool', request)));
@@ -54,7 +54,9 @@ test('Server Finance persists while the app is absent, isolates accounts, uses a
     assert.equal(nativeQuery.data.data.length, 1);
     const ensure = await call('native/rpc', { name: 'acms_ensure_period_for_date_v1_4', input: { p_date: '2026-10-16' }, request_id: 'finance_ensure_period_01', digest: 'ensure-period' });
     assert.equal(ensure.data.data.created, false);
-    const finalizeBody = { name: 'acms_finalize_period_v1_4', input: { p_period_start: '2026-10-01', p_next_period_start: '2026-11-01', p_balances: [{ account_id: treasury, opening_balance: 100000, actual_closing_balance: 60000, theoretical_closing_balance: 60000 }] }, request_id: 'finance_finalize_period_01', digest: 'finalize-period' };
+    const revision=(await call('native/query-batch',{queries:[{table:'acms_accounts',query:{},range:[0,9]},{table:'acms_transactions',query:{},range:[0,9]}]})).data.revision;assert.ok(Number.isInteger(revision));
+    const finalizeBody = { name: 'acms_finalize_period_v1_4', input: { expected_revision:revision,p_period_start: '2026-10-01', p_next_period_start: '2026-11-01', p_balances: [{ account_id: treasury, opening_balance: 100000, actual_closing_balance: 60000, theoretical_closing_balance: 60000 }] }, request_id: 'finance_finalize_period_01', digest: 'finalize-period' };
+    assert.equal((await call('native/rpc',{...finalizeBody,request_id:'stale_finalize_period_01',digest:'stale-finalize',input:{...finalizeBody.input,expected_revision:revision-1}})).status,409);
     const finalized = await call('native/rpc', finalizeBody);
     assert.equal(finalized.status, 200, JSON.stringify(finalized.data)); assert.equal(finalized.data.data.accounts_processed, 1);
     assert.deepEqual(await call('native/rpc', finalizeBody), finalized);

@@ -1217,6 +1217,9 @@
     renderTransactionPreview,
     renderReopenButton,
     finalizePeriod,
+    finalizePeriodCanonical:input=>bridge().finalizePeriodCanonical(input),
+    reopenPeriodCanonical:input=>bridge().reopenPeriodCanonical(input),
+    createInvestmentValuationCanonical:input=>bridge().createInvestmentValuationCanonical(input),
     openInvestmentModal,
     deleteCategory
   });

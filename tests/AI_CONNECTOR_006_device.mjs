@@ -20,20 +20,20 @@ function setup() {
     return { status: r.status, data: await r.json() };
   };
   const pair = async (g, write = true, request_id = 'device_pair_request_01') => {
-    const prepared = await mcp(g, 'arbor_pair_finance_device', { allow_write: write, request_id });
+    const prepared = await mcp(g, 'arbor_pair_productivity_device', { allow_write: write, request_id });
     const approved = await browser('pair-approve', { id: prepared.data.device_id, read: true, write });
     return { ...approved.data, prepared };
   };
-  const prepare = (g, pair, request_id = 'finance_request_0001') => mcp(g, 'arbor_finance_create_transaction', { device_id: pair.device_id, input: { transaction_type: 'expense', amount: 25000, transaction_date: '2026-10-16' }, request_id });
+  const prepare = (g, pair, request_id = 'finance_request_0001') => mcp(g, 'arbor_notes_create', { device_id: pair.device_id, input: {content:'Private fixture note'}, request_id });
   const review = (id, p) => browser('review', { id, device_token: p.device_token, snapshot: 'a'.repeat(43) });
   const begin = (id, p, nonce, snapshot = 'a'.repeat(43)) => browser('begin', { id, device_token: p.device_token, nonce, snapshot });
   return { ...f, handler, mcp, browser, pair, prepare, review, begin, denyAccess: () => access = false };
 }
 test('Device pairing requires both scopes for writes and explicit account-bound consent; CSRF and OAuth bearer cannot substitute for browser auth', async () => {
-  const f = setup(), read = await grant(f.handler, USER_A, 'finance:read');
-  assert.equal((await f.mcp(read, 'arbor_pair_finance_device', { allow_write: true, request_id: 'device_pair_invalid01' })).status, 403);
-  const g = await grant(f.handler, USER_A, 'finance:read finance:write');
-  const prepared = await f.mcp(g, 'arbor_pair_finance_device', { allow_write: true, request_id: 'device_pair_valid001' });
+  const f = setup(), read = await grant(f.handler, USER_A, 'productivity:read');
+  assert.equal((await f.mcp(read, 'arbor_pair_productivity_device', { allow_write: true, request_id: 'device_pair_invalid01' })).status, 403);
+  const g = await grant(f.handler, USER_A, 'productivity:read productivity:write');
+  const prepared = await f.mcp(g, 'arbor_pair_productivity_device', { allow_write: true, request_id: 'device_pair_valid001' });
   const id = prepared.data.device_id;
   assert.equal((await f.browser('pair-load', { id }, USER_B)).status, 404);
   assert.equal((await f.browser('pair-load', { id }, USER_A, { Origin: 'https://evil.test' })).status, 403);
@@ -43,11 +43,11 @@ test('Device pairing requires both scopes for writes and explicit account-bound 
   assert.equal((await f.browser('pair-approve', { id, read: true, write: true })).status, 409);
 });
 test('Operations stay pending until device approval, reject stale/replayed review and deduplicate requests', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
+  const f = setup(), g = await grant(f.handler, USER_A, 'productivity:read productivity:write'), p = await f.pair(g);
   const op = await f.prepare(g, p), id = op.data.operation_id;
   assert.equal(op.data.state, 'pending'); assert.equal(op.data.result_delivery, 'device_only');
   assert.equal((await f.prepare(g, p)).data.operation_id, id);
-  const altered = await f.mcp(g, 'arbor_finance_create_transaction', { device_id: p.device_id, input: { transaction_type: 'expense', amount: 26000, transaction_date: '2026-10-16' }, request_id: 'finance_request_0001' });
+  const altered = await f.mcp(g, 'arbor_notes_create', { device_id: p.device_id, input: {content:'Changed private note'}, request_id: 'finance_request_0001' });
   assert.equal(altered.status, 409);
   const review = await f.review(id, p);
   assert.equal((await f.begin(id, p, review.data.nonce, 'b'.repeat(43))).status, 409);
@@ -57,15 +57,15 @@ test('Operations stay pending until device approval, reject stale/replayed revie
   assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete', financial_records: [{ amount: 1 }] })).status, 400);
   assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete' })).data.state, 'complete');
   assert.equal((await f.prepare(g, p)).data.state, 'complete');
-  assert.ok(!JSON.stringify([...f.db.items]).includes('"amount":25000'), 'no plaintext operation amount field');
+  assert.ok(!JSON.stringify([...f.db.items]).includes('Private fixture note'), 'no plaintext note field');
   const stored = await f.db.get('device-operation:' + id);
   assert.ok(Array.isArray(stored.detail.data)); assert.equal(stored.detail.iv.length, 12);
-  assert.equal((await unseal(stored.detail, f.env, 'https://arbor.test/mcp')).amount, 25000);
+  assert.equal((await unseal(stored.detail, f.env, 'https://arbor.test/mcp')).content, 'Private fixture note');
   await assert.rejects(unseal(stored.detail, f.env, 'wrong-audience'));
   assert.equal(Object.hasOwn(stored, 'input'), false);
 });
 test('Pair/account revocation, wrong device secrets and native access denial stop execution', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
+  const f = setup(), g = await grant(f.handler, USER_A, 'productivity:read productivity:write'), p = await f.pair(g);
   const id = (await f.prepare(g, p)).data.operation_id;
   assert.equal((await f.browser('load', { id, device_token: 'wrong' })).status, 403);
   assert.equal((await f.browser('load', { id, device_token: p.device_token }, USER_B)).status, 404);
@@ -75,27 +75,27 @@ test('Pair/account revocation, wrong device secrets and native access denial sto
   const nextOp = (await f.prepare(g, next, 'finance_request_0002')).data.operation_id;
   await store(f.env, '/revoke', { token: g.tokens.access_token, client_id: g.client.client_id });
   assert.equal((await f.review(nextOp, next)).status, 403);
-  const other = setup(), user = await grant(other.handler, USER_A, 'finance:read finance:write');
+  const other = setup(), user = await grant(other.handler, USER_A, 'productivity:read productivity:write');
   const pair = await other.pair(user); other.denyAccess();
   assert.equal((await other.browser('pair-load', { id: pair.device_id })).status, 403);
 });
 test('Uncertain writes retain the account lock, including across OAuth connections; no blind retry', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g);
+  const f = setup(), g = await grant(f.handler, USER_A, 'productivity:read productivity:write'), p = await f.pair(g);
   const id = (await f.prepare(g, p)).data.operation_id, nonce = (await f.review(id, p)).data.nonce;
   const receipt = (await f.begin(id, p, nonce)).data.receipt;
   assert.equal((await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'uncertain' })).data.state, 'uncertain');
-  const h = await grant(f.handler, USER_A, 'finance:read finance:write'), q = await f.pair(h);
-  assert.equal((await f.prepare(h, q)).status, 409);
+  const h = await grant(f.handler, USER_A, 'productivity:read productivity:write'), q = await f.pair(h);
+  const otherConnection=await f.prepare(h,q);assert.equal(otherConnection.data.state,'pending');
   const second = (await f.prepare(h, q, 'finance_request_0002')).data.operation_id;
   const review = await f.review(second, q);
   assert.equal((await f.begin(second, q, review.data.nonce)).status, 409);
 });
 test('Read-only pairing cannot run writes, and registry rejects identity or credential override fields', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read finance:write'), p = await f.pair(g, false);
+  const f = setup(), g = await grant(f.handler, USER_A, 'productivity:read productivity:write'), p = await f.pair(g, false);
   assert.equal((await f.prepare(g, p)).status, 403);
-  const bad = await f.mcp(g, 'arbor_finance_query', { device_id: p.device_id, input: { question: 'saldo', user_id: USER_B }, request_id: 'device_read_request01' });
+  const bad = await f.mcp(g, 'arbor_notes_list', { device_id: p.device_id, input: { query: 'fixture', user_id: USER_B }, request_id: 'device_read_request01' });
   assert.equal(bad.body.result.isError, true);
-  const good = await f.mcp(g, 'arbor_finance_query', { device_id: p.device_id, input: { question: 'saldo' }, request_id: 'device_read_request02' });
+  const good = await f.mcp(g, 'arbor_notes_list', { device_id: p.device_id, input: { query: 'fixture' }, request_id: 'device_read_request02' });
   assert.equal(good.data.state, 'pending'); assert.equal(good.data.result_delivery, 'device_only');
   assert.equal(Object.hasOwn(good.data, 'balance'), false);
 });
@@ -116,20 +116,20 @@ test('Device execution uses canonical handlers, refuses demo/locked vault and le
 });
 
 test('Only a separately approved bounded query summary reaches MCP; no automatic result upload, cross-account access or raw retention', async () => {
-  const f = setup(), g = await grant(f.handler, USER_A, 'finance:read'), p = await f.pair(g, false);
-  const args = { device_id: p.device_id, input: { question: 'pengeluaran bulan ini' }, request_id: 'device_share_query001' };
-  const id = (await f.mcp(g, 'arbor_finance_query', args)).data.operation_id;
+  const f = setup(), g = await grant(f.handler, USER_A, 'productivity:read'), p = await f.pair(g, false);
+  const args = { device_id: p.device_id, input: { query: 'fixture' }, request_id: 'device_share_query001' };
+  const id = (await f.mcp(g, 'arbor_notes_list', args)).data.operation_id;
   const nonce = (await f.review(id, p)).data.nonce, receipt = (await f.begin(id, p, nonce)).data.receipt;
   await f.browser('finish', { id, device_token: p.device_token, receipt, state: 'complete' });
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, undefined);
+  assert.equal((await f.mcp(g, 'arbor_notes_list', args)).data.summary, undefined);
   assert.equal((await f.browser('share', { id, device_token: p.device_token, summary: 'x'.repeat(2001) })).status, 400);
-  const summary = 'Selected fixture summary: expense Rp25.000';
+  const summary = 'Selected private note fixture summary';
   assert.equal((await f.browser('share', { id, device_token: p.device_token, summary }, USER_B)).status, 404);
   assert.equal((await f.browser('share', { id, device_token: p.device_token, summary })).status, 200);
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, summary);
+  assert.equal((await f.mcp(g, 'arbor_notes_list', args)).data.summary, summary);
   assert.ok(!JSON.stringify([...f.db.items]).includes(summary));
   const key = 'device-share:' + id, record = await f.db.get(key); await f.db.put(key, { ...record, expires: 0 });
-  assert.equal((await f.mcp(g, 'arbor_finance_query', args)).data.summary, undefined);
+  assert.equal((await f.mcp(g, 'arbor_notes_list', args)).data.summary, undefined);
 });
 
 test('Finance questions use the existing canonical query engine with the actual loaded period', async () => {

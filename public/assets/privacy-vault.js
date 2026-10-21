@@ -38,7 +38,7 @@
       } catch { /* Retain historical keys and try the other existing key. */ }
       finally { raw?.fill(0); }
     }
-    return true;
+    return Boolean(key);
   }
   function unlock(client,user){
     const account=user?.id;

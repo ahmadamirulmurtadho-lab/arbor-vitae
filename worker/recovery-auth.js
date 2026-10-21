@@ -772,15 +772,15 @@ export async function handleRecoveryKeyRequest(request,env,policy){
     if(body.action==='acknowledge'){
       if(body.saved!==true)return jsonResponse(400,{ok:false,code:'RECOVERY_CONFIRM_REQUIRED'});
       result=await acknowledgeRecoveryKey(env,user,body.revision);
-    }else if(body.action==='issue')result=await issueRecoveryKey(env,user);
-    else if(body.action==='regenerate'){
+    }else if(body.action==='issue'&&recoveryEligible(user))result=await issueRecoveryKey(env,user);
+    else if(body.action==='regenerate'||body.action==='issue'){
       if(typeof body.current_password!=='string'||body.current_password.length>128)return jsonResponse(400,{ok:false,code:'RECOVERY_REAUTH_REQUIRED'});
       const session=await signInWithPassword(config,user.email,body.current_password);
       const verified=await getUserWithAccessToken(config,session.access_token);
       if(verified?.id!==user.id)return jsonResponse(403,{ok:false,code:'RECOVERY_REAUTH_REQUIRED'});
       // Reauthentication's temporary refresh session is never returned to the client.
       try{await fetch(`${config.supabaseUrl}/auth/v1/logout?scope=local`,{method:'POST',signal:AbortSignal.timeout(6000),headers:{apikey:config.publishableKey||config.adminKey,Authorization:`Bearer ${session.access_token}`}});}catch{}
-      result=await issueRecoveryKey(env,user,{regenerate:true,expectedRevision:body.revision,reauthenticated:true});
+      result=await issueRecoveryKey(env,user,{regenerate:body.action==='regenerate',expectedRevision:body.revision,reauthenticated:true});
     }else return jsonResponse(400,{ok:false,code:'INVALID_ACTION'});
     return jsonResponse(200,{ok:true,...result});
   }catch(error){const status=[400,401,403,409,429].includes(error.status)?error.status:503;return jsonResponse(status,{ok:false,code:status===503?'RECOVERY_SERVICE_UNAVAILABLE':error.code||'RECOVERY_REAUTH_REQUIRED'});}

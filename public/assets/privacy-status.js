@@ -14,8 +14,9 @@
     const unlocked = Boolean(window.ACMS_FINANCE_SYNC?.isEnabledForUser?.(user?.id));
     badge.className = `status-badge ${unlocked ? "good" : user ? "warn" : "neutral"}`;
     badge.textContent = unlocked ? "Terhubung" : user ? "Belum dibuka" : "Belum masuk";
+    const notes=window.ACMS_APP_BRIDGE?.getNotesStorageStatus?.();
     text.textContent = unlocked
-      ? "Tersimpan di server akun"
+      ? notes?.state==='ready'?"Finance terhubung. Catatan terenkripsi di server akun, tanpa PIN.":"Finance terhubung. Penyimpanan catatan belum diperiksa."
       : user
         ? "Buka Finance untuk memuat data"
         : "Masuk ke akun untuk membuka Finance";
@@ -28,5 +29,6 @@
 
   window.addEventListener("acms:app-render", updatePrivacyStatus);
   window.addEventListener("acms:session-change", updatePrivacyStatus);
+  window.addEventListener("acms:notes-storage-change", updatePrivacyStatus);
   window.addEventListener("DOMContentLoaded", updatePrivacyStatus, { once: true });
 })();

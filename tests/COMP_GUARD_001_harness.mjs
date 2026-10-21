@@ -68,7 +68,7 @@ ok('canonical layer loads before Fifi engine and chat',()=>{
 ok('pre-persistence guard executes before user appendMessage',()=>{
   const start=chat.indexOf('async function sendMessage');
   const guard=chat.indexOf('assessInput?.(clean,p)',start);
-  const append=chat.indexOf('appendMessage?.("user",clean',start);
+  const append=chat.indexOf('appendMessage?.("user",visibleText',start);
   assert.ok(guard>start&&append>guard);
 });
 ok('blocked user raw text is not persisted by guard branch',()=>{

@@ -18,6 +18,7 @@
     const next=Object.entries(surfaces).find(([id])=>{const view=document.getElementById(id);return view&&!view.hidden&&!view.classList.contains('hidden');})?.[1]||'login';
     if(next===current){isolateTheme();return;}
     current=next;document.documentElement.dataset.arborSurface=next;document.body.dataset.arborSurface=next;
+    if(next==='learning')for(const image of document.querySelectorAll('img[data-learning-src]')){image.src=image.dataset.learningSrc;delete image.dataset.learningSrc;}
     isolateTheme();window.dispatchEvent(new CustomEvent('arbor:surface-change',{detail:{surface:next}}));
   };
   const observer=new MutationObserver(sync);

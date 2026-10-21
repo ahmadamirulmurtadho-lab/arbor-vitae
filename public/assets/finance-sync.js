@@ -117,9 +117,12 @@
     if (!mode || !owner || window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id !== owner) throw Error('Buka Finance untuk menghubungkan akun ke server.');
     if (!queries.length || queries.length > 8 || queries.some(item => !d.financeTables.includes(item.table))) throw Error('Pembacaan Finance tidak valid.');
     const results = queries.map(() => []);
+    let revision;
     let pending = queries.map((item, index) => ({ ...item, index, offset: 0 }));
     while (pending.length) {
       const batch = await call('native/query-batch', { queries: pending.map(item => ({ table: item.table, query: item.query || {}, range: [item.offset, item.offset + 499] })) });
+      if(revision!==undefined&&revision!==batch.revision)throw Object.assign(Error('Data Finance berubah saat dimuat. Muat ulang sebelum melanjutkan.'),{code:'REVISION_CONFLICT'});
+      revision=batch.revision;
       const next = [];
       pending.forEach((item, index) => {
         const rows = batch.data[index];
@@ -129,13 +132,14 @@
       });
       pending = next;
     }
+    Object.defineProperty(results,'serverRevision',{value:revision});
     return results;
   }
   async function rest(path, options = {}) {
     const d = await domain, rpc = /^rpc\/acms_(ensure_period_for_date|check_reopen_period|finalize_period|reopen_period|preview_period_split|split_active_period|period_delete_preview|delete_periods)_v1_4$/.test(path);
     if (!d.financeTables.includes(path) && !rpc) return null;
     if (!mode || !owner || window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id !== owner) throw Error('Buka Finance untuk menghubungkan akun ke server.');
-    if (rpc) return call('native/rpc', { name: path.slice(4), input: options.body || {}, request_id: crypto.randomUUID() });
+    if (rpc) return call('native/rpc', { name: path.slice(4), input: options.body || {}, request_id: options.requestId || crypto.randomUUID() });
     const method = String(options.method || 'GET').toUpperCase(), query = options.query || {}, range = String(options.headers?.Range || '0-999').split('-').map(Number);
     if (method === 'GET') return call('native/query', { table: path, query, range });
     const records = method === 'POST' ? [] : (await call('native/query', { table: path, query: { ...query, select: '*', limit: 101 }, range: [0, 100] })).data;
@@ -154,7 +158,7 @@
       for (const before of records) changes.push({ table: path, id: d.recordId(path, before, owner), expected_revision: before._av_revision, ...(method === 'DELETE' ? { deleted: true } : { record: d.cleanFinanceRecord(path, { ...before, ...options.body }, owner) }) });
     } else throw Error('Metode Finance tidak didukung.');
     if (!changes.length) return { data: [] };
-    const result = await call('push', { request_id: crypto.randomUUID(), action: 'native.' + method.toLowerCase(), changes });
+    const result = await call('push', { request_id: options.requestId || crypto.randomUUID(), action: 'native.' + method.toLowerCase(), changes, ...(options.expectedRevision!==undefined?{expected_revision:options.expectedRevision}:{}) });
     if (result.state !== 'complete') throw Error('Penyimpanan Finance belum dikonfirmasi server.');
     return { data: result.changes.filter(row => row.table === path && !row.deleted).map(row => ({ ...row.record, _av_revision: row.revision })), sync_state: 'complete' };
   }
