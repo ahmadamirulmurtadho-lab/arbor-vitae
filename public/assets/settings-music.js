@@ -34,6 +34,7 @@
   let gestureHandlersArmed = false;
   let activationSerial = 0, playbackSerial = 0, playbackError = "";
   const playHistory=[];
+  let pausedByUser=false;
 
   const el = (id) => document.getElementById(id);
   const featureAllowed=()=>window.ACMSAccountFeaturePolicy?.allows?.("music")!==false;
@@ -53,7 +54,7 @@
       const rawSource=String(parsed?.source||""),source=rawSource==="local"?"local":rawSource.startsWith("shared:")?rawSource:rawSource==="builtin:default"?rawSource:"global";
       return {
         autoNext: parsed?.autoNext !== false,
-        repeatMode:["all","one","shuffle"].includes(parsed?.repeatMode)?parsed.repeatMode:"all",
+        repeatMode:parsed?.repeatMode==='shuffle'?'shuffle':'all',
         enabled: parsed?.enabled !== false,
         source,
         selectionExplicit:source==="global"?false:parsed?.selectionExplicit!==false,
@@ -316,6 +317,7 @@
   }
 
   function armGestureResume() {
+    if(pausedByUser)return;
     const enabled = currentUserId ? prefs.enabled : true;
     if (gestureHandlersArmed || !enabled || !currentTrackDescriptor()) return;
     gestureHandlersArmed = true;
@@ -351,6 +353,7 @@
       render();
       return;
     }
+    if(pausedByUser){audio.pause();disarmGestureResume();render();return;}
 
     let descriptor = currentTrackDescriptor();
     if (!descriptor) {
@@ -413,6 +416,7 @@
       return;
     }
     const serial = ++activationSerial;
+    pausedByUser=false;
     ++playbackSerial;playHistory.length=0;
     audio.pause();
     revokeLocalObjectUrl();
@@ -441,6 +445,7 @@
   }
 
   async function activateAnonymousAuthMusic() {
+    pausedByUser=false;
     const serial=++activationSerial;
     ++playbackSerial;playHistory.length=0;
     audio.pause();
@@ -507,6 +512,7 @@
     const descriptor=currentTrackDescriptor();
     return Object.freeze({
       enabled: Boolean(prefs.enabled),
+      pausedByUser,
       source: prefs.source,
       selectionExplicit: Boolean(prefs.selectionExplicit),
       volume: prefs.volume,
@@ -535,6 +541,7 @@
       throw error;
     }
     prefs.enabled = Boolean(enabled);
+    pausedByUser=false;
     savePrefs();
     render();
     await applyPlayback({ userGesture: Boolean(userGesture) });
@@ -657,18 +664,23 @@
   function playlist(){return [{id:"builtin:default",title:DEFAULT_TRACK.name},...(sharedCatalog.items||[]).map(item=>({id:"shared:"+item.music_id,title:item.title})),...(localTrack?[{id:"local",title:localTrack.name||"Musik lokal"}]:[])];}
   async function selectTrack(id,{history=true}={}){
     if(!currentUserId||!featureAllowed())throw Error("AUTH_OR_FEATURE_REQUIRED");
-    if(!playlist().some(item=>item.id===id))throw Error("TRACK_NOT_AVAILABLE");
+    if(id!=='global'&&!playlist().some(item=>item.id===id))throw Error("TRACK_NOT_AVAILABLE");
     if(history){const old=currentTrackDescriptor()?.id;if(old)playHistory.push(old==="default"?"builtin:default":old);if(playHistory.length>100)playHistory.shift();}
-    prefs.source=id;prefs.selectionExplicit=true;prefs.enabled=true;savePrefs();currentResolvedSource="";await applyPlayback({userGesture:true});render();return publicState();
+    prefs.source=id;prefs.selectionExplicit=id!=='global';prefs.enabled=true;pausedByUser=false;savePrefs();currentResolvedSource="";await applyPlayback({userGesture:true});render();return publicState();
+  }
+  async function togglePlayback(){
+    if(!currentUserId||!featureAllowed())throw Error('AUTH_OR_FEATURE_REQUIRED');
+    if(!audio.paused){++playbackSerial;pausedByUser=true;audio.pause();disarmGestureResume();render();return publicState();}
+    pausedByUser=false;prefs.enabled=true;savePrefs();await applyPlayback({userGesture:true});return publicState();
   }
   async function nextTrack(){const items=playlist(),current=currentTrackDescriptor()?.id,index=items.findIndex(item=>item.id===(current==="default"?"builtin:default":current));let next=(index+1)%items.length;if(prefs.repeatMode==="shuffle"&&items.length>1){const choices=items.map((_,i)=>i).filter(i=>i!==index);next=choices[Math.floor(Math.random()*choices.length)];}return selectTrack(items[next].id);}
   async function previousTrack(){if(audio.currentTime>3){audio.currentTime=0;await applyPlayback({userGesture:true});return publicState();}const id=playHistory.pop();if(id&&playlist().some(item=>item.id===id))return selectTrack(id,{history:false});const items=playlist(),current=currentTrackDescriptor()?.id,index=items.findIndex(item=>item.id===(current==="default"?"builtin:default":current));return selectTrack(items[(index-1+items.length)%items.length].id,{history:false});}
   function configure(settings){if(!currentUserId||!featureAllowed())throw Error("AUTH_OR_FEATURE_REQUIRED");if(typeof settings.autoNext==="boolean")prefs.autoNext=settings.autoNext;if(["all","one","shuffle"].includes(settings.repeatMode))prefs.repeatMode=settings.repeatMode;savePrefs();render();return publicState();}
   function setVolume(value){if(!currentUserId||!featureAllowed())return;const number=Number(value);if(!Number.isFinite(number))return;prefs.volume=clamp(number,0,1);audio.volume=prefs.volume;savePrefs();render();}
-  audio.addEventListener("ended",()=>{if(!currentUserId||!prefs.enabled||prefs.autoNext===false){render();return;}if(prefs.repeatMode==="one"){audio.currentTime=0;void applyPlayback({userGesture:false});}else void nextTrack().catch(()=>setStatus("Musik berikutnya belum tersedia."));});
+  audio.addEventListener("ended",()=>{if(!currentUserId||!prefs.enabled||pausedByUser||prefs.autoNext===false){render();return;}if(prefs.repeatMode==="one"){audio.currentTime=0;void applyPlayback({userGesture:false});}else void nextTrack().catch(()=>setStatus("Musik berikutnya belum tersedia."));});
   for(const event of ["play","pause","error"])audio.addEventListener(event,render);
   window.ACMS_MUSIC = Object.freeze({
-    selectTrack,next:nextTrack,previous:previousTrack,configure,setVolume,
+    selectTrack,next:nextTrack,previous:previousTrack,configure,setVolume,togglePlayback,
     getState: publicState,
     setEnabled
   });

@@ -311,7 +311,17 @@
   function showLoading(message="Memuat data…") { state.loadingCount++; el("loadingText").textContent=message; el("loadingOverlay").classList.remove("hidden"); }
   function hideLoading() { state.loadingCount=Math.max(0,state.loadingCount-1); if(!state.loadingCount) el("loadingOverlay").classList.add("hidden"); }
   function toast(message,type="success",duration=3500) { const node=el("toast"); node.textContent=message; node.className=`toast ${type}`; clearTimeout(toast.timer); toast.timer=setTimeout(()=>node.classList.add("hidden"),duration); }
-  function setButtonBusy(button,busy,label="Memproses…") { if(!button)return; if(busy){button.dataset.originalText=button.textContent;button.textContent=label;button.disabled=true;}else{button.textContent=button.dataset.originalText||button.textContent;button.disabled=false;} }
+  function setButtonBusy(button,busy,label="Memproses…") {
+    if(!button)return;
+    if(button.classList.contains('portal-hitbox')){
+      if(busy)button.dataset.portalWasDisabled=String(button.disabled);
+      button.setAttribute('aria-busy',String(busy));
+      button.disabled=busy||button.dataset.portalWasDisabled==='true'||button.dataset.acmsAllowed==='false'||button.dataset.learningAllowed==='false';
+      if(!busy)delete button.dataset.portalWasDisabled;
+      return;
+    }
+    if(busy){button.dataset.originalText=button.textContent;button.textContent=label;button.disabled=true;}else{button.textContent=button.dataset.originalText||button.textContent;button.disabled=false;}
+  }
 
   function calendarPeriodForDate(dateISO) {
     const date=isoToUtcDate(dateISO);
@@ -1420,7 +1430,7 @@
     const status=Number(error?.status||0),code=String(error?.code||error?.details?.code||error?.details?.error?.code||"").toUpperCase();
     return [408,500,502,503,504].includes(status)||["ACCESS_TIMEOUT","ACCESS_UNREACHABLE","ACCESS_OFFLINE"].includes(code);
   }
-  async function accessControlRequest(path,{method="GET",body=null}={}){
+  async function accessControlRequest(path,{method="GET",body=null,signal=null,timeoutMs=REQUEST_TIMEOUT_MS,expectedUserId=null}={}){
     if(!state.api||!state.session?.access_token)throw Object.assign(new Error("Sesi login diperlukan untuk memeriksa akses."),{status:401,code:"ACCESS_AUTH_REQUIRED"});
     const upperMethod=String(method||"GET").toUpperCase();
     // GET is naturally idempotent. /api/access/register is server-idempotent per authenticated user (read-existing then create once), so one network retry is safe.
@@ -1430,11 +1440,13 @@
       if(typeof navigator!=="undefined"&&navigator.onLine===false)throw Object.assign(new Error("Perangkat sedang offline. Status akses akan diperiksa saat koneksi kembali."),{status:0,code:"ACCESS_OFFLINE"});
       try{
         return await state.api.withSessionRetry(async(session)=>{
-          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+          if(signal?.aborted||expectedUserId&&state.user?.id!==expectedUserId)throw new DOMException('Permintaan dibatalkan karena sesi berubah.','AbortError');
+          const controller=new AbortController(),abort=()=>controller.abort(),timer=setTimeout(abort,timeoutMs);
+          if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
           let response;
           try{response=await fetch(path,{method:upperMethod,cache:"no-store",credentials:"same-origin",signal:controller.signal,headers:{Accept:"application/json",Authorization:`Bearer ${session.access_token}`,...(body===null||body instanceof FormData?{}:{"Content-Type":"application/json"})},body:body===null?undefined:body instanceof FormData?body:JSON.stringify(body)});}
           catch(error){const timedOut=error?.name==="AbortError",offline=typeof navigator!=="undefined"&&navigator.onLine===false;throw Object.assign(new Error(timedOut?"Pemeriksaan akses melewati batas waktu.":offline?"Perangkat sedang offline.":"Layanan status akses belum dapat dihubungi."),{status:0,code:timedOut?"ACCESS_TIMEOUT":offline?"ACCESS_OFFLINE":"ACCESS_UNREACHABLE",cause:error});}
-          finally{clearTimeout(timer);}
+          finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
           let data=null;try{data=await response.json();}catch{}
           if(!response.ok||!data?.ok)throw Object.assign(new Error(String(data?.error?.message||data?.message||"Status akses belum dapat diverifikasi.")),{status:response.status,code:String(data?.error?.code||data?.code||"ACCESS_ERROR"),details:data});
           return data;
@@ -1481,7 +1493,14 @@
     else if(status==="APPROVED")text+="Bukti telah disetujui Administrator.";
     else if(status==="AUTO_ACTIVE_UNVERIFIED")text+="Akses sementara telah diaktifkan sesuai kebijakan Administrator. Bukti pembayaran masih menunggu verifikasi; masa aktif mengikuti keputusan yang tercatat pada akun.";
     else text+=`Status: ${status.replaceAll("_"," ")}.`;
-    box.textContent=text;box.classList.remove("hidden");
+    box.replaceChildren();
+    const heading=document.createElement('strong');heading.textContent='Bukti Pembayaran Berhasil Dikirim';
+    const detail=document.createElement('p');detail.textContent=text;
+    const review=document.createElement('p');review.textContent='Validasi akhir dilakukan oleh Administrator. Administrator berhak meninjau ulang serta menangguhkan akun apabila ditemukan ketidaksesuaian pada bukti pembayaran.';
+    const help=document.createElement('p');help.append('Butuh bantuan? Hubungi Administrator: ');
+    const instagram=document.createElement('a');instagram.href='https://www.instagram.com/ahmadamirulmurtadho/';instagram.target='_blank';instagram.rel='noopener noreferrer';instagram.textContent='Instagram: @ahmadamirulmurtadho';
+    help.append(instagram,document.createElement('br'),'LINE: 170845dr');
+    box.append(heading,detail,review,help);box.classList.remove("hidden");
   }
   async function hydratePaymentGate(){
     const errorBox=el("paymentGateError");
@@ -3375,14 +3394,25 @@
     });
   }
 
+  function requestLesson(path,options={}){
+    if(!/^\/api\/learning\/lessons\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\/(catalog|consent|materials)(?:\/[0-9a-f-]{36}\/(metadata|cover|view-ticket|upload))?$/.test(path))throw Error('LESSON_REQUEST_INVALID');
+    const publishing=String(options.method||'GET').toUpperCase()==='POST'&&path.endsWith('/materials');
+    return accessControlRequest(path,{...options,timeoutMs:publishing?360000:90000,expectedUserId:state.user?.id});
+  }
   async function requestLessonUpload(path,{body,digest,signal}={}){
     if(!/^\/api\/learning\/lessons\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}\/materials\/[0-9a-f-]{36}\/upload\?part=\d+$/.test(path)||!(body instanceof Blob)||body.size>8*1024*1024||!/^[a-f0-9]{64}$/.test(digest))throw Error("LESSON_UPLOAD_INVALID");
     if(!state.user?.id||!state.api)throw Error("Sesi login tidak tersedia.");
+    const owner=state.user.id;
     return state.api.withSessionRetry(async session=>{
+      if(signal?.aborted||state.user?.id!==owner)throw new DOMException('Unggahan dibatalkan karena sesi berubah.','AbortError');
       const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener("abort",abort,{once:true});if(signal?.aborted)abort();const timer=setTimeout(abort,90000);
       try{
         const response=await fetch(path,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,headers:{Authorization:`Bearer ${session.access_token}`,'Content-Type':'application/octet-stream','X-Arbor-Content-SHA256':digest},body});
         const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error?.message||'Bagian unggahan belum tersimpan.'),{status:response.status,code:data.error?.code});return data;
+      }catch(error){
+        if(signal?.aborted)throw new DOMException('Unggahan dibatalkan.','AbortError');
+        if(error?.name==='AbortError'||error instanceof TypeError)throw Object.assign(Error('Bagian unggahan belum terkonfirmasi. Sistem akan mencoba kembali.'),{status:0,code:'LESSON_UPLOAD_NETWORK',cause:error});
+        throw error;
       }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
     });
   }
@@ -3690,7 +3720,7 @@
     requestLearningLibraryPdfBytes,
     requestThalamus:accessControlRequest,
     requestLearningConsent:accessControlRequest,
-    requestLesson:accessControlRequest,
+    requestLesson,
     requestLessonResource,
     requestLessonUpload,
     requestAccountFeaturePolicy,

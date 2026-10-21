@@ -1,0 +1,173 @@
+{
+  "build": "ARBOR-MARATHON-058-RC1",
+  "date_wib": "2026-10-21",
+  "baseline_commit": "6cece0d90594199990bd981d398a1386413ab6e3",
+  "deployment": {
+    "status": "not_deployed",
+    "executor": "Founder Windows PowerShell 7 + Wrangler",
+    "expected_version": "11fd4b3c-fe05-4698-8054-094862bfa740",
+    "expected_deployment": "a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf",
+    "expected_source": "6e192ec3dec76a7613ff3744620e300c7a0b6d27",
+    "public_build_observed": "ARBOR-MARATHON-057-RC1",
+    "independent_cloudflare_api": "rejected: 10000 Authentication error; Windows must perform fresh preflight",
+    "url": "https://mahasiswa.arborvitae.workers.dev"
+  },
+  "limits": [
+    "Browser and workerd tests use authorized local fixtures; no authenticated production 90/200 MiB upload is claimed.",
+    "Original supplied SOCA HTML and original authorized Logika PDF were tested in local application viewers, not against live provider authorization.",
+    "Three additional obsolete harness failures reproduced on clean baseline; not counted as passing.",
+    "No physical Android/iOS test, provider OAuth verification, paid AI payment verifier, migration or billing change."
+  ],
+  "logs": [
+    {
+      "file": "marathon058-ui-final-acceptance.log",
+      "sha256": "60a76a345a23639cc3d7e1eaf60771f26e65da4acb5e7ecdbcc664a67132a9d0",
+      "bytes": 576,
+      "summary": [
+        "ℹ tests 3",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-backend.log",
+      "sha256": "9df5f1b10652bcbddf68fc165bb9f5dc16a273cd24490b3d46df9defb46c73c1",
+      "bytes": 14936,
+      "summary": [
+        "ℹ tests 122",
+        "ℹ pass 122",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-release-browser.log",
+      "sha256": "e3af4bbea1325341d2457e99a682eafa0388aff5c91992bc77d58643bf4e18c8",
+      "bytes": 2512,
+      "summary": [
+        "ℹ tests 15",
+        "ℹ pass 15",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-ui-release.log",
+      "sha256": "fe1bb4b6b30731821a7657c4814751774351f33fe750744d6849107e1f145626",
+      "bytes": 1332,
+      "summary": [
+        "ℹ tests 8",
+        "ℹ pass 8",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-native-regression.log",
+      "sha256": "c21eb484c046f155ea6f2c7ad5b5327023a1e1e368080ccb6c01a2b05d7ace1d",
+      "bytes": 4253,
+      "summary": [
+        "ℹ tests 27",
+        "ℹ pass 25",
+        "ℹ fail 1",
+        "ℹ skipped 1"
+      ]
+    },
+    {
+      "file": "marathon058-real-logika.log",
+      "sha256": "8b9780be0750a3eafb5a1246364e8f4e2c2c0242689bec88a8d8efd2670ce518",
+      "bytes": 256,
+      "summary": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-original-html.log",
+      "sha256": "c4e03be9ec72c3f2060f08be85ccad06717e644e6670c3ad5398730b859f503f",
+      "bytes": 357,
+      "summary": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-transport-final.log",
+      "sha256": "7c0b65287cfeb5ac2fabf5184dadb37cf3a64643299f9487b6fa0ab6c4790fbc",
+      "bytes": 527,
+      "summary": [
+        "ℹ tests 3",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-deployment-fixtures.log",
+      "sha256": "0c3c767943b3b17bca768b00cd694a44ed8c99300d2f35070815f53ead37bb5b",
+      "bytes": 1186,
+      "summary": [
+        "59 deployment fixture cases passed. No real provider, Cloudflare or Wrangler deployment was used."
+      ]
+    },
+    {
+      "file": "marathon058-dryrun-final.log",
+      "sha256": "982d184493373ffdbc81499df684796f932355d91009712db15cda021e3dfe55",
+      "bytes": 2289,
+      "summary": [
+        "Total Upload: 11414.69 KiB / gzip: 3684.48 KiB"
+      ]
+    },
+    {
+      "file": "marathon058-production-before.json",
+      "sha256": "22305e9497afecff1ed9fdd798e65a8b650e400e86acad18fdced69a7e6535cd",
+      "bytes": 83,
+      "summary": []
+    },
+    {
+      "file": "marathon058-production-preflight.log",
+      "sha256": "271f3404b8752cbb743898fd04ea48727c725e9b4a926e5d36af16cc8b7b0794",
+      "bytes": 478,
+      "summary": []
+    },
+    {
+      "file": "marathon058-baseline-finance-browser.log",
+      "sha256": "a26e77473151d213ea06921a45e2e2b030e7fa1f8496b4151bf6cb6d6bfec366",
+      "bytes": 1031,
+      "summary": [
+        "ℹ tests 2",
+        "ℹ pass 1",
+        "ℹ fail 1",
+        "ℹ skipped 0"
+      ]
+    },
+    {
+      "file": "marathon058-baseline-auth.log",
+      "sha256": "e26f09371c245e50175ac4a76b6329347f5168a0430c55479a3e3229c8d26a69",
+      "bytes": 11635,
+      "summary": []
+    },
+    {
+      "file": "marathon058-baseline-music.log",
+      "sha256": "7db3e1ba5e4ef9b0375308e3ac9c29403e86483e9d26aeefe8aa8de5b926bf57",
+      "bytes": 807,
+      "summary": []
+    },
+    {
+      "file": "marathon058-productivity-isolated.log",
+      "sha256": "549a09d5e3e391b4138d2d01877185a1e8c08aeeb97fb40220096ecd60b5a7ba",
+      "bytes": 277,
+      "summary": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ skipped 0"
+      ]
+    }
+  ]
+}

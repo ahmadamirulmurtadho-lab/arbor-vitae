@@ -43,8 +43,8 @@ if ([string]::IsNullOrWhiteSpace($env:CLOUDFLARE_API_TOKEN)) {
 }
 if ([string]::IsNullOrWhiteSpace($env:CLOUDFLARE_API_TOKEN)) { throw 'Token kosong. Masukkan melalui terminal, bukan chat.' }
 $guard = @{
-    ExpectedProductionVersion = '0e1a7f73-37d8-4231-a90a-d00f7a207795'
-    ExpectedProductionSourceCommit = '0be6efd0d79488f258c7dae223dd64bb13f88879'
+    ExpectedProductionVersion = '11fd4b3c-fe05-4698-8054-094862bfa740'
+    ExpectedProductionSourceCommit = '6e192ec3dec76a7613ff3744620e300c7a0b6d27'
 }
 & .\scripts\Deploy-ArborFinal.ps1 -VerifyOnly @guard
 if (-not $VerifyOnly) { & .\scripts\Deploy-ArborFinal.ps1 @guard }

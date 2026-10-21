@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {PDFDocument,rgb} from 'pdf-lib';
 import {encode} from 'fast-png';
+import {createHash} from 'node:crypto';
 import decode,{init} from '@jsquash/webp/decode.js';
 import {lessonFixture,lessonBase} from './helpers/lesson-fixture.mjs';
 
@@ -19,7 +20,9 @@ const reader=index.slice(readerStart,readerEnd);
 const csp=(await readFile(path.join(publicRoot,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
 await init(await WebAssembly.compile(await readFile(new URL('../node_modules/@jsquash/webp/codec/dec/webp_dec.wasm',import.meta.url))));
 const fixturePdf=await PDFDocument.create(),page=fixturePdf.addPage([600,800]);page.drawRectangle({x:0,y:0,width:600,height:800,color:rgb(.1,.4,.3)});page.drawText('Materi pelajaran fixture',{x:40,y:700,size:24,color:rgb(1,1,1)});const pdf=await fixturePdf.save({useObjectStreams:false});
-const setup=`window.fixtureRole=new URLSearchParams(location.search).get('role')||'admin';window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:fixtureRole==='admin'?'10000000-0000-4000-8000-000000000001':'10000000-0000-4000-8000-000000000002'}),requestLesson:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error.message),{code:data.error.code});return data;},requestLessonUpload:async(path,options={})=>{const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+fixtureRole,'Content-Type':'application/octet-stream','X-Arbor-Content-SHA256':options.digest},body:options.body,signal:options.signal});const data=await r.json();if(!r.ok)throw Error(data.error?.message||JSON.stringify(data));return data;},requestLessonResource:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,...(options.range?{Range:options.range}:{})},signal:options.signal});if(!r.ok)throw Error('HTTP '+r.status);const total=Number(r.headers.get('Content-Range')?.split('/').at(-1)||r.headers.get('Content-Length'));if(options.method==='HEAD')return {totalBytes:total};if(options.as==='blob')return r.blob();if(options.range)return {bytes:new Uint8Array(await r.arrayBuffer()),totalBytes:total};return r.arrayBuffer();}};`;
+const appSource=await readFile(path.join(publicRoot,'assets/app.js'),'utf8');
+const nativeFunction=name=>{const match=appSource.match(new RegExp('  (?:async )?function '+name+'\\([^]*?\\n  \\}'));if(!match)throw Error(name);return match[0];};
+const setup=`window.fixtureRole=new URLSearchParams(location.search).get('role')||'admin';const REQUEST_TIMEOUT_MS=18000,ACCESS_NETWORK_RETRY_DELAY_MS=100;const state={user:{id:fixtureRole==='admin'?'10000000-0000-4000-8000-000000000001':'10000000-0000-4000-8000-000000000002'},session:{access_token:'fixture'},api:{withSessionRetry:fn=>fn({access_token:fixtureRole})}};${['accessRequestIsTransient','accessControlRequest','requestLesson','requestLessonUpload'].map(nativeFunction).join('\n')}window.ACMS_APP_BRIDGE={getCurrentUser:()=>state.user,requestLesson,requestLessonUpload,requestLessonResource:async(path,options={})=>{const r=await fetch(path,{method:options.method||'GET',headers:{Authorization:'Bearer '+fixtureRole,...(options.range?{Range:options.range}:{})},signal:options.signal});if(!r.ok)throw Error('HTTP '+r.status);const total=Number(r.headers.get('Content-Range')?.split('/').at(-1)||r.headers.get('Content-Length'));if(options.method==='HEAD')return {totalBytes:total};if(options.as==='blob')return r.blob();if(options.range)return {bytes:new Uint8Array(await r.arrayBuffer()),totalBytes:total};return r.arrayBuffer();}};`;
 
 async function runFixture(run){
  const f=lessonFixture({decodeWebp:bytes=>decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))});
@@ -189,4 +192,52 @@ test('054 browser uploads a multi-part HTML larger than the old limit and downlo
  assert.equal(await tab.locator('.lesson-html-frame').count(),0);await tab.evaluate(()=>{window.showSaveFilePicker=undefined;});
  const pending=tab.waitForEvent('download');await tab.locator('.lesson-card-menu summary').click();await tab.getByRole('button',{name:'Unduh HTML',exact:true}).click();const download=await pending;
  assert.deepEqual(await readFile(await download.path()),bytes);assert.equal(await tab.locator('.lesson-html-frame').count(),0);
+}));
+
+test('058 native browser bridge publishes 90 and 200 MiB HTML beyond 18 seconds and reconciles a lost commit response without duplication',{timeout:180000},async()=>runFixture(async(tab,base,f)=>{
+ const directory=await mkdtemp(path.join(os.tmpdir(),'arbor-large-html-058-'));
+ try{
+  await open(tab,base);await agree(tab);
+  let failPart=true,delay=true,lost=false,publicationRequests=0;
+  await tab.route('**/upload?part=1',async route=>{if(failPart){failPart=false;return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:{code:'LESSON_STORAGE_READBACK_FAILED',message:'Controlled transient fixture'}})});}return route.continue();});
+  await tab.route('**/bismillah/materials',async route=>{
+   publicationRequests++;const response=await route.fetch();
+   if(delay){delay=false;await new Promise(resolve=>setTimeout(resolve,19000));return route.fulfill({response});}
+   if(!lost){lost=true;return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:{code:'LESSON_STORAGE_READBACK_FAILED',message:'Controlled lost response after commit'}})});}
+   return route.fulfill({response});
+  });
+  for(const sizeMiB of [90,200]){
+   const size=sizeMiB*1024*1024,bytes=Buffer.alloc(size,32);bytes.set(Buffer.from('<!doctype html><html><body><button>Interactive</button><!--'));bytes.set(Buffer.from('--></body></html>'),size-17);
+   const file=path.join(directory,'large-'+sizeMiB+'.html');await writeFile(file,bytes);const expected=createHash('sha256').update(bytes).digest('hex');
+   await upload(tab,file,'HTML '+sizeMiB+' MiB');
+   const catalog=(await f.call('/catalog')).data;assert.equal(catalog.materials.length,sizeMiB===90?1:2);
+   const item=catalog.materials.find(item=>item.title==='HTML '+sizeMiB+' MiB');assert.equal(item.total_bytes,size);
+   const source=await f.bucket.get('__learning/lessons/foundation-medicine-1/bismillah/catalog.json').then(object=>object.text()).then(JSON.parse),stored=await f.bucket.get(source.materials.find(row=>row.id===item.id).storage_key);
+   const actual=createHash('sha256');let received=0;for await(const chunk of stored.body){actual.update(chunk);received+=chunk.length;}assert.equal(received,size);assert.equal(actual.digest('hex'),expected);
+  }
+  assert.equal(publicationRequests,2);assert.equal(lost,true);assert.equal(failPart,false);
+  assert.equal(await tab.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('arbor.lesson.upload.v058.')).length),0);
+  assert.equal(await tab.locator('.lesson-html-frame').count(),0);
+ }finally{await rm(directory,{recursive:true,force:true});}
+}));
+
+test('058 refresh resumes only the same account/class/fingerprint, skips confirmed parts, and honors cancellation',{timeout:60000},async()=>runFixture(async(tab,base,f)=>{
+ const bytes=Buffer.alloc(10*1024*1024,32);bytes.set(Buffer.from('<!doctype html><html><body>Resume fixture<!--'));bytes.set(Buffer.from('--></body></html>'),bytes.length-17);
+ const file={name:'resume.html',mimeType:'text/html',buffer:bytes};await open(tab,base);await agree(tab);
+ let firstParts=0;await tab.route('**/upload?part=0',route=>{firstParts++;return route.continue();});
+ await tab.route('**/upload?part=1',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({ok:false,error:{code:'LESSON_STORAGE_READBACK_FAILED',message:'Interrupted upload fixture'}})}));
+ await tab.getByRole('button',{name:'Tambah materi pelajaran'}).click();const form=tab.locator('.lesson-dialog form');await form.locator('input[name=title]').fill('Resume HTML');await form.locator('select').selectOption('html');await form.locator('input[type=file]').setInputFiles(file);await form.getByRole('button',{name:'Simpan materi'}).click();await form.getByRole('button',{name:'Simpan materi'}).waitFor({state:'visible'});await tab.waitForFunction(()=>!document.querySelector('.lesson-dialog button[type=submit]').disabled);
+ assert.equal(firstParts,1);const keys=await tab.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('arbor.lesson.upload.v058.')));assert.equal(keys.length,1);assert.match(keys[0],/10000000-0000-4000-8000-000000000001.*foundation-medicine-1\/bismillah.*[a-f0-9]{64}$/);
+ await tab.reload();await tab.unroute('**/upload?part=1');await tab.evaluate(()=>ArborLessons.open({blockId:'foundation-medicine-1',subjectId:'bismillah',name:'Bismillah'}));await upload(tab,file,'Resume HTML');
+ assert.equal(firstParts,1,'Confirmed first part is not re-uploaded after refresh');assert.equal((await f.call('/catalog')).data.materials.length,1);
+ assert.equal(await tab.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('arbor.lesson.upload.v058.'))),false);
+}));
+
+test('058 closing the upload dialog aborts the in-flight request and leaving the lesson cannot publish cancelled material',{timeout:30000},async()=>runFixture(async(tab,base,f)=>{
+ await open(tab,base);await agree(tab);let requested=false,release,seen;const gate=new Promise(resolve=>{release=resolve;}),uploading=new Promise(resolve=>{seen=resolve;});let publications=0;
+ await tab.route('**/upload?part=0',async route=>{requested=true;seen();await gate;try{await route.continue();}catch{}});await tab.route('**/bismillah/materials',route=>{publications++;return route.continue();});
+ await tab.getByRole('button',{name:'Tambah materi pelajaran'}).click();const form=tab.locator('.lesson-dialog form');await form.locator('input[name=title]').fill('Cancelled HTML');await form.locator('select').selectOption('html');await form.locator('input[type=file]').setInputFiles({name:'cancel.html',mimeType:'text/html',buffer:Buffer.from('<!doctype html><html><body>Cancelled</body></html>')});
+ await form.getByRole('button',{name:'Simpan materi'}).click();await uploading;
+ assert.equal(requested,true);await tab.getByRole('button',{name:'Tutup',exact:true}).click();release();await tab.evaluate(()=>ArborLessons.leave());
+ assert.equal((await f.call('/catalog')).data.materials.length,0);assert.equal(publications,0);
 }));

@@ -219,7 +219,8 @@ export async function handleLessonRequest(request,env,route,deps){
   }catch(cause){
     const code=cause.code||'LESSON_UNAVAILABLE',status=Number(cause.status)||(code==='REQUEST_TOO_LARGE'?413:code==='INVALID_ARGUMENT'?400:503);
     const messages={LESSON_CONSENT_REQUIRED:'Baca dan setujui consent terbaru sebelum membuka materi.',CONSENT_VERSION_CHANGED:'Consent telah berubah. Baca dan setujui versi terbaru.',LESSON_REVISION_CONFLICT:'Materi berubah. Muat ulang sebelum menyimpan.',ADMIN_PERMISSION_DENIED:'Hanya administrator dengan izin Learning yang dapat mengubah materi.',LESSON_PDF_TOO_LARGE:'PDF pelajaran mendukung sampai 100 MiB.',LESSON_HTML_TOO_LARGE:'Pilih HTML sampai 200 MiB.',LESSON_UPLOAD_PART_SIZE:'Bagian unggahan tidak lengkap atau terlalu besar. Coba bagian yang sama kembali.',LIBRARY_SOURCE_NOT_PUBLIC:'Tautan Drive belum dapat dibaca sebagai PDF. Periksa izin sumber; materi belum diterbitkan.',LIBRARY_SOURCE_UPSTREAM_FAILED:'Google Drive belum dapat dihubungi. Materi belum diterbitkan.',IDEMPOTENCY_CONFLICT:'ID permintaan sudah digunakan untuk isi yang berbeda.'};
-    return fail(code,messages[code]||'Materi belum dapat diproses. Muat ulang lalu coba lagi.',status);
+    const uploadMessages={LESSON_UPLOAD_EXPIRED:'Sesi unggahan kedaluwarsa. Pilih file yang sama untuk memulai sesi baru.',LESSON_UPLOAD_INCOMPLETE:'Ada bagian HTML yang belum tersimpan. Pilih file dan judul yang sama untuk melanjutkan.',LESSON_STORAGE_READBACK_FAILED:'Hasil penyimpanan belum terkonfirmasi. Pilih file yang sama untuk memeriksa dan melanjutkan.',LESSON_HTML_INVALID:'Isi file tidak dikenali sebagai HTML atau checksum bagian tidak sesuai.',LESSON_UPLOAD_NOT_FOUND:'Sesi unggahan tidak ditemukan untuk akun dan kelas ini.'};
+    return fail(code,messages[code]||uploadMessages[code]||'Materi belum dapat diproses. Muat ulang lalu coba lagi.',status);
   }
 }
 

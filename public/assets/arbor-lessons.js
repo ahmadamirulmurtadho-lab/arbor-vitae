@@ -6,6 +6,7 @@
   let context=null,catalog=null,generation=0,dialog=null,dialogGeneration=0,acceptedHash='',controller=null,objectUrls=[],activeMaterial=false,observedUser='',dialogController=null;
   const base=()=>'/api/learning/lessons/'+context.blockId+'/'+context.subjectId;
   const request=(suffix,options)=>bridge().requestLesson(base()+suffix,options);
+  const uploadSessions=new Map();
   const resource=(item,kind,options)=>bridge().requestLessonResource(base()+'/materials/'+item.id+'/'+kind,options);
   const actor=()=>bridge()?.getCurrentUser?.()?.id||'';
   const cacheKey=()=>JSON.stringify(['arbor-lesson-cache-054',actor(),context.blockId,context.subjectId]);
@@ -205,33 +206,91 @@
           const payload={title:title.value,kind:kind.value,...(kind.value==='html'?{file_signature:[file.files[0].name,file.files[0].size,file.files[0].lastModified]}:{source:source.value})},signature=JSON.stringify(payload);
           if(signature!==draftSignature){draftSignature=signature;draft={...payload,id:crypto.randomUUID()};}
           if(view.serial!==dialogGeneration)return;
-          if(kind.value==='html')await uploadHtml(draft.id,file.files[0],view);
+          let upload;
+          if(kind.value==='html'){
+            upload=await uploadHtml(file.files[0],view,title.value.trim());
+            draft.id=upload.id;
+          }
           if(view.serial!==dialogGeneration)return;
           const {file_signature,...publication}=draft;
-          await request('/materials',{method:'POST',body:{...publication,...(kind.value==='html'?{upload_id:draft.id}:{}),expected_revision:catalog.revision}});
+          await publishMaterial({...publication,...(kind.value==='html'?{upload_id:draft.id}:{})},view,kind.value==='html'?file.files[0].size:null);
+          if(upload){uploadSessions.delete(upload.key);try{localStorage.removeItem(upload.key);}catch{}}
           if(view.serial!==dialogGeneration)return;closeDialog();await load();
         }catch(error){if(view.serial!==dialogGeneration)return;view.message.textContent=error.message;submit.disabled=false;await load();}
       };
     });
   }
-  async function uploadHtml(id,file,view){
-    const path=base()+'/materials/'+id+'/upload';
+  function uploadGuard(view,owner,lesson){
+    if(view.signal.aborted||view.serial!==dialogGeneration||actor()!==owner||base()!==lesson)throw new DOMException('Unggahan dijeda. Pilih kembali file yang sama untuk melanjutkan.','AbortError');
+  }
+  const transientUpload=error=>error?.name!=='AbortError'&&([408,429,500,502,503,504].includes(Number(error?.status))||['ACCESS_TIMEOUT','ACCESS_UNREACHABLE','ACCESS_OFFLINE','LESSON_UPLOAD_NETWORK','LESSON_STORAGE_READBACK_FAILED'].includes(error?.code)||error instanceof TypeError);
+  async function retryUpload(action,view,owner,lesson){
+    for(let attempt=0;attempt<3;attempt++){
+      uploadGuard(view,owner,lesson);
+      try{return await action();}catch(error){
+        uploadGuard(view,owner,lesson);
+        if(!transientUpload(error)||attempt===2)throw error;
+        view.message.textContent='Koneksi terganggu. Mengulangi tahap yang belum terkonfirmasi…';
+        await new Promise(resolve=>{const done=()=>{clearTimeout(timer);view.signal.removeEventListener('abort',done);resolve();},timer=setTimeout(done,750*2**attempt);view.signal.addEventListener('abort',done,{once:true});});
+      }
+    }
+  }
+  async function publishMaterial(publication,view,totalBytes=null){
+    const owner=actor(),lesson=base();
+    for(let attempt=0;attempt<3;attempt++){
+      uploadGuard(view,owner,lesson);view.message.textContent='Seluruh bagian diterima. Menerbitkan dan memeriksa materi…';
+      try{
+        const result=await request('/materials',{method:'POST',body:{...publication,expected_revision:catalog.revision},signal:view.signal});
+        uploadGuard(view,owner,lesson);
+        const latest=await retryUpload(()=>request('/catalog',{signal:view.signal}),view,owner,lesson);
+        uploadGuard(view,owner,lesson);
+        const saved=latest.materials.find(item=>item.id===result.material?.id);
+        if(!saved||saved.title!==publication.title.trim()||saved.kind!==publication.kind||totalBytes!==null&&saved.total_bytes!==totalBytes)throw Object.assign(Error('Materi belum terkonfirmasi pada katalog. Pilih Simpan materi untuk memeriksa kembali.'),{code:'LESSON_STORAGE_READBACK_FAILED',status:503});
+        catalog=latest;return saved;
+      }catch(error){
+        uploadGuard(view,owner,lesson);
+        if(!transientUpload(error)&&!['LESSON_REVISION_CONFLICT','LESSON_READBACK_CHANGED'].includes(error.code))throw error;
+        const latest=await retryUpload(()=>request('/catalog',{signal:view.signal}),view,owner,lesson);
+        uploadGuard(view,owner,lesson);catalog=latest;
+        const saved=latest.materials.find(item=>item.id===publication.id);
+        if(saved&&saved.title===publication.title.trim()&&saved.kind===publication.kind&&(totalBytes===null||saved.total_bytes===totalBytes))return saved;
+        if(saved)throw Object.assign(Error('ID materi sudah digunakan untuk isi yang berbeda.'),{code:'IDEMPOTENCY_CONFLICT'});
+        if(attempt===2)throw Error('Penerbitan belum terkonfirmasi. Bagian unggahan disimpan sementara; pilih file dan judul yang sama untuk melanjutkan.');
+      }
+    }
+  }
+  async function uploadHtml(file,view,title){
+    const owner=actor(),lesson=base();
     const digest=async data=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',data))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const checksums=[];
     for(let offset=0;offset<file.size;offset+=8*1024*1024){
-      if(view.signal.aborted||view.serial!==dialogGeneration)throw Error('Unggahan dibatalkan.');
+      uploadGuard(view,owner,lesson);
       checksums.push(await digest(await file.slice(offset,Math.min(file.size,offset+8*1024*1024)).arrayBuffer()));
       if(view.serial===dialogGeneration)view.message.textContent='Memeriksa HTML: '+Math.round(Math.min(file.size,offset+8*1024*1024)/file.size*100)+'%';
     }
-    const fingerprint=await digest(new TextEncoder().encode(JSON.stringify({size:file.size,checksums}))),started=await bridge().requestLesson(path,{method:'POST',body:{action:'start',total_bytes:file.size,fingerprint}});
+    const fingerprint=await digest(new TextEncoder().encode(JSON.stringify({size:file.size,checksums}))),identity=await digest(new TextEncoder().encode(JSON.stringify({fingerprint,title}))),key='arbor.lesson.upload.v058.'+owner+'.'+lesson+'.'+identity;
+    uploadGuard(view,owner,lesson);
+    for(const [key,value] of uploadSessions)if(value.expires<=Date.now())uploadSessions.delete(key);
+    let saved=uploadSessions.get(key);if(!saved)try{saved=JSON.parse(localStorage.getItem(key)||'null');}catch{}
+    let id=saved?.expires>Date.now()&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(saved.id)?saved.id:crypto.randomUUID();
+    let path=lesson+'/materials/'+id+'/upload';
+    const start=()=>retryUpload(()=>bridge().requestLesson(path,{method:'POST',body:{action:'start',total_bytes:file.size,fingerprint},signal:view.signal}),view,owner,lesson);
+    let started;
+    try{started=await start();}catch(error){if(error.code!=='LESSON_UPLOAD_EXPIRED')throw error;id=crypto.randomUUID();path=lesson+'/materials/'+id+'/upload';started=await start();}
+    uploadGuard(view,owner,lesson);
+    const session={id,expires:Math.min(Number(started.expires_at)||Date.now()+5*3600000,Date.now()+5*3600000)};uploadSessions.set(key,session);try{localStorage.setItem(key,JSON.stringify(session));}catch{}
+    if(started.part_size!==8*1024*1024||!Array.isArray(started.uploaded_parts))throw Error('Ukuran bagian unggahan tidak sesuai.');
     for(let index=0,offset=0;offset<file.size;index++,offset+=started.part_size){
-      if(view.signal.aborted||view.serial!==dialogGeneration)throw Error('Unggahan dibatalkan.');
+      uploadGuard(view,owner,lesson);
       if(!started.uploaded_parts.includes(index)){
         const chunk=file.slice(offset,Math.min(file.size,offset+started.part_size)),checksum=checksums[index];
-        await bridge().requestLessonUpload(path+'?part='+index,{body:chunk,digest:checksum,signal:view.signal});
+        await retryUpload(()=>bridge().requestLessonUpload(path+'?part='+index,{body:chunk,digest:checksum,signal:view.signal}),view,owner,lesson);
       }
       if(view.serial===dialogGeneration)view.message.textContent='Mengunggah HTML: '+Math.round(Math.min(file.size,offset+started.part_size)/file.size*100)+'%';
     }
+    const confirmed=await start();uploadGuard(view,owner,lesson);
+    if(confirmed.uploaded_parts.length!==checksums.length||checksums.some((_,index)=>!confirmed.uploaded_parts.includes(index)))throw Error('Ada bagian HTML yang belum terkonfirmasi. Pilih Simpan materi untuk melanjutkan.');
+    return {id,key};
   }
   const field=(label,input)=>{const row=node('label',label,'lesson-form-field');row.append(input);return row;};
   const toBase64=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});

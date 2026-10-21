@@ -43,7 +43,7 @@ export async function lessonUpload(request,bucket,root,id,actor,readJson){
   const value={actor,total_bytes:body.total_bytes,fingerprint:body.fingerprint,part_count:Math.ceil(body.total_bytes/LESSON_HTML_PART_BYTES),expires_at:Date.now()+6*3600000};
   await bucket.put(key+'session.json',JSON.stringify(value),{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:meta});
   const owned=await session(bucket,key,actor);if(owned.total_bytes!==value.total_bytes||owned.fingerprint!==value.fingerprint)throw fail('IDEMPOTENCY_CONFLICT',409);
-  const completed=await parts(bucket,key,owned);return {id,total_bytes:owned.total_bytes,part_size:LESSON_HTML_PART_BYTES,uploaded_parts:completed.map(x=>x.index)};
+  const completed=await parts(bucket,key,owned);return {id,total_bytes:owned.total_bytes,part_size:LESSON_HTML_PART_BYTES,uploaded_parts:completed.map(x=>x.index),expires_at:owned.expires_at};
  }
  if(body.action!=='complete')throw fail('LESSON_UPLOAD_ACTION_INVALID');
  const value=await session(bucket,key,actor),uploaded=await parts(bucket,key,value);

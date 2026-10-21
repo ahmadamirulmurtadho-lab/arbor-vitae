@@ -21,7 +21,9 @@
     "test:encephalon:admin": "node --test tests/ENCEPHALON_PRESENTATION_053.mjs tests/ENCEPHALON_PRESENTATION_053_workerd.mjs tests/LEARNING_CONSENT_044_worker.mjs",
     "test:encephalon:admin:browser": "node --test tests/ENCEPHALON_PRESENTATION_053_browser.mjs",
     "test:marathon": "node --test tests/RECOVERY_ONBOARDING_055.mjs tests/RECOVERY_ONBOARDING_055_workerd.mjs",
-    "test:marathon:browser": "node --test tests/RECOVERY_ONBOARDING_055_browser.mjs tests/PORTAL_055_browser.mjs"
+    "test:marathon:browser": "node --test tests/RECOVERY_ONBOARDING_055_browser.mjs tests/PORTAL_055_browser.mjs",
+    "test:marathon:058": "node --test tests/MARATHON_058.mjs",
+    "test:marathon:058:browser": "node --test --test-concurrency=1 tests/MARATHON_058_browser.mjs tests/LEARNING_LESSONS_052_browser.mjs tests/PORTAL_055_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
