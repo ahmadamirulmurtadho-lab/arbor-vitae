@@ -29,10 +29,10 @@ ok(/async function requestLearningDocumentDrive/.test(app)&&/\/api\/learning\/do
 ok(/handleLearningDriveDocument/.test(worker)&&/drive\.usercontent\.google\.com\/download/.test(worker),'Worker has Drive-only PDF relay');
 ok(/url\.pathname === "\/api\/learning\/document\/drive"/.test(worker),'Drive relay route is registered');
 ok(/arbor-document-reader\.js\?v=stabilization-060/.test(html),'reader cache token matches the candidate');
-ok(/assets\/app\.js\?v=ARBOR-STABILIZATION-060-RC1/.test(html),'app bridge cache token matches the candidate');
+ok(/assets\/app\.js\?v=ARBOR-STABILIZATION-060-RC2/.test(html),'app bridge cache token matches the candidate');
 ok(/arbor-library-offline\.js\?v=stabilization-060/.test(html),'offline runtime cache token matches the candidate');
 ok(/Rendering langsung Google Drive belum tersedia/.test(reader)&&/error\?\.message/.test(reader),'Drive fallback exposes a bounded runtime reason');
-ok(/VERSION="arbor-document-reader-060"/.test(reader),'reader runtime marker matches the candidate');
+ok(/VERSION="arbor-document-reader-060-r2"/.test(reader),'reader runtime marker matches the candidate');
 ok(/learningDocumentFullscreen/.test(html)&&/requestFullscreen/.test(reader),'fullscreen reader control');
 ok(/learningDocumentFitMode/.test(html)&&/effectiveFitMode/.test(reader),'fit width/page/actual engine');
 ok(/learningDocumentFlowMode/.test(html)&&/handleWheel/.test(reader),'vertical/horizontal flow and wheel navigation');

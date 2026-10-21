@@ -12,7 +12,7 @@ import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
 const root=new URL('../public/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8');
 const start=html.indexOf('<section class="learning-document-reader hidden"'),end=html.indexOf('</section>',html.indexOf('</section>',html.indexOf('learning-document-text-panel',start))+10)+10;
 const shell=html.slice(start,end),book='10000000-0000-4000-8000-000000000056',user='20000000-0000-4000-8000-000000000056';
-const build='ARBOR-STABILIZATION-060-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
+const build='ARBOR-STABILIZATION-060-RC2',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
 const document=await PDFDocument.create(),font=await document.embedFont(StandardFonts.Helvetica);
 for(let page=1;page<=3;page++)document.addPage([600,800]).drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});
 const original=await document.save({useObjectStreams:false});
@@ -191,6 +191,45 @@ test('the authorized original Logika PDF renders in a normal persistent profile 
 },{persistent:true}));
 
 const largePdfPath=process.env.ARBOR_LARGE_PDF_PATH;
+test('060 RC2 fullscreen continuous scrolling preserves page anchors through resize and exit',async()=>fixture(async(page,base,state,browser)=>{
+ if(largePdfPath)state.realBytes=new Uint8Array(await readFile(largePdfPath));
+ else{
+  const long=await PDFDocument.create(),font=await long.embedFont(StandardFonts.Helvetica);
+  for(let n=1;n<=180;n++)long.addPage([600,800]).drawText('Fullscreen page '+n,{x:50,y:700,size:20,font});
+  state.realBytes=await long.save({useObjectStreams:false});
+ }
+ for(const width of [1366,768,390]){
+  const context=await browser.newContext({viewport:{width,height:900}}),tab=await context.newPage();
+  await tab.goto(base);await tab.addStyleTag({content:'*{box-sizing:border-box}'});
+  if(width===390){
+   await tab.evaluate(async({book,totalBytes})=>{await ArborLibraryOffline.start(book,{totalBytes});await ArborDocumentReader.prepareOfflineRuntime();},{book,totalBytes:state.realBytes.length});
+   await context.setOffline(true);
+  }
+  await open(tab);
+  const target=await tab.evaluate(()=>Math.floor(ArborDocumentReader.getState().pageCount*.75));
+  await tab.locator('#learningDocumentPageInput').fill(String(target));await tab.locator('#learningDocumentPageInput').dispatchEvent('change');
+  await tab.waitForFunction(target=>ArborDocumentReader.getState().pageNumber===target&&document.querySelector('[data-reader-page="'+target+'"]').dataset.painted,target);
+  await tab.waitForTimeout(250);
+  const measure=()=>tab.evaluate(()=>{const stage=document.getElementById('learningDocumentStage'),s=ArborDocumentReader.getState(),shell=document.querySelector('[data-reader-page="'+s.pageNumber+'"]');return {page:s.pageNumber,pages:s.pageCount,top:stage.scrollTop,anchor:(stage.scrollTop+stage.clientHeight/2-shell.offsetTop)/shell.offsetHeight};});
+  const original=await measure();
+  await tab.locator('#learningDocumentFullscreen').click();await tab.waitForFunction(()=>Boolean(document.fullscreenElement));await tab.waitForTimeout(650);
+  assert.equal((await measure()).page,target,'fullscreen entry preserves the visible page at width '+width);
+  const stage=tab.locator('#learningDocumentStage');await stage.hover();
+  for(let i=0;i<6;i++){
+   const before=await measure();await tab.mouse.wheel(0,120);await tab.waitForTimeout(180);
+   const after=await measure();assert.ok(after.page>=before.page&&after.page<=before.page+1,'native scroll stays on adjacent pages: '+JSON.stringify({width,before,after}));
+  }
+  for(const size of [{width:width===390?844:width,height:400},{width,height:900}]){
+   const before=await measure();await tab.setViewportSize(size);await tab.waitForTimeout(650);
+   const after=await measure();assert.equal(after.page,before.page,'resize must not clamp the book to its final page: '+JSON.stringify({width,before,after}));
+   assert.ok(Math.abs(after.anchor-before.anchor)<.04,'resize preserves the page-relative reading anchor: '+JSON.stringify({width,before,after}));
+  }
+  await tab.locator('#learningDocumentFullscreen').click();await tab.waitForFunction(()=>!document.fullscreenElement);await tab.waitForTimeout(650);
+  const restored=await measure();assert.equal(restored.page,target,'exit restores the original normal-view page');assert.ok(Math.abs(restored.anchor-original.anchor)<.02,'exit restores the saved point on the original page: '+JSON.stringify({original,restored}));
+  console.log('060 RC2 fullscreen',JSON.stringify({width,offline:width===390,source:largePdfPath?'authorized scanned PDF':'synthetic 180-page PDF',restored:restored.page}));
+  await context.close();
+ }
+}));
 test('060 authorized large scanned PDF uses bounded local ranges and opens another page with the network disabled',{skip:!largePdfPath},async()=>fixture(async(page,base,state,browser)=>{
  state.realBytes=new Uint8Array(await readFile(largePdfPath));assert.ok(state.realBytes.length>50*1024*1024);
  await page.goto(base);await page.evaluate(async({book,totalBytes})=>{await ArborLibraryOffline.start(book,{totalBytes});await ArborDocumentReader.prepareOfflineRuntime();},{book,totalBytes:state.realBytes.length});

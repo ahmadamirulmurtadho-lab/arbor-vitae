@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-060";
-const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC1";
+const VERSION="arbor-document-reader-060-r2";
+const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC2";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-007";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
@@ -111,6 +111,7 @@ let continuousPages=[];
 let continuousFrame=0;
 let continuousWanted=new Set();
 let continuousScaleKey="";
+let continuousViewportSize=null;
 let continuousCancelled=0;
 
 function continuousMode(){return flowMode==="vertical"&&Boolean(pdfDoc);}
@@ -132,7 +133,7 @@ function clearContinuousPages(){
     const node=el(id);if(node&&stage)stage.appendChild(node);
   }
   for(const shell of continuousPages){releaseContinuousPage(shell);shell.remove();}
-  continuousPages=[];continuousWanted.clear();continuousDoc=null;continuousScaleKey="";
+  continuousPages=[];continuousWanted.clear();continuousDoc=null;continuousScaleKey="";continuousViewportSize=null;
   if(stage)delete stage.dataset.continuous;
 }
 
@@ -159,8 +160,13 @@ function ensureContinuousPages(){
   }
   const size=stageInnerSize(),key=[size.width,size.height,fitMode,zoom].join(":");
   if(key!==continuousScaleKey){
+    // Keep the reading point in page coordinates while every placeholder changes size.
+    const anchor=continuousScaleKey?snapshotStageAnchor(continuousViewportSize):null;
     continuousScaleKey=key;
+    continuousViewportSize={width:stage.clientWidth,height:stage.clientHeight,paddingTop:parseFloat(getComputedStyle(stage).paddingTop)||0};
+    clearPageRenderCache();
     for(const shell of continuousPages){releaseContinuousPage(shell);resizeContinuousShell(shell);}
+    restoreStageAnchor(anchor);
   }
 }
 
@@ -209,6 +215,7 @@ function requestContinuousViewport(){
   continuousFrame=requestAnimationFrame(()=>{
     continuousFrame=0;
     if(!continuousMode()||libraryOpening)return;
+    ensureContinuousPages();
     const targets=continuousWindow(),active=targets[0];if(!active)return;
     continuousWanted=new Set(targets);
     for(const shell of continuousPages){
@@ -1054,6 +1061,9 @@ async function buildPageRenderEntry(pageNo,{background=false,token=0,preview=fal
   const diagnoseFirstPage=!background&&Number(pageNo)===1&&libraryOpening&&(sourceMode==="library-pdfjs"||sourceMode==="library-offline");
   if(diagnoseFirstPage){noteLibraryDiagnostic("page_get",{page:1});noteLibraryFailureMatrixMark("pageGetStarted");}
   const page=await doc.getPage(pageNo);
+  if(pdfDoc!==doc||(background?token!==pagePreRenderSerial:serial!==renderSerial))return null;
+  ensureContinuousPages();
+  if(background&&token!==pagePreRenderSerial)return null;
   if(continuousMode()&&continuousPages[pageNo-1]){
     continuousPages[pageNo-1]._base=page.getViewport({scale:1});
     resizeContinuousShell(continuousPages[pageNo-1]);
@@ -1929,12 +1939,13 @@ function snapshotStagePosition(){
   return {x:stage.scrollLeft/maxX,y:stage.scrollTop/maxY};
 }
 
-function snapshotStageAnchor(){
+function snapshotStageAnchor(viewport=null){
   const stage=el("learningDocumentStage");
   if(!stage)return {x:.5,y:.5};
   if(continuousMode()&&continuousPages[pageNumber-1]){
     const shell=continuousPages[pageNumber-1];
-    return {page:pageNumber,x:(stage.scrollLeft+stage.clientWidth/2-shell.offsetLeft)/Math.max(1,shell.offsetWidth),y:(stage.scrollTop+stage.clientHeight/2-shell.offsetTop)/Math.max(1,shell.offsetHeight)};
+    const paddingShift=viewport?(parseFloat(getComputedStyle(stage).paddingTop)||0)-viewport.paddingTop:0;
+    return {page:pageNumber,x:(stage.scrollLeft+(viewport?.width??stage.clientWidth)/2-shell.offsetLeft)/Math.max(1,shell.offsetWidth),y:(stage.scrollTop+(viewport?.height??stage.clientHeight)/2-shell.offsetTop+paddingShift)/Math.max(1,shell.offsetHeight)};
   }
   return {
     x:(stage.scrollLeft+stage.clientWidth/2)/Math.max(1,stage.scrollWidth),
@@ -2752,7 +2763,7 @@ function captureFullscreenSnapshot(){
     zoom,
     fitMode,
     flowMode,
-    stagePosition:snapshotStagePosition()
+    stageAnchor:snapshotStageAnchor()
   };
 }
 
@@ -2771,11 +2782,11 @@ async function restoreFullscreenSnapshot(){
 
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(token!==fullscreenRestoreToken)return;
-  await render(pageNumber,{preserveScroll:false});
+  await render(pageNumber,{preserveScroll:false,stageAnchor:snapshot.stageAnchor});
   if(token!==fullscreenRestoreToken)return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(token!==fullscreenRestoreToken)return;
-    restoreStagePosition(snapshot.stagePosition);
+    restoreStageAnchor(snapshot.stageAnchor);
     fullscreenResizeGuardUntil=performance.now()+180;
   }));
 }
