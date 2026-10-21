@@ -1,0 +1,103 @@
+{
+  "schema": "arbor.stabilization.evidence.v1",
+  "date": "2026-10-21",
+  "baseline_commit": "6e96fa36e0ab4723223ab308660f642b48500851",
+  "implementation_commit": "c6a1a8836ed7dc7b85909297ba9f5986716d8c47",
+  "candidate_build": "ARBOR-STABILIZATION-060-RC1",
+  "deployment": {
+    "state": "pending_founder_powershell",
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "public_build_observed": "ARBOR-MARATHON-059-RC1",
+    "cloud_management_read_http": 401,
+    "cloudflare_error_codes": [10000],
+    "candidate_version_id": null,
+    "candidate_deployment_id": null,
+    "production_data_writes_performed": false
+  },
+  "tests": {
+    "counts_overlap": true,
+    "connector": {"command": "npm run test:connector", "passed": 60, "failed": 0, "skipped": 0},
+    "stabilization": {"command": "npm run test:stabilization", "passed": 36, "failed": 0, "skipped": 0},
+    "module_regression": {"passed": 77, "failed": 0, "skipped": 0},
+    "stabilization_browser": {
+      "command": "npm run test:stabilization:browser",
+      "environment": "ARBOR_LARGE_PDF_PATH points to the authorized local book, excluded from Git",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "The optional original Logika PDF was unavailable; controlled cache-recovery PDFs and the authorized large scan were tested."
+    },
+    "existing_native_browser": {"passed": 10, "failed": 0},
+    "deployment_fixtures": {"passed": 66, "real_deployment": false},
+    "compound_checks": 53,
+    "ami_numeric_checks": 15,
+    "memory_checks": 26,
+    "ami_document_source_checks": 38,
+    "syntax": "passed",
+    "powershell_parser": "passed",
+    "runtime_hashes": "all_four_passed",
+    "runtime_bootstrap": "all_four_runtime_files_and_existing_license_notices_prepared",
+    "wrangler_production_dry_run": "passed_without_upload",
+    "production_dependency_advisories": 0,
+    "separate_lint_or_typecheck_script_available": false,
+    "physical_android_ios_tested": false,
+    "authenticated_production_acceptance": "pending"
+  },
+  "notes": {
+    "owner_policy": "authenticated owner; existing productivity review and separately approved sharing for AI",
+    "pin_required": false,
+    "canonical_table": "acms_focus_notes",
+    "format": "sv2 AES-256-GCM with owner/note/field AAD",
+    "key_bytes": 32,
+    "owner_key_store": "existing ACMS_USER_ASSETS, conditional per-owner sealed key creation",
+    "wrapping_secret": "existing AV_CONNECTOR_SESSION_KEY, not rotated",
+    "recovery_rotation_changes_note_dek": false,
+    "new_schema_or_bucket": false,
+    "legacy_ciphertext_retained": true,
+    "legacy_migration": "owner action, immutable ciphertext backup, exact revision CAS",
+    "missing_key_with_existing_sv2": "fails_closed_without_replacement",
+    "cross_account_api_read": "denied_or_empty",
+    "native_create_edit_reload_second_context": "passed",
+    "real_workerd_r2_concurrent_provisioning_and_restart": "passed"
+  },
+  "pdf_runtime": {
+    "pdfjs_version": "5.6.205",
+    "reader": "arbor-document-reader-060",
+    "runtime_revision": "library-007",
+    "cache": "arbor-pdf-runtime-5.6.205-060",
+    "main_application_csp_relaxed": false,
+    "wasm_permission": "exact same-origin PDF worker route only",
+    "openjpeg_wasm_bytes": 250009,
+    "openjpeg_wasm_sha256_base64": "Z7jisWLaRy6Yy0jT0y4+OP/0gbmzL/SBjni7JIr4irI=",
+    "npm_tarball_integrity": "sha512-tlUj+2IDa7G1SbvBNN74UHRLJybZDWYom+k6p5KIZl7huBvsA4APi6mKL+zCxd3tLjN5hOOEE9Tv7VdzO88pfg==",
+    "public_runtime_is_generated_by_canonical_prepare_script": true,
+    "preserves_offline_files_auth_annotations_unrelated_storage": "passed",
+    "synthetic_jpx_nonblank_wasm_and_js_outage_fallback": "passed",
+    "actual_network_disabled_highlights_reopen_navigation_zoom": "passed"
+  },
+  "large_pdf_isolated_benchmark": {
+    "browser": "Chromium 154, Linux, headless",
+    "bytes": 112534567,
+    "pages": 576,
+    "network_disabled_for_reading": true,
+    "warm": [{"first_ms":897,"next_ms":642},{"first_ms":790,"next_ms":629},{"first_ms":654,"next_ms":612},{"first_ms":658,"next_ms":551},{"first_ms":661,"next_ms":579}],
+    "cold": [{"first_ms":781,"next_ms":637},{"first_ms":743,"next_ms":604},{"first_ms":665,"next_ms":638},{"first_ms":770,"next_ms":641},{"first_ms":731,"next_ms":656}],
+    "warm_total_local_file_slices": 55,
+    "warm_total_local_bytes_read": 7910620,
+    "private_pdf_or_source_url_committed": false,
+    "guarantee_for_all_devices": false
+  },
+  "login_same_fixture_comparison": [
+    {"width":390,"height":844,"baseline_requests":208,"candidate_requests":201,"baseline_encoded_bytes":4284295,"candidate_encoded_bytes":1543093,"overflow":false},
+    {"width":1366,"height":844,"baseline_requests":208,"candidate_requests":201,"baseline_encoded_bytes":4333135,"candidate_encoded_bytes":1592155,"overflow":false}
+  ],
+  "compatible_pdf_fallback": {
+    "patch": "docs/patches/PDF_WASM_FALLBACK_060.patch",
+    "change": "useWasm false; retain 060 cache protocol, JS decoder, Notes APIs and keys",
+    "isolated_worktree_validation": true,
+    "selected_jpx_and_offline_highlight_browser_tests_passed": 2,
+    "notes_session_security_workerd_browser_tests_passed": 14,
+    "deployed": false,
+    "blind_full_worker_rollback_to_059_safe_after_sv2_writes": false
+  }
+}
