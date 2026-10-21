@@ -32,6 +32,12 @@ function git {
 }
 function node {
     $global:LASTEXITCODE = 0
+    if ($args[0] -eq 'scripts/prepare-pdfjs-runtime.mjs') {
+        $global:ArborDeployFixtureState.ranBootstrap = $true
+        if ($global:ArborDeployFixtureState.scenario -eq 'wasm-bootstrap-error') { $global:LASTEXITCODE = 1; return }
+        Set-Content "$fixtureRepo/public/assets/vendor/pdfjs/wasm/openjpeg.wasm" 'fixture prepared wasm'
+        return
+    }
     if ($args[0] -eq 'scripts/verify-pdfjs-runtime.mjs') {
         $global:ArborDeployFixtureState.ranRuntimeGate = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'runtime-check') { $global:LASTEXITCODE = 1 }
@@ -59,11 +65,12 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-MARATHON-059-RC1'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-STABILIZATION-060-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++
         $bindings = @([pscustomobject]@{name='ACMS_USER_ASSETS';type='r2_bucket';bucket_name='acms-user-assets-production'})
+        if ($global:ArborDeployFixtureState.scenario -ne 'notes-secret') { $bindings += [pscustomobject]@{name='AV_CONNECTOR_SESSION_KEY';type='secret_text'} }
         if (($global:ArborDeployFixtureState.scenario -eq 'settings-race' -and $global:ArborDeployFixtureState.settingsReads -ge 2) -or ($global:ArborDeployFixtureState.scenario -eq 'bindings' -and $global:ArborDeployFixtureState.deployed)) { $bindings[0].bucket_name = 'different-bucket' }
         if ($global:ArborDeployFixtureState.scenario -eq 'partial-shared-cloud') { $bindings += @{name='AV_SHARED_CLOUD_ENABLED';type='plain_text';text='true'} }
         return @{success=$true;result=@{bindings=$bindings}}
@@ -118,10 +125,13 @@ function Invoke-WebRequest {
         if ($global:ArborDeployFixtureState.scenario -eq 'offline-stale' -and $asset -eq 'assets/arbor-library-offline.js') { Set-Content -LiteralPath $OutFile -Value 'stale offline adapter' }
         if ($global:ArborDeployFixtureState.scenario -eq 'picker-stale' -and $asset -eq 'assets/arbor-library-cover-picker.js') { Set-Content -LiteralPath $OutFile -Value 'stale picker' }
         if ($global:ArborDeployFixtureState.scenario -eq 'runtime-cache-stale' -and $asset -eq 'service-worker.js') { Set-Content -LiteralPath $OutFile -Value 'stale runtime cache' }
-        $type = if ($asset.EndsWith('.html')) {'text/html'} elseif ($asset.EndsWith('.css')) {'text/css'} elseif ($asset.EndsWith('.png')) {'image/png'} elseif ($asset.EndsWith('.webp')) {'image/webp'} else {'text/javascript'}
+        $type = if ($asset.EndsWith('.html')) {'text/html'} elseif ($asset.EndsWith('.css')) {'text/css'} elseif ($asset.EndsWith('.png')) {'image/png'} elseif ($asset.EndsWith('.webp')) {'image/webp'} elseif ($asset.EndsWith('.wasm')) {'application/wasm'} else {'text/javascript'}
         if ($global:ArborDeployFixtureState.scenario -eq 'worker-mime' -and $asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs') { $type = 'text/html' }
         if ($global:ArborDeployFixtureState.scenario -eq 'icon-mime' -and $asset -eq 'assets/library-cover-butterfly-053.png') { $type = 'text/html' }
-        return @{Headers=@{'Content-Type'=$type}}
+        if ($global:ArborDeployFixtureState.scenario -eq 'wasm-mime' -and $asset.EndsWith('openjpeg.wasm')) { $type = 'text/html' }
+        $responseHeaders=@{'Content-Type'=$type}
+        if ($asset -eq 'assets/vendor/pdfjs/pdf.worker.min.mjs' -and $global:ArborDeployFixtureState.scenario -ne 'worker-csp') { $responseHeaders['Content-Security-Policy']="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" }
+        return @{Headers=$responseHeaders}
     }
     return @{StatusCode=200}
 }
@@ -234,6 +244,12 @@ try {
         @{name='asset-worker';error='asset content differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$true}
         @{name='verify-assets-worker-stale';assets=$true;error='asset content differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
         @{name='worker-mime';assets=$true;error='asset content type differs: vendor/pdfjs/pdf.worker.min.mjs';deployed=$false}
+        @{name='wasm-mime';assets=$true;error='asset content type differs: vendor/pdfjs/wasm/openjpeg.wasm';deployed=$false}
+        @{name='worker-csp';assets=$true;error='PDF worker CSP differs';deployed=$false}
+        @{name='notes-secret';error='Notes wrapping secret is missing';deployed=$false}
+        @{name='missing-guard';error='reviewed deployment receipt';deployed=$false}
+        @{name='missing-wasm';error='';deployed=$true}
+        @{name='wasm-bootstrap-error';error='node failed';deployed=$false}
         @{name='runtime-check';error='node failed';deployed=$false}
         @{name='runtime-cache-stale';assets=$true;error='asset content differs: service-worker.js';deployed=$false}
         @{name='offline-stale';assets=$true;error='asset content differs: arbor-library-offline.js';deployed=$false}
@@ -251,17 +267,22 @@ try {
         $global:ArborDeployFixtureState.ranSuites = $false
         $global:ArborDeployFixtureState.ranRuntimeGate = $false
         $global:ArborDeployFixtureState.ranMarathonGate = $false
+        $global:ArborDeployFixtureState.ranBootstrap = $false
+        Set-Content "$fixtureRepo/public/assets/vendor/pdfjs/wasm/openjpeg.wasm" 'fixture wasm'
+        if ($case.name -in @('missing-wasm','wasm-bootstrap-error')) { Remove-Item "$fixtureRepo/public/assets/vendor/pdfjs/wasm/openjpeg.wasm" }
         $global:ArborDeployFixtureState.settingsReads = 0
         $global:ArborDeployFixtureState.deploymentReads = 0
         $global:ArborDeployFixtureState.publicReads = 0
         $failure = ''
-        $arguments = @{}
+        $arguments = @{ExpectedProductionVersion=$oldVersion;ExpectedProductionSourceCommit=$sourceCommit}
+        if ($case.name -eq 'missing-guard') { $arguments = @{} }
         if ($case.verify) { $arguments.VerifyOnly = $true }
         if ($case.assets) { $arguments.VerifyAssets = $true }
         try { & "$fixtureRepo/scripts/Deploy-ArborFinal.ps1" @arguments 6>$null | Out-Null }
         catch { $failure = $_.Exception.Message }
         if (($case.error -and -not $failure.Contains($case.error)) -or (-not $case.error -and $failure)) { throw "Case $($case.name) failed: $failure" }
         if ($global:ArborDeployFixtureState.deployed -ne $case.deployed) { throw "Case $($case.name) reached an unexpected deployment state." }
+        if ($case.name -in @('missing-wasm','wasm-bootstrap-error') -and -not $global:ArborDeployFixtureState.ranBootstrap) { throw 'Missing WASM must reach the pinned runtime bootstrap.' }
         if ($case.assets -and -not $case.error -and ($global:ArborDeployFixtureState.publicReads -lt 4 -or $global:ArborDeployFixtureState.ranSuites)) { throw "Case $($case.name) did not perform read-only asset verification." }
         foreach ($name in @('TEMP','TMP','npm_config_cache','NODE_USE_ENV_PROXY')) {
             if ([Environment]::GetEnvironmentVariable($name,'Process') -cne $priorEnvironment[$name]) { throw "Case $($case.name) did not restore $name." }

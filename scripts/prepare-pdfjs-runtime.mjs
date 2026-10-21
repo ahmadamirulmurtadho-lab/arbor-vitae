@@ -11,6 +11,7 @@ const files=[
   ["build/pdf.worker.min.mjs","pdf.worker.min.mjs",500000,PDFJS_RUNTIME_HASHES['pdf.worker.min.mjs']],
   ["LICENSE","LICENSE",1000],
   ["wasm/openjpeg_nowasm_fallback.js","wasm/openjpeg_nowasm_fallback.js",400000,PDFJS_RUNTIME_HASHES['wasm/openjpeg_nowasm_fallback.js']],
+  ["wasm/openjpeg.wasm","wasm/openjpeg.wasm",200000,PDFJS_RUNTIME_HASHES['wasm/openjpeg.wasm']],
   ["wasm/LICENSE_OPENJPEG","wasm/LICENSE_OPENJPEG",2000],
   ["wasm/LICENSE_PDFJS_OPENJPEG","wasm/LICENSE_PDFJS_OPENJPEG",1000]
 ];
@@ -19,7 +20,7 @@ async function fetchWithRetry(url,attempts=4){
   let lastError=null;
   for(let i=1;i<=attempts;i++){
     try{
-      const response=await fetch(url,{redirect:"follow",headers:{"User-Agent":"Arbor-Vitae-Build/026"}});
+      const response=await fetch(url,{redirect:"follow",headers:{"User-Agent":"Arbor-Vitae-Build/026"},signal:AbortSignal.timeout(15000)});
       if(!response.ok)throw new Error("HTTP "+response.status+" "+response.statusText);
       return new Uint8Array(await response.arrayBuffer());
     }catch(error){

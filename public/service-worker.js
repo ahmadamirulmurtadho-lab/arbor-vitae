@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="ARBOR-PDF-CACHE-RECOVERY-056-RC1";
+const VERSION="ARBOR-STABILIZATION-060-RC1";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",event=>event.waitUntil(migratePdfRuntime().catch(()=>{}).then(()=>self.clients.claim())));
 self.addEventListener("push",(event)=>{
@@ -25,18 +25,21 @@ self.addEventListener("notificationclick",(event)=>{
 });
 self.ACMS_SERVICE_WORKER_VERSION=VERSION;
 
-const PDF_RUNTIME_CACHE='arbor-pdf-runtime-5.6.205-056';
-const PDF_RUNTIME_LEGACY=['arbor-pdf-runtime-5.6.205-054'];
+const PDF_RUNTIME_CACHE='arbor-pdf-runtime-5.6.205-060';
+const PDF_RUNTIME_LEGACY=['arbor-pdf-runtime-5.6.205-054','arbor-pdf-runtime-5.6.205-056'];
+const PDF_WORKER_CSP="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+function workerRuntimeResponse(response,path){if(!path.endsWith('/pdf.worker.min.mjs'))return response;const headers=new Headers(response.headers);headers.set('Content-Security-Policy',PDF_WORKER_CSP);return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
 let repairedRuntimeEntries=0;
 let lastRuntimeFailure='';
 const PDF_RUNTIME_PINS=Object.freeze({
  '/assets/vendor/pdfjs/pdf.min.mjs':'IiECDqUIR53MEiHzbycxZWM5IwCXxpuh94gCgywK1oU=',
  '/assets/vendor/pdfjs/pdf.worker.min.mjs':'UaL9HqR/GpsIFOZeDDNsc5xUlXeV7ndOj5PLgegCjdE=',
- '/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ='
+ '/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ=',
+ '/assets/vendor/pdfjs/wasm/openjpeg.wasm':'Z7jisWLaRy6Yy0jT0y4+OP/0gbmzL/SBjni7JIr4irI='
 });
 async function validRuntime(response,path){
  try{
- if(!response?.ok||!/(?:java|ecma)script/i.test(response.headers.get('Content-Type')||''))return false;
+ if(!response?.ok||!(path.endsWith('.wasm')?/^application\/wasm\b/i:/(?:java|ecma)script/i).test(response.headers.get('Content-Type')||''))return false;
  const bytes=await response.clone().arrayBuffer(),digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
  return btoa(String.fromCharCode(...digest))===PDF_RUNTIME_PINS[path];
  }catch{return false;}
@@ -64,17 +67,18 @@ async function pinnedRuntime(request,{refresh=false}={}){
  const pending=(async()=>{
   const cache=await caches.open(PDF_RUNTIME_CACHE).catch(()=>null),cached=await cache?.match(path).catch(()=>null);
   const valid=await validRuntime(cached,path);
-  if(valid&&!refresh)return cached;
+  if(valid&&!refresh)return workerRuntimeResponse(cached,path);
   if(cached&&!valid){try{await cache.delete(path);}catch{}repairedRuntimeEntries++;}
   let response;
   try{response=await fetch(new Request(request,{cache:'no-store'}));}
-  catch(error){if(valid)return cached;lastRuntimeFailure='PDF_RUNTIME_NETWORK_FAILURE';throw error;}
+  catch(error){if(valid)return workerRuntimeResponse(cached,path);lastRuntimeFailure='PDF_RUNTIME_NETWORK_FAILURE';throw error;}
   if(!await validRuntime(response,path)){
-   if(valid)return cached;
-   lastRuntimeFailure=!response.ok?'PDF_RUNTIME_NETWORK_FAILURE':!/(?:java|ecma)script/i.test(response.headers.get('Content-Type')||'')?'PDF_RUNTIME_MIME_MISMATCH':'PDF_RUNTIME_CACHE_MISMATCH';
+   if(valid)return workerRuntimeResponse(cached,path);
+   lastRuntimeFailure=!response.ok?'PDF_RUNTIME_NETWORK_FAILURE':!(path.endsWith('.wasm')?/^application\/wasm\b/i:/(?:java|ecma)script/i).test(response.headers.get('Content-Type')||'')?'PDF_RUNTIME_MIME_MISMATCH':'PDF_RUNTIME_CACHE_MISMATCH';
    throw Error('PDF_RUNTIME_INTEGRITY_FAILED');
   }
   lastRuntimeFailure='';
+  response=workerRuntimeResponse(response,path);
   try{await cache?.put(path,response.clone());}catch{}
   return response;
  })();runtimeRequests.set(path,pending);

@@ -1,0 +1,8 @@
+diff --git a/public/assets/arbor-document-reader.js b/public/assets/arbor-document-reader.js
+--- a/public/assets/arbor-document-reader.js
++++ b/public/assets/arbor-document-reader.js
+@@ -870,3 +870,3 @@
+       pdfjsWorkerState="initializing";
+-      const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:true});
++      const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false});
+       const worker=task._worker;

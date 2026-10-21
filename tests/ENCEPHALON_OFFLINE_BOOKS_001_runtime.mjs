@@ -170,7 +170,7 @@ assert.match(reader,/Simpan Offline/);
 assert.match(reader,/Lanjutkan/);
 assert.match(reader,/Hapus Offline/);
 assert.doesNotMatch(reader,/sourceMode==="library-pdfjs"&&pdfDoc\)\{[\s\S]{0,260}getData\(\)/);
-assert.match(html,/arbor-library-offline\.js\?v=offline-books-001/);
+assert.match(html,/arbor-library-offline\.js\?v=stabilization-060/);
 assert.match(html,/learningDocumentOfflineCancel/);
 assert.match(html,/learningDocumentOfflineProgress/);
 console.log("PASS Reader integration uses internal offline storage instead of library getData download");

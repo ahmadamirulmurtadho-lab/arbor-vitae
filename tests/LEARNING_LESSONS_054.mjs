@@ -61,12 +61,12 @@ test('offline service worker checks pinned bytes and caches only public runtime 
  const source=await readFile(new URL('../public/service-worker.js',import.meta.url),'utf8'),handlers=new Map(),entries=new Map();let broken=false;
  const cache={match:async key=>entries.get(String(key))?.clone(),put:async(key,value)=>{entries.set(String(key),value.clone());}};
  const host='https://fixture.test';
- runInNewContext(source,{self:{location:{origin:host},addEventListener:(name,handler)=>handlers.set(name,handler)},URL,Request,Response,Uint8Array,crypto:webcrypto,btoa,caches:{open:async()=>cache},fetch:async request=>{
+ runInNewContext(source,{self:{location:{origin:host},addEventListener:(name,handler)=>handlers.set(name,handler)},URL,Request,Response,Headers,Uint8Array,crypto:webcrypto,btoa,caches:{open:async()=>cache},fetch:async request=>{
   const path=new URL(request.url).pathname.slice('/assets/vendor/pdfjs/'.length),bytes=broken?Buffer.from('invalid runtime'):await readFile(new URL('../public/assets/vendor/pdfjs/'+path,import.meta.url));
-  return new Response(bytes,{headers:{'Content-Type':'text/javascript'}});
+  return new Response(bytes,{headers:{'Content-Type':path.endsWith('.wasm')?'application/wasm':'text/javascript'}});
  }});
  const message=async()=>{let pending,result;handlers.get('message')({data:{type:'ARBOR_CACHE_PDF_RUNTIME_054'},ports:[{postMessage:value=>{result=value;}}],waitUntil:promise=>{pending=promise;}});await pending;return result;};
- assert.equal((await message()).ok,true);assert.equal(entries.size,3);
+ assert.equal((await message()).ok,true);assert.equal(entries.size,Object.keys(PDFJS_RUNTIME_HASHES).length);
  entries.set('/assets/vendor/pdfjs/pdf.worker.min.mjs',new Response('stale cached worker',{headers:{'Content-Type':'text/javascript'}}));
  assert.equal((await message()).ok,true);
  for(const [file,hash] of Object.entries(PDFJS_RUNTIME_HASHES))assert.equal(createHash('sha256').update(Buffer.from(await entries.get('/assets/vendor/pdfjs/'+file).clone().arrayBuffer())).digest('base64'),hash);

@@ -1,6 +1,6 @@
 {
   "schema": "arbor.ai-capability-audit.v3",
-  "generated_at": "2026-10-21T11:19:29.096Z",
+  "generated_at": "2026-10-21T11:55:04.811Z",
   "routes": [
     {
       "path": "/api/access/register",
@@ -97,6 +97,11 @@
       "path": "/api/companion-status",
       "adapters": [],
       "disposition": "requires-reviewed-schema-privacy-and-risk-adapter"
+    },
+    {
+      "path": "/api/focus-notes",
+      "adapters": [],
+      "disposition": "native_owner_authenticated_server_encryption; remote_productivity_requires_device_review"
     },
     {
       "path": "/api/learning/activate",

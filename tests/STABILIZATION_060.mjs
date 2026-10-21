@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {handleFocusNotes} from '../worker/focus-notes.js';
 import {issueRecoveryKey,claimRecoveryKey} from '../worker/recovery-key.js';
+import {transactionEffect,adminFeeRows} from '../public/assets/finance-server-domain.js';
 
 const A='10000000-0000-4000-8000-000000000001',B='20000000-0000-4000-8000-000000000002',N='30000000-0000-4000-8000-000000000003';
 function bucket(){const objects=new Map();return {objects,async get(key){const value=objects.get(key);return value?{json:async()=>JSON.parse(value.body),etag:value.etag}:null;},async put(key,body,options={}){const prior=objects.get(key);if(options.onlyIf?.etagDoesNotMatch==='*'&&prior||options.onlyIf?.etagMatches&&options.onlyIf.etagMatches!==prior?.etag)return null;const etag=crypto.randomUUID();objects.set(key,{body,etag});return {etag};}};}
@@ -119,10 +120,54 @@ test('060 typed native period and valuation writers reject stale previews and re
 
 test('060 Notes rejects malformed input, duplicate IDs and owner/key substitution without exposing plaintext',async()=>{
  const f=notesFixture();try{
-  for(const input of [null,[],{query:null},{query:[]},{method:'NOPE'},{method:'GET',owner:A},{query:{id:15}}]){const result=await f.call(input);assert.ok(result.status>=400,JSON.stringify(input));}
+  for(const input of [null,[],{query:null},{query:[]},{method:'NOPE'},{method:'GET',owner:A},{query:{id:15}},{query:{id:0}}]){const result=await f.call(input);assert.ok(result.status>=400,JSON.stringify(input));}
   assert.equal((await f.call({method:'POST',body:[{id:N,content:'One'},{id:N,content:'Two'}]})).status,409);
+  assert.equal(f.objects.objects.size,0);f.env.AV_FINANCE_SERVER_READ_ONLY='true';assert.equal((await f.call({method:'POST',body:{id:N,content:'Paused'}})).status,503);assert.equal(f.rows.size,0);delete f.env.AV_FINANCE_SERVER_READ_ONLY;
   await f.call({method:'POST',body:{id:N,content:'Secret that must not escape'}});
   const row=f.rows.get(N),copy={...row,id:crypto.randomUUID()};f.rows.delete(N);f.rows.set(copy.id,copy);
   const corrupted=await f.call({method:'GET'});assert.equal(corrupted.status,503);assert.ok(!JSON.stringify(corrupted).includes('Secret that must not escape'));
  }finally{f.restore();}
+});
+
+test('060 queued native mutations cannot cross identities and the same request ID cannot replay a different payload',async()=>{
+ const source=await readFile('public/assets/app.js','utf8'),start=source.indexOf('  function companionReceiptKey('),end=source.indexOf('  async function updateCanonicalTransaction(',start);
+ assert.ok(end>start);let owner=A;const context={canonicalWriteUserId:()=>owner,authSessionEpoch:0,companionMutationReceipts:new Map(),trimCompanionMutationReceipts:()=>{},transactionWriteError:(code,message)=>Object.assign(Error(message),{code})};
+ runInNewContext(source.slice(start,end)+';globalThis.mutate=runCompanionMutation;',context);let writes=0;
+ const queued=context.mutate('fixture',{mutation_id:'stable',content:'Owned A'},()=>{writes++;return{ok:true};});owner=B;context.authSessionEpoch++;
+ await assert.rejects(queued,e=>e.code==='SESSION_CHANGED');assert.equal(writes,0);
+ const input={mutation_id:'stable',content:'Owned B'};assert.equal((await context.mutate('fixture',input,()=>{writes++;return{ok:true};})).ok,true);
+ assert.equal((await context.mutate('fixture',input,()=>assert.fail('Duplicate writer'))).duplicate,true);
+ await assert.rejects(context.mutate('fixture',{...input,content:'Changed'},()=>assert.fail('Changed payload writer')),e=>e.code==='IDEMPOTENCY_CONFLICT');assert.equal(writes,1);
+});
+
+test('060 browser/server agree on money directions and fee parent/child rows including fee removal',async()=>{
+ const source=await readFile('public/assets/app.js','utf8'),start=source.indexOf('  function transactionEffect('),end=source.indexOf('  function effectsBetween(',start),context={num:value=>Number(value||0)};
+ runInNewContext(source.slice(start,end)+';globalThis.effect=transactionEffect;',context);
+ for(const type of ['income','expense','transfer','valuation','debt_increase','debt_payment','loan_given','receivable_payment','dividend_income'])for(const direction of [1,-1])for(const id of [A,B]){
+  const row={transaction_type:type,amount:123.45,from_account_id:A,to_account_id:B,valuation_direction:direction};assert.equal(context.effect(row,id),transactionEffect(row,id),type+' '+id);
+ }
+ const window={};runInNewContext(await readFile('public/assets/transaction-admin-fees.js','utf8'),{window,crypto,TextEncoder});
+ const plain=value=>JSON.parse(JSON.stringify(value));
+ for(const type of ['income','expense','transfer','debt_payment','loan_given']){
+  const input={id:N,user_id:A,transaction_date:'2026-10-16',transaction_type:type,amount:10000,from_account_id:A,to_account_id:B,admin_fee:2500};
+  const browser=plain(await window.ACMSAdminFees.buildRows(input,null,[])),server=await adminFeeRows(input,null,[]);assert.deepEqual(browser,server);assert.equal(server[1].amount,2500);assert.equal(server[1].admin_parent_id,N);
+  const updated={...server[0],admin_fee:0};assert.deepEqual(plain(await window.ACMSAdminFees.buildRows(updated,server[0],server)),await adminFeeRows(updated,server[0],server));
+ }
+ await assert.rejects(adminFeeRows({id:N,transaction_type:'valuation',admin_fee:1},null,[]));await assert.rejects(window.ACMSAdminFees.buildRows({id:N,transaction_type:'valuation',admin_fee:1},null,[]));
+});
+
+test('060 permits WASM only on the pinned PDF worker route while the application CSP remains strict',async()=>{
+ const {default:worker}=await import('../worker/index.js');let upstream;
+ const env={ASSETS:{fetch:async request=>{upstream=request;return new Response('fixture public worker',{headers:{'Content-Type':'text/javascript'}});}}};
+ const response=await worker.fetch(new Request('https://fixture.test/assets/vendor/pdfjs/pdf.worker.min.mjs?build=060',{headers:{Authorization:'Bearer fixture-private',Cookie:'fixture=private'}}),env,{});
+ assert.equal(response.status,200);assert.equal(response.headers.get('Content-Security-Policy'),"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");assert.equal(upstream.headers.has('Authorization'),false);assert.equal(upstream.headers.has('Cookie'),false);
+ const headers=await readFile('public/_headers','utf8');assert.match(headers,/script-src 'self';/);assert.ok(!headers.includes('unsafe-eval'));
+ for(const file of ['wrangler.jsonc','wrangler.mahasiswa.jsonc','wrangler.connector.jsonc'])assert.ok((await readFile(file,'utf8')).includes('/assets/vendor/pdfjs/pdf.worker.min.mjs'));
+ assert.equal((await worker.fetch(new Request('https://fixture.test/assets/vendor/pdfjs/pdf.worker.min.mjs',{method:'POST'}),env,{})).status,405);
+});
+
+test('060 native Notes pagination reads beyond the first bounded API page',async()=>{
+ const {client}=await hybrid(),ranges=[];
+ client.focusNotesRequest=async options=>{ranges.push(options.headers.Range);const start=Number(options.headers.Range.split('-')[0]);return{data:Array.from({length:start===0?500:3},(_,i)=>({id:start+i}))};};
+ const rows=await client.selectAll('acms_focus_notes',{});assert.equal(rows.length,503);assert.deepEqual(ranges,['0-499','500-999']);assert.equal(rows.at(-1).id,502);
 });

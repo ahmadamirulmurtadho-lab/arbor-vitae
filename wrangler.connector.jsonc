@@ -4,7 +4,7 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-08-15",
   "workers_dev": true,
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/config.js", "/mcp", "/oauth/*", "/.well-known/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/config.js", "/mcp", "/oauth/*", "/.well-known/*", "/assets/vendor/pdfjs/pdf.worker.min.mjs"] },
   "r2_buckets": [
     { "binding": "ACMS_USER_ASSETS", "bucket_name": "arbor-connector-staging-assets" },
     { "binding": "ACMS_AMI_CHAT_VAULT", "bucket_name": "arbor-connector-staging-chat" },

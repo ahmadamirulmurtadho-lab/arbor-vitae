@@ -6,7 +6,8 @@ import {pathToFileURL} from 'node:url';
 export const PDFJS_RUNTIME_HASHES=Object.freeze({
   'pdf.min.mjs':'IiECDqUIR53MEiHzbycxZWM5IwCXxpuh94gCgywK1oU=',
   'pdf.worker.min.mjs':'UaL9HqR/GpsIFOZeDDNsc5xUlXeV7ndOj5PLgegCjdE=',
-  'wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ='
+  'wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ=',
+  'wasm/openjpeg.wasm':'Z7jisWLaRy6Yy0jT0y4+OP/0gbmzL/SBjni7JIr4irI='
 });
 export async function verifyPdfjsRuntime(root=path.resolve('public/assets/vendor/pdfjs')){
   for(const [file,expected] of Object.entries(PDFJS_RUNTIME_HASHES)){

@@ -6,9 +6,9 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync('public/assets/companion-capability-registry.js', 'utf8'), context);
 const browser = context.window.ACMSCompanionCapabilityRegistry.all();
 const source = fs.readFileSync('worker/index.js', 'utf8');
-const paths = [...new Set([...source.matchAll(/url\.pathname\s*===\s*["']([^"']+)["']/g)].map(x => x[1]).filter(x => x.startsWith('/api/')))].sort();
+const paths = [...new Set([...source.matchAll(/url\.pathname\s*===\s*["']([^"']+)["']/g)].map(x => x[1]).filter(x => x.startsWith('/api/')).concat('/api/focus-notes'))].sort();
 const adapters = [...registry.values()];
-const coverage = paths.map(path => ({ path, adapters: adapters.filter(x => x.path === path).map(x => x.name), disposition: adapters.some(x => x.path === path) ? 'adapter' : path.startsWith('/api/maintainer') ? 'requires-reviewed-contract-and-existing-unlock-or-step-up' : 'requires-reviewed-schema-privacy-and-risk-adapter' }));
+const coverage = paths.map(path => ({ path, adapters: adapters.filter(x => x.path === path).map(x => x.name), disposition: path==='/api/focus-notes'?'native_owner_authenticated_server_encryption; remote_productivity_requires_device_review':adapters.some(x => x.path === path) ? 'adapter' : path.startsWith('/api/maintainer') ? 'requires-reviewed-contract-and-existing-unlock-or-step-up' : 'requires-reviewed-schema-privacy-and-risk-adapter' }));
 const readDevice = { 'treasury.list': 'read_treasury', 'transaction.search': 'read_transactions', 'category.list': 'read_categories', 'recurring.list': 'read_recurring', 'finance.query': 'query', 'finance.summary': 'query', 'treasury.balance.read': 'query', 'finance.planning.read': 'read_planning' };
 const financeAliases={...readDevice,'transaction.create':'create_transaction','transaction.update':'update_transaction','transaction.delete':'delete_transaction','treasury.create':'create_treasury','treasury.update':'update_treasury','category.create':'create_category','category.update':'update_category','recurring.create':'create_recurring','recurring.update':'update_recurring','recurring.delete':'delete_recurring','balance.set_opening':'set_opening_balance','balance.set_actual':'set_actual_balance'};
 const report = { schema: 'arbor.ai-capability-audit.v3', generated_at: new Date().toISOString(), routes: coverage, remote_tools: adapters.map(({ inputValidator, outputValidator, ...x }) => x), browser_capabilities: browser.map(x => {
@@ -20,4 +20,4 @@ const report = { schema: 'arbor.ai-capability-audit.v3', generated_at: new Date(
 const target = process.argv[2];
 if (target) fs.writeFileSync(target, JSON.stringify(report, null, 2) + '\n');
 else process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-console.error(`${coverage.length} literal routes inspected; ${adapters.length} remote descriptors; ${browser.length} browser capabilities inventoried with individual device coverage. Parameterized library routes and referral/background subrouters are separately documented.`);
+console.error(`${coverage.length} routes inspected; ${adapters.length} remote descriptors; ${browser.length} browser capabilities inventoried with server/device coverage. Parameterized library routes and referral/background subrouters are separately documented.`);

@@ -2,11 +2,12 @@
 param(
     [switch]$VerifyOnly,
     [switch]$VerifyAssets,
-    [string]$ExpectedProductionVersion = '6b2d1731-8883-4176-9eff-6014c55ef251',
-    [string]$ExpectedProductionSourceCommit = '4ee6120cce36cab9dcc0faf7410f79ba22487fdf'
+    [string]$ExpectedProductionVersion = '',
+    [string]$ExpectedProductionSourceCommit = ''
 )
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Use D:\Programs\PowerShell\7\pwsh.exe (PowerShell 7).' }
+if ($ExpectedProductionVersion -notmatch '^[0-9a-f-]{36}$' -or $ExpectedProductionSourceCommit -notmatch '^[0-9a-f]{40}$') { throw 'Supply the expected production version and source from a reviewed deployment receipt.' }
 if ($VerifyAssets) { $VerifyOnly = $true }
 $repo = Split-Path $PSScriptRoot -Parent
 $oldLocation = Get-Location
@@ -98,8 +99,9 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
             $localAsset = if ($asset -in @('index.html','service-worker.js')) { "public/$asset" } else { "public/assets/$asset" }
             $assetResponse = Invoke-WebRequest $assetUrl -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache' } -OutFile $assetTemp -PassThru
             $assetType = [string]$assetResponse.Headers['Content-Type']
-            $expectedType = if ($asset.EndsWith('.html')) { '^text/html(?:;|$)' } elseif ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } elseif ($asset.EndsWith('.png')) { '^image/png(?:;|$)' } elseif ($asset.EndsWith('.webp')) { '^image/webp(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
+            $expectedType = if ($asset.EndsWith('.html')) { '^text/html(?:;|$)' } elseif ($asset.EndsWith('.css')) { '^text/css(?:;|$)' } elseif ($asset.EndsWith('.png')) { '^image/png(?:;|$)' } elseif ($asset.EndsWith('.webp')) { '^image/webp(?:;|$)' } elseif ($asset.EndsWith('.wasm')) { '^application/wasm(?:;|$)' } else { '^(?:text|application)/(?:javascript|ecmascript)(?:;|$)' }
             if ($assetType -notmatch $expectedType) { throw "Production asset content type differs: $asset" }
+            if ($asset -eq 'vendor/pdfjs/pdf.worker.min.mjs' -and [string]$assetResponse.Headers['Content-Security-Policy'] -cne "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'") { throw 'Production PDF worker CSP differs.' }
             if ((Get-FileHash $assetTemp -Algorithm SHA256).Hash -cne (Get-FileHash $localAsset -Algorithm SHA256).Hash) { throw "Production asset content differs: $asset" }
             Write-Host "Verified asset SHA256: $asset"
         }
@@ -107,7 +109,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
     $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
-    if ($runtime.build_id -cne 'ARBOR-MARATHON-059-RC1') { throw 'Production build differs from the tested release.' }
+    if ($runtime.build_id -cne 'ARBOR-STABILIZATION-060-RC1') { throw 'Production build differs from the tested release.' }
     Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
@@ -135,6 +137,7 @@ try {
     $headers = @{ Authorization = "Bearer $env:CLOUDFLARE_API_TOKEN" }
     $api = "https://api.cloudflare.com/client/v4/accounts/$env:CLOUDFLARE_ACCOUNT_ID/workers/scripts/mahasiswa"
     $before = Read-Cloudflare 'settings'
+    if (-not @($before.bindings | Where-Object { $_.name -eq 'AV_CONNECTOR_SESSION_KEY' -and $_.type -eq 'secret_text' }).Count) { throw 'Existing Notes wrapping secret is missing. Reconcile configuration before deployment.' }
     foreach ($flag in @($before.bindings | Where-Object name -eq 'AV_SHARED_CLOUD_ENABLED')) {
         if ($flag.type -ne 'plain_text' -or $flag.text -cne 'false') { throw 'Partial Shared Cloud must remain disabled. Reconcile its production flag before deployment.' }
     }
@@ -165,12 +168,12 @@ try {
     Run-Native 'git' @('merge-base','--is-ancestor',$ExpectedProductionSourceCommit,$head)
     $remoteRef = & git ls-remote --exit-code origin "refs/heads/$branch"
     if ($LASTEXITCODE -ne 0 -or -not $remoteRef -or $head -ne ($remoteRef -split '\s+')[0]) { throw 'Commit and push this exact branch before deployment.' }
-    if (-not (Test-Path 'public/assets/vendor/pdfjs/pdf.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/pdf.worker.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js')) {
+    if (-not (Test-Path 'public/assets/vendor/pdfjs/pdf.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/pdf.worker.min.mjs') -or -not (Test-Path 'public/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js') -or -not (Test-Path 'public/assets/vendor/pdfjs/wasm/openjpeg.wasm')) {
         $env:NODE_USE_ENV_PROXY = '1'
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/FOCUSED_059.mjs','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')
+    Run-Native 'node' @('--test','tests/FOCUSED_059.mjs','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/STABILIZATION_060.mjs','tests/STABILIZATION_060_workerd.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_001_sdk.mjs','tests/AI_CONNECTOR_001_application.mjs','tests/AI_CONNECTOR_001_workerd.mjs','tests/AI_CONNECTOR_002_admin.mjs','tests/AI_CONNECTOR_002_native.mjs','tests/AI_CONNECTOR_003_staging.mjs','tests/AI_CONNECTOR_005_learning.mjs','tests/AI_CONNECTOR_006_device.mjs','tests/AI_CONNECTOR_006_device_workerd.mjs','tests/AI_CONNECTOR_006_readiness.mjs','tests/AI_CONNECTOR_009_finance.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_011_content.mjs','tests/AI_CONNECTOR_013_transport.mjs')
     Run-Native 'node' @('--test','--test-concurrency=1','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment

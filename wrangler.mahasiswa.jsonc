@@ -9,6 +9,7 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
+      "/assets/vendor/pdfjs/pdf.worker.min.mjs",
       "/mcp",
       "/oauth/*",
       "/.well-known/oauth-*"

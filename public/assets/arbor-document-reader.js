@@ -1,16 +1,17 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-056";
-const RUNTIME_BUILD="ARBOR-PDF-CACHE-RECOVERY-056-RC1";
+const VERSION="arbor-document-reader-060";
+const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC1";
 const PDFJS_VERSION="5.6.205";
-const PDFJS_RUNTIME_REVISION="library-006";
+const PDFJS_RUNTIME_REVISION="library-007";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
 const PDFJS_WORKER_URL="/assets/vendor/pdfjs/pdf.worker.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
 const PDFJS_RUNTIME_PINS=Object.freeze({
   '/assets/vendor/pdfjs/pdf.min.mjs':'IiECDqUIR53MEiHzbycxZWM5IwCXxpuh94gCgywK1oU=',
   '/assets/vendor/pdfjs/pdf.worker.min.mjs':'UaL9HqR/GpsIFOZeDDNsc5xUlXeV7ndOj5PLgegCjdE=',
-  '/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ='
+  '/assets/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js':'B8PDNhgnMIdBvDHFYbWecF67TR6O+4Tk0kiE4jDbuJQ=',
+  '/assets/vendor/pdfjs/wasm/openjpeg.wasm':'Z7jisWLaRy6Yy0jT0y4+OP/0gbmzL/SBjni7JIr4irI='
 });
 const PDFJS_DECODER_URL="/assets/vendor/pdfjs/wasm/";
 const TESSERACT_SCRIPT_URL="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
@@ -26,8 +27,8 @@ const PAGE_RENDER_CACHE_TARGET_ENTRIES=10;
 const PAGE_RENDER_CACHE_MAX_BYTES_DESKTOP=96*1024*1024;
 const PAGE_RENDER_CACHE_MAX_BYTES_MOBILE=48*1024*1024;
 const PAGE_PRE_RENDER_TARGET=10;
-const PAGE_PRE_RENDER_DELAY_OFFLINE_MS=45;
-const PAGE_PRE_RENDER_DELAY_ONLINE_MS=120;
+const PAGE_PRE_RENDER_DELAY_OFFLINE_MS=400;
+const PAGE_PRE_RENDER_DELAY_ONLINE_MS=500;
 const SEARCH_TEXT_BATCH_SIZE=4;
 const PREF_KEY="arbor-vitae.document-reader.027";
 const FIT_MODES=new Set(["auto","width","page","actual"]);
@@ -69,6 +70,7 @@ let fitMode="auto";
 let flowMode="vertical";
 let nonLibraryFlowMode=null;
 let thumbnailObserver=null;
+let pageListDoc=null,outlineDoc=null;
 let resizeObserver=null;
 let wheelAccumulator=0;
 let wheelResetTimer=0;
@@ -784,12 +786,12 @@ async function sanitizePdfRuntimeCache(){
   if(!window.caches)return;
   try{
     for(const name of await caches.keys()){
-      if(!['arbor-pdf-runtime-5.6.205-054','arbor-pdf-runtime-5.6.205-056'].includes(name))continue;
+      if(!['arbor-pdf-runtime-5.6.205-054','arbor-pdf-runtime-5.6.205-056','arbor-pdf-runtime-5.6.205-060'].includes(name))continue;
       const cache=await caches.open(name);
       for(const key of await cache.keys()){
         const url=new URL(key.url);if(url.origin!==location.origin||!Object.hasOwn(PDFJS_RUNTIME_PINS,url.pathname))continue;
         const response=await cache.match(key);let valid=false;
-        if(response?.ok&&/(?:java|ecma)script/i.test(response.headers.get('Content-Type')||'')){
+        if(response?.ok&&(url.pathname.endsWith('.wasm')?/^application\/wasm\b/i:/(?:java|ecma)script/i).test(response.headers.get('Content-Type')||'')){
           const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()));
           valid=btoa(String.fromCharCode(...digest))===PDFJS_RUNTIME_PINS[url.pathname];
         }
@@ -863,11 +865,10 @@ async function pdfjs({retry=false}={}){
     if(!module?.getDocument)throw Error("PDFJS_INVALID_MODULE");
     if(module.version&&module.version!==PDFJS_VERSION)throw Object.assign(Error("PDFJS_VERSION_MISMATCH"),{code:"PDFJS_VERSION_MISMATCH"});
     module.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL+suffix;
-    // The pinned JS decoder works under our existing script-src 'self' CSP.
-    // Supply it to streaming, full-buffer and offline loads through the same API.
+    // WASM runs in the PDF worker; the pinned JS decoder remains the fallback.
     return Object.freeze({...module,getDocument:options=>{
       pdfjsWorkerState="initializing";
-      const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:false});
+      const task=module.getDocument({...options,isEvalSupported:false,enableScripting:false,wasmUrl:new URL(PDFJS_DECODER_URL,location.origin).href,useWasm:true});
       const worker=task._worker;
       if(worker?.promise)void worker.promise.then(()=>{pdfjsWorkerState="ready";},()=>{pdfjsWorkerState="failed";});
       void task.promise.then(()=>{
@@ -928,6 +929,7 @@ async function tess(){
 }
 
 function destroyThumbnails(){
+  pageListDoc=null;outlineDoc=null;
   thumbnailObserver?.disconnect?.();
   thumbnailObserver=null;
   const outline=el("learningDocumentOutlineList");
@@ -1555,14 +1557,15 @@ function paintPageRenderEntry(entry){
 
 function initialPreRenderTargets(currentPage){
   if(!pdfDoc)return [];
-  if(continuousMode())return [...continuousWanted].filter(n=>n!==Number(currentPage));
-  const max=Math.min(PAGE_PRE_RENDER_TARGET,pdfDoc.numPages),current=Number(currentPage)||1;
-  const targets=[];
-  for(let page=2;page<=max;page+=1){
-    if(page===current)continue;
-    if(!bestCachedPageEntry(page))targets.push(page);
+  const current=Number(currentPage)||1;
+  if(continuousMode()){
+    const stage=el('learningDocumentStage'),top=stage?.scrollTop||0,bottom=top+(stage?.clientHeight||0);
+    const targets=[...continuousWanted].filter(n=>n!==current);
+    const visible=targets.filter(n=>{const shell=continuousPages[n-1];return shell&&shell.offsetTop<bottom&&shell.offsetTop+shell.offsetHeight>top;});
+    const neighbor=targets.filter(n=>!visible.includes(n)).sort((a,b)=>Math.abs(a-current)-Math.abs(b-current)||b-a);
+    return [...visible,...neighbor.slice(0,navigator.connection?.saveData?0:1)];
   }
-  return targets;
+  return [current+1,current-1].filter(n=>n>=1&&n<=pdfDoc.numPages&&!bestCachedPageEntry(n)).slice(0,navigator.connection?.saveData?0:1);
 }
 
 function scheduleInitialPagePreRender(currentPage){
@@ -2576,34 +2579,39 @@ async function ocr(){
   }
 }
 
-async function destinationPage(dest){
+async function destinationPage(dest,doc=pdfDoc){
   try{
+    if(!doc||doc!==pdfDoc)return null;
     let resolved=dest;
-    if(typeof resolved==="string")resolved=await pdfDoc.getDestination(resolved);
+    if(typeof resolved==="string")resolved=await doc.getDestination(resolved);
+    if(doc!==pdfDoc)return null;
     if(!Array.isArray(resolved)||!resolved.length)return null;
     const first=resolved[0];
     if(Number.isInteger(first))return first+1;
-    const index=await pdfDoc.getPageIndex(first);
+    const index=await doc.getPageIndex(first);
     return index+1;
   }catch{return null;}
 }
 
-async function flattenOutline(items,depth=0,out=[]){
+async function flattenOutline(items,depth=0,out=[],doc=pdfDoc){
   for(const item of items||[]){
-    const target=await destinationPage(item.dest);
+    if(doc!==pdfDoc)break;
+    const target=await destinationPage(item.dest,doc);
     out.push({title:String(item.title||"Bagian"),page:target,depth});
-    if(item.items?.length)await flattenOutline(item.items,depth+1,out);
+    if(item.items?.length)await flattenOutline(item.items,depth+1,out,doc);
   }
   return out;
 }
 
 async function buildOutline(){
   const list=el("learningDocumentOutlineList");
-  if(!list||!pdfDoc)return;
+  if(!list||!pdfDoc||outlineDoc===pdfDoc)return;
+  const doc=pdfDoc;outlineDoc=doc;
   list.replaceChildren();
   let outline=[];
-  try{outline=await pdfDoc.getOutline()||[];}catch{}
-  const flat=await flattenOutline(outline);
+  try{outline=await doc.getOutline()||[];}catch{}
+  const flat=await flattenOutline(outline,0,[],doc);
+  if(pdfDoc!==doc)return;
   if(!flat.length){
     const empty=document.createElement("p");
     empty.className="learning-document-sidebar-empty";
@@ -2656,7 +2664,8 @@ async function renderThumbnail(pageNo,host){
 
 function buildPageList(){
   const list=el("learningDocumentPageList");
-  if(!list||!pdfDoc)return;
+  if(!list||!pdfDoc||pageListDoc===pdfDoc)return;
+  pageListDoc=pdfDoc;
   list.replaceChildren();
   thumbnailObserver?.disconnect?.();
   const fragment=document.createDocumentFragment();
@@ -2698,8 +2707,6 @@ function buildPageList(){
 async function prepareDocumentNavigation(){
   if(!pdfDoc)return;
   if(el("learningDocumentPageCount"))el("learningDocumentPageCount").textContent="/ "+pdfDoc.numPages;
-  buildPageList();
-  void buildOutline();
 }
 
 function scheduleDocumentNavigation(doc=pdfDoc){
@@ -2714,6 +2721,7 @@ function setSidebarTab(tab){
   const outlineButton=el("learningDocumentOutlineTab");
   const pagesButton=el("learningDocumentPagesTab");
   const isPages=tab==="pages";
+  if(isPages)buildPageList();else void buildOutline();
   outline?.classList.toggle("hidden",isPages);
   pages?.classList.toggle("hidden",!isPages);
   outlineButton?.classList.toggle("active",!isPages);

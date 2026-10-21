@@ -324,12 +324,13 @@ async function openDocument(bookId,pdfjsModule){
   transport.requestDataRange=(begin,end)=>{
     if(aborted)return;
     void file.slice(begin,end).arrayBuffer().then(buffer=>{
-      if(!aborted)transport.onDataRange(begin,new Uint8Array(buffer));
-    }).catch(()=>{});
+      if(!aborted&&ownsSession(owner))transport.onDataRange(begin,new Uint8Array(buffer));
+      else if(!aborted){aborted=true;void task.destroy().catch(()=>{});}
+    }).catch(()=>{aborted=true;void task.destroy().catch(()=>{});});
   };
   transport.abort=()=>{aborted=true;};
   transport.transportReady();
-  const task=pdfjsModule.getDocument({isEvalSupported:false,enableScripting:false,range:transport,disableRange:false,disableStream:true,disableAutoFetch:false,rangeChunkSize:65536});
+  const task=pdfjsModule.getDocument({isEvalSupported:false,enableScripting:false,range:transport,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
   return Object.freeze({task,totalBytes:file.size,persistent:Boolean(manifest.persistent)});
 }
 

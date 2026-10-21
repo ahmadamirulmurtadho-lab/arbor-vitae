@@ -5,14 +5,14 @@ import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {PDFDocument,StandardFonts} from 'pdf-lib';
+import {PDFDocument,StandardFonts,pushGraphicsState,popGraphicsState,scale,drawObject} from 'pdf-lib';
 import {chromium} from 'playwright';
 import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
 
 const root=new URL('../public/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8');
 const start=html.indexOf('<section class="learning-document-reader hidden"'),end=html.indexOf('</section>',html.indexOf('</section>',html.indexOf('learning-document-text-panel',start))+10)+10;
 const shell=html.slice(start,end),book='10000000-0000-4000-8000-000000000056',user='20000000-0000-4000-8000-000000000056';
-const build='ARBOR-PDF-CACHE-RECOVERY-056-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-056';
+const build='ARBOR-STABILIZATION-060-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
 const document=await PDFDocument.create(),font=await document.embedFont(StandardFonts.Helvetica);
 for(let page=1;page<=3;page++)document.addPage([600,800]).drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});
 const original=await document.save({useObjectStreams:false});
@@ -47,7 +47,10 @@ async function fixture(run,{persistent=false}={}){
    if(!url.pathname.startsWith('/assets/')){res.writeHead(404);return res.end();}
    if(state.assetFailure&&url.pathname.endsWith('pdf.worker.min.mjs')){res.writeHead(503);return res.end('Fixture worker outage');}
    if(state.assetCorrupt&&url.pathname.endsWith('/pdf.min.mjs')){res.setHeader('Content-Type','text/javascript');return res.end('export const version="0.0.0";');}
-   res.setHeader('Content-Type',url.pathname.endsWith('.css')?'text/css':'text/javascript');res.end(await readFile(new URL('.'+url.pathname,root)));
+   if(url.pathname.endsWith('pdf.worker.min.mjs'))res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
+   if(url.pathname.endsWith('openjpeg.wasm')){state.wasmRequests=(state.wasmRequests||0)+1;if(state.wasmFailure){res.writeHead(503);return res.end();}}
+   if(url.pathname.endsWith('openjpeg_nowasm_fallback.js'))state.fallbackRequests=(state.fallbackRequests||0)+1;
+   res.setHeader('Content-Type',url.pathname.endsWith('.css')?'text/css':url.pathname.endsWith('.wasm')?'application/wasm':'text/javascript');res.end(await readFile(new URL('.'+url.pathname,root)));
   }catch{res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
@@ -116,6 +119,18 @@ test('saving before the first reader open warms the paired engine and decoder fo
  await page.context().setOffline(true);await open(page);assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);assert.equal(state.contentRequests,before);
 }));
 
+test('060 actual offline highlights survive close/reopen, navigation and zoom without contacting the provider',async()=>fixture(async(page,base,state)=>{
+ await page.goto(base);await page.evaluate(async book=>{await ArborLibraryOffline.start(book,{totalBytes:1018044});await ArborDocumentReader.prepareOfflineRuntime();},book);
+ const before=state.contentRequests;await page.context().setOffline(true);await open(page);
+ await page.waitForSelector('#learningDocumentTextLayer span');
+ await page.evaluate(()=>{const range=document.createRange();range.selectNodeContents(document.querySelector('#learningDocumentTextLayer span'));getSelection().removeAllRanges();getSelection().addRange(range);});
+ await page.getByRole('button',{name:'Stabilo',exact:true}).click();await page.waitForSelector('.av-pdf-highlight-box');
+ await page.evaluate(()=>ArborDocumentReader.close());await open(page);await page.waitForSelector('.av-pdf-highlight-box');
+ await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
+ await page.locator('#learningDocumentPrevPage').click();await page.waitForSelector('.av-pdf-highlight-box');
+ const rect=await page.locator('.av-pdf-highlight-box').first().getAttribute('style');await page.locator('#learningDocumentZoomIn').click();await page.waitForSelector('.av-pdf-highlight-box');assert.equal(await page.locator('.av-pdf-highlight-box').first().getAttribute('style'),rect);assert.equal(state.contentRequests,before);
+}));
+
 test('permanent worker outage retries offline initialization once, reports its cause and preserves the saved document',async()=>fixture(async(page,base,state)=>{
  await seed(page,base,state);state.assetFailure=true;const before=state.contentRequests;await page.goto(base);await open(page);
  const result=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,'WORKER_INITIALIZATION_FAILURE');
@@ -174,3 +189,43 @@ test('the authorized original Logika PDF renders in a normal persistent profile 
  await page.evaluate(()=>ArborDocumentReader.close());await page.context().setOffline(true);await open(page);
  await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);assert.equal(state.contentRequests,beforeOffline);await assertData(page);
 },{persistent:true}));
+
+const largePdfPath=process.env.ARBOR_LARGE_PDF_PATH;
+test('060 authorized large scanned PDF uses bounded local ranges and opens another page with the network disabled',{skip:!largePdfPath},async()=>fixture(async(page,base,state,browser)=>{
+ state.realBytes=new Uint8Array(await readFile(largePdfPath));assert.ok(state.realBytes.length>50*1024*1024);
+ await page.goto(base);await page.evaluate(async({book,totalBytes})=>{await ArborLibraryOffline.start(book,{totalBytes});await ArborDocumentReader.prepareOfflineRuntime();},{book,totalBytes:state.realBytes.length});
+ assert.equal((await message(page,'ARBOR_CACHE_PDF_RUNTIME_056')).ok,true);
+ await page.evaluate(()=>{
+  window.localPdfIO={bytes:0,reads:0};const original=File.prototype.slice;
+  File.prototype.slice=function(start,end,...args){const blob=original.call(this,start,end,...args);if(this.name==='document.pdf'||this.type==='application/pdf'||this.size>50*1024*1024){localPdfIO.reads++;localPdfIO.bytes+=blob.size;}return blob;};
+ });
+ const before=state.contentRequests;await page.context().setOffline(true);
+ const measurements=[];
+ for(let iteration=0;iteration<5;iteration++){
+  const began=performance.now();await open(page);assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);
+  const first=performance.now()-began,next=performance.now();await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
+  await page.waitForFunction(()=>ArborDocumentReader.getState().renderCachePages.includes(2));
+  measurements.push({first_ms:Math.round(first),next_ms:Math.round(performance.now()-next)});await page.evaluate(()=>ArborDocumentReader.close());
+ }
+ assert.equal(state.contentRequests,before);const io=await page.evaluate(()=>localPdfIO);assert.ok(io.bytes<state.realBytes.length,'five first-page opens must not read the whole book');
+ const cold=[];
+ for(let iteration=0;iteration<5;iteration++){
+  const context=await browser.newContext(),tab=await context.newPage();await tab.goto(base);await tab.evaluate(async({book,totalBytes})=>{await ArborLibraryOffline.start(book,{totalBytes});await ArborDocumentReader.prepareOfflineRuntime();},{book,totalBytes:state.realBytes.length});await context.setOffline(true);
+  const before=state.contentRequests,start=performance.now();await open(tab);assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);const first=performance.now()-start,next=performance.now();
+  await tab.locator('#learningDocumentNextPage').click();await tab.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2&&ArborDocumentReader.getState().renderCachePages.includes(2));
+  cold.push({first_ms:Math.round(first),next_ms:Math.round(performance.now()-next)});assert.equal(state.contentRequests,before);await context.close();
+ }
+ console.log('060 authorized PDF offline measurements',JSON.stringify({bytes:state.realBytes.length,warm:measurements,cold,io}));
+}));
+
+test('060 synthetic scanned JPX page decodes with WASM and falls back to the pinned JS decoder on a WASM outage',async()=>fixture(async(page,base,state,browser)=>{
+ const jsOnly=process.env.ARBOR_EXPECT_JS_DECODER_ONLY==='1';assert.equal((await readFile(new URL('assets/arbor-document-reader.js',root),'utf8')).includes('useWasm:false'),jsOnly);
+ const scan=await PDFDocument.create(),image=scan.context.stream(await readFile(new URL('fixtures/jpx-scan-060.jp2',import.meta.url)),{Type:'XObject',Subtype:'Image',Width:480,Height:720,ColorSpace:'DeviceRGB',BitsPerComponent:8,Filter:'JPXDecode'}),ref=scan.context.register(image),sheet=scan.addPage([480,720]),name=sheet.node.newXObject('Scan',ref);
+ sheet.pushOperators(pushGraphicsState(),scale(480,720),drawObject(name),popGraphicsState());state.realBytes=await scan.save({useObjectStreams:false});
+ for(const fallback of [false,true]){
+  state.wasmFailure=fallback;const start=state.wasmRequests||0,oldFallback=state.fallbackRequests||0,context=await browser.newContext(),tab=await context.newPage();await tab.goto(base);await open(tab);
+  assert.equal(await tab.evaluate(()=>ArborDocumentReader.getState().firstPageVisible),true);
+  if(jsOnly)assert.equal(state.wasmRequests||0,0);else assert.ok((state.wasmRequests||0)>start,'matching WASM decoder was requested');if(fallback||jsOnly)assert.ok((state.fallbackRequests||0)>oldFallback,'pinned JS decoder was requested');
+  const painted=await tab.locator('#learningDocumentCanvas').evaluate(canvas=>{const context=canvas.getContext('2d'),data=context.getImageData(0,0,canvas.width,canvas.height).data;let varied=false;for(let i=0;i<data.length;i+=400)if(data[i]!==data[0]||data[i+1]!==data[1]){varied=true;break;}return varied;});assert.equal(painted,true,'a rendered scan must contain image pixels');await context.close();
+ }
+}));
