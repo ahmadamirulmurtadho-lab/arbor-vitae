@@ -3,13 +3,28 @@
   "date_wib": "2026-10-21",
   "baseline_commit": "6cece0d90594199990bd981d398a1386413ab6e3",
   "deployment": {
-    "status": "not_deployed",
+    "status": "deployed_windows_receipt_and_independent_public_assets_verified",
     "executor": "Founder Windows PowerShell 7 + Wrangler",
     "expected_version": "11fd4b3c-fe05-4698-8054-094862bfa740",
     "expected_deployment": "a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf",
     "expected_source": "6e192ec3dec76a7613ff3744620e300c7a0b6d27",
-    "public_build_observed": "ARBOR-MARATHON-057-RC1",
-    "independent_cloudflare_api": "rejected: 10000 Authentication error; Windows must perform fresh preflight",
+    "public_build_observed": "ARBOR-MARATHON-058-RC1",
+    "independent_cloudflare_api": "prior executor request rejected: 10000 Authentication error; current version/deployment IDs are from the Windows receipt, not an independent management API read",
+    "source_commit": "4ee6120cce36cab9dcc0faf7410f79ba22487fdf",
+    "version_id": "6b2d1731-8883-4176-9eff-6014c55ef251",
+    "deployment_id": "f9415c88-1fa4-4b71-b1ba-cd617686dc06",
+    "evidence_source": "Founder-pasted canonical Windows PowerShell/Wrangler successful deployment output on 2026-10-21",
+    "deployed_from_this_executor": false,
+    "windows_asset_sha256_verifications": 66,
+    "public_routes_verified": 4,
+    "cron": ["* * * * *", "23 * * * *", "17 2 * * *"],
+    "independent_public_verification": {
+      "evidence_file": "docs/evidence/marathon058/postdeploy-public-verification.json",
+      "assets": 66,
+      "exact_byte_matches": 20,
+      "windows_crlf_matches": 46,
+      "authenticated_management_api_verified": false
+    },
     "url": "https://mahasiswa.arborvitae.workers.dev"
   },
   "limits": [
@@ -18,6 +33,14 @@
     "Three additional obsolete harness failures reproduced on clean baseline; not counted as passing.",
     "No physical Android/iOS test, provider OAuth verification, paid AI payment verifier, migration or billing change."
   ],
+  "windows_200_mib_gate": {
+    "initial_result": "84 passed, 1 failed; ECONNRESET on HEAD after successful local publication; deployment stopped before upload",
+    "cause": "not proven",
+    "isolated_retry": "passed 1/1 on Windows Node v24.19.0; 200 MiB streamed publication and exact-byte readback",
+    "subsequent_result": "canonical workflow reached deployment and completed its production verification",
+    "test_guard_bypassed": false,
+    "source_patch_after_initial_failure": false
+  },
   "logs": [
     {
       "file": "marathon058-ui-final-acceptance.log",

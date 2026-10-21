@@ -2,7 +2,7 @@
 
 Tanggal: 21 Oktober 2026 WIB. Kandidat build: `ARBOR-MARATHON-058-RC1`. Baseline bersih: `6cece0d90594199990bd981d398a1386413ab6e3`, branch `feat/arbor-final-implementation`. Implementasi 057 dilanjutkan tanpa membangun ulang modul.
 
-Status: implementasi dan gerbang rilis lokal lulus; **058 belum di-deploy**. Founder menjalankan deployment melalui PowerShell 7 portabel dan Wrangler di `D:\arbor-vitae`. Tidak ada GitHub Actions atau deployment dari executor ini.
+Status: **058 sudah di-deploy melalui Windows PowerShell 7 + Wrangler dan verifikasi publik selesai**. Source produksi `4ee6120cce36cab9dcc0faf7410f79ba22487fdf`, Version ID `6b2d1731-8883-4176-9eff-6014c55ef251`, Deployment ID `f9415c88-1fa4-4b71-b1ba-cd617686dc06`. Receipt berasal dari output canonical Founder di `D:\arbor-vitae`; pemeriksaan publik independen mengonfirmasi build 058, empat route dan 66 aset. Acceptance authenticated tetap terpisah. Tidak ada GitHub Actions atau deployment dari executor ini.
 
 ## Akar masalah dan perubahan
 
@@ -55,14 +55,14 @@ Kontras panel dihitung: teks `#182f26` pada `#fffdf8` **14,02:1**; kontrol hijau
 
 ## Deployment Windows dan rollback
 
-Receipt 057 yang menjadi guard awal:
+Receipt **057 historis**, yang menjadi guard awal deployment 058:
 
 - Worker `mahasiswa`, URL `https://mahasiswa.arborvitae.workers.dev`.
 - Version `11fd4b3c-fe05-4698-8054-094862bfa740`.
 - Deployment `a8a2c5cf-bcb5-44ff-8eeb-14f37b4521cf`.
 - Source `6e192ec3dec76a7613ff3744620e300c7a0b6d27`.
 
-Pembacaan publik dalam sesi ini masih menampilkan build 057 dan HTML yang cocok dengan source receipt setelah normalisasi CRLF. Pembacaan API pengelolaan Cloudflare executor ditolak `10000 Authentication error`; Version ID/deployment di atas berasal dari receipt Windows, bukan verifikasi API independen baru. **Windows wajib membaca ulang versi, source, settings, traffic dan cron sebelum deploy.** Bila berubah, guard harus berhenti untuk rekonsiliasi.
+Pembacaan publik sebelum deployment menampilkan build 057 dan HTML yang cocok dengan source receipt setelah normalisasi CRLF. Pembacaan API pengelolaan Cloudflare executor ditolak `10000 Authentication error`; Version ID/deployment berasal dari receipt Windows, bukan verifikasi API independen baru. **Windows wajib membaca ulang versi, source, settings, traffic dan cron sebelum deploy berikutnya.** Bila berubah, guard harus berhenti untuk rekonsiliasi.
 
 `Deploy-ArborFinal.ps1` dan wrapper canonical `Deploy-ArborMarathon055.ps1` kini menggunakan guard 057. Nama wrapper dipertahankan untuk kompatibilitas; ia menerapkan source target commit dan gerbang 058. Sebelum menjalankannya, bootstrap Windows harus memeriksa branch, origin, status bersih, remote hash yang persis sama dan melakukan fast-forward saja.
 
@@ -70,6 +70,16 @@ PowerShell `D:\Programs\PowerShell\7\pwsh.exe`, workspace `D:\arbor-vitae`, npm/
 
 Pemeriksaan sesudah deploy mencakup source metadata, satu versi 100%, semua binding/variable/secret-name, tiga cron, build 058, empat route dan **66 SHA-256/MIME**, termasuk byte HTML entry pada `/`. Verifikasi HTML baru mencegah klaim rilis hanya berdasarkan JS/CSS yang terunggah.
 
-Setelah receipt Windows, acceptance authenticated tetap diperlukan: portal desktop/mobile, tema seluruh Learning, upload HTML 90 MiB dan mendekati 200 MiB pada kelas yang sah, readback/iframe interaktif, PDF/offline/stabilo, login dan pembayaran. Source provider Microsoft/Google nyata tidak dianggap berizin berdasarkan token Cloudflare. Klaim keberhasilan produksi menunggu bukti ini.
+### Receipt dan verifikasi sesudah deployment 058
+
+Output Windows yang diterima pada 21 Oktober 2026 mencatat source `4ee6120cce36cab9dcc0faf7410f79ba22487fdf`, Version ID `6b2d1731-8883-4176-9eff-6014c55ef251`, Deployment ID `f9415c88-1fa4-4b71-b1ba-cd617686dc06`, tiga cron yang sama, empat route HTTP 200, 66 SHA-256 aset termasuk entry HTML, serta build `ARBOR-MARATHON-058-RC1`. Script mencapai pesan final verified deployment; worktree Windows bersih.
+
+Percobaan pertama berhenti dengan 84 tes lulus dan satu `ECONNRESET` pada request HEAD setelah publikasi fixture HTML 200 MiB. Penyebab transport belum terbukti. Tes terpisah di Windows Node v24.19.0 kemudian lulus (1/1, byte-identical readback), dan workflow canonical diulang hingga deployment serta verifikasi akhir selesai. Tidak ada penghapusan tes, bypass guard, atau perubahan source untuk menyamarkan kegagalan pertama.
+
+Pemeriksaan publik independen sesudah receipt mengonfirmasi build 058, empat route dan 66 aset: 20 cocok byte langsung, 46 cocok setelah normalisasi line ending CRLF Windows terhadap checkout LF executor. Detail status, MIME dan SHA-256 ada di `docs/evidence/marathon058/postdeploy-public-verification.json`. Pembacaan publik tidak membuktikan Version ID atau traffic Cloudflare; kedua identifier tetap bersumber dari receipt Windows.
+
+Guard default script masih menyimpan baseline 057 untuk deployment yang telah selesai ini. Deployment berikutnya harus direkonsiliasi terhadap versi/source 058 di atas; jangan menggunakan default lama atau melewati penolakan guard. Commit dokumentasi receipt tidak mengubah source yang sedang ter-deploy dan tidak memerlukan deployment ulang.
+
+Acceptance authenticated tetap diperlukan: portal desktop/mobile, tema seluruh Learning, upload HTML 90 MiB dan mendekati 200 MiB pada kelas yang sah, readback/iframe interaktif, PDF/offline/stabilo, login dan pembayaran. Source provider Microsoft/Google nyata tidak dianggap berizin berdasarkan token Cloudflare. Deployment dan aset sudah terverifikasi; perilaku authenticated produksi tersebut belum diklaim lulus.
 
 Rollback kode jika regresi kritis: baca ulang deployment aktif dan pastikan milik rilis ini, kemudian gunakan Wrangler rollback melalui PowerShell pada version 057 di atas dengan konfigurasi `wrangler.mahasiswa.jsonc`; jangan reset database, membalik migration, menghapus R2, kunci, consent, catatan atau dokumen offline. Verifikasi kembali versi/source/settings/cron dan aset source 057. Rollback belum dijalankan. Sesi upload lama tetap mempunyai format kompatibel; kode 057 akan membawa kembali keterbatasan timeout lamanya.
