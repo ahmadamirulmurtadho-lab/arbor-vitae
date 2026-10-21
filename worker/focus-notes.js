@@ -70,10 +70,11 @@ export async function handleFocusNotes(request,env,{authenticate,dispatch}){
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['method','query','range','body','expected_updated_at'].includes(k)))throw problem('NOTES_INVALID_REQUEST');
     const method=input.method||'GET',query=input.query===undefined?{}:input.query;
     if(!['GET','POST','PATCH','DELETE','MIGRATE'].includes(method)||!query||typeof query!=='object'||Array.isArray(query))throw problem('NOTES_INVALID_REQUEST');
+    if(method!=='GET'&&env.AV_FINANCE_SERVER_READ_ONLY==='true')throw problem('NOTES_SERVER_READ_ONLY',503);
     if(Object.keys(query).some(k=>!['id','user_id','select','order','limit'].includes(k)))throw problem('NOTES_INVALID_FILTER');
     if(query.user_id&&query.user_id!=='eq.'+owner)throw problem('NOTES_ACCOUNT_ISOLATION',403);
     const id=typeof query.id==='string'&&query.id.startsWith('eq.')?query.id.slice(3):null;
-    if(query.id&&!UUID.test(id||''))throw problem('NOTES_INVALID_ID');
+    if(Object.hasOwn(query,'id')&&!UUID.test(id||''))throw problem('NOTES_INVALID_ID');
     const base=String(env.ACMS_NEON_DATA_API_URL||'').replace(/\/$/,'');
     if(!/^https:\/\/[^/]+\/.*rest\/v1$/.test(base))throw problem('NOTES_SOURCE_UNAVAILABLE',503);
     const db=async(verb,filters={},body=null)=>{
@@ -103,15 +104,16 @@ export async function handleFocusNotes(request,env,{authenticate,dispatch}){
     }
     const raw=Array.isArray(input.body)?input.body:[input.body];
     if(method==='POST'){
-      const key=await getKey(true);
       if(!raw.length||raw.length>25)throw problem('NOTES_INVALID_BATCH');
       const records=[];
       for(const body of raw){
         if(body?.user_id&&body.user_id!==owner)throw problem('NOTES_ACCOUNT_ISOLATION',403);
-        const note=inputNote(body),noteId=body.id||crypto.randomUUID();if(!UUID.test(noteId))throw problem('NOTES_INVALID_ID');
-        records.push({...note,id:noteId,user_id:owner,title:'',content:'••••••',title_cipher:await encryptField(key,owner,noteId,'title',note.title),content_cipher:await encryptField(key,owner,noteId,'content',note.content)});
+        const note=inputNote(body),noteId=body.id===undefined?crypto.randomUUID():body.id;if(!UUID.test(noteId))throw problem('NOTES_INVALID_ID');
+        records.push({...note,id:noteId,user_id:owner});
       }
       if(new Set(records.map(row=>row.id)).size!==records.length)throw problem('NOTES_DUPLICATE_ID',409);
+      const key=await getKey(true);
+      for(const record of records){record.title_cipher=await encryptField(key,owner,record.id,'title',record.title);record.content_cipher=await encryptField(key,owner,record.id,'content',record.content);record.title='';record.content='••••••';}
       return json({data:await Promise.all((await db('POST',{},records)).map(row=>readNote(row,key,owner)))});
     }
     if(!id)throw problem('NOTES_ID_REQUIRED');

@@ -696,6 +696,7 @@
     rows.push(labels[canonical]||canonical);
     const ordered=[["transaction_type","Jenis"],["amount","Nominal"],["transaction_date","Tanggal"],["from_account_id","Treasury asal ID"],["to_account_id","Treasury tujuan ID"],["category_id","Kategori ID"],["purpose","Kepentingan"],["name","Nama"],["kind","Jenis"],["title","Judul"],["content","Isi"],["date","Tanggal"],["start_time","Jam"],["due_day","Tanggal rutin"],["active","Aktif"]];
     for(const [key,label] of [...ordered,['period_start','Periode'],['expected_revision','Revisi data'],['account_id','Treasury ID'],['current_value','Nilai investasi'],['percent','Persentase'],['direction','Arah']]){if(args[key]!==undefined&&args[key]!==null&&args[key]!=="")rows.push(`${label}: ${previewValue(args[key])}`);}
+    if(canonical==='period.finalize')for(const row of args.preview_balances||[])rows.push(`${previewValue(row.name)}: saldo awal ${previewValue(row.opening_balance)}, terhitung ${previewValue(row.theoretical_closing_balance)}, aktual ${row.actual_closing_balance==null?'belum diisi':previewValue(row.actual_closing_balance)}`);
     return rows.join("\n");
   }
   function pendingResult(call,canonical,cap,args,persona){
@@ -735,9 +736,9 @@
     const policy=registry()?.executionPolicy?.(pending.canonical,{demo:Boolean(window.ACMS_APP_BRIDGE?.isDemoMode?.()),confirmed:true,strongConfirmed:strong});
     if(policy&&!policy.allowed){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:fail({call_id:"",tool:pending.providerName},pending.canonical,acmsError(policy.code||"UNAVAILABLE","Capability policy menolak eksekusi.")).error.message});}
     try{
-      const result=await executeCanonical(pending.canonical,pending.args);assertActionIdentity(pending.identity);providerPending[persona]=null;
+      const result=await executeCanonical(pending.canonical,pending.args);assertActionIdentity(pending.identity);if(providerPending[persona]===pending)providerPending[persona]=null;
       return Object.freeze({handled:true,ok:true,result,reply:formatMutationSuccess(pending.canonical,result)});
-    }catch(error){providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:error?.message||"Perubahan gagal dijalankan."});}
+    }catch(error){if(providerPending[persona]===pending)providerPending[persona]=null;return Object.freeze({handled:true,ok:false,reply:error?.message||"Perubahan gagal dijalankan."});}
   }
 
   function actionPlanHash(value){
@@ -895,7 +896,7 @@
       if(['period.finalize','period.reopen','investment.valuation.create'].includes(canonical)){
         const prepare=window.ACMS_APP_BRIDGE?.prepareFinanceMutation;
         if(!prepare)throw acmsError('FINANCE_NOT_READY','Buka Finance untuk menyiapkan tindakan ini.');
-        const snapshot=await prepare();assertActionIdentity(identity);
+        const snapshot=await prepare(canonical);assertActionIdentity(identity);
         if(rawArgs.period_start&&rawArgs.period_start!==snapshot.period_start)throw acmsError('REVISION_CONFLICT','Pilih periode yang dimaksud di Finance terlebih dahulu.');
         rawArgs={...rawArgs,...snapshot};
       }

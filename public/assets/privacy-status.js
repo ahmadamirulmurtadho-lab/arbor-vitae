@@ -16,7 +16,7 @@
     badge.textContent = unlocked ? "Terhubung" : user ? "Belum dibuka" : "Belum masuk";
     const notes=window.ACMS_APP_BRIDGE?.getNotesStorageStatus?.();
     text.textContent = unlocked
-      ? notes?.state==='ready'?"Finance terhubung. Catatan terenkripsi di server akun, tanpa PIN.":"Finance terhubung. Penyimpanan catatan belum diperiksa."
+      ? notes?.state==='ready'?"Finance terhubung. Catatan terenkripsi di server akun, tanpa PIN.":notes?.state==='unavailable'?"Finance terhubung. Penyimpanan catatan belum dapat diverifikasi.":"Finance terhubung. Penyimpanan catatan belum diperiksa."
       : user
         ? "Buka Finance untuk memuat data"
         : "Masuk ke akun untuk membuka Finance";

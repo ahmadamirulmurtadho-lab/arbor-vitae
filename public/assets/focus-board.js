@@ -48,6 +48,8 @@
   }
 
   function safeUserMessage(error, operation = "general", fallback = "") {
+    if(['NOTES_KEY_UNAVAILABLE','NOTES_KEY_STORE_UNAVAILABLE','NOTES_KEY_INVALID','NOTES_CRYPTO_UNAVAILABLE'].includes(error?.code))return 'Kunci enkripsi catatan di server belum dapat digunakan. Data tetap tersimpan. Hubungi Administrator untuk pemeriksaan.';
+    if(['NOTES_READ_UNAVAILABLE','NOTES_SOURCE_UNAVAILABLE'].includes(error?.code))return 'Server catatan belum dapat dihubungi. Coba muat ulang saat koneksi tersedia.';
     if(error?.code==='LEGACY_KEY_UNAVAILABLE')return 'Kunci catatan terenkripsi belum tersedia pada perangkat ini. Buka di perangkat yang sebelumnya digunakan atau hubungi Administrator untuk pemulihan resmi. Data lama dipertahankan.';
     if(['WRITE_FAILED','WRITE_UNCONFIRMED','WRITE_UNCERTAIN'].includes(error?.code))return 'Penyimpanan catatan belum terkonfirmasi. Muat ulang catatan sebelum membuat ulang atau mengubah permintaan.';
     const localMessage = safeLocalErrorMessage(error);
@@ -68,11 +70,13 @@
 
   function reportError(operation, error, fallback = "") {
     const referenceId = createErrorReference();
+    const knownCodes=new Set(['LEGACY_KEY_UNAVAILABLE','VAULT_RECOVERY_REJECTED','WRITE_FAILED','WRITE_UNCONFIRMED','WRITE_UNCERTAIN','NOTES_KEY_UNAVAILABLE','NOTES_KEY_STORE_UNAVAILABLE','NOTES_KEY_INVALID','NOTES_CRYPTO_UNAVAILABLE','NOTES_READ_UNAVAILABLE','NOTES_WRITE_UNCERTAIN','NOTES_SOURCE_UNAVAILABLE','NOTES_REVISION_CONFLICT','ACMS_AUTH_SESSION_CHANGED']);
     const diagnostic = Object.freeze({
       referenceId,
       operation: String(operation || "general").slice(0, 64),
       category: classifyError(error, operation),
       status: errorStatus(error),
+      code:knownCodes.has(error?.code)?error.code:null,
       timestamp: new Date().toISOString()
     });
     console.error("[ACMS]", diagnostic);

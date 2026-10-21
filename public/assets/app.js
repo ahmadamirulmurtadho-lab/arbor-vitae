@@ -68,11 +68,13 @@
 
   function reportError(operation, error, fallback = "") {
     const referenceId = createErrorReference();
+    const knownCodes=new Set(['ACMS_AUTH_SESSION_CHANGED','ACMS_AUTH_NETWORK_TIMEOUT','ACMS_AUTH_REFRESH_UNAVAILABLE','FINANCE_READ_UNAVAILABLE','REVISION_CONFLICT','MIGRATION_REQUIRED','FINANCE_NOT_READY','READBACK_REQUIRED','LEGACY_KEY_UNAVAILABLE','NOTES_KEY_UNAVAILABLE','NOTES_KEY_STORE_UNAVAILABLE','NOTES_KEY_INVALID','NOTES_CRYPTO_UNAVAILABLE','NOTES_READ_UNAVAILABLE','NOTES_WRITE_UNCERTAIN','NOTES_SOURCE_UNAVAILABLE','NOTES_REVISION_CONFLICT']);
     const diagnostic = Object.freeze({
       referenceId,
       operation: String(operation || "general").slice(0, 64),
       category: classifyError(error, operation),
       status: errorStatus(error),
+      code:knownCodes.has(error?.code)?error.code:null,
       timestamp: new Date().toISOString()
     });
     console.error("[ACMS]", diagnostic);
@@ -430,13 +432,14 @@
     async focusNotesRequest(options={}){
       const owner=state.user?.id,epoch=authSessionEpoch;
       const current=()=>{if(!owner||state.user?.id!==owner||authSessionEpoch!==epoch)throw Object.assign(Error("Akun catatan berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});};
+      const unavailable=()=>{current();noteServerStatus={owner,epoch,state:'unavailable',verified_at:null};window.dispatchEvent(new CustomEvent('acms:notes-storage-change'));};
       const request=async payload=>this.withSessionRetry(async session=>{
         current();if(session.user?.id!==owner)throw Object.assign(Error("Sesi catatan berubah."),{code:"ACMS_AUTH_SESSION_CHANGED"});
         let response;
         try{response=await fetch('/api/focus-notes',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});}
-        catch{throw Object.assign(Error(payload.method==='GET'?'Catatan belum dapat dimuat.':'Penyimpanan catatan belum terkonfirmasi.'),{code:payload.method==='GET'?'NOTES_READ_UNAVAILABLE':'WRITE_UNCERTAIN',uncertain:payload.method!=='GET'});}
+        catch{unavailable();throw Object.assign(Error(payload.method==='GET'?'Catatan belum dapat dimuat.':'Penyimpanan catatan belum terkonfirmasi.'),{code:payload.method==='GET'?'NOTES_READ_UNAVAILABLE':'WRITE_UNCERTAIN',uncertain:payload.method!=='GET'});}
         const result=await response.json().catch(()=>null);current();
-        if(!response.ok||!result)throw Object.assign(Error(result?.error||'NOTES_RESPONSE_INVALID'),{status:response.status,code:result?.error||'NOTES_RESPONSE_INVALID',uncertain:result?.error==='NOTES_WRITE_UNCERTAIN'});
+        if(!response.ok||!result){unavailable();throw Object.assign(Error(result?.error||'NOTES_RESPONSE_INVALID'),{status:response.status,code:result?.error||'NOTES_RESPONSE_INVALID',uncertain:result?.error==='NOTES_WRITE_UNCERTAIN'});}
         return result;
       });
       const method=String(options.method||'GET').toUpperCase(),query=options.query||{},range=String(options.headers?.Range||'0-499').split('-').map(Number);
@@ -444,6 +447,7 @@
         if(!/^eq\.[0-9a-f-]{36}$/i.test(query.id||''))throw Object.assign(Error('Pilih catatan yang akan diubah.'),{code:'NOTES_ID_REQUIRED'});
         const existing=(await request({method:'GET',query:{id:query.id,limit:1}})).data?.[0];
         if(existing?.legacy_locked){
+          if(!String(existing.content_cipher||'').startsWith('v1.'))throw Object.assign(Error('Format catatan lama memerlukan pemeriksaan.'),{code:'LEGACY_KEY_UNAVAILABLE'});
           await window.ACMS_PRIVACY?.unlock?.(this,state.user);current();
           const decoded=await window.ACMS_PRIVACY.processResponse('acms_focus_notes',existing);current();
           const values={};for(const key of ['title','content','color','is_pinned','sort_order'])values[key]=decoded[key];
@@ -458,7 +462,7 @@
         await window.ACMS_PRIVACY?.unlock?.(this,state.user);current();
         result.data=await Promise.all(result.data.map(async row=>{
           if(!row.legacy_locked)return row;
-          try{const decoded=await window.ACMS_PRIVACY.processResponse('acms_focus_notes',row);current();return {...decoded,legacy_locked:false};}
+          try{if(!String(row.content_cipher||'').startsWith('v1.'))throw Object.assign(Error('Legacy format unavailable'),{code:'LEGACY_KEY_UNAVAILABLE'});const decoded=await window.ACMS_PRIVACY.processResponse('acms_focus_notes',row);current();return {...decoded,legacy_locked:false};}
           catch(error){current();const locked={...row,title:'Catatan lama terenkripsi',content:'Catatan ini memerlukan pemulihan kunci lama. Catatan baru tetap dapat dibuat tanpa PIN.',legacy_error:error.code==='LEGACY_KEY_UNAVAILABLE'?'LEGACY_KEY_UNAVAILABLE':'LEGACY_DECRYPT_FAILED'};delete locked.title_cipher;delete locked.content_cipher;return locked;}
         }));
       }
@@ -1773,7 +1777,7 @@
     const next=String(el("recoveryPasswordNew")?.value||"");
     const confirm=String(el("recoveryPasswordConfirm")?.value||"");
     if(!email||!email.includes("@")){setRecoveryPasswordNotice("Masukkan email akun yang valid.","warning");return false;}
-    if(recoveryKey.replace(/[^0-9a-f]/gi,"").length!==64){setRecoveryPasswordNotice("Recovery Key belum valid. Gunakan Recovery Key yang disimpan saat Privacy Vault dibuat.","warning");return false;}
+    if(recoveryKey.replace(/[^0-9a-f]/gi,"").length!==64){setRecoveryPasswordNotice("Recovery Key belum valid. Gunakan Recovery Key akun yang Anda simpan.","warning");return false;}
     if(next.length<8){setRecoveryPasswordNotice("Sandi baru minimal 8 karakter.","warning");return false;}
     if(next!==confirm){setRecoveryPasswordNotice("Konfirmasi sandi baru belum sama.","warning");return false;}
     const button=el("recoverPasswordButton");setButtonBusy(button,true,"Memverifikasi…");setRecoveryPasswordNotice("Memverifikasi Recovery Key…","");
@@ -2347,13 +2351,18 @@
   // MIG-M2-001: canonical Generic read/write bridge contract adapted to the existing Hybrid data owner.
   // Persistence still flows only through state.api (AcmsHybridDataClient -> Neon Data API / existing runtime).
   function transactionWriteError(code,message){const error=new Error(message);error.code=code;return error;}
-  async function prepareFinanceMutation(){
+  async function prepareFinanceMutation(canonical='period.finalize'){
     const owner=state.user?.id,epoch=authSessionEpoch;
     if(!owner||state.demoMode||!isFinanceDataReady())throw transactionWriteError('FINANCE_NOT_READY','Buka Finance dan muat data sebelum menyiapkan tindakan ini.');
     await loadAllData({keepPeriod:true});
     if(state.user?.id!==owner||authSessionEpoch!==epoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah saat menyiapkan tindakan.');
     if(!isFinanceDataReady()||!Number.isSafeInteger(financeSnapshotRevision))throw transactionWriteError('REVISION_CONFLICT','Data berubah saat dimuat. Muat ulang Finance sebelum melanjutkan.');
-    return {period_start:selectedPeriod().start,expected_revision:financeSnapshotRevision,loaded_at:financeLoadedAt};
+    const result={period_start:selectedPeriod().start,expected_revision:financeSnapshotRevision,loaded_at:financeLoadedAt};
+    if(canonical==='period.finalize'){
+      result.balances=summarizePeriod().metrics.map(m=>({account_id:m.account.id,opening_balance:Math.round(m.opening*100)/100,theoretical_closing_balance:Math.round(m.theoretical*100)/100,actual_closing_balance:m.actual}));
+      result.preview_balances=result.balances.map(row=>({...row,name:state.accounts.find(a=>a.id===row.account_id)?.name||row.account_id}));
+    }
+    return result;
   }
   function requireFinanceMutationSnapshot(input){
     if(!state.user?.id||state.demoMode||!isFinanceDataReady())throw transactionWriteError('FINANCE_NOT_READY','Data Finance akun belum siap.');
@@ -2369,6 +2378,7 @@
         if(s.metrics.some(m=>m.actual!==null&&m.actualDate!==period.end))throw transactionWriteError('INVALID_ACTUAL_DATE','Saldo aktual harus bertanggal akhir periode.');
         p.p_next_period_start=period.nextStart;
         p.p_balances=s.metrics.map(m=>({account_id:m.account.id,opening_balance:Math.round(m.opening*100)/100,theoretical_closing_balance:Math.round(m.theoretical*100)/100,actual_closing_balance:m.actual}));
+        if(JSON.stringify(input.balances)!==JSON.stringify(p.p_balances))throw transactionWriteError('REVISION_CONFLICT','Saldo berbeda dari pratinjau. Minta konfirmasi baru.');
       }
       const response=await state.api.restRequest('rpc/'+(reopen?'acms_reopen_period_v1_4':'acms_finalize_period_v1_4'),{method:'POST',body:p,requestId:input.mutation_id});
       if(state.user?.id!==owner||authSessionEpoch!==epoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah setelah tindakan dikirim.');
@@ -2554,7 +2564,18 @@
   function cloneCanonicalRow(row){return row&&typeof row==="object"?JSON.parse(JSON.stringify(row)):row;}
   function requireCanonicalRow(list,id,label){const row=(list||[]).find(x=>String(x.id)===String(id));if(!row)throw transactionWriteError("NOT_FOUND",`${label} tidak ditemukan.`);return row;}
   function companionReceiptKey(scope,input={}){const id=String(input.mutation_id||input.mutationId||"").trim().slice(0,160);return id?`${canonicalWriteUserId()}:${authSessionEpoch}:${scope}:${id}`:"";}
-  async function runCompanionMutation(scope,input,taskFactory){const key=companionReceiptKey(scope,input);if(key&&companionMutationReceipts.has(key)){const prior=await companionMutationReceipts.get(key);return{...prior,duplicate:true};}const task=Promise.resolve().then(taskFactory);if(key){companionMutationReceipts.set(key,task);trimCompanionMutationReceipts();}try{const result=await task;if(key)companionMutationReceipts.set(key,Promise.resolve(result));return result;}catch(error){if(key)companionMutationReceipts.delete(key);throw error;}}
+  async function runCompanionMutation(scope,input,taskFactory){
+    const owner=canonicalWriteUserId(),epoch=authSessionEpoch,key=companionReceiptKey(scope,input);
+    const current=()=>{if(!owner||owner!==canonicalWriteUserId()||epoch!==authSessionEpoch)throw transactionWriteError('SESSION_CHANGED','Akun berubah sebelum tindakan selesai.');};
+    const signature=JSON.stringify(input,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(name=>[name,value[name]])):value);
+    if(key&&companionMutationReceipts.has(key)){
+      const prior=companionMutationReceipts.get(key);if(prior.payloadSignature!==signature)throw transactionWriteError('IDEMPOTENCY_CONFLICT','ID permintaan telah dipakai untuk isi berbeda.');
+      const result=await prior;current();return{...result,duplicate:true};
+    }
+    const task=Promise.resolve().then(()=>{current();return taskFactory();}).then(result=>{current();return result;});task.payloadSignature=signature;
+    if(key){companionMutationReceipts.set(key,task);trimCompanionMutationReceipts();}
+    try{const result=await task;return result;}catch(error){if(key&&companionMutationReceipts.get(key)===task&&!error.uncertain)companionMutationReceipts.delete(key);throw error;}
+  }
 
   async function updateCanonicalTransaction(input={}){
     return runCompanionMutation("transaction.update",input,async()=>{
