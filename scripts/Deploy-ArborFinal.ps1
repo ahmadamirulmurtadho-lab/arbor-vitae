@@ -182,7 +182,8 @@ try {
     $latestSettings = Read-Cloudflare 'settings'
     if ((Binding-Snapshot $before) -cne (Binding-Snapshot $latestSettings)) { throw 'Production settings changed during checks. Reconcile before deploying.' }
     Assert-Cron (Read-Cloudflare 'schedules') $beforeSchedules.schedules.cron
-    Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--config','wrangler.mahasiswa.jsonc','--keep-vars','--message',"Arbor final implementation $head")
+    try { Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--config','wrangler.mahasiswa.jsonc','--keep-vars','--message',"Arbor final implementation $head") }
+    catch { throw "Wrangler stopped after a deployment attempt; production may already have changed. Do not rerun the upload. Reconcile with scripts/Recover-ArborMarathon061.ps1 -ExpectedDeployedCommit $head. $($_.Exception.Message)" }
     $active = Read-ActiveDeployment
     $activeVersion = $active.versions[0].version_id
     if ($active.id -eq $currentDeployment.id -or $activeVersion -eq $ExpectedProductionVersion) { throw 'Wrangler returned, but a new active deployment/version is not verified.' }

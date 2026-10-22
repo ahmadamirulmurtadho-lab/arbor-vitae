@@ -4,17 +4,19 @@
   "branch": "feat/arbor-final-implementation",
   "baseline_commit": "76674726903f81f1052e926a5918df11bbcc7d6f",
   "deployment": {
-    "status": "PENDING_USER_POWERSHELL",
+    "status": "PARTIAL_DEPLOYMENT_PUBLIC_BUILD_CONFIRMED_PENDING_TRIGGER_AND_ASSET_VERIFICATION",
     "url": "https://mahasiswa.arborvitae.workers.dev",
     "baseline_version_from_user_receipt": "c6717c52-8dc1-47da-900d-2c7a42e8f863",
     "baseline_deployment_from_user_receipt": "59c103c9-3b91-42cd-a7b1-edd3da45067e",
-    "public_build_observed": "ARBOR-STABILIZATION-060-RC3",
+    "public_build_observed": "ARBOR-MARATHON-061-RC1",
     "cloudflare_management_read": {
       "http_status": 401,
       "api_error_code": 10000
     },
     "candidate_version_id": null,
-    "candidate_deployment_id": null
+    "candidate_deployment_id": null,
+    "public_build_before_upload": "ARBOR-STABILIZATION-060-RC3",
+    "expected_uploaded_commit_from_user_command": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e"
   },
   "suites": [
     {
@@ -251,5 +253,33 @@
     "windows_retest_status": "PENDING_USER_POWERSHELL",
     "application_source_changed": false,
     "production_deployed": false
+  },
+  "trigger_recovery": {
+    "date": "2026-10-22",
+    "observed_public_http": 200,
+    "observed_public_build": "ARBOR-MARATHON-061-RC1",
+    "observed_management_http": 401,
+    "management_error_code": 10000,
+    "user_reported_error": "Cron schedules: fetch failed; successful trigger changes not rolled back",
+    "production_recovery_executed": false,
+    "worker_reuploaded": false,
+    "recovery_fixture_cases": 24,
+    "deployment_fixture_cases": 68,
+    "tests": [
+      {
+        "log": "recovery-061-final.log",
+        "sha256": "5f26ff4aac6acca57a784f2b714b02a1bcb666529751b51d3d5a9fa439a89e52"
+      },
+      {
+        "log": "deploy-partial-061.log",
+        "sha256": "7b2996c403630e5d45529516c48feb69e20ec79b7819e786e6d26cababc6415a"
+      }
+    ],
+    "pending": [
+      "Source annotation and active deployment IDs",
+      "Current cron state or selective cron recovery",
+      "Public asset hashes and final production receipt",
+      "Authenticated functional acceptance"
+    ]
   }
 }

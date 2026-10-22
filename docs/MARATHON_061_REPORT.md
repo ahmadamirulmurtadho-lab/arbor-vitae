@@ -1,5 +1,7 @@
 # Marathon 061: stabilisasi Arbor Vitae
 
+Status terbaru setelah percobaan deploy: endpoint publik sudah menunjukkan build 061, tetapi pembaruan cron terputus dan verifikasi akhir belum selesai. Gunakan [pemulihan trigger tanpa unggah ulang](MARATHON_061_TRIGGER_RECOVERY.md). Laporan di bawah merekam checkpoint implementasi sebelum percobaan tersebut.
+
 Tanggal: 22 Oktober 2026. Kandidat: `ARBOR-MARATHON-061-RC1`.
 Baseline: `76674726903f81f1052e926a5918df11bbcc7d6f`, branch `feat/arbor-final-implementation`.
 

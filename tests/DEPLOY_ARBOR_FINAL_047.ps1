@@ -67,6 +67,7 @@ function node {
     if ('deploy' -in $args) {
         if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or -not $global:ArborDeployFixtureState.ranMarathonGate -or -not $global:ArborDeployFixtureState.ranLargeHtmlGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
         $global:ArborDeployFixtureState.deployed = $true
+        if ($global:ArborDeployFixtureState.scenario -eq 'partial-triggers') { $global:LASTEXITCODE = 1 }
         return
     }
     throw 'Unexpected fixture node command.'
@@ -206,6 +207,7 @@ try {
         @{name='partial-shared-cloud';error='Partial Shared Cloud must remain disabled';deployed=$false}
         @{name='pass';error='';deployed=$true}
         @{name='large-html-fails';error='node failed';deployed=$false}
+        @{name='partial-triggers';error='Recover-ArborMarathon061.ps1';deployed=$true}
         @{name='build';error='Production build differs';deployed=$true}
         @{name='portal-stale';error='Production asset content differs';deployed=$true}
         @{name='entry-stale';error='Production asset content differs: index.html';deployed=$true}
