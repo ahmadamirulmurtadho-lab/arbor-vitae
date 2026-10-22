@@ -44,20 +44,28 @@ function node {
         return
     }
     if ($args[0] -eq '--test') {
+        if ('tests/LEARNING_LESSONS_054_workerd.mjs' -in $args) {
+            $testFiles = @($args | Where-Object { $_ -like 'tests/*' })
+            if ($testFiles.Count -ne 1 -or '--test-concurrency=1' -notin $args) { throw 'The 200 MiB workerd test must run in its own serial process.' }
+            if (-not $global:ArborDeployFixtureState.ranSuites) { throw 'Run the standard source suite before the isolated large HTML test.' }
+            $global:ArborDeployFixtureState.ranLargeHtmlGate = $true
+            if ($global:ArborDeployFixtureState.scenario -eq 'large-html-fails') { $global:LASTEXITCODE = 1 }
+            return
+        }
         if ('tests/MARATHON_057.mjs' -in $args) {
             foreach ($required in @('tests/FOCUSED_059.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
             $global:ArborDeployFixtureState.ranMarathonGate = $true
             if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
             return
         }
-        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055_workerd.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
+        if ('tests/SHARED_CLOUD_047.mjs' -notin $args -or 'tests/ARBOR_FINAL_046_sources.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052.mjs' -notin $args -or 'tests/LEARNING_LESSONS_052_workerd.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053.mjs' -notin $args -or 'tests/ENCEPHALON_PRESENTATION_053_workerd.mjs' -notin $args -or 'tests/LEARNING_CONSENT_044_worker.mjs' -notin $args -or 'tests/LEARNING_LESSONS_054.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055.mjs' -notin $args -or 'tests/RECOVERY_ONBOARDING_055_workerd.mjs' -notin $args) { throw 'Required source and lesson suites must run.' }
         $global:ArborDeployFixtureState.ranSuites = $true
         if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
         return
     }
     if ('--dry-run' -in $args) { return }
     if ('deploy' -in $args) {
-        if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or -not $global:ArborDeployFixtureState.ranMarathonGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
+        if (-not $global:ArborDeployFixtureState.ranSuites -or -not $global:ArborDeployFixtureState.ranRuntimeGate -or -not $global:ArborDeployFixtureState.ranMarathonGate -or -not $global:ArborDeployFixtureState.ranLargeHtmlGate -or '--keep-vars' -notin $args) { throw 'Unsafe fixture deployment arguments.' }
         $global:ArborDeployFixtureState.deployed = $true
         return
     }
@@ -197,6 +205,7 @@ try {
         @{name='verify';verify=$true;error='';deployed=$false}
         @{name='partial-shared-cloud';error='Partial Shared Cloud must remain disabled';deployed=$false}
         @{name='pass';error='';deployed=$true}
+        @{name='large-html-fails';error='node failed';deployed=$false}
         @{name='build';error='Production build differs';deployed=$true}
         @{name='portal-stale';error='Production asset content differs';deployed=$true}
         @{name='entry-stale';error='Production asset content differs: index.html';deployed=$true}
@@ -265,6 +274,7 @@ try {
         $global:ArborDeployFixtureState.scenario = if ($case.scenario) {$case.scenario} else {$case.name}
         $global:ArborDeployFixtureState.deployed = $false
         $global:ArborDeployFixtureState.ranSuites = $false
+        $global:ArborDeployFixtureState.ranLargeHtmlGate = $false
         $global:ArborDeployFixtureState.ranRuntimeGate = $false
         $global:ArborDeployFixtureState.ranMarathonGate = $false
         $global:ArborDeployFixtureState.ranBootstrap = $false

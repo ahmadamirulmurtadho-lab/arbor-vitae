@@ -3,6 +3,8 @@
 Tanggal: 22 Oktober 2026. Kandidat: `ARBOR-MARATHON-061-RC1`.
 Baseline: `76674726903f81f1052e926a5918df11bbcc7d6f`, branch `feat/arbor-final-implementation`.
 
+Pembaruan workflow setelah kegagalan tes lokal Windows: lihat [MARATHON_061_DEPLOY_GATE_FIX.md](MARATHON_061_DEPLOY_GATE_FIX.md). Tes 200 MiB tetap wajib, sekarang dijalankan terpisah melalui HTTP lokal; fixture deploy menjadi 67 kasus.
+
 **Implementasi dan pengujian lokal selesai. Deployment produksi menunggu eksekusi PowerShell oleh pemilik akun, sesuai instruksi pengguna.** Ini bukan refaktor besar. Belum ada Version ID atau deployment receipt produksi 061.
 
 ## Temuan dan tindakan

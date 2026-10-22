@@ -203,5 +203,53 @@
     "An initial concurrent 200 MiB HTML fixture had a socket failure; the isolated real workerd/R2 rerun passed byte-identical.",
     "Provider AI/vision answers, Drive throughput, real registration/payment and physical mobile devices require production acceptance.",
     "Fafa has an initial source locator catalog, not a complete verified religious corpus."
-  ]
+  ],
+  "deployment_gate_followup": {
+    "date": "2026-10-22",
+    "baseline_candidate": "7c4e149a0159288c4911a7e449b1fc465990865d",
+    "user_observed_error": {
+      "platform": "Windows",
+      "test": "LEARNING_LESSONS_054_workerd.mjs",
+      "stage": "publish",
+      "code": "ECONNRESET",
+      "passed": 84,
+      "failed": 1,
+      "deployment_blocked": true
+    },
+    "changes": [
+      "Run the full 200 MiB workerd/R2 test as a mandatory separate serial process.",
+      "Use fresh loopback HTTP connections instead of internal dispatchFetch.",
+      "Keep byte count, SHA256, overflow and sandbox assertions; no skip or automatic test retries.",
+      "Report stage and temporary-drive resources; clean only the unique fixture directory."
+    ],
+    "validation": [
+      {
+        "log": "html-http-isolated.log",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "9acae00a779fcbf7b3888570405ce256905b012312579fcc156ac4500185ebc1"
+      },
+      {
+        "log": "sources-html-fix.log",
+        "passed": 84,
+        "failed": 0,
+        "sha256": "4602df7d2300708b9502987f5adf7c52303d46ae88004438cc13ada92160d99a"
+      },
+      {
+        "log": "html-http-after-suite.log",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "19345d3be5f1efa32339343a9e78d567506c81ec6d7380f5745da4b5c4579ae9"
+      },
+      {
+        "log": "deploy-html-fix.log",
+        "passed": 67,
+        "failed": 0,
+        "sha256": "c305ce43b371916eea6a6e693643e8f3eecc22d4e3b220e88f255df05b8a8369"
+      }
+    ],
+    "windows_retest_status": "PENDING_USER_POWERSHELL",
+    "application_source_changed": false,
+    "production_deployed": false
+  }
 }
