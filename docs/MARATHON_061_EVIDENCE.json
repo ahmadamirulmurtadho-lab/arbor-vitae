@@ -1,0 +1,207 @@
+{
+  "candidate_build": "ARBOR-MARATHON-061-RC1",
+  "date": "2026-10-22",
+  "branch": "feat/arbor-final-implementation",
+  "baseline_commit": "76674726903f81f1052e926a5918df11bbcc7d6f",
+  "deployment": {
+    "status": "PENDING_USER_POWERSHELL",
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "baseline_version_from_user_receipt": "c6717c52-8dc1-47da-900d-2c7a42e8f863",
+    "baseline_deployment_from_user_receipt": "59c103c9-3b91-42cd-a7b1-edd3da45067e",
+    "public_build_observed": "ARBOR-STABILIZATION-060-RC3",
+    "cloudflare_management_read": {
+      "http_status": 401,
+      "api_error_code": 10000
+    },
+    "candidate_version_id": null,
+    "candidate_deployment_id": null
+  },
+  "suites": [
+    {
+      "log": "061-runtime-release.log",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "b8b20a1d870de2b8c58f0c3175e899d374b4db2394a45c8636504e695af3f849"
+    },
+    {
+      "log": "security-release-final.log",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "c50ac649ee877f780627071f2cf2a2615f614ec99551bf71995d420f7ebf1cf0"
+    },
+    {
+      "log": "official-3.log",
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "b32e4de45e75e840fd39403134c56f455469d3b3104a481c558efdba0087b865"
+    },
+    {
+      "log": "stabilization.log",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "4f6b98dbe8764948560d7031e44b4c9d8af7cdfb5d9f2122786250b47c548e81"
+    },
+    {
+      "log": "html-200mb-isolated.log",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "b591d05f57fc3540841ba714532892733359fb32e9e0584b73a1c5d90ba44dba"
+    },
+    {
+      "log": "browser-release-final.log",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 2,
+      "sha256": "56e94e089d04bb7048ef5d0f4e93bbf49e73ae75e3e0ccd2603b4ce7df349b96"
+    },
+    {
+      "log": "ui-delivery-final.log",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "ce973a6df6c0b24a08549efd8cfdb33b50cb24f50a364707a010c172c79e07bc"
+    },
+    {
+      "log": "kapita.log",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "308a8a75245b98e8893c89e88cbb2954ef39d2b1770247ab9bcb60bb2e10b119"
+    },
+    {
+      "log": "deploy-release-final.log",
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "2aab62440fccae13e710495bb8589dd00defb78333141e445d594ae119035d75"
+    }
+  ],
+  "ui": {
+    "viewport_widths": [
+      360,
+      768,
+      1366,
+      1920
+    ],
+    "panels": 10,
+    "keyboard_dialog_open_close": true,
+    "contrast": {
+      "dark_text_on_white": 12.9166,
+      "green_button_on_white": 5.7324
+    },
+    "physical_android_tested": false,
+    "physical_ios_tested": false
+  },
+  "kapita_offline": {
+    "bytes": 112534567,
+    "pages": 576,
+    "environment": "local headless Chromium, actual authorized PDF, network disabled",
+    "warm": [
+      {
+        "first_ms": 982,
+        "next_ms": 316
+      },
+      {
+        "first_ms": 903,
+        "next_ms": 298
+      },
+      {
+        "first_ms": 918,
+        "next_ms": 285
+      },
+      {
+        "first_ms": 951,
+        "next_ms": 279
+      },
+      {
+        "first_ms": 916,
+        "next_ms": 296
+      }
+    ],
+    "cold": [
+      {
+        "first_ms": 932,
+        "next_ms": 325
+      },
+      {
+        "first_ms": 1010,
+        "next_ms": 301
+      },
+      {
+        "first_ms": 994,
+        "next_ms": 297
+      },
+      {
+        "first_ms": 949,
+        "next_ms": 322
+      },
+      {
+        "first_ms": 962,
+        "next_ms": 343
+      }
+    ],
+    "warm_total_local_read_bytes": 9876700,
+    "warm_total_local_reads": 40,
+    "private_pdf_committed": false
+  },
+  "transport_fixture": {
+    "scope": "controlled local transport fixture; not Google Drive latency",
+    "origin_completion_delay_ms": 200,
+    "results": [
+      {
+        "label": "baseline-060",
+        "first_chunk_ms": 224,
+        "first_chunk_bytes": 1048576
+      },
+      {
+        "label": "baseline-060",
+        "first_chunk_ms": 203,
+        "first_chunk_bytes": 1048576
+      },
+      {
+        "label": "baseline-060",
+        "first_chunk_ms": 202,
+        "first_chunk_bytes": 1048576
+      },
+      {
+        "label": "candidate-061",
+        "first_chunk_ms": 2,
+        "first_chunk_bytes": 4096
+      },
+      {
+        "label": "candidate-061",
+        "first_chunk_ms": 1,
+        "first_chunk_bytes": 4096
+      },
+      {
+        "label": "candidate-061",
+        "first_chunk_ms": 1,
+        "first_chunk_bytes": 4096
+      }
+    ]
+  },
+  "compatibility": {
+    "browser_pdfjs": "5.6.205",
+    "engine_cache_family": "arbor-pdf-runtime-5.6.205-060",
+    "pinned_runtime_hashes_verified": 4,
+    "deployment_asset_count": 79,
+    "offline_download_chunk_bytes": 2097152,
+    "max_transient_read_attempts": 3,
+    "local_range_bytes": 262144,
+    "bulk_user_storage_deleted": false,
+    "database_schema_changed": false,
+    "notes_wrapping_secret_rotated": false
+  },
+  "known_limits": [
+    "The exact production Finance v1.3 incident cannot be attributed from its random reference alone; stage diagnostics require live acceptance.",
+    "Historical MEDIA_MULTIMODAL_001 has the same seven assertion failures on baseline and candidate; no security assertions were relaxed.",
+    "An initial concurrent 200 MiB HTML fixture had a socket failure; the isolated real workerd/R2 rerun passed byte-identical.",
+    "Provider AI/vision answers, Drive throughput, real registration/payment and physical mobile devices require production acceptance.",
+    "Fafa has an initial source locator catalog, not a complete verified religious corpus."
+  ]
+}

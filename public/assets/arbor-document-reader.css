@@ -314,3 +314,13 @@
   #learningDocumentReader.library-reading-view .learning-document-page-count{min-width:28px}
   #learningDocumentReader.library-reading-view .learning-document-page-jump input{width:28px;min-width:28px}
 }
+
+.reader-discussion-dialog{width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #83958d;border-radius:16px;padding:22px;background:#fff;color:#23343b;font:inherit}
+.reader-discussion-dialog::backdrop{background:#172c3566}
+.reader-discussion-dialog label{display:grid;gap:8px;margin:14px 0}
+.reader-discussion-dialog select{background:#fff;color:#23343b;min-height:44px;width:100%}
+.reader-discussion-dialog button{min-height:44px;margin:4px}
+.reader-discussion-dialog p{font-size:.9rem;line-height:1.5}
+
+.reader-discussion-dialog label:has(input[type="checkbox"]){display:flex;align-items:center;gap:10px}
+.reader-discussion-dialog input[type="checkbox"]{width:20px;height:20px;flex:none}

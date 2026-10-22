@@ -395,7 +395,7 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
   const headers={Accept:"application/pdf,application/octet-stream;q=0.9,*/*;q=0.1"};
   if(range)headers.Range=range;
   let upstream;
-  try{upstream=await fetch(driveDownloadUrl(locator).toString(),{method:"GET",redirect:"follow",headers});}
+  try{upstream=await fetch(driveDownloadUrl(locator).toString(),{method:"GET",redirect:"follow",headers,signal:request.signal});}
   catch{throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source request failed.",502);}
   if(!upstream.ok&&upstream.status!==206){
     if(upstream.status===416)throw libraryError("LIBRARY_RANGE_INVALID","Requested PDF byte range is not satisfiable.",416);
@@ -427,6 +427,11 @@ async function proxyDriveLibraryPdf(request,source,env,bufferContext={}){
   const responseHeaders=libraryPdfResponseHeaders();
   for(const name of ["Content-Length","Content-Range","Accept-Ranges","ETag","Last-Modified"]){const value=upstream.headers.get(name);if(value)responseHeaders.set(name,value);}
   if(upstream.status===206&&isEphemeralLibraryChunkRequest(bufferRequest)){
+    if(typeof bufferContext.waitUntil==='function'&&upstream.body){
+      const [client,cache]=upstream.body.tee();
+      bufferContext.waitUntil(readLibraryRangeBody(cache).then(bytes=>writeEphemeralLibraryChunk(env,{...bufferRequest,body:bytes,responseHeaders})).catch(()=>false));
+      return new Response(client,{status:206,headers:responseHeaders});
+    }
     let bytes;
     try{bytes=await readLibraryRangeBody(upstream.body);}
     catch{throw libraryError("LIBRARY_SOURCE_UPSTREAM_FAILED","Drive source response failed.",502);}

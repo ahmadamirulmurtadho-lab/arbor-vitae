@@ -138,7 +138,7 @@
     return "education";
   }
   async function buildContextSnapshot(query=""){
-    const expectedOwner=ownerId(),command=parseLearningCommand(query),scope=contextScopeForQuery(query),retrievalQuery=retrievalQueryForFollowUp(query),knowledgeIntent=knowledgeIntentForQuery(query);
+    const expectedOwner=ownerId(),command=parseLearningCommand(query),scope=window.ArborDocumentReader?.getDiscussionContext?.()?"education":contextScopeForQuery(query),retrievalQuery=retrievalQueryForFollowUp(query),knowledgeIntent=knowledgeIntentForQuery(query);
     let profile=null;
     const sourceCatalog=Object.freeze([]);
     const needsProfile=knowledgeIntent!=="casual"&&scope!=="education";

@@ -3,7 +3,6 @@
   if (window.ACMS_DEMO_MODE) return;
 
   const DEMO_USER_ID = '00000000-0000-4000-8000-00000000d016';
-  const PASS_THROUGH_READ_TABLES = new Set(['acms_settings', 'acms_user_branding']);
   const WRITE_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 
   const pad = (value) => String(value).padStart(2, '0');
@@ -195,6 +194,8 @@
       anchorDate: networkDateISO,
       currentPeriodStart: current.start,
       tables: {
+        acms_settings: [{user_id:userId,period_start_day:1,base_date:current.start,report_title:'Laporan Keuangan Demo',report_note:'Dataset contoh, bukan data akun.',starter_categories_seeded:true}],
+        acms_user_branding: [],
         acms_accounts: accounts,
         acms_categories: categories,
         acms_recurring_transfers: recurring,
@@ -279,11 +280,6 @@
 
   function createReadOnlyApi(realApi, dataset) {
     const fixtureTable = (table) => dataset.tables?.[table];
-    const rewritePassThroughQuery = (query = {}) => {
-      const next = { ...query };
-      if (String(next.user_id || '') === `eq.${dataset.demoUserId}` && dataset.realUserId) next.user_id = `eq.${dataset.realUserId}`;
-      return next;
-    };
     const localRest = async (path, options = {}) => {
       const method = String(options.method || 'GET').toUpperCase();
       const cleanPath = String(path || '');
@@ -298,9 +294,6 @@
         throw demoError();
       }
       if (WRITE_METHODS.has(method)) throw demoError();
-      if (PASS_THROUGH_READ_TABLES.has(cleanPath)) {
-        return realApi.restRequest(cleanPath, { ...options, query: rewritePassThroughQuery(options.query || {}) });
-      }
       const source = fixtureTable(cleanPath);
       if (source) return { data: queryRows(source, options.query || {}, options.headers || {}), response: null };
       return { data: [], response: null };
@@ -317,6 +310,7 @@
       restRequest: localRest,
       rawRestRequest: localRest,
       selectAll: async (table, query = {}) => (await localRest(table, { query })).data || [],
+      selectAllMany: async queries => Promise.all(queries.map(async item=>(await localRest(item.table,{query:item.query})).data||[])),
       insert: async () => { throw demoError(); },
       update: async () => { throw demoError(); },
       delete: async () => { throw demoError(); },

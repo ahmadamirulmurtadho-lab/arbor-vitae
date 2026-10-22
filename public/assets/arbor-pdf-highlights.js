@@ -102,6 +102,21 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popup&&!popup.hidden){event.preventDefault();event.stopImmediatePropagation();hide();}});
   document.addEventListener('scroll',hide,true);window.addEventListener('resize',hide);
   function clear(){serial++;layers.clear();completed=false;hide();document.querySelectorAll('.av-pdf-highlight-box').forEach(box=>box.remove());}
+  async function getPageExcerpt(page){
+    const user=actor(),generation=serial,result=[];
+    for(const [layer,state] of layers){
+      if(state.page!==page||state.user!==user||!layer.isConnected)continue;
+      const marks=await transaction('readonly',store=>store.index('page').getAll(state.pageKey));
+      if(user!==actor()||generation!==serial)return '';
+      const rects=marks.filter(mark=>mark.textHash===state.textHash).flatMap(mark=>mark.rects),area=layer.getBoundingClientRect();
+      if(!area.width||!area.height)continue;
+      for(const span of layer.querySelectorAll('span')){
+        const rect=span.getBoundingClientRect(),x=(rect.left-area.left)/area.width,y=(rect.top-area.top)/area.height,w=rect.width/area.width,h=rect.height/area.height;
+        if(rects.some(mark=>x<mark.x+mark.w&&x+w>mark.x&&y<mark.y+mark.h&&y+h>mark.y))result.push(span.textContent);
+      }
+    }
+    return result.join(' ').slice(0,3000);
+  }
   window.addEventListener('acms:session-change',clear);
-  window.ArborPdfHighlights=Object.freeze({renderLayer,setOffline(value){const changed=completed!==Boolean(value);completed=Boolean(value);if(changed){hide();for(const [layer,state] of layers)void renderLayer(layer,state);}},clear});
+  window.ArborPdfHighlights=Object.freeze({renderLayer,getPageExcerpt,setOffline(value){const changed=completed!==Boolean(value);completed=Boolean(value);if(changed){hide();for(const [layer,state] of layers)void renderLayer(layer,state);}},clear});
 })();

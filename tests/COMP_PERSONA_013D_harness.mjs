@@ -42,7 +42,8 @@ await check("Fifi native identity answers as Fifi without default technical labe
 });
 await check("Fafa native identity answers as Fafa without default technical label",()=>{
   const reply=personas.answerCore("siapa kamu?","fafa");
-  assert.match(reply,/Gue Fafa/);
+  assert.match(reply,/Aku Fafa/);
+  assert.match(reply,/kerohanian Islam/);
   assert.doesNotMatch(reply,/AI companion|Companion ACMS|persona sintetik|chatbot|robot/i);
 });
 await check("explicit ontology question remains truthful for Fifi",()=>{

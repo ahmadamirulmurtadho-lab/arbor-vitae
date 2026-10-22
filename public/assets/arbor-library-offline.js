@@ -4,7 +4,7 @@
 const VERSION="arbor-library-offline-001";
 const MANIFEST_VERSION="arbor-vitae.learning.offline-book.v1";
 const MANIFEST_PREFIX="arbor-vitae.learning.offline-book.v1.";
-const CHUNK_BYTES=16*1024*1024;
+const CHUNK_BYTES=2*1024*1024;
 const MAX_BOOK_BYTES=1024*1024*1024;
 const STORAGE_MARGIN_BYTES=16*1024*1024;
 const activeDownloads=new Map();
@@ -229,7 +229,19 @@ async function start(bookId,{totalBytes,onProgress,beforeChunk,readRange}={}){
         const release=await acquireRangeSlot(controller.signal);
         try{
           if(!ownsSession(owner)){task.mode="paused";break;}
-          const result=await request(id,{start:offset,end,signal:controller.signal});
+          let result;
+          for(let attempt=0;attempt<3;attempt++){
+            if(controller.signal.aborted||task.mode!=='downloading'||!ownsSession(owner)){
+              if(!ownsSession(owner))task.mode='paused';
+              throw Object.assign(Error('OFFLINE_RETRY_STOPPED'),{name:'AbortError',code:'OFFLINE_SESSION_CHANGED'});
+            }
+            try{result=await request(id,{start:offset,end,signal:controller.signal});break;}
+            catch(error){
+              const status=Number(error?.status||0);
+              if(controller.signal.aborted||!ownsSession(owner)||attempt===2||status&&![408,429,500,502,503,504].includes(status)||/INVALID|FORBIDDEN|NOT_FOUND|NOT_PUBLIC|ACCESS|CONSENT|CHANGED/.test(String(error?.code||'')))throw error;
+              await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+            }
+          }
           if(!ownsSession(owner))task.mode="paused";
           if(task.mode!=="downloading")break;
           const bytes=result?.bytes instanceof Uint8Array?result.bytes:new Uint8Array(result?.bytes||0);
@@ -330,7 +342,7 @@ async function openDocument(bookId,pdfjsModule){
   };
   transport.abort=()=>{aborted=true;};
   transport.transportReady();
-  const task=pdfjsModule.getDocument({isEvalSupported:false,enableScripting:false,range:transport,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:65536});
+  const task=pdfjsModule.getDocument({isEvalSupported:false,enableScripting:false,range:transport,disableRange:false,disableStream:true,disableAutoFetch:true,rangeChunkSize:256*1024});
   return Object.freeze({task,totalBytes:file.size,persistent:Boolean(manifest.persistent)});
 }
 

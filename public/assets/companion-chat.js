@@ -345,6 +345,8 @@
       renderMessages(p);setStatus(p,boundary.action==="block"?`${persona(p).name} • Batas percakapan`:`${persona(p).name} • Arahkan ke Dokter Ami`,boundary.action==="block"?"warning":"ready");return true;
     }
 
+    const readerContext=window.ArborDocumentReader?.getDiscussionContext?.()||null;
+    if(readerContext&&!consent()?.getState?.()?.allowed){window.dispatchEvent(new CustomEvent('acms:request-companion-consent',{detail:{persona:p,source:'reader_discussion'}}));setStatus(p,'Persetujuan layanan AI diperlukan untuk membahas bagian buku.','warning');return false;}
     const mediaContext=window.ACMSCompanionEphemeralMedia?.peekContext?.(p)||null;
     const earlyConsentState=consent()?.getState?.()||{allowed:false};if(mediaContext&&!earlyConsentState.allowed){window.dispatchEvent(new CustomEvent("acms:request-companion-consent",{detail:{persona:p,source:"temporary_media_chat"}}));setStatus(p,"Media sudah siap sementara. Berikan persetujuan AI eksternal agar Companion dapat menggunakannya.","warning");return false;}
     const preparedFifi=p==="fifi"&&!attachmentOnly?(fifiEngine()?.preparePersonalTurn?.(modelText)||null):null;
@@ -366,9 +368,9 @@
         renderMessages(p);setStatus(p,pendingResult.ok?"Aksi ACMS selesai":"Menunggu perintah berikutnya",pendingResult.ok?"ready":"warning");return Boolean(pendingResult.ok);
       }
 
-      let arbitration=mediaContext?Object.freeze({...(initialArbitration||{}),lane:"PROVIDER_PREFERRED",reason:"temporary_media_attached"}):initialArbitration;
+      let arbitration=mediaContext||readerContext?Object.freeze({...(initialArbitration||{}),lane:"PROVIDER_PREFERRED",reason:readerContext?"reader_discussion":"temporary_media_attached"}):initialArbitration;
       let fifiEcho;
-      if(p==="fifi"&&!mediaContext){
+      if(p==="fifi"&&!mediaContext&&!readerContext){
         if(arbitration?.lane!=="LOCAL_AUTHORITATIVE"){
           fifiEcho=await window.ACMSCompanionMemoryRetriever?.retrieve?.("fifi",modelText,{plan:preparedPlan}).catch(()=>({mode:"none"}))||{mode:"none"};
           arbitration=fifiEngine()?.assessArbitration?.(clean,{plan:preparedPlan,memory:fifiEcho,prepared:preparedFifi})||arbitration;
@@ -424,11 +426,12 @@
           store()?.appendMessage?.("assistant",answer||"Permintaan selesai, tetapi provider tidak mengembalikan teks jawaban.",providerMeta,p);
           renderMessages(p);setStatus(p,`${persona(p).name} • ${activeLabel}${runtime?.fallback_used?" (fallback)":""}${response.function_calls?.length?" • ACMS tools aktif":""}`,"ready");return true;
         }catch(providerError){
-          if(p==="fafa")throw providerError;
+          if(p==="fafa"||readerContext)throw providerError;
           setStatus(p,"Provider eksternal gagal • Fifi beralih ke ACMS Generic lokal","warning");
         }
       }
 
+      if(readerContext)throw Error('Layanan AI belum tersedia untuk membahas bagian buku. PDF tetap dapat dibaca.');
       // Local Fifi remains the resilient terminal fallback when external providers are off/unavailable.
       if(p==="fifi"){
         const prepared=preparedFifi;
@@ -492,7 +495,7 @@
     $("openCompanionSettingsApp")?.addEventListener("click",()=>void refreshConversationMemorySettings());
     window.addEventListener("acms:companion-consent-change",syncAllConsent);
     window.addEventListener("acms:request-companion-consent",(event)=>{const raw=String(event?.detail?.persona||"");if(!["fifi","fafa"].includes(raw))return;const requested=raw;if(requested==="fifi")fifiConsentPromptOpen=true;syncConsentUI(requested);const card=$(requested==="fifi"?"companionFifiConsentCard":"companionFafaConsentCard");card?.removeAttribute?.("hidden");card?.scrollIntoView?.({block:"nearest",behavior:"smooth"});});
-    window.addEventListener("acms:session-change",()=>{setGuideOpen("fifi",false);setGuideOpen("fafa",false);const epoch=++sessionEpoch;store()?.resetRuntime?.({all:true});fifiEngine()?.reset?.();void hydrateFifiConversation(epoch);void refreshConversationMemorySettings();void refreshProviderStatus();});
+    window.addEventListener("acms:session-change",()=>{setGuideOpen("fifi",false);setGuideOpen("fafa",false);const epoch=++sessionEpoch;store()?.resetRuntime?.({all:true});renderMessages("fifi");renderMessages("fafa");fifiEngine()?.reset?.();void hydrateFifiConversation(epoch);void refreshConversationMemorySettings();void refreshProviderStatus();});
     window.addEventListener("acms:companion-memory-change",()=>{if(!(store()?.getMessages?.("fifi")||[]).length)void ensureIntro("fifi");store()?.clearSession?.({persona:"fafa"});void ensureIntro("fafa");});
     window.addEventListener("acms:conversation-memory-change",()=>void refreshConversationMemorySettings());
     syncAllConsent();void refreshProviderStatus();void hydrateFifiConversation(sessionEpoch);void refreshConversationMemorySettings();

@@ -370,6 +370,7 @@
   }
 
   async function summon() {
+    if(!window.ArborSurface?.getCompanionContext?.().allowed)return;
     const node = panel(), host = board();
     if (!node || !host || transitionLocked) return;
     if (!node.hidden) {
@@ -516,6 +517,7 @@
   }
 
   async function boot() {
+    if(!window.ArborSurface?.getCompanionContext?.().allowed)return;
     if (deviceState !== "off") return;
     // UX-COMP-001: Companion power-on is intentionally immediate.
     // The global/trusted-device ACMS boot experience remains unchanged and is
@@ -540,6 +542,7 @@
     lockClockTimer = 0;
   }
   function wake() {
+    if(!window.ArborSurface?.getCompanionContext?.().allowed)return;
     if (deviceState !== "sleep") return;
     setDeviceState("locked");
     setActiveScreen("lock");
@@ -574,6 +577,7 @@
     }
   }
   function unlock() {
+    if(!window.ArborSurface?.getCompanionContext?.().allowed)return;
     if (deviceState !== "locked") return;
     playCompanionClick({ volume: COMPANION_CLICK_VOLUME * .92, rate: 1.06 });
     setDeviceState("awake");
@@ -615,10 +619,11 @@
     showView(view);return true;
   }
   async function summonDirect(name="fifi"){
+    const context=window.ArborSurface?.getCompanionContext?.();if(!context?.allowed)return false;
     const node=panel(),host=board(),view=String(name||"fifi").toLowerCase();if(!node||!host||!['home','fifi','fafa','podomoro','calendar','ami','settings'].includes(view)||!canOpenView(view))return false;
     stopArrivalVoice();transitionToken+=1;transitionLocked=false;hidePowerMenu();node.hidden=false;node.setAttribute("aria-hidden","false");host.classList.add("companion-dock-active");el("openCompanionButton")?.setAttribute("aria-expanded","true");
     setCompanionState("companion");setDeviceState("off");setActiveScreen("off");applyContextLayout(null);if(isFullscreen()){preImmersiveLayout=currentLayout?{...currentLayout}:null;setCompanionImmersive(true);}
-    await boot();lastAwakeView=view;unlock();if(view!=="home")showView(view,{animate:false});return true;
+    await boot();if(!window.ArborSurface.getCompanionContext().allowed||context.epoch!==window.ArborSurface.getCompanionContext().epoch)return false;lastAwakeView=view;unlock();if(view!=="home")showView(view,{animate:false});return true;
   }
 
   function showPowerMenu() {
@@ -956,11 +961,11 @@
   }
 
   function emergencyDismiss() {
-    if(panel()?.hidden)return;
     const wasImmersive=isCompanionImmersive();
     stopArrivalVoice();
     transitionToken += 1; transitionLocked=false; hidePowerMenu();
-    panel().hidden=true; panel().setAttribute("aria-hidden","true");
+    if(lockClockTimer)clearTimeout(lockClockTimer);lockClockTimer=0;
+    if(panel()){if(!panel().hidden)panel().hidden=true;panel().setAttribute("aria-hidden","true");}
     board()?.classList.remove("companion-dock-active","companion-dragging","companion-resizing");
     el("openCompanionButton")?.setAttribute("aria-expanded","false");
     setDeviceState("hidden"); setCompanionState("anime");

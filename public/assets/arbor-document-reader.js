@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-060-r3";
-const RUNTIME_BUILD="ARBOR-STABILIZATION-060-RC3";
+const VERSION="arbor-document-reader-061-r1";
+const RUNTIME_BUILD="ARBOR-MARATHON-061-RC1";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-007";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
@@ -87,6 +87,82 @@ let pointerGesture=null;
 let libraryActiveBookId="";
 let libraryCurrentBookId="";
 let lessonReader=null;
+let discussionContext=null,discussionOwner='',discussionDocument=null,readerSelection='',readerSelectionPage=0,readerOwner='',discussionDialog=null;
+function offerDiscussion(){
+  if(!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden')||!discussionDialog)return false;
+  if(!discussionDialog.open)discussionDialog.showModal();return true;
+}
+function setCompanionOverlay(active){
+  if(!pdfDoc)return;
+  for(const id of ['learningCompanionPortal','focusCompanionPanel']){const node=el(id);if(node&&shellBackground.includes(node))node.inert=!active;}
+  el('learningDocumentReader')?.setAttribute('aria-modal',String(!active));
+}
+async function discussionImage(){
+  const doc=pdfDoc,page=pageNumber,owner=readerOwner;
+  const source=continuousPages[page-1]?.querySelector('canvas')||el('learningDocumentCanvas');
+  if(!source?.width||!source?.height)throw Error('Tunggu halaman selesai dirender sebelum menyertakan gambar.');
+  const canvas=document.createElement('canvas'),factor=Math.min(1,1400/Math.max(source.width,source.height));canvas.width=Math.max(1,Math.round(source.width*factor));canvas.height=Math.max(1,Math.round(source.height*factor));canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+  try{
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85));
+    if(!blob||blob.size>2*1024*1024||doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman berubah atau gambar terlalu besar. Coba lagi.');
+    return new File([blob],'arbor-reader-page-'+page+'.jpg',{type:'image/jpeg'});
+  }finally{canvas.width=canvas.height=1;}
+}
+function getDiscussionContext(){
+  if(discussionDocument!==pdfDoc||!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden')||discussionOwner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)return null;
+  return discussionContext;
+}
+async function prepareDiscussion(mode){
+  const doc=pdfDoc,page=pageNumber,owner=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+  if(!doc||!owner)throw Error('Buka PDF terlebih dahulu.');
+  const scope=lessonReader?.options?.documentScope;
+  const id=lessonReader?.material?.id||libraryRetryBook?.bookId;
+  if(!id||lessonReader&&!scope)throw Error('Diskusi tersedia untuk buku katalog dan materi pelajaran.');
+  const content=await getSearchPageText(doc,page);
+  if(doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman atau sesi berubah. Coba lagi.');
+  const excerpt=content.items.filter(item=>typeof item.str==='string').map(item=>item.str).join(' ').slice(0,8000);
+  const saved=mode==='highlights'?await window.ArborPdfHighlights?.getPageExcerpt?.(page):'';
+  if(doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman atau sesi berubah.');
+  const highlights=mode==='highlights'?((readerSelectionPage===page?readerSelection:'')||saved||'').slice(0,3000):'';
+  if(mode==='highlights'&&!highlights)throw Error('Pilih teks atau beri stabilo di halaman ini terlebih dahulu.');
+  discussionContext=Object.freeze({kind:lessonReader?'lesson':'library',id,page,title:el('learningDocumentReaderTitle')?.textContent||'',excerpt:mode==='highlights'?'':excerpt,highlights,...(scope||{})});
+  discussionOwner=owner;discussionDocument=doc;return discussionContext;
+}
+function bindDiscussion(){
+  const header=el('learningDocumentReader')?.querySelector('.learning-document-reader-header-actions');if(!header)return;
+  const button=document.createElement('button');button.type='button';button.className='button';button.textContent='Companion';button.id='learningDocumentCompanion';header.append(button);
+  const dialog=document.createElement('dialog');dialog.className='reader-discussion-dialog';dialog.setAttribute('aria-label','Diskusi buku');
+  const title=document.createElement('h2');title.textContent='Diskusi buku';dialog.append(title);
+  const addSelect=(labelText,entries)=>{const label=document.createElement('label');label.textContent=labelText;const select=document.createElement('select');select.setAttribute('aria-label',labelText);for(const [value,text] of entries)select.append(new Option(text,value));label.append(select);dialog.append(label);return select;};
+  const persona=addSelect('Companion',[['fifi','Fifi'],['fafa','Fafa'],['ami','Dr Ami']]);
+  const mode=addSelect('Bagian yang dibahas',[['page','Halaman ini'],['highlights','Teks pilihan atau stabilo halaman ini']]);
+  const imageLabel=document.createElement('label'),imageCheck=document.createElement('input');imageCheck.type='checkbox';imageLabel.append(imageCheck,document.createTextNode('Sertakan gambar halaman untuk scan atau diagram'));dialog.append(imageLabel);
+  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Teks dikirim saat Anda mengirim pesan. Jika dipilih, gambar halaman diproses saat diskusi dibuka setelah persetujuan AI, dan mengikuti batas media sementara 30 menit.';dialog.append(message);
+  const start=document.createElement('button');start.type='button';start.className='button primary';start.textContent='Buka diskusi';dialog.append(start);
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='button';cancel.textContent='Batal';cancel.onclick=()=>dialog.close();dialog.append(cancel);
+  el('learningDocumentReader').append(dialog);
+  discussionDialog=dialog;
+  button.onclick=()=>{if(!pdfDoc){status('Tunggu PDF selesai dibuka.','warning');return;}dialog.showModal();};
+  start.onclick=async()=>{
+    start.disabled=true;
+    try{
+      const prepared=await prepareDiscussion(mode.value);
+      const image=imageCheck.checked?await discussionImage():null;
+      dialog.close();
+      if(document.fullscreenElement===el('learningDocumentReader'))await document.exitFullscreen();
+      await window.ACMS_APP_BRIDGE.openReaderCompanion(persona.value);
+      if(getDiscussionContext()!==prepared)throw Error('Buku atau sesi berubah.');
+      if(image)await window.ACMSCompanionEphemeralMedia.attachReaderPage(persona.value,image);
+    }catch(error){
+      message.textContent=error.message;
+      const sameReader=!el('learningDocumentReader').classList.contains('hidden')&&readerOwner===window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+      if(!dialog.open&&sameReader)dialog.showModal();
+    }finally{start.disabled=false;}
+  };
+  document.addEventListener('selectionchange',()=>{const selection=getSelection();if(selection?.rangeCount&&!selection.isCollapsed&&el('learningDocumentStage')?.contains(selection.anchorNode)&&el('learningDocumentStage')?.contains(selection.focusNode)){readerSelection=selection.toString().slice(0,3000);readerSelectionPage=pageNumber;}});
+  window.addEventListener('acms:session-change',()=>{if(readerOwner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id){discussionContext=null;discussionOwner='';discussionDocument=null;readerSelection='';dialog.close();if(pdfDoc)close();}});
+  window.addEventListener('arbor:companion-context-change',event=>{if(pdfDoc&&(!event.detail?.allowed||event.detail.owner!==readerOwner)){dialog.close();close();}});
+}
 let libraryContentBytes=0;
 let offlineUiSerial=0;
 let libraryWarmSerial=0;
@@ -952,7 +1028,7 @@ function stopLibraryWarmSession({notifyServer=true}={}){
   clearInterval(libraryWarmHeartbeatTimer);libraryWarmHeartbeatTimer=0;
   clearTimeout(libraryReadAheadTimer);libraryReadAheadTimer=0;
   libraryActiveBookId="";libraryContentBytes=0;
-  if(notifyServer&&bookId){
+  if(notifyServer&&bookId&&readerOwner===window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id){
     const warm=window.ACMS_APP_BRIDGE?.requestLearningLibraryWarm;
     if(typeof warm==="function")void warm(bookId,{action:"stop"}).catch(()=>{});
   }
@@ -2960,6 +3036,8 @@ function finishPointer(event){
 }
 
 function keyboardHandler(event){
+  if(event.defaultPrevented)return;
+  if(document.body.classList.contains('learning-companion-direct-mode')||discussionDialog?.open)return;
   const reader=el("learningDocumentReader");
   if(!reader||reader.classList.contains("hidden"))return;
   if(libraryShell&&event.key==='Tab'){
@@ -3009,6 +3087,8 @@ function keyboardHandler(event){
 }
 
 function open(book=null){
+  discussionContext=null;discussionDocument=null;readerSelection='';
+  readerOwner=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||'';
   const reader=el("learningDocumentReader");
   const nextLibraryShell=Boolean(book?.id);
   if(nextLibraryShell){
@@ -3030,7 +3110,7 @@ function open(book=null){
     shellBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
     let ancestor=reader;
     while(ancestor.parentElement){
-      for(const sibling of ancestor.parentElement.children){if(sibling!==ancestor&&!sibling.inert){sibling.inert=true;shellBackground.push(sibling);}}
+      for(const sibling of ancestor.parentElement.children){if(sibling!==ancestor&&sibling.id!=='acmsCompanionOrb'&&!sibling.inert){sibling.inert=true;shellBackground.push(sibling);}}
       ancestor=ancestor.parentElement;if(ancestor===document.body)break;
     }
   }
@@ -3041,6 +3121,7 @@ function open(book=null){
 }
 
 function close(){
+  discussionContext=null;discussionDocument=null;readerSelection='';
   window.ArborPdfHighlights?.clear();
   const reader=el("learningDocumentReader");
   const wasLibrary=libraryShell;
@@ -3202,6 +3283,7 @@ function initMobileToolbar(){
 }
 
 function init(){
+  bindDiscussion();
   for(const [id,host] of [["learningDocumentFailureOffline",el("learningDocumentLoadingActions")],["learningDocumentRecoveryOffline",el("learningDocumentRecoveryConsent")?.querySelector(".learning-document-recovery-actions")||el("learningDocumentRecoveryConsent")]]){
     if(!host||el(id))continue;
     const button=document.createElement("button");button.id=id;button.type="button";button.className=id==="learningDocumentRecoveryOffline"?"button primary":"button";button.textContent="Simpan offline";
@@ -3344,6 +3426,9 @@ window.ArborDocumentReader=Object.freeze({
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,
+  getDiscussionContext,
+  offerDiscussion,
+  setCompanionOverlay,
   getFailureMatrixSnapshot:libraryFailureMatrixSnapshot,
   getState:()=>Object.freeze({
     sourceMode,

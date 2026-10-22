@@ -97,6 +97,6 @@
 #learningWorkspaceView #learningThalamusPanel :is(input,textarea){font-weight:400!important}
 #learningWorkspaceView #learningThalamusPanel :is(button,select,summary){font-weight:600!important}
 
-@media(min-width:1100px){#learningWorkspaceView:is([data-learning-section="thalamus"],[data-learning-section="encephalon"]) .arbor-learning-public-shell{width:min(100%,1440px)}}
+
 
 #learningWorkspaceView #learningThalamusPanel input::placeholder{color:var(--th-muted)!important;opacity:1!important}

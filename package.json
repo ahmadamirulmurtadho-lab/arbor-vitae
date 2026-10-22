@@ -25,7 +25,9 @@
     "test:marathon:058": "node --test tests/MARATHON_058.mjs",
     "test:marathon:058:browser": "node --test --test-concurrency=1 tests/MARATHON_058_browser.mjs tests/LEARNING_LESSONS_052_browser.mjs tests/PORTAL_055_browser.mjs",
     "test:stabilization": "node --test tests/STABILIZATION_060.mjs tests/STABILIZATION_060_workerd.mjs tests/FOCUSED_059.mjs tests/RECOVERY_ONBOARDING_055.mjs tests/RECOVERY_ONBOARDING_055_workerd.mjs tests/AI_CONNECTOR_009_finance.mjs tests/COMP_MULTI_001_compound_planning_harness.mjs tests/AMI_ACCURACY_010_harness.mjs tests/MEM_FIFI_001_longitudinal_recall_harness.mjs tests/COMP_GUARD_001_harness.mjs tests/FINANCE_PLANNING_001_harness.mjs tests/FINANCE_PLANNING_002_harness.mjs tests/FINANCE_PLANNING_003_harness.mjs tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs tests/LEARNING_LESSONS_054.mjs",
-    "test:stabilization:browser": "node --test --test-concurrency=1 tests/STABILIZATION_060_browser.mjs tests/STABILIZATION_060_login_browser.mjs tests/PDF_CACHE_RECOVERY_056_browser.mjs"
+    "test:stabilization:browser": "node --test --test-concurrency=1 tests/STABILIZATION_060_browser.mjs tests/STABILIZATION_060_login_browser.mjs tests/PDF_CACHE_RECOVERY_056_browser.mjs",
+    "test:marathon:061": "node --test --test-concurrency=1 tests/MARATHON_061.mjs tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs",
+    "test:marathon:061:browser": "node --test --test-concurrency=1 tests/MARATHON_061_browser.mjs tests/STABILIZATION_060_browser.mjs tests/PDF_CACHE_RECOVERY_056_browser.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

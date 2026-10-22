@@ -9,6 +9,7 @@ const html=fs.readFileSync("public/index.html","utf8");
 
 const MIB=1024*1024;
 const userId="00000000-0000-4000-8000-000000000101";
+let activeOwner=userId;
 const bookId="11111111-1111-4111-8111-111111111111";
 
 class MemoryStorage{
@@ -67,10 +68,10 @@ const root=new FakeDir(),localStorage=new MemoryStorage();
 let rangeCalls=[],mode="normal",secondStartedResolve=null;
 let secondStarted=new Promise(resolve=>{secondStartedResolve=resolve;});
 const bridge={
-  getCurrentUser:()=>({id:userId}),
+  getCurrentUser:()=>({id:activeOwner}),
   requestLearningLibraryOfflineRange:async(_bookId,{start,end,signal})=>{
     rangeCalls.push([start,end]);
-    if(mode==="pause-second"&&start===16*MIB){
+    if(mode==="pause-second"&&start===2*MIB){
       secondStartedResolve?.();
       return new Promise((resolve,reject)=>{
         const abort=()=>reject(Object.assign(Error("aborted"),{name:"AbortError"}));
@@ -80,8 +81,8 @@ const bridge={
     }
     const bytes=new Uint8Array(end-start+1);
     if(start===0)bytes.set([37,80,68,70,45],0);
-    if(end===20*MIB-1)bytes.set(new TextEncoder().encode('%%EOF\n'),bytes.length-6);
-    return {bytes,totalBytes:20*MIB};
+    if(end===3*MIB-1)bytes.set(new TextEncoder().encode('%%EOF\n'),bytes.length-6);
+    return {bytes,totalBytes:3*MIB};
   }
 };
 class FakeTransport{
@@ -120,33 +121,33 @@ vm.runInNewContext(source,context,{filename:"arbor-library-offline.js"});
 const offline=windowObject.ArborLibraryOffline;
 
 assert.equal(offline.version,"arbor-library-offline-001");
-assert.equal(offline.chunkBytes,16*MIB);
+assert.equal(offline.chunkBytes,2*MIB);
 assert.equal(offline.supported(),true);
-console.log("PASS offline store exposes 16 MiB OPFS contract");
+console.log("PASS offline store exposes 2 MiB OPFS contract");
 
 mode="pause-second";rangeCalls=[];secondStarted=new Promise(resolve=>{secondStartedResolve=resolve;});
-const first=offline.start(bookId,{totalBytes:20*MIB});
+const first=offline.start(bookId,{totalBytes:3*MIB});
 await secondStarted;
 await offline.pause(bookId);
 await first;
 let state=await offline.getStatus(bookId);
 assert.equal(state.state,"paused");
-assert.equal(state.downloadedBytes,16*MIB);
-assert.deepEqual(rangeCalls[0],[0,16*MIB-1]);
-assert.deepEqual(rangeCalls[1],[16*MIB,20*MIB-1]);
-console.log("PASS interrupted download commits first 16 MiB and pauses without restart");
+assert.equal(state.downloadedBytes,2*MIB);
+assert.deepEqual(rangeCalls[0],[0,2*MIB-1]);
+assert.deepEqual(rangeCalls[1],[2*MIB,3*MIB-1]);
+console.log("PASS interrupted download commits first 2 MiB and pauses without restart");
 
 mode="normal";rangeCalls=[];
-state=await offline.start(bookId,{totalBytes:20*MIB});
+state=await offline.start(bookId,{totalBytes:3*MIB});
 assert.equal(state.completed,true);
-assert.equal(state.downloadedBytes,20*MIB);
-assert.deepEqual(rangeCalls,[[16*MIB,20*MIB-1]]);
-console.log("PASS resume starts from last durable chunk and completes only remaining 4 MiB");
+assert.equal(state.downloadedBytes,3*MIB);
+assert.deepEqual(rangeCalls,[[2*MIB,3*MIB-1]]);
+console.log("PASS resume starts from last durable chunk and completes only remaining 1 MiB");
 
 const opened=await offline.openDocument(bookId,pdfjsModule);
 assert.ok(opened);
-assert.equal(opened.totalBytes,20*MIB);
-assert.equal(documentArgs.range.length,20*MIB);
+assert.equal(opened.totalBytes,3*MIB);
+assert.equal(documentArgs.range.length,3*MIB);
 assert.equal(documentArgs.range.initialData.length,65536);
 assert.equal(documentArgs.range.ready,true);
 documentArgs.range.requestDataRange(1024,2048);
@@ -161,6 +162,26 @@ state=await offline.getStatus(bookId);
 assert.equal(state.state,"none");
 assert.equal(state.completed,false);
 console.log("PASS user removal deletes internal offline copy and manifest");
+
+const nativeRange=bridge.requestLearningLibraryOfflineRange;
+let attempts=0;
+bridge.requestLearningLibraryOfflineRange=async(...args)=>{attempts++;if(attempts===1)throw Object.assign(Error('Temporary failure'),{status:503});return nativeRange(...args);};
+state=await offline.start(bookId,{totalBytes:3*MIB});assert.equal(state.completed,true);assert.equal(attempts,3);
+await offline.remove(bookId);
+attempts=0;bridge.requestLearningLibraryOfflineRange=async()=>{attempts++;throw Object.assign(Error('Denied'),{status:403});};
+await offline.start(bookId,{totalBytes:3*MIB}).catch(()=>{});assert.equal(attempts,1);await offline.remove(bookId);
+attempts=0;bridge.requestLearningLibraryOfflineRange=async()=>{attempts++;throw Object.assign(Error('Invalid range'),{status:502,code:'OFFLINE_RANGE_INVALID'});};
+await offline.start(bookId,{totalBytes:3*MIB}).catch(()=>{});assert.equal(attempts,1);await offline.remove(bookId);
+bridge.requestLearningLibraryOfflineRange=nativeRange;
+console.log('PASS 061 transient ranges retry at the same offset; access denial and invalid bytes are never retried');
+
+attempts=0;bridge.requestLearningLibraryOfflineRange=async(...args)=>{attempts++;if(attempts===1)return nativeRange(...args);setTimeout(()=>{activeOwner='00000000-0000-4000-8000-000000000202';},0);throw Object.assign(Error('Temporary failure'),{status:503});};
+await offline.start(bookId,{totalBytes:3*MIB});assert.equal(attempts,2,'an account change during backoff must not make another request');assert.equal((await offline.getStatus(bookId)).state,'none','the next account cannot see the previous partial copy');
+activeOwner=userId;state=await offline.getStatus(bookId);assert.equal(state.state,'paused');assert.equal(state.downloadedBytes,2*MIB);await offline.remove(bookId);
+attempts=0;bridge.requestLearningLibraryOfflineRange=async(...args)=>{attempts++;if(attempts===1)return nativeRange(...args);setTimeout(()=>void offline.pause(bookId),0);throw Object.assign(Error('Temporary failure'),{status:503});};
+state=await offline.start(bookId,{totalBytes:3*MIB});assert.equal(state.state,'paused');assert.equal(state.downloadedBytes,2*MIB);assert.equal(attempts,2,'pause during backoff must stop the next request');await offline.remove(bookId);
+bridge.requestLearningLibraryOfflineRange=nativeRange;
+console.log('PASS 061 retry backoff does not dispatch after account changes or pause');
 
 assert.match(app,/async function requestLearningLibraryOfflineRange/);
 assert.match(app,/Range:\`bytes=\$\{first\}-\$\{last\}\`/);

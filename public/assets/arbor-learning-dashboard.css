@@ -20,11 +20,14 @@
   align-items:start;
   align-content:start;
   min-height:100dvh;
+  width:100%;
+  min-width:0;
   overflow:visible;
   font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 #learningWorkspaceView[data-login-background],
 #learningActivationView[data-login-background]{background-image:none!important}
+#learningWorkspaceView{display:block;max-width:none}
 #learningWorkspaceView *,
 #learningActivationView *{box-sizing:border-box}
 #learningWorkspaceView button,
@@ -350,7 +353,7 @@
 #learningWorkspaceView .learning-more-item.is-static{cursor:default}
 
 #learningWorkspaceView .learning-bottom-nav{
-  position:sticky;bottom:0;z-index:20;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  position:fixed;left:0;right:0;bottom:0;z-index:20;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   min-height:70px;padding:6px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);
   border-top:1px solid #dfe6ea;box-shadow:0 -4px 14px rgba(39,61,78,.07);backdrop-filter:blur(8px)
 }
@@ -368,6 +371,11 @@
 }
 #learningWorkspaceView .learning-companion-orb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #learningWorkspaceView .arbor-learning-footer-actions{padding:12px 14px 0;font-size:.66rem;color:#8a959b;text-align:center}
+@media(max-width:1023px){
+  #learningWorkspaceView .arbor-learning-public-shell{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  #learningWorkspaceView .arbor-learning-content{min-height:calc(100dvh - 140px)}
+}
+html:not([data-arbor-companion-allowed="true"]) :is(#acmsCompanionOrb,#focusCompanionPanel,#learningCompanionPortal){display:none!important;pointer-events:none!important}
 #learningWorkspaceView .button,
 #learningActivationView .button{min-height:44px;background:#fff;color:var(--learning-green-dark);border:1px solid #a9beb8;border-radius:9px;box-shadow:none;text-shadow:none;font-size:.84rem;font-weight:700}
 #learningWorkspaceView .button.primary,
@@ -451,7 +459,7 @@
     padding:0;
     display:grid;
     grid-template-columns:220px minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-rows:auto minmax(calc(100dvh - 72px),1fr) auto;
     column-gap:22px;
     row-gap:18px;
     align-items:start;
@@ -479,6 +487,10 @@
     min-width:0;
     margin:0;
     padding:0;
+  }
+  #learningWorkspaceView[data-learning-section]:not([data-learning-section="home"]) .arbor-learning-content{
+    grid-row:1 / span 2;
+    min-height:calc(100dvh - 36px);
   }
 
   #learningWorkspaceView #learningHomePanel.learning-rg-home{
@@ -568,6 +580,8 @@
     grid-row:1 / span 2;
     position:sticky;
     top:18px;
+    left:auto;
+    right:auto;
     bottom:auto;
     width:100%;
     min-height:0;

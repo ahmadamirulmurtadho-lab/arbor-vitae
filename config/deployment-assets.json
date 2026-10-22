@@ -69,5 +69,13 @@
   "portal-057/music_orb_05.png",
   "portal-057/music_orb_06.png",
   "portal-057/music_orb_07.png",
-  "portal-057/music_orb_08.png"
+  "portal-057/music_orb_08.png",
+  "thalamus.css",
+  "companion-chat-personas.js",
+  "companion-chat.js",
+  "companion-premium-presence-r8.js",
+  "focus-companion-phone.js",
+  "demo-mode.js",
+  "companion-ephemeral-media.js",
+  "companion-ami-chat.js"
 ]

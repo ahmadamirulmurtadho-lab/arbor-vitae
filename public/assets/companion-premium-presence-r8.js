@@ -17,6 +17,12 @@
   let suppressOrbClickUntil = 0;
   let orbGesture = null;
   let characterGesture = null;
+  const allowed=()=>window.ArborSurface?.getCompanionContext?.().allowed===true;
+  function dismissPresence(){
+    sessionActive=false;presentation='hidden';hideOrb();orbGesture=null;
+    if(characterGesture){cancelAnimationFrame(characterGesture.rafId);characterGesture.stage.classList.remove('is-character-active','is-character-dragging');characterGesture=null;}
+    const phone=panel();if(phone){if(!phone.hidden)phone.hidden=true;phone.setAttribute('aria-hidden','true');phone.dataset.presentation='hidden';}
+  }
 
   function safeRead(key) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
@@ -116,7 +122,7 @@
   }
 
   function showOrb(reason = "collapse") {
-    if (!sessionActive) return;
+    if (!allowed() || !sessionActive) return;
     const node = createOrb();
     node.hidden = false;
     restoreOrbPosition();
@@ -133,7 +139,7 @@
 
   function collapseToOrb(reason = "manual") {
     const phone = panel();
-    if (!phone || !sessionActive) return false;
+    if (!allowed() || !phone || !sessionActive) return false;
     internalMutation = true;
     phone.hidden = true;
     phone.setAttribute("aria-hidden", "true");
@@ -148,7 +154,7 @@
 
   function revealPhonePreservingState(reason = "orb") {
     const phone = panel();
-    if (!phone) return false;
+    if (!allowed() || !phone) return false;
     internalMutation = true;
     phone.hidden = false;
     phone.setAttribute("aria-hidden", "false");
@@ -165,7 +171,8 @@
   }
 
   function expandFromOrb() {
-    if (!sessionActive) return;
+    if (!allowed() || !sessionActive) return;
+    if(window.ArborDocumentReader?.offerDiscussion?.())return;
     const phone = panel();
     if (!phone) return;
     const state = phone.dataset.deviceState || "hidden";
@@ -184,6 +191,7 @@
     if (!phone) return;
     const observer = new MutationObserver((records) => {
       if (internalMutation) return;
+      if(!allowed()){dismissPresence();return;}
       let hiddenChanged = false;
       let stateChanged = false;
       for (const record of records) {
@@ -200,7 +208,8 @@
       if (hiddenChanged && phone.hidden && sessionActive && presentation !== "orb") showOrb("phone-hidden");
       if (stateChanged && phone.dataset.deviceState === "sleep" && sessionActive && !phone.hidden) {
         // Power/screen-off becomes premium orb while the Companion session remains alive.
-        window.setTimeout(() => collapseToOrb("screen-off"), 0);
+        const context=window.ArborSurface.getCompanionContext();
+        window.setTimeout(() => {if(context.epoch===window.ArborSurface.getCompanionContext().epoch)collapseToOrb("screen-off");}, 0);
       }
     });
     observer.observe(phone, { attributes:true, attributeFilter:["hidden","data-device-state"] });
@@ -333,7 +342,7 @@
 
   function bindBusyGlow() {
     window.addEventListener("acms:companion-busy-change", (event) => {
-      createOrb().dataset.busy = String(Boolean(event.detail?.busy));
+      if(allowed())createOrb().dataset.busy = String(Boolean(event.detail?.busy));
     });
   }
 
@@ -352,6 +361,12 @@
     document.querySelectorAll(".companion-character-stage").forEach(bindCharacterStage);
     bindNavigationCollapse();
     bindBusyGlow();
+    let owner=window.ArborSurface?.getCompanionContext?.().owner||'';
+    window.addEventListener('arbor:companion-context-change',event=>{
+      if(!event.detail?.allowed||owner!==event.detail.owner)dismissPresence();
+      owner=event.detail.owner;
+    });
+    if(!allowed())dismissPresence();
     window.addEventListener("resize", () => requestAnimationFrame(handleResize), { passive:true });
   }
 

@@ -12,7 +12,7 @@ import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
 const root=new URL('../public/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8');
 const start=html.indexOf('<section class="learning-document-reader hidden"'),end=html.indexOf('</section>',html.indexOf('</section>',html.indexOf('learning-document-text-panel',start))+10)+10;
 const shell=html.slice(start,end),book='10000000-0000-4000-8000-000000000056',user='20000000-0000-4000-8000-000000000056';
-const build='ARBOR-STABILIZATION-060-RC3',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
+const build='ARBOR-MARATHON-061-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
 const document=await PDFDocument.create(),font=await document.embedFont(StandardFonts.Helvetica);
 for(let page=1;page<=3;page++)document.addPage([600,800]).drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});
 const original=await document.save({useObjectStreams:false});
@@ -126,6 +126,7 @@ test('060 actual offline highlights survive close/reopen, navigation and zoom wi
  await page.evaluate(()=>{const range=document.createRange();range.selectNodeContents(document.querySelector('#learningDocumentTextLayer span'));getSelection().removeAllRanges();getSelection().addRange(range);});
  await page.getByRole('button',{name:'Stabilo',exact:true}).click();await page.waitForSelector('.av-pdf-highlight-box');
  await page.evaluate(()=>ArborDocumentReader.close());await open(page);await page.waitForSelector('.av-pdf-highlight-box');
+ assert.match(await page.evaluate(()=>ArborPdfHighlights.getPageExcerpt(1)),/Cache recovery fixture page/);
  await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
  await page.locator('#learningDocumentPrevPage').click();await page.waitForSelector('.av-pdf-highlight-box');
  const rect=await page.locator('.av-pdf-highlight-box').first().getAttribute('style');await page.locator('#learningDocumentZoomIn').click();await page.waitForSelector('.av-pdf-highlight-box');assert.equal(await page.locator('.av-pdf-highlight-box').first().getAttribute('style'),rect);assert.equal(state.contentRequests,before);
@@ -135,6 +136,25 @@ test('permanent worker outage retries offline initialization once, reports its c
  await seed(page,base,state);state.assetFailure=true;const before=state.contentRequests;await page.goto(base);await open(page);
  const result=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(result.firstPageVisible,false);assert.equal(result.libraryDiagnostic.failureCategory,'WORKER_INITIALIZATION_FAILURE');
  assert.equal(result.libraryDiagnostic.runtimeRecovery.attempts,1);assert.equal(state.contentRequests,before);assert.match(await page.locator('#learningDocumentStatus').textContent(),/Worker PDF gagal dimulai/);await assertData(page);
+}));
+
+test('061 reader discussion captures only the selected page, opens the chosen persona and clears context when the book closes',async()=>fixture(async(page,base)=>{
+ await page.goto(base);await page.evaluate(()=>{for(const id of ['learningCompanionPortal','focusCompanionPanel']){const node=document.createElement('div');node.id=id;document.body.append(node);}});await open(page);
+ assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),true);
+ await page.evaluate(()=>{window.discussed=[];ACMS_APP_BRIDGE.openReaderCompanion=async persona=>{ArborDocumentReader.setCompanionOverlay(true);discussed.push({persona,context:ArborDocumentReader.getDiscussionContext()});};});
+ const before=await page.evaluate(()=>ArborDocumentReader.getState());
+ await page.locator('#learningDocumentCompanion').focus();await page.keyboard.press('Enter');
+ const dialog=page.locator('.reader-discussion-dialog');assert.equal(await dialog.isVisible(),true);await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);assert.equal(await page.locator('#learningDocumentReader').isVisible(),true);
+ await page.locator('#learningDocumentCompanion').click();await dialog.getByLabel('Companion',{exact:true}).selectOption('fafa');await dialog.getByRole('button',{name:'Buka diskusi',exact:true}).click();
+ await page.waitForFunction(()=>discussed.length===1);const context=await page.evaluate(()=>discussed[0]);assert.equal(context.persona,'fafa');assert.equal(context.context.page,before.pageNumber);assert.match(context.context.excerpt,/Cache recovery fixture page/);assert.equal(context.context.highlights,'');
+ const after=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(after.pageNumber,before.pageNumber);assert.equal(after.zoom,before.zoom);
+ assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),false);assert.equal(await page.locator('#focusCompanionPanel').evaluate(node=>node.inert),false);
+ await page.evaluate(()=>ArborDocumentReader.setCompanionOverlay(false));assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),true);
+ await page.evaluate(()=>{window.ACMSCompanionEphemeralMedia={attachReaderPage:async(persona,file)=>{const bitmap=await createImageBitmap(file);window.pageImage={persona,type:file.type,bytes:file.size,width:bitmap.width,height:bitmap.height};bitmap.close();}};});
+ await page.locator('#learningDocumentCompanion').click();await dialog.getByLabel('Companion',{exact:true}).selectOption('ami');await dialog.getByRole('checkbox').check();await dialog.getByRole('button',{name:'Buka diskusi',exact:true}).click();await page.waitForFunction(()=>Boolean(window.pageImage));
+ const image=await page.evaluate(()=>pageImage);assert.equal(image.persona,'ami');assert.equal(image.type,'image/jpeg');assert.ok(image.bytes>0&&image.bytes<=2*1024*1024);assert.ok(Math.max(image.width,image.height)<=1400);
+ await page.evaluate(()=>document.addEventListener('keydown',event=>event.preventDefault(),{capture:true,once:true}));await page.keyboard.press('Escape');assert.equal(await page.locator('#learningDocumentReader').isVisible(),true);
+ await page.evaluate(()=>ArborDocumentReader.close());assert.equal(await page.evaluate(()=>ArborDocumentReader.getDiscussionContext()),null);
 }));
 
 test('authentication denial and invalid PDF bytes have distinct safe diagnostics without full-file fallback',async()=>fixture(async(page,base,state,browser)=>{

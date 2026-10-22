@@ -114,6 +114,10 @@
     orderSaving: false
   };
   let generation = 0, periodFlight = null;
+  let lastReadFailure=null;
+  const readStage=async(stage,operation)=>{
+    try{return await operation();}catch(error){error.financeStage=stage;throw error;}
+  };
   const financeActive = () => { const view = document.getElementById('appView'); return Boolean(view && !view.hidden && !view.classList.contains('hidden')); };
   const activeOwner = () => financeActive() && state.userId === currentUser()?.id;
 
@@ -192,6 +196,7 @@
   }
 
   function clearState() {
+    lastReadFailure=null;
     generation++; periodFlight = null;
     state.userId = null;
     state.available = null;
@@ -316,12 +321,12 @@
     const loadClassifications=async()=>{const rows=[];for(let offset=0;offset<classificationQueries.length;offset+=8)rows.push(...(await selectRowsMany(classificationQueries.slice(offset,offset+8))).flat());return rows;};
 
     const [classifications, debtRows, reopenResult] = await Promise.all([
-      loadClassifications(),
-      selectRows("acms_period_debt_summary", {
+      readStage('transaction_classifications',loadClassifications),
+      readStage('period_debt_summary',()=>selectRows("acms_period_debt_summary", {
         select: "id,user_id,period_start,outstanding_amount,note,receivable_amount,receivable_note,created_at,updated_at",
         period_start: `eq.${period.start}`,
         limit: "1"
-      }),
+      })),
       rest("rpc/acms_check_reopen_period_v1_4", {
         method: "POST",
         body: { p_period_start: period.start }
@@ -402,7 +407,11 @@
     } catch (error) {
       if (!valid()) return;
       const report = reportError("classification.period.load", error, "Data tambahan v1.3 gagal dimuat.");
-      notify(formatErrorReport(report), "error", 7000);
+      lastReadFailure=Object.freeze({...report,stage:['transaction_classifications','period_debt_summary'].includes(error.financeStage)?error.financeStage:'period'});
+      window.dispatchEvent(new CustomEvent('acms:finance-read-failure',{detail:lastReadFailure}));
+      const component=lastReadFailure.stage==='period_debt_summary'?'Ringkasan utang/piutang':'Klasifikasi transaksi';
+      const cause=report.code||(report.status?'HTTP_'+report.status:'UNKNOWN');
+      notify(`${formatErrorReport(report)} Bagian: ${component}. Kode: ${cause}.`, "error", 9000);
     } finally { if (periodFlight === flight) periodFlight = null; } })();
     periodFlight = flight;
     return flight.promise;
@@ -1187,7 +1196,7 @@
 
     window.addEventListener("acms:session-change", (event) => {
       if (!event.detail?.authenticated) clearState();
-      else if (financeActive()) initialize({ force: state.userId !== event.detail.userId });
+      else if(state.userId&&state.userId!==event.detail.userId)clearState();
     });
     window.addEventListener('arbor:surface-change', () => {
       if (!financeActive()) { generation++; periodFlight = null; state.loading = false; }
@@ -1202,6 +1211,7 @@
     refreshForCurrentPeriod,
     isAvailable: () => state.available === true,
     migrationMessage: () => state.migrationMessage,
+    getLastReadFailure:()=>lastReadFailure,
     categoryControlsHtml,
     saveCategoryMappingFromRow,
     saveNewCategoryMapping,

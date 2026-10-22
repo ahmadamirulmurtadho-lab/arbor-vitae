@@ -109,7 +109,7 @@ function Assert-PublicDeployment($Deployment, [string]$VersionId) {
         if (Test-Path $assetTemp) { Remove-Item -LiteralPath $assetTemp }
     }
     $runtime = Invoke-RestMethod "$base/api/version" -MaximumRedirection 0 -Headers @{ 'Cache-Control' = 'no-cache'; 'User-Agent' = 'Mozilla/5.0 ArborVitaeVerification' }
-    if ($runtime.build_id -cne 'ARBOR-STABILIZATION-060-RC3') { throw 'Production build differs from the tested release.' }
+    if ($runtime.build_id -cne 'ARBOR-MARATHON-061-RC1') { throw 'Production build differs from the tested release.' }
     Write-Host "Verified runtime build: $($runtime.build_id)"
     $finalDeployment = Read-ActiveDeployment
     if ($finalDeployment.id -ne $Deployment.id -or $finalDeployment.versions[0].version_id -ne $VersionId) { throw 'Production changed during asset verification. Reconcile the current deployment.' }
@@ -173,7 +173,7 @@ try {
         Run-Native 'node' @('scripts/prepare-pdfjs-runtime.mjs')
     }
     Run-Native 'node' @('scripts/verify-pdfjs-runtime.mjs')
-    Run-Native 'node' @('--test','tests/FOCUSED_059.mjs','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/STABILIZATION_060.mjs','tests/STABILIZATION_060_workerd.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_001_sdk.mjs','tests/AI_CONNECTOR_001_application.mjs','tests/AI_CONNECTOR_001_workerd.mjs','tests/AI_CONNECTOR_002_admin.mjs','tests/AI_CONNECTOR_002_native.mjs','tests/AI_CONNECTOR_003_staging.mjs','tests/AI_CONNECTOR_005_learning.mjs','tests/AI_CONNECTOR_006_device.mjs','tests/AI_CONNECTOR_006_device_workerd.mjs','tests/AI_CONNECTOR_006_readiness.mjs','tests/AI_CONNECTOR_009_finance.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_011_content.mjs','tests/AI_CONNECTOR_013_transport.mjs')
+    Run-Native 'node' @('--test','tests/MARATHON_061.mjs','tests/ENCEPHALON_OFFLINE_BOOKS_001_runtime.mjs','tests/FOCUSED_059.mjs','tests/MARATHON_057.mjs','tests/MARATHON_058.mjs','tests/STABILIZATION_060.mjs','tests/STABILIZATION_060_workerd.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_001_sdk.mjs','tests/AI_CONNECTOR_001_application.mjs','tests/AI_CONNECTOR_001_workerd.mjs','tests/AI_CONNECTOR_002_admin.mjs','tests/AI_CONNECTOR_002_native.mjs','tests/AI_CONNECTOR_003_staging.mjs','tests/AI_CONNECTOR_005_learning.mjs','tests/AI_CONNECTOR_006_device.mjs','tests/AI_CONNECTOR_006_device_workerd.mjs','tests/AI_CONNECTOR_006_readiness.mjs','tests/AI_CONNECTOR_009_finance.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_011_content.mjs','tests/AI_CONNECTOR_013_transport.mjs')
     Run-Native 'node' @('--test','--test-concurrency=1','tests/ARBOR_FINAL_046_sources.mjs','tests/SHARED_CLOUD_047.mjs','tests/AI_CONNECTOR_014_reliability.mjs','tests/AI_CONNECTOR_014_cover_management.mjs','tests/AI_CONNECTOR_014_cover_runtime.mjs','tests/AI_CONNECTOR_014_native.mjs','tests/AI_CONNECTOR_014_workerd.mjs','tests/AI_CONNECTOR_015_cover_recovery.mjs','tests/LEARNING_LESSONS_052.mjs','tests/LEARNING_LESSONS_052_workerd.mjs','tests/ENCEPHALON_PRESENTATION_053.mjs','tests/ENCEPHALON_PRESENTATION_053_workerd.mjs','tests/LEARNING_CONSENT_044_worker.mjs','tests/LEARNING_LESSONS_054.mjs','tests/LEARNING_LESSONS_054_workerd.mjs','tests/RECOVERY_ONBOARDING_055.mjs','tests/RECOVERY_ONBOARDING_055_workerd.mjs')
     Run-Native 'node' @('node_modules/wrangler/bin/wrangler.js','deploy','--dry-run','--config','wrangler.mahasiswa.jsonc')
     $latest = Read-ActiveDeployment

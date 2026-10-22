@@ -7,14 +7,9 @@
 }
 
 body{
-  background-image:
-    linear-gradient(90deg,rgba(1,7,27,.86) 0%,rgba(1,8,30,.70) 21%,rgba(1,8,30,.36) 56%,rgba(1,8,30,.64) 100%),
-    linear-gradient(180deg,rgba(2,9,34,.12),rgba(1,6,25,.74)),
-    var(--acms-custom-background)!important;
-  background-position:center center!important;
-  background-size:cover!important;
-  background-repeat:no-repeat!important;
-  background-attachment:fixed!important;
+  background-image:var(--acms-custom-background)!important;
+  background-position:center!important;background-size:cover!important;
+  background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
 .app::before{
   background:

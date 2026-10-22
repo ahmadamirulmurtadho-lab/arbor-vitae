@@ -1208,6 +1208,7 @@
   let learningCompanionOriginalParent=null,learningCompanionClosing=false,learningCompanionReturnSection="home";
   function restoreLearningCompanionPanel(){const panel=el("focusCompanionPanel");if(panel&&learningCompanionOriginalParent&&panel.parentElement!==learningCompanionOriginalParent)learningCompanionOriginalParent.appendChild(panel);}
   function closeLearningCompanionDirect({navigateBack=false}={}){
+    window.ArborDocumentReader?.setCompanionOverlay?.(false);
     const portal=el("learningCompanionPortal");if(!portal&&!document.body.classList.contains("learning-companion-direct-mode"))return false;
     learningCompanionClosing=true;try{window.ACMSFocusCompanion?.emergencyDismiss?.();}catch(error){reportError("arbor.learning.companion.dismiss",error);}
     restoreLearningCompanionPanel();if(portal){portal.hidden=true;portal.setAttribute("aria-hidden","true");}
@@ -3173,6 +3174,7 @@
       try{await loginAttemptPromise;}finally{loginAttemptPromise=null;setButtonBusy(button,false);}
     });
     async function performTrueLogout(options={}){
+      window.ArborSurface?.suspendCompanion?.();
       const fromHistory=options?.fromHistory===true;
       const token=state.session?.access_token||null;
       let remoteSignOutFailed=false;
@@ -3321,7 +3323,7 @@
         else showLogin();
         return;
       }
-      if(target.screen==="learning"){if(document.body.classList.contains("learning-companion-direct-mode"))closeLearningCompanionDirect({navigateBack:false});const section=state.learningReturnSection||target.section||learningCompanionReturnSection||"home";state.learningReturnSection=null;void openLearningWorkspace({historyMode:"none",section});return;}
+      if(target.screen==="learning"){const readerDiscussion=window.ArborDocumentReader?.getDiscussionContext?.();if(document.body.classList.contains("learning-companion-direct-mode"))closeLearningCompanionDirect({navigateBack:false});if(readerDiscussion&&window.ArborSurface?.getCurrent?.()==='learning')return;const section=state.learningReturnSection||target.section||learningCompanionReturnSection||"home";state.learningReturnSection=null;void openLearningWorkspace({historyMode:"none",section});return;}
       if(target.screen==="learningCompanion"){void openLearningCompanion({historyMode:"none"});return;}
       if(!state.user||!state.session){showLogin();writeArborNavigation("login",{mode:"replace"});return;}
       if(target.screen==="launcher"){
@@ -3334,7 +3336,7 @@
     });
     window.addEventListener("acms:login-appearance-change",syncLauncherAppearanceFromLoginEvent);
     window.addEventListener("acms:focus-background-exit-request",()=>{if(document.body.classList.contains("learning-companion-direct-mode")&&!learningCompanionClosing)closeLearningCompanionDirect({navigateBack:true});});
-    document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&document.body.classList.contains("learning-companion-direct-mode")&&!learningCompanionClosing){event.preventDefault();closeLearningCompanionDirect({navigateBack:true});}});
+    document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!document.querySelector(".reader-discussion-dialog[open]")&&document.body.classList.contains("learning-companion-direct-mode")&&!learningCompanionClosing){event.preventDefault();closeLearningCompanionDirect({navigateBack:true});}});
     ["logoutButton","sidebarLogoutButton","settingsLogoutButton"].forEach(id=>bindAppControl(id,appControlHandlers.serviceExit));
     ["sidebarTrustedExitButton","settingsTrustedExitButton"].forEach(id=>bindAppControl(id,appControlHandlers.trustedExit));
     ["sidebarRefreshButton","settingsRefreshButton"].forEach(id=>bindAppControl(id,appControlHandlers.reload));
@@ -3510,10 +3512,17 @@
 
   async function requestCompanionChat(body,{contractVersion,signal}={}){
     if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
+    const actor=state.user.id,epoch=authSessionEpoch;
+    if(!window.ArborSurface?.getCompanionContext?.().allowed)throw new Error('Buka Companion dari layanan aktif.');
     const session=await state.api.ensureFreshSession();
+    if(state.user?.id!==actor||authSessionEpoch!==epoch||!window.ArborSurface.getCompanionContext().allowed)throw new Error('Sesi Companion berubah.');
     const token=session?.access_token||"";
     if(!token)throw new Error("Token sesi Companion tidak tersedia.");
-    return fetch("/api/companion-chat",{
+    const controller=new AbortController(),relay=()=>controller.abort();
+    const changed=()=>{if(state.user?.id!==actor||authSessionEpoch!==epoch||!window.ArborSurface.getCompanionContext().allowed)controller.abort();};
+    if(signal?.aborted)controller.abort();else signal?.addEventListener('abort',relay,{once:true});
+    window.addEventListener('arbor:companion-context-change',changed);
+    try{return await fetch("/api/companion-chat",{
       method:"POST",
       credentials:"same-origin",
       headers:{
@@ -3521,9 +3530,9 @@
         "Authorization":`Bearer ${token}`,
         "X-ACMS-Companion-Contract":String(contractVersion||"")
       },
-      body:JSON.stringify(body||{}),
-      signal
-    });
+      body:JSON.stringify({...body,...(window.ArborDocumentReader?.getDiscussionContext?.()?{document_context:window.ArborDocumentReader.getDiscussionContext()}:{})}),
+      signal:controller.signal
+    });}finally{signal?.removeEventListener('abort',relay);window.removeEventListener('arbor:companion-context-change',changed);}
   }
 
   async function requestAccountFeaturePolicy({signal}={}){
@@ -3866,6 +3875,17 @@
 
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
+    openReaderCompanion:async persona=>{
+      const actor=state.user?.id,epoch=authSessionEpoch;
+      if(!actor||!['fifi','fafa','ami'].includes(persona))throw Error('Companion tidak tersedia.');
+      window.ArborDocumentReader?.setCompanionOverlay?.(true);
+      if(!await openLearningCompanion()){window.ArborDocumentReader?.setCompanionOverlay?.(false);throw Error('Companion belum dapat dibuka.');}
+      if(actor!==state.user?.id||epoch!==authSessionEpoch||!window.ArborSurface?.getCompanionContext?.().allowed)throw Error('Sesi Companion berubah.');
+      if(!await window.ACMSFocusCompanion?.summonDirect?.(persona))throw Error('Companion belum dapat dibuka.');
+      if(persona==='ami')window.ACMSCompanionAmiChat?.open?.();
+      const input=el(persona==='ami'?'amiChatInput':persona==='fafa'?'companionFafaInput':'companionFifiInput');
+      if(input){if(!input.value.trim())input.value='Jelaskan bagian buku yang saya pilih dan sebutkan halaman sumbernya.';input.focus();}
+    },
     getSessionGeneration:()=>authSessionEpoch,
     unlockLegacyNotes:async recoveryKey=>{const user=state.user;if(!user?.id||!state.api)throw new Error('Login diperlukan.');return window.ACMS_PRIVACY.unlockWithRecoveryKey(state.api,user,recoveryKey);},
     isDemoMode:()=>state.demoMode,
