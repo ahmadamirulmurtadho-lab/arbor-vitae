@@ -4,7 +4,7 @@
   "branch": "feat/arbor-final-implementation",
   "baseline_commit": "76674726903f81f1052e926a5918df11bbcc7d6f",
   "deployment": {
-    "status": "PARTIAL_DEPLOYMENT_PUBLIC_BUILD_CONFIRMED_PENDING_TRIGGER_AND_ASSET_VERIFICATION",
+    "status": "VERIFIED_FROM_USER_POWERSHELL_RECEIPT",
     "url": "https://mahasiswa.arborvitae.workers.dev",
     "baseline_version_from_user_receipt": "c6717c52-8dc1-47da-900d-2c7a42e8f863",
     "baseline_deployment_from_user_receipt": "59c103c9-3b91-42cd-a7b1-edd3da45067e",
@@ -13,10 +13,20 @@
       "http_status": 401,
       "api_error_code": 10000
     },
-    "candidate_version_id": null,
-    "candidate_deployment_id": null,
+    "candidate_version_id": "645c512f-6655-467a-b990-9265bcfd9e13",
+    "candidate_deployment_id": "d2a281ab-62b4-4b83-b53f-94231ef7278a",
     "public_build_before_upload": "ARBOR-STABILIZATION-060-RC3",
-    "expected_uploaded_commit_from_user_command": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e"
+    "expected_uploaded_commit_from_user_command": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e",
+    "source_commit": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e",
+    "traffic_percent": 100,
+    "schedules": [
+      "* * * * *",
+      "17 2 * * *",
+      "23 * * * *"
+    ],
+    "receipt": "docs/production/ARBOR_061_RECEIPT.json",
+    "verified_at_utc": "2026-10-22T02:00:49.7803561Z",
+    "authenticated_functional_acceptance": "PENDING_USER_BROWSER_TESTS"
   },
   "suites": [
     {
@@ -261,7 +271,7 @@
     "observed_management_http": 401,
     "management_error_code": 10000,
     "user_reported_error": "Cron schedules: fetch failed; successful trigger changes not rolled back",
-    "production_recovery_executed": false,
+    "production_recovery_executed": true,
     "worker_reuploaded": false,
     "recovery_fixture_cases": 24,
     "deployment_fixture_cases": 68,
@@ -276,10 +286,8 @@
       }
     ],
     "pending": [
-      "Source annotation and active deployment IDs",
-      "Current cron state or selective cron recovery",
-      "Public asset hashes and final production receipt",
-      "Authenticated functional acceptance"
-    ]
+      "Authenticated functional acceptance in normal user browsers"
+    ],
+    "production_recovery_evidence_origin": "User PowerShell receipt"
   }
 }

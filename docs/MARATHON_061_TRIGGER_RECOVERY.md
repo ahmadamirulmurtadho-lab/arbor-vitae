@@ -2,6 +2,8 @@
 
 Tanggal: 22 Oktober 2026. Commit yang diharapkan sudah terunggah: `f85327f3f63c3e08ae4124e89308da6c5a76cc3e`. Build: `ARBOR-MARATHON-061-RC1`.
 
+**Pemulihan selesai berdasarkan output PowerShell pengguna, 22 Oktober 2026 pukul 09:00:49 WIB.** Version `645c512f-6655-467a-b990-9265bcfd9e13`, deployment `d2a281ab-62b4-4b83-b53f-94231ef7278a`, source sesuai, traffic 100%, ketiga cron dan aset terverifikasi. Secret pembungkus Notes tersedia. Tidak ada upload ulang selama recovery. Lihat [receipt](production/ARBOR_061_RECEIPT.json). Bagian berikut merekam investigasi dan prosedur historis; penerimaan fungsi aplikasi tetap terpisah.
+
 ## Status yang terbukti
 
 - Log pengguna menunjukkan upload Worker selesai, route workers.dev berhasil dipasang, lalu kategori Cron schedules gagal dengan `fetch failed`. Wrangler menyatakan perubahan trigger yang berhasil tidak di-rollback.
@@ -33,7 +35,7 @@ Snapshot binding dibandingkan selama sesi pemulihan. Snapshot lengkap sebelum un
 - `tests/RECOVER_ARBOR_061.ps1`: 24/24 fixture lulus. Mencakup cron benar/tidak perlu menulis, subset/daftar kosong, cron asing, respons rusak, commit berbeda, split traffic, race deployment/binding/cron, secret hilang, flag Shared Cloud, checkout/aset/pin berbeda, aset/receipt gagal, GET sementara, GET gagal terus, HTTP 401, serta respons PUT hilang atau PUT tidak tersimpan.
 - `tests/DEPLOY_ARBOR_FINAL_047.ps1`: 68/68 fixture lulus. Kasus tambahan memastikan kegagalan Wrangler setelah upload mengarahkan operator ke recovery dan tidak otomatis mengunggah ulang.
 - AST PowerShell dan `git diff --check` diperiksa. Tidak ada perubahan pada frontend/backend produk, sehingga regresi aplikasi yang sudah diuji pada kandidat tidak dibuka ulang oleh perubahan script ini.
-- Fixture tidak mengakses atau mengubah Cloudflare nyata. Pengujian pemulihan produksi menunggu PowerShell pengguna.
+- Fixture tidak mengakses atau mengubah Cloudflare nyata. Pemulihan produksi kemudian dijalankan pengguna dan menghasilkan receipt yang tercatat di atas. Lingkungan ini tidak memperoleh akses pengelolaan Cloudflare independen.
 
 Delivery Gate: PASS untuk perubahan operasi ini. Tidak ada UI/aset/konten produk baru; seluruh penulisan dibatasi ke cron resmi, source dan race diperiksa, kegagalan tetap memblokir klaim berhasil, dan token tidak masuk log atau receipt.
 

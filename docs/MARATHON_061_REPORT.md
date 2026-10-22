@@ -1,13 +1,13 @@
 # Marathon 061: stabilisasi Arbor Vitae
 
-Status terbaru setelah percobaan deploy: endpoint publik sudah menunjukkan build 061, tetapi pembaruan cron terputus dan verifikasi akhir belum selesai. Gunakan [pemulihan trigger tanpa unggah ulang](MARATHON_061_TRIGGER_RECOVERY.md). Laporan di bawah merekam checkpoint implementasi sebelum percobaan tersebut.
+Status terbaru: **deployment 061 terverifikasi melalui receipt PowerShell pengguna pada 22 Oktober 2026, pukul 09:00:49 WIB**, setelah [pemulihan trigger tanpa unggah ulang](MARATHON_061_TRIGGER_RECOVERY.md). Bukti terstruktur: [receipt produksi 061](production/ARBOR_061_RECEIPT.json). Penerimaan fungsi berotorisasi tetap terpisah.
 
 Tanggal: 22 Oktober 2026. Kandidat: `ARBOR-MARATHON-061-RC1`.
 Baseline: `76674726903f81f1052e926a5918df11bbcc7d6f`, branch `feat/arbor-final-implementation`.
 
 Pembaruan workflow setelah kegagalan tes lokal Windows: lihat [MARATHON_061_DEPLOY_GATE_FIX.md](MARATHON_061_DEPLOY_GATE_FIX.md). Tes 200 MiB tetap wajib, sekarang dijalankan terpisah melalui HTTP lokal; fixture deploy menjadi 67 kasus.
 
-**Implementasi dan pengujian lokal selesai. Deployment produksi menunggu eksekusi PowerShell oleh pemilik akun, sesuai instruksi pengguna.** Ini bukan refaktor besar. Belum ada Version ID atau deployment receipt produksi 061.
+**Implementasi, pengujian lokal, deployment, serta verifikasi route/aset/cron selesai.** Version: `645c512f-6655-467a-b990-9265bcfd9e13`; deployment: `d2a281ab-62b4-4b83-b53f-94231ef7278a`; source terunggah: `f85327f3f63c3e08ae4124e89308da6c5a76cc3e`; traffic 100%. Hasil produksi berasal dari receipt pengguna, bukan akses pengelolaan Cloudflare independen lingkungan ini. Ini bukan refaktor besar.
 
 ## Temuan dan tindakan
 
@@ -88,7 +88,7 @@ Gate ini menilai perubahan yang disentuh beserta kontrol baru, bukan sertifikasi
 
 ## Deployment dan penerimaan produksi
 
-Pembacaan publik sebelum rilis masih menunjukkan `ARBOR-STABILIZATION-060-RC3`. Pembacaan metadata Cloudflare dari lingkungan ini ditolak HTTP 401/code 10000. Tidak ada upaya menulis produksi. Version/deployment berikut berasal dari receipt yang dikirim pengguna, bukan verifikasi Cloudflare independen sesi ini:
+Sebelum rilis, pembacaan publik menunjukkan `ARBOR-STABILIZATION-060-RC3`. Akses metadata Cloudflare dari lingkungan ini ditolak HTTP 401/code 10000. Upload dan pemulihan dijalankan melalui PowerShell pengguna. Baseline lama berikut dipertahankan sebagai riwayat:
 
 - Worker: `mahasiswa`.
 - Version baseline: `c6717c52-8dc1-47da-900d-2c7a42e8f863`.
@@ -96,7 +96,7 @@ Pembacaan publik sebelum rilis masih menunjukkan `ARBOR-STABILIZATION-060-RC3`. 
 - Source baseline: `76674726903f81f1052e926a5918df11bbcc7d6f`.
 - URL: https://mahasiswa.arborvitae.workers.dev.
 
-Gunakan `scripts/Deploy-ArborMarathon061.ps1 -ExpectedReleaseCommit <commit kandidat 40 karakter>` melalui PowerShell 7. Helper mengalihkan cache/temp ke drive D, memeriksa workspace bersih dan commit tepat, menjalankan fixture deploy, VerifyOnly dan deploy dengan guard baseline, lalu membaca receipt produksi serta memeriksa build/source/traffic 100%. Workflow resmi juga memverifikasi binding/secret-name snapshot, cron, pin runtime, sumber commit dan SHA256 aset publik. Token hanya dimasukkan lewat secure prompt lokal bila belum tersedia.
+Helper `Deploy-ArborMarathon061.ps1` digunakan pada upload awal dengan guard baseline lama. Setelah Wrangler melaporkan pembaruan cron parsial, `Recover-ArborMarathon061.ps1` menyelesaikan verifikasi tanpa upload ulang. Receipt pengguna mengonfirmasi build 061, source `f85327f3f63c3e08ae4124e89308da6c5a76cc3e`, traffic 100%, ketiga cron, route, hash aset, serta keberadaan secret pembungkus Notes. Tidak perlu menjalankan kembali upload atau recovery yang sudah selesai. Untuk pembaruan berikutnya, baseline produksi adalah version `645c512f-6655-467a-b990-9265bcfd9e13` dan source `f85327f3f63c3e08ae4124e89308da6c5a76cc3e`; guard 060 dalam helper lama bersifat historis.
 
 Setelah receipt lulus, lakukan penerimaan pada browser biasa:
 

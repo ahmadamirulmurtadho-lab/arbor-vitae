@@ -1,0 +1,20 @@
+{
+  "evidence_origin": "User-supplied output of Recover-ArborMarathon061.ps1, Deploy-ArborFinal.ps1 -VerifyAssets and Read-ArborProduction.ps1",
+  "read_at_utc": "2026-10-22T02:00:49.7803561Z",
+  "read_at_wib": "2026-10-22T09:00:49.7803561+07:00",
+  "worker": "mahasiswa",
+  "url": "https://mahasiswa.arborvitae.workers.dev",
+  "version_id": "645c512f-6655-467a-b990-9265bcfd9e13",
+  "deployment_id": "d2a281ab-62b4-4b83-b53f-94231ef7278a",
+  "source_commit": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e",
+  "build_id": "ARBOR-MARATHON-061-RC1",
+  "traffic_percent": 100,
+  "schedules": ["* * * * *", "17 2 * * *", "23 * * * *"],
+  "notes_wrapping_secret_present": true,
+  "public_routes_and_asset_hashes_verified_by_user_script": true,
+  "bindings_variables_and_cron_verified_by_user_script": true,
+  "worker_uploaded_again_during_recovery": false,
+  "user_receipt_path": "D:\\ArborVitae-Development-Cache\\production-recovered-061-83bcd773e3784d5b86f4cdf8181754f4.json",
+  "cloud_management_independently_verified_by_agent": false,
+  "authenticated_functional_acceptance": "PENDING_USER_BROWSER_TESTS"
+}
