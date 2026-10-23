@@ -3326,6 +3326,12 @@ function init(){
     void render(value);
   };
   el("learningDocumentPageInput")?.addEventListener("change",event=>commitPageInput(event.target.value));
+  el("learningDocumentNeuroScribe")?.addEventListener("click",event=>{
+    if(!pdfDoc){status("Buka PDF terlebih dahulu untuk mencatat sumber.","warning");return;}
+    const documentId=lessonReader?"":libraryCurrentBookId||libraryActiveBookId;
+    const key=lessonReader?`lesson:${lessonReader.material.id}`:documentId||`local:${pdfDoc?.fingerprints?.[0]||localFileName}`;
+    window.ArborNeuroScribe?.capture({key,title:el("learningDocumentReaderTitle")?.textContent||localFileName||"PDF",menu:lessonReader?"Ruang Pelajaran":"Encephalon",documentId,page:pageNumber},event.currentTarget);
+  });
   el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
     if(event.key==="Enter"){
       event.preventDefault();
@@ -3414,6 +3420,7 @@ window.ArborDocumentReader=Object.freeze({
   openLessonPdf,
   prepareLessonOffline,
   prepareOfflineRuntime:prepareLessonOffline,
+  goToPage:(page)=>render(Math.max(1,Math.min(Number(pdfDoc?.numPages||1),Number(page)||1))),
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,
@@ -3464,3 +3471,4 @@ window.ArborDocumentReader=Object.freeze({
   })
 });
 })();
+

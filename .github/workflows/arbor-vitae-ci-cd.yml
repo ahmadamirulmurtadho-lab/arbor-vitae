@@ -110,6 +110,9 @@ jobs:
           node --check worker/learning-library-catalog-admin.js
           node --check worker/learning-library-r2-upload.js
           node --check worker/index.js
+          node --check worker/neuroscribe.js
+          node --check public/assets/neuroscribe-core.js
+          node --check public/assets/neuroscribe.js
           node --check worker/thalamus.js
           node --check public/assets/thalamus.js
 
@@ -118,6 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           node tests/ANTI_SLOP_GOVERNANCE_001_harness.mjs
+          node --test tests/NEUROSCRIBE_001_runtime.mjs
           node tests/GITHUB_CICD_001_harness.mjs
           node tests/AUTH_ACCESS_LAUNCHER_014_harness.mjs
           node tests/FINANCE_PLANNING_001_harness.mjs
@@ -186,6 +190,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
         run: node tests/ARBOR_VITAE_LEARNING_DASHBOARD_016_browser.cjs
+
+      - name: NeuroScribe offline, privacy, and access browser regression
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/learning-browser/node_modules/playwright
+        run: node tests/NEUROSCRIBE_001_browser.cjs
 
       - name: Thalamus catalog and responsive browser regression
         env:
@@ -472,3 +481,4 @@ jobs:
             exit 1
           fi
           echo "Production HTML, Learning assets, auto-cover 036 Range transport, direct Companion markers, and PDF Reader assets responded; JavaScript syntax passed."
+
