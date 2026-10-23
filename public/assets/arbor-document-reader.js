@@ -2875,6 +2875,9 @@ function init(){
     void render(value);
   };
   el("learningDocumentPageInput")?.addEventListener("change",event=>commitPageInput(event.target.value));
+  el("learningDocumentNeuroScribe")?.addEventListener("click",event=>{
+    window.ArborNeuroScribe?.capture({title:el("learningDocumentReaderTitle")?.textContent||localFileName||"PDF",menu:"Encephalon",documentId:libraryCurrentBookId||libraryActiveBookId,page:pageNumber},event.currentTarget);
+  });
   el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
     if(event.key==="Enter"){
       event.preventDefault();
@@ -2960,6 +2963,7 @@ window.ArborDocumentReader=Object.freeze({
   version:VERSION,
   open,
   openLibraryBook,
+  goToPage:(page)=>render(Math.max(1,Math.min(Number(pdfDoc?.numPages||1),Number(page)||1))),
   close,
   normalizeRemote,
   getDiagnosticReport:libraryDiagnosticShareCode,
@@ -3004,3 +3008,4 @@ window.ArborDocumentReader=Object.freeze({
   })
 });
 })();
+

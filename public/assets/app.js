@@ -3260,9 +3260,10 @@
     });
   }
 
-  async function requestAIMaintainer(path,{method="GET",body=null,signal,unlockToken=maintainerUnlockToken}={}){
+  async function requestAIMaintainer(path,{method="GET",body=null,signal,unlockToken=maintainerUnlockToken,expectedUserId=""}={}){
     if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
     const session=await state.api.ensureFreshSession();
+    if(expectedUserId&&(state.user?.id!==expectedUserId||session?.user?.id&&session.user.id!==expectedUserId))throw new Error("Akun aktif berubah. Ulangi permintaan dari akun yang sesuai.");
     const token=session?.access_token||"";
     if(!token)throw new Error("Token sesi System Maintainer tidak tersedia.");
     const headers={"Authorization":`Bearer ${token}`,"Accept":"application/json"};
@@ -3645,6 +3646,11 @@
     requestLearningLibraryPdfBytes,
     requestThalamus:accessControlRequest,
     requestLearningConsent:accessControlRequest,
+    requestNeuroScribe:(path,options={})=>{
+      if(state.demoMode)throw new Error("Sinkronisasi tidak tersedia di Mode Demo.");
+      if(!/^\/api\/(?:neuroscribe\/(?:status|vault)|maintainer-neuroscribe)$/.test(path))throw new Error("Jalur NeuroScribe tidak valid.");
+      return requestAIMaintainer(path,{...options,expectedUserId:state.user?.id||""});
+    },
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,
@@ -3721,3 +3727,4 @@
   window.addEventListener("error",event=>{toast(safeErrorText("global.error",event?.error,"Terjadi kesalahan aplikasi."),"error",8000);while(state.loadingCount)hideLoading();});window.addEventListener("unhandledrejection",event=>{toast(safeErrorText("global.unhandledrejection",event?.reason,"Terjadi kesalahan tidak terduga."),"error",8000);while(state.loadingCount)hideLoading();});
   init();
 })();
+

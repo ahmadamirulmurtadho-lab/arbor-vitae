@@ -33,7 +33,7 @@ function fixture(allowed=false){
     go(delta){position+=delta;assert.ok(position>=0&&position<entries.length);if(this.state[key].screen==='learning')context.setLearningSection(this.state[key].section,{historyMode:'none'});},
     back(){this.go(-1);}
   };
-  const context=vm.createContext({state,history,el:node,all:()=>[],document:{},window:{scrollTo(){}},reportError(){},syncLearningSinapsState(){},loadEncephalonBooks:async()=>true,learningPanelIds:()=>[]});
+  const context=vm.createContext({state,history,el:node,all:()=>[],document:{},window:{scrollTo(){},ArborLearningConsent:{hasAccepted:()=>true,cancelPending(){}}},reportError(){},syncLearningSinapsState(){},loadEncephalonBooks:async()=>true,learningPanelIds:()=>[]});
   vm.runInContext('const ARBOR_HISTORY_KEY="'+key+'";const ARBOR_HISTORY_DEPTH={login:0,launcher:1,acms:2,learning:2,learningActivation:3};\n'+['readArborNavigation','writeLearningSectionHistory','setLearningSection'].map(extract).join('\n'),context);
   return {context,state,history,entries,node};
 }
@@ -197,3 +197,4 @@ test('Direct nested shortcut Home action unwinds to Learning home',()=>{
   assert.equal(f.state.learningSection,'home');
 });
 console.log(count+'/'+count+' PASS - deterministic/static, not live auth QA');
+

@@ -1,0 +1,83 @@
+(() => {
+  "use strict";
+  const SCHEMA = "arbor.neuroscribe.v1";
+  const ID = /^[a-zA-Z0-9-]{1,180}$/;
+  const text = (v,max) => String(v ?? "").slice(0,max);
+  function source(input) {
+    let url = "";
+    if (input?.url) {try {const u=new URL(input.url);if (["https:","http:"].includes(u.protocol)&&!u.username&&!u.password) url=u.href;} catch {}}
+    const documentId = text(input?.documentId,80);
+    return {title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
+  }
+  function note(input) {
+    if (!input || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");
+    if (typeof input.title!=="string" || typeof input.body!=="string" || input.title.length>240 || input.body.length>200000) throw Error("Isi catatan tidak valid atau terlalu panjang.");
+    return {id:input.id,version:input.version,ancestors:Array.isArray(input.ancestors)?input.ancestors.filter(v=>typeof v==="string"&&ID.test(v)).slice(0,64):[],title:input.title,body:input.body,
+      collection:text(input.collection,80),tags:[...new Set((Array.isArray(input.tags)?input.tags:[]).map(v=>text(v,40).trim()).filter(Boolean))].slice(0,20),
+      sources:(Array.isArray(input.sources)?input.sources:[]).slice(0,40).map(source),question:text(input.question,2000),answer:text(input.answer,10000),
+      review:{due:Number.isFinite(input.review?.due)?input.review.due:0,interval:Math.max(0,Math.min(365,Number(input.review?.interval)||0))},
+      createdAt:text(input.createdAt,40),updatedAt:text(input.updatedAt,40),deleted:input.deleted===true};
+  }
+  function validate(data) {
+    if (data?.schema!==SCHEMA || !Array.isArray(data.notes) || data.notes.length>5000) throw Error("Format backup NeuroScribe tidak sesuai.");
+    const notes=data.notes.map(note);
+    if (new Set(notes.map(n=>n.id)).size!==notes.length) throw Error("Backup memuat ID catatan ganda.");
+    return {schema:SCHEMA,notes};
+  }
+  function edit(current,changes) {
+    return note({...current,...changes,version:crypto.randomUUID(),ancestors:[current.version,...current.ancestors].slice(0,64),updatedAt:new Date().toISOString()});
+  }
+  function create(changes={}) {
+    const now=new Date().toISOString();
+    return note({id:crypto.randomUUID(),version:crypto.randomUUID(),title:"Catatan baru",body:"",createdAt:now,updatedAt:now,...changes});
+  }
+  function merge(left,right) {
+    const map=new Map(validate(left).notes.map(n=>[n.id,n]));
+    let conflicts=0;
+    for (const incoming of validate(right).notes) {
+      const existing=map.get(incoming.id);
+      if (!existing) {map.set(incoming.id,incoming);continue;}
+      if (existing.version===incoming.version) continue;
+      if (existing.ancestors.includes(incoming.version)) continue;
+      if (incoming.ancestors.includes(existing.version)) {map.set(incoming.id,incoming);continue;}
+      const pair=[existing,incoming].sort((a,b)=>a.deleted!==b.deleted?(a.deleted?-1:1):a.version.localeCompare(b.version));
+      map.set(pair[0].id,pair[0]);
+      const loser=pair[1];
+      if (!loser.deleted) {
+        const conflictId=`conflict-${loser.id.slice(0,90)}-${loser.version}`;
+        if (!map.has(conflictId)) {map.set(conflictId,note({...loser,id:conflictId,title:text(`${loser.title} (salinan konflik)`,240)}));conflicts++;}
+      }
+    }
+    return {data:{schema:SCHEMA,notes:[...map.values()]},conflicts};
+  }
+  const b64=bytes=>{let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);};
+  const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function derive(passphrase,salt) {
+    const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(passphrase),"PBKDF2",false,["deriveKey"]);
+    return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  }
+  async function encrypt(data,passphrase,userId,saltText) {
+    const salt=saltText?unb64(saltText):crypto.getRandomValues(new Uint8Array(16));
+    const iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(passphrase,salt);
+    const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode(`${SCHEMA}:${userId}`)},key,new TextEncoder().encode(JSON.stringify(validate(data))));
+    return {version:1,algorithm:"AES-GCM-PBKDF2-SHA256",iterations:310000,salt:b64(salt),iv:b64(iv),ciphertext:b64(new Uint8Array(ciphertext))};
+  }
+  async function decrypt(envelope,passphrase,userId) {
+    if (envelope?.version!==1 || envelope.iterations!==310000 || envelope.algorithm!=="AES-GCM-PBKDF2-SHA256") throw Error("Format sinkronisasi tidak didukung.");
+    try {
+      const key=await derive(passphrase,unb64(envelope.salt));
+      const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(envelope.iv),additionalData:new TextEncoder().encode(`${SCHEMA}:${userId}`)},key,unb64(envelope.ciphertext));
+      return validate(JSON.parse(new TextDecoder().decode(raw)));
+    } catch {throw Error("Frasa sinkronisasi salah atau data terenkripsi tidak valid. Catatan lokal tidak berubah.");}
+  }
+  async function checksum(data) {
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(data)));
+    return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  async function backup(data) {const payload=validate(data);return {format:"neuroscribe-backup-1",exportedAt:new Date().toISOString(),checksum:await checksum(payload),payload};}
+  async function restore(file) {
+    if (file?.format!=="neuroscribe-backup-1" || await checksum(file.payload)!==file.checksum) throw Error("Checksum backup tidak cocok. Impor dibatalkan.");
+    return validate(file.payload);
+  }
+  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,note,create,edit,validate,merge,encrypt,decrypt,backup,restore});
+})();
