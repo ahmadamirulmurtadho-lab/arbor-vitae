@@ -7,6 +7,11 @@ import { deviceTools } from './device-definitions.js';
 import {productivityTools} from './productivity-definitions.js';
 
 const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
+function lazyValidator(schema){
+  let compiled;
+  const validate=value=>{compiled||=ajv.compile(schema);const valid=compiled(value);validate.errors=compiled.errors;return valid;};
+  return validate;
+}
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const text = maxLength => ({ type: 'string', minLength: 1, maxLength });
 const record = { type: 'object', additionalProperties: true };
@@ -87,7 +92,7 @@ export function buildRegistry(modules) {
   for (const module of modules) {
     for (const tool of module.tools) {
       if (tool.module !== module.id || !/^[a-z][a-z0-9_]{2,63}$/.test(tool.name) || map.has(tool.name) || !tool.description || typeof tool.scope !== 'string' || !Object.hasOwn(SCOPES, tool.scope) || !/^\/api\/[a-z0-9/-]+$/.test(tool.path) || !['GET', 'POST'].includes(tool.method) || (tool.method !== 'GET' && !tool.mutation) || (tool.path.startsWith('/api/maintainer-') && !tool.permission)) throw problem('invalid_registry', 503);
-      const inputValidator = ajv.compile(tool.inputSchema), outputValidator = ajv.compile(tool.outputSchema);
+      const inputValidator = lazyValidator(tool.inputSchema), outputValidator = lazyValidator(tool.outputSchema);
       if (tool.permission && tool.mutation && tool.confirmation !== true) throw problem('admin_confirmation_required', 503);
       if ((tool.handler && !['device', 'finance', 'operation','personal-device'].includes(tool.handler)) || (tool.handler === 'personal-device'&&tool.module!=='productivity') || (tool.handler === 'device' && tool.module !== 'device') || (tool.handler === 'finance' && tool.module !== 'finance') || (tool.handler === 'operation' && (tool.module !== 'account' || tool.mutation)) || (tool.nativeMethod && !['POST', 'PATCH', 'DELETE'].includes(tool.nativeMethod))) throw problem('invalid_handler', 503);
       const finance = tool.handler === 'finance' || tool.handler === 'device' && Boolean(tool.capability);

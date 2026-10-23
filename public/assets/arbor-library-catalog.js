@@ -10,15 +10,17 @@ let favorites=new Set(),favoritePending=new Set(),favoriteGeneration=0,favoriteL
 
 function selectBooks(books,{query='',category='',selected=[],offlineOnly=false,sort='az',offlineStates=new Map(),favorites=new Set()}={}){
   const normalized=fold(query).trim();
+  const rank=book=>window.ArborSearch?.match(query,{title:book.title,categories:labels(book).map(l=>l.name),description:[book.subtitle,book.author_text,book.description,book.edition,book.publisher].join(' ')})?.score||0;
   const result=books.filter(book=>{
     const names=labels(book).map(label=>label.name);
-    return (!normalized||[book.title,book.subtitle,book.author_text,book.description,book.edition,book.publisher,...names].some(value=>fold(value).includes(normalized)))
+    return (!normalized||(window.ArborSearch?rank(book)>0:[book.title,book.subtitle,book.author_text,book.description,book.edition,book.publisher,...names].some(value=>fold(value).includes(normalized))))
       &&(!category||labels(book).some(label=>label.id===category))
       &&selected.every(id=>labels(book).some(label=>label.id===id))
       &&(!offlineOnly||offlineStates.get(book.id)?.completed===true);
   });
   const compare=(a,b)=>String(a||'').localeCompare(String(b||''),'id',{numeric:true,sensitivity:'base'});
   return result.sort((a,b)=>{
+    if(normalized&&rank(a)!==rank(b))return rank(b)-rank(a);
     const priority=Number(favorites.has(b.id))-Number(favorites.has(a.id));if(priority)return priority;
     let order=sort==='za'?compare(b.title,a.title):sort==='author'?compare(a.author_text,b.author_text):sort==='new'?compare(b.created_at||b.published_at,a.created_at||a.published_at):sort==='updated'?compare(b.updated_at,a.updated_at):compare(a.title,b.title);
     return order||compare(a.title,b.title)||compare(a.id,b.id);
@@ -236,6 +238,9 @@ function renderLabels(){
 }
 
 function render(next){
+  let categories=el('learningEncephalonManageCategories');
+  if(!categories&&el('learningEncephalonPanel')){categories=button('Kelola kategori',()=>window.ArborLibraryCategories?.open({reload:options.reload}));categories.id='learningEncephalonManageCategories';categories.className='button';el('learningEncephalonPanel').querySelector('.encephalon-compact-actions')?.append(categories);}
+  if(categories)categories.hidden=next.canManage!==true;
   window.ArborLibraryCoverManagement?.update({...next,edit:(id,field='cover')=>{const book=options.books?.find(book=>book.id===id);if(book)openEditor(book,field);}});
   let management=document.getElementById('learningEncephalonManageCovers');
   if(!management&&window.ArborLibraryCoverManagement&&el('learningEncephalonPanel')){management=button('Kelola sampul',()=>window.ArborLibraryCoverManagement.open());management.id='learningEncephalonManageCovers';management.className='button';management.dataset.bound='true';el('learningEncephalonPanel').querySelector('.encephalon-compact-actions')?.prepend(management);}

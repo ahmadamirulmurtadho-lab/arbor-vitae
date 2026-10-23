@@ -25,3 +25,12 @@
 .ns-count{font-size:13px;color:var(--ns-muted);margin-block:12px}
 @media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:230px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){#learningNeuroScribePanel *,.ns-overlay *{scroll-behavior:auto;transition:none}}
+.companion-media-plus-menu{max-height:min(70dvh,640px);overflow-y:auto;overscroll-behavior:contain}
+.companion-provider-choices{border-top:1px solid #bdcabe;margin-top:8px;padding-top:8px;display:grid;gap:3px}
+.companion-provider-choices>strong{padding:8px 10px;font-size:13px;color:#345442}
+.companion-provider-choices>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.companion-provider-choices button{min-height:44px;text-align:left;white-space:normal}
+.companion-provider-choices button[aria-pressed=true]{background:#e1ecdf;color:#1c442e;font-weight:700}
+.companion-provider-choices p{font-size:12px;line-height:1.5;padding-inline:10px;overflow-wrap:anywhere}
+#learningDocumentNeuroScribe,.ns-capture-icon{width:44px;min-width:44px;height:44px;padding:10px!important;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ns-capture-icon svg{width:20px;height:20px;display:block}

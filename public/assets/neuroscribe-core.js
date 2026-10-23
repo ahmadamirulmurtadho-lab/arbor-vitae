@@ -7,7 +7,9 @@
     let url = "";
     if (input?.url) {try {const u=new URL(input.url);if (["https:","http:"].includes(u.protocol)&&!u.username&&!u.password) url=u.href;} catch {}}
     const documentId = text(input?.documentId,80);
-    return {key:text(input?.key||documentId||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
+    if(url){const canonical=new URL(url);canonical.hash="";for(const key of [...canonical.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))canonical.searchParams.delete(key);url=canonical.href;}
+    const inputKey=String(input?.key||'');
+    return {key:text(documentId||(/^https?:\/\//i.test(inputKey)?url:inputKey)||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
   }
   function note(input) {
     if (!input || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");
@@ -40,6 +42,16 @@
       if (existing.version===incoming.version) continue;
       if (existing.ancestors.includes(incoming.version)) continue;
       if (incoming.ancestors.includes(existing.version)) {map.set(incoming.id,incoming);continue;}
+      if(existing.id.startsWith('source-')&&!existing.deleted&&!incoming.deleted&&existing.sources.some(a=>a.key&&incoming.sources.some(b=>b.key===a.key))){
+        const pair=[existing,incoming].sort((a,b)=>a.version.localeCompare(b.version));
+        const sources=[...new Map(pair.flatMap(n=>n.sources).map(s=>[JSON.stringify([s.key,s.url,s.documentId,s.page]),s])).values()];
+        let body;
+        if(pair[0].body.includes(pair[1].body))body=pair[0].body;
+        else if(pair[1].body.includes(pair[0].body))body=pair[1].body;
+        else {const a=pair[0].body.split('\n'),b=pair[1].body.split('\n');let shared=0;while(shared<a.length&&shared<b.length&&a[shared]===b[shared])shared++;body=[a.slice(0,shared).join('\n'),a.slice(shared).join('\n'),b.slice(shared).join('\n')].filter(Boolean).join('\n\n');}
+        map.set(existing.id,note({...pair[0],body,sources,version:crypto.randomUUID(),ancestors:[...new Set(pair.flatMap(n=>[n.version,...n.ancestors]))].slice(0,64),updatedAt:pair.map(n=>n.updatedAt).sort().at(-1)}));
+        continue;
+      }
       const pair=[existing,incoming].sort((a,b)=>a.deleted!==b.deleted?(a.deleted?-1:1):a.version.localeCompare(b.version));
       map.set(pair[0].id,pair[0]);
       const loser=pair[1];

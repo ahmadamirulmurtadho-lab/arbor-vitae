@@ -9,6 +9,8 @@ export const AI_PROVIDER_IDS = Object.freeze([
   "openai_premium",
   "cloudflare_workers_ai",
   "mistral",
+  "nvidia",
+  "grok",
   "local_deterministic"
 ]);
 
@@ -23,6 +25,8 @@ export const AI_PROVIDER_CAPABILITY_STATES = Object.freeze({
 const CAP = AI_PROVIDER_CAPABILITY_STATES;
 
 const PROVIDER_DEFINITIONS = Object.freeze({
+  nvidia:Object.freeze({id:"nvidia",label:"NVIDIA",transport:"nvidia_nim",adapter_state:"implemented_route_enabled_001d",routing_state:"policy_routable",capabilities:Object.freeze({chat:CAP.SUPPORTED_ADAPTER_UNVERIFIED_LIVE,tool_call:CAP.SUPPORTED_ADAPTER_UNVERIFIED_LIVE,evidence_context:CAP.SUPPORTED_CURRENT,external_search:CAP.UNSUPPORTED,vision:CAP.PLANNED_UNVERIFIED})}),
+  grok:Object.freeze({id:"grok",label:"Grok",transport:"xai",adapter_state:"implemented_route_enabled_001d",routing_state:"policy_routable",capabilities:Object.freeze({chat:CAP.SUPPORTED_ADAPTER_UNVERIFIED_LIVE,tool_call:CAP.SUPPORTED_ADAPTER_UNVERIFIED_LIVE,evidence_context:CAP.SUPPORTED_CURRENT,external_search:CAP.UNSUPPORTED,vision:CAP.PLANNED_UNVERIFIED})}),
   gemini:Object.freeze({
     id:"gemini",
     label:"Gemini",
@@ -192,6 +196,8 @@ function cleanNumber(value,{min=0,max=Number.MAX_SAFE_INTEGER,fallback=null}={})
 function cleanArray(value,max=120){return Object.freeze((Array.isArray(value)?value:[]).slice(0,max).map((item)=>item&&typeof item==="object"?Object.freeze({...item}):item));}
 
 function providerConfigured(providerId,env={}){
+  if(providerId==="nvidia")return Boolean(env.NVIDIA_API_KEY);
+  if(providerId==="grok")return Boolean(env.XAI_API_KEY);
   if(providerId==="gemini")return Boolean(cleanText(env.GEMINI_API_KEY,120));
   // Premium slots are registry placeholders only in 001A-R1. Do not infer paid entitlement from consumer subscriptions or an API key alone.
   if(providerId==="gemini_premium"||providerId==="openai_premium")return false;
@@ -206,7 +212,7 @@ export function getProviderRegistry(env={}){
     const definition=PROVIDER_DEFINITIONS[id];
     const configured=providerConfigured(id,env);
     const adapterImplemented=["legacy_active","implemented_shadow_only","implemented_route_enabled_001d"].includes(definition.adapter_state);
-    const routeEnabled=["gemini","cloudflare_workers_ai","mistral"].includes(id)&&adapterImplemented&&configured;
+    const routeEnabled=["gemini","cloudflare_workers_ai","mistral","nvidia","grok"].includes(id)&&adapterImplemented&&configured;
     return Object.freeze({
       ...definition,
       configured,

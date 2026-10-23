@@ -163,7 +163,7 @@
     const reader=window.ArborDocumentReader?.getDiscussionContext?.()?`<button type="button" data-media-action="reader-viewport">Sertakan tampilan buku</button>`:"";
     return `${reader}<button type="button" data-media-action="vision-camera">📷 <span>Kamera / Scan</span></button><button type="button" data-media-action="vision-gallery" aria-label="Pilih dari Galeri">🖼️ <span>Galeri / Foto</span></button><button type="button" data-media-action="document">📎 <span>Unggah Dokumen</span></button><button type="button" data-media-action="voice">🎙️ <span>Pesan Suara</span></button><button type="button" data-media-action="voice-review-toggle" aria-pressed="${voiceReviewBeforeSend?"true":"false"}">${preference}</button>`;
   }
-  function renderMediaMenu(menu){if(!menu)return;menu.dataset.mediaMenuView="main";menu.innerHTML=mediaMenuMarkup();}
+  function renderMediaMenu(menu){if(!menu)return;menu.dataset.mediaMenuView="main";menu.innerHTML=mediaMenuMarkup();window.ArborProviderChoice?.render(menu);}
 
   function ensurePreviewDialog(){
     let dialog=$("ephemeralVoicePreviewDialog");if(dialog)return dialog;
@@ -286,3 +286,4 @@
   }
   window.ACMSCompanionEphemeralMedia=Object.freeze({version:VERSION,work_packages:WORK_PACKAGES,attachReaderPage,peekContext,peekAmiContext,getAttachmentTurn,clearContext,clearAmiContext,setVoiceReviewBeforeSend,getAudioTrace:(persona)=>Object.freeze([...(audioTrace[String(persona||"").toLowerCase()]||[])]),getState:()=>Object.freeze({pending:{ami:Boolean(contexts.ami||pendingRetry.ami),fifi:Boolean(contexts.fifi||pendingRetry.fifi),fafa:Boolean(contexts.fafa||pendingRetry.fafa)},recording_persona:recording?.persona||null,voice_review_before_send:voiceReviewBeforeSend})});
 })();
+
