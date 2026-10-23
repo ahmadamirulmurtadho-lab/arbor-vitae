@@ -19,10 +19,12 @@ Also implemented: independent Encephalon category management (add, rename, deact
 
 Existing functions retained: administrator class management; Encephalon metadata and book-label assignment; Finance reads/writes; paired calendar/alarm/Focus notes; admin-first NeuroScribe sync with explicit non-admin grants.
 
-Validation: 28 targeted runtime tests passed, including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
+Validation: 49 targeted runtime tests passed (including connector security regressions), including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
 
 Not yet verified: live Gemini/NVIDIA/Grok credentials, real camera/microphone hardware, post-deployment plugin tool refresh. Worker deployment and unauthenticated production smoke checks succeeded. Live provider/media verification with account keys remains required.
 
 The PDF download embeds rendered page images to preserve browser-supported glyphs offline; text is not selectable. Printing uses browser text and pagination.
 
 Server prerequisites: ACMS_SYSTEM_VAULT and one persistent ACMS_PROVIDER_VAULT_KEY (at least 32 characters). Never rotate the vault key casually; existing stored provider credentials depend on it. No API key is returned to clients or written into source.
+
+Startup: plugin schemas compile lazily on first validation, preserving AJV validation and avoiding Cloudflare startup CPU exhaustion.
