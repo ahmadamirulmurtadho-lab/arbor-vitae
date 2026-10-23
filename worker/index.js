@@ -22,6 +22,7 @@ import {handleFocusNotes} from './focus-notes.js';
 import { connectorPublicConfig } from "./connector/public-config.js";
 export { ArborConnectorStore } from "./connector/index.js";
 import { searchMedlinePlus, extractMedlinePlusConcept, AMI_MEDLINEPLUS_CONFIG } from "./ami-medlineplus.js";
+import { handleNeuroScribe } from "./neuroscribe.js";
 import { AMI_NCBI_CONFIG } from "./ami-ncbi.js";
 import { handleLearningConsent, requireLearningConsent, submitCopyrightReport, listCopyrightReports } from "./learning-consent.js";
 import { executeAmiMedicalToolRoute, classifyAmiMedicalToolIntent, mergeMedicalEvidence, collectVerifiedMedicalSourceLinks, guardMedicalToolModelOutput, renderMedicalToolCanonicalBlock, AMI_MEDICAL_TOOL_ROUTER_VERSION } from "./ami-medical-tool-router.js";
@@ -4675,6 +4676,7 @@ const arborWorker = {
     const backgroundReminderResponse = await handleBackgroundReminderRequest(request, env, ()=>authenticatedRequestUser(request,env));
     if (backgroundReminderResponse) return backgroundReminderResponse;
     if (url.pathname === "/api/version") return handleVersion(request);
+    if (["/api/neuroscribe/status","/api/neuroscribe/vault","/api/maintainer-neuroscribe"].includes(url.pathname)) return handleNeuroScribe(request,env,{authenticate:authenticatedRequestUser,resolveAdministrator:resolveAdministratorActor,authorizeMaintainer:authorizedMaintainerUser,validateUnlock:validateMaintainerUnlock,sameOrigin:sameOriginAllowed,json,fail});
     if (url.pathname === "/api/auth-music/default") return handleAuthMusicDefault(request,env);
     if (url.pathname === "/api/auth-music/default/file") return handleAuthMusicDefaultFile(request,env);
     if (url.pathname === "/api/app-hard-refresh") return handleAppHardRefresh(request);
@@ -4812,3 +4814,4 @@ const arborWorker = {
 };
 
 export default arborWorker;
+

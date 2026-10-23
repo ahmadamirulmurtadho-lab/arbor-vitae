@@ -495,9 +495,20 @@
 <header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow" id="learningArea17Context">Visual Learning</p><h2 tabindex="-1">Area 17</h2></div><span class="arbor-learning-state-label">Materi sedang disiapkan</span></header>
 <div class="arbor-learning-media-grid" aria-label="Koleksi pembelajaran visual"><div class="arbor-learning-empty"><h3>Belum ada materi visual tersedia</h3><p>Video pembelajaran dan materi visual akan tampil di sini setelah diterbitkan.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div></div>
 </section>
-<section class="arbor-learning-panel hidden" data-learning-panel="neuroscribe" id="learningNeuroScribePanel">
-<header class="arbor-learning-panel-header"><div><p class="arbor-learning-eyebrow">Notes &amp; Ideas</p><h2 tabindex="-1">NeuroScribe</h2></div><span class="arbor-learning-state-label">Editor sedang disiapkan</span></header>
-<div class="arbor-learning-empty"><h3>Ruang untuk catatan dan ide</h3><p>Editor catatan belum tersedia. Anda belum dapat menulis atau menyimpan catatan di ruang ini.</p><button class="button" data-learning-section="home" type="button">Kembali ke Beranda</button></div>
+<section class="arbor-learning-panel hidden" data-learning-panel="neuroscribe" id="learningNeuroScribePanel" aria-labelledby="nsHeading">
+<header class="ns-heading"><div><h2 id="nsHeading" tabindex="-1">NeuroScribe</h2><p>Notes &amp; Ideas · Hubungkan bacaan dengan pemahamanmu.</p></div><div class="ns-actions"><button type="button" class="ns-button" id="nsRecall">Latihan recall</button><button type="button" class="ns-button primary" id="nsNew">Tulis catatan</button></div></header>
+<div class="ns-syncbar"><p id="nsSyncStatus" role="status">Memeriksa akses sinkronisasi…</p><button type="button" class="ns-button" id="nsRefreshAccess">Periksa akses</button><button type="button" class="ns-button" id="nsSyncButton" disabled>Sinkronkan</button></div>
+<p id="nsMessage" class="ns-message" role="status" aria-live="polite"></p>
+<div class="ns-grid"><aside class="ns-sidebar" aria-label="Daftar catatan"><label>Cari catatan<input type="search" id="nsSearch" placeholder="Judul, isi, tag, atau sumber"/></label><label class="ns-help" for="nsFilter">Koleksi</label><select id="nsFilter"><option value="">Semua koleksi</option></select><p class="ns-count" id="nsCount"></p><div class="ns-list" id="nsList"></div><div class="ns-actions"><button type="button" class="ns-button" id="nsBackup">Ekspor backup</button><button type="button" class="ns-button" id="nsImport">Impor backup</button><button type="button" class="ns-button" id="nsTrash">Pulihkan sampah</button></div><input type="file" accept=".json,application/json" id="nsImportFile" hidden/><p class="ns-help">Catatan tersimpan di browser perangkat ini. Ekspor backup sebelum menghapus data browser atau berganti perangkat.</p></aside>
+<div class="ns-empty" id="nsEmpty"><h3>Satu ide, satu langkah lebih paham.</h3><p>Tulis dengan bahasamu sendiri. Tautkan sumber, lalu ubah konsep penting menjadi pertanyaan untuk diulang.</p><p>Mulai dengan tombol Tulis catatan, atau pilih Catat di PDF Reader dan Thalamus.</p></div>
+<div class="ns-editor" id="nsEditor" hidden><label>Judul<input id="nsTitle" maxlength="240" placeholder="Konsep yang ingin kamu pahami"/></label>
+<div class="ns-fields"><label>Koleksi<input id="nsCollection" maxlength="80" placeholder="Contoh: Neurologi"/></label><label>Tag, pisahkan dengan koma<input id="nsTags" maxlength="800" placeholder="migrain, trigeminovaskular"/></label></div>
+<label for="nsTemplate" class="ns-help">Kerangka catatan</label><select id="nsTemplate" class="ns-button"><option value="">Pilih kerangka (opsional)</option><option value="concept">Konsep preklinis</option><option value="clinical">Penalaran klinis</option><option value="lecture">Catatan kuliah</option></select>
+<label>Catatan<textarea id="nsBody" maxlength="200000" spellcheck="true" placeholder="Apa yang kamu pahami? Mengapa mekanismenya demikian?"></textarea></label>
+<div class="ns-editor-actions"><span id="nsSaveStatus" class="ns-save-status" role="status">Tersimpan di perangkat</span><div class="ns-actions"><button type="button" class="ns-button" id="nsMarkdown">Ekspor Markdown</button><button type="button" class="ns-button danger" id="nsDelete">Ke sampah</button></div></div>
+<details><summary>Sumber bacaan</summary><ul id="nsSources" class="ns-source-list"></ul><div class="ns-fields"><label>Judul sumber<input id="nsSourceTitle" maxlength="240" placeholder="Judul buku atau pedoman"/></label><label>Tautan sumber<input id="nsSourceUrl" maxlength="2000" type="url" placeholder="https://…"/></label></div><button type="button" class="ns-button" id="nsAddSource">Tautkan sumber</button><p class="ns-help">Catatan pribadi; verifikasi klaim klinis melalui sumber asli.</p></details>
+<details><summary>Recall dan hubungan konsep</summary><label>Pertanyaan<textarea id="nsQuestion" class="ns-recall-text" maxlength="2000" placeholder="Mengapa aktivasi trigeminal menimbulkan nyeri?"></textarea></label><label>Jawaban<textarea id="nsAnswer" class="ns-recall-text" maxlength="10000"></textarea></label><p class="ns-help">Gunakan [[Judul catatan]] untuk menghubungkan konsep. Catatan terkait muncul di bawah.</p><div id="nsLinks" class="ns-linklist"></div></details>
+</div></div>
 </section>
 <section class="arbor-learning-panel thalamus-panel hidden" data-learning-panel="thalamus" id="learningThalamusPanel" aria-labelledby="thalamusHeading">
 <div class="learning-consent-links"><button class="button" data-learning-consent-read type="button">Baca persetujuan lengkap</button><a href="/copyright-report.html" target="_blank" rel="noopener noreferrer">Laporkan hak cipta</a></div>
@@ -557,7 +568,7 @@
     <header class="learning-document-reader-header">
       <button class="button hidden" id="learningDocumentLibraryBack" type="button" aria-label="Kembali ke perpustakaan">←</button>
       <div class="learning-document-identity"><p class="arbor-learning-eyebrow">Encephalon</p><h2 id="learningDocumentReaderTitle">PDF Reader</h2><small id="learningDocumentReaderSubtitle">Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.</small></div>
-      <div class="learning-document-reader-header-actions"><button class="button" id="learningDocumentFullscreen" type="button" aria-pressed="false">Layar penuh</button><button class="button" id="learningDocumentReaderClose" type="button">Tutup</button></div>
+      <div class="learning-document-reader-header-actions"><button class="button" id="learningDocumentNeuroScribe" type="button">Catat</button><button class="button" id="learningDocumentFullscreen" type="button" aria-pressed="false">Layar penuh</button><button class="button" id="learningDocumentReaderClose" type="button">Tutup</button></div>
     </header>
     <div class="learning-document-source-row"><label class="learning-document-file-button">Pilih PDF lokal<input id="learningDocumentFileInput" type="file" accept="application/pdf,.pdf"/></label><label class="learning-document-url-field"><span>Tautan HTTPS / Google Drive</span><input id="learningDocumentUrlInput" type="url" inputmode="url" placeholder="https://..."/></label><button class="button" id="learningDocumentOpenUrlButton" type="button">Buka tautan</button></div>
     <div class="learning-document-toolbar" aria-label="Kontrol PDF">
@@ -1820,6 +1831,16 @@
 <p class="field-help">Bukti bersifat privat. Auto-aktivasi hanya menghasilkan status <strong>AUTO_ACTIVE_UNVERIFIED</strong>, bukan klaim bahwa pembayaran telah diverifikasi. Bukti resolved disimpan sementara 30 hari lalu dibersihkan; entitlement dan audit minimum tidak ikut dihapus.</p>
 </section>
 <section class="system-maintainer-card" id="systemMaintainerCardLearning" hidden>
+<section aria-labelledby="nsAccessHeading">
+<h3 id="nsAccessHeading">Sinkronisasi NeuroScribe</h3>
+<p>Admin dapat memakai sinkronisasi. Non-admin terkunci secara default; catatan lokal tetap aktif. Izin personal mengungguli pengaturan umum.</p>
+<div class="settings-actions"><button type="button" class="button" id="nsPolicyLoad">Muat akses NeuroScribe</button></div>
+<div class="settings-form-grid"><label class="checkbox-label"><input type="checkbox" id="nsPublicAccess"/> Buka sinkronisasi untuk non-admin secara umum</label></div>
+<button type="button" class="button" id="nsPolicyGlobal">Simpan akses umum</button>
+<div class="settings-form-grid"><label>ID akun target<input id="nsTargetUser" type="text" autocomplete="off" placeholder="UUID akun pengguna"/></label><label>Akses personal<select id="nsUserAccess"><option value="default">Ikuti pengaturan umum</option><option value="true">Buka sinkronisasi</option><option value="false">Kunci sinkronisasi</option></select></label></div>
+<button type="button" class="button" id="nsPolicyUser">Simpan akses personal</button>
+<p class="field-help" role="status" id="nsMaintainerStatus">Muat akses sebelum mengubah kebijakan. Perubahan memerlukan System Maintainer yang terbuka.</p>
+</section>
 <div class="panel-heading"><div><span class="system-maintainer-card-kicker">ARBOR VITAE LEARNING</span><h3>Learning &amp; Ruang Sinaps</h3><p>Kelola katalog Learning serta token dan masa akses eksklusif Ruang Sinaps. Katalog pengguna mengikuti akses Arbor Vitae aktif.</p></div><span class="status-badge neutral" id="systemMaintainerLearningBadge">Belum dimuat</span></div>
 <div class="settings-form-grid">
 <label>Masa token (bulan)<input id="systemMaintainerLearningTokenMonths" max="60" min="1" step="1" type="number" value="1"/></label>
@@ -2717,8 +2738,11 @@
 <script defer="" src="./assets/arbor-portal.js?v=060"></script>
 <script defer="" src="./assets/arbor-recovery-onboarding.js?v=060&amp;marathon=055"></script>
 <script defer="" src="./assets/arbor-surface.js?v=060&amp;search=060-r3&amp;release=062"></script>
-<script defer="" src="./assets/app.js?v=ARBOR-FOCUSED-062-RC1&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062"></script>
-<script defer="" src="./assets/thalamus.js?v=thalamus-044"></script>
+<script defer="" src="./assets/app.js?v=ARBOR-FOCUSED-062-RC1&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062&amp;neuroscribe=001"></script>
+<script defer="" src="./assets/thalamus.js?v=thalamus-044&amp;neuroscribe=001"></script>
+<link rel="stylesheet" href="./assets/neuroscribe.css?v=neuroscribe-001"/>
+<script defer="" src="./assets/neuroscribe-core.js?v=neuroscribe-001"></script>
+<script defer="" src="./assets/neuroscribe.js?v=neuroscribe-001"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
@@ -2781,7 +2805,7 @@
 <script defer="" src="./assets/system-maintainer-learning.js?v=learning-catalog-017"></script>
 <script defer="" src="./assets/arbor-library-offline.js?v=stabilization-060&amp;continuous=040&amp;connector=005&amp;reliability=018&amp;release=062"></script>
 <script defer="" src="./assets/arbor-pdf-highlights.js?v=final-046&amp;release=062"></script>
-<script defer="" src="./assets/arbor-document-reader.js?v=stabilization-060-r3&amp;release=062"></script>
+<script defer="" src="./assets/arbor-document-reader.js?v=stabilization-060-r3&amp;release=062&amp;neuroscribe=001"></script>
 <script defer="" src="./assets/reward-payout-maintainer.js?v=reward-payout-001b&amp;conversion=001b&amp;maintainer=001c"></script>
 <script defer="" src="./assets/system-maintainer-provider-policy.js?v=provider-control-001a&amp;router=001d&amp;obs=001e&amp;ux=maint-002"></script>
 <script defer="" src="./assets/system-maintainer-media-provider.js?v=media-provider-005"></script>
@@ -2810,5 +2834,12 @@
 <script defer="" src="./assets/ai-connector-login.js?v=login-001"></script>
 <script type="module" src="./assets/ai-connector-productivity.js?v=057"></script>
 <script defer src="./assets/finance-lifestyle.js?v=lifestyle-015"></script>
+<aside class="ns-overlay" id="nsOverlay" aria-labelledby="nsOverlayHeading" hidden>
+<header class="ns-heading"><h2 id="nsOverlayHeading">Catatan sumber</h2><button type="button" class="ns-button" id="nsOverlayClose">Tutup</button></header>
+<p id="nsOverlayContext" class="ns-help"></p><label>Judul<input id="nsOverlayTitle" maxlength="240"/></label><label>Catatan<textarea id="nsOverlayBody" maxlength="200000"></textarea></label><p id="nsOverlayStatus" role="status"></p><button type="button" class="ns-button primary" id="nsOverlaySave">Simpan ke NeuroScribe</button>
+</aside>
+<dialog id="nsSyncDialog" class="ns-sync-dialog" aria-labelledby="nsSyncHeading"><h3 id="nsSyncHeading">Sinkronisasi catatan pribadi</h3><p>Gunakan frasa rahasia yang sama di semua perangkat. Frasa ini mengenkripsi catatan sebelum dikirim dan tidak disimpan di server. Jika lupa, server tidak dapat memulihkan isinya; catatan lokal dan backup tetap bisa digunakan.</p><p>Sinkronisasi dilakukan saat tombol ditekan. Jangan sertakan identitas pasien.</p><label>Frasa rahasia, minimal 12 karakter<input type="password" id="nsPassphrase" minlength="12" maxlength="300" autocomplete="off"/></label><p id="nsSyncDialogStatus" role="status"></p><div class="ns-actions"><button type="button" class="ns-button primary" id="nsSyncConfirm">Enkripsi dan sinkronkan</button><button type="button" class="ns-button" id="nsSyncCancel">Tutup</button></div></dialog>
+<dialog id="nsRecallDialog" class="ns-sync-dialog" aria-labelledby="nsRecallHeading"><h3 id="nsRecallHeading">Ingat sebelum membuka jawaban</h3><p id="nsRecallQuestion"></p><button type="button" class="ns-button" id="nsRecallReveal">Lihat jawaban</button><div id="nsRecallAnswer" class="ns-recall-answer" hidden></div><div id="nsRecallGrades" class="ns-actions" hidden><button type="button" class="ns-button" id="nsRecallAgain">Belum ingat</button><button type="button" class="ns-button primary" id="nsRecallGood">Sudah ingat</button></div><div class="ns-actions"><button type="button" class="ns-button" id="nsRecallClose">Tutup latihan</button></div></dialog>
 </body>
 </html>
+

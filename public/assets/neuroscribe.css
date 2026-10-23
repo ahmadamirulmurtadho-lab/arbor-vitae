@@ -1,0 +1,27 @@
+#learningNeuroScribePanel,.ns-overlay{--ns-paper:#fffdf8;--ns-ink:#263c32;--ns-muted:#52675c;--ns-line:#bdcabe;--ns-accent:#235a40;color:var(--ns-ink)}
+#learningNeuroScribePanel{background:var(--ns-paper);padding:clamp(14px,3vw,28px);border-radius:16px}
+.ns-heading,.ns-actions,.ns-syncbar,.ns-editor-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ns-heading{justify-content:space-between;margin-bottom:18px}.ns-heading h2{font-family:Georgia,serif;font-size:clamp(28px,4vw,38px);margin:0;color:var(--ns-ink)}
+.ns-heading p{margin:4px 0;color:var(--ns-muted)}.ns-syncbar{padding:12px 0;border-block:1px solid var(--ns-line);margin-bottom:18px;justify-content:space-between}
+.ns-syncbar p{margin:0;flex:1 1 230px;font-size:14px}.ns-grid{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:24px}
+.ns-sidebar{min-width:0}.ns-sidebar label,.ns-editor label,.ns-overlay label,.ns-sync-dialog label{display:grid;gap:6px;color:var(--ns-muted);font-size:14px;font-weight:600}
+.ns-sidebar input,.ns-sidebar select,.ns-editor input,.ns-editor textarea,.ns-overlay input,.ns-overlay textarea,.ns-sync-dialog input{box-sizing:border-box;width:100%;min-width:0;background:var(--ns-paper);color:var(--ns-ink);border:1px solid var(--ns-line);border-radius:7px;padding:11px 12px;font:inherit;min-height:44px}
+.ns-sidebar select{margin-top:10px}.ns-list{display:grid;gap:6px;max-height:580px;overflow:auto;margin-top:14px;padding:3px}
+.ns-note{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--ns-ink);border-radius:8px;padding:12px;cursor:pointer;overflow-wrap:anywhere;min-height:68px}
+.ns-note[aria-current=true]{background:#e9f0e7;border-color:var(--ns-accent)}.ns-note strong,.ns-note small{display:block}.ns-note small{color:var(--ns-muted);margin-top:5px}
+.ns-editor{min-width:0}.ns-editor[hidden],.ns-empty[hidden]{display:none}.ns-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.ns-editor textarea{resize:vertical;line-height:1.7;min-height:280px}.ns-editor .ns-recall-text{min-height:85px}
+.ns-empty{padding:32px 10px;color:var(--ns-muted)}.ns-empty h3{color:var(--ns-ink);font-family:Georgia,serif;font-size:24px}
+.ns-editor-actions{justify-content:space-between;margin-top:12px}.ns-save-status{color:var(--ns-muted);font-size:13px}.ns-editor details{margin-top:16px;border-top:1px solid var(--ns-line);padding-top:12px}.ns-editor summary{cursor:pointer;min-height:36px;font-weight:600}
+.ns-source-list{padding-left:20px;font-size:14px;overflow-wrap:anywhere}.ns-source-list li{margin-block:9px}.ns-source-list a{color:var(--ns-accent);text-decoration:underline}
+.ns-linklist{display:flex;gap:8px;flex-wrap:wrap;margin-block:10px}.ns-help{color:var(--ns-muted);font-size:13px;line-height:1.6}.ns-message{min-height:22px;color:var(--ns-muted);font-size:14px}
+.ns-button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:10px 14px;border:1px solid var(--ns-line);border-radius:7px;cursor:pointer;background:var(--ns-paper);color:var(--ns-ink)}.ns-button.primary{background:var(--ns-accent);border-color:var(--ns-accent);color:#fff}.ns-button.danger{color:#8d2929}.ns-button:disabled{opacity:.65;cursor:not-allowed}
+#learningNeuroScribePanel :focus-visible,.ns-overlay :focus-visible,.ns-sync-dialog :focus-visible{outline:3px solid #9a4d1c;outline-offset:3px}
+.ns-overlay,.ns-sync-dialog{background:var(--ns-paper,#fffdf8);color:var(--ns-ink,#263c32);border:1px solid #bdcabe;border-radius:12px;padding:20px;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;max-height:85dvh;overflow:auto}
+.ns-overlay{position:fixed;inset:auto 12px 12px auto;width:500px;z-index:10000;box-shadow:0 12px 40px #0003}.ns-overlay textarea{min-height:180px;margin-block:12px}.ns-overlay .ns-heading h2{font-size:24px}
+.ns-sync-dialog::backdrop{background:#152b2399}.ns-sync-dialog h3{font-family:Georgia,serif;font-size:25px;margin-top:0}.ns-sync-dialog .ns-actions{margin-top:16px}.ns-sync-dialog p{line-height:1.6}
+.ns-recall-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9f0e7;padding:18px;border-radius:8px;margin-block:15px}
+.ns-actions[hidden],.ns-overlay[hidden]{display:none!important}
+.ns-count{font-size:13px;color:var(--ns-muted);margin-block:12px}
+@media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:230px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){#learningNeuroScribePanel *,.ns-overlay *{scroll-behavior:auto;transition:none}}

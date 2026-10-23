@@ -132,6 +132,7 @@
     browserTrigger=document.activeElement;browserScroll=window.scrollY||0;if(!state.detail)state.returnScroll=browserScroll;cache();
     $("thalamusBrowserTitle").textContent=item.name;$("thalamusBrowserDomain").textContent=url.hostname;
     $("thalamusBrowserExternal").onclick=()=>openExternal(item);
+    $("thalamusBrowserNote").onclick=()=>window.ArborNeuroScribe?.capture({title:item.name,url:url.toString(),menu:"Thalamus"},$("thalamusBrowserNote"));
     browserDialog.dataset.embedded=String(embedded);
     browserFrame.hidden=!embedded;
     browserMessage.textContent=embedded?"Viewer internal. Jika situs tetap kosong, meminta login, atau membatasi embedding, gunakan Buka di Browser Eksternal.":"Situs ini membatasi embedding, memerlukan browser terpisah, atau dukungan internalnya belum dapat dipastikan. Gunakan Buka di Browser Eksternal; Thalamus tetap tersedia saat Anda kembali.";
@@ -142,8 +143,9 @@
   function mountBrowser(){
     browserDialog=node("dialog","thalamus-browser");browserDialog.id="thalamusBrowser";browserDialog.setAttribute("aria-label","Viewer situs Thalamus");
     const toolbar=node("div","thalamus-browser-toolbar"),back=node("button","button","Kembali"),external=node("button","button primary","Buka di Browser Eksternal"),heading=node("h3","","Situs sumber"),domain=node("p","thalamus-browser-domain","");
+    const note=node("button","button","Catat");note.id="thalamusBrowserNote";note.type="button";
     back.id="thalamusBrowserBack";external.id="thalamusBrowserExternal";back.type=external.type="button";heading.id="thalamusBrowserTitle";domain.id="thalamusBrowserDomain";
-    back.addEventListener("click",()=>closeBrowser());toolbar.append(back,external);
+    back.addEventListener("click",()=>closeBrowser());toolbar.append(back,note,external);
     browserMessage=node("p","thalamus-browser-message","");browserMessage.id="thalamusBrowserMessage";browserMessage.setAttribute("role","status");
     browserFrame=node("iframe","thalamus-browser-frame");browserFrame.id="thalamusBrowserFrame";browserFrame.title="Viewer situs Thalamus";browserFrame.referrerPolicy="no-referrer";browserFrame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms");browserFrame.hidden=true;
     browserFrame.addEventListener("error",()=>{browserDialog.dataset.embedded="false";browserFrame.hidden=true;browserMessage.textContent="Situs belum dapat ditampilkan. Gunakan Buka di Browser Eksternal atau kembali ke Thalamus.";});
@@ -158,7 +160,8 @@
     main.append(icon(item),body);
     const detail=node("button","button","Detail"),open=node("button","button primary","Buka");
     detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id,detail));open.addEventListener("click",()=>openResource(item));
-    actions.append(detail,open);root.append(main,actions);return root;
+    const note=node("button","button","Catat");note.type="button";note.addEventListener("click",()=>window.ArborNeuroScribe?.capture({title:item.name,url:item.url,menu:"Thalamus"},note));
+    actions.append(detail,open,note);root.append(main,actions);return root;
   }
   function section(title,items,empty){
     const wrapper=node("section","thalamus-section"),heading=node("h3","",title),grid=node("div","thalamus-grid");
@@ -287,3 +290,4 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();
+
