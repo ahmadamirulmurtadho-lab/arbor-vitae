@@ -54,7 +54,8 @@
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
     button.appendChild(icon);
-    document.body.appendChild(button);
+    const reader=document.getElementById('learningDocumentReader');
+    (reader&&!reader.classList.contains('hidden')?reader:document.body).appendChild(button);
     orb = button;
     restoreOrbPosition();
     bindOrbDrag(button);
@@ -172,7 +173,7 @@
 
   function expandFromOrb() {
     if (!allowed() || !sessionActive) return;
-    if(window.ArborDocumentReader?.offerDiscussion?.())return;
+    if(window.ArborSurface?.getCurrent?.()==='learning'&&window.ACMS_APP_BRIDGE?.openReaderCompanion){void window.ACMS_APP_BRIDGE.openReaderCompanion('home').catch(error=>window.ACMS_APP_BRIDGE?.notify?.(error.message,'warning'));return;}
     const phone = panel();
     if (!phone) return;
     const state = phone.dataset.deviceState || "hidden";
@@ -377,6 +378,7 @@
     version: VERSION,
     collapse: collapseToOrb,
     expand: expandFromOrb,
+    restore:()=>revealPhonePreservingState('restore'),
     getState: () => Object.freeze({ sessionActive, presentation, orbVisible:Boolean(orb && !orb.hidden) })
   });
 })();

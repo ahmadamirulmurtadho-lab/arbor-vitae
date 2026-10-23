@@ -12,9 +12,9 @@ import {PDFJS_RUNTIME_HASHES} from '../scripts/verify-pdfjs-runtime.mjs';
 const root=new URL('../public/',import.meta.url),html=await readFile(new URL('index.html',root),'utf8');
 const start=html.indexOf('<section class="learning-document-reader hidden"'),end=html.indexOf('</section>',html.indexOf('</section>',html.indexOf('learning-document-text-panel',start))+10)+10;
 const shell=html.slice(start,end),book='10000000-0000-4000-8000-000000000056',user='20000000-0000-4000-8000-000000000056';
-const build='ARBOR-MARATHON-061-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
+const build='ARBOR-FOCUSED-062-RC1',legacyCache='arbor-pdf-runtime-5.6.205-054',currentCache='arbor-pdf-runtime-5.6.205-060';
 const document=await PDFDocument.create(),font=await document.embedFont(StandardFonts.Helvetica);
-for(let page=1;page<=3;page++)document.addPage([600,800]).drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});
+for(let page=1;page<=3;page++){const sheet=document.addPage([600,800]);sheet.drawText('Cache recovery fixture page '+page,{x:45,y:700,size:20,font});sheet.drawText('OFFSCREEN_BOTTOM_'+page,{x:45,y:35,size:20,font});}
 const original=await document.save({useObjectStreams:false});
 function paddedPdf(length){
  const trailer=new TextEncoder().encode('\n'+new TextDecoder().decode(original).match(/startxref\s+\d+\s+%%EOF/)[0]);
@@ -24,7 +24,11 @@ const small=paddedPdf(1018044),large=paddedPdf(55*1024*1024);
 const realPdfPath=process.env.ARBOR_PDF_RECOVERY_REAL_PDF;
 const setup=`window.owner='${user}';window.contentRequests=0;window.fullFetches=0;window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:owner}),requestLearningLibraryContentInfo:async()=>({totalBytes:Number(new URL(location).searchParams.get('large')?${large.length}:${small.length}),sourceProvider:'google_drive',httpStatus:200,fullBufferAllowed:false}),requestLearningLibraryDocument:async(id,load)=>load({url:'/api/learning/library/books/'+id+'/content',httpHeaders:{}}),requestLearningLibraryOfflineRange:async(id,{start,end,signal})=>{contentRequests++;const response=await fetch('/api/learning/library/books/'+id+'/content'+location.search,{headers:{Range:'bytes='+start+'-'+end},signal});if(response.status!==206)throw Error('Fixture range');return {bytes:new Uint8Array(await response.arrayBuffer()),totalBytes:Number(response.headers.get('Content-Range').split('/')[1])};},requestLearningLibraryPdfBytes:async()=>{fullFetches++;throw Error('Full fetch prohibited');},requestLearningLibraryWarm:async()=>({warm:{eligible:false}})};`;
 
-async function fixture(run,{persistent=false}={}){
+async function fixture(run,{persistent=false,floating=false}={}){
+ const app=floating?await readFile(new URL('assets/app.js',root),'utf8'):'';
+ const nativeFloating=floating?app.slice(app.indexOf('  let learningCompanionOriginalParent'),app.indexOf('  async function openLearningAdministrator')):'';
+ const nativeOpen=floating?app.slice(app.indexOf('    openReaderCompanion:async'),app.indexOf('    getSessionGeneration:',app.indexOf('    openReaderCompanion:async'))):'';
+ const floatingSetup=setup+`\nconst el=id=>document.getElementById(id);let authSessionEpoch=0;const state={user:{id:owner},session:{user:{id:owner}},access:{allowed:true},learningSection:'encephalon'};window.gateCalls=0;window.notices=[];window.mediaCalls=0;window.ACMSCompanionConsent={getState:()=>({allowed:false})};function enforceAccessGate(){gateCalls++;throw Error('A network gate must not run for an active Learning workspace.');}function recordServiceNavigation(){}function readArborNavigation(){return null;}function reportError(_code,error){console.error(error.message);}function toast(message){notices.push(message);}function safeErrorText(){return 'Unavailable';}function showLogin(){}${nativeFloating}\nObject.assign(ACMS_APP_BRIDGE,{${nativeOpen}getSessionGeneration:()=>authSessionEpoch,requestCompanionMedia:()=>{mediaCalls++;throw Error('No automatic media upload is permitted.');},isDemoMode:()=>false,notify:message=>notices.push(message)});window.logoutFixture=()=>{owner='';state.user=null;state.session=null;authSessionEpoch++;window.dispatchEvent(new CustomEvent('acms:session-change',{detail:{authenticated:false,userId:null}}));};for(const view of document.querySelectorAll('.center-screen,#appView,#launcherView'))view.classList.add('hidden');el('learningWorkspaceView').classList.remove('hidden');`;
  const state={legacy:false,assetFailure:false,contentRequests:0,rangeRequests:0},csp=(await readFile(new URL('_headers',root),'utf8')).split('\n').find(x=>x.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
  const server=http.createServer(async(req,res)=>{
   try{
@@ -34,9 +38,10 @@ async function fixture(run,{persistent=false}={}){
    }
    if(url.pathname==='/'||url.pathname==='/seed'){
     res.setHeader('Content-Type','text/html');res.setHeader('Content-Security-Policy',csp);
+    if(floating){const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/\bdata-href=/g,'href=');return res.end(markup.replace('</body>','<script src="/setup.js"></script>'+['arbor-surface.js','arbor-library-offline.js','arbor-pdf-highlights.js','focus-pomodoro.js','focus-companion-phone.js','companion-premium-presence-r8.js','arbor-document-reader.js','companion-ephemeral-media.js'].map(file=>'<script src="/assets/'+file+'"></script>').join('')+'</body>'));}
     return res.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>.hidden{display:none!important}</style><link rel="stylesheet" href="/assets/arbor-document-reader.css">'+shell+'<script src="/setup.js"></script><script src="/assets/arbor-library-offline.js"></script><script src="/assets/arbor-pdf-highlights.js"></script>'+(url.pathname==='/seed'?'':'<script src="/assets/arbor-document-reader.js?v=056"></script>'));
    }
-   if(url.pathname==='/setup.js'){res.setHeader('Content-Type','text/javascript');return res.end(setup);}
+   if(url.pathname==='/setup.js'){res.setHeader('Content-Type','text/javascript');return res.end(floating?floatingSetup:setup);}
    if(url.pathname.endsWith('/content')){
     if(state.contentStatus){res.writeHead(state.contentStatus,{'Content-Type':'application/json'});return res.end('{}');}
     state.contentRequests++;const bytes=state.realBytes||(state.large?large:small);
@@ -50,7 +55,7 @@ async function fixture(run,{persistent=false}={}){
    if(url.pathname.endsWith('pdf.worker.min.mjs'))res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
    if(url.pathname.endsWith('openjpeg.wasm')){state.wasmRequests=(state.wasmRequests||0)+1;if(state.wasmFailure){res.writeHead(503);return res.end();}}
    if(url.pathname.endsWith('openjpeg_nowasm_fallback.js'))state.fallbackRequests=(state.fallbackRequests||0)+1;
-   res.setHeader('Content-Type',url.pathname.endsWith('.css')?'text/css':url.pathname.endsWith('.wasm')?'application/wasm':'text/javascript');res.end(await readFile(new URL('.'+url.pathname,root)));
+   const ext=path.extname(url.pathname),types={'.css':'text/css','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.wav':'audio/wav'};res.setHeader('Content-Type',types[ext]||'text/javascript');res.end(await readFile(new URL('.'+url.pathname,root)));
   }catch{res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
@@ -127,6 +132,7 @@ test('060 actual offline highlights survive close/reopen, navigation and zoom wi
  await page.getByRole('button',{name:'Stabilo',exact:true}).click();await page.waitForSelector('.av-pdf-highlight-box');
  await page.evaluate(()=>ArborDocumentReader.close());await open(page);await page.waitForSelector('.av-pdf-highlight-box');
  assert.match(await page.evaluate(()=>ArborPdfHighlights.getPageExcerpt(1)),/Cache recovery fixture page/);
+ await page.evaluate(()=>ArborDocumentReader.activateDiscussion());assert.match(await page.evaluate(()=>ArborDocumentReader.getDiscussionContext().highlights),/Cache recovery fixture page/);
  await page.locator('#learningDocumentNextPage').click();await page.waitForFunction(()=>ArborDocumentReader.getState().pageNumber===2);
  await page.locator('#learningDocumentPrevPage').click();await page.waitForSelector('.av-pdf-highlight-box');
  const rect=await page.locator('.av-pdf-highlight-box').first().getAttribute('style');await page.locator('#learningDocumentZoomIn').click();await page.waitForSelector('.av-pdf-highlight-box');assert.equal(await page.locator('.av-pdf-highlight-box').first().getAttribute('style'),rect);assert.equal(state.contentRequests,before);
@@ -138,23 +144,63 @@ test('permanent worker outage retries offline initialization once, reports its c
  assert.equal(result.libraryDiagnostic.runtimeRecovery.attempts,1);assert.equal(state.contentRequests,before);assert.match(await page.locator('#learningDocumentStatus').textContent(),/Worker PDF gagal dimulai/);await assertData(page);
 }));
 
-test('061 reader discussion captures only the selected page, opens the chosen persona and clears context when the book closes',async()=>fixture(async(page,base)=>{
+test('062 reader opens Companion directly with visible text and a bounded viewport image, and clears context when the book closes',async()=>fixture(async(page,base)=>{
  await page.goto(base);await page.evaluate(()=>{for(const id of ['learningCompanionPortal','focusCompanionPanel']){const node=document.createElement('div');node.id=id;document.body.append(node);}});await open(page);
  assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),true);
  await page.evaluate(()=>{window.discussed=[];ACMS_APP_BRIDGE.openReaderCompanion=async persona=>{ArborDocumentReader.setCompanionOverlay(true);discussed.push({persona,context:ArborDocumentReader.getDiscussionContext()});};});
  const before=await page.evaluate(()=>ArborDocumentReader.getState());
  await page.locator('#learningDocumentCompanion').focus();await page.keyboard.press('Enter');
- const dialog=page.locator('.reader-discussion-dialog');assert.equal(await dialog.isVisible(),true);await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);assert.equal(await page.locator('#learningDocumentReader').isVisible(),true);
- await page.locator('#learningDocumentCompanion').click();await dialog.getByLabel('Companion',{exact:true}).selectOption('fafa');await dialog.getByRole('button',{name:'Buka diskusi',exact:true}).click();
- await page.waitForFunction(()=>discussed.length===1);const context=await page.evaluate(()=>discussed[0]);assert.equal(context.persona,'fafa');assert.equal(context.context.page,before.pageNumber);assert.match(context.context.excerpt,/Cache recovery fixture page/);assert.equal(context.context.highlights,'');
+ assert.equal(await page.locator('.reader-discussion-dialog').count(),0);
+ await page.waitForFunction(()=>discussed.length===1);const context=await page.evaluate(()=>discussed[0]);assert.equal(context.persona,'home');assert.equal(context.context.page,before.pageNumber);assert.match(context.context.excerpt,/Cache recovery fixture page/);assert.equal(context.context.highlights,'');assert.equal(context.context.scope,'visible_viewport');
  const after=await page.evaluate(()=>ArborDocumentReader.getState());assert.equal(after.pageNumber,before.pageNumber);assert.equal(after.zoom,before.zoom);
  assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),false);assert.equal(await page.locator('#focusCompanionPanel').evaluate(node=>node.inert),false);
  await page.evaluate(()=>ArborDocumentReader.setCompanionOverlay(false));assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>node.inert),true);
- await page.evaluate(()=>{window.ACMSCompanionEphemeralMedia={attachReaderPage:async(persona,file)=>{const bitmap=await createImageBitmap(file);window.pageImage={persona,type:file.type,bytes:file.size,width:bitmap.width,height:bitmap.height};bitmap.close();}};});
- await page.locator('#learningDocumentCompanion').click();await dialog.getByLabel('Companion',{exact:true}).selectOption('ami');await dialog.getByRole('checkbox').check();await dialog.getByRole('button',{name:'Buka diskusi',exact:true}).click();await page.waitForFunction(()=>Boolean(window.pageImage));
- const image=await page.evaluate(()=>pageImage);assert.equal(image.persona,'ami');assert.equal(image.type,'image/jpeg');assert.ok(image.bytes>0&&image.bytes<=2*1024*1024);assert.ok(Math.max(image.width,image.height)<=1400);
+ const image=await page.evaluate(async()=>{const file=await ArborDocumentReader.captureVisibleImage(),bitmap=await createImageBitmap(file);const value={type:file.type,bytes:file.size,width:bitmap.width,height:bitmap.height};bitmap.close();return value;});assert.equal(image.type,'image/jpeg');assert.ok(image.bytes>0&&image.bytes<=2*1024*1024);assert.ok(Math.max(image.width,image.height)<=1400);
  await page.evaluate(()=>document.addEventListener('keydown',event=>event.preventDefault(),{capture:true,once:true}));await page.keyboard.press('Escape');assert.equal(await page.locator('#learningDocumentReader').isVisible(),true);
  await page.evaluate(()=>ArborDocumentReader.close());assert.equal(await page.evaluate(()=>ArborDocumentReader.getDiscussionContext()),null);
+}));
+
+test('062 floating native phone stays operable over a PDF, preserves Pomodoro offline and sends only the current viewport',async()=>fixture(async(page,base)=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',route=>route.abort());await page.setViewportSize({width:1366,height:900});await page.goto(base);await open(page);
+ await page.locator('#learningDocumentFullscreen').click();await page.waitForFunction(()=>Boolean(document.fullscreenElement));
+ await page.locator('#learningDocumentCompanion').click();await page.waitForFunction(()=>ACMSFocusCompanion.getState().deviceState==='awake');assert.equal(await page.evaluate(()=>Boolean(document.fullscreenElement)),true);
+ assert.equal(await page.locator('.reader-discussion-dialog').count(),0);assert.equal(await page.evaluate(()=>gateCalls),0);assert.equal(await page.evaluate(()=>document.body.classList.contains('companion-immersive-mode')),false);
+ assert.equal(await page.locator('#focusCompanionPanel').isVisible(),true);assert.equal(await page.locator('#learningCompanionPortal').evaluate(node=>getComputedStyle(node).pointerEvents),'none');
+ const initial=await page.evaluate(()=>ACMSFocusCompanion.getDockLayout());assert.equal(await page.locator('.companion-window-controls').count(),0);const edge=await page.locator('[data-companion-edge=left]').boundingBox();await page.mouse.move(edge.x+edge.width/2,edge.y+edge.height/2);await page.mouse.down();await page.mouse.move(edge.x+edge.width/2-40,edge.y+edge.height/2,{steps:8});await page.mouse.up();assert.notEqual((await page.evaluate(()=>ACMSFocusCompanion.getDockLayout())).scale,initial.scale);
+ const handle=await page.locator('#companionDragHandle').boundingBox();await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);await page.mouse.down();await page.mouse.move(handle.x+handle.width/2-100,handle.y+handle.height/2+45,{steps:8});await page.mouse.up();assert.ok((await page.evaluate(()=>ACMSFocusCompanion.getDockLayout())).left<initial.left);
+ await page.locator('#openCompanionFifiApp').click();await page.locator('[data-media-plus-button=fifi]').click();await page.locator('[data-media-plus-menu=fifi]').getByRole('button',{name:'Sertakan tampilan buku',exact:true}).click();assert.match(await page.locator('#companionFifiStatus').textContent(),/Setujui layanan AI/);assert.equal(await page.evaluate(()=>mediaCalls),0);await page.locator('#companionHomeButton').click();
+ await page.locator('#openCompanionPomodoroApp').click();await page.locator('.focus-pomodoro-settings>summary').click();await page.locator('#pomodoroFocusMinutes').fill('5');await page.locator('#pomodoroApplySettingsButton').click();await page.locator('#pomodoroStartPauseButton').click();
+ const timer=await page.evaluate(()=>ACMSFocusPomodoro.getState());assert.equal(timer.running,true);await page.locator('#companionDragHandle').dblclick();await page.waitForSelector('#acmsCompanionOrb',{state:'visible'});await page.waitForTimeout(1100);await page.locator('#acmsCompanionOrb').click();await page.waitForSelector('#focusCompanionPanel',{state:'visible'});
+ assert.equal(await page.evaluate(()=>ACMSFocusCompanion.getState().currentView),'podomoro');assert.ok((await page.evaluate(()=>ACMSFocusPomodoro.getState())).remainingMs<timer.remainingMs);
+ await page.context().setOffline(true);await page.locator('#companionDragHandle').dblclick();await page.locator('#acmsCompanionOrb').click();await page.locator('#pomodoroStartPauseButton').click();assert.equal((await page.evaluate(()=>ACMSFocusPomodoro.getState())).running,false);assert.equal(await page.evaluate(()=>gateCalls),0);
+ await page.evaluate(async()=>{await document.exitFullscreen();ACMSCompanionPresence.collapse();document.getElementById('learningDocumentStage').scrollTop=0;});
+ for(let i=0;i<4;i++)await page.locator('#learningDocumentZoomIn').click();await page.waitForTimeout(350);await page.evaluate(()=>document.getElementById('learningDocumentStage').scrollTop=0);await page.waitForTimeout(180);
+ const top=await page.evaluate(()=>ArborDocumentReader.getDiscussionContext());assert.match(JSON.stringify(top),/Cache recovery fixture/);assert.equal(JSON.stringify(top).includes('OFFSCREEN_BOTTOM_1'),false);
+ await page.evaluate(()=>{const stage=document.getElementById('learningDocumentStage'),shell=stage.querySelector('[data-reader-page="1"]');stage.scrollTop=shell.offsetTop+shell.offsetHeight-stage.clientHeight-5;});await page.waitForTimeout(180);
+ const bottom=await page.evaluate(()=>ArborDocumentReader.getDiscussionContext());assert.match(JSON.stringify(bottom),/OFFSCREEN_BOTTOM_1/);assert.equal(JSON.stringify(bottom).includes('Cache recovery fixture page 1'),false);
+ await page.context().setOffline(false);await page.locator('#acmsCompanionOrb').click();await page.screenshot({path:path.join(os.tmpdir(),'arbor-062-phone-desktop.png')});
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(150);const mobile=await page.locator('#focusCompanionPanel').boundingBox();assert.ok(mobile.x>=0&&mobile.y>=0&&mobile.x+mobile.width<=391&&mobile.y+mobile.height<=845);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:path.join(os.tmpdir(),'arbor-062-phone-mobile.png')});
+ const touch=await page.context().newCDPSession(page),cx=mobile.x+mobile.width/2,cy=mobile.y+15,prior=await page.evaluate(()=>({scale:ACMSFocusCompanion.getDockLayout().scale,zoom:ArborDocumentReader.getState().zoom}));
+ await page.evaluate(()=>{window.touchTrace=[];document.addEventListener('pointerdown',e=>touchTrace.push({type:e.pointerType,target:e.target.id||e.target.className,x:e.clientX,y:e.clientY}),true);});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx-15,y:cy,id:1},{x:cx+15,y:cy,id:2}]});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-10,y:cy,id:1},{x:cx+10,y:cy,id:2}]});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.ok((await page.evaluate(()=>ACMSFocusCompanion.getDockLayout())).scale<prior.scale,JSON.stringify(await page.evaluate(()=>({trace:touchTrace,state:ACMSFocusCompanion.getState(),layout:ACMSFocusCompanion.getDockLayout(),board:document.getElementById('focusBoard').dataset.focusCompanion}))));assert.equal(await page.evaluate(()=>ArborDocumentReader.getState().zoom),prior.zoom);await touch.detach();await page.screenshot({path:path.join(os.tmpdir(),'arbor-062-phone-mobile.png')});
+
+ await page.evaluate(()=>logoutFixture());await page.waitForFunction(()=>!ArborSurface.getCompanionContext().allowed);assert.equal(await page.locator('#focusCompanionPanel').isVisible(),false);assert.equal(await page.locator('#acmsCompanionOrb').isVisible(),false);assert.equal(await page.evaluate(()=>ArborDocumentReader.getDiscussionContext()),null);assert.deepEqual(errors,[]);
+},{floating:true}));
+
+test('062 lesson reader exposes one functional file menu on mobile and desktop, without duplicate menus after reopening',async()=>fixture(async(page,base)=>{
+ await page.goto(base);await page.evaluate(()=>{window.saved=0;window.edited=0;});
+ for(const width of [390,1366]){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(async book=>ArborDocumentReader.openLessonPdf({id:book,title:'Lesson fixture'},async()=>(await fetch('/api/learning/library/books/'+book+'/content')).arrayBuffer(),{documentScope:{block_id:'block-a',subject_id:'subject-a'},fileActions:{save:()=>saved++,edit:()=>edited++}}),book);
+  await page.waitForFunction(()=>ArborDocumentReader.getState().sourceMode==='lesson-pdfjs'&&document.getElementById('learningDocumentCanvas').width>0);
+  assert.equal(await page.locator('[data-lesson-file-menu]').count(),1);assert.equal(await page.locator('.av-reader-mobile-menu').isVisible(),false);
+  await page.locator('[data-lesson-file-menu] summary').click();await page.locator('[data-lesson-file-menu]').getByRole('button',{name:'Simpan offline',exact:true}).click();
+  await page.locator('[data-lesson-file-menu] summary').click();await page.locator('[data-lesson-file-menu]').getByRole('button',{name:'Edit',exact:true}).click();
+  await page.evaluate(()=>ArborDocumentReader.close());
+ }
+ assert.deepEqual(await page.evaluate(()=>({saved,edited})),{saved:2,edited:2});
 }));
 
 test('authentication denial and invalid PDF bytes have distinct safe diagnostics without full-file fallback',async()=>fixture(async(page,base,state,browser)=>{

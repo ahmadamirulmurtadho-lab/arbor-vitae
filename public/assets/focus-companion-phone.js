@@ -217,7 +217,7 @@
     return { left, top, right, bottom, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
   }
   function globalScaleBounds(safe = getCompanionSafeBounds()) {
-    const hardMin = MOBILE_QUERY?.matches ? 0.42 : 0.52;
+    const hardMin = MOBILE_QUERY?.matches ? (document.body.classList.contains('learning-companion-direct-mode')?0.50:0.42) : 0.52;
     const hardMax = MOBILE_QUERY?.matches ? (isFullscreen() ? 1.60 : 0.88) : 1.18;
     const fitMax = Math.min(hardMax, Math.max(0.30, safe.width / DEVICE_BASE_WIDTH), Math.max(0.30, safe.height / DEVICE_BASE_HEIGHT));
     const min = Math.min(hardMin, fitMax);
@@ -902,6 +902,30 @@
 
   function bindDockInteraction() {
     const drag=dragHandle();
+    drag?.addEventListener('dblclick',()=>{if(document.body.classList.contains('learning-companion-direct-mode'))window.ACMSCompanionPresence?.collapse?.();});
+    drag?.addEventListener('keydown',event=>{
+      if(!document.body.classList.contains('learning-companion-direct-mode')||!currentLayout)return;
+      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();window.ACMSCompanionPresence?.collapse?.();}
+      if(['+','=','-'].includes(event.key)){event.preventDefault();applyLayout({...currentLayout,scale:currentLayout.scale+(event.key==='-'?-.08:.08)},{persist:true});}
+    });
+    const points=new Map();let pinch=null;
+    window.addEventListener('arbor:companion-context-change',()=>{points.clear();pinch=null;});
+    panel()?.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='touch'||!document.body.classList.contains('learning-companion-direct-mode')||!gestureAllowed(event)||isCompanionImmersive())return;
+      points.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if(points.size!==2||!currentLayout)return;
+      const [a,b]=[...points.values()];pinch={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),layout:{...currentLayout},x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      activeGesture=null;unlockGesture=null;setGestureState('resize',true);event.preventDefault();event.stopPropagation();
+      for(const id of points.keys())panel().setPointerCapture?.(id);
+    },true);
+    panel()?.addEventListener('pointermove',event=>{
+      if(!points.has(event.pointerId))return;points.set(event.pointerId,{x:event.clientX,y:event.clientY});if(!pinch)return;
+      event.preventDefault();event.stopPropagation();const [a,b]=[...points.values()];if(!a||!b)return;
+      const scale=pinch.layout.scale*Math.hypot(a.x-b.x,a.y-b.y)/pinch.distance,ratio=scale/pinch.layout.scale;
+      applyLayout({left:(a.x+b.x)/2-(pinch.x-pinch.layout.left)*ratio,top:(a.y+b.y)/2-(pinch.y-pinch.layout.top)*ratio,scale});
+    },true);
+    const endPinch=event=>{points.delete(event.pointerId);if(!pinch)return;event.preventDefault();event.stopPropagation();pinch=null;activeGesture=null;points.clear();setGestureState('resize',false);saveCurrentLayout();suppressClickUntil=performance.now()+320;};
+    panel()?.addEventListener('pointerup',endPinch,true);panel()?.addEventListener('pointercancel',endPinch,true);
     drag?.addEventListener("pointerdown",beginDrag); drag?.addEventListener("pointermove",moveDrag); drag?.addEventListener("pointerup",endDrag); drag?.addEventListener("pointercancel",endDrag);
     drag?.addEventListener("keydown",(event)=>{const step=event.shiftKey?28:12;if(event.key==="ArrowLeft"){event.preventDefault();nudgePhone(-step,0)}if(event.key==="ArrowRight"){event.preventDefault();nudgePhone(step,0)}if(event.key==="ArrowUp"){event.preventDefault();nudgePhone(0,-step)}if(event.key==="ArrowDown"){event.preventDefault();nudgePhone(0,step)}});
     const surface=el("focusCompanionDevice");

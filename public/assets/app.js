@@ -386,14 +386,21 @@
     async forceRefreshSession(){
       const base=state.session,owner=base?.user?.id||state.user?.id,epoch=authSessionEpoch;
       if(!base?.refresh_token)throw Object.assign(new Error("Sesi login tidak dapat diperbarui."),{code:"ACMS_AUTH_REFRESH_UNAVAILABLE"});
+      if(typeof navigator!=='undefined'&&navigator.onLine===false)throw Object.assign(Error('Sesi tetap tersimpan. Layanan online menunggu jaringan.'),{code:'ACMS_AUTH_OFFLINE',status:0});
+      if(this.refreshBackoff?.session===base&&this.refreshBackoff.epoch===epoch&&this.refreshBackoff.until>Date.now())throw this.refreshBackoff.error;
       if(this.refreshFlight?.session===base)return this.refreshFlight.promise;
       const flight={session:base};this.refreshFlight=flight;
       flight.promise=(async()=>{
         const refreshed=await this.refreshSession(base.refresh_token,base);
         if(state.session!==base||epoch!==authSessionEpoch||!owner||refreshed.user?.id!==owner)throw Object.assign(new Error("Sesi berubah saat diperbarui."),{code:"ACMS_AUTH_SESSION_CHANGED"});
-        state.session=refreshed;state.user=refreshed.user;saveSession(refreshed);
+        this.refreshBackoff=null;state.session=refreshed;state.user=refreshed.user;saveSession(refreshed);
         window.dispatchEvent(new CustomEvent("acms:session-refreshed",{detail:{expiresAt:refreshed.expires_at}}));return refreshed;
-      })().finally(()=>{if(this.refreshFlight===flight){this.refreshFlight=null;this.refreshPromise=null;}});
+      })().catch(error=>{
+        if(state.session!==base||epoch!==authSessionEpoch)throw Object.assign(Error('Sesi berubah saat diperbarui.'),{code:'ACMS_AUTH_SESSION_CHANGED'});
+        const status=Number(error?.status||0);
+        if(state.session===base&&epoch===authSessionEpoch&&(!status||[408,429,500,502,503,504].includes(status)))this.refreshBackoff={session:base,epoch,until:Date.now()+30000,error};
+        throw error;
+      }).finally(()=>{if(this.refreshFlight===flight){this.refreshFlight=null;this.refreshPromise=null;}});
       this.refreshPromise=flight.promise;return flight.promise;
     }
     async ensureFreshSession({force=false}={}){if(!state.session)throw Object.assign(new Error("Sesi login tidak tersedia."),{code:"ACMS_AUTH_SESSION_MISSING"});if(!force&&Number(state.session.expires_at||0)-Math.floor(Date.now()/1000)>300)return state.session;return this.forceRefreshSession();}
@@ -808,21 +815,26 @@
     if(book.needs_auto_cover!==true)book.needs_auto_cover=true;
     updateEncephalonAutoCover();
   });
-  let libraryLoadSerial=0;
+  let libraryLoadSerial=0,libraryBooksOwner='';
   async function loadEncephalonBooks(expectedBookId=""){
+    const owner=state.user?.id,epoch=authSessionEpoch,previous=owner&&libraryBooksOwner===owner?state.libraryBooks:null;
+    if(navigator.onLine===false&&Array.isArray(previous)){renderEncephalonLibraryShell();return !expectedBookId||previous.some(book=>book.id===expectedBookId);}
     const serial=++libraryLoadSerial;
     state.libraryBooks=null;state.libraryBooksError=false;state.libraryCanManage=false;state.libraryCanAddDrive=false;state.libraryCanUploadPdf=false;state.libraryLabels=[];renderEncephalonLibraryShell();syncEncephalonAdminPanel();
     try{
       const data=await accessControlRequest("/api/learning/library/books");
       if(serial!==libraryLoadSerial)return false;
       if(!Array.isArray(data?.books))throw Error("LIBRARY_CATALOG_INVALID");
+      if(state.user?.id!==owner||authSessionEpoch!==epoch)return false;libraryBooksOwner=owner;
       state.libraryBooks=data.books;state.libraryCanManage=data.can_manage===true;state.libraryCanAddDrive=data.can_add_drive_book===true||state.libraryCanManage;state.libraryCanUploadPdf=data.can_upload_pdf===true||state.libraryCanManage;state.libraryLabels=Array.isArray(data.labels)?data.labels:[];renderEncephalonLibraryShell();syncEncephalonAdminPanel();window.ArborLearningConsent?.updateAdmin(state.libraryCanManage);
       return !expectedBookId||data.books.some(book=>book.id===expectedBookId);
     }catch(error){
       if(serial!==libraryLoadSerial)return false;
       reportError("arbor.learning.encephalon.catalog",error);
-      state.libraryBooks=[];state.libraryBooksError=true;renderEncephalonLibraryShell();
-      return false;
+      if(state.user?.id!==owner||authSessionEpoch!==epoch)return false;
+      const temporary=!isExplicitSessionRejection(error)&&(accessRequestIsTransient(error)||error?.code==='ACMS_AUTH_OFFLINE');
+      state.libraryBooks=temporary&&Array.isArray(previous)?previous:[];state.libraryBooksError=!temporary;renderEncephalonLibraryShell();
+      return temporary&&Array.isArray(previous)&&(!expectedBookId||previous.some(book=>book.id===expectedBookId));
     }
   }
   async function openEncephalonBook(bookId){
@@ -1191,13 +1203,17 @@
     syncLearningContextLabels();
   }
   async function loadLearningCatalog({silent=false}={}){
+    const actor=state.user?.id,epoch=authSessionEpoch;
+    if(navigator.onLine===false&&state.learningCatalog){renderLearningCatalog();return state.learningCatalog;}
     try{
       const payload=await accessControlRequest("/api/learning/catalog"),catalog=cleanLearningCatalogClient(payload?.catalog);
+      if(state.user?.id!==actor||authSessionEpoch!==epoch)return null;
       state.learningCatalog=catalog;
       if(!catalog.blocks.some(block=>block.id===state.learningBlockId))state.learningBlockId=readLearningBlockPreference()||catalog.blocks[0]?.id||"";
       renderLearningCatalog();
       return catalog;
     }catch(error){
+      if(state.user?.id!==actor||authSessionEpoch!==epoch)return null;
       reportError("arbor.learning.catalog",error);
       if(!state.learningCatalog)state.learningCatalog=fallbackLearningCatalog();
       renderLearningCatalog();
@@ -1216,13 +1232,20 @@
     if(navigateBack&&readArborNavigation()?.screen==="learningCompanion"){try{history.back();}catch(error){reportError("arbor.learning.companion.back",error);}}
     return true;
   }
-  async function openLearningCompanion({historyMode="push"}={}){
+  async function openLearningCompanion({historyMode="push",persona="home"}={}){
     try{
-      if(!state.user||!state.session){showLogin();return false;}const gate=await enforceAccessGate();if(!gate.allowed)return false;state.access=gate.access||state.access||{};
+      if(!state.user||!state.session){showLogin();return false;}
+      const activeLearning=!el('learningWorkspaceView')?.classList.contains('hidden')&&state.access?.allowed===true;
+      if(!activeLearning){const gate=await enforceAccessGate();if(!gate.allowed)return false;state.access=gate.access||state.access||{};}
       const portal=el("learningCompanionPortal"),panel=el("focusCompanionPanel"),companion=window.ACMSFocusCompanion;if(!portal||!panel||!companion?.summonDirect)throw new Error("Companion langsung belum tersedia.");
       if(!learningCompanionOriginalParent)learningCompanionOriginalParent=panel.parentElement;learningCompanionReturnSection=state.learningSection||"home";
-      portal.appendChild(panel);portal.hidden=false;portal.setAttribute("aria-hidden","false");document.body.classList.add("learning-companion-direct-mode","focus-background-mode");
-      recordServiceNavigation("learningCompanion",{mode:historyMode});const opened=await companion.summonDirect("home");if(!opened)throw new Error("Halaman utama Companion belum dapat dibuka.");document.title="Arbor Vitae Learning | Companion";return true;
+      const wasOpen=document.body.classList.contains('learning-companion-direct-mode');
+      document.body.classList.remove('focus-background-mode','companion-immersive-mode');
+      portal.appendChild(panel);portal.hidden=false;portal.setAttribute("aria-hidden","false");document.body.classList.add("learning-companion-direct-mode");
+      window.ArborDocumentReader?.activateDiscussion?.();window.ArborDocumentReader?.setCompanionOverlay?.(true);
+      if(!wasOpen)recordServiceNavigation("learningCompanion",{mode:historyMode});
+      const resumed=persona==='home'&&companion.getState?.().deviceState==='awake'&&window.ACMSCompanionPresence?.restore?.();
+      const opened=resumed||await companion.summonDirect(persona);if(!opened)throw new Error("Halaman utama Companion belum dapat dibuka.");document.title="Arbor Vitae Learning | Companion";return true;
     }catch(error){closeLearningCompanionDirect({navigateBack:false});reportError("arbor.learning.companion",error);toast(safeErrorText("arbor.learning.companion",error,"Companion belum dapat dibuka."),"warning",6500);return false;}
   }
   async function openLearningAdministrator(){
@@ -1618,6 +1641,10 @@
     void window.ArborRecoveryOnboarding?.ensure({userId:state.user.id,request:requestAccountRecoveryKey,hide:()=>{},complete:async()=>{},force:true});
   }
   async function enforceAccessGate(){
+    const actor=state.user?.id,epoch=authSessionEpoch,previousAccess=state.access;
+    const activeWorkspace=['learningWorkspaceView','appView'].some(id=>{const view=el(id);return view&&!view.hidden&&!view.classList.contains('hidden');});
+    const retainLocal=()=>Boolean(actor&&state.user?.id===actor&&epoch===authSessionEpoch&&activeWorkspace&&previousAccess?.allowed===true);
+    if(typeof navigator!=='undefined'&&navigator.onLine===false&&retainLocal())return {allowed:true,access:previousAccess,offline:true};
     try{
       if(window.ArborRecoveryOnboarding){
         const ready=await window.ArborRecoveryOnboarding.ensure({userId:state.user?.id,request:requestAccountRecoveryKey,hide:()=>{hideLauncher();for(const id of ['loginView','registrationView','appView','paymentGateView'])el(id)?.classList.add('hidden');},complete:async()=>{const gate=await enforceAccessGate();if(gate.allowed){showLauncher(gate.access);recordLauncherNavigation();}}});
@@ -1628,6 +1655,7 @@
       if(access.allowed===true){clearPaymentAccessRefreshTimer();return {allowed:true,access};}
       showPaymentGate(access);return {allowed:false,access};
     }catch(error){
+      if(retainLocal()&&!isExplicitSessionRejection(error)&&(accessRequestIsTransient(error)||error?.code==='ACMS_AUTH_OFFLINE'||(!error?.status&&error?.name==='TypeError')))return {allowed:true,access:previousAccess,offline:true};
       reportError("access.status",error);
       showPaymentGate({status:"ACCESS_UNAVAILABLE",email:state.user?.email||"",display_name:state.user?.user_metadata?.full_name||state.user?.user_metadata?.name||"Pengguna",message:"Status aktivasi Arbor Vitae belum dapat diverifikasi. Learning dan Finance belum dapat dibuka. Gunakan Periksa Status Akses saat koneksi kembali stabil."});
       const box=el("paymentGateError");if(box){box.textContent=safeErrorText("access.status",error,"Status akses belum tersedia.");box.classList.remove("hidden");}
@@ -3513,6 +3541,7 @@
   async function requestCompanionChat(body,{contractVersion,signal}={}){
     if(!state.user?.id||!state.session||!state.api)throw new Error("Sesi login tidak tersedia.");
     const actor=state.user.id,epoch=authSessionEpoch;
+    const readerContext=window.ArborDocumentReader?.getDiscussionContext?.();
     if(!window.ArborSurface?.getCompanionContext?.().allowed)throw new Error('Buka Companion dari layanan aktif.');
     const session=await state.api.ensureFreshSession();
     if(state.user?.id!==actor||authSessionEpoch!==epoch||!window.ArborSurface.getCompanionContext().allowed)throw new Error('Sesi Companion berubah.');
@@ -3530,7 +3559,7 @@
         "Authorization":`Bearer ${token}`,
         "X-ACMS-Companion-Contract":String(contractVersion||"")
       },
-      body:JSON.stringify({...body,...(window.ArborDocumentReader?.getDiscussionContext?.()?{document_context:window.ArborDocumentReader.getDiscussionContext()}:{})}),
+      body:JSON.stringify({...body,...(readerContext?{document_context:readerContext}:{})}),
       signal:controller.signal
     });}finally{signal?.removeEventListener('abort',relay);window.removeEventListener('arbor:companion-context-change',changed);}
   }
@@ -3875,16 +3904,15 @@
 
   window.ACMS_APP_BRIDGE=Object.freeze({
     getCurrentUser:()=>demoBridgeUser(),
-    openReaderCompanion:async persona=>{
+    openReaderCompanion:async(persona='home')=>{
       const actor=state.user?.id,epoch=authSessionEpoch;
-      if(!actor||!['fifi','fafa','ami'].includes(persona))throw Error('Companion tidak tersedia.');
+      if(!actor||!['home','fifi','fafa','ami'].includes(persona))throw Error('Companion tidak tersedia.');
       window.ArborDocumentReader?.setCompanionOverlay?.(true);
-      if(!await openLearningCompanion()){window.ArborDocumentReader?.setCompanionOverlay?.(false);throw Error('Companion belum dapat dibuka.');}
+      if(!await openLearningCompanion({persona})){window.ArborDocumentReader?.setCompanionOverlay?.(false);throw Error('Companion belum dapat dibuka.');}
       if(actor!==state.user?.id||epoch!==authSessionEpoch||!window.ArborSurface?.getCompanionContext?.().allowed)throw Error('Sesi Companion berubah.');
-      if(!await window.ACMSFocusCompanion?.summonDirect?.(persona))throw Error('Companion belum dapat dibuka.');
       if(persona==='ami')window.ACMSCompanionAmiChat?.open?.();
-      const input=el(persona==='ami'?'amiChatInput':persona==='fafa'?'companionFafaInput':'companionFifiInput');
-      if(input){if(!input.value.trim())input.value='Jelaskan bagian buku yang saya pilih dan sebutkan halaman sumbernya.';input.focus();}
+      const input=persona==='home'?null:el(persona==='ami'?'amiChatInput':persona==='fafa'?'companionFafaInput':'companionFifiInput');
+      if(input)input.focus();
     },
     getSessionGeneration:()=>authSessionEpoch,
     unlockLegacyNotes:async recoveryKey=>{const user=state.user;if(!user?.id||!state.api)throw new Error('Login diperlukan.');return window.ACMS_PRIVACY.unlockWithRecoveryKey(state.api,user,recoveryKey);},
@@ -3985,10 +4013,10 @@
         }else{showLogin();toast(safeErrorText("session.restore",error,"Sesi belum dapat dipulihkan."),"error",8000);}
       }finally{hideLoading();}
     }
-    const maintainAuthSession=()=>{if(!state.user||!state.session?.refresh_token||!state.api?.ensureFreshSession)return;state.api.ensureFreshSession().catch(error=>reportError("auth.session.maintenance",error));};
+    const maintainAuthSession=()=>{if(!authRuntimeOnline()||!state.user||!state.session?.refresh_token||!state.api?.ensureFreshSession)return;const actor=state.user.id,epoch=authSessionEpoch;state.api.ensureFreshSession().catch(error=>{if(state.user?.id!==actor||authSessionEpoch!==epoch)return;if(isExplicitSessionRejection(error)){clearSession();showLogin();}else reportError("auth.session.maintenance",error);});};
     const resumePendingAuthVerification=({reset=false}={})=>{if(!pendingAuthVerification||!authRuntimeOnline())return false;return schedulePendingAuthVerificationRetry({immediate:true,reset});};
     const announceAuthOffline=()=>{clearPendingAuthVerificationRetry({resetIndex:false});if(pendingAuthVerification)writePendingAuthNotice("Sesi tetap tersimpan. Arbor Vitae menunggu koneksi kembali untuk menyelesaikan verifikasi tanpa mengirim ulang kata sandi.");else{const registrationVisible=!el("registrationView")?.classList.contains("hidden"),loginVisible=!el("loginView")?.classList.contains("hidden"),node=registrationVisible?el("registrationNotice"):loginVisible?el("loginNotice"):null;if(node){node.textContent="Perangkat sedang offline. Tidak ada permintaan Auth baru yang akan dikirim sampai koneksi kembali.";node.classList.remove("hidden");}}};
-    const announceAuthOnline=()=>{if(pendingAuthVerification){writePendingAuthNotice("Koneksi kembali. Arbor Vitae sedang melanjutkan verifikasi sesi tanpa mengirim ulang kata sandi.");resumePendingAuthVerification({reset:true});return;}if(registrationResumeEmail&&!el("registrationView")?.classList.contains("hidden")){const notice=el("registrationNotice");if(notice){notice.textContent="Koneksi kembali tersedia. Tekan Lanjutkan Pendaftaran untuk memulihkan sesi akun yang sudah dibuat.";notice.classList.remove("hidden");}}};
+    const announceAuthOnline=()=>{if(state.api)state.api.refreshBackoff=null;maintainAuthSession();if(pendingAuthVerification){writePendingAuthNotice("Koneksi kembali. Arbor Vitae sedang melanjutkan verifikasi sesi tanpa mengirim ulang kata sandi.");resumePendingAuthVerification({reset:true});return;}if(registrationResumeEmail&&!el("registrationView")?.classList.contains("hidden")){const notice=el("registrationNotice");if(notice){notice.textContent="Koneksi kembali tersedia. Tekan Lanjutkan Pendaftaran untuk memulihkan sesi akun yang sudah dibuat.";notice.classList.remove("hidden");}}};
     setInterval(maintainAuthSession,4*60*1000);
     window.addEventListener("offline",announceAuthOffline);
     window.addEventListener("online",announceAuthOnline);

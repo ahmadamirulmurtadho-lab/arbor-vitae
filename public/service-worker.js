@@ -1,5 +1,5 @@
 "use strict";
-const VERSION="ARBOR-MARATHON-061-RC1";
+const VERSION="ARBOR-FOCUSED-062-RC1";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",event=>event.waitUntil(migratePdfRuntime().catch(()=>{}).then(()=>self.clients.claim())));
 self.addEventListener("push",(event)=>{

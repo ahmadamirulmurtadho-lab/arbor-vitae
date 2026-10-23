@@ -53,7 +53,7 @@ function node {
             return
         }
         if ('tests/MARATHON_057.mjs' -in $args) {
-            foreach ($required in @('tests/FOCUSED_059.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
+            foreach ($required in @('tests/FOCUSED_062.mjs','tests/FOCUSED_059.mjs','tests/MARATHON_058.mjs','tests/AI_CONNECTOR_001_security.mjs','tests/AI_CONNECTOR_010_delegation.mjs','tests/AI_CONNECTOR_013_transport.mjs')) { if ($required -notin $args) { throw 'Missing marathon security suite.' } }
             $global:ArborDeployFixtureState.ranMarathonGate = $true
             if ($global:ArborDeployFixtureState.scenario -eq 'tests') { $global:LASTEXITCODE = 1 }
             return
@@ -74,7 +74,7 @@ function node {
 }
 function Invoke-RestMethod {
     param([string]$Uri, $Headers, [int]$MaximumRedirection)
-    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-MARATHON-061-RC1'}} }
+    if ($Uri -eq 'https://mahasiswa.arborvitae.workers.dev/api/version') { return @{build_id=if($global:ArborDeployFixtureState.scenario -eq 'build'){'STALE'}else{'ARBOR-FOCUSED-062-RC1'}} }
     if ($MaximumRedirection -ne 0 -or -not $Uri.StartsWith('https://api.cloudflare.com/')) { throw 'Unexpected fixture API request.' }
     if ($Uri.EndsWith('/settings')) {
         $global:ArborDeployFixtureState.settingsReads++

@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedDeployedCommit,
+    [ValidatePattern('^ARBOR-[A-Z0-9-]+$')][string]$ExpectedRuntimeBuild = 'ARBOR-MARATHON-061-RC1',
     [string]$OutputPath = ('D:\ArborVitae-Development-Cache\production-recovered-061-' + [guid]::NewGuid().ToString('N') + '.json')
 )
 $ErrorActionPreference = 'Stop'
@@ -97,13 +98,13 @@ try {
     } else { Write-Host 'Tiga cron sudah sesuai; tidak ada perubahan trigger.' }
     Assert-RecoveryDeployment $deployment
     if ((Recovery-Bindings $before) -cne (Recovery-Bindings (Read-RecoveryCloud 'settings'))) { throw 'Binding berubah selama pemulihan.' }
-    & (Join-Path $PSScriptRoot 'Deploy-ArborFinal.ps1') -VerifyAssets -ExpectedProductionVersion $versionId -ExpectedProductionSourceCommit $ExpectedDeployedCommit
+    & (Join-Path $PSScriptRoot 'Deploy-ArborFinal.ps1') -VerifyAssets -ExpectedRuntimeBuild $ExpectedRuntimeBuild -ExpectedProductionVersion $versionId -ExpectedProductionSourceCommit $ExpectedDeployedCommit
     & (Join-Path $PSScriptRoot 'Read-ArborProduction.ps1') -OutputPath $OutputPath
     $receipt = Get-Content $OutputPath -Raw | ConvertFrom-Json
-    if ($receipt.source_commit -cne $ExpectedDeployedCommit -or $receipt.version_id -cne $versionId -or $receipt.deployment_id -cne $deployment.id -or $receipt.build_id -cne 'ARBOR-MARATHON-061-RC1' -or $receipt.traffic_percent -ne 100 -or -not $receipt.notes_wrapping_secret_present) { throw 'Receipt belum cocok dengan deployment yang diperiksa.' }
+    if ($receipt.source_commit -cne $ExpectedDeployedCommit -or $receipt.version_id -cne $versionId -or $receipt.deployment_id -cne $deployment.id -or $receipt.build_id -cne $ExpectedRuntimeBuild -or $receipt.traffic_percent -ne 100 -or -not $receipt.notes_wrapping_secret_present) { throw 'Receipt belum cocok dengan deployment yang diperiksa.' }
     Assert-RecoveryDeployment $deployment
     if ((Recovery-Bindings $before) -cne (Recovery-Bindings (Read-RecoveryCloud 'settings'))) { throw 'Binding berubah selama verifikasi akhir.' }
     if ((Recovery-Crons (Read-RecoveryCloud 'schedules')) -cne ($expectedCrons -join '|')) { throw 'Cron berubah selama verifikasi akhir.' }
-    Write-Host "Deployment 061 terverifikasi tanpa unggah ulang. Receipt: $OutputPath"
+    Write-Host "Deployment $ExpectedRuntimeBuild terverifikasi tanpa unggah ulang. Receipt: $OutputPath"
     Write-Host 'Lanjutkan penerimaan fungsi Finance, Companion, sumber PDF dan browser pengguna.'
 } finally { $headers.Clear(); Set-Location $previousLocation }

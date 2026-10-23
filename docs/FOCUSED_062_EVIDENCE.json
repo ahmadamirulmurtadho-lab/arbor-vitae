@@ -1,0 +1,139 @@
+{
+  "candidate_build": "ARBOR-FOCUSED-062-RC1",
+  "date_wib": "2026-10-23",
+  "branch": "feat/arbor-final-implementation",
+  "baseline_checkout_commit": "b2871eddb0ee53a4eeab8f9ac8b8c24be9639b5b",
+  "release_commit": "Resolve from the Git commit containing this report; exact SHA supplied in deployment handoff.",
+  "deployment": {
+    "status": "PENDING_USER_POWERSHELL_DEPLOYMENT",
+    "candidate_version_id": null,
+    "candidate_deployment_id": null,
+    "url": "https://mahasiswa.arborvitae.workers.dev",
+    "verified_baseline_receipt": "docs/production/ARBOR_061_RECEIPT.json",
+    "baseline_version_id": "645c512f-6655-467a-b990-9265bcfd9e13",
+    "baseline_deployment_id": "d2a281ab-62b4-4b83-b53f-94231ef7278a",
+    "baseline_source_commit": "f85327f3f63c3e08ae4124e89308da6c5a76cc3e",
+    "cloud_deploy_performed": false,
+    "production_functional_acceptance": "PENDING"
+  },
+  "tests": {
+    "focus": {
+      "status": "PASS",
+      "passed": 6,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/062-final.log",
+      "sha256": "226221471d970c89e2b05a633ab15a0c316ed9190088eabbe8fd4a536b9529ff"
+    },
+    "focused_and_previous_unit": {
+      "status": "PASS",
+      "passed": 26,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/unit-delivery.log",
+      "sha256": "d64bfe81c638e653073ccca1fd61308ca0f297d5acfafd4aeb628fc1f014a872"
+    },
+    "official_security_stabilization": {
+      "status": "PASS",
+      "passed": 104,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/security-delivery.log",
+      "sha256": "29a44f1c619cde6dab71a2f5a1f0c16e5a2cdb889cbdb56bc8b5c89543474049"
+    },
+    "official_sources_lessons_recovery": {
+      "status": "PASS",
+      "passed": 84,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/sources-final.log",
+      "sha256": "bdb06b22296fdb7fa147935223661ca3b05364625bb81e646669a93c8a236dfc"
+    },
+    "html_200_mib": {
+      "status": "PASS",
+      "passed": 1,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/html-200mib.log",
+      "sha256": "f8972127fe656cdd2a0952bfb4b120a0124eb3144ed85563a152ee955a4c862d"
+    },
+    "browser_regression": {
+      "status": "PASS",
+      "passed": 28,
+      "skipped": 2,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/browser-final.log",
+      "sha256": "958b7167f2afab8d921236b644dee7c081f3e54d943493f4e517b380a3a4ad6e"
+    },
+    "browser_final_changed_ui": {
+      "status": "PASS",
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/browser-controls-final.log",
+      "sha256": "d805a94d4c1bacc2b5778943dc7029378407608e0ac57a5caf62478413f6d281"
+    },
+    "authorized_kapita_regression": {
+      "status": "PASS",
+      "passed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/kapita-regression.log",
+      "sha256": "d026ef3d381923bd9d498616e6aa94c3fc4909eb64d66a194504953bb7dede58"
+    },
+    "deployment_fixtures": {
+      "status": "PASS",
+      "passed": 68,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/deploy-fixtures.log",
+      "sha256": "7b2996c403630e5d45529516c48feb69e20ec79b7819e786e6d26cababc6415a"
+    },
+    "recovery_fixtures": {
+      "status": "PASS",
+      "passed": 25,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/recover-fixtures.log",
+      "sha256": "098dc70763fcd421d357858ebd2c9e06bc52b0c6415b7dfc657d372f3abd5a99"
+    },
+    "focused_wrapper": {
+      "status": "PASS",
+      "passed": 2,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/focused-deploy-wrapper.log",
+      "sha256": "95d55ade67aab5952029833b864e9c86b2d7a7ed01217f7f72d93c5728e9b105"
+    },
+    "build_dry_run": {
+      "status": "PASS",
+      "passed": null,
+      "skipped": 0,
+      "failed": 0,
+      "log_path": "/workspace/.cache/062/build-final.log",
+      "sha256": "10cd305aa1690f2204b44d5e1e24957132855c9aa97ef5e54c721b72eb962d13"
+    }
+  },
+  "pdf_runtime": {
+    "version": "5.6.205",
+    "verified_files": 4,
+    "cache_family_preserved": "arbor-pdf-runtime-5.6.205-060",
+    "bulk_cache_or_user_data_clear": false
+  },
+  "manifest": {
+    "unique_assets": 79,
+    "changed_public_files_covered": 9
+  },
+  "limitations": [
+    "Browser results are desktop Chromium with viewport/touch emulation, not physical Android or iOS.",
+    "No live production AI-provider, registration/payment, or authenticated Drive acceptance performed.",
+    "Offline scope is the already open, previously authorized application and locally saved documents; no new cold offline app boot."
+  ],
+  "delivery_gate": {
+    "status": "PASS",
+    "scope": "062 touched UI/source; itemized report in FOCUSED_062_REPORT.md",
+    "energy": 1,
+    "rhythm": 1,
+    "motion": 1
+  }
+}

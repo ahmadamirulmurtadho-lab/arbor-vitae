@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-061-r1";
-const RUNTIME_BUILD="ARBOR-MARATHON-061-RC1";
+const VERSION="arbor-document-reader-062-r1";
+const RUNTIME_BUILD="ARBOR-FOCUSED-062-RC1";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-007";
 const PDFJS_MODULE_URL="/assets/vendor/pdfjs/pdf.min.mjs?v="+PDFJS_VERSION+"&runtime="+PDFJS_RUNTIME_REVISION+"&build="+RUNTIME_BUILD;
@@ -87,21 +87,49 @@ let pointerGesture=null;
 let libraryActiveBookId="";
 let libraryCurrentBookId="";
 let lessonReader=null;
-let discussionContext=null,discussionOwner='',discussionDocument=null,readerSelection='',readerSelectionPage=0,readerOwner='',discussionDialog=null;
+let discussionContext=null,discussionOwner='',discussionDocument=null,readerOwner='',companionPortalHome=null;
 function offerDiscussion(){
-  if(!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden')||!discussionDialog)return false;
-  if(!discussionDialog.open)discussionDialog.showModal();return true;
+  if(!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden'))return false;
+  discussionDocument=pdfDoc;discussionOwner=readerOwner;
+  void window.ACMS_APP_BRIDGE?.openReaderCompanion?.('home').catch(error=>status(error.message,'warning'));return true;
 }
+function activateDiscussion(){if(!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden'))return false;discussionDocument=pdfDoc;discussionOwner=readerOwner;return true;}
 function setCompanionOverlay(active){
-  if(!pdfDoc)return;
+  const portal=el('learningCompanionPortal'),reader=el('learningDocumentReader');
+  if(active&&pdfDoc&&portal&&portal.parentElement!==reader){companionPortalHome=portal.parentElement;reader.append(portal);}
+  if(!active&&portal&&companionPortalHome){companionPortalHome.append(portal);companionPortalHome=null;}
+  const orb=el('acmsCompanionOrb');if(orb){if(active&&pdfDoc)reader.append(orb);else if(reader?.contains(orb))document.body.append(orb);}
   for(const id of ['learningCompanionPortal','focusCompanionPanel']){const node=el(id);if(node&&shellBackground.includes(node))node.inert=!active;}
-  el('learningDocumentReader')?.setAttribute('aria-modal',String(!active));
+  reader?.setAttribute('aria-modal',String(!active||portal?.parentElement===reader));
+}
+function intersection(a,b){const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);return right>left&&bottom>top?{left,top,right,bottom,width:right-left,height:bottom-top}:null;}
+function readerViewport(){return intersection(el('learningDocumentStage').getBoundingClientRect(),{left:0,top:0,right:innerWidth,bottom:innerHeight});}
+function visibleText(layer,clip){
+  if(!layer||!clip)return {excerpt:'',highlights:''};
+  const phone=el('focusCompanionPanel'),covered=phone&&!phone.hidden?phone.getBoundingClientRect():null;
+  const visible=rect=>{const part=intersection(rect,clip);return part&&(!covered||!intersection(part,covered)||intersection(part,covered).width*intersection(part,covered).height<part.width*part.height*.95);};
+  const marks=[...layer.querySelectorAll('.av-pdf-highlight-box')].map(node=>node.getBoundingClientRect()),text=[],highlight=[];let count=0;
+  for(const span of layer.querySelectorAll('span:not(.av-pdf-highlight-box)')){
+    if(count>=8000)break;const rect=span.getBoundingClientRect();if(!visible(rect)||!span.firstChild||span.firstChild.nodeType!==Node.TEXT_NODE)continue;
+    const words=span.firstChild.textContent.matchAll(/\S+/g);
+    for(const word of words){
+      if(count>=8000)break;
+      const range=document.createRange();range.setStart(span.firstChild,word.index);range.setEnd(span.firstChild,word.index+word[0].length);const box=range.getBoundingClientRect();
+      if(!visible(box))continue;text.push(word[0]);count+=word[0].length+1;
+      if(marks.some(mark=>intersection(mark,box)))highlight.push(word[0]);
+    }
+  }
+  return {excerpt:text.join(' ').slice(0,8000),highlights:highlight.join(' ').slice(0,3000)};
 }
 async function discussionImage(){
   const doc=pdfDoc,page=pageNumber,owner=readerOwner;
   const source=continuousPages[page-1]?.querySelector('canvas')||el('learningDocumentCanvas');
   if(!source?.width||!source?.height)throw Error('Tunggu halaman selesai dirender sebelum menyertakan gambar.');
-  const canvas=document.createElement('canvas'),factor=Math.min(1,1400/Math.max(source.width,source.height));canvas.width=Math.max(1,Math.round(source.width*factor));canvas.height=Math.max(1,Math.round(source.height*factor));canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+  const viewport=readerViewport(),rect=source.getBoundingClientRect(),clip=viewport&&intersection(rect,viewport);if(!clip)throw Error('Tampilkan bagian buku terlebih dahulu.');
+  const sx=(clip.left-rect.left)*source.width/rect.width,sy=(clip.top-rect.top)*source.height/rect.height,sw=clip.width*source.width/rect.width,sh=clip.height*source.height/rect.height;
+  const canvas=document.createElement('canvas'),factor=Math.min(1,1400/Math.max(sw,sh));canvas.width=Math.max(1,Math.round(sw*factor));canvas.height=Math.max(1,Math.round(sh*factor));canvas.getContext('2d').drawImage(source,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  const phone=el('focusCompanionPanel'),covered=phone&&!phone.hidden?intersection(clip,phone.getBoundingClientRect()):null;
+  if(covered){const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect((covered.left-clip.left)*canvas.width/clip.width,(covered.top-clip.top)*canvas.height/clip.height,covered.width*canvas.width/clip.width,covered.height*canvas.height/clip.height);}
   try{
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85));
     if(!blob||blob.size>2*1024*1024||doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman berubah atau gambar terlalu besar. Coba lagi.');
@@ -110,58 +138,20 @@ async function discussionImage(){
 }
 function getDiscussionContext(){
   if(discussionDocument!==pdfDoc||!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden')||discussionOwner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)return null;
-  return discussionContext;
-}
-async function prepareDiscussion(mode){
-  const doc=pdfDoc,page=pageNumber,owner=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
-  if(!doc||!owner)throw Error('Buka PDF terlebih dahulu.');
-  const scope=lessonReader?.options?.documentScope;
-  const id=lessonReader?.material?.id||libraryRetryBook?.bookId;
-  if(!id||lessonReader&&!scope)throw Error('Diskusi tersedia untuk buku katalog dan materi pelajaran.');
-  const content=await getSearchPageText(doc,page);
-  if(doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman atau sesi berubah. Coba lagi.');
-  const excerpt=content.items.filter(item=>typeof item.str==='string').map(item=>item.str).join(' ').slice(0,8000);
-  const saved=mode==='highlights'?await window.ArborPdfHighlights?.getPageExcerpt?.(page):'';
-  if(doc!==pdfDoc||page!==pageNumber||owner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw Error('Halaman atau sesi berubah.');
-  const highlights=mode==='highlights'?((readerSelectionPage===page?readerSelection:'')||saved||'').slice(0,3000):'';
-  if(mode==='highlights'&&!highlights)throw Error('Pilih teks atau beri stabilo di halaman ini terlebih dahulu.');
-  discussionContext=Object.freeze({kind:lessonReader?'lesson':'library',id,page,title:el('learningDocumentReaderTitle')?.textContent||'',excerpt:mode==='highlights'?'':excerpt,highlights,...(scope||{})});
-  discussionOwner=owner;discussionDocument=doc;return discussionContext;
+  const scope=lessonReader?.options?.documentScope,id=lessonReader?.material?.id||libraryRetryBook?.bookId;
+  if(!id||lessonReader&&!scope)return null;
+  const clip=readerViewport(),pages=[];
+  const layers=continuousMode()?continuousWindow().map(n=>continuousPages[n-1]).filter(Boolean).sort((a,b)=>Number(a.dataset.readerPage)-Number(b.dataset.readerPage)).map(shell=>({page:Number(shell.dataset.readerPage),layer:shell.querySelector('.av-pdf-text-layer'),rect:shell.getBoundingClientRect()})):[{page:pageNumber,layer:el('learningDocumentTextLayer'),rect:el('learningDocumentCanvas').getBoundingClientRect()}];
+  for(const entry of layers){if(pages.length>=3)break;if(clip&&intersection(entry.rect,clip))pages.push({page:entry.page,...visibleText(entry.layer,clip)});}
+  const primary=pages.find(item=>item.page===pageNumber)||pages[0]||{page:pageNumber,excerpt:'',highlights:''};
+  discussionContext=Object.freeze({kind:lessonReader?'lesson':'library',id,title:el('learningDocumentReaderTitle')?.textContent||'',...primary,visible_pages:pages,scope:'visible_viewport',viewport_key:[el('learningDocumentStage').scrollTop,el('learningDocumentStage').scrollLeft,clip?.width||0,clip?.height||0].map(Math.round).join(':'),...(scope||{})});return discussionContext;
 }
 function bindDiscussion(){
   const header=el('learningDocumentReader')?.querySelector('.learning-document-reader-header-actions');if(!header)return;
   const button=document.createElement('button');button.type='button';button.className='button';button.textContent='Companion';button.id='learningDocumentCompanion';header.append(button);
-  const dialog=document.createElement('dialog');dialog.className='reader-discussion-dialog';dialog.setAttribute('aria-label','Diskusi buku');
-  const title=document.createElement('h2');title.textContent='Diskusi buku';dialog.append(title);
-  const addSelect=(labelText,entries)=>{const label=document.createElement('label');label.textContent=labelText;const select=document.createElement('select');select.setAttribute('aria-label',labelText);for(const [value,text] of entries)select.append(new Option(text,value));label.append(select);dialog.append(label);return select;};
-  const persona=addSelect('Companion',[['fifi','Fifi'],['fafa','Fafa'],['ami','Dr Ami']]);
-  const mode=addSelect('Bagian yang dibahas',[['page','Halaman ini'],['highlights','Teks pilihan atau stabilo halaman ini']]);
-  const imageLabel=document.createElement('label'),imageCheck=document.createElement('input');imageCheck.type='checkbox';imageLabel.append(imageCheck,document.createTextNode('Sertakan gambar halaman untuk scan atau diagram'));dialog.append(imageLabel);
-  const message=document.createElement('p');message.setAttribute('role','status');message.textContent='Teks dikirim saat Anda mengirim pesan. Jika dipilih, gambar halaman diproses saat diskusi dibuka setelah persetujuan AI, dan mengikuti batas media sementara 30 menit.';dialog.append(message);
-  const start=document.createElement('button');start.type='button';start.className='button primary';start.textContent='Buka diskusi';dialog.append(start);
-  const cancel=document.createElement('button');cancel.type='button';cancel.className='button';cancel.textContent='Batal';cancel.onclick=()=>dialog.close();dialog.append(cancel);
-  el('learningDocumentReader').append(dialog);
-  discussionDialog=dialog;
-  button.onclick=()=>{if(!pdfDoc){status('Tunggu PDF selesai dibuka.','warning');return;}dialog.showModal();};
-  start.onclick=async()=>{
-    start.disabled=true;
-    try{
-      const prepared=await prepareDiscussion(mode.value);
-      const image=imageCheck.checked?await discussionImage():null;
-      dialog.close();
-      if(document.fullscreenElement===el('learningDocumentReader'))await document.exitFullscreen();
-      await window.ACMS_APP_BRIDGE.openReaderCompanion(persona.value);
-      if(getDiscussionContext()!==prepared)throw Error('Buku atau sesi berubah.');
-      if(image)await window.ACMSCompanionEphemeralMedia.attachReaderPage(persona.value,image);
-    }catch(error){
-      message.textContent=error.message;
-      const sameReader=!el('learningDocumentReader').classList.contains('hidden')&&readerOwner===window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
-      if(!dialog.open&&sameReader)dialog.showModal();
-    }finally{start.disabled=false;}
-  };
-  document.addEventListener('selectionchange',()=>{const selection=getSelection();if(selection?.rangeCount&&!selection.isCollapsed&&el('learningDocumentStage')?.contains(selection.anchorNode)&&el('learningDocumentStage')?.contains(selection.focusNode)){readerSelection=selection.toString().slice(0,3000);readerSelectionPage=pageNumber;}});
-  window.addEventListener('acms:session-change',()=>{if(readerOwner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id){discussionContext=null;discussionOwner='';discussionDocument=null;readerSelection='';dialog.close();if(pdfDoc)close();}});
-  window.addEventListener('arbor:companion-context-change',event=>{if(pdfDoc&&(!event.detail?.allowed||event.detail.owner!==readerOwner)){dialog.close();close();}});
+  button.onclick=()=>{if(!offerDiscussion())status('Tunggu PDF selesai dibuka.','warning');};
+  window.addEventListener('acms:session-change',()=>{if(readerOwner!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id){discussionContext=null;discussionOwner='';discussionDocument=null;if(pdfDoc)close();}});
+  window.addEventListener('arbor:companion-context-change',event=>{if(pdfDoc&&(!event.detail?.allowed||event.detail.owner!==readerOwner))close();});
 }
 let libraryContentBytes=0;
 let offlineUiSerial=0;
@@ -3037,7 +3027,7 @@ function finishPointer(event){
 
 function keyboardHandler(event){
   if(event.defaultPrevented)return;
-  if(document.body.classList.contains('learning-companion-direct-mode')||discussionDialog?.open)return;
+  if(event.target.closest?.('#focusCompanionPanel'))return;
   const reader=el("learningDocumentReader");
   if(!reader||reader.classList.contains("hidden"))return;
   if(libraryShell&&event.key==='Tab'){
@@ -3087,7 +3077,7 @@ function keyboardHandler(event){
 }
 
 function open(book=null){
-  discussionContext=null;discussionDocument=null;readerSelection='';
+  discussionContext=null;discussionDocument=null;
   readerOwner=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||'';
   const reader=el("learningDocumentReader");
   const nextLibraryShell=Boolean(book?.id);
@@ -3121,7 +3111,7 @@ function open(book=null){
 }
 
 function close(){
-  discussionContext=null;discussionDocument=null;readerSelection='';
+  discussionContext=null;discussionDocument=null;setCompanionOverlay(false);
   window.ArborPdfHighlights?.clear();
   const reader=el("learningDocumentReader");
   const wasLibrary=libraryShell;
@@ -3262,7 +3252,8 @@ function initMobileToolbar(){
   const media=window.matchMedia('(max-width:720px)');
   const sync=()=>{
     menu.open=false;
-    const compact=media.matches&&reader.classList.contains('library-reading-view');
+    menu.hidden=reader.classList.contains('lesson-reading-view');
+    const compact=media.matches&&reader.classList.contains('library-reading-view')&&!reader.classList.contains('lesson-reading-view');
     for(const id of ids){
       const node=el(id);
       if(compact)content.append(node);
@@ -3428,7 +3419,9 @@ window.ArborDocumentReader=Object.freeze({
   getDiagnosticReport:libraryDiagnosticShareCode,
   getDiscussionContext,
   offerDiscussion,
+  activateDiscussion,
   setCompanionOverlay,
+  captureVisibleImage:discussionImage,
   getFailureMatrixSnapshot:libraryFailureMatrixSnapshot,
   getState:()=>Object.freeze({
     sourceMode,

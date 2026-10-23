@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedReleaseCommit,
+    [ValidatePattern('^ARBOR-[A-Z0-9-]+$')][string]$ExpectedRuntimeBuild = 'ARBOR-MARATHON-061-RC1',
     [string]$ExpectedProductionVersion = 'c6717c52-8dc1-47da-900d-2c7a42e8f863',
     [string]$ExpectedProductionSourceCommit = '76674726903f81f1052e926a5918df11bbcc7d6f'
 )
@@ -29,20 +30,21 @@ if (-not $env:CLOUDFLARE_API_TOKEN) {
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer); $secret.Dispose() }
 }
 $head = & git rev-parse HEAD
-if ($LASTEXITCODE -ne 0 -or $head.Trim() -cne $ExpectedReleaseCommit) { throw 'Commit lokal berbeda dari release 061 yang diuji. Jangan deploy.' }
+if ($LASTEXITCODE -ne 0 -or $head.Trim() -cne $ExpectedReleaseCommit) { throw 'Commit lokal berbeda dari release yang diuji. Jangan deploy.' }
 $status = & git status --porcelain
 if ($LASTEXITCODE -ne 0 -or $status) { throw 'Workspace harus bersih sebelum deploy.' }
 $guard = @{
+    ExpectedRuntimeBuild = $ExpectedRuntimeBuild
     ExpectedProductionVersion = $ExpectedProductionVersion
     ExpectedProductionSourceCommit = $ExpectedProductionSourceCommit
 }
 & (Join-Path $projectRoot 'tests\DEPLOY_ARBOR_FINAL_047.ps1')
 & (Join-Path $PSScriptRoot 'Deploy-ArborFinal.ps1') -VerifyOnly @guard
 & (Join-Path $PSScriptRoot 'Deploy-ArborFinal.ps1') @guard
-$receipt = Join-Path $cacheRoot ('production-after-061-' + [guid]::NewGuid().ToString('N') + '.json')
+$receipt = Join-Path $cacheRoot ('production-after-' + $ExpectedRuntimeBuild + '-' + [guid]::NewGuid().ToString('N') + '.json')
 & (Join-Path $PSScriptRoot 'Read-ArborProduction.ps1') -OutputPath $receipt
 $production = Get-Content $receipt -Raw | ConvertFrom-Json
-if ($production.build_id -cne 'ARBOR-MARATHON-061-RC1' -or $production.source_commit -cne $ExpectedReleaseCommit -or $production.traffic_percent -ne 100) {
+if ($production.build_id -cne $ExpectedRuntimeBuild -or $production.source_commit -cne $ExpectedReleaseCommit -or $production.traffic_percent -ne 100) {
     throw 'Receipt produksi tidak sesuai dengan release yang diuji.'
 }
 Write-Host "Bukti deployment: $receipt"

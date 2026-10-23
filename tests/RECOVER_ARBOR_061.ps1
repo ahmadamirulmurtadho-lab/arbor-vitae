@@ -71,20 +71,21 @@ try {
     Copy-Item (Join-Path $sourceRoot 'scripts/Recover-ArborMarathon061.ps1') (Join-Path $fixtureRoot 'scripts')
     Copy-Item (Join-Path $sourceRoot 'wrangler.mahasiswa.jsonc') $fixtureRoot
     @'
-param([switch]$VerifyAssets,[string]$ExpectedProductionVersion,[string]$ExpectedProductionSourceCommit)
+param([switch]$VerifyAssets,[string]$ExpectedRuntimeBuild,[string]$ExpectedProductionVersion,[string]$ExpectedProductionSourceCommit)
 $s=$global:ArborRecoveryFixture
-if(-not $VerifyAssets -or $ExpectedProductionVersion -cne $s.version -or $ExpectedProductionSourceCommit -cne $s.commit){throw 'Missing source/version/asset verification.'}
+if(-not $VerifyAssets -or $ExpectedRuntimeBuild -cne $s.build -or $ExpectedProductionVersion -cne $s.version -or $ExpectedProductionSourceCommit -cne $s.commit){throw 'Missing source/version/asset verification.'}
 $s.verified++
 if($s.case -eq 'asset-mismatch'){throw 'Asset mismatch.'}
 '@ | Set-Content (Join-Path $fixtureRoot 'scripts/Deploy-ArborFinal.ps1')
     @'
 param([string]$OutputPath)
 $s=$global:ArborRecoveryFixture
-@{source_commit=$s.commit;version_id=$s.version;deployment_id='uploaded-deployment';build_id=$(if($s.case -eq 'receipt-mismatch'){'OLD'}else{'ARBOR-MARATHON-061-RC1'});traffic_percent=100;notes_wrapping_secret_present=$true}|ConvertTo-Json|Set-Content $OutputPath
+@{source_commit=$s.commit;version_id=$s.version;deployment_id='uploaded-deployment';build_id=$(if($s.case -eq 'receipt-mismatch'){'OLD'}else{$s.build});traffic_percent=100;notes_wrapping_secret_present=$true}|ConvertTo-Json|Set-Content $OutputPath
 '@ | Set-Content (Join-Path $fixtureRoot 'scripts/Read-ArborProduction.ps1')
     $env:CLOUDFLARE_ACCOUNT_ID='be3b4d7ec6dec24de1474c8dfe2045bc';$env:CLOUDFLARE_API_TOKEN='fixture-not-a-credential'
     $cases=@(
         @{name='already-correct';error='';puts=0},
+        @{name='focused-062';error='';puts=0},
         @{name='missing-crons';error='';puts=1},
         @{name='empty-crons';error='';puts=1},
         @{name='put-ambiguous';error='';puts=1},
@@ -113,9 +114,10 @@ $s=$global:ArborRecoveryFixture
         $s=$global:ArborRecoveryFixture
         foreach($key in @('calls','puts','verified','delays','settingsReads','deploymentReads','scheduleReads')){$s[$key]=0}
         $s.case=$case.name
+        $s.build=if($case.name -eq 'focused-062'){'ARBOR-FOCUSED-062-RC1'}else{'ARBOR-MARATHON-061-RC1'}
         $s.crons=@(if($case.name -in @('missing-crons','put-ambiguous','put-fails','deployment-race')){'* * * * *'}elseif($case.name -eq 'empty-crons'){}elseif($case.name -eq 'unknown-cron'){'0 0 * * *'}else{'* * * * *';'17 2 * * *';'23 * * * *'})
         $failure=''
-        try { & (Join-Path $fixtureRoot 'scripts/Recover-ArborMarathon061.ps1') -ExpectedDeployedCommit $expectedCommit -OutputPath (Join-Path $fixtureRoot 'receipt.json') 6>$null | Out-Null } catch { $failure=$_.Exception.Message }
+        try { & (Join-Path $fixtureRoot 'scripts/Recover-ArborMarathon061.ps1') -ExpectedDeployedCommit $expectedCommit -ExpectedRuntimeBuild $s.build -OutputPath (Join-Path $fixtureRoot 'receipt.json') 6>$null | Out-Null } catch { $failure=$_.Exception.Message }
         if(($case.error -and -not $failure.Contains($case.error))-or(-not $case.error -and $failure)){throw "Case $($case.name): $failure"}
         if($s.puts -ne $case.puts){throw "Unexpected mutation count: $($case.name)"}
         if(-not $case.error -and $s.verified -ne 1){throw 'Full asset verifier did not run.'}
