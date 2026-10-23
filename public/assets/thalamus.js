@@ -84,11 +84,12 @@
   }
   function visibleResources(){
     const query=state.query.trim().toLocaleLowerCase();
+    const rank=item=>window.ArborSearch?.match(query,{title:item.name,categories:[state.catalog?.categories?.find(c=>c.id===item.category_id)?.name,item.specialty,...(item.specialties||[])],description:[item.description,item.organization,item.type].join(' ')})?.score||0;
     return (state.catalog?.resources||[]).filter(item=>item?.published===true&&
       (state.group==="all"||item.group_id===state.group)&&(state.jurisdiction==="all"||item.jurisdiction===state.jurisdiction)&&
       (!state.subjects.size||[item.category_id,...(item.specialties||[]).map(value=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))].some(value=>state.subjects.has(value)))&&
-      (!query||[item.name,item.organization,item.specialty,...(item.specialties||[]),item.type,item.description].some(value=>String(value||"").toLocaleLowerCase().includes(query)))
-    ).sort((a,b)=>Number(state.favorites.has(b.id))-Number(state.favorites.has(a.id))||Number(b.featured===true)-Number(a.featured===true)||Number(a.order||0)-Number(b.order||0)||String(a.name).localeCompare(String(b.name)));
+      (!query||(window.ArborSearch?rank(item)>0:[item.name,item.organization,item.specialty,...(item.specialties||[]),item.type,item.description].some(value=>String(value||"").toLocaleLowerCase().includes(query))))
+    ).sort((a,b)=>(query?rank(b)-rank(a):0)||Number(state.favorites.has(b.id))-Number(state.favorites.has(a.id))||Number(b.featured===true)-Number(a.featured===true)||Number(a.order||0)-Number(b.order||0)||String(a.name).localeCompare(String(b.name)));
   }
   function icon(item){
     const words=String(item.name||"").split(/\s+/),initials=words.length===1?words[0].slice(0,3):words.slice(0,3).map(x=>x[0]).join("");
@@ -143,7 +144,7 @@
   function mountBrowser(){
     browserDialog=node("dialog","thalamus-browser");browserDialog.id="thalamusBrowser";browserDialog.setAttribute("aria-label","Viewer situs Thalamus");
     const toolbar=node("div","thalamus-browser-toolbar"),back=node("button","button","Kembali"),external=node("button","button primary","Buka di Browser Eksternal"),heading=node("h3","","Situs sumber"),domain=node("p","thalamus-browser-domain","");
-    const note=node("button","button","Catat");note.id="thalamusBrowserNote";note.type="button";
+    const note=node("button","button ns-capture-icon");note.setAttribute("aria-label","Catat sumber ini");note.title="Catat sumber ini";note.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 5 5-12 12H4v-5L16 3Z M13 6l5 5"/></svg>';note.id="thalamusBrowserNote";note.type="button";
     back.id="thalamusBrowserBack";external.id="thalamusBrowserExternal";back.type=external.type="button";heading.id="thalamusBrowserTitle";domain.id="thalamusBrowserDomain";
     back.addEventListener("click",()=>closeBrowser());toolbar.append(back,note,external);
     browserMessage=node("p","thalamus-browser-message","");browserMessage.id="thalamusBrowserMessage";browserMessage.setAttribute("role","status");
@@ -160,7 +161,7 @@
     main.append(icon(item),body);
     const detail=node("button","button","Detail"),open=node("button","button primary","Buka");
     detail.type=open.type="button";detail.addEventListener("click",()=>showDetail(item.id,detail));open.addEventListener("click",()=>openResource(item));
-    const note=node("button","button","Catat");note.type="button";note.addEventListener("click",()=>window.ArborNeuroScribe?.capture({title:item.name,url:item.url,menu:"Thalamus"},note));
+    const note=node("button","button ns-capture-icon","✎");note.setAttribute("aria-label","Catat sumber ini");note.title="Catat sumber ini";note.type="button";note.addEventListener("click",()=>window.ArborNeuroScribe?.capture({title:item.name,url:item.url,menu:"Thalamus"},note));
     actions.append(detail,open,note);root.append(main,actions);return root;
   }
   function section(title,items,empty){

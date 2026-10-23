@@ -12,6 +12,11 @@
   }
 
   async function post(body) {
+    const accountId=window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+    const query=(body.input||[]).filter(s=>s.type==='user_input').at(-1)?.content?.map(p=>p.text||'').join(' ')||'';
+    const noteContext=await window.ArborNeuroScribe?.noteContext?.(query);
+    if(noteContext)body={...body,neuroscribe_context:noteContext};
+    if(accountId!==window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id)throw providerError('AUTH_REQUIRED','Sesi akun berubah.');
     const consent = window.ACMSCompanionConsent?.getState?.();
     if (!consent?.allowed) throw providerError("CONSENT_REQUIRED", "Persetujuan layanan AI eksternal belum diberikan.");
     const request = window.ACMS_APP_BRIDGE?.requestCompanionChat;

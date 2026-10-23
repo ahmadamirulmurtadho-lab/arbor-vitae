@@ -3961,6 +3961,7 @@
     requestAccountFeaturePolicy,
     requestLoginAppearancePreference,
     requestAIMaintainer,
+    requestCompanionProvider:(options={})=>requestAIMaintainer('/api/companion-provider',{...options,unlockToken:'',expectedUserId:state.user?.id||''}),
     requestAmiChatVault,
     requestCompanionMedia,
     requestAdminChat,

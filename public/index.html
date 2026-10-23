@@ -505,7 +505,7 @@
 <div class="ns-fields"><label>Koleksi<input id="nsCollection" maxlength="80" placeholder="Contoh: Neurologi"/></label><label>Tag, pisahkan dengan koma<input id="nsTags" maxlength="800" placeholder="migrain, trigeminovaskular"/></label></div>
 <label for="nsTemplate" class="ns-help">Kerangka catatan</label><select id="nsTemplate" class="ns-button"><option value="">Pilih kerangka (opsional)</option><option value="concept">Konsep preklinis</option><option value="clinical">Penalaran klinis</option><option value="lecture">Catatan kuliah</option></select>
 <label>Catatan<textarea id="nsBody" maxlength="200000" spellcheck="true" placeholder="Apa yang kamu pahami? Mengapa mekanismenya demikian?"></textarea></label>
-<div class="ns-editor-actions"><span id="nsSaveStatus" class="ns-save-status" role="status">Tersimpan di perangkat</span><div class="ns-actions"><button type="button" class="ns-button" id="nsMarkdown">Ekspor Markdown</button><button type="button" class="ns-button danger" id="nsDelete">Ke sampah</button></div></div>
+<div class="ns-editor-actions"><span id="nsSaveStatus" class="ns-save-status" role="status">Tersimpan di perangkat</span><div class="ns-actions"><button type="button" class="ns-button" id="nsMarkdown">Ekspor Markdown</button><button type="button" class="ns-button" id="nsPrint">Cetak</button><button type="button" class="ns-button" id="nsPdf">Unduh PDF</button><button type="button" class="ns-button danger" id="nsDelete">Ke sampah</button></div></div>
 <details><summary>Sumber bacaan</summary><ul id="nsSources" class="ns-source-list"></ul><div class="ns-fields"><label>Judul sumber<input id="nsSourceTitle" maxlength="240" placeholder="Judul buku atau pedoman"/></label><label>Tautan sumber<input id="nsSourceUrl" maxlength="2000" type="url" placeholder="https://…"/></label></div><button type="button" class="ns-button" id="nsAddSource">Tautkan sumber</button><p class="ns-help">Catatan pribadi; verifikasi klaim klinis melalui sumber asli.</p></details>
 <details><summary>Recall dan hubungan konsep</summary><label>Pertanyaan<textarea id="nsQuestion" class="ns-recall-text" maxlength="2000" placeholder="Mengapa aktivasi trigeminal menimbulkan nyeri?"></textarea></label><label>Jawaban<textarea id="nsAnswer" class="ns-recall-text" maxlength="10000"></textarea></label><p class="ns-help">Gunakan [[Judul catatan]] untuk menghubungkan konsep. Catatan terkait muncul di bawah.</p><div id="nsLinks" class="ns-linklist"></div></details>
 </div></div>
@@ -568,7 +568,7 @@
     <header class="learning-document-reader-header">
       <button class="button hidden" id="learningDocumentLibraryBack" type="button" aria-label="Kembali ke perpustakaan">←</button>
       <div class="learning-document-identity"><p class="arbor-learning-eyebrow">Encephalon</p><h2 id="learningDocumentReaderTitle">PDF Reader</h2><small id="learningDocumentReaderSubtitle">Baca, ekstrak teks native, atau OCR halaman scan tanpa mengunggah dokumen ke backend Arbor Vitae.</small></div>
-      <div class="learning-document-reader-header-actions"><button class="button" id="learningDocumentNeuroScribe" type="button">Catat</button><button class="button" id="learningDocumentFullscreen" type="button" aria-pressed="false">Layar penuh</button><button class="button" id="learningDocumentReaderClose" type="button">Tutup</button></div>
+      <div class="learning-document-reader-header-actions"><button class="button" id="learningDocumentNeuroScribe" type="button" aria-label="Catat sumber ini" title="Catat sumber ini"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 3 5 5-12 12H4v-5L16 3Z M13 6l5 5"/></svg></button><button class="button" id="learningDocumentFullscreen" type="button" aria-pressed="false">Layar penuh</button><button class="button" id="learningDocumentReaderClose" type="button">Tutup</button></div>
     </header>
     <div class="learning-document-source-row"><label class="learning-document-file-button">Pilih PDF lokal<input id="learningDocumentFileInput" type="file" accept="application/pdf,.pdf"/></label><label class="learning-document-url-field"><span>Tautan HTTPS / Google Drive</span><input id="learningDocumentUrlInput" type="url" inputmode="url" placeholder="https://..."/></label><button class="button" id="learningDocumentOpenUrlButton" type="button">Buka tautan</button></div>
     <div class="learning-document-toolbar" aria-label="Kontrol PDF">
@@ -1931,7 +1931,7 @@
   <textarea aria-label="Ringkasan konfigurasi media provider" id="systemMaintainerMediaProviderOutput" readonly rows="16" placeholder="Muat konfigurasi media provider."></textarea>
   <div class="system-maintainer-credential-box">
     <div class="panel-heading"><div><h4>Credential Provider</h4><p>API key gratis maupun premium dapat ditambah, diganti, dinonaktifkan, atau dihapus dari sini setelah bootstrap vault server tersedia. Nilai key tidak pernah ditampilkan kembali.</p></div><span class="status-badge neutral" id="systemMaintainerProviderCredentialBadge">Belum dimuat</span></div>
-    <div class="settings-form-grid"><label>Provider<select id="systemMaintainerCredentialProvider"><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="mistral">Mistral</option><option value="openrouter">OpenRouter</option><option value="openai_premium">OpenAI API</option></select></label><label>API key baru<input id="systemMaintainerCredentialApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Tidak pernah ditampilkan kembali"/></label></div>
+    <div class="settings-form-grid"><label>Provider<select id="systemMaintainerCredentialProvider"><option value="gemini">Gemini</option><option value="nvidia">NVIDIA</option><option value="grok">Grok</option><option value="groq">Groq</option><option value="mistral">Mistral</option><option value="openrouter">OpenRouter</option><option value="openai_premium">OpenAI API</option></select></label><label>API key baru<input id="systemMaintainerCredentialApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Tidak pernah ditampilkan kembali"/></label></div>
     <label class="system-maintainer-provider-toggle compact" hidden><input id="systemMaintainerGroqZdrConfirmed" type="checkbox"/> <span><strong>Legacy compatibility</strong></span></label>
     <div class="settings-actions"><button class="button" id="loadSystemMaintainerCredentialButton" type="button">Muat status credential</button><button class="button primary" id="saveSystemMaintainerCredentialButton" type="button">Simpan / Ganti API key</button><button class="button danger" id="deleteSystemMaintainerCredentialButton" type="button">Hapus override key</button></div>
     <div class="notice" id="systemMaintainerCredentialStatus">Status credential belum dimuat.</div>
@@ -2726,7 +2726,7 @@
 <link rel="stylesheet" href="./assets/transaction-admin-fees.css?v=019"/>
 <script defer="" src="./assets/transaction-admin-fees.js?v=019"></script>
 <script defer="" src="./assets/arbor-library-cover-management.js?v=057"></script>
-<script defer="" src="./assets/arbor-library-catalog.js?v=cache-recovery-056"></script>
+<script defer="" src="./assets/arbor-library-catalog.js?v=cache-recovery-056&amp;rev=063"></script>
 <script defer="" src="./assets/arbor-library-auto-cover.js?v=057&amp;picker=037&amp;connector=005"></script>
 <script defer="" src="./assets/arbor-library-cover-picker.js?v=lessons-054"></script>
 <link rel="stylesheet" href="./assets/arbor-library-cover-picker.css?v=cover-pdf-037"/>
@@ -2738,11 +2738,13 @@
 <script defer="" src="./assets/arbor-portal.js?v=060"></script>
 <script defer="" src="./assets/arbor-recovery-onboarding.js?v=060&amp;marathon=055"></script>
 <script defer="" src="./assets/arbor-surface.js?v=060&amp;search=060-r3&amp;release=062"></script>
-<script defer="" src="./assets/app.js?v=ARBOR-FOCUSED-062-RC1&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062&amp;neuroscribe=001"></script>
-<script defer="" src="./assets/thalamus.js?v=thalamus-044&amp;neuroscribe=001"></script>
-<link rel="stylesheet" href="./assets/neuroscribe.css?v=neuroscribe-001"/>
-<script defer="" src="./assets/neuroscribe-core.js?v=neuroscribe-001"></script>
-<script defer="" src="./assets/neuroscribe.js?v=neuroscribe-001"></script>
+<script defer src="./assets/arbor-search.js?v=001&amp;rev=063"></script>
+<script defer="" src="./assets/app.js?v=ARBOR-FOCUSED-062-RC1&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062&amp;neuroscribe=001&amp;rev=063"></script>
+<script defer="" src="./assets/thalamus.js?v=thalamus-044&amp;neuroscribe=001&amp;rev=063"></script>
+<link rel="stylesheet" href="./assets/neuroscribe.css?v=neuroscribe-001&amp;rev=063"/>
+<script defer="" src="./assets/neuroscribe-core.js?v=neuroscribe-001&amp;rev=063"></script>
+<script defer src="./assets/neuroscribe-output.js?v=002&amp;rev=063"></script>
+<script defer="" src="./assets/neuroscribe.js?v=neuroscribe-002&amp;rev=063"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
 <script defer="" src="./assets/hcms-reward.js?v=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>
@@ -2763,7 +2765,7 @@
 <script defer="" src="./assets/companion-appearance-mode.js?v=comp-ux-006-paper-default"></script>
 <script defer="" src="./assets/companion-chat-personas.js?v=companion-r6-canonical-warmth&amp;persona=013d&amp;release=062"></script>
 <script defer="" src="./assets/companion-islamic-canonical-layer.js?v=comp-guard-001-canonical-12"></script>
-<script defer="" src="./assets/companion-chat-consent.js?v=priv-ai-001-consent-loop-004"></script>
+<script defer="" src="./assets/companion-chat-consent.js?v=priv-ai-001-consent-loop-004&amp;rev=063"></script>
 <script defer="" src="./assets/companion-chat-store.js?v=1.6.0-alpha5-r7-fix9-m3c&amp;mem=fifi-001-r1"></script>
 <script defer="" src="./assets/companion-conversation-transfer.js?v=1.6.0-alpha5-r7-fix9-m3b"></script>
 <script defer="" src="./assets/companion-chat-context.js?v=am2-c2-fast-execution-auth-expansion&comp=music-001&amp;langcaps=001"></script>
@@ -2789,11 +2791,13 @@
 <script defer="" src="./assets/companion-high-risk-actions.js?v=am2-c2-fast-execution-auth-expansion&amp;cal=001&amp;langcaps=001"></script>
 <script defer="" src="./assets/companion-language-engine.js?v=1.6.0-alpha5-r7-fix9-m3a&amp;corr=mem-fifi-001-r1"></script>
 <script defer="" src="./assets/companion-fifi-generic-engine.js?v=wp-01-hybrid-confidence-arbitration-r1&amp;comp=multi-001-r1&amp;mem=fifi-001-r1&amp;corr=mem-fifi-001-r1&amp;cal=001&amp;corr-cal=001-r1&amp;music=001&amp;style=expressive-001&amp;langcaps=001&amp;guard=001&amp;greeting=006&amp;persona=013d&amp;finplan=002"></script>
-<script defer="" src="./assets/companion-chat-provider-gemini.js?v=ami-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;sourceux=001&amp;ami-next=001"></script>
+<script defer="" src="./assets/companion-chat-provider-gemini.js?v=ami-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;sourceux=001&amp;ami-next=001&amp;rev=063"></script>
 <script defer="" src="./assets/companion-ami-knowledge.js?v=clinic-kb-runtime-008-owner-library-008-010"></script>
-<script defer="" src="./assets/companion-ami-chat.js?v=ami-chat-015-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;ux=comp-006&amp;payload=001c&amp;adminchat=001&amp;sourceux=001&amp;vault=001&amp;wellness=003&amp;release=062"></script>
+<script defer="" src="./assets/companion-ami-chat.js?v=ami-chat-015-medical-provenance-001&amp;priv=ai001&amp;router=001d&amp;ux=comp-006&amp;payload=001c&amp;adminchat=001&amp;sourceux=001&amp;vault=001&amp;wellness=003&amp;release=062&amp;rev=063"></script>
 <script defer="" src="./assets/companion-chat.js?v=wp-01-hybrid-confidence-arbitration-r1&amp;comp=multi-001-r1&amp;mem=fifi-001-r1&amp;priv=ai001&amp;router=001d&amp;ux=comp-006&amp;guard=001&amp;persona=013d&amp;release=062"></script>
-<script defer="" src="./assets/companion-ephemeral-media.js?v=media-014b-direct-camera-gallery&amp;release=062"></script>
+<script defer src="./assets/companion-consultations.js?v=001&amp;rev=063"></script>
+<script defer src="./assets/companion-provider-choice.js?v=001&amp;rev=063"></script>
+<script defer="" src="./assets/companion-ephemeral-media.js?v=media-014b-direct-camera-gallery&amp;release=062&amp;rev=063"></script>
 <script defer="" src="./assets/ai-maintainer-companion-map.js?v=maintainer-unlock-visible-entry-002&amp;wp=01-hybrid-confidence-arbitration-r1&amp;langcaps=001"></script>
 <script defer="" src="./assets/system-maintainer-administrators.js?v=admin-invite-notify-001"></script>
 <script defer="" src="./assets/system-maintainer-music-library.js?v=media-music-admin-001"></script>

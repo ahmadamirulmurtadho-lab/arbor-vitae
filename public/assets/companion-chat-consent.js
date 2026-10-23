@@ -2,12 +2,14 @@
   "use strict";
 
   const VERSION = "priv-ai-001";
-  const CONSENT_VERSION = "2026-08-30.v4-provider-neutral-multimodal";
+  const CONSENT_VERSION = "2026-10-23.v5-provider-choice-byok";
   const CONSENT_SCOPE = "external_ai_provider_neutral_multimodal_v2";
   const PREFIX = "acms:companion:external-ai-consent:v1";
   const LEGACY_PREFIX = "acms:companion:gemini-consent:v1";
   const AUTHORIZED_PROVIDER_IDS = Object.freeze([
     "gemini",
+    "nvidia",
+    "grok",
     "gemini_premium",
     "cloudflare_workers_ai",
     "mistral",
@@ -17,6 +19,8 @@
   ]);
   const PROVIDER_LABELS = Object.freeze({
     gemini:"Google Gemini API",
+    nvidia:"NVIDIA NIM API",
+    grok:"xAI Grok API",
     gemini_premium:"Google Gemini API (profil berbayar)",
     cloudflare_workers_ai:"Cloudflare Workers AI",
     mistral:"Mistral API",

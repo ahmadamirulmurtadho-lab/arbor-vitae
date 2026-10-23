@@ -22,6 +22,7 @@ async function native(request, env, dispatch, path, method, body) {
   return data;
 }
 function mutationResult(tool,args,data){
+  if(tool.catalogResult)return {ok:data.ok,catalog:data.catalog,catalog_revision:String(data.catalog?.revision||'')};
   if(tool.group==='thalamus'){
     const resource=data.catalog?.resources?.find(item=>args.resource?item.id===args.resource.id:item.url===new URL(args.url).href);
     data={ok:data.ok,resource,catalog_revision:String(data.catalog?.revision||'')};
@@ -29,6 +30,11 @@ function mutationResult(tool,args,data){
   return Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key=>Object.hasOwn(data,key)).map(key=>[key,data[key]]));
 }
 async function snapshot(tool, args, request, env, dispatch) {
+  if(tool.group==='shared-music'){
+    const current=await native(request,env,dispatch,'/api/maintainer-shared-music');
+    if(args.music_id&&!current.items?.some(item=>item.music_id===args.music_id))throw problem('music_not_found',404);
+    return current;
+  }
   if(tool.group==='library-cover-run'){
     if(args.run_id)return (await native(request,env,dispatch,'/api/learning/library/cover-management?action=report&run_id='+encodeURIComponent(args.run_id))).result;
     const data=await native(request,env,dispatch,'/api/learning/library/books'),ids=args.book_ids;

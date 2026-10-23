@@ -7,7 +7,9 @@
     let url = "";
     if (input?.url) {try {const u=new URL(input.url);if (["https:","http:"].includes(u.protocol)&&!u.username&&!u.password) url=u.href;} catch {}}
     const documentId = text(input?.documentId,80);
-    return {key:text(input?.key||documentId||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
+    if(url){const canonical=new URL(url);canonical.hash="";for(const key of [...canonical.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))canonical.searchParams.delete(key);url=canonical.href;}
+    const inputKey=String(input?.key||'');
+    return {key:text(documentId||(/^https?:\/\//i.test(inputKey)?url:inputKey)||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
   }
   function note(input) {
     if (!input || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");

@@ -1,3 +1,4 @@
+import {nvidiaMedia} from './providers/nvidia-media.js';
 "use strict";
 
 import { executeProviderRoute } from "./provider-router.js";
@@ -9,7 +10,7 @@ export const MEDIA_PROVIDER_WORK_PACKAGE = "MEDIA-PROVIDER-SELECTION-005";
 export const EPHEMERAL_MEDIA_WORK_PACKAGE = "MEDIA-LIFECYCLE-006";
 export const MEDIA_CAPABILITIES = Object.freeze(["document","vision","transcription"]);
 export const MEDIA_PRIVACY_MODES = Object.freeze(["strict_ephemeral","standard_external"]);
-export const MEDIA_PROVIDER_IDS = Object.freeze(["cloudflare_workers_ai","groq","gemini","mistral","openrouter","openai_premium"]);
+export const MEDIA_PROVIDER_IDS = Object.freeze(["cloudflare_workers_ai","groq","gemini","mistral","openrouter","openai_premium","nvidia"]);
 const ALWAYS_STRICT_PROVIDERS = Object.freeze(new Set(["cloudflare_workers_ai"]));
 
 const DEFAULT_MODELS = Object.freeze({
@@ -19,8 +20,8 @@ const DEFAULT_MODELS = Object.freeze({
 });
 const CAPABILITY_PROVIDERS = Object.freeze({
   document:Object.freeze(["cloudflare_workers_ai","mistral","gemini"]),
-  vision:Object.freeze(["cloudflare_workers_ai","mistral","gemini","openrouter"]),
-  transcription:Object.freeze(["cloudflare_workers_ai","groq","mistral","gemini","openai_premium"])
+  vision:Object.freeze(["cloudflare_workers_ai","mistral","gemini","openrouter","nvidia"]),
+  transcription:Object.freeze(["cloudflare_workers_ai","groq","mistral","gemini","openai_premium","nvidia"])
 });
 
 function cleanText(value,max=180){return String(value??"").trim().slice(0,max);}
@@ -54,7 +55,7 @@ export function publicMediaProviderDefinitions(){
   })));
 }
 export async function mediaProviderStatus(env){
-  const credentialRows={};for(const id of ["gemini","groq","mistral","openrouter","openai_premium"])credentialRows[id]=await credentialStatus(env,id);
+  const credentialRows={};for(const id of ["gemini","groq","mistral","openrouter","openai_premium","nvidia"])credentialRows[id]=await credentialStatus(env,id);
   return Object.freeze(publicMediaProviderDefinitions().map((provider)=>{
     const credential=credentialRows[provider.id]||null;
     const strictEligible=provider.id==="cloudflare_workers_ai"?true:provider.id==="groq"?Boolean(credential?.strict_ephemeral_confirmed):Boolean(provider.strict_ephemeral_eligible);
@@ -77,7 +78,7 @@ async function openRouterVision(env,{bytes,mime,model,prompt}){const started=Dat
 async function openAiTranscription(env,{bytes,mime,name,model}){const started=Date.now();let key="";try{key=await resolveProviderCredential(env,"openai_premium");}catch{return failure("openai_premium","PROVIDER_CREDENTIAL_INVALID",{model});}if(!key)return failure("openai_premium","PROVIDER_NOT_CONFIGURED",{model});try{const form=new FormData();form.append("file",new Blob([bytes],{type:mime||"audio/webm"}),String(name||"audio.webm").slice(0,120));form.append("model",model||DEFAULT_MODELS.transcription.openai_premium);const response=await fetch("https://api.openai.com/v1/audio/transcriptions",{method:"POST",headers:{Authorization:`Bearer ${key}`},body:form});const payload=await response.json().catch(()=>null);if(!response.ok)return failure("openai_premium",response.status===429?"PROVIDER_RATE_LIMIT":response.status===401||response.status===403?"PROVIDER_CREDENTIAL_INVALID":response.status>=500?"PROVIDER_UPSTREAM_5XX":"PROVIDER_UNAVAILABLE",{model,status:response.status,latency_ms:Date.now()-started});const text=String(payload?.text||"");return text.trim()?success("openai_premium",model||DEFAULT_MODELS.transcription.openai_premium,text,Date.now()-started,{ephemeral:true}):failure("openai_premium","PROVIDER_MALFORMED_RESPONSE",{model,latency_ms:Date.now()-started});}catch{return failure("openai_premium","PROVIDER_NETWORK",{model,latency_ms:Date.now()-started});}}
 
 
-async function executeOne(env,providerId,input){if(providerId==="cloudflare_workers_ai")return input.capability==="transcription"?cloudflareTranscription(env,input):cloudflareDocument(env,input);if(providerId==="groq"&&input.capability==="transcription")return groqTranscription(env,input);if(providerId==="mistral")return mistralMedia(env,input);if(providerId==="gemini")return geminiMedia(env,input);if(providerId==="openrouter"&&input.capability==="vision")return openRouterVision(env,input);if(providerId==="openai_premium"&&input.capability==="transcription")return openAiTranscription(env,input);return failure(providerId,"PROVIDER_CAPABILITY_MISMATCH",{model:input.model});}
+async function executeOne(env,providerId,input){if(providerId==="nvidia")return nvidiaMedia(env,input);if(providerId==="cloudflare_workers_ai")return input.capability==="transcription"?cloudflareTranscription(env,input):cloudflareDocument(env,input);if(providerId==="groq"&&input.capability==="transcription")return groqTranscription(env,input);if(providerId==="mistral")return mistralMedia(env,input);if(providerId==="gemini")return geminiMedia(env,input);if(providerId==="openrouter"&&input.capability==="vision")return openRouterVision(env,input);if(providerId==="openai_premium"&&input.capability==="transcription")return openAiTranscription(env,input);return failure(providerId,"PROVIDER_CAPABILITY_MISMATCH",{model:input.model});}
 
 export async function executeMediaProviderRoute(env,mediaPolicy,{capability:capabilityRaw,bytes,mime,name,prompt=""}={}){
   const cap=capability(capabilityRaw);if(!cap)return Object.freeze({ok:false,error_code:"INVALID_ARGUMENT",route:Object.freeze([]),attempts:Object.freeze([])});

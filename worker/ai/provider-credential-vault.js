@@ -3,7 +3,7 @@
 export const PROVIDER_CREDENTIAL_VAULT_VERSION = "acms.provider-credential-vault.v1";
 export const PROVIDER_CREDENTIAL_WORK_PACKAGE = "SEC-PROVIDER-CREDENTIAL-001";
 
-const PROVIDERS = Object.freeze(["gemini","groq","mistral","openrouter","openai_premium"]);
+const PROVIDERS = Object.freeze(["gemini","groq","grok","nvidia","mistral","openrouter","openai_premium"]);
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -15,6 +15,8 @@ function auditKey(){return `__system_maintainer/audit/provider-credentials/${Dat
 function vaultStore(env){return env?.ACMS_SYSTEM_VAULT||null;}
 function configuredEnvironmentKey(providerId,env={}){
   if(providerId==="gemini")return String(env.GEMINI_API_KEY||"").trim();
+  if(providerId==="nvidia")return String(env.NVIDIA_API_KEY||"").trim();
+  if(providerId==="grok")return String(env.XAI_API_KEY||"").trim();
   if(providerId==="groq")return String(env.GROQ_API_KEY||"").trim();
   if(providerId==="mistral")return String(env.MISTRAL_API_KEY||"").trim();
   if(providerId==="openrouter")return String(env.OPENROUTER_API_KEY||"").trim();
@@ -48,6 +50,7 @@ export async function credentialStatus(env,providerId){
 }
 
 export async function resolveProviderCredential(env,providerId){
+  if(env.ACMS_PRIVATE_PROVIDER)return env.ACMS_PRIVATE_PROVIDER.provider===providerId?env.ACMS_PRIVATE_PROVIDER.key:'';
   const id=cleanProviderId(providerId);if(!id)return "";
   const store=vaultStore(env);
   if(store){
