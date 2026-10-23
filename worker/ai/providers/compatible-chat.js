@@ -39,7 +39,7 @@ export async function runCompatibleChat(env,request,provider,{fetcher=fetch}={})
 export async function probeAccountProvider(env,provider){
   if(provider!=='gemini')return runCompatibleChat(env,{input:[{type:'user_input',content:[{text:'Reply OK'}]}],max_output_tokens:16},provider);
   try{
-    const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.ACMS_GEMINI_MODEL||'gemini-2.5-flash')}:generateContent`,{method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Reply OK'}]}],generationConfig:{maxOutputTokens:32}}),signal:AbortSignal.timeout(20000)});
+    const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL||'gemini-3.1-flash-lite')}:generateContent`,{method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Reply OK'}]}],generationConfig:{maxOutputTokens:32}}),signal:AbortSignal.timeout(20000)});
     await response.body?.cancel();return {ok:response.ok,error_code:response.status===429?'PROVIDER_RATE_LIMIT':'PROVIDER_CREDENTIAL_INVALID'};
   }catch{return {ok:false,error_code:'PROVIDER_UNAVAILABLE'};}
 }

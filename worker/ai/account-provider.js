@@ -37,6 +37,9 @@ export async function writePrivateProvider(env,owner,provider,secret){
 export async function resolveChatEnvironment(env){
   const result={...env};
   for(const [id,field] of Object.entries(fields))try{result[field]=await resolveProviderCredential(env,id);}catch{result[field]='';}
+  for(const [id,setting] of Object.entries({gemini:'GEMINI_MODEL',nvidia:'ACMS_NVIDIA_MODEL',grok:'ACMS_GROK_MODEL',mistral:'ACMS_MISTRAL_SHADOW_MODEL'})){
+    try{const object=await env.ACMS_SYSTEM_VAULT?.get(`__system_maintainer/provider-credentials/${id}.json`);const model=object?(await object.json()).model:'';if(typeof model==='string'&&/^[A-Za-z0-9_./:-]{1,160}$/.test(model))result[setting]=model;}catch{}
+  }
   return result;
 }
 export function validateSelection(selection){

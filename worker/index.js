@@ -15,6 +15,7 @@ import {librarySourceIdentity,syncLibrarySourceIndex,findIndexedLibrarySource} f
 import {libraryText,thalamusText} from './connector/content.js';
 import {lessonText} from './connector/lesson-text.js';
 import {readMusicImport} from './music-import.js';
+import {handleLearningLabels} from './learning-labels.js';
 import { readLibraryFavorites, setLibraryFavorite } from './learning-library-favorites.js';
 import {connectSharedFolder,scanSharedFolder,listSharedFolder,sharedBookSource} from './learning-shared-cloud.js';
 import { handleConnector } from "./connector/index.js";
@@ -4102,9 +4103,19 @@ async function handleMaintainerProviderCredentials(request,env){
   let body;try{body=await request.json();}catch{return fail("INVALID_ARGUMENT","Payload credential provider tidak valid.",400);}
   const providerId=String(body?.provider_id||"").trim(),action=String(body?.action||"SET").toUpperCase();
   try{
+    if(action==='TEST'){
+      let testEnv=await resolveChatEnvironment(env);
+      const field={gemini:'GEMINI_API_KEY',nvidia:'NVIDIA_API_KEY',grok:'XAI_API_KEY',mistral:'MISTRAL_API_KEY'}[providerId];
+      if(!field)return fail('PROVIDER_CAPABILITY_MISMATCH','Uji koneksi provider ini belum tersedia.',400);
+      const modelSetting={gemini:'GEMINI_MODEL',nvidia:'ACMS_NVIDIA_MODEL',grok:'ACMS_GROK_MODEL',mistral:'ACMS_MISTRAL_SHADOW_MODEL'}[providerId];
+      if(body.model){if(!/^[A-Za-z0-9_./:-]{1,160}$/.test(body.model))return fail('INVALID_ARGUMENT','Nama model tidak valid.',400);testEnv={...testEnv,[modelSetting]:body.model};}
+      if(body.api_key)testEnv={...testEnv,[field]:String(body.api_key).trim()};
+      const result=providerId==='mistral'?await runMistral(testEnv,createCanonicalProviderRequest({input:[{type:'user_input',content:[{text:'Reply OK'}]}],max_output_tokens:32}),{benchmark_only:true}):await probeAccountProvider(testEnv,providerId);
+      return result.ok?json({ok:true,tested:true,provider_id:providerId}):fail(result.error_code||'PROVIDER_UNAVAILABLE','Koneksi gagal. Periksa key, model, kuota, atau akses provider.',400);
+    }
     if(action==="DELETE"){const status=await deleteProviderCredential(env,providerId,{actor_user_id:auth.user.id,step_up_method:unlock.record.step_up_method});return json({ok:true,action,provider_id:providerId,status,plaintext_readback:false});}
     if(action!=="SET"&&action!=="REPLACE")return fail("INVALID_ARGUMENT","Action credential provider tidak valid.",400);
-    const status=await storeProviderCredential(env,providerId,body?.api_key,{actor_user_id:auth.user.id,step_up_method:unlock.record.step_up_method,strict_ephemeral_confirmed:body?.strict_ephemeral_confirmed===true});return json({ok:true,action:"SET_OR_REPLACE",provider_id:providerId,status,plaintext_readback:false});
+    const status=await storeProviderCredential(env,providerId,body?.api_key,{actor_user_id:auth.user.id,step_up_method:unlock.record.step_up_method,strict_ephemeral_confirmed:body?.strict_ephemeral_confirmed===true,model:String(body.model||'').trim()});return json({ok:true,action:"SET_OR_REPLACE",provider_id:providerId,status,plaintext_readback:false});
   }catch(error){const code=String(error?.code||error?.message||"PROVIDER_CREDENTIAL_WRITE_FAILED");return fail(code,code==="PROVIDER_VAULT_MASTER_KEY_MISSING"?"Kunci bootstrap ACMS_PROVIDER_VAULT_KEY belum dikonfigurasi pada Worker. Setelah satu kali bootstrap secret tersedia, API key provider dapat dikelola dari System Maintainer.":code==="INVALID_PROVIDER_CREDENTIAL"?"API key provider tidak valid.":"Credential provider belum dapat diperbarui.",code==="PROVIDER_VAULT_MASTER_KEY_MISSING"?503:400);}
 }
 
@@ -4755,6 +4766,7 @@ const arborWorker = {
     {const match=url.pathname.match(/^\/api\/learning\/library\/books\/([0-9a-f-]{36})\/text$/i);if(match){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return libraryText(request,env,match[1],{authorize:requireVisibleLearningLibraryBook,source:readCommittedEncephalonSource,metadata:encephalonVisibleMetadata,dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}}
     if(url.pathname==='/api/learning/thalamus/source'){if(request.method!=='GET')return fail('METHOD_NOT_ALLOWED','Gunakan GET.',405);return thalamusText(request,env,{dispatch:forwarded=>arborWorker.fetch(forwarded,env,ctx)});}
     if (url.pathname === "/api/learning/library/books") return handleLearningLibraryBooks(request,env);
+    if(url.pathname==='/api/maintainer-library-labels')return handleLearningLabels(request,env,{authorize:authorizedMaintainerUser,unlock:validateMaintainerUnlock,sameOrigin:sameOriginAllowed,readJson:readBoundedJson,json,fail});
     if (url.pathname === '/api/learning/library/shared-cloud-folders') return handleSharedCloudFolder(request,env);
     if (url.pathname === '/api/learning/library/favorites') return handleLearningLibraryFavorites(request,env);
     if (url.pathname === "/api/learning/library/cover-preview") return handleEncephalonCoverPreview(request,env);

@@ -15,11 +15,13 @@ Implemented:
 - Plugin Thalamus category add/rename/delete with replacement category, resource deletion, and native revision checks.
 - Plugin shared-music import/title/delete through administrator permissions. Import accepts direct public audio from upload.wikimedia.org, cdn.pixabay.com, archive.org only; redirects/login pages are rejected. Native file upload remains available for other sources.
 
+Also implemented: independent Encephalon category management (add, rename, deactivate/reactivate), admin class plugin tools, and lesson metadata editing with revision checks. Category deletion hides it and preserves book assignments. The SQL migration was tested on the existing isolated QA branch with all test data rolled back, then installed on production; authenticated browser roles cannot execute it directly.
+
 Existing functions retained: administrator class management; Encephalon metadata and book-label assignment; Finance reads/writes; paired calendar/alarm/Focus notes; admin-first NeuroScribe sync with explicit non-admin grants.
 
-Validation: 25 targeted runtime tests passed, including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
+Validation: 27 targeted runtime tests passed, including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
 
-Not yet verified: live Gemini/NVIDIA/Grok credentials, real camera/microphone hardware, real Cloudflare deployment, and post-deployment plugin tool refresh. Global Encephalon label deletion/renaming independent of books and additional class/plugin administration require further implementation; this release must not be described as completing those items.
+Not yet verified: live Gemini/NVIDIA/Grok credentials, real camera/microphone hardware, real Cloudflare deployment, and post-deployment plugin tool refresh. Worker deployment and live API/media verification are still required.
 
 The PDF download embeds rendered page images to preserve browser-supported glyphs offline; text is not selectable. Printing uses browser text and pagination.
 

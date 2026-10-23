@@ -30,6 +30,21 @@ function mutationResult(tool,args,data){
   return Object.fromEntries(Object.keys(tool.outputSchema.properties).filter(key=>Object.hasOwn(data,key)).map(key=>[key,data[key]]));
 }
 async function snapshot(tool, args, request, env, dispatch) {
+  if(tool.group==='lesson-material'){
+    const data=await native(request,env,dispatch,`/api/learning/lessons/${args.block_id}/${args.subject_id}/catalog`);
+    if(data.revision!==args.expected_revision)throw problem('LESSON_REVISION_CONFLICT',409);
+    const item=data.materials?.find(m=>m.id===args.material_id);if(!item)throw problem('LESSON_NOT_FOUND',404);return item;
+  }
+  if(tool.group==='library-label'){
+    const data=await native(request,env,dispatch,'/api/maintainer-library-labels');
+    if(args.label_id){const label=data.labels?.find(l=>l.id===args.label_id);if(!label)throw problem('LABEL_NOT_FOUND',404);if(label.updated_at!==args.expected_updated_at)throw problem('LABEL_CONFLICT',409);return label;}
+    return data;
+  }
+  if(tool.group==='learning-class'){
+    const data=await native(request,env,dispatch,'/api/maintainer-learning?scope=catalog');
+    if(String(data.catalog?.updated_at||'')!==String(args.expected_updated_at||''))throw problem('LEARNING_CATALOG_CONFLICT',409);
+    return data.catalog;
+  }
   if(tool.group==='shared-music'){
     const current=await native(request,env,dispatch,'/api/maintainer-shared-music');
     if(args.music_id&&!current.items?.some(item=>item.music_id===args.music_id))throw problem('music_not_found',404);
@@ -94,7 +109,7 @@ export async function executeDelegatedAdmin(tool, args, session, env, dispatch) 
     await executeMutation(env, ticket);
     dispatched = true;
     const response = await execute(mutation);
-    const data = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
+    const data = JSON.parse(await bounded(response, ['thalamus','learning-class'].includes(tool.group) ? 4 * 1024 * 1024 : 32768));
     if (!response.ok) { state=mutationFailurePhase(data.error?.code,response.status).toLowerCase(); result = { code: data.error?.code || 'native_admin_error', status: response.status }; }
     else { const selected = mutationResult(tool,args,data); if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502); state = 'complete'; result = selected; }
   } catch (error) { state = !dispatched || error.status && error.status < 500 ? 'failed' : 'uncertain'; result = { code: error.status ? error.message : dispatched ? 'outcome_uncertain_do_not_retry' : 'invalid_request_or_source_unavailable' }; }
@@ -132,7 +147,7 @@ export async function adminRequest(request, env, { authenticate, dispatch }) {
   let result, outcome = 'uncertain';
   try {
     const response = await dispatch(forwarded(request, env, tool.route ? tool.route(operation.args) : tool.path, tool.nativeMethod || 'POST', tool.payload(operation.args, current)));
-    const raw = JSON.parse(await bounded(response, tool.group === 'thalamus' ? 4 * 1024 * 1024 : 32768));
+    const raw = JSON.parse(await bounded(response, ['thalamus','learning-class'].includes(tool.group) ? 4 * 1024 * 1024 : 32768));
     if (response.ok) {
       const selected = mutationResult(tool,operation.args,raw);
       if (!tool.outputValidator(selected)) throw problem('invalid_native_admin_output', 502);

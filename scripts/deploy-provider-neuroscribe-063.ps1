@@ -9,7 +9,7 @@ try {
     if (-not (Test-Path -LiteralPath '.\wrangler.mahasiswa.jsonc')) { throw 'Konfigurasi produksi tidak ditemukan.' }
     $configText = Get-Content -LiteralPath '.\wrangler.mahasiswa.jsonc' -Raw
     if ($configText -notmatch '"name"\s*:\s*"mahasiswa"') { throw 'Target Worker berbeda. Deploy dihentikan.' }
-    Invoke-Step { node --test tests/FOCUSED_062.mjs tests/NEUROSCRIBE_001_runtime.mjs tests/COMPANION_PROVIDER_CHOICE_063.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_010_delegation.mjs }
+    Invoke-Step { node --test tests/FOCUSED_062.mjs tests/NEUROSCRIBE_001_runtime.mjs tests/COMPANION_PROVIDER_CHOICE_063.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/ADMIN_CURATION_063.mjs }
     Invoke-Step { npx.cmd wrangler deploy --dry-run --config wrangler.mahasiswa.jsonc }
     $providedToken = $false
     if (-not $env:CLOUDFLARE_API_TOKEN) {

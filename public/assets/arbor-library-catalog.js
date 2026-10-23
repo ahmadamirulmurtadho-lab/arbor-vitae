@@ -238,6 +238,9 @@ function renderLabels(){
 }
 
 function render(next){
+  let categories=el('learningEncephalonManageCategories');
+  if(!categories&&el('learningEncephalonPanel')){categories=button('Kelola kategori',()=>window.ArborLibraryCategories?.open({reload:options.reload}));categories.id='learningEncephalonManageCategories';categories.className='button';el('learningEncephalonPanel').querySelector('.encephalon-compact-actions')?.append(categories);}
+  if(categories)categories.hidden=next.canManage!==true;
   window.ArborLibraryCoverManagement?.update({...next,edit:(id,field='cover')=>{const book=options.books?.find(book=>book.id===id);if(book)openEditor(book,field);}});
   let management=document.getElementById('learningEncephalonManageCovers');
   if(!management&&window.ArborLibraryCoverManagement&&el('learningEncephalonPanel')){management=button('Kelola sampul',()=>window.ArborLibraryCoverManagement.open());management.id='learningEncephalonManageCovers';management.className='button';management.dataset.bound='true';el('learningEncephalonPanel').querySelector('.encephalon-compact-actions')?.prepend(management);}
