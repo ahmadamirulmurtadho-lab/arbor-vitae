@@ -7,10 +7,16 @@ import {nvidiaMedia} from '../worker/ai/providers/nvidia-media.js';
 import {htmlText,lessonText} from '../worker/connector/lesson-text.js';
 import {readMusicImport} from '../worker/music-import.js';
 import '../public/assets/arbor-search.js';
+import '../public/assets/neuroscribe-core.js';
 
 const alice='11111111-1111-4111-8111-111111111111',bob='22222222-2222-4222-8222-222222222222';
 function bucket(){const map=new Map();let rev=0;return {map,get:async key=>{const item=map.get(key);return item?{etag:item.etag,text:async()=>item.value,json:async()=>JSON.parse(item.value)}:null;},put:async(key,value,options={})=>{const before=map.get(key),condition=options.onlyIf;if(condition?.etagMatches&&condition.etagMatches!==before?.etag||condition?.etagDoesNotMatch==='*'&&before)return null;const result={value,etag:String(++rev)};map.set(key,result);return result;},delete:async key=>map.delete(key)};}
 const env=()=>({ACMS_SYSTEM_VAULT:bucket(),ACMS_PROVIDER_VAULT_KEY:'s'.repeat(48),NVIDIA_API_KEY:'shared-nvidia-secret'});
+test('concurrent source notes from different devices consolidate without duplicate notes or lost text',()=>{
+ const C=globalThis.ArborNeuroScribeCore,id='source-cross-device',a=C.create({id,body:'Konsep dasar\nTambahan perangkat A',sources:[{key:'book-one',title:'Book',page:8}]}),b=C.create({id,body:'Konsep dasar\nTambahan perangkat B',sources:[{key:'book-one',title:'Book',page:12}]});
+ const merged=C.merge({schema:C.SCHEMA,notes:[a]},{schema:C.SCHEMA,notes:[b]});assert.equal(merged.data.notes.length,1);assert.ok(merged.data.notes[0].body.includes('perangkat A'));assert.ok(merged.data.notes[0].body.includes('perangkat B'));assert.deepEqual(merged.data.notes[0].sources.map(s=>s.page).sort((a,b)=>a-b),[8,12]);
+ const repeated=C.merge(merged.data,{schema:C.SCHEMA,notes:[a,b].slice(0,1)});assert.equal(repeated.data.notes.length,1);assert.equal(repeated.data.notes[0].body,merged.data.notes[0].body);
+});
 test('BYOK ciphertext, account isolation, deletion and no shared fallback',async()=>{
  const e=env();await writePrivateProvider(e,alice,'nvidia','alice-private-secret');await writePrivateProvider(e,bob,'gemini','bob-private-secret');
  assert.deepEqual(await readPrivateProviders(e,alice),{nvidia:'alice-private-secret'});assert.deepEqual(await readPrivateProviders(e,bob),{gemini:'bob-private-secret'});

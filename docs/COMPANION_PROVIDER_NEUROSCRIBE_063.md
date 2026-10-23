@@ -19,9 +19,9 @@ Also implemented: independent Encephalon category management (add, rename, deact
 
 Existing functions retained: administrator class management; Encephalon metadata and book-label assignment; Finance reads/writes; paired calendar/alarm/Focus notes; admin-first NeuroScribe sync with explicit non-admin grants.
 
-Validation: 27 targeted runtime tests passed, including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
+Validation: 28 targeted runtime tests passed, including existing Learning/delegation regression suites. NeuroScribe browser suite passed with multi-page PDF parsing, print, source pages across sessions, concurrent tabs, owner isolation and responsive widths. Provider-choice browser suite passed. Full production-config Wrangler dry-run passed.
 
-Not yet verified: live Gemini/NVIDIA/Grok credentials, real camera/microphone hardware, real Cloudflare deployment, and post-deployment plugin tool refresh. Worker deployment and live API/media verification are still required.
+Not yet verified: live Gemini/NVIDIA/Grok credentials, real camera/microphone hardware, post-deployment plugin tool refresh. Worker deployment and unauthenticated production smoke checks succeeded. Live provider/media verification with account keys remains required.
 
 The PDF download embeds rendered page images to preserve browser-supported glyphs offline; text is not selectable. Printing uses browser text and pagination.
 
