@@ -7,6 +7,7 @@ Status: local and remote preview checks passed; final preview revision is being 
 - Fifi, Fafa and Dokter Ami use the same selector. Changed script URLs invalidate old browser versions.
 - When the server rejects an AI consent contract, the client opens the appropriate consent card and marks the grant as requiring review. It preserves the prior acceptance record and never grants consent automatically.
 - Category management and cover management are grouped under the existing butterfly control, preserving curator authorization.
+- Portal navigation now survives an incidental appearance refresh during its entry animation; a genuine new selection or leaving the portal still cancels the older request.
 - Login keeps the current background/theme, black sign-in and blue registration controls. The compact footer contains independent Demo and Plugin GPT actions. Mobile characters are hidden visually where they overlap inputs.
 - Explore Mode uses the existing app and native Finance store, PDF reader, lessons, notes, provider adapters and consent UI. The legacy registered-user read-only Finance demo remains unchanged.
 
@@ -30,7 +31,9 @@ Only an original Arbor Vitae sample PDF is seeded. Production private/licensed b
 - Native NeuroScribe notes survived refresh and the original sample opened in PDF Reader.
 - Real 300-second lifecycle passed: expiry occurred after 299,045 ms measured after first page load; the server expiry interval is exactly 300,000 ms. Refresh, multi-tab, device-clock manipulation, registration-only end screen, browser cleanup, customer sentinel preservation, and a fresh repeat session passed.
 - Cleanup deletion outage was injected in the local R2 test; session remained expired, a retry alarm was scheduled, and retry completed without touching the customer sentinel.
-- Remote preview passed real Cloudflare Workers AI text generation and isolated Finance reads. Final native-adapter revision is being rechecked.
+- Final native-adapter preview passed real Cloudflare Workers AI text generation, isolated Finance reads, explicit end, and subsequent HTTP 410 rejection.
+- The scheduled cleanup test also removes an expired orphan prefix when its Durable Object session record is already missing.
+- Native portal refresh during entry is covered by the browser test.
 - PDF upload also passed through the real native browser form, including multipart bytes, metadata publication and catalog readback.
 
 ## Limitations to report

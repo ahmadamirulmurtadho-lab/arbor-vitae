@@ -64,10 +64,15 @@ async function endPage(env,request){
  const head=(source.match(/<head>[\s\S]*?<\/head>/)?.[0]||'<head></head>').replace(/<script[\s\S]*?<\/script>/g,'');
  return new Response('<!doctype html><html lang="id">'+head+'<body data-acms-theme="senja"><main class="explore-ended"><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt="Arbor Vitae"/><h1>Waktu Jelajah Selesai! 🌱</h1><p>Terima kasih telah menjelajahi Arbor Vitae selama 5 menit. Sesi Anda telah berakhir dan seluruh progres demo akan dihapus secara otomatis.</p><a class="button primary" href="/?register=1">Daftar Arbor Vitae</a></main><script src="/assets/explore-cleanup.js?v=064"></script></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"}});
 }
+async function purgeExploreObjects(env,id){
+ if(!ID.test(id||''))throw problem('INVALID_SESSION');const bucket=env.ACMS_USER_ASSETS;if(!bucket)return;
+ let cursor;do{const page=await bucket.list({prefix:'__explore/v1/sessions/'+id+'/',limit:1000,cursor});if(page.objects.length)await bucket.delete(page.objects.map(o=>o.key));cursor=page.truncated?page.cursor:undefined;}while(cursor);
+ await bucket.delete('__explore/v1/index/'+id+'.json');
+}
 export async function cleanupExplore(env){
  const bucket=env.ACMS_USER_ASSETS;if(!bucket||!env.AV_EXPLORE)return;
  const page=await bucket.list({prefix:'__explore/v1/index/',limit:100});
- for(const entry of page.objects){try{const value=await (await bucket.get(entry.key)).json();if(ID.test(value.id)&&value.expires<=Date.now()){const result=await stub(env,value.id).fetch(new Request('https://internal/cleanup',{method:'POST'}));if(!result.ok)throw Error('cleanup retry');}}catch{}}
+ for(const entry of page.objects){try{const value=await (await bucket.get(entry.key)).json();if(ID.test(value.id)&&value.expires<=Date.now()){const result=await stub(env,value.id).fetch(new Request('https://internal/cleanup',{method:'POST'}));if(!result.ok)throw Error('cleanup retry');await purgeExploreObjects(env,value.id);}}catch{}}
 }
 
 function scopedBucket(bucket,prefix){
@@ -267,7 +272,7 @@ export class ArborExploreSession{
   if(!s){await this.db.deleteAll();return;}
   s.expires=Math.min(s.expires||Date.now(),Date.now());await this.db.put('session',s);
   try{
-   const bucket=this.env.ACMS_USER_ASSETS;if(bucket){let cursor;do{const page=await bucket.list({prefix:'__explore/v1/sessions/'+s.id+'/',limit:1000,cursor});if(page.objects.length)await bucket.delete(page.objects.map(o=>o.key));cursor=page.truncated?page.cursor:undefined;}while(cursor);await bucket.delete('__explore/v1/index/'+s.id+'.json');}
+   await purgeExploreObjects(this.env,s.id);
    await this.db.deleteAll();this.finance=null;
   }catch(error){await this.db.setAlarm(Date.now()+60000);throw error;}
  }

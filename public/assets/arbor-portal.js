@@ -30,7 +30,7 @@
  const volume=node('input');volume.type='range';volume.min='0';volume.max='100';volume.setAttribute('aria-label','Volume');const volumeRow=node('div',undefined,'portal-music-volume');volumeRow.append(icon('low'),volume,icon('high'));
  panel.append(musicHeader,trackButton,choices,options,row,volumeRow,message);
  logout.hidden=true;scene.append(...musicButtons,tools,panel,logout,hint);root.replaceChildren(scene);root.classList.add('portal-055');
- let busy=false,permittedClick=false,toolsView=null,navGeneration=0;
+ let busy=false,permittedClick=false,toolsView=null,navGeneration=0,requestedNavigation=0;
  const characters=['masculine','feminine'].map((gender,index)=>{
    const el=node('div',undefined,'portal-character '+gender);el.style.setProperty('--frame-x','0%');el.style.setProperty('--frame-y','0%');el.tabIndex=0;el.setAttribute('role','group');el.setAttribute('aria-label',(index?'Karakter perempuan':'Karakter laki-laki')+'. Geser singkat atau tombol panah untuk memutar. Tahan lalu seret ke portal.');scene.append(el);
    let angle=0,gesture=null,position={x:0,y:0},lastTap=0,glowTimer=0;
@@ -45,12 +45,12 @@
    el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',()=>{if(gesture)cancel();});el.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();angle=(angle+(event.key==='ArrowRight'?1:7))%8;frame();}if(event.key==='Escape')cancel();if(event.key==='Enter'||event.key===' '){event.preventDefault();glow();}});return {el,reset};
  });
  async function enter(button,character=characters[0].el){
-   if(busy||button.disabled||root.classList.contains('hidden'))return;busy=true;const serial=++navGeneration,target=button.getBoundingClientRect(),r=character.getBoundingClientRect(),start=getComputedStyle(character).transform;
+   if(busy||button.disabled||root.classList.contains('hidden'))return;busy=true;const serial=++requestedNavigation,target=button.getBoundingClientRect(),r=character.getBoundingClientRect(),start=getComputedStyle(character).transform;
    const matrix=new DOMMatrixReadOnly(start==='none'?undefined:start);
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    try{
      const animation=character.animate([{transform:start==='none'?'translate(0,0)':start,opacity:1},{transform:`translate(${matrix.m41+target.x+target.width/2-r.x-r.width/2}px,${matrix.m42+target.y+target.height*.65-r.y-r.height/2}px) scale(.08)`,opacity:0}],{duration:reduced?1:520,fill:'forwards',easing:'ease-in'});
-     await animation.finished;if(serial!==navGeneration||root.classList.contains('hidden')){animation.cancel();return;}character.style.opacity='0';animation.cancel();
+     await animation.finished;if(serial!==requestedNavigation||root.classList.contains('hidden')){animation.cancel();return;}character.style.opacity='0';animation.cancel();
      permittedClick=true;button.click();permittedClick=false;
    }finally{busy=false;}
  }
@@ -79,6 +79,6 @@
  play.onclick=()=>void action(()=>window.ACMS_MUSIC.togglePlayback());prev.onclick=()=>void action(()=>window.ACMS_MUSIC.previous());next.onclick=()=>void action(()=>window.ACMS_MUSIC.next());volume.oninput=()=>window.ACMS_MUSIC.setVolume(Number(volume.value)/100);auto.onchange=()=>{const value=auto.checked;void action(()=>window.ACMS_MUSIC.configure({autoNext:value}));};shuffle.onchange=()=>{const value=shuffle.checked;void action(()=>window.ACMS_MUSIC.configure({repeatMode:value?'shuffle':'all'}));};window.addEventListener('acms:music-state',renderMusic);
  function reset(){++navGeneration;busy=false;characters.forEach(c=>c.reset());toolsView?.remove();toolsView=null;panel.hidden=true;musicButtons.forEach(button=>button.setAttribute('aria-expanded','false'));}
  window.ArborPortal=Object.freeze({show:()=>{reset();renderMusic();},hide:reset});
- new MutationObserver(()=>{if(root.classList.contains('hidden'))reset();syncPortalImages();}).observe(root,{attributes:true,attributeFilter:['class','hidden']});
+ new MutationObserver(()=>{if(root.classList.contains('hidden')){++requestedNavigation;reset();}syncPortalImages();}).observe(root,{attributes:true,attributeFilter:['class','hidden']});
  syncPortalImages();
 })();
