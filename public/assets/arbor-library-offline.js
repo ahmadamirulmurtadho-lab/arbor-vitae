@@ -346,6 +346,7 @@ async function openDocument(bookId,pdfjsModule){
   return Object.freeze({task,totalBytes:file.size,persistent:Boolean(manifest.persistent)});
 }
 
+window.addEventListener('arbor:explore-expired',()=>{for(const task of activeDownloads.values()){task.mode='cancelled';task.controller?.abort();}});
 window.ArborLibraryOffline=Object.freeze({
   version:VERSION,
   chunkBytes:CHUNK_BYTES,

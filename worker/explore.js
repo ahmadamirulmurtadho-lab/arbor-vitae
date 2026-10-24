@@ -1,3 +1,4 @@
+import {publishedBooks,publishedBook,publishedLessons,lessonSessionBucket} from './explore-published.js';
 import {runCompatibleChat} from './ai/providers/compatible-chat.js';
 import {runMistral} from './ai/providers/mistral.js';
 import {runCloudflareWorkersAI} from './ai/providers/cloudflare-workers-ai.js';
@@ -29,7 +30,7 @@ async function limitedBytes(request,max){const reader=request.body?.getReader();
 function sameOrigin(request){const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site')throw problem('ORIGIN_DENIED',403);}
 function internalRequest(request,path,token){const headers=new Headers(request.headers);headers.set('X-Explore-Token',token);headers.delete('Authorization');const lessonCookies=(headers.get('Cookie')||'').split(';').map(x=>x.trim()).filter(x=>/^__Secure-avlesson_[0-9a-f]{24}=/.test(x));headers.delete('Cookie');if(lessonCookies.length)headers.set('Cookie',lessonCookies.join('; '));return new Request(new URL(path,request.url),{method:request.method,headers,body:['GET','HEAD'].includes(request.method)?undefined:request.body,duplex:'half'});}
 export async function handleExplore(request,env,ctx){
- const url=new URL(request.url),isPage=['/explore','/explore/','/explore-ended'].includes(url.pathname),isAPI=url.pathname.startsWith('/api/explore/'),isDemo=request.headers.get('Authorization')?.startsWith('Bearer explore:')||(/^\/api\/learning\/lessons\/demo-foundation\/demo-anatomy\/materials\/[0-9a-f-]+\/view$/.test(url.pathname)&&Boolean(cookie(request))); 
+ const url=new URL(request.url),isPage=['/explore','/explore/','/explore-ended'].includes(url.pathname),isAPI=url.pathname.startsWith('/api/explore/'),isDemo=request.headers.get('Authorization')?.startsWith('Bearer explore:')||(/^\/api\/learning\/lessons\/[a-z0-9-]+\/[a-z0-9-]+\/materials\/[0-9a-f-]+\/view$/.test(url.pathname)&&Boolean(cookie(request))); 
  if(!isPage&&!isAPI&&!isDemo)return null;
  try{
   sameOrigin(request);
@@ -52,7 +53,7 @@ export async function handleExplore(request,env,ctx){
    const response=await stub(env,auth.id).fetch(new Request('https://internal/status',{headers:{'X-Explore-Token':auth.token}}));
    if(!response.ok)return Response.redirect(url.origin+'/explore-ended?partition='+auth.id,302);
    const session=await response.json(),asset=await env.ASSETS.fetch(new Request(url.origin+'/index.html'));
-   const html=(await asset.text()).replace('<head>','<head>\n<base href="/"/><script type="application/json" id="exploreBootstrap">'+JSON.stringify(session).replace(/</g,'\\u003c')+'</script><script src="/assets/explore-isolation.js?v=064"></script>').replace('<body ','<body data-explore="true" ');
+   const html=(await asset.text()).replace('<head>','<head>\n<base href="/"/><script type="application/json" id="exploreBootstrap">'+JSON.stringify(session).replace(/</g,'\\u003c')+'</script><script src="/assets/explore-isolation.js?v=064-r2"></script>').replace('<body ','<body data-explore="true" ');
    const headers=new Headers(asset.headers);headers.set('Cache-Control','no-store');headers.set('Permissions-Policy','camera=(self), microphone=(self), geolocation=(), payment=(), usb=()');return new Response(html,{headers});
   }
   const path=isAPI?url.pathname.replace('/api/explore','')+url.search:url.pathname+url.search;
@@ -62,7 +63,7 @@ export async function handleExplore(request,env,ctx){
 async function endPage(env,request){
  const asset=await env.ASSETS.fetch(new Request(new URL('/index.html',request.url))),source=await asset.text();
  const head=(source.match(/<head>[\s\S]*?<\/head>/)?.[0]||'<head></head>').replace(/<script[\s\S]*?<\/script>/g,'');
- return new Response('<!doctype html><html lang="id">'+head+'<body data-acms-theme="senja"><main class="explore-ended"><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt="Arbor Vitae"/><h1>Waktu Jelajah Selesai! 🌱</h1><p>Terima kasih telah menjelajahi Arbor Vitae selama 5 menit. Sesi Anda telah berakhir dan seluruh progres demo akan dihapus secara otomatis.</p><a class="button primary" href="/?register=1">Daftar Arbor Vitae</a></main><script src="/assets/explore-cleanup.js?v=064"></script></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"}});
+ return new Response('<!doctype html><html lang="id">'+head+'<body data-acms-theme="senja" class="explore-end-page"><main class="explore-ended"><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt="Arbor Vitae"/><h1>Waktu jelajah selesai</h1><p>Terima kasih telah menjelajahi Arbor Vitae selama 5 menit. Sesi Anda telah berakhir dan seluruh progres demo akan dihapus secara otomatis.</p><a class="button primary" href="/?register=1">Daftar Arbor Vitae</a></main><script src="/assets/explore-cleanup.js?v=064-r2"></script></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"}});
 }
 async function purgeExploreObjects(env,id){
  if(!ID.test(id||''))throw problem('INVALID_SESSION');const bucket=env.ACMS_USER_ASSETS;if(!bucket)return;
@@ -133,7 +134,7 @@ export class ArborExploreSession{
    if(request.method==='POST'){const b=await boundedJson(request,3000);if(b.version!==document.version||b.content_hash!==document.content_hash||!['C1','C2','C3','C4'].every(k=>b.affirmations?.[k]===true))throw problem('INVALID_CONSENT');acceptance={...b,accepted_at:new Date().toISOString()};await this.db.put('learning-consent',acceptance);}
    return json({ok:true,document,accepted:acceptance?.content_hash===document.content_hash,acceptance});
   }
-  if(path==='/api/learning/catalog')return json({ok:true,catalog:{version:'arbor-vitae.learning-catalog.v1',blocks:[{id:'demo-foundation',name:'Foundation Medicine',active:true,order:1,subjects:[{id:'demo-anatomy',name:'Anatomi',active:true,order:1}]}]}});
+  if(path==='/api/learning/catalog'){const catalog=await publishedLessons(this.env);catalog.blocks.push({id:'demo-foundation',name:'Ruang latihan pribadi',active:true,order:999,subjects:[{id:'demo-anatomy',name:'Materi sementara',active:true,order:1}]});return json({ok:true,catalog});}
   if(path==='/api/companion-status'){this.env=await resolveChatEnvironment(this.env);return json({ok:true,auth_configured:true,configured:this.available().length>0,router_enabled:true,routable_provider_ids:this.available(),service_mode:'explore',contract_version:'rc35ab.v2',consent_contract:{version:'2026-10-23.v5-provider-choice-byok',scope:'external_ai_provider_neutral_multimodal_v2',provider_ids:['gemini','gemini_premium','cloudflare_workers_ai','mistral','groq','openrouter','openai_premium','nvidia','grok']}});}
   if(path==='/api/companion-provider')return this.providers(request,s);
   if(path==='/api/provider-policy')return json({ok:true,policy:{fifi:{allowed_providers:this.available(),default_provider:this.available()[0]},fafa:{allowed_providers:this.available(),default_provider:this.available()[0]},ami:{allowed_providers:this.available(),default_provider:this.available()[0]}}});
@@ -145,7 +146,12 @@ export class ArborExploreSession{
   if(path==='/api/learning/thalamus/catalog'){const {readThalamusCatalog}=await import('./thalamus.js');const catalog=await readThalamusCatalog(this.env.ACMS_USER_ASSETS);return json({ok:true,catalog:{...catalog,resources:catalog.resources.filter(r=>r.published)},can_manage:false});}
   if(path==='/api/learning/thalamus/viewer'){const {thalamusViewerResponse}=await import('./thalamus.js');return thalamusViewerResponse(request);}
   if(path.startsWith('/api/learning/lessons/')){
-   const route=lessonRoute(path);if(!route||route.blockId!=='demo-foundation'||route.subjectId!=='demo-anatomy')throw problem('LESSON_NOT_FOUND',404);
+   const route=lessonRoute(path);if(!route)throw problem('LESSON_NOT_FOUND',404);
+   if(route.blockId!=='demo-foundation'||route.subjectId!=='demo-anatomy'){
+    if(!['catalog','consent','content','cover','view-ticket','view'].includes(route.action))throw problem('DEMO_ROUTE_DENIED',403);
+    const temporary=scopedBucket(this.env.ACMS_USER_ASSETS,'__explore/v1/sessions/'+s.id+'/published-lessons/');
+    return handleLessonRequest(request,{ACMS_USER_ASSETS:lessonSessionBucket(this.env.ACMS_USER_ASSETS,temporary)},route,{authenticate:async()=>({user:{id:s.user_id}}),authorizeAdmin:async()=>false,access:async()=>({allowed:true}),readCatalog:()=>publishedLessons(this.env),sameOrigin:()=>true,readJson:boundedJson,json,fail:(code,message,status)=>json({ok:false,error:{code,message}},status)});
+   }
    if(!['GET','HEAD'].includes(request.method)){
     const bytes=await limitedBytes(request,9*1024*1024);s.lesson_upload_bytes=(s.lesson_upload_bytes||0)+bytes.length;if(s.lesson_upload_bytes>40*1024*1024)throw problem('DEMO_STORAGE_QUOTA',413);await this.db.put('session',s);
     if(request.headers.get('Content-Type')?.includes('application/json')){let body;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{throw problem('INVALID_JSON');}if(body.total_bytes>20*1024*1024||body.source||body.source_url||body.drive_url)throw problem('DEMO_UPLOAD_LIMIT',413,'Gunakan unggahan sementara maksimal 20 MiB.');}
@@ -243,7 +249,7 @@ export class ArborExploreSession{
    if(action==='status')return json({ok:true,upload});throw problem('NOT_FOUND',404);
   }
   const match=path.match(/\/books\/([0-9a-f-]+)(?:\/(content|warm|cover))?$/),id=match?.[1],kind=match?.[2];
-  if(match){const book=books.find(b=>b.id===id);if(!book)throw problem('BOOK_NOT_FOUND',404);
+  if(match){const book=books.find(b=>b.id===id);if(!book)return publishedBook(request,this.env,id,kind);
    if(kind==='warm')return json({ok:true,complete:true});
    if(kind==='cover')throw problem('NO_COVER',404);
    if(kind==='content'){
@@ -255,7 +261,7 @@ export class ArborExploreSession{
    if(request.method==='DELETE'){await this.db.put('books',books.filter(b=>b.id!==id));await bucket.delete(base+id+'/source.pdf');return json({ok:true,deleted:true});}
    if(request.method==='PATCH'){const b=await boundedJson(request,10000),allowed=['title','subtitle','author_text','edition','publisher','description','publication_year','language'];for(const field of allowed)if(b[field]!==undefined)book[field]=String(b[field]).slice(0,2000);book.updated_at=new Date().toISOString();await this.db.put('books',books);return json({ok:true,book});}
   }
-  if(request.method==='GET')return json({ok:true,books,labels:[],can_manage:false,can_add_drive_book:true,can_upload_pdf:true});
+  if(request.method==='GET'){const published=await publishedBooks(this.env);return json({ok:true,books:[...published.books,...books],labels:published.labels,can_manage:false,can_add_drive_book:true,can_upload_pdf:true});}
   if(request.method==='POST'){
    if(books.length>=6)throw problem('DEMO_BOOK_LIMIT',413);
    let b;if(request.headers.get('Content-Type')?.includes('multipart/form-data')){const bytes=await limitedBytes(request,3*1024*1024),form=await new Response(bytes,{headers:{'Content-Type':request.headers.get('Content-Type')}}).formData();b=JSON.parse(form.get('metadata')||'{}');}else b=await boundedJson(request,10000);

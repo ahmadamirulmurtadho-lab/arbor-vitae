@@ -622,7 +622,7 @@
       el("loginPoweredBy")?.classList.remove("hidden");
       el("reportPoweredBy")?.classList.toggle("hidden", signedIn && privateData.show_powered_by === false);
       applyTopbarHeaderVisibility(signedIn ? savedTopbarHeaderVisible() : true);
-      applyWorkspaceHeaderVisibility(signedIn ? savedWorkspaceHeaderVisible() : true);
+      applyWorkspaceHeaderVisibility(savedWorkspaceHeaderVisible());
 
       renderWelcomeBanner();
     } finally {
@@ -1462,7 +1462,7 @@
     clearAssetUrls();
     applyThemeKey(savedThemeKey());
     applyTopbarHeaderVisibility(true);
-    applyWorkspaceHeaderVisibility(true);
+    applyWorkspaceHeaderVisibility(savedWorkspaceHeaderVisible());
     renderPersonalizationForm();
     applyBranding();
   }
