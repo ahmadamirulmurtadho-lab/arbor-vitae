@@ -29,6 +29,7 @@
     openai_premium:"OpenAI API (profil berbayar)"
   });
 
+  let reviewOwner="",reviewReason="";
   function currentUserId() {
     return window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id || "guest";
   }
@@ -55,6 +56,7 @@
   function getState() {
     const saved = read();
     const allowed = Boolean(
+      !(reviewOwner===currentUserId()&&reviewReason) &&
       saved?.allowed &&
       saved?.consent_version === CONSENT_VERSION &&
       saved?.consent_scope === CONSENT_SCOPE &&
@@ -62,6 +64,8 @@
     );
     return Object.freeze({
       allowed,
+      requires_review:reviewOwner===currentUserId()&&Boolean(reviewReason),
+      review_reason:reviewOwner===currentUserId()?reviewReason:"",
       consent_version: CONSENT_VERSION,
       consent_scope: CONSENT_SCOPE,
       provider_ids: AUTHORIZED_PROVIDER_IDS,
@@ -78,6 +82,7 @@
 
   function grant(version = CONSENT_VERSION) {
     if (version !== CONSENT_VERSION) throw new Error("Versi persetujuan layanan AI eksternal tidak dikenali.");
+    reviewOwner="";reviewReason="";
     const record = {
       allowed: true,
       consent_version: CONSENT_VERSION,
@@ -91,7 +96,10 @@
     return getState();
   }
 
+  function requireReview(reason){reviewOwner=currentUserId();reviewReason=String(reason||"Persetujuan perlu diperbarui.").slice(0,500);emit();return getState();}
+
   function revoke() {
+    reviewOwner="";reviewReason="";
     try { localStorage.removeItem(key()); } catch (_) {}
     try { localStorage.removeItem(legacyKey()); } catch (_) {}
     emit();
@@ -105,6 +113,7 @@
     authorizedProviderIds: AUTHORIZED_PROVIDER_IDS,
     providerLabels: PROVIDER_LABELS,
     getState,
+    requireReview,
     grant,
     revoke,
     requiresConsent: () => !getState().allowed

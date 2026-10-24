@@ -1,0 +1,9 @@
+(() => {
+ 'use strict';
+ const requested=new URL(location.href).searchParams.get('partition'),key='av-explore-partitions-v1';
+ let entries=[];try{entries=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
+ async function clear(entry){if(!/^[0-9a-f-]{36}$/.test(entry.id||''))return;const prefix='av-explore:'+entry.id+':';for(const store of [localStorage,sessionStorage])for(const k of Object.keys(store))if(k.startsWith(prefix))store.removeItem(k);if(indexedDB.databases)for(const db of await indexedDB.databases())if(db.name?.startsWith(prefix))indexedDB.deleteDatabase(db.name);if(navigator.storage?.getDirectory){try{await (await navigator.storage.getDirectory()).removeEntry('av-explore-'+entry.id,{recursive:true});}catch(error){if(error.name!=='NotFoundError')throw error;}}if(window.caches)for(const name of await caches.keys())if(name.startsWith(prefix))await caches.delete(name);}
+ if(document.body.classList.contains('explore-end-page')){try{const theme=JSON.parse(sessionStorage.getItem('av-explore-end-theme')||'null');sessionStorage.removeItem('av-explore-end-theme');if(theme){document.body.dataset.acmsTheme=theme.theme;document.documentElement.dataset.acmsTheme=theme.theme;for(const [key,field] of [['--bg','bg'],['--text','text'],['--panel','panel'],['--primary','primary'],['--line','line']])if(theme[field]&&CSS.supports('color',theme[field]))document.body.style.setProperty(key,theme[field]);if(theme.image&&CSS.supports('background-image',theme.image))document.body.style.setProperty('--acms-custom-background',theme.image);}}catch{}}
+ const expired=entries.filter(e=>e.expires<=Date.now()||e.id===requested);
+ Promise.allSettled(expired.map(clear)).then(results=>{const cleared=new Set(expired.filter((entry,i)=>results[i].status==='fulfilled').map(entry=>entry.id));try{localStorage.setItem(key,JSON.stringify(entries.filter(entry=>!cleared.has(entry.id))));}catch{}});
+})();

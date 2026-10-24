@@ -186,6 +186,12 @@
   }
 
   async function load() {
+    if(window.ArborExplore){
+      renderReferral({});renderAccess({status:'DEMO'});renderPayout({available_idr:0,held_idr:0,paid_idr:0,requests:[],conversions:[],policy:{enabled:false}});badge('Mode Jelajah','neutral');
+      if($('hcmsRewardPayoutPolicy'))$('hcmsRewardPayoutPolicy').textContent='Pencairan reward tersedia setelah mendaftar. Demo tidak mengirim uang.';
+      if($('hcmsRewardRemainingActive'))$('hcmsRewardRemainingActive').textContent='Mode Jelajah · 5 menit';
+      return {demo:true};
+    }
     const user = bridge()?.getCurrentUser?.();
     if (!user?.id) { reset(); return null; }
     badge("Memuat…");
