@@ -1641,6 +1641,7 @@
     void window.ArborRecoveryOnboarding?.ensure({userId:state.user.id,request:requestAccountRecoveryKey,hide:()=>{},complete:async()=>{},force:true});
   }
   async function enforceAccessGate(){
+    if(window.ArborExplore?.isActive()){const payload=await fetchAccessStatus();state.access=payload.access;return {allowed:true,access:payload.access};}
     const actor=state.user?.id,epoch=authSessionEpoch,previousAccess=state.access;
     const activeWorkspace=['learningWorkspaceView','appView'].some(id=>{const view=el(id);return view&&!view.hidden&&!view.classList.contains('hidden');});
     const retainLocal=()=>Boolean(actor&&state.user?.id===actor&&epoch===authSessionEpoch&&activeWorkspace&&previousAccess?.allowed===true);
@@ -4005,6 +4006,13 @@
     state.api=new AcmsHybridDataClient(CONFIG.supabaseUrl,CONFIG.supabasePublishableKey,CONFIG.neonDataApiUrl);
     // helper omitted in class for backward compatibility
     state.api.updateBy=async(table,column,value,patch)=>{const {data}=await state.api.restRequest(table,{method:"PATCH",query:{[column]:`eq.${value}`},body:patch,headers:{Prefer:"return=representation"}});return Array.isArray(data)?data[0]:null;};
+    if(window.ArborExplore){
+      const demo=window.ArborExplore.session;state.api=new window.ArborExploreClient(demo);state.session=state.api.session;state.user=demo.user;authSessionEpoch++;
+      await window.ACMS_FINANCE_SYNC.activate(state.api,state.user);
+      const payload=await fetchAccessStatus();state.access=payload.access;
+      document.documentElement.dataset.acmsAuthRuntime='ready';window.dispatchEvent(new CustomEvent('acms:auth-ready',{detail:{handlers_bound:true,auth_config_ready:true,demo:true}}));
+      showLauncher(state.access);recordLauncherNavigation();return;
+    }
     document.documentElement.dataset.acmsAuthRuntime="ready";
     window.dispatchEvent(new CustomEvent("acms:auth-ready",{detail:{version:"LAUNCH-FINALIZATION-008-STAGE3",handlers_bound:true,auth_config_ready:true}}));
     if(window.ACMSTrustedDevice?.shouldOfferStartup?.()){

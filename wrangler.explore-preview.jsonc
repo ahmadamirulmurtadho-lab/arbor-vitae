@@ -1,0 +1,74 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mahasiswa-explore-preview",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-08-15",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/assets/vendor/pdfjs/pdf.worker.min.mjs",
+      "/mcp",
+      "/oauth/*",
+      "/.well-known/oauth-*",
+      "/explore",
+      "/explore/*",
+      "/explore-ended"
+    ]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "r2_buckets": [
+    {
+      "binding": "ACMS_USER_ASSETS",
+      "bucket_name": "acms-user-assets-production"
+    }
+  ],
+  "vars": {
+    "ACMS_GEMINI_SERVICE_MODE": "unpaid",
+    "AV_CONNECTOR_ENABLED": "false",
+    "AV_CONNECTOR_ORIGIN": "https://mahasiswa-explore-preview.arborvitae.workers.dev",
+    "AV_EXPLORE_AI_REQUESTS": "3",
+    "AV_EXPLORE_SESSIONS_PER_HOUR": "20"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AV_CONNECTOR_STORE",
+        "class_name": "ArborConnectorStore"
+      },
+      {
+        "name": "ACMS_BG_REMINDER",
+        "class_name": "ACMSBackgroundReminderScheduler"
+      },
+      {
+        "name": "AV_EXPLORE",
+        "class_name": "ArborExploreSession"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "bg-alarm-push-001-v1",
+      "new_sqlite_classes": [
+        "ACMSBackgroundReminderScheduler"
+      ]
+    },
+    {
+      "tag": "arbor-ai-connector-001",
+      "new_sqlite_classes": [
+        "ArborConnectorStore"
+      ]
+    },
+    {
+      "tag": "arbor-explore-064",
+      "new_sqlite_classes": [
+        "ArborExploreSession"
+      ]
+    }
+  ],
+  "keep_vars": false
+}

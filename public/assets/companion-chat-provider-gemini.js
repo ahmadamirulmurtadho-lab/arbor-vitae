@@ -29,6 +29,10 @@
       let data = null; try { data = text ? JSON.parse(text) : null; } catch (_) {}
       if (!response.ok || !data?.ok) {
         const code = data?.error?.code || (response.status === 401 ? "AUTH_REQUIRED" : "PROVIDER_ERROR");
+        if(code==='CONSENT_REQUIRED'){
+          window.ACMSCompanionConsent?.requireReview?.(data?.error?.message);
+          window.dispatchEvent(new CustomEvent('acms:request-companion-consent',{detail:{persona:body.persona_id,source:'server_consent_rejected'}}));
+        }
         throw providerError(code, data?.error?.message || "Provider tidak dapat memproses permintaan saat ini.", response.status);
       }
       return data;

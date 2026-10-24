@@ -2,6 +2,12 @@
   'use strict';
   let state=null,generation=0,loading=null;
   const names={gemini:'Gemini',grok:'Grok',mistral:'Mistral',cloudflare_workers_ai:'Cloudflare Workers AI',nvidia:'NVIDIA'};
+  function providerLabel(button,id,label,active,unavailable=false){
+    const icon=document.createElement('img');icon.src='/assets/ai-icons/'+({cloudflare_workers_ai:'cloudflare.svg',mistral:'mistral.png'}[id]||id+'.svg');icon.alt='';icon.width=icon.height=20;icon.className='companion-provider-icon';
+    const text=document.createElement('span');text.textContent=label;button.append(icon,text);
+    if(unavailable){const hint=document.createElement('small');hint.textContent='Belum tersedia';hint.className='companion-provider-availability';button.append(hint);}
+    if(active){const check=document.createElement('span');check.textContent='✓';check.setAttribute('aria-hidden','true');check.className='companion-provider-check';button.append(check);}
+  }
   const owner=()=>window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id||'';
   async function api(body){
     const uid=owner(),epoch=generation;
@@ -25,13 +31,14 @@
       const provider=state?.providers?.find(p=>p.id===id),button=document.createElement('button');button.type='button';
       const enabled=Boolean(provider?.selectable_now&&state.policy?.[persona]?.allowed_providers?.includes(id));
       const active=selected?.scope==='shared'?selected.provider===id:!selected&&state?.policy?.[persona]?.default_provider===id;
-      button.textContent=`${active?'✓ ':''}${label}${state&&!enabled?' · belum tersedia':''}`;button.disabled=!enabled;button.setAttribute('aria-pressed',String(active));
+      providerLabel(button,id,label,active,Boolean(state&&!enabled));button.disabled=!enabled;button.setAttribute('aria-pressed',String(active));
       button.addEventListener('click',()=>void select(persona,{scope:'shared',provider:id},root));root.append(button);
     }
+    if(state?.demo){const note=document.createElement('p');note.textContent='API pribadi tersedia setelah mendaftar.';root.append(note);menu.append(root);return;}
     const privateTitle=document.createElement('strong');privateTitle.textContent='API Pribadi (BYOK)';root.append(privateTitle);
     for(const id of ['gemini','nvidia']){
       const row=document.createElement('div'),choose=document.createElement('button'),manage=document.createElement('button');choose.type=manage.type='button';
-      choose.textContent=`${selected?.scope==='private'&&selected.provider===id?'✓ ':''}${names[id]} pribadi`;choose.disabled=!state?.private_providers?.find(p=>p.id===id)?.configured;choose.setAttribute('aria-pressed',String(selected?.scope==='private'&&selected.provider===id));
+      providerLabel(choose,id,names[id]+' pribadi',selected?.scope==='private'&&selected.provider===id);choose.disabled=!state?.private_providers?.find(p=>p.id===id)?.configured;choose.setAttribute('aria-pressed',String(selected?.scope==='private'&&selected.provider===id));
       manage.textContent='Atur key';manage.setAttribute('aria-label',`Atur API key ${names[id]} pribadi`);
       choose.addEventListener('click',()=>void select(persona,{scope:'private',provider:id},root));manage.addEventListener('click',()=>openKey(persona,id));row.append(choose,manage);root.append(row);
     }

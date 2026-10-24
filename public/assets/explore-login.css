@@ -1,0 +1,34 @@
+/* Match the attachment actions while keeping provider identities recognizable. */
+.companion-media-plus-menu .companion-provider-choices{font:inherit;color:inherit;min-width:0}
+.companion-media-plus-menu .companion-provider-choices button{font:inherit;line-height:inherit;gap:9px;min-width:0;min-height:44px;padding:10px 11px}
+.companion-media-plus-menu .companion-provider-choices button[aria-pressed=true]{font-weight:inherit;box-shadow:inset 0 0 0 1px var(--border-soft,#82958a)}
+.companion-provider-icon{width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.companion-provider-check{margin-inline-start:auto}
+.companion-provider-availability{font:inherit;font-size:.75em;opacity:.75;margin-inline-start:auto;max-width:7em}
+.encephalon-compact-actions{position:relative}
+.library-management-menu{position:absolute;inset-block-start:100%;inset-inline-start:0;z-index:40;display:grid;min-width:190px;padding:6px;border:1px solid var(--border-soft,#acb9af);border-radius:10px;background:var(--surface-1,#fff);box-shadow:0 8px 24px #0002}
+.library-management-menu[hidden]{display:none}
+.library-management-menu button{font:inherit;text-align:start;min-height:44px;background:transparent;color:inherit;border:0;padding:10px 12px}
+.library-management-menu button:hover,.library-management-menu button:focus-visible{background:var(--surface-2,#edf3eb)}
+#loginForm .login-secondary-navigation{display:flex;align-items:center;justify-content:center;gap:10px;margin-block:10px 2px;flex:none;min-width:0}
+#loginForm .login-secondary-navigation :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:0;border:0;padding:2px 0;background:transparent;box-shadow:none;color:inherit;font:inherit;font-size:.85rem;font-weight:500;text-decoration:none;white-space:nowrap;margin:0}
+#loginForm .login-secondary-navigation small{font-size:.72rem;color:var(--text-muted,#64736b);font-weight:400}
+#loginForm .login-secondary-navigation svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+#loginForm .login-secondary-navigation img{width:21px;height:21px;object-fit:contain;flex:none}
+.login-navigation-divider{width:1px;height:22px;background:var(--border-soft,#c6cdc8);flex:none}
+#loginForm .openai-logo-dark{display:none}
+body[data-acms-theme="malam"] #loginForm .openai-logo-light{display:none}
+body[data-acms-theme="malam"] #loginForm .openai-logo-dark{display:block}
+#loginForm #loginButton{background:#141414!important;color:#fff!important;border-color:#141414!important}
+#loginForm #openRegistrationButton{background:#2e4874!important;color:#fff!important;border-color:#2e4874!important}
+#loginView:not(.hidden){overflow-y:auto!important}
+#loginExperience .auth-form-stage{min-width:0!important}
+#loginView .auth-form-stage>.auth-card{justify-content:safe center!important}
+@media(max-width:360px){#loginForm .login-secondary-navigation{gap:7px}#loginForm .login-secondary-navigation :is(button,a){font-size:.78rem;gap:4px}#loginForm .login-secondary-navigation small{font-size:.66rem}}
+
+#exploreTimer{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10000;padding:7px 12px;background:var(--surface-1,#fff);color:var(--text-primary,#253b2e);border:1px solid var(--border-soft,#bbc8be);border-radius:8px;font:500 12px/1.4 system-ui;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+.explore-ended{box-sizing:border-box;width:min(100% - 32px,440px);margin:15vh auto 0;padding:28px;background:var(--surface-1,#fff);color:var(--text-primary,#24382b);border-radius:16px;text-align:center}.explore-ended img{object-fit:contain}.explore-ended h1{font-size:1.45rem;line-height:1.3}.explore-ended p{line-height:1.65;margin-block:16px 24px}.explore-ended a{display:inline-flex;min-height:44px;align-items:center;justify-content:center}
+
+@media(max-width:767px){#loginView .auth-anime-stage,#loginView .auth-anime-character,#loginView .auth-anime-character-image{visibility:hidden!important;pointer-events:none!important}}
+
+#loginView,.explore-ended{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}

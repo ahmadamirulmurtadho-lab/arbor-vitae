@@ -1,3 +1,5 @@
+import {handleExplore,cleanupExplore} from './explore.js';
+export {ArborExploreSession} from './explore.js';
 import {administratorLibrarySource,inspectPdfHealth} from './learning-library-health.js';
 import {handleLibraryPresentation} from './learning-library-presentation.js';
 import {handleLessonRequest,lessonRoute} from './learning-lessons.js';
@@ -4677,6 +4679,7 @@ async function handleCompanionChat(request, env, executionCtx = null) {
 const arborWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const exploreResponse=await handleExplore(request,env,ctx);if(exploreResponse)return exploreResponse;
     if(/^\/api\/(?:companion-(?:chat|status|provider)|provider-policy|maintainer-provider-policy)$/.test(url.pathname)){
       try{env=await resolveChatEnvironment(env);}catch{return fail('PROVIDER_CREDENTIAL_UNAVAILABLE','Key provider belum dapat dibaca dari vault.',503);}
     }
@@ -4832,6 +4835,7 @@ const arborWorker = {
     return env.ASSETS.fetch(request);
   },
   async scheduled(controller,env,ctx){
+    ctx.waitUntil(cleanupExplore(env));
     ctx.waitUntil(cleanupDeletedLibraryBooks(env));
     const cron=String(controller?.cron||"");
     if(cron==="* * * * *"){ctx.waitUntil(purgeExpiredTemporaryMedia(env));ctx.waitUntil(cleanupIdleEphemeralLibrarySessions(env));ctx.waitUntil(tickLibraryCoverRuns(env));return;}

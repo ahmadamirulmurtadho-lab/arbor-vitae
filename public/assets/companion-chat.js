@@ -243,7 +243,7 @@
   function safeErrorMessage(error){
     const code=error?.code||"";
     if(code==="SERVER_CONFIG_MISSING")return"Konfigurasi server Companion belum lengkap.";
-    if(code==="CONSENT_REQUIRED")return"Layanan AI eksternal tersedia, tetapi persetujuan belum diberikan.";
+    if(code==="CONSENT_REQUIRED")return error.message||"Persetujuan AI perlu diperbarui. Baca dan setujui kembali kartu izin yang ditampilkan.";
     if(code==="AUTH_REQUIRED")return"Sesi login tidak tersedia. Masuk kembali ke ACMS.";
     if(code==="AUTH_UNAVAILABLE")return"Verifikasi sesi Companion sedang tidak tersedia.";
     if(code==="PROVIDER_RATE_LIMIT")return"Provider sedang membatasi permintaan dan fallback belum berhasil. Coba lagi nanti.";
