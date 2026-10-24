@@ -1,4 +1,4 @@
-const {chromium}=require('../../arbor-vitae/node_modules/playwright');const assert=require('node:assert/strict');
+const {chromium}=require(process.env.AV_PLAYWRIGHT_MODULE||'playwright');const assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch({headless:true}),context=await browser.newContext(),page=await context.newPage();page.setDefaultTimeout(12000);const origin='http://127.0.0.1:8794';try{
  await page.goto(origin+'/');await page.locator('#loginView:not(.hidden)').waitFor();await page.evaluate(()=>localStorage.setItem('customer-regression-sentinel','preserve'));
  await page.locator('#startExploreButton').click();await page.waitForURL('**/explore');await page.locator('#launcherView:not(.hidden)').waitFor();const s=await page.evaluate(()=>({id:ArborExplore.session.id,expires:ArborExplore.session.expires_at,remaining:ArborExplore.left()}));const started=Date.now();

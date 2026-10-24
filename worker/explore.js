@@ -1,5 +1,8 @@
+import {runCompatibleChat} from './ai/providers/compatible-chat.js';
+import {runMistral} from './ai/providers/mistral.js';
+import {runCloudflareWorkersAI} from './ai/providers/cloudflare-workers-ai.js';
 import {readLibraryPresentation} from './learning-library-presentation.js';
-import {publicProviderRegistry} from './ai/provider-contract.js';
+import {publicProviderRegistry,createCanonicalProviderRequest} from './ai/provider-contract.js';
 import {publicAuthMusicDefault,readPublicAuthMusicObject,listSharedMusic} from './shared-music-library.js';
 import {demoSamplePdf} from './explore-sample.js';
 import {learningConsentDocument} from './learning-consent.js';
@@ -21,7 +24,7 @@ function assertConsent(value){
  const expected=['gemini','gemini_premium','cloudflare_workers_ai','mistral','groq','openrouter','openai_premium','nvidia','grok'].sort(),ids=[...new Set(Array.isArray(value.consent_provider_ids)?value.consent_provider_ids:[])].sort();
  if(value.consent_version!=='2026-10-23.v5-provider-choice-byok'||value.consent_scope!=='external_ai_provider_neutral_multimodal_v2'||ids.length!==expected.length||!ids.every((id,i)=>id===expected[i]))throw problem('CONSENT_REQUIRED',403,'Baca dan setujui izin AI eksternal sebelum mengirim data demo.');
 }
-async function boundedJson(request,max=100000){const bytes=await limitedBytes(request,max);try{return JSON.parse(new TextDecoder().decode(bytes));}catch{throw problem('INVALID_JSON');}}
+async function boundedJson(request,max=100000){const bytes=await limitedBytes(request,max);try{const value=JSON.parse(new TextDecoder().decode(bytes));if(!value||typeof value!=='object'||Array.isArray(value))throw Error('object required');return value;}catch{throw problem('INVALID_JSON');}}
 async function limitedBytes(request,max){const reader=request.body?.getReader();if(!reader)return new Uint8Array();const chunks=[];let length=0;try{for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>max)throw problem('DEMO_UPLOAD_TOO_LARGE',413);chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}const out=new Uint8Array(length);let pos=0;for(const c of chunks){out.set(c,pos);pos+=c.length;}return out;}
 function sameOrigin(request){const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin||request.headers.get('Sec-Fetch-Site')==='cross-site')throw problem('ORIGIN_DENIED',403);}
 function internalRequest(request,path,token){const headers=new Headers(request.headers);headers.set('X-Explore-Token',token);headers.delete('Authorization');const lessonCookies=(headers.get('Cookie')||'').split(';').map(x=>x.trim()).filter(x=>/^__Secure-avlesson_[0-9a-f]{24}=/.test(x));headers.delete('Cookie');if(lessonCookies.length)headers.set('Cookie',lessonCookies.join('; '));return new Request(new URL(path,request.url),{method:request.method,headers,body:['GET','HEAD'].includes(request.method)?undefined:request.body,duplex:'half'});}
@@ -173,7 +176,7 @@ export class ArborExploreSession{
   return json({ok:true,demo:true,selections:await this.db.get('selections')||{},providers:['gemini','grok','mistral','cloudflare_workers_ai','nvidia'].map(id=>({id,selectable_now:available.includes(id)})),private_providers:[],policy:Object.fromEntries(['ami','fifi','fafa'].map(id=>[id,{allowed_providers:available,default_provider:available[0]}]))});
  }
  async reserveAI(s){
-  const current=await this.db.get('session');const max=Math.max(0,Math.min(30,Number(this.env.AV_EXPLORE_AI_REQUESTS??8)));
+  const current=await this.db.get('session');const configured=Number(this.env.AV_EXPLORE_AI_REQUESTS??8),max=Number.isFinite(configured)?Math.max(0,Math.min(30,Math.floor(configured))):8;
   if(current.ai_count>=max)throw problem('DEMO_AI_QUOTA',429,'Kuota AI demo selesai. Daftar untuk melanjutkan dengan akun Anda.');
   current.ai_count++;await this.db.put('session',current);
  }
@@ -182,18 +185,18 @@ export class ArborExploreSession{
   const instruction='Anda adalah '+({ami:'Dokter Ami',fafa:'Fafa',fifi:'Fifi'}[persona]||'Fifi')+'. Gunakan bahasa Indonesia. Ini sesi demo pribadi Arbor Vitae. Jangan mengklaim telah melakukan tindakan atau membaca data yang tidak diberikan. Bantu belajar dan perencanaan. Jangan memberi diagnosis pasti atau menjanjikan hasil keuangan. Tidak ada tool atau transaksi eksternal yang boleh dijalankan.';
   let result;
   if(provider==='gemini'){
-   const model=this.env.AV_EXPLORE_GEMINI_MODEL||'gemini-2.5-flash',parts=[{text:instruction+'\n\n'+text}];
+   const model=this.env.AV_EXPLORE_GEMINI_MODEL||this.env.GEMINI_MODEL||'gemini-3.1-flash-lite',parts=[{text:instruction+'\n\n'+text}];
    if(media)parts.push({inlineData:{mimeType:media.mime,data:media.base64}});
    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:1536}}),signal:AbortSignal.timeout(Math.min(25000,Math.max(1,s.expires-Date.now())))});
    if(!r.ok)throw problem('DEMO_PROVIDER_UNAVAILABLE',r.status===429?429:503,'Provider belum dapat menjawab. Pilih AI lain.');const raw=await r.json();result={text:(raw.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''),model};
   }else if(media){
    if(provider==='nvidia'){const {nvidiaMedia}=await import('./ai/providers/nvidia-media.js');const r=await nvidiaMedia(this.env,{bytes:media.bytes,mime:media.mime,capability:media.mime.startsWith('audio/')?'transcription':'vision',prompt:text});if(!r.ok)throw problem(r.error_code,503);result={text:r.output_text,model:r.model};}
    else throw problem('DEMO_MODALITY_UNAVAILABLE',422,'Provider ini belum mendukung media pada demo. Pilih Gemini atau NVIDIA untuk gambar dan suara.');
-  }else if(provider==='cloudflare_workers_ai'){
-   const model=this.env.ACMS_WORKERS_AI_SHADOW_MODEL||'@cf/meta/llama-3.1-8b-instruct-fast',r=await this.env.AI.run(model,{messages:[{role:'system',content:instruction},{role:'user',content:text}],max_tokens:1024});result={text:r.response,model};
   }else{
-   const url=provider==='mistral'?'https://api.mistral.ai/v1/chat/completions':provider==='nvidia'?'https://integrate.api.nvidia.com/v1/chat/completions':'https://api.x.ai/v1/chat/completions',key=provider==='mistral'?this.env.MISTRAL_API_KEY:provider==='nvidia'?this.env.NVIDIA_API_KEY:this.env.XAI_API_KEY,model=provider==='mistral'?(this.env.ACMS_MISTRAL_SHADOW_MODEL||'mistral-small-latest'):provider==='nvidia'?(this.env.ACMS_NVIDIA_MODEL||'meta/llama-3.1-70b-instruct'):(this.env.ACMS_GROK_MODEL||'grok-3-mini');
-   const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:instruction},{role:'user',content:text}],max_tokens:1024}),signal:AbortSignal.timeout(Math.min(25000,Math.max(1,s.expires-Date.now())))});if(!r.ok)throw problem('DEMO_PROVIDER_UNAVAILABLE',503,'Provider belum dapat menjawab. Pilih AI lain.');const raw=await r.json();result={text:raw.choices?.[0]?.message?.content,model};
+   const canonical=createCanonicalProviderRequest({persona_id:persona,input:[{type:'user_input',content:[{type:'text',text}]}],system_instruction:instruction,tools:[],max_output_tokens:1024,metadata:{demo:true}}),options={production_route:true,external_processing_authorized:true};
+   const outcome=provider==='cloudflare_workers_ai'?await runCloudflareWorkersAI(this.env,canonical,options):provider==='mistral'?await runMistral(this.env,canonical,options):await runCompatibleChat(this.env,canonical,provider);
+   if(!outcome.ok)throw problem(outcome.error_code||'DEMO_PROVIDER_UNAVAILABLE',outcome.error_code==='PROVIDER_RATE_LIMIT'?429:503,'Provider belum dapat menjawab. Pilih AI lain yang tersedia.');
+   result={text:outcome.output_text,model:outcome.model};
   }
   if(Date.now()>=s.expires)throw problem('DEMO_EXPIRED',410);
   if(typeof result.text!=='string'||!result.text.trim())throw problem('DEMO_EMPTY_AI_RESPONSE',502);

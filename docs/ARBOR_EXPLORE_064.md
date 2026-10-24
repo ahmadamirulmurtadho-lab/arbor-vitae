@@ -1,6 +1,6 @@
 # Arbor Vitae release 064
 Date: 24 October 2026 (Asia/Jakarta)
-Status: implementation under preview verification; not yet deployed to production.
+Status: local and remote preview checks passed; final preview revision is being verified before production deployment.
 
 ## Changes
 - Companion provider rows use the attachment menu font, matching type size/weight, with local provider icons.
@@ -28,13 +28,16 @@ Only an original Arbor Vitae sample PDF is seeded. Production private/licensed b
 - Gemini/NVIDIA BYOK browser regression passed: select, test/save/delete flow, key clearing and account switch.
 - Demo Finance create/update/delete, PDF upload/range reads, temporary notes, native HTML lessons and cross-session denial passed.
 - Native NeuroScribe notes survived refresh and the original sample opened in PDF Reader.
-- Actual 300-second lifecycle and remote preview/deployment remain in progress at this checkpoint.
+- Real 300-second lifecycle passed: expiry occurred after 299,045 ms measured after first page load; the server expiry interval is exactly 300,000 ms. Refresh, multi-tab, device-clock manipulation, registration-only end screen, browser cleanup, customer sentinel preservation, and a fresh repeat session passed.
+- Cleanup deletion outage was injected in the local R2 test; session remained expired, a retry alarm was scheduled, and retry completed without touching the customer sentinel.
+- Remote preview passed real Cloudflare Workers AI text generation and isolated Finance reads. Final native-adapter revision is being rechecked.
+- PDF upload also passed through the real native browser form, including multipart bytes, metadata publication and catalog readback.
 
 ## Limitations to report
 Camera/microphone hardware and live NVIDIA/Grok/private keys have not been exercised in this session. AI adapter tests use bounded mocks until remote smoke tests. Operations with real payments, external notifications, administrator/global privileges, and private API-key setup require a registered account. Browser-local cleanup runs on expiry/navigation or the next visit; server access expires even if the browser is closed.
 
 ## Rollback
-Retain the previous Worker version c7df5840-8e9f-4091-a5f7-d81e927e9f0a. Existing customer storage, OAuth, consent versions and provider encryption key are unchanged. Do not rotate ACMS_PROVIDER_VAULT_KEY. Do not remove the new Durable Object migration on an already migrated Worker.
+The prior production Worker version is c7df5840-8e9f-4091-a5f7-d81e927e9f0a. A rollback across a newly introduced Durable Object migration may be rejected by Cloudflare; prepare a forward deployment of the prior application paths that retains the new class export, binding and migration history. Existing customer storage, OAuth, consent versions and provider encryption key are unchanged. Do not rotate ACMS_PROVIDER_VAULT_KEY. Do not remove the new Durable Object migration on an already migrated Worker.
 
 ## Assets
 Provider marks are integration identifiers, subordinate to Arbor Vitae branding. No generated brand marks are used. Provenance is in public/assets/ai-icons/README.md.

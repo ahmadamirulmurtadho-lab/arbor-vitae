@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const explorer=window.ArborExplore;
+ if(explorer){const help=document.getElementById('learningEncephalonBookFileHelp');if(help)help.textContent='PDF demo maksimal 20 MiB. Berkas hanya tersedia di ruang demo pribadi dan dihapus setelah sesi berakhir.';}
  class ExploreDataClient{
   constructor(session){this.session={access_token:session.access_token,expires_at:session.expires_at/1000,user:session.user};}
   async ensureFreshSession(){if(!explorer.isActive())throw Object.assign(Error('Sesi demo berakhir.'),{status:410});return this.session;}
