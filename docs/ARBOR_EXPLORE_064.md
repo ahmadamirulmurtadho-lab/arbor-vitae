@@ -1,46 +1,37 @@
-# Arbor Vitae release 064
+# Arbor Vitae release 064 RC2
 Date: 24 October 2026 (Asia/Jakarta)
-Status: local and remote preview checks passed; final preview revision is being verified before production deployment.
+Status: DEPLOYED and verified on production.
+URL: https://mahasiswa.arborvitae.workers.dev
+Worker version: d98cbc0a-e37b-439a-9140-b6108595d230
+Build: ARBOR-EXPLORE-064-RC2
+Source: f63d1644ca6533e96be623487c629d2ddb592ec4; fa30ffd8d742c851d7af515e648b8fb19f90dfa2 adds deployment runtime verification and retained production smoke tests.
 
-## Changes
-- Companion provider rows use the attachment menu font, matching type size/weight, with local provider icons.
-- Fifi, Fafa and Dokter Ami use the same selector. Changed script URLs invalidate old browser versions.
-- When the server rejects an AI consent contract, the client opens the appropriate consent card and marks the grant as requiring review. It preserves the prior acceptance record and never grants consent automatically.
-- Category management and cover management are grouped under the existing butterfly control, preserving curator authorization.
-- Portal navigation now survives an incidental appearance refresh during its entry animation; a genuine new selection or leaving the portal still cancels the older request.
-- Login keeps the current background/theme, black sign-in and blue registration controls. The compact footer contains independent Demo and Plugin GPT actions. Mobile characters are hidden visually where they overlap inputs.
-- Explore Mode uses the existing app and native Finance store, PDF reader, lessons, notes, provider adapters and consent UI. The legacy registered-user read-only Finance demo remains unchanged.
+## Delivered
+- Provider rows match attachment command typography and have local official provider identity icons; desktop/mobile selectors for Fifi, Fafa, Dokter Ami, and reader Companion.
+- Unified consent review removes contradictory accepted/rejected state without automatically granting consent.
+- Category and cover management inside the butterfly menu; existing authorization retained.
+- Period/workspace header defaults closed; explicit saved visibility preference retained.
+- Compact Demo/OpenAI Plugin footer, black sign-in/blue registration, stable portal entry.
+- Server-authoritative five-minute Explore session, real native Finance/notes/upload/reader components, separate temporary data.
+- Demo reads the same published Encephalon library and active Pelajaran catalog. Published material is read-only; session consent, view tickets, notes and uploads remain isolated.
+- External shared AI can be selected directly. Founder explicitly approved removal of eight-request demo AI quota and temporary Gemini/NVIDIA BYOK. BYOK uses existing AES-GCM/HKDF envelope, session-only R2 prefix and per-session secret; no key readback or sharing with other sessions/customer vaults.
+- Native OPFS offline PDF downloads live under a session-only directory; active downloads stop on expiry. End cleanup removes demo data and retains failed cleanup registry entries for retry, preserving real-account storage.
+- End screen inherits active Finance colors/background, fills viewport and has one registration CTA.
+- Pinned PDF.js5.6.205 full runtime was prepared and checksum verified before the final deploy. New npm predeploy/predeploy:production hooks prevent incomplete runtime deployment.
 
-## Demo isolation
-A separate SQLite Durable Object owns each temporary session. No demo query is sent to the customer database. Demo bearer credentials cannot reach ordinary production routes; administrator, payout, payment, global settings and external messaging routes are denied. Native lesson storage is wrapped in a session-only R2 namespace. Customer Auth is unchanged.
+## Validation
+- 50 runtime/security/integration cases passed.
+- Local native browser passed login widths320–1440, Finance writes, provider font/icons/consent all three personas, notes, PDF upload/reader, butterfly menu, no page errors.
+- Workerd tests verify >8 AI requests, encrypted demo BYOK/owner isolation/deletion, published lessons/consent separation and mutation denial, timer/expiry, retry/idempotence/orphan cleanup.
+- Production API smoke PASS: 537books (536published +1session sample),61labels,11active lesson blocks,4published lessons in first nonempty checked subject, PDF HEAD/range verified, Gemini/NVIDIA BYOK options, shared provider selection, real Cloudflare Workers AI response, admin403, explicit end200 then status410.
+- Production native browser PASS: same-session refresh, default Period closed, Finance writes, menus/consent/notes/PDF upload/reader.
+- Production native offline PASS after full runtime deploy: normal offline store download, context.setOffline(true), native PDF reader loaded one-page sample without network, session OPFS removed at end, full-height end screen. Screenshot visually inspected: native Finance background, readable light copy, no white card or lower-screen color discontinuity.
+- Separate OPFS cleanup test preserves customer sentinel.
+- Minute/hourly/daily production cron triggers preserved.
 
-The server sets expiry to ready-time plus exactly 300,000 ms. Refresh and new tabs reuse the active cookie/session. The client uses server remaining time with a monotonic performance clock and resynchronizes. Expiry rejects requests before physical cleanup completes. The end screen offers registration only; returning to login permits a fresh demo.
+## Practical limits
+Gemini timed out during one live request; direct Cloudflare Workers AI selection answered successfully. No real private customer API keys, live NVIDIA/Grok credentials or physical camera/microphone were tested. Existing provider configuration and normal file/upload/resource limits still apply. Only demo-specific eight-request AI cap was removed; no unbounded system configuration changes.
+If the browser is forcibly closed, it cannot execute JavaScript at the expiry instant: server state still expires on schedule and local expired partitions are purged on the next visit. No expired demo session can resume.
 
-R2 keys are restricted to `__explore/v1/sessions/<session-id>/`. Cleanup uses an alarm and the existing minute cron with an index of expired sessions. Cleanup is repeatable and retries failed deletions. Demo browser storage has a session prefix across local/session storage, IndexedDB and CacheStorage. The expiry page removes only that prefix; login also retires expired partitions.
-
-Defaults: 8 AI requests/session, 20 new sessions/IP/hour, 20 MiB/PDF, 40 MiB reserved PDF uploads/session, 40 MiB lesson request bytes/session, 5 MiB/media request. AI selection follows enabled/configured provider registry entries. Administrators can set AV_EXPLORE_AI_REQUESTS, AV_EXPLORE_SESSIONS_PER_HOUR and AV_EXPLORE_GEMINI_MODEL in Worker configuration. Demo AI has no tools or external side effects. Personal API keys require registration.
-
-Only an original Arbor Vitae sample PDF is seeded. Production private/licensed books are not exposed. Uploads, metadata edits, Finance records, notes, HTML lessons and conversations remain in the demo context.
-
-## Verification completed so far
-- 50 runtime/integration cases passed, including existing connector security, delegated roles, BYOK encryption/isolation, source-note consolidation, account switching and demo SQLite/R2 isolation.
-- Native UI browser checks passed at login widths 320/360/390/430/768/1024/1440.
-- Provider menus checked for Fifi/Fafa/Ami at 390 and 1440, including font parity, icons and server consent rejection handling.
-- Gemini/NVIDIA BYOK browser regression passed: select, test/save/delete flow, key clearing and account switch.
-- Demo Finance create/update/delete, PDF upload/range reads, temporary notes, native HTML lessons and cross-session denial passed.
-- Native NeuroScribe notes survived refresh and the original sample opened in PDF Reader.
-- Real 300-second lifecycle passed: expiry occurred after 299,045 ms measured after first page load; the server expiry interval is exactly 300,000 ms. Refresh, multi-tab, device-clock manipulation, registration-only end screen, browser cleanup, customer sentinel preservation, and a fresh repeat session passed.
-- Cleanup deletion outage was injected in the local R2 test; session remained expired, a retry alarm was scheduled, and retry completed without touching the customer sentinel.
-- Final native-adapter preview passed real Cloudflare Workers AI text generation, isolated Finance reads, explicit end, and subsequent HTTP 410 rejection.
-- The scheduled cleanup test also removes an expired orphan prefix when its Durable Object session record is already missing.
-- Native portal refresh during entry is covered by the browser test.
-- PDF upload also passed through the real native browser form, including multipart bytes, metadata publication and catalog readback.
-
-## Limitations to report
-Camera/microphone hardware and live NVIDIA/Grok/private keys have not been exercised in this session. AI adapter tests use bounded mocks until remote smoke tests. Operations with real payments, external notifications, administrator/global privileges, and private API-key setup require a registered account. Browser-local cleanup runs on expiry/navigation or the next visit; server access expires even if the browser is closed.
-
-## Rollback
-The prior production Worker version is c7df5840-8e9f-4091-a5f7-d81e927e9f0a. A rollback across a newly introduced Durable Object migration may be rejected by Cloudflare; prepare a forward deployment of the prior application paths that retains the new class export, binding and migration history. Existing customer storage, OAuth, consent versions and provider encryption key are unchanged. Do not rotate ACMS_PROVIDER_VAULT_KEY. Do not remove the new Durable Object migration on an already migrated Worker.
-
-## Assets
-Provider marks are integration identifiers, subordinate to Arbor Vitae branding. No generated brand marks are used. Provenance is in public/assets/ai-icons/README.md.
+## Migration
+ARBOR_EXPLORE_PUBLISHED_064.sql adds only a narrow SECURITY DEFINER published public-metadata catalog function, execution restricted to existing recovery bridge role. QA validation used isolated existing branch br-patient-silence-aztploa5 after project branch limit prevented a new branch, then production migration applied transactionally on br-billowing-mud-azfhzrnz / small-term-68708547. Existing table grants/RLS/customer data unchanged.
