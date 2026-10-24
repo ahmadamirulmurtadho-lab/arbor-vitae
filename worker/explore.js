@@ -1,5 +1,5 @@
 import {publishedBooks,publishedBook,publishedLessons,lessonSessionBucket} from './explore-published.js';
-import {runCompatibleChat} from './ai/providers/compatible-chat.js';
+import {runCompatibleChat,probeAccountProvider} from './ai/providers/compatible-chat.js';
 import {runMistral} from './ai/providers/mistral.js';
 import {runCloudflareWorkersAI} from './ai/providers/cloudflare-workers-ai.js';
 import {readLibraryPresentation} from './learning-library-presentation.js';
@@ -11,7 +11,7 @@ import {handleLessonRequest,lessonRoute} from './learning-lessons.js';
 import { FinanceStore } from './connector/finance-store.js';
 import { hash, canonical } from './connector/security.js';
 import { recordId } from '../public/assets/finance-server-domain.js';
-import { resolveChatEnvironment } from './ai/account-provider.js';
+import {handleAccountProvider,resolveAccountRoute,resolveChatEnvironment } from './ai/account-provider.js';
 
 const TTL=300000, COOKIE='__Host-av-explore', ID=/^[0-9a-f-]{36}$/, TOKEN=/^[0-9a-f]{64}$/;
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
@@ -93,7 +93,7 @@ export class ArborExploreSession{
   const path=new URL(request.url).pathname;
   try{
    if(path==='/rate')return this.state.blockConcurrencyWhile(async()=>{const now=Date.now(),times=(await this.db.get('times')||[]).filter(t=>now-t<3600000);const limit=Math.max(3,Math.min(100,Number(this.env.AV_EXPLORE_SESSIONS_PER_HOUR)||20));if(times.length>=limit)return json({ok:false,error:{code:'DEMO_RATE_LIMIT',message:'Terlalu banyak sesi. Coba lagi nanti.'}},429,{'Retry-After':'300'});times.push(now);await this.db.put('times',times);await this.db.setAlarm(now+3600000);return json({ok:true});});
-   if(path==='/create')return this.state.blockConcurrencyWhile(async()=>{if(await this.db.get('session'))throw problem('SESSION_EXISTS',409);const b=await boundedJson(request,500);if(!ID.test(b.id)||!TOKEN.test(b.token))throw problem('INVALID_SESSION');const session={id:b.id,user_id:crypto.randomUUID(),token_hash:await hash(b.token),created:Date.now(),expires:Date.now()+TTL,ai_count:0,upload_bytes:0};await this.db.put('session',session);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));this.finance=new FinanceStore(this.db);this.finance.owner(session.user_id);this.finance.setMeta('enabled',true);await this.seed(session);session.created=Date.now();session.expires=session.created+TTL;await this.db.put('session',session);await this.db.setAlarm(session.expires);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));return json(this.public(session,b.token));});
+   if(path==='/create')return this.state.blockConcurrencyWhile(async()=>{if(await this.db.get('session'))throw problem('SESSION_EXISTS',409);const b=await boundedJson(request,500);if(!ID.test(b.id)||!TOKEN.test(b.token))throw problem('INVALID_SESSION');const session={id:b.id,user_id:crypto.randomUUID(),token_hash:await hash(b.token),created:Date.now(),expires:Date.now()+TTL,ai_count:0,upload_bytes:0,vault_key:crypto.randomUUID()+crypto.randomUUID()};await this.db.put('session',session);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));this.finance=new FinanceStore(this.db);this.finance.owner(session.user_id);this.finance.setMeta('enabled',true);await this.seed(session);session.created=Date.now();session.expires=session.created+TTL;await this.db.put('session',session);await this.db.setAlarm(session.expires);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));return json(this.public(session,b.token));});
    if(path==='/cleanup'){await this.cleanup();return json({ok:true});}
    const session=await this.authorize(request);
    if(path==='/status')return json(this.public(session,request.headers.get('X-Explore-Token')));
@@ -183,29 +183,26 @@ export class ArborExploreSession{
  available(){const registry=publicProviderRegistry(this.env);return ['gemini','mistral','cloudflare_workers_ai','nvidia','grok'].filter(id=>registry.providers.some(p=>p.id===id&&p.configured&&p.route_enabled));}
  async providers(request,s){
   this.env=await resolveChatEnvironment(this.env);const available=this.available();
-  if(request.method==='POST'){const b=await boundedJson(request,5000);if(b.action!=='select'||!['ami','fifi','fafa'].includes(b.persona)||b.selection?.scope!=='shared'||!available.includes(b.selection.provider))throw problem('DEMO_PROVIDER_DENIED',403,'Demo memakai provider bersama dengan kuota terbatas. API pribadi tersedia setelah mendaftar.');const selections=await this.db.get('selections')||{};selections[b.persona]=b.selection;await this.db.put('selections',selections);}
-  return json({ok:true,demo:true,selections:await this.db.get('selections')||{},providers:['gemini','grok','mistral','cloudflare_workers_ai','nvidia'].map(id=>({id,selectable_now:available.includes(id)})),private_providers:[],policy:Object.fromEntries(['ami','fifi','fafa'].map(id=>[id,{allowed_providers:available,default_provider:available[0]}]))});
+  if(!s.vault_key){s.vault_key=crypto.randomUUID()+crypto.randomUUID();await this.db.put('session',s);}
+  return handleAccountProvider(request,this.privateEnvironment(s),{authenticate:async()=>({user:{id:s.user_id}}),readPolicy:async()=>({apps:Object.fromEntries(['ami','fifi','fafa'].map(id=>[id,{allowed_providers:available,default_provider:available[0]}]))}),registry:publicProviderRegistry,probe:probeAccountProvider,json,fail:(code,message,status)=>json({ok:false,error:{code,message}},status),sameOrigin:()=>true,readJson:boundedJson});
  }
- async reserveAI(s){
-  const current=await this.db.get('session');const configured=Number(this.env.AV_EXPLORE_AI_REQUESTS??8),max=Number.isFinite(configured)?Math.max(0,Math.min(30,Math.floor(configured))):8;
-  if(current.ai_count>=max)throw problem('DEMO_AI_QUOTA',429,'Kuota AI demo selesai. Daftar untuk melanjutkan dengan akun Anda.');
-  current.ai_count++;await this.db.put('session',current);
- }
+ privateEnvironment(s){return {...this.env,ACMS_SYSTEM_VAULT:scopedBucket(this.env.ACMS_USER_ASSETS,'__explore/v1/sessions/'+s.id+'/private-api/'),ACMS_PROVIDER_VAULT_KEY:s.vault_key};}
+ async reserveAI(s){const current=await this.db.get('session');current.ai_count++;await this.db.put('session',current);}
  async ai(s,persona,text,media=null){
-  await this.reserveAI(s);this.env=await resolveChatEnvironment(this.env);const selections=await this.db.get('selections')||{},provider=selections[persona]?.provider||this.available()[0];if(!provider)throw problem('DEMO_AI_UNAVAILABLE',503);
+  await this.reserveAI(s);this.env=await resolveChatEnvironment(this.env);const available=this.available(),route=await resolveAccountRoute(this.privateEnvironment(s),s.user_id,persona,{allowed_providers:available,default_provider:available[0]});const provider=route.policy.default_provider;const providerEnv=route.env;if(!provider)throw problem('DEMO_AI_UNAVAILABLE',503);
   const instruction='Anda adalah '+({ami:'Dokter Ami',fafa:'Fafa',fifi:'Fifi'}[persona]||'Fifi')+'. Gunakan bahasa Indonesia. Ini sesi demo pribadi Arbor Vitae. Jangan mengklaim telah melakukan tindakan atau membaca data yang tidak diberikan. Bantu belajar dan perencanaan. Jangan memberi diagnosis pasti atau menjanjikan hasil keuangan. Tidak ada tool atau transaksi eksternal yang boleh dijalankan.';
   let result;
   if(provider==='gemini'){
    const model=this.env.AV_EXPLORE_GEMINI_MODEL||this.env.GEMINI_MODEL||'gemini-3.1-flash-lite',parts=[{text:instruction+'\n\n'+text}];
    if(media)parts.push({inlineData:{mimeType:media.mime,data:media.base64}});
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.env.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:1536}}),signal:AbortSignal.timeout(Math.min(25000,Math.max(1,s.expires-Date.now())))});
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':providerEnv.GEMINI_API_KEY},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:1536}}),signal:AbortSignal.timeout(Math.min(25000,Math.max(1,s.expires-Date.now())))});
    if(!r.ok)throw problem('DEMO_PROVIDER_UNAVAILABLE',r.status===429?429:503,'Provider belum dapat menjawab. Pilih AI lain.');const raw=await r.json();result={text:(raw.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''),model};
   }else if(media){
-   if(provider==='nvidia'){const {nvidiaMedia}=await import('./ai/providers/nvidia-media.js');const r=await nvidiaMedia(this.env,{bytes:media.bytes,mime:media.mime,capability:media.mime.startsWith('audio/')?'transcription':'vision',prompt:text});if(!r.ok)throw problem(r.error_code,503);result={text:r.output_text,model:r.model};}
+   if(provider==='nvidia'){const {nvidiaMedia}=await import('./ai/providers/nvidia-media.js');const r=await nvidiaMedia(providerEnv,{bytes:media.bytes,mime:media.mime,capability:media.mime.startsWith('audio/')?'transcription':'vision',prompt:text});if(!r.ok)throw problem(r.error_code,503);result={text:r.output_text,model:r.model};}
    else throw problem('DEMO_MODALITY_UNAVAILABLE',422,'Provider ini belum mendukung media pada demo. Pilih Gemini atau NVIDIA untuk gambar dan suara.');
   }else{
    const canonical=createCanonicalProviderRequest({persona_id:persona,input:[{type:'user_input',content:[{type:'text',text}]}],system_instruction:instruction,tools:[],max_output_tokens:1024,metadata:{demo:true}}),options={production_route:true,external_processing_authorized:true};
-   const outcome=provider==='cloudflare_workers_ai'?await runCloudflareWorkersAI(this.env,canonical,options):provider==='mistral'?await runMistral(this.env,canonical,options):await runCompatibleChat(this.env,canonical,provider);
+   const outcome=provider==='cloudflare_workers_ai'?await runCloudflareWorkersAI(providerEnv,canonical,options):provider==='mistral'?await runMistral(providerEnv,canonical,options):await runCompatibleChat(providerEnv,canonical,provider);
    if(!outcome.ok)throw problem(outcome.error_code||'DEMO_PROVIDER_UNAVAILABLE',outcome.error_code==='PROVIDER_RATE_LIMIT'?429:503,'Provider belum dapat menjawab. Pilih AI lain yang tersedia.');
    result={text:outcome.output_text,model:outcome.model};
   }

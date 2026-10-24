@@ -51,7 +51,6 @@
     "ACMS_WORKERS_AI_SHADOW_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast",
     "AV_CONNECTOR_ENABLED": "true",
     "AV_CONNECTOR_ORIGIN": "https://mahasiswa.arborvitae.workers.dev",
-    "AV_EXPLORE_AI_REQUESTS": "8",
     "AV_EXPLORE_SESSIONS_PER_HOUR": "20"
   },
   "durable_objects": {

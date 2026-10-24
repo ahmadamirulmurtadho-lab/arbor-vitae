@@ -34,7 +34,6 @@
       providerLabel(button,id,label,active,Boolean(state&&!enabled));button.disabled=!enabled;button.setAttribute('aria-pressed',String(active));
       button.addEventListener('click',()=>void select(persona,{scope:'shared',provider:id},root));root.append(button);
     }
-    if(state?.demo){const note=document.createElement('p');note.textContent='API pribadi tersedia setelah mendaftar.';root.append(note);menu.append(root);return;}
     const privateTitle=document.createElement('strong');privateTitle.textContent='API Pribadi (BYOK)';root.append(privateTitle);
     for(const id of ['gemini','nvidia']){
       const row=document.createElement('div'),choose=document.createElement('button'),manage=document.createElement('button');choose.type=manage.type='button';

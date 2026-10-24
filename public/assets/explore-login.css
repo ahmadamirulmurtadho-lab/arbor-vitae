@@ -38,3 +38,6 @@ body[data-acms-theme="malam"] #loginForm .openai-logo-dark{display:block}
 body.explore-end-page{min-height:100svh;display:grid;place-items:center;padding:24px;background-color:var(--bg);color:var(--text)}
 .explore-end-page .explore-ended{margin:0;width:min(100%,440px);padding:28px 20px;background:transparent;color:inherit;border-radius:0;box-shadow:none}
 .explore-end-page .explore-ended a{text-decoration:none}
+
+html:has(body.explore-end-page){min-height:100%;background:var(--bg)}
+body.explore-end-page{min-height:100vh!important;min-height:100svh!important;height:auto!important}
