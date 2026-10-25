@@ -1,0 +1,61 @@
+# Student Tools 067 — administrator configuration and layout checkpoint
+
+Date: 26 October 2026 (Asia/Jakarta).
+
+## Status
+
+Implementation checkpoint only. This update is NOT deployed. Production remains Worker version 1d1d3d73-063c-4fb3-aa96-8f365d089035 (066). No real provider API keys have been supplied or configured.
+
+The Windows environment disconnected during the local admin.js write. The new catalog/config backend modules and root/API bridge hooks had been written locally. Completion of that pending local write is unknown. Remaining frontend changes and fixtures were prepared through GitHub after disconnection. Reconcile the branch with the workstation on reconnect; this is not a byte-verified local snapshot.
+
+The new frontend/backend modules and test files were syntax-parsed in the tool orchestrator (imports/exports removed for backend parser checks). This is NOT a Node, workerd, browser, encryption or functional test pass. No new test case has executed.
+
+## Implemented source
+
+- worker/student-tools-catalog.js: R2 catalog with optimistic revision/etag writes; admin add/delete/restore; separate preview/production catalog keys; HTTPS/public-name URL validation; public read-only internal browser wrapper resolved by service ID, strict CSP, sandbox, no website HTML proxy or popup/top-navigation permissions.
+- worker/student-tools-config.js: DeepL and LanguageTool credentials encrypted with AES-GCM and a separate HKDF namespace using the existing master key. No master-key rotation. Fixed official probe endpoints, bounded responses, no plaintext readback, conditional writes and an encrypted disable marker that blocks environment fallback.
+- worker/student-tools.js: authenticated catalog and settings routing, runtime resolution of vault credentials, public sandboxed browser route for published service destinations.
+- worker/index.js: fresh native administrator permission lookup on catalog calls; global credential management reuses existing founder-only authorization and maintainer step-up/unlock.
+- public/assets/app.js: allowlists catalog/settings bridge paths. Credential requests can use the existing maintainer unlock token; ordinary requests keep it omitted.
+- public/assets/student-tools/admin.js: small top-right three-dot disclosure; admin add/delete dialogs; founder API configuration with package/email/key inputs, test/save/disable and existing maintainer password unlock. Credential inputs clear after successful actions/close. Client privilege visibility is not the authorization boundary.
+- public/assets/student-tools/integration.js: authenticated catalog, safe static fallback with management disabled, root ownership/abort cleanup, admin module integration, original logo preservation and text initials for custom sites without a logo. Custom websites use the same-origin internal wrapper.
+- public/assets/student-tools/student-tools.css: full-width, consistent left alignment for heading/search/category/grid, equal three-column desktop and two-column mobile cards; 44-pixel admin trigger with a small glyph; scoped dialogs/menu/focus styles.
+- public/index.html: loads admin.js before integration.js and uses 067 query versions.
+
+User-facing configuration intentionally stays inside Arbor. Valid owner-provided API credentials are still required to activate DeepL/LanguageTool. Never invent keys, substitute another provider while calling it DeepL/LanguageTool, or use the restricted LanguageTool public endpoint for automated traffic.
+
+## Security and behavior
+
+The catalog menu is limited to learning.manage administrators, respecting existing delegated permissions. Global credential management retains the existing founder-only requirement and server-validated maintainer unlock. GET status reveals booleans/revisions/source/plan, never key/email values. Key save performs an official connection probe before storing.
+
+Catalog mutations change the shared list for that worker scope, not third-party accounts or user documents. Built-in entries can be restored from canonical defaults with their original logos. Custom entries are marked unverified. The wrapper does not bypass provider framing restrictions, and no automatic external-tab fallback is added.
+
+Default integrations and provider processing continue in the internal shell. Complete functionality for every embedded provider remains unproven.
+
+## Required verification before deployment
+
+1. Restore workspace access and compare/apply the complete branch files. Local source may differ at the repaired await for browser-route errors, trailing-dot hostname rejection, strict response cap and busy-state UI fixes.
+2. Run syntax checks and pinned PDF.js runtime verification.
+3. Run:
+   node --test tests/STUDENT_TOOLS_066.mjs tests/STUDENT_TOOLS_067.mjs
+   node --test tests/CONNECTOR_065_validation.mjs tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/AI_CONNECTOR_013_transport.mjs tests/ADMIN_CURATION_063.mjs tests/COMPANION_PROVIDER_CHOICE_063.mjs
+4. Run tests/STUDENT_TOOLS_067_browser.cjs with a supported installed Playwright/Chromium pair. The fixture covers 320/390/768/1280/1920 widths, equal desktop columns and left edges, admin add, masked key save status/input clearing/focus return, and non-admin hiding. It mocks API responses; it does NOT verify real provider authentication.
+5. Add/execute any missing cases: delegated administrator cannot manage global keys; credential ciphertext moved across provider namespaces fails; malformed response and provider quota remain safe; catalog races and empty/all-deleted states; real Node/workerd bundling of JSON imports; keyboard/200% text resizing and contrast checks.
+6. Exercise the real application flow against preview, including actual authorized founder settings, server non-admin rejection, custom-site frame behavior, and no external popups. Use only synthetic test data; do not mutate production catalog or real credentials for arbitrary tests.
+7. Valid API credentials must be entered by the owner through the finished UI; actual live provider testing is pending those credentials.
+8. Deploy only after appropriate checks, preserve bindings/runtime vars and cron triggers, then record Worker version and post-deploy proof. Prior production approval does not make unexecuted tests pass.
+
+The earlier unresolved 066 full-function QA remains: PDF24 completed merge/download, MolView loaded molecular rendering, final diagrams.net current-state export and the other sites' complete primary flows.
+
+## Environment notes
+
+Workspace was C:\Users\Infinix\Documents\Codex\2026-10-23\new-chat-2; complete source tree arbor-build. Do not deploy the partial arbor-integrated directory or overwrite D:\arbor-vitae.
+
+D write access was denied in the prior session and was not bypassed. C free space was about 8 MiB on entry. NTFS compression was applied only to verified, link-free, workspace-owned public/assets/vendor/pdfjs and public/assets/ami-owner-library-v1 directories. This preserved file contents and freed space to about 91 MiB; no source/user data was deleted. Do not confuse filesystem compression with application source changes.
+
+Attached screenshot image(20261025-220718).png was resolved/read through the file service with extracted screenshot text; pixel-level visual comparison remains pending. Do not publish the image itself.
+
+Official API references checked:
+- https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits (GET /v2/usage and usage contract)
+- https://languagetool.org/http-api/swagger-ui/
+- https://dev.languagetool.org/public-http-api.html (public endpoint restrictions)

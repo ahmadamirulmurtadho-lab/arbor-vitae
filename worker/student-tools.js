@@ -1,3 +1,5 @@
+import {readStudentCatalog,publicStudentCatalog,changeStudentCatalog,studentBrowserResponse} from './student-tools-catalog.js';
+import {resolveStudentToolsEnvironment,handleStudentCredentials} from './student-tools-config.js';
 const PROVIDERS = ['deepl', 'languagetool'];
 const TARGETS = ['ID', 'EN-US', 'EN-GB', 'DE', 'FR', 'ES', 'JA'];
 const LANGUAGES = ['en-US', 'en-GB', 'de-DE', 'fr', 'es'];
@@ -43,15 +45,23 @@ export async function reserveStudentTools(env, owner, now = Date.now()) {
   if (!saved) throw problem('RATE_LIMIT', 429, 'Permintaan lain sedang diproses. Coba beberapa saat lagi.');
 }
 
-export async function handleStudentTools(request, env, {authorize, reserve, fetcher = fetch}) {
+export async function handleStudentTools(request, env, {authorize, reserve, authorizeCredentials, unlockCredentials, fetcher = fetch}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/student-tools/')) return null;
   try {
     if (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') throw problem('ORIGIN_DENIED', 403, 'Origin tidak diizinkan.');
+    if (/^\/api\/student-tools\/browser\//.test(url.pathname)) return await studentBrowserResponse(request, env);
     const auth = await authorize(); if (auth?.error) return auth.error;
     if (!/^[0-9a-f-]{36}$/i.test(auth?.user?.id || '')) throw problem('AUTH_REQUIRED', 401, 'Sesi login diperlukan.');
     if (url.search) throw problem('INVALID_INPUT', 400, 'Parameter URL tidak didukung.');
-    if (url.pathname === '/api/student-tools/status' && request.method === 'GET') return reply(studentToolsStatus(env));
+    if (url.pathname === '/api/student-tools/catalog') {
+      if (request.method === 'GET') return reply(publicStudentCatalog(await readStudentCatalog(env), auth));
+      if (request.method !== 'POST') throw problem('METHOD_NOT_ALLOWED', 405, 'Gunakan GET atau POST.');
+      if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) throw problem('INVALID_INPUT', 415, 'Gunakan JSON.');
+      return reply(await changeStudentCatalog(env, auth, await boundedJSON(request, 12000)));
+    }
+    if (url.pathname === '/api/student-tools/admin/credentials') return await handleStudentCredentials(request, env, {authorizeCredentials, unlockCredentials, readJSON: boundedJSON, json: reply, fetcher});
+    if (url.pathname === '/api/student-tools/status' && request.method === 'GET') return reply(studentToolsStatus(await resolveStudentToolsEnvironment(env)));
     if (url.pathname !== '/api/student-tools/process') throw problem('NOT_FOUND', 404, 'Layanan tidak ditemukan.');
     if (request.method !== 'POST') throw problem('METHOD_NOT_ALLOWED', 405, 'Gunakan POST.');
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) throw problem('INVALID_INPUT', 415, 'Gunakan JSON.');
@@ -59,6 +69,7 @@ export async function handleStudentTools(request, env, {authorize, reserve, fetc
     if (!body || Array.isArray(body) || Object.keys(body).some(k => !['provider', 'text', 'language', 'target_language', 'consent'].includes(k)) || !PROVIDERS.includes(body.provider) || typeof body.text !== 'string' || !body.text.trim() || body.text.length > 5000) throw problem('INVALID_INPUT', 400, 'Isi teks maksimal 5.000 karakter dan pilih layanan yang tersedia.');
     if (body.consent !== true) throw problem('CONSENT_REQUIRED', 403, 'Setujui pengiriman teks ke penyedia sebelum memproses.');
     const provider = body.provider;
+    env = await resolveStudentToolsEnvironment(env);
     if (!studentToolsStatus(env).providers[provider].configured) throw problem('PROVIDER_NOT_CONFIGURED', 503, 'API layanan ini belum dikonfigurasi oleh administrator.');
     let endpoint, headers, payload;
     if (provider === 'deepl') {

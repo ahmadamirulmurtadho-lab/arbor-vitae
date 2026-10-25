@@ -3964,8 +3964,8 @@
     requestAIMaintainer,
     requestCompanionProvider:(options={})=>requestAIMaintainer('/api/companion-provider',{...options,unlockToken:'',expectedUserId:state.user?.id||''}),
     requestStudentTools:(path,options={})=>{
-      if(!['/api/student-tools/status','/api/student-tools/process'].includes(path))throw new Error('Jalur Student Tools tidak valid.');
-      return requestAIMaintainer(path,{...options,unlockToken:'',expectedUserId:state.user?.id||''});
+      if(!['/api/student-tools/status','/api/student-tools/process','/api/student-tools/catalog','/api/student-tools/admin/credentials'].includes(path))throw new Error('Jalur Student Tools tidak valid.');
+      return requestAIMaintainer(path,{...options,...(path.endsWith('/admin/credentials')?{}:{unlockToken:''}),expectedUserId:state.user?.id||''});
     },
     requestAmiChatVault,
     requestCompanionMedia,

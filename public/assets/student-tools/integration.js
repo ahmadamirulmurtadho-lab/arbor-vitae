@@ -4,20 +4,53 @@
   const button = (text, fn, label = text) => {const n = el('button', text); n.type = 'button'; n.setAttribute('aria-label', label); n.onclick = fn; return n;};
   const select = (values, label) => {const n = el('select'); n.setAttribute('aria-label', label); for (const [value, text] of values) {const o = el('option', text); o.value = value; n.append(o);} return n;};
   const download = (text, name, type = 'text/plain;charset=utf-8') => {const url = URL.createObjectURL(new Blob([text], {type})), a = el('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);};
+  const mounts = new WeakMap();
+  async function request(path, options = {}) {
+    const owner = window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+    if (!owner || !window.ACMS_APP_BRIDGE?.requestStudentTools) throw Error('Sesi aplikasi belum siap. Buka kembali Student Tools.');
+    const response = await window.ACMS_APP_BRIDGE.requestStudentTools(path, options), data = await response.json();
+    if (owner !== window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id) throw Error('Akun berubah. Buka kembali Student Tools.');
+    if (!response.ok || !data.ok) throw Error(data.error?.message || 'Pengaturan belum dapat dimuat.');
+    return data;
+  }
   async function mount(root) {
-    const status = el('p', 'Memuat layanan…'), search = el('input'), filter = el('select'), grid = el('div', '', 'student-tools-grid');
-    search.type = 'search'; search.placeholder = 'Cari layanan'; search.setAttribute('aria-label', 'Cari layanan'); filter.setAttribute('aria-label', 'Kategori'); status.setAttribute('role', 'status');
-    root.replaceChildren(el('h1', 'Student Tools'), search, filter, status, grid);
-    let catalog;
-    try {const r = await fetch('/assets/student-tools/catalog.json'); if (!r.ok) throw Error(); catalog = (await r.json()).filter(x => x.enabled).sort((a, b) => a.sortOrder - b.sortOrder);}
-    catch {status.replaceChildren(el('span', 'Katalog belum dapat dimuat. '), button('Coba lagi', () => void mount(root))); return;}
-    if (!root.isConnected) return;
-    for (const value of ['Semua', ...new Set(catalog.map(x => x.category))]) {const o = el('option', value); o.value = value; filter.append(o);}
-    const render = () => {grid.replaceChildren(); for (const item of catalog) {
-      if (filter.value !== 'Semua' && filter.value !== item.category || !`${item.name} ${item.description}`.toLowerCase().includes(search.value.toLowerCase())) continue;
-      const card = button('', () => open(item, root), item.name); card.className = 'student-tool-card'; const mark = el('span', '', 'student-tool-mark'), logo = el('img'); logo.src = item.logo; logo.alt = ''; logo.width = logo.height = 40; logo.onerror = () => logo.replaceWith(el('span', item.name)); mark.append(logo);
-      card.append(mark, el('strong', item.name), el('span', item.description), el('small', item.integrationLabel || 'Situs resmi • kompatibilitas terbatas')); grid.append(card);
-    } status.textContent = grid.children.length ? '' : 'Tidak ada layanan yang cocok.';};
+    mounts.get(root)?.();
+    root.classList.add('student-tools-ready');
+    root.querySelector('.student-tools-page')?.remove();
+    const page = el('div', '', 'student-tools-page'), heading = el('header', '', 'student-tools-heading'), filters = el('div', '', 'student-tools-filters'), status = el('p', 'Memuat layanan…'), search = el('input'), filter = el('select'), grid = el('div', '', 'student-tools-grid');
+    heading.append(el('h1', 'Student Tools')); search.type = 'search'; search.placeholder = 'Cari layanan'; search.setAttribute('aria-label', 'Cari layanan'); filter.setAttribute('aria-label', 'Kategori'); status.setAttribute('role', 'status');
+    const searchLabel = el('label', 'Cari layanan'), categoryLabel = el('label', 'Kategori'); searchLabel.append(search); categoryLabel.append(filter); filters.append(searchLabel, categoryLabel);
+    page.append(heading, filters, status, grid); root.prepend(page);
+    const controller = new AbortController(), owner = window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id;
+    let observer, timer, disposed = false;
+    const dispose = () => {if (disposed) return; disposed = true; controller.abort(); observer?.disconnect(); clearInterval(timer); root.querySelectorAll('dialog').forEach(d => {d.querySelectorAll('input').forEach(n => n.value = ''); d.remove();});};
+    mounts.set(root, dispose);
+    let catalog, fallback = false;
+    try {catalog = await request('/api/student-tools/catalog', {signal: controller.signal});}
+    catch (error) {
+      if (controller.signal.aborted) return;
+      try {const r = await fetch('/assets/student-tools/catalog.json', {signal: controller.signal}); if (!r.ok) throw Error(); catalog = {items: await r.json(), can_manage: false, can_configure_api: false}; fallback = true;}
+      catch {status.replaceChildren(el('span', 'Daftar layanan belum dapat dimuat. '), button('Coba lagi', () => void mount(root))); return;}
+    }
+    if (!root.isConnected || disposed) return;
+    observer = new MutationObserver(() => {if (!root.isConnected) dispose();}); if (root.parentNode) observer.observe(root.parentNode, {childList: true});
+    timer = setInterval(() => {if (owner !== window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id) {dispose(); page.replaceChildren(el('p', 'Akun berubah. Buka kembali Student Tools.'));}}, 500);
+    const items = catalog.items.filter(item => item.enabled).sort((a, b) => a.sortOrder - b.sortOrder);
+    for (const value of ['Semua', ...new Set(items.map(x => x.category))]) {const option = el('option', value); option.value = value; filter.append(option);}
+    const context = {root, catalog, request: (path, options = {}) => request(path, {...options, signal: controller.signal}), reload: () => mount(root)};
+    window.ArborStudentAdmin?.attach(heading, context);
+    const render = () => {
+      grid.replaceChildren();
+      for (const item of items) {
+        if (filter.value !== 'Semua' && filter.value !== item.category || !(item.name + ' ' + item.description).toLowerCase().includes(search.value.toLowerCase())) continue;
+        const card = button('', () => open(item, root), item.name); card.className = 'student-tool-card';
+        const mark = el('span', '', 'student-tool-mark');
+        if (item.logo) {const logo = el('img'); logo.src = item.logo; logo.alt = ''; logo.width = logo.height = 40; logo.onerror = () => logo.replaceWith(el('span', item.name.slice(0, 2))); mark.append(logo);}
+        else mark.append(el('span', item.name.slice(0, 2).toUpperCase(), 'student-tool-initials'));
+        card.append(mark, el('strong', item.name), el('span', item.description), el('small', item.integrationLabel || 'Situs resmi • kompatibilitas terbatas')); grid.append(card);
+      }
+      status.textContent = !grid.children.length ? 'Tidak ada layanan yang cocok.' : fallback ? 'Daftar bawaan ditampilkan. Pengaturan belum dapat dimuat.' : '';
+    };
     search.oninput = filter.onchange = render; render();
   }
   function open(item, parent) {
@@ -29,7 +62,7 @@
     const observer = new MutationObserver(() => {if (!parent.isConnected) close(true);}); observer.observe(parent.parentNode, {childList: true});
     const expiry = () => close(true); window.addEventListener('arbor:explore-expired', expiry); cleanup.push(() => window.removeEventListener('arbor:explore-expired', expiry));
     const accountWatch = setInterval(() => {if (owner !== window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id) close(true);}, 500); cleanup.push(() => clearInterval(accountWatch));
-    header.append(button('←', () => close(), 'Kembali ke Student Tools')); const title = el('strong', item.name), logo = el('img'); logo.src = item.logo; logo.alt = ''; logo.width = logo.height = 24; title.prepend(logo); header.append(title);
+    header.append(button('←', () => close(), 'Kembali ke Student Tools')); const title = el('strong', item.name), logo = el('img'); if (item.logo) {logo.src = item.logo; logo.alt = ''; logo.width = logo.height = 24; title.prepend(logo);} header.append(title);
     header.append(button('↻', () => refresh(), 'Muat ulang layanan'), button('ⓘ', () => info.showModal(), 'Informasi situs'), button('×', () => close(), 'Tutup'));
     info.append(el('h2', item.name), el('p', new URL(item.officialUrl).origin), el('p', item.integrationDescription || 'Layanan disediakan oleh situs aslinya. Login, unggah, dan unduh mengikuti kebijakan penyedia. Sebagian fitur dapat dibatasi dalam tampilan tertanam.'));
     for (const origin of item.integrationOrigins || []) info.append(el('p', origin)); info.append(button('Tutup informasi', () => info.close()));
@@ -88,7 +121,7 @@
           status.textContent = 'Pemrosesan selesai.';
         } catch (error) {if (!closed) status.textContent = error.message;} finally {busy = false; submit.disabled = !configured; text.readOnly = false; language.disabled = false;}
       }; refresh = () => void configure(); void configure();
-    } else {const frame = makeFrame(item.officialUrl); frame.onload = () => {status.textContent = 'Situs telah dimuat. Sebagian fitur dapat dibatasi oleh penyedia.';}; body.append(frame); refresh = () => {frame.src = item.officialUrl;};}
+    } else {const target = item.integration === 'website' ? '/api/student-tools/browser/' + encodeURIComponent(item.id) : item.officialUrl; const frame = makeFrame(target); frame.onload = () => {status.textContent = 'Situs telah dimuat. Sebagian fitur dapat dibatasi oleh penyedia.';}; body.append(frame); refresh = () => {frame.src = target;};}
     layer.append(header, body, info); parent.hidden = true; parent.parentNode.append(layer); header.querySelector('button').focus();
   }
   window.ArborStudentTools = Object.freeze({mount});

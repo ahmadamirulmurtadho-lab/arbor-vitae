@@ -4685,8 +4685,9 @@ const arborWorker = {
       const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth;
       const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
       if(access.services?.learning?.allowed!==true)return {error:fail('ACCESS_REQUIRED','Akses Learning diperlukan.',403)};
-      return auth;
-    },reserve:owner=>reserveStudentTools(env,owner)});if(studentResponse)return studentResponse;
+      const actor=await resolveAdministratorActor(env,auth.user);
+      return {...auth,can_manage:administratorHasPermission(actor,'learning.manage'),can_configure_api:actor.is_founder===true};
+    },reserve:owner=>reserveStudentTools(env,owner),authorizeCredentials:()=>authorizedMaintainerUser(request,env),unlockCredentials:auth=>validateMaintainerUnlock(request,env,auth)});if(studentResponse)return studentResponse;
     if(/^\/api\/(?:companion-(?:chat|status|provider)|provider-policy|maintainer-provider-policy)$/.test(url.pathname)){
       try{env=await resolveChatEnvironment(env);}catch{return fail('PROVIDER_CREDENTIAL_UNAVAILABLE','Key provider belum dapat dibaca dari vault.',503);}
     }
