@@ -49,7 +49,8 @@ async function execute(tool, args, session, request, env, dispatch) {
     const target = registry.get(args.tool_name);
     const actor = await resolveAdministratorActor(env, session.user);
     if (!target?.mutation || !permits(target, session, actor)) throw problem('operation_not_available_for_current_permissions', 403);
-    return operationEnvelope(await store(env, '/idempotency/status', { protocol: 2, connection: session.connection, user_id: session.user.id, tool: target.name, id: args.request_id }));
+    try{return operationEnvelope(await store(env, '/idempotency/status', { protocol: 2, connection: session.connection, user_id: session.user.id, tool: target.name, id: args.request_id }));}
+    catch(error){return {isError:true,content:[{type:'text',text:JSON.stringify({code:error.status===404?'OPERATION_NOT_FOUND':'OPERATION_STATUS_UNAVAILABLE',status:error.status||503,outcome:'UNKNOWN',request_id:args.request_id})}]};}
   }
   if (tool.binaryImage) await store(env, '/rate', { key: 'payment-proof:' + await hash(session.user.id), limit: 12 });
   if (tool.handler === 'finance') return serverFinanceTool(tool, args, session, env, dispatch);

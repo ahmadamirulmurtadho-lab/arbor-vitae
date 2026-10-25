@@ -283,3 +283,10 @@ test('Distinct concurrent write operations are locked per user across connection
   await store(s.env, '/idempotency/finish', { connection: aSession.connection, id: 'first', result: { ok: true } });
   assert.equal((await store(s.env, '/idempotency/begin', two)).state, 'new');
 });
+
+test('Missing operation is a structured tool error and does not terminate the MCP connection',async()=>{
+ const s=setup(),g=await grant(s.handler);
+ const missing=await s.mcp(g.tokens,'tools/call',{name:'arbor_get_operation_status',arguments:{tool_name:'arbor_set_thalamus_favorite',request_id:'missing-operation-065-001'}});
+ assert.equal(missing.response.status,200);assert.equal(missing.body.result.isError,true);assert.equal(JSON.parse(missing.body.result.content[0].text).outcome,'UNKNOWN');
+ const next=await s.mcp(g.tokens,'tools/call',{name:'arbor_get_access',arguments:{}});assert.equal(next.response.status,200);assert.equal(next.body.result.structuredContent.data.ok,true);
+});
