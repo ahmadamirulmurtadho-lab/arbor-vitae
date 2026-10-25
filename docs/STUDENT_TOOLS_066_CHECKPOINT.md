@@ -6,7 +6,7 @@ Updated 25 October 2026 (Asia/Jakarta).
 
 All 23 changed/supporting source files and original logo assets listed below have now been synchronized from the original Windows workspace. Each uploaded blob SHA was compared against the Git blob SHA calculated from its actual local bytes; all matched. This replaces the earlier manually preserved two-module checkpoint as the authoritative source snapshot.
 
-No 066 preview deployment has started. The existing public preview still serves the earlier 065 release. Student Tools production deployment remains outside the authorization granted by the supplied specification.
+The 066 preview has now deployed successfully. Current Worker version: e0b8e643-afd0-4404-8686-258491f2140b. See STUDENT_TOOLS_066_DEPLOYMENT.md for the authoritative deployment command, preflight and post-deploy checks. Student Tools production deployment remains outside the authorization granted by the supplied specification.
 
 This branch is still a draft: final function-level QA and post-deploy validation are incomplete.
 
@@ -43,7 +43,7 @@ The current workspace only grants write access to C-based directories. The proje
 3. Await a real MolView loaded molecular model (Model.data.mol and renderer ready), then verify compound/style changes.
 4. Verify the final diagrams.net export path, modal keyboard/back behavior and responsive panels.
 5. Rerun affected API/security/demo tests, verify the pinned PDF.js runtime, and rerun preview dry-run after all final edits.
-6. Deploy ONLY wrangler.explore-preview.jsonc with --keep-vars and record actual Worker version plus post-deploy tests.
+6. Preview deployment completed after the Founder requested immediate publication; finish the remaining browser QA against the deployed preview.
 7. Provision owner-controlled DeepL and LanguageTool API secrets when available and independently verify live processing.
 8. Keep Student Tools out of production until the separate required Founder authorization.
 
