@@ -1,15 +1,15 @@
 import {financeTools} from './finance-definitions.js';
-import Ajv from 'ajv';
+import * as compiledValidators from './compiled-validators.js';
+import schemaIndex from './compiled-schema-index.json' with {type:'json'};
 import { problem, SCOPES } from './security.js';
 import { adminTools, approvalSchema } from './admin-definitions.js';
 import { learningTools } from './learning-definitions.js';
 import { deviceTools } from './device-definitions.js';
 import {productivityTools} from './productivity-definitions.js';
 
-const ajv = new Ajv({ strict: true, allErrors: false, validateFormats: false });
 function lazyValidator(schema){
-  let compiled;
-  const validate=value=>{compiled||=ajv.compile(schema);const valid=compiled(value);validate.errors=compiled.errors;return valid;};
+  const name=schemaIndex[JSON.stringify(schema)];
+  const validate=value=>{const check=compiledValidators[name];if(!check){validate.errors=[{message:'Schema requires build-time compilation'}];return false;}const valid=check(value);validate.errors=check.errors;return valid;};
   return validate;
 }
 const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });

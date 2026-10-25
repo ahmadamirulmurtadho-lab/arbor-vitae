@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import Ajv from 'ajv';
+import standaloneCode from 'ajv/dist/standalone/index.js';
+import {registry} from '../worker/connector/registry.js';
+const schemas=[...new Set([...registry.values()].flatMap(t=>[JSON.stringify(t.inputSchema),JSON.stringify(t.outputSchema)]))];
+const ajv=new Ajv({strict:true,allErrors:false,validateFormats:false,code:{source:true,esm:true}}),names={};
+schemas.forEach((schema,i)=>{ajv.addSchema(JSON.parse(schema),'schema'+i);names['v'+i]='schema'+i;});
+let generated=standaloneCode(ajv,names),imports='';
+[...new Set(generated.match(/require\(\"([^\"]+)\"\)\.default/g))].forEach((expr,i)=>{const path=expr.match(/\"([^\"]+)\"/)[1];imports+='import runtimeModule'+i+' from '+JSON.stringify(path+'.js')+';\nconst runtime'+i+'=runtimeModule'+i+'.default||runtimeModule'+i+';\n';generated=generated.replaceAll(expr,'runtime'+i);});
+await fs.writeFile('worker/connector/compiled-validators.js',imports+generated);
+await fs.writeFile('worker/connector/compiled-schema-index.json',JSON.stringify(Object.fromEntries(schemas.map((schema,i)=>[schema,'v'+i]))));
+console.log('Compiled',schemas.length,'connector schemas without runtime code generation.');
