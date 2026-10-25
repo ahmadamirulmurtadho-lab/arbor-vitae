@@ -1,3 +1,5 @@
+> Subsequent release: the Founder later explicitly authorized production promotion. The main application now runs Worker version 1d1d3d73-063c-4fb3-aa96-8f365d089035. See STUDENT_TOOLS_066_PRODUCTION.md. The preview-only statements below describe the preceding preview release.
+
 # Student Tools 066 preview deployment
 
 Date: 25 October 2026 (Asia/Jakarta).
