@@ -1,0 +1,591 @@
+{
+  "date": "2026-10-25",
+  "exposed": 83,
+  "livePass": 22,
+  "livePartial": 1,
+  "notLiveExercised": 60,
+  "tests": "42 regression cases plus22 security cases including missing-operation continuation; counts overlap",
+  "functions": [
+    {
+      "name": "arbor_add_book_from_drive",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_add_thalamus_link",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_add_library_book",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_apply_external_book_cover",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_batch_render_library_covers",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_cancel_invite",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_delete_library_book",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_get_account_policy",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_get_cover_operation_status",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_get_library_source",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_admin_get_payment_proof",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_invite_administrator",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_list_payments",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_publish_uploaded_book",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_remove_library_cover",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_render_library_cover",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_resend_invite",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_reset_account_policy",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_revoke_administrator",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_save_thalamus_resource",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_search_external_book_cover",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_set_account_policy",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_set_administrator_commission",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_subscription_action",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_admin_update_library_book",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_adjust_budget",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_audit_report",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_create_category",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_create_recurring",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_create_transaction",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_create_treasury",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_create_valuation",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_delete_category",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_delete_recurring",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_delete_transaction",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_query",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_budget_adjustments",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_categories",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_dashboard",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_periods",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_planning",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_records",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_recurring",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_settings",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_transactions",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_read_treasury",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_reconcile_budget",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_set_actual_balance",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_set_opening_balance",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_set_planning",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_set_treasury_active",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_undo_transaction",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_update_category",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_update_recurring",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_update_transaction",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_finance_update_treasury",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_get_access",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_feature_policy",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_learning_consent",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_library_book",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_library_outline",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_get_login_appearance",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_maintainer_status",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_operation_status",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_payment_status",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_provider_observability",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_provider_policy",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_provider_registry",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_referral",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_reward_payout",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_get_runtime",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_import_library_batch",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_list_learning",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_list_library",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_list_library_cover_status",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_list_shared_music",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_list_thalamus",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_list_thalamus_favorites",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_read_library_pages",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PARTIAL",
+      "limitations": "Sartono parsed2pages/OCR_REQUIRED; BPUPKI request returned internal error; full-book extraction not verified"
+    },
+    {
+      "name": "arbor_read_thalamus_source",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_scan_library_pages",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    },
+    {
+      "name": "arbor_search_library",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "PASS",
+      "limitations": "Verified on connected founder account; other roles covered only by isolated tests"
+    },
+    {
+      "name": "arbor_set_thalamus_favorite",
+      "registered": true,
+      "schemaValidation": "PASS_IN_WORKERD",
+      "live": "NOT_LIVE_EXERCISED",
+      "limitations": "Source/validator audited; valid live mutation not performed to avoid unrelated user-data changes"
+    }
+  ]
+}

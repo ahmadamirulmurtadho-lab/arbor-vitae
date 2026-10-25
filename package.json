@@ -31,7 +31,8 @@
     "test:focused:062": "node --test tests/FOCUSED_062.mjs tests/MARATHON_061.mjs tests/STABILIZATION_060.mjs",
     "test:focused:062:browser": "node --test --test-concurrency=1 tests/PDF_CACHE_RECOVERY_056_browser.mjs tests/MARATHON_061_browser.mjs tests/STABILIZATION_060_browser.mjs tests/LEARNING_LESSONS_052_browser.mjs",
     "predeploy": "node scripts/verify-pdfjs-runtime.mjs",
-    "predeploy:production": "node scripts/verify-pdfjs-runtime.mjs"
+    "predeploy:production": "node scripts/verify-pdfjs-runtime.mjs",
+    "build:connector:validators": "node scripts/build-connector-validators.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

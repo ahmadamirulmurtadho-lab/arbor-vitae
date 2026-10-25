@@ -1,0 +1,114 @@
+[
+  {
+    "id": "e720b117-9d31-52af-8b30-77d5c224e963",
+    "title": "zα-RisalahSidangBPUPKI-PPKU-UUD1945",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:47:20.430942+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "PENDING_VERIFICATION",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "7e5639de-a0d2-5b92-8e6a-fce6dd5663c1",
+    "title": "zα-Buku-Murid-PPKn-Pendidikan-Pancasila-dan-Kewarganegaraan-Bab-3-Fase-D (1)",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:46:50.360501+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "541a5c0b-73fa-59b0-8064-13f6fb487374",
+    "title": "zα-risalah_sidang_Perkara 2 dan 3.puu-2007, 18 April 2007 2007",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:45:55.384794+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "e0666f19-ad09-5c24-8dcf-46fa991743ea",
+    "title": "zα-kumpulan-soal-lomba-cerdas-cermat-lcc-4-pilar-mpr-ri_compress",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:45:42.683132+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "539e1b95-c892-5c91-807f-f5fec8b0b19c",
+    "title": "zα-Jurnal_DPD",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:44:48.535508+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "fa91a3c5-f839-5050-8d4b-ed10bff060df",
+    "title": "zα-JM_Edisi_08_Agustus_2018",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:43:10.04514+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "e67f8e71-cbf6-587b-812d-0135550bb833",
+    "title": "zα-Sartono Pride🔥🔥",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T13:42:58.221685+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "FIRST_PAGE_RENDERED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  },
+  {
+    "id": "04c08d60-27bb-58f0-8aae-f1ecee74ac9b",
+    "title": "zα-Risalah Perubahan UUD NRI TAHUN 1945",
+    "labels": [
+      {
+        "id": "2ae88bcf-3537-4690-89ab-d7233f16f6af",
+        "name": "Zα-Bela Negara"
+      }
+    ],
+    "updated_at": "2026-10-25T11:49:34.269028+00:00",
+    "publication": "VERIFIED",
+    "nativeReader": "EXCLUDED_UNCHANGED",
+    "duplicateCheck": "one catalog entry per canonical source identity; excluded record timestamp unchanged"
+  }
+]
