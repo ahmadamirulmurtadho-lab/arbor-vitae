@@ -1,4 +1,5 @@
 import {handleExplore,cleanupExplore} from './explore.js';
+import {handleStudentTools,reserveStudentTools} from './student-tools.js';
 export {ArborExploreSession} from './explore.js';
 import {administratorLibrarySource,inspectPdfHealth} from './learning-library-health.js';
 import {handleLibraryPresentation} from './learning-library-presentation.js';
@@ -4680,6 +4681,12 @@ const arborWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const exploreResponse=await handleExplore(request,env,ctx);if(exploreResponse)return exploreResponse;
+    const studentResponse=await handleStudentTools(request,env,{authorize:async()=>{
+      const auth=await authenticatedRequestUser(request,env);if(auth.error)return auth;
+      const access=await resolveAuthenticatedAccess(auth.user,env,{repairNewAccount:false});
+      if(access.services?.learning?.allowed!==true)return {error:fail('ACCESS_REQUIRED','Akses Learning diperlukan.',403)};
+      return auth;
+    },reserve:owner=>reserveStudentTools(env,owner)});if(studentResponse)return studentResponse;
     if(/^\/api\/(?:companion-(?:chat|status|provider)|provider-policy|maintainer-provider-policy)$/.test(url.pathname)){
       try{env=await resolveChatEnvironment(env);}catch{return fail('PROVIDER_CREDENTIAL_UNAVAILABLE','Key provider belum dapat dibaca dari vault.',503);}
     }

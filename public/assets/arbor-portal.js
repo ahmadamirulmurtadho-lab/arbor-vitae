@@ -62,7 +62,7 @@
  document.addEventListener('pointerdown',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!musicButtons.some(button=>button.contains(event.target)))setMusic(false);});
  trackButton.onclick=()=>{const open=choices.hidden;subpanel(options,settings,false);subpanel(choices,trackButton,open);};settings.onclick=()=>{const open=options.hidden;subpanel(choices,trackButton,false);subpanel(options,settings,open);};
  musicButtons.forEach(button=>{button.onclick=()=>{activeMusic=button;setMusic(panel.hidden);};});closeMusic.onclick=()=>setMusic(false);
- function showTools({push=true}={}){if(toolsView)return;toolsView=node('section',undefined,'portal-tools-view');toolsView.append(toolsIcon.cloneNode(),node('h1','Student Tools'),node('p','Dalam Pengembangan'));const back=node('button','Kembali');back.onclick=()=>history.back();toolsView.append(back);root.append(toolsView);if(push)history.pushState({...history.state,arborStudentTools055:true},'');back.focus();}
+ function showTools({push=true}={}){if(toolsView)return;toolsView=node('section',undefined,'portal-tools-view');if(window.ArborStudentTools)void window.ArborStudentTools.mount(toolsView);else toolsView.append(node('h1','Student Tools'),node('p','Katalog belum tersedia.')); const back=node('button','Kembali');back.onclick=()=>history.back();toolsView.append(back);root.append(toolsView);if(push)history.pushState({...history.state,arborStudentTools055:true},'');back.focus();}
  tools.onclick=()=>showTools();window.addEventListener('popstate',()=>{toolsView?.remove();toolsView=null;requestAnimationFrame(()=>{if(history.state?.arborStudentTools055&&!root.classList.contains('hidden'))showTools({push:false});});});
  let playlistKey='',musicBusy=false,musicAction=0;
  function renderMusic(){
@@ -78,7 +78,7 @@
  async function action(fn){const serial=++musicAction;musicBusy=true;renderMusic();let failed=false;try{await fn();}catch{failed=true;}finally{if(serial===musicAction){musicBusy=false;renderMusic();}}if(failed&&serial===musicAction){message.textContent='Musik belum dapat diputar. Periksa koneksi dan izin akun.';message.hidden=false;}}
  play.onclick=()=>void action(()=>window.ACMS_MUSIC.togglePlayback());prev.onclick=()=>void action(()=>window.ACMS_MUSIC.previous());next.onclick=()=>void action(()=>window.ACMS_MUSIC.next());volume.oninput=()=>window.ACMS_MUSIC.setVolume(Number(volume.value)/100);auto.onchange=()=>{const value=auto.checked;void action(()=>window.ACMS_MUSIC.configure({autoNext:value}));};shuffle.onchange=()=>{const value=shuffle.checked;void action(()=>window.ACMS_MUSIC.configure({repeatMode:value?'shuffle':'all'}));};window.addEventListener('acms:music-state',renderMusic);
  function reset(){++navGeneration;busy=false;characters.forEach(c=>c.reset());toolsView?.remove();toolsView=null;panel.hidden=true;musicButtons.forEach(button=>button.setAttribute('aria-expanded','false'));}
- window.ArborPortal=Object.freeze({show:()=>{reset();renderMusic();},hide:reset});
+ window.ArborPortal=Object.freeze({show:()=>{if(!(toolsView&&history.state?.arborStudentTools055))reset();renderMusic();},hide:reset});
  new MutationObserver(()=>{if(root.classList.contains('hidden')){++requestedNavigation;reset();}syncPortalImages();}).observe(root,{attributes:true,attributeFilter:['class','hidden']});
  syncPortalImages();
 })();
