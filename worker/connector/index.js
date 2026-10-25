@@ -111,7 +111,8 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
   const path = new URL(request.url).pathname;
   if (!ownership(path)) return null;
   if (env.AV_CONNECTOR_ENABLED !== 'true') return json({ error: 'connector_not_enabled' }, 503);
-  let base;
+  let base,stage='origin',rpcId=null;
+  const correlation=crypto.randomUUID();
   try {
     base = origin(env);
     if (new URL(request.url).origin !== base) throw problem('invalid_host', 403);
@@ -126,7 +127,9 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
     }
     const token = bearer(request);
     if (!token) throw problem('invalid_token', 401);
+    stage='resolve_session';
     let session = await store(env, '/resolve', { token, resource: base + '/mcp' });
+    stage='authenticate';
     let auth = await authenticate(new Request(base + '/api/version', { headers: { Authorization: `Bearer ${session.token}` } }), env);
     if (auth.error && session.delegation?.persistent) {
       session = await store(env, '/resolve', { token, resource: base + '/mcp', force_refresh: true });
@@ -138,7 +141,9 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
     if (!request.headers.get('Content-Type')?.includes('application/json')) throw problem('unsupported_media_type', 415);
     const accept = request.headers.get('Accept') || '';
     if (!accept.includes('application/json') || !accept.includes('text/event-stream')) throw problem('not_acceptable', 406);
+    stage='parse_message';
     const message = await bodyJson(request);
+    rpcId=message?.id??null;
     if (!message || Array.isArray(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' || ('id' in message && !['number', 'string'].includes(typeof message.id))) return rpcError(null, -32600, 'Invalid Request');
     const id = message.id;
     if (message.method === 'initialize') {
@@ -154,15 +159,22 @@ export async function handleConnector(request, env, { authenticate, dispatch }) 
     }
     if (message.method === 'ping') return rpc(id, {});
     if (!['tools/list', 'tools/call'].includes(message.method)) return rpcError(id, -32601, 'Method not found');
+    stage='administrator';
     const actor = await resolveAdministratorActor(env, auth.user);
+    stage='tool_discovery';
     if (message.method === 'tools/list') return rpc(id, { tools: [...registry.values()].filter(tool => !tool.deprecated && (!tool.featureFlag || env[tool.featureFlag] === 'true') && permits(tool, session, actor)).map(describe) });
     const params = message.params;
     if (!params || typeof params.name !== 'string' || (params.arguments !== undefined && (params.arguments === null || Array.isArray(params.arguments) || typeof params.arguments !== 'object'))) return rpcError(id, -32602, 'Invalid tool parameters');
     const tool = registry.get(params.name);
     if (!tool || tool.featureFlag && env[tool.featureFlag] !== 'true' || !permits(tool, session, actor)) return rpcError(id, -32602, 'Tool unavailable for this account and granted scopes');
+    stage='tool_execution';
     return rpc(id, await execute(tool, params.arguments || {}, session, request, env, dispatch));
   } catch (error) {
     const status = error.status || 503;
+    const diagnostic={event:'connector_failure',request_id:correlation,stage,error_name:error.name||'Error',code:typeof error.code==='string'?error.code.slice(0,80):null,frames:String(error.stack||'').split('\n').slice(1,5).map(line=>line.trim().split(' (')[0].replace(/https?:\/\/\S+/g,'[source]'))};
+    if(/^(strict mode:|schema is invalid:|unknown keyword:)/.test(error.message||''))diagnostic.schema_error=error.message.slice(0,300);
+    console.error(JSON.stringify(diagnostic));
+    if(!error.status&&rpcId!==null)return json({jsonrpc:'2.0',id:rpcId,error:{code:-32603,message:'CONNECTOR_UNAVAILABLE',data:{code:'UPSTREAM_UNAVAILABLE',request_id:correlation}}},200,{'X-Request-ID':correlation});
     return json({ error: error.status ? error.message : 'connector_unavailable' }, status, {
       ...(status === 401 && base ? { 'WWW-Authenticate': `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp", scope="arbor:read"` } : {}),
       ...(status === 429 ? { 'Retry-After': '60' } : {})

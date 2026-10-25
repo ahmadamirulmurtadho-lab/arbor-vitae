@@ -1,0 +1,674 @@
+{
+  "date": "2026-10-25",
+  "status": "INCOMPLETE",
+  "exposed_tools": 83,
+  "live_pass": 0,
+  "live_fail": 4,
+  "live_blocked": 79,
+  "tools": [
+    {
+      "name": "arbor_add_book_from_drive",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_add_thalamus_link",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_add_library_book",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_apply_external_book_cover",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_batch_render_library_covers",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_cancel_invite",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_delete_library_book",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_get_account_policy",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_get_cover_operation_status",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_get_library_source",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_get_payment_proof",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_invite_administrator",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_list_payments",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_publish_uploaded_book",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_remove_library_cover",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_render_library_cover",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_resend_invite",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_reset_account_policy",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_revoke_administrator",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_save_thalamus_resource",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_search_external_book_cover",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_set_account_policy",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_set_administrator_commission",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_subscription_action",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_admin_update_library_book",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_adjust_budget",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_audit_report",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_create_category",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_create_recurring",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_create_transaction",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_create_treasury",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_create_valuation",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_delete_category",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_delete_recurring",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_delete_transaction",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_query",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_budget_adjustments",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_categories",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_dashboard",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_periods",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_planning",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_records",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_recurring",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_settings",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_transactions",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_read_treasury",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_reconcile_budget",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_set_actual_balance",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_set_opening_balance",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_set_planning",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_set_treasury_active",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_undo_transaction",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_update_category",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_update_recurring",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_update_transaction",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_finance_update_treasury",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_access",
+      "registered": true,
+      "reachability": "REQUEST_REACHED_MCP",
+      "result": "FAIL",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_feature_policy",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_learning_consent",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_library_book",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_library_outline",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_login_appearance",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_maintainer_status",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_operation_status",
+      "registered": true,
+      "reachability": "REQUEST_REACHED_MCP",
+      "result": "FAIL",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_payment_status",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_provider_observability",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_provider_policy",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_provider_registry",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_referral",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_reward_payout",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_get_runtime",
+      "registered": true,
+      "reachability": "REQUEST_REACHED_MCP",
+      "result": "FAIL",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_import_library_batch",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_learning",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_library",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_library_cover_status",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_shared_music",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_thalamus",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_list_thalamus_favorites",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_read_library_pages",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_read_thalamus_source",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_scan_library_pages",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_search_library",
+      "registered": true,
+      "reachability": "REQUEST_REACHED_MCP",
+      "result": "FAIL",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    },
+    {
+      "name": "arbor_set_thalamus_favorite",
+      "registered": true,
+      "reachability": "NOT_LIVE_EXERCISED",
+      "result": "BLOCKED",
+      "authentication": "existing delegated connection; no changes",
+      "cause": "Confirmed common runtime Ajv compilation EvalError; individual functional result not verified"
+    }
+  ]
+}
