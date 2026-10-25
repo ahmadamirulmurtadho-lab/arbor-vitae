@@ -1,3 +1,4 @@
+import {handleStudentTools} from './student-tools.js';
 import {publishedBooks,publishedBook,publishedLessons,lessonSessionBucket} from './explore-published.js';
 import {runCompatibleChat,probeAccountProvider} from './ai/providers/compatible-chat.js';
 import {runMistral} from './ai/providers/mistral.js';
@@ -112,6 +113,7 @@ export class ArborExploreSession{
  }
  async dispatch(request,s){
   const url=new URL(request.url),path=url.pathname;
+  if(path.startsWith('/api/student-tools/'))return handleStudentTools(request,this.env,{authorize:async()=>({user:{id:s.user_id}}),reserve:async()=>{const record=await this.db.get('student-tools-usage')||{count:0,last:0};if(record.count>=20||Date.now()-record.last<5000)throw problem('RATE_LIMIT',429,'Beri jeda antarpermintaan. Batas demo 20 proses.');await this.db.put('student-tools-usage',{count:record.count+1,last:Date.now()});}});
   if(['/api/learning/catalog','/api/learning/thalamus/catalog','/api/learning/library/presentation','/api/account-feature-policy','/api/administrator/me','/api/shared-music','/api/auth-music/default','/api/auth-music/default/file','/api/companion-status','/api/provider-policy','/api/neuroscribe/status'].includes(path)&&request.method!=='GET')throw problem('DEMO_ROUTE_DENIED',403);
   if(path==='/api/learning/library/presentation'){const {value}=await readLibraryPresentation(this.env.ACMS_USER_ASSETS);const {updated_by,...presentation}=value;return json({ok:true,presentation,can_manage:false});}
   if(path.startsWith('/api/finance/')){

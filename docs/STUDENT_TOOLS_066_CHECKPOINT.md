@@ -1,123 +1,76 @@
-# Student Tools 066 interrupted-work checkpoint
+# Student Tools 066: current checkpoint status
 
-Date: 25 October 2026 (Asia/Jakarta). Founder approved the official-integration plan with “acc.mulai”.
+Updated 25 October 2026 (Asia/Jakarta).
 
-## Deployment status
+## Current result
 
-NO 066 preview deployment was started. NO Student Tools production deployment is authorized by the supplied specification. The existing preview remains at the earlier 065 release. Do not present this branch as a deployable finished bundle.
+All 23 changed/supporting source files and original logo assets listed below have now been synchronized from the original Windows workspace. Each uploaded blob SHA was compared against the Git blob SHA calculated from its actual local bytes; all matched. This replaces the earlier manually preserved two-module checkpoint as the authoritative source snapshot.
 
-The selected Windows environment disconnected during a follow-up functional browser test. Filesystem and execution access are currently unavailable. This GitHub checkpoint preserves the new API and integration modules from the applied edit contents. The frontend search expression was normalized from an equivalent template string to concatenation while preserving the checkpoint text; reconcile against the workspace and rerun tests before deployment.
+No 066 preview deployment has started. The existing public preview still serves the earlier 065 release. Student Tools production deployment remains outside the authorization granted by the supplied specification.
 
-## Source on the disconnected workstation
+This branch is still a draft: final function-level QA and post-deploy validation are incomplete.
 
-Workspace:
-C:\Users\Infinix\Documents\Codex\2026-10-23\new-chat-2
+## Verified testing
 
-Build source: arbor-build (complete archive-based checkout, no .git).
-Do not deploy arbor-integrated (partial tree). Do not overwrite D:\arbor-vitae.
+- 52 new/affected API and connector regression cases passed, exit 0.
+- A follow-up 10-case Student Tools API suite passed, including actual demo Durable Object dispatch, invalid token rejection, and hard expiry 410. These overlap the 52-case run; do not sum them.
+- A preview dry-run completed, exit 0, before the final small Learning-access/demo-limit edits.
+- Local browser overlays, not a deployed 066 build, passed the nine-logo/service order, mobile two-column and desktop three-column layouts at 320/390/768/1440 pixels, no document overflow, and preservation of the Tools view across ArborPortal.show.
+- Official diagrams.net editor initialized, imported a generated .drawio fixture, rendered its label, and downloaded XML preserving that label. A final improvement requesting explicit current-state XML export from the header download still needs its follow-up browser check.
+- The official PDF24 widget signalled ready and accepted two synthetic one-page PDF files into upload inputs. Completed server upload, merge, output download and output page count have not been established.
+- MolView iframe/canvases attached; the last inspected model was still loading with empty Model.data.mol. Molecular rendering is not verified.
+- Missing DeepL/LanguageTool API configuration correctly disabled their submit actions. No live credentialed provider success is claimed.
+- No external popup occurred in the completed browser run.
 
-Applied files requiring full synchronization when the environment reconnects:
+The default headless User-Agent received empty 403 responses from diagrams.net. The explicit desktop Chrome browser test succeeded. Application code does not spoof User-Agent or strip provider security headers.
 
-- worker/student-tools.js (checkpointed here)
-- public/assets/student-tools/integration.js (checkpointed here)
-- worker/index.js (new authenticated route, Learning access check)
-- worker/explore.js (new expiring demo route and rate reservation)
-- public/assets/app.js (new requestStudentTools bridge)
-- public/index.html (integration loader and asset version bumps)
-- public/assets/arbor-portal.js (preserve active tools view on show)
-- public/_headers (two exact embed origins in frame-src)
-- public/assets/student-tools/catalog.json
-- public/assets/student-tools/student-tools.css
-- nine official logo image files in public/assets/student-tools
-- tests/STUDENT_TOOLS_066.mjs
-- tests/STUDENT_TOOLS_066_browser.cjs
-- scripts/configure-student-tools-preview.ps1
-- docs/STUDENT_TOOLS_066_INTEGRATION.md
+## Interrupted step and disk request
 
-The logos and the supporting files are not yet in this checkpoint tree. Recover them from the existing Windows workspace, do not fabricate or replace official logos.
+The attempted follow-up browser patch/run (cell 47 in the prior turn) did not persist: after reconnection no local4 log or exit marker existed and the browser test still contained the earlier partial checks. Apply that follow-up again; never assume it passed.
 
-## Applied wiring
+Actual filesystem statfs after reconnection:
+- C: approximately 96 MiB available.
+- D: approximately 95,826 MiB available.
 
-1. worker/index.js imports handleStudentTools and reserveStudentTools from ./student-tools.js. Immediately after the existing handleExplore interception:
-   - call handleStudentTools;
-   - authorize through authenticatedRequestUser;
-   - resolveAuthenticatedAccess with repairNewAccount:false;
-   - require access.services.learning.allowed === true;
-   - reserve through reserveStudentTools(env, authenticated user ID);
-   - return a non-null response.
+The Founder explicitly instructed use of D. An ordinary attempt to create D:\ArborVitae-Development-Cache\student066 was denied. Automatic approval rejected an elevated request because sandbox approval and permission changes are disabled. No alternative tool was used to bypass that denial. No files were deleted or moved as part of this disk investigation, and no new test/deploy run was started on C afterward.
 
-2. worker/explore.js imports handleStudentTools. In ArborExploreSession.dispatch, before other route handling, /api/student-tools/* uses the existing already-authorized session user. The rate record student-tools-usage stores count and last timestamp in the expiring Durable Object, with count >= 20 and a five-second spacing rejection. It never stores text. Existing authorization runs again after dispatch; expiry still wins.
+The current workspace only grants write access to C-based directories. The project/cache directory on D must be made a writable workspace before continuing D-based testing and deployment.
 
-3. ACMS_APP_BRIDGE gets:
-   requestStudentTools(path,options={}) with an exact allowlist:
-   /api/student-tools/status, /api/student-tools/process.
-   Use existing requestAIMaintainer(path,{...options,unlockToken:'',expectedUserId:state.user?.id||''}).
+## Remaining work after D becomes writable
 
-4. ArborPortal.show now preserves a currently active toolsView when history.state.arborStudentTools055 is set; it still calls renderMusic. Existing hide/reset contracts remain.
+1. Resume this branch in the D workspace; preserve existing user edits and current environment secrets.
+2. Complete PDF24 actual merge/download verification with synthetic PDFs, parse downloaded output and assert page count/content.
+3. Await a real MolView loaded molecular model (Model.data.mol and renderer ready), then verify compound/style changes.
+4. Verify the final diagrams.net export path, modal keyboard/back behavior and responsive panels.
+5. Rerun affected API/security/demo tests, verify the pinned PDF.js runtime, and rerun preview dry-run after all final edits.
+6. Deploy ONLY wrangler.explore-preview.jsonc with --keep-vars and record actual Worker version plus post-deploy tests.
+7. Provision owner-controlled DeepL and LanguageTool API secrets when available and independently verify live processing.
+8. Keep Student Tools out of production until the separate required Founder authorization.
 
-5. index.html loads /assets/student-tools/integration.js?v=066, student-tools.css?v=066, arbor-portal.js?v=066, and app.js?v=ARBOR-STUDENT-066-PREVIEW. Preserve all existing unrelated query parameters.
+## Source snapshot
 
-6. CSP only adds https://embed.diagrams.net and https://embed.molview.org to the existing frame-src allowlist. Do not relax script-src, frame-ancestors, auth, or provider headers.
+- worker/student-tools.js — 0dc4c7a13633b2e8b62d8c4940f19ba801d9d003
+- worker/index.js — 50cc05447c62b0995a67bef3f46c2a7006f2b80b
+- worker/explore.js — fe8db8ef3c531c44f7ef825b471b128eb2c98327
+- public/assets/app.js — fc851ca1ac6b79af369875ca081c0390be73c07c
+- public/index.html — 76b6eddba0e9533aa8dca2366c514e7e06ba02bd
+- public/assets/arbor-portal.js — 4e63b24b96c50980aaed88202c6e3feb01a592e5
+- public/_headers — 2703defd4f7fcbd9945878f82866f19ca4416865
+- public/assets/student-tools/catalog.json — 19b2137a2cda72f4896a53b4675da92021081451
+- public/assets/student-tools/student-tools.css — 59b65ac0b35d7b344c6a14c37a11cb21fafc391e
+- public/assets/student-tools/integration.js — 9f99a1a7789a080345f92b6f7bba49ea53716b3f
+- tests/STUDENT_TOOLS_066.mjs — d455df3ae484d65663c8d296021fdc19f450ec35
+- tests/STUDENT_TOOLS_066_browser.cjs — b001e4bfae61aeb370735e395e2a7278cfae3cb7
+- scripts/configure-student-tools-preview.ps1 — 4e533a4618763876b5fc6b82578c47588392cc94
+- docs/STUDENT_TOOLS_066_INTEGRATION.md — 08b4f38faade6a2ac35df04b793da96017bf6eaf
+- public/assets/student-tools/student-1.ico — 8d57017d1655a3e8d5203fe6e72ebf6f8fb0f956
+- public/assets/student-tools/student-2.ico — 69645bcc2bcc70399cf665803451ee9beea380ee
+- public/assets/student-tools/student-3.ico — 3a0a1e35a3fff38bb91de525d24acc6c14d99a33
+- public/assets/student-tools/student-4.ico — dc0351bc07701b1f4cd63097a99075e64df043e2
+- public/assets/student-tools/student-5.ico — 9a144adb91fde406f7f74e941b87f2991e6ff4f1
+- public/assets/student-tools/student-6.ico — 40120ad675b7421bcc9a24d7f4a8e5d1979e4c7d
+- public/assets/student-tools/student-7.ico — e40a39d8dedd3a07cc37a2ef93f1d8a4ea6939ec
+- public/assets/student-tools/student-8.png — b7571dda002e87c730717d0a727b3abbef4ecfd5
+- public/assets/student-tools/student-9.ico — 9fe2504ce3fa024fb677930551ef8e24f02b7cb9
 
-7. Catalog integration modes:
-   student-1 PDF24 Tools: pdf24-widget
-   student-3 LanguageTool: languagetool
-   student-4 DeepL: deepl
-   student-6 diagrams.net: drawio
-   student-9 MolView: molview
-   Keep IDs/order/official URLs/logos and four other existing services. All functional compatibility remains PARTIAL until completion.
-
-## Verified results before disconnection
-
-- 52 tests passed in work/student066-tests.log (exit 0): new API cases plus connector security, native transport, workerd validators, admin curation and provider-choice regression.
-- Follow-up tests/STUDENT_TOOLS_066.mjs: 10 tests passed, including actual ArborExploreSession dispatch, invalid token denial and expiry 410. These overlap the earlier run; do not sum 52 + 10.
-- Wrangler preview dry-run exit 0. 6099 public files, worker gzip approximately 3761 KiB. This was before the final small Learning-access and demo-limit edits; rerun after reconciliation.
-- Local browser test overlays local edited assets onto the existing preview in a fresh isolated demo; this was NOT a deployed preview test.
-- Nine original logos, exact service order, 320/390/768/1440 widths, two/three columns, no document overflow, and deterministic ArborPortal.show preservation passed.
-- LanguageTool and DeepL correctly showed “API ... belum dikonfigurasi oleh administrator” and disabled processing. These tests used an explicit missing-key status fixture. No real provider credential, translation or proofreading success is claimed.
-- diagrams.net official editor initialized; fixture .drawio imported, its labelled diagram rendered, and downloaded XML preserved the fixture label.
-- A later small change requests an explicit export/xml message for the header download so the latest editor state is captured. This final change still requires the follow-up browser verification.
-- PDF24 official widget signalled ready. Two generated non-sensitive one-page PDFs were accepted into its upload inputs and filenames appeared. Final uploaded/merged/downloaded PDF correctness was not established.
-- MolView iframe and canvases attached, but the inspected model was still loading and Model.data.mol was empty. Do not call molecular rendering verified.
-- No external popup occurred in the completed local browser run.
-
-Default headless User-Agent received empty 403 responses from the diagrams.net endpoint. The browser test using an explicit desktop Chrome profile initialized the official editor successfully. No application-side User-Agent spoofing, security-header stripping or website proxy was introduced.
-
-## Last operation with unknown outcome
-
-functions.wait cell 47 attempted:
-- update browser test to await PDF24 upload completion and request merge;
-- await MolView Model.data.mol length > 100 and Model.GLmol.ready;
-- start another isolated browser run.
-
-The call failed with exec-server transport disconnected and recovery timed out. Do not assume the edits or process completed. Inspect work/student066-browser-local4.log and its exit marker after reconnecting.
-
-Prior logs:
-work/student066-browser-local3.log (completed exit 0 with explicitly partial PDF/MolView coverage)
-work/student066-browser-local2.log (headless handshake timeout)
-work/embed066-probe.log (headless 403)
-work/student066-tests2.log (10 test pass)
-work/student066-dryrun.log (exit 0)
-work/student066-pdf24.png and work/student066-final.png
-
-## API configuration
-
-No DeepL or LanguageTool API keys have been provisioned or verified.
-
-Required Cloudflare secrets:
-DEEPL_API_KEY
-LANGUAGETOOL_USERNAME
-LANGUAGETOOL_API_KEY
-
-DeepL defaults to api-free.deepl.com; AV_DEEPL_PLAN=pro selects api.deepl.com. Only use LanguageTool commercial API credentials that permit the intended usage; the restricted public free endpoint is not used for automated application traffic.
-
-The local PowerShell helper only targets mahasiswa-explore-preview and invokes Wrangler secret put interactively. Do not place values in source, logs, chat or CLI arguments. Do not rotate the existing provider vault master key.
-
-## Next steps
-
-1. Reconcile this checkpoint with the original workspace files, synchronize all remaining supporting code/tests/logos.
-2. Finish actual PDF24 merge/download validation and MolView molecular model rendering; investigate actual provider failures without weakening their policies.
-3. Rerun new API and affected regression tests, PDF.js pinned-runtime verification, and preview dry-run.
-4. Deploy ONLY wrangler.explore-preview.jsonc with --keep-vars; record Worker version and post-deploy functional tests.
-5. Provision API secrets through owner-controlled configuration when available; verify both live provider flows separately.
-6. Keep Student Tools out of production until the separate required Founder authorization.
+The API configuration helper only targets mahasiswa-explore-preview. Required secrets are DEEPL_API_KEY, LANGUAGETOOL_USERNAME, LANGUAGETOOL_API_KEY. DeepL defaults to API Free; AV_DEEPL_PLAN=pro selects the Pro endpoint. Never include credential values in chat, source, logs or command arguments. Existing provider-vault master keys must stay intact.

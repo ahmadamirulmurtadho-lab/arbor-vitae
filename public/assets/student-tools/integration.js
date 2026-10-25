@@ -14,7 +14,7 @@
     if (!root.isConnected) return;
     for (const value of ['Semua', ...new Set(catalog.map(x => x.category))]) {const o = el('option', value); o.value = value; filter.append(o);}
     const render = () => {grid.replaceChildren(); for (const item of catalog) {
-      if (filter.value !== 'Semua' && filter.value !== item.category || !(item.name + ' ' + item.description).toLowerCase().includes(search.value.toLowerCase())) continue;
+      if (filter.value !== 'Semua' && filter.value !== item.category || !`${item.name} ${item.description}`.toLowerCase().includes(search.value.toLowerCase())) continue;
       const card = button('', () => open(item, root), item.name); card.className = 'student-tool-card'; const mark = el('span', '', 'student-tool-mark'), logo = el('img'); logo.src = item.logo; logo.alt = ''; logo.width = logo.height = 40; logo.onerror = () => logo.replaceWith(el('span', item.name)); mark.append(logo);
       card.append(mark, el('strong', item.name), el('span', item.description), el('small', item.integrationLabel || 'Situs resmi • kompatibilitas terbatas')); grid.append(card);
     } status.textContent = grid.children.length ? '' : 'Tidak ada layanan yang cocok.';};
