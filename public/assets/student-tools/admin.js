@@ -68,11 +68,12 @@
       if (busy || !state?.vault_ready || action !== 'disable' && !form.reportValidity()) return;
       if (action === 'disable' && !confirm('Nonaktifkan ' + provider.selectedOptions[0].textContent + ' untuk seluruh pengguna?')) return;
       const id = provider.value, selectedPlan = plan.value;
+      const body = {action, provider: id, expected_revision: state.providers[id].revision};
+      if (action !== 'disable') {body.api_key = key.input.value; if (id === 'deepl') body.plan = selectedPlan; else body.username = username.input.value;}
       busy = true; update(); view.status.textContent = action === 'test' ? 'Menguji koneksi…' : 'Menyimpan pengaturan…';
       try {
         if (!window.ACMS_APP_BRIDGE.isSystemMaintainerUnlocked()) {if (!password.input.value) throw Error('Isi sandi administrator utama untuk membuka konfigurasi.'); await window.ACMS_APP_BRIDGE.unlockSystemMaintainer(password.input.value); password.input.value = '';}
-        const body = {action, provider: id, expected_revision: state.providers[id].revision};
-        if (action !== 'disable') {body.api_key = key.input.value; if (id === 'deepl') body.plan = selectedPlan; else body.username = username.input.value;}
+        if (!view.dialog.isConnected) return;
         const result = await context.request('/api/student-tools/admin/credentials', {method: 'POST', body});
         if (!view.dialog.isConnected) return; state = result; key.input.value = username.input.value = password.input.value = '';
         view.status.textContent = action === 'test' ? 'Koneksi berhasil. Key belum disimpan.' : action === 'disable' ? 'API dinonaktifkan.' : 'API aktif dan tersimpan di server.';
@@ -83,3 +84,4 @@
   }
   window.ArborStudentAdmin = Object.freeze({attach});
 })();
+

@@ -37,7 +37,7 @@
     timer = setInterval(() => {if (owner !== window.ACMS_APP_BRIDGE?.getCurrentUser?.()?.id) {dispose(); page.replaceChildren(el('p', 'Akun berubah. Buka kembali Student Tools.'));}}, 500);
     const items = catalog.items.filter(item => item.enabled).sort((a, b) => a.sortOrder - b.sortOrder);
     for (const value of ['Semua', ...new Set(items.map(x => x.category))]) {const option = el('option', value); option.value = value; filter.append(option);}
-    const context = {root, catalog, request: (path, options = {}) => request(path, {...options, signal: controller.signal}), reload: () => mount(root)};
+    const context = {root, catalog, request: (path, options = {}) => request(path, {...options, signal: controller.signal}), reload: async () => {await mount(root); root.querySelector('.student-admin-trigger')?.focus();}};
     window.ArborStudentAdmin?.attach(heading, context);
     const render = () => {
       grid.replaceChildren();
@@ -126,3 +126,4 @@
   }
   window.ArborStudentTools = Object.freeze({mount});
 })();
+

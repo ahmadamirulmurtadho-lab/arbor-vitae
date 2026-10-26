@@ -7,14 +7,16 @@ const path=require('node:path');
   const page=await browser.newPage();
   try{
     const catalog=JSON.parse(await fs.readFile('public/assets/student-tools/catalog.json','utf8'));
-    await page.setContent('<!doctype html><html><head><base href="https://arbor.test/"><style>body{margin:0;font:16px Arial;--bg:#f5f4ec;--panel:#fff;--text:#234b3b;--line:#a39a90;--muted:#665e55}.portal-055{position:relative;width:100vw;height:100vh}.portal-tools-view{position:absolute;inset:0}</style></head><body><main class="portal-055"><section class="portal-tools-view" id="fixtureTools"></section></main></body></html>');
+    const html='<!doctype html><html><head><style>body{margin:0;font:16px Arial;--bg:#f5f4ec;--panel:#fff;--text:#234b3b;--line:#a39a90;--muted:#665e55}.portal-055{position:relative;width:100vw;height:100vh}.portal-tools-view{position:absolute;inset:0}</style></head><body><main class="portal-055"><section class="portal-tools-view" id="fixtureTools"></section></main></body></html>';
     await page.route('https://arbor.test/**',async route=>{
       const url=new URL(route.request().url());
+      if(url.pathname==='/__fixture__'){await route.fulfill({contentType:'text/html',body:html});return;}
       if(url.pathname.startsWith('/assets/student-tools/')&&!url.pathname.includes('..')){
         try{await route.fulfill({path:path.resolve('public'+url.pathname)});return;}catch{}
       }
       await route.abort();
     });
+    await page.goto('https://arbor.test/__fixture__');
     await page.addStyleTag({content:await fs.readFile('public/assets/student-tools/student-tools.css','utf8')});
     await page.evaluate(items=>{
       window.fixtureCatalog={items,revision:'r1',can_manage:true,can_configure_api:true,available_defaults:[]};
@@ -63,6 +65,7 @@ const path=require('node:path');
     const add=page.getByRole('dialog',{name:'Tambah layanan',exact:true});
     await add.getByLabel('Nama layanan',{exact:true}).fill('Example Service');await add.getByLabel('Alamat situs HTTPS',{exact:true}).fill('https://example.org/');await add.getByLabel('Kategori',{exact:true}).fill('Reference');
     await add.getByRole('button',{name:'Tambahkan',exact:true}).click();await page.getByRole('button',{name:'Example Service',exact:true}).waitFor();assert.equal(await page.locator('.student-tool-card').count(),10);
+    await page.waitForFunction(()=>document.activeElement?.classList.contains('student-admin-trigger'));
     await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Konfigurasi API',exact:true}).click();
     const settings=page.getByRole('dialog',{name:'Konfigurasi API Student Tools',exact:true});
     await settings.getByText('Key tidak ditampilkan kembali setelah disimpan.',{exact:true}).waitFor();
@@ -71,8 +74,30 @@ const path=require('node:path');
     await settings.getByRole('button',{name:'Tutup',exact:true}).click();
     assert.equal(await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).evaluate(n=>document.activeElement===n),true);
     console.log('PASS fixture admin add, key save status/clearing, and focus restoration');
+    await page.setViewportSize({width:320,height:640});
+    await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).focus();await page.keyboard.press('Enter');await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.student-admin-menu').isVisible(),false);
+    await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Konfigurasi API',exact:true}).click();
+    await settings.getByText('Key tidak ditampilkan kembali setelah disimpan.',{exact:true}).waitFor();
+    assert.equal(await settings.evaluate(n=>n.getBoundingClientRect().right<=innerWidth&&n.scrollWidth<=n.clientWidth+1),true);
+    await page.keyboard.press('Escape');assert.equal(await settings.count(),0);
+    await page.evaluate(()=>{
+      fixtureUnlockStarted=false;
+      ACMS_APP_BRIDGE.isSystemMaintainerUnlocked=()=>false;
+      ACMS_APP_BRIDGE.unlockSystemMaintainer=()=>new Promise(resolve=>{fixtureUnlockStarted=true;window.fixtureFinishUnlock=resolve;});
+    });
+    const revision=await page.evaluate(()=>fixtureCredentials.providers.deepl.revision);
+    await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Konfigurasi API',exact:true}).click();
+    await settings.getByText('Key tidak ditampilkan kembali setelah disimpan.',{exact:true}).waitFor();
+    await settings.getByLabel('API key',{exact:true}).fill('fixture-only-secret');await settings.getByLabel('Sandi administrator utama',{exact:true}).fill('fixture-only-password');
+    await settings.getByRole('button',{name:'Simpan',exact:true}).click();await page.waitForFunction(()=>window.fixtureUnlockStarted);
+    await settings.getByRole('button',{name:'Tutup',exact:true}).click();
+    await page.evaluate(async()=>{fixtureFinishUnlock();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+    assert.equal(await page.evaluate(()=>fixtureCredentials.providers.deepl.revision),revision);
+    console.log('PASS fixture keyboard Escape, mobile settings fit, and closing during unlock cancels save');
     await page.evaluate(async()=>{fixtureCatalog.can_manage=false;fixtureCatalog.can_configure_api=false;await ArborStudentTools.mount(document.getElementById('fixtureTools'));});
     assert.equal(await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).count(),0);
     console.log('PASS fixture non-admin menu hidden; real authorization is covered separately in worker tests');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

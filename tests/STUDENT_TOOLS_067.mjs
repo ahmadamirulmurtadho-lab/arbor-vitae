@@ -76,3 +76,57 @@ test('wrong vault master key fails closed instead of silently using an environme
   const env=environment();await call(env,'admin/credentials',{action:'save',provider:'deepl',api_key:'fixture-only-secret',plan:'free',expected_revision:'initial'});
   await assert.rejects(resolveStudentToolsEnvironment({...env,DEEPL_API_KEY:'fallback-must-not-be-used',ACMS_PROVIDER_VAULT_KEY:'wrong-key-'.repeat(8)}),e=>e.code==='VAULT_UNAVAILABLE');
 });
+
+test('delegated catalog administrators cannot read or change founder credentials',async()=>{
+  const env=environment();let sent=0;
+  const options=deps(true,{authorize:async()=>({...auth(true),can_configure_api:false}),authorizeCredentials:async()=>({error:Response.json({error:'FOUNDER_ONLY'},{status:403})}),fetcher:async()=>sent++});
+  assert.equal((await (await call(env,'catalog',null,options)).json()).can_configure_api,false);
+  for(const body of [null,{action:'save',provider:'deepl',api_key:'fixture-only-secret',expected_revision:'initial'}])assert.equal((await call(env,'admin/credentials',body,options)).status,403);
+  assert.equal(sent,0);assert.equal(env.ACMS_SYSTEM_VAULT.records.size,0);
+});
+test('moving or relabeling encrypted credentials across providers fails authentication',async()=>{
+  const env=environment();await call(env,'admin/credentials',{action:'save',provider:'deepl',api_key:'fixture-only-secret',plan:'free',expected_revision:'initial'});
+  const original=[...env.ACMS_SYSTEM_VAULT.records.values()][0],envelope=JSON.parse(original.value);envelope.provider='languagetool';
+  env.ACMS_SYSTEM_VAULT.records.set('__system_maintainer/student-tools/credentials/languagetool.json',{...original,value:JSON.stringify(envelope)});
+  await assert.rejects(readStudentCredential(env,'languagetool'),e=>e.code==='VAULT_UNAVAILABLE');
+});
+test('provider malformed responses, oversized streams and quotas never persist credentials',async()=>{
+  for(const upstream of [()=>Response.json(null),()=>Response.json({character_count:-1,character_limit:100}),()=>Response.json({character_count:0}),()=>new Response('invalid JSON'),()=>new Response('x'.repeat(100001)),()=>new Response('fixture-only-secret',{status:456})]){
+    const env=environment(),response=await call(env,'admin/credentials',{action:'save',provider:'deepl',api_key:'fixture-only-secret',expected_revision:'initial'},deps(true,{fetcher:async()=>upstream()}));
+    const data=await response.json();assert.ok([429,502].includes(response.status));assert.match(data.error.code,/^PROVIDER_(INVALID_RESPONSE|QUOTA)$/);assert.ok(!JSON.stringify(data).includes('fixture-only-secret'));assert.equal(env.ACMS_SYSTEM_VAULT.records.size,0);
+  }
+});
+test('LanguageTool probes the paid fixed endpoint and supplies saved credentials to processing',async()=>{
+  const env=environment();let calls=0;
+  const options=deps(true,{fetcher:async(url,init)=>{calls++;assert.equal(url,'https://api.languagetoolplus.com/v2/check');assert.equal(init.redirect,'error');const data=new URLSearchParams(init.body);assert.equal(data.get('username'),'fixture@example.test');assert.equal(data.get('apiKey'),'fixture-only-secret');return Response.json({matches:[]});}});
+  const saved=await call(env,'admin/credentials',{action:'save',provider:'languagetool',username:'fixture@example.test',api_key:'fixture-only-secret',expected_revision:'initial'},options);assert.equal(saved.status,200);
+  assert.ok(!(await saved.text()).includes('fixture@example.test'));
+  const processed=await call(env,'process',{provider:'languagetool',language:'en-US',text:'This is a test.',consent:true},options);assert.equal(processed.status,200);assert.equal(calls,2);
+});
+test('connection test does not store keys; a saved DeepL Pro key uses the Pro processing endpoint',async()=>{
+  const env=environment(),body={action:'test',provider:'deepl',plan:'pro',api_key:'fixture-only-secret',expected_revision:'initial'};
+  const options=deps(true,{fetcher:async(url)=>{assert.equal(url,'https://api.deepl.com/v2/usage');return Response.json({character_count:0,character_limit:100});}});
+  assert.equal((await call(env,'admin/credentials',body,options)).status,200);assert.equal(env.ACMS_SYSTEM_VAULT.records.size,0);
+  assert.equal((await call(env,'admin/credentials',{...body,action:'save'},options)).status,200);
+  const processed=await call(env,'process',{provider:'deepl',text:'Hello',target_language:'ID',consent:true},deps(true,{fetcher:async(url,init)=>{assert.equal(url,'https://api.deepl.com/v2/translate');assert.equal(init.headers.Authorization,'DeepL-Auth-Key fixture-only-secret');return Response.json({translations:[{text:'Halo'}]});}}));assert.equal(processed.status,200);
+});
+test('racing catalog and credential writes preserve exactly one winner',async()=>{
+  const env=environment();
+  const catalog=await Promise.allSettled(['student-1','student-2'].map(id=>changeStudentCatalog(env,auth(true),{action:'delete',id,expected_revision:'initial'})));
+  assert.equal(catalog.filter(r=>r.status==='fulfilled').length,1);assert.equal(catalog.find(r=>r.status==='rejected').reason.status,409);assert.equal((await readStudentCatalog(env)).items.length,8);
+  const writes=await Promise.all(['first-fixture-secret','second-fixture-secret'].map(api_key=>call(env,'admin/credentials',{action:'save',provider:'deepl',api_key,expected_revision:'initial'})));
+  assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);assert.equal(env.ACMS_SYSTEM_VAULT.records.size,1);
+});
+test('all-deleted catalog stays empty until restored, and restore obeys the catalog capacity',async()=>{
+  const env=environment();let catalog=await readStudentCatalog(env);
+  for(const item of [...catalog.items])catalog=await changeStudentCatalog(env,auth(true),{action:'delete',id:item.id,expected_revision:catalog.revision});
+  assert.equal((await readStudentCatalog(env)).items.length,0);
+  const key=[...env.ACMS_USER_ASSETS.records.keys()][0],row=env.ACMS_USER_ASSETS.records.get(key),record=JSON.parse(row.value);record.items=Array.from({length:50},(_,i)=>({id:'fixture-'+i}));row.value=JSON.stringify(record);
+  await assert.rejects(changeStudentCatalog(env,auth(true),{action:'restore',id:'student-1',expected_revision:record.revision}),e=>e.code==='CATALOG_FULL');
+});
+test('credential writes reject cross-origin requests before authorization, and browser errors stay structured',async()=>{
+  const env=environment();let authorized=0;
+  const response=await handleStudentTools(new Request('https://arbor.test/api/student-tools/admin/credentials',{method:'POST',headers:{Origin:'https://other.test'}}),env,deps(true,{authorize:async()=>authorized++}));assert.equal(response.status,403);assert.equal(authorized,0);
+  const missing=await call(env,'browser/not-a-service');assert.equal(missing.status,404);assert.equal((await missing.json()).error.code,'SERVICE_NOT_FOUND');
+});
+

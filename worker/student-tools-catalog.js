@@ -30,6 +30,7 @@ export async function changeStudentCatalog(env, auth, body) {
     if (!items.some(item => item.id === body.id)) throw issue('SERVICE_NOT_FOUND', 404, 'Layanan tidak ditemukan.');
     items = items.filter(item => item.id !== body.id);
   } else if (body.action === 'restore') {
+    if (items.length >= 50) throw issue('CATALOG_FULL', 400, 'Maksimal 50 layanan.');
     const item = defaults.find(item => item.id === body.id);
     if (!item || items.some(i => i.id === body.id)) throw issue('INVALID_INPUT', 400, 'Layanan tersebut sudah tersedia atau tidak dikenal.');
     items.push({...item});
@@ -56,3 +57,4 @@ export async function studentBrowserResponse(request, env) {
   const html = '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(item.name) + '</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0}body{overflow:hidden;background:#fff}</style><iframe title="' + escape(item.name) + '" src="' + escape(target) + '" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals"></iframe></html>';
   return new Response(html, {headers: {'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; frame-src " + origin + "; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"}});
 }
+

@@ -70,7 +70,7 @@ export async function probeStudentCredential(record, fetcher = fetch) {
     const raw = new Uint8Array(length); let position = 0; for (const chunk of chunks) {raw.set(chunk, position); position += chunk.length;}
     data = JSON.parse(decoder.decode(raw));
   } catch {throw issue('PROVIDER_INVALID_RESPONSE', 502, 'Jawaban uji koneksi tidak valid.');}
-  if (deepl ? !Number.isFinite(data.character_count) || !Number.isFinite(data.character_limit) : !Array.isArray(data.matches)) throw issue('PROVIDER_INVALID_RESPONSE', 502, 'Jawaban uji koneksi tidak sesuai kontrak API.');
+  if (!data || typeof data !== 'object' || Array.isArray(data) || (deepl ? !Number.isFinite(data.character_count) || data.character_count < 0 || !Number.isFinite(data.character_limit) || data.character_limit < 0 : !Array.isArray(data.matches))) throw issue('PROVIDER_INVALID_RESPONSE', 502, 'Jawaban uji koneksi tidak sesuai kontrak API.');
 }
 async function writeCredential(env, provider, record, previous, actor) {
   const encryption = await vaultKey(env), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -101,3 +101,4 @@ export async function handleStudentCredentials(request, env, {authorizeCredentia
   }
   return json({...await studentCredentialStatus(env), tested: body.action !== 'disable', action: body.action});
 }
+
