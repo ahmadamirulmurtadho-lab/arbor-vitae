@@ -1,0 +1,93 @@
+name: Student Tools 067 validation and deployment
+
+on:
+  push:
+    branches: [feat/student-tools-admin-067]
+  pull_request:
+    paths:
+      - 'worker/student-tools*.js'
+      - 'public/assets/student-tools/**'
+      - 'tests/STUDENT_TOOLS_067*'
+      - '.github/workflows/student-tools-067.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: student-tools-067-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Prepare and verify pinned PDF runtime
+        run: |
+          node scripts/prepare-pdfjs-runtime.mjs
+          node scripts/verify-pdfjs-runtime.mjs
+      - name: Syntax and affected backend regressions
+        run: |
+          set -euo pipefail
+          for source in worker/student-tools*.js public/assets/student-tools/*.js public/assets/app.js worker/index.js; do node --check "$source"; done
+          node --test tests/STUDENT_TOOLS_066.mjs tests/STUDENT_TOOLS_067.mjs
+          node --test tests/CONNECTOR_065_validation.mjs tests/AI_CONNECTOR_001_security.mjs tests/AI_CONNECTOR_001_workerd.mjs tests/AI_CONNECTOR_005_learning.mjs tests/AI_CONNECTOR_010_delegation.mjs tests/AI_CONNECTOR_013_transport.mjs tests/ADMIN_CURATION_063.mjs tests/COMPANION_PROVIDER_CHOICE_063.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Browser layout, keyboard, administration and credential lifecycle fixture
+        run: node tests/STUDENT_TOOLS_067_browser.cjs
+      - name: Compile exact production Worker without uploading
+        run: npx wrangler deploy --dry-run --config wrangler.mahasiswa.jsonc --minify --no-upload-source-maps
+
+  deploy:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/student-tools-admin-067'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify deployment credentials are available
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo '::error::Cloudflare deployment credentials are unavailable in repository secrets. No deployment attempted.'
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/prepare-pdfjs-runtime.mjs && node scripts/verify-pdfjs-runtime.mjs
+      - name: Deploy preview with existing variables and bindings
+        run: npx wrangler deploy --config wrangler.explore-preview.jsonc --keep-vars --minify --no-upload-source-maps
+      - name: Check preview assets and access boundary
+        run: |
+          set -euo pipefail
+          base='https://mahasiswa-explore-preview.arborvitae.workers.dev'
+          curl --retry 3 --retry-delay 2 -fsS "$base/assets/student-tools/admin.js" -o /tmp/student-admin-preview.js
+          cmp public/assets/student-tools/admin.js /tmp/student-admin-preview.js
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/student-tools/catalog")
+          test "$code" = 401
+      - name: Deploy production with existing variables and bindings
+        run: npx wrangler deploy --config wrangler.mahasiswa.jsonc --keep-vars --minify --no-upload-source-maps
+      - name: Check production assets and access boundary
+        run: |
+          set -euo pipefail
+          base='https://mahasiswa.arborvitae.workers.dev'
+          for asset in admin.js integration.js student-tools.css; do
+            curl --retry 3 --retry-delay 2 -fsS "$base/assets/student-tools/$asset" -o "/tmp/$asset"
+            cmp "public/assets/student-tools/$asset" "/tmp/$asset"
+          done
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/student-tools/catalog")
+          test "$code" = 401
