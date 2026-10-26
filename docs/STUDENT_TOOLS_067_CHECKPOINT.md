@@ -4,11 +4,23 @@ Date: 26 October 2026 (Asia/Jakarta).
 
 ## Status
 
-Implementation checkpoint only. This update is NOT deployed. Production remains Worker version 1d1d3d73-063c-4fb3-aa96-8f365d089035 (066). No real provider API keys have been supplied or configured.
+Implementation checkpoint only. This update is NOT deployed. Last verified production remains Worker version 1d1d3d73-063c-4fb3-aa96-8f365d089035 (066). No real provider API keys have been supplied or configured by this update.
 
 The Windows environment disconnected during the local admin.js write. The new catalog/config backend modules and root/API bridge hooks had been written locally. Completion of that pending local write is unknown. Remaining frontend changes and fixtures were prepared through GitHub after disconnection. Reconcile the branch with the workstation on reconnect; this is not a byte-verified local snapshot.
 
-The new frontend/backend modules and test files were syntax-parsed in the tool orchestrator (imports/exports removed for backend parser checks). This is NOT a Node, workerd, browser, encryption or functional test pass. No new test case has executed.
+The original checkpoint had only parser checks. On 26 October, a Linux scratch workspace became available and the new backend suite was executed on Node v24.22.1: all 18 cases passed, including real WebCrypto encryption/decryption with synthetic credentials. Node syntax checks passed for the changed Worker/frontend modules, root worker/index.js, app.js and browser fixture. These results do not constitute workerd, real provider or browser verification.
+
+The scratch source is a partial retrieval of the Git-backed project, with worker modules and selected frontend files. It is NOT a complete asset tree and must not be deployed from this directory. The complete GitHub branch preserves all base assets.
+
+Commit a0a969e4c71797de2dd365d5829f20b715cf017a added further validation and a branch-scoped CI workflow that requires all its checks before preview/production deployment. Push run 40254502852 and pull-request run 40254506800 both failed before any step executed: runner_id was 0 and steps was empty. The dependent deploy jobs were skipped. The exact hosting/account cause is unavailable through the connected API; do not claim a billing error, failed test assertion or deployment credential problem without evidence. No Cloudflare deployment was attempted by those runs.
+
+Local dependency installation and Chromium download are blocked by network policy (HTTP 403). Full regression execution also cannot currently load @neondatabase/serverless. Do not replace dependencies with stubs or report those blocked suites as passing. Windows and its Cloudflare login are still unavailable in this session.
+
+Further fixes: restoring a built-in entry obeys the 50-service cap; malformed/null/negative API probe payloads produce structured errors; closing the credentials dialog while maintainer unlock is pending prevents a save; focus returns to the new admin trigger after catalog reload. The fixture now uses a routed HTTPS origin rather than about:blank, and covers keyboard Escape, narrow settings geometry and close-during-unlock. Those browser additions are syntax checked but have not executed.
+
+Computed contrast for the selected fixture pairings: #234b3b on white 9.81:1; #665e55 on #f5f4ec 5.77:1; focus #176c5a on #f5f4ec 5.72:1. New input/button borders use #8b8278: 3.78:1 on white, 3.42:1 on #f5f4ec, 3.64:1 on #fffaf5 and 3.09:1 on #f1e7dc. The 3:1 check is for non-text component boundaries, not normal text. Full anti-slop/human/mobile delivery gates remain pending browser, resizing and real application checks; no complete design PASS is claimed.
+
+Design direction retained: Student Tools for Arbor learners, existing Finance green/neutral language, ENERGY 1 / RHYTHM 1 / MOTION 1. Equal service cards make comparable destinations easy to scan; common left edges match the requested desktop alignment; inherited typography preserves the app identity; the small vertical ellipsis hides administrator actions while retaining a 44-pixel hit area; only the dropdown has an elevation shadow because it overlays content. No new logos or external UI libraries were introduced.
 
 ## Implemented source
 
@@ -59,3 +71,4 @@ Official API references checked:
 - https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits (GET /v2/usage and usage contract)
 - https://languagetool.org/http-api/swagger-ui/
 - https://dev.languagetool.org/public-http-api.html (public endpoint restrictions)
+

@@ -82,9 +82,9 @@ const path=require('node:path');
     assert.equal(await settings.evaluate(n=>n.getBoundingClientRect().right<=innerWidth&&n.scrollWidth<=n.clientWidth+1),true);
     await page.keyboard.press('Escape');assert.equal(await settings.count(),0);
     await page.evaluate(()=>{
-      fixtureUnlockStarted=false;
+      window.fixtureUnlockStarted=false;
       ACMS_APP_BRIDGE.isSystemMaintainerUnlocked=()=>false;
-      ACMS_APP_BRIDGE.unlockSystemMaintainer=()=>new Promise(resolve=>{fixtureUnlockStarted=true;window.fixtureFinishUnlock=resolve;});
+      ACMS_APP_BRIDGE.unlockSystemMaintainer=()=>new Promise(resolve=>{window.fixtureUnlockStarted=true;window.fixtureFinishUnlock=resolve;});
     });
     const revision=await page.evaluate(()=>fixtureCredentials.providers.deepl.revision);
     await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Konfigurasi API',exact:true}).click();

@@ -29,4 +29,7 @@
 .student-admin-dialog button{min-height:44px;font:inherit;color:inherit;border:1px solid var(--line,#a39a90);border-radius:8px;background:var(--bg,#f5f4ec);cursor:pointer}.student-admin-dialog button:disabled{opacity:.6;cursor:not-allowed}
 .student-admin-actions{display:flex;flex-wrap:wrap;gap:10px}.student-admin-fields[hidden],.student-admin-dialog [hidden]{display:none!important}
 .student-tools-ready :focus-visible{outline:3px solid #176c5a;outline-offset:3px}
+.student-tools-ready{--student-control-line:#8b8278}
+.student-tools-filters input,.student-tools-filters select,.student-admin-dialog input,.student-admin-dialog select,.student-admin-dialog button{border-color:var(--student-control-line,#8b8278)}
 @media(max-width:767px){.portal-055 .portal-tools-view.student-tools-ready{padding:16px 12px}.student-tools-heading{gap:8px;margin-bottom:14px}.student-tools-heading h1{font-size:1.3rem}.student-tools-filters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}.student-tools-filters label:first-child,.student-tools-filters label:last-child{width:auto}.student-tools-filters input,.student-tools-filters select{font-size:16px;padding:8px}.student-tools-ready .student-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.portal-tools-view.student-tools-ready .student-tool-card{padding:12px;min-height:180px;gap:8px}.student-tool-card strong{font-size:.95rem}.student-admin-dialog{padding:18px;width:94vw}.student-admin-menu{min-width:190px}}
+
