@@ -37,7 +37,7 @@
     const recallCards=cards(input),first=recallCards[0];
     return {id:input.id,version:input.version,ancestors:Array.isArray(input.ancestors)?input.ancestors.filter(v=>typeof v==="string"&&ID.test(v)).slice(0,64):[],title:input.title,body:input.body,
       collection:text(input.collection,80),tags:[...new Set((Array.isArray(input.tags)?input.tags:[]).map(v=>text(v,40).trim()).filter(Boolean))].slice(0,20),
-      sources:(Array.isArray(input.sources)?input.sources:[]).slice(0,40).map(source),recallCards,question:first?.question||'',answer:first?.answer||'',review:review(first?.review),
+      sources:(Array.isArray(input.sources)?input.sources:[]).slice(0,40).map(source),sourceGroupKey:text(input.sourceGroupKey,240),recallCards,question:first?.question||'',answer:first?.answer||'',review:review(first?.review),
       createdAt:text(input.createdAt,40),updatedAt:text(input.updatedAt,40),deleted:input.deleted===true};
   }
   function validate(data) {
@@ -57,6 +57,16 @@
   function create(changes={}) {
     const now=new Date().toISOString();
     return note({id:crypto.randomUUID(),version:crypto.randomUUID(),title:"Catatan baru",body:"",createdAt:now,updatedAt:now,...changes});
+  }
+  function groupNotes(notes) {
+    const groups=new Map();
+    for(const n of notes){
+      if(n.deleted)continue;
+      const key=n.sourceGroupKey||n.sources.find(s=>s.menu!=='Manual')?.key||'',source=n.sources.find(s=>s.key===key);
+      if(!groups.has(key))groups.set(key,{key,title:source?.title||n.title,notes:[]});
+      groups.get(key).notes.push(n);
+    }
+    return [...groups.values()];
   }
   function merge(left,right) {
     const map=new Map(validate(left).notes.map(n=>[n.id,n]));
@@ -124,5 +134,5 @@
     if (file?.format!=="neuroscribe-backup-1" || await checksum(file.payload)!==file.checksum) throw Error("Checksum backup tidak cocok. Impor dibatalkan.");
     return validate(file.payload);
   }
-  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,pageLabel,parsePages,note,create,edit,validate,merge,encrypt,decrypt,backup,restore});
+  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,pageLabel,parsePages,note,create,edit,groupNotes,validate,merge,encrypt,decrypt,backup,restore});
 })();

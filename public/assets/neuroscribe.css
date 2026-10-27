@@ -65,3 +65,11 @@
 .ns-qa-fields .ns-button{justify-self:start}
 #learningNeuroScribePanel .ns-qa summary{min-height:44px;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.5;padding-block:10px}
 #nsQuestions{margin-bottom:12px}
+.ns-book-group{min-width:0;border:1px solid #758a7b;border-radius:8px;padding:0 10px}
+.ns-book-group>summary,.ns-session>summary{min-height:44px;padding:10px 2px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+.ns-book-group summary strong,.ns-book-group summary small{display:block;line-height:1.5}
+.ns-book-group summary small{font-size:.8rem;color:var(--ns-muted)}
+.ns-session{margin:4px 0;border-top:1px solid #bdcabe}
+.ns-session.is-selected>summary{color:var(--ns-accent);font-weight:700}
+.ns-session-content{padding:0 2px 12px;overflow-wrap:anywhere}
+.ns-session-preview{font-size:.9rem;line-height:1.6;white-space:pre-wrap;margin:6px 0 12px}
