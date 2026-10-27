@@ -44,7 +44,7 @@
     clearTimeout(timer);if(!owner||!dirty)return queue;
     const uid=owner,generation=epoch,snapshot={schema:C.SCHEMA,notes:data.notes.filter(n=>pending.has(n.id)).map(n=>structuredClone(n))},versions=new Map(snapshot.notes.map(n=>[n.id,n.version]));
     for(const note of snapshot.notes)pending.delete(note.id);
-    dirty=false;$("nsSaveStatus").textContent="Menyimpan.";
+    dirty=false;$("nsSaveStatus").textContent="Menyimpan…";
     const task=queue.catch(()=>{}).then(()=>persist(snapshot,uid));queue=task;
     try {
       const saved=await task;
@@ -221,8 +221,8 @@
     try{const body={action,revision:policyRevision,enabled:action==="global"?$("nsPublicAccess").checked:$("nsUserAccess").value==="default"?null:$("nsUserAccess").value==="true",user_id:$("nsTargetUser").value.trim()};const result=await api("/api/maintainer-neuroscribe",{method:"POST",body});policy=result.policy;policyRevision=result.revision;status.textContent=`Akses diperbarui. Audit ${result.audit_logged?"tercatat":"belum terkonfirmasi"}.`;void refreshAccess();}catch(e){status.textContent=e.message;}
   }
   function bind() {
-    $("nsFloat").addEventListener('click',event=>{const n=current();if(n)capture(n.sources[0]||null,event.currentTarget,n.id);});
     $("nsNew").addEventListener("click",()=>void newNote());$("nsSearch").addEventListener("input",renderList);$("nsFilter").addEventListener("change",renderList);
+    $("nsFloat").addEventListener('click',event=>{const n=current();if(n)capture(n.sources[0]||null,event.currentTarget,n.id);});
     $("nsPrint").addEventListener("click",()=>{const n=current();if(n)try{window.ArborNeuroScribeOutput.print(n);}catch(error){message(error.message);}});$("nsPdf").addEventListener("click",()=>void exportPdf());
     for(const id of ["nsTitle","nsBody","nsCollection","nsTags","nsQuestion","nsAnswer"])$(id).addEventListener("input",onEdit);
     $("nsDelete").addEventListener("click",()=>void removeNote());$("nsBackup").addEventListener("click",()=>void exportBackup());$("nsMarkdown").addEventListener("click",exportMarkdown);

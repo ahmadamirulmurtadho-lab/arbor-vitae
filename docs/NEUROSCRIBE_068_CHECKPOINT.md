@@ -4,6 +4,10 @@ Date: 27 October 2026, Asia/Jakarta.
 
 ## Status
 
+Update after reconnection: Windows returned in the same turn. All source files were compared with the working copy. The three differences in the reconstructed checkpoint were presentation/line-ending differences (ellipsis, one CSS blank line, Reader CRLF); they were corrected to the exact tested Windows bytes. The final expanded NeuroScribe browser rerun completed successfully and its result was collected. The original workerd tests and production dry-run had passed. See NEUROSCRIBE_068_RELEASE.md for current release evidence. Deployment is still pending until actual version IDs are recorded.
+
+The following text records the earlier disconnection state for recovery context; its pending-comparison and pending-test statements are now superseded by the update above.
+
 NOT DEPLOYED. Last verified production is 066, Worker version 1d1d3d73-063c-4fb3-aa96-8f365d089035. Production preflight matched the expected 066 app.js, Student Tools integration.js and neuroscribe.js bytes; the authenticated deployment list confirmed that Worker version.
 
 The Windows environment disconnected before source transfer and deployment. The implementation files in this checkpoint were reconstructed from the exact edit history against immutable GitHub base be2daa0d1a29d211920c5d16f2e62a705dcc9523. Their syntax and pure page-parser helpers were checked in the orchestrator. This reconstruction is NOT a byte-verified transfer of the working Windows tree. Compare it with arbor-build and rerun the affected tests before deployment. Do not mistake successful tests of the earlier working copy for execution of this reconstructed commit.

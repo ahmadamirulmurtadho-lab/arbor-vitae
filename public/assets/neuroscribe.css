@@ -34,7 +34,6 @@
 .companion-provider-choices p{font-size:12px;line-height:1.5;padding-inline:10px;overflow-wrap:anywhere}
 #learningDocumentNeuroScribe,.ns-capture-icon{width:44px;min-width:44px;height:44px;padding:10px!important;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .ns-capture-icon svg{width:20px;height:20px;display:block}
-
 #nsOverlay{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:14px;overflow:hidden;border-color:#758a7b}
 #nsOverlay>.ns-heading{margin:0;gap:8px;flex-shrink:0;align-items:center}
 #nsOverlay .ns-heading h2{flex:1 1 140px;margin:0;font-size:1.1rem}
