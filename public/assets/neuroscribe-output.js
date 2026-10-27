@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  function lines(note){return [note.title||'Catatan', '',note.body,'','Sumber',...note.sources.map(s=>`${s.title||'Sumber'}${s.page?` · hlm. ${s.page}`:''}${s.menu?` · ${s.menu}`:''}${s.url?`\n${s.url}`:''}`),...(note.question?['','Recall',note.question,note.answer]:[])].join('\n');}
+  function lines(note){return [note.title||'Catatan', '',note.body,'','Sumber',...note.sources.map(s=>`${s.title||'Sumber'}${s.page?` · hlm. ${window.ArborNeuroScribeCore.pageLabel(s)}`:''}${s.menu?` · ${s.menu}`:''}${s.url?`\n${s.url}`:''}`),...(note.question?['','Recall',note.question,note.answer]:[])].join('\n');}
   function print(note){
     const popup=window.open('','_blank');if(!popup)throw Error('Izinkan jendela cetak pada browser, atau gunakan Unduh PDF.');
     popup.document.title=note.title||'NeuroScribe';
