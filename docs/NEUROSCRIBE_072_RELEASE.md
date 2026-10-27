@@ -26,22 +26,35 @@ The expanded browser test exposed a false-conflict case: rapid multi-line input 
 
 The book/session hierarchy follows the approved Arbor paper/green style, ENERGY 1 / RHYTHM 1 / MOTION 1. Native details expose real group/session hierarchy; 44px summaries and existing visible focus styles support touch and keyboard. Date/page labels identify sessions. Previews are bounded and Edit session opens the full editable note. Text uses the existing verified ink/muted paper pairings; controls use the previously verified boundaries. No new visual dependency or decorative asset was added. Mobile/desktop results are rendered for review before publication.
 
-## Publication
+## Publication — completed 2026-10-27
 
-The first 070 production attempt failed on a Cloudflare fetch and did not verify the token at the production URL. This integrated 072 release supersedes that attempt and the temporary environment-disconnection checkpoint. Final preview and production UUIDs, exact token verification and asset checks will be appended after publication. Existing variables, R2/DO bindings and cron schedules must be preserved. No load/stress test is initiated.
+Application source commit: `55245809ded118d6cfdd9a8063b1e9230a08cf88` (includes integrated 072 source `90b97073d5277795221ff5c7d635111ac8b20225`). The final small layout change makes the mobile book/session list a single full-width column, increases its bounded scroll area and changes the stylesheet URL to `neuroscribe.css?v=072a`. The expanded browser suite passed again after this change, including full-width aligned mobile rows. Mobile and desktop screenshots were inspected.
 
-### 2026-10-27 publication interruption
+Deployment used the existing explicit target configurations with `--keep-vars --minify --no-upload-source-maps`:
+- Preview: https://mahasiswa-explore-preview.arborvitae.workers.dev — Worker version `a4018915-2461-442a-b6de-1c9db6a0cdc2`.
+- Production: https://mahasiswa.arborvitae.workers.dev — Worker version `4e6207ca-a63c-493d-83b0-9cbcc11f9fe4`.
+- Both Wrangler commands completed successfully. Existing runtime variables, three Durable Objects, production R2 vault bindings and cron schedules `* * * * *`, `23 * * * *`, `17 2 * * *` were retained. No credential rotation, data migration or load test was performed.
 
-Tested application source is commit `90b97073d5277795221ff5c7d635111ac8b20225` (tree `5f9594e1c6864cd01791cd2534b350136e34be47`). A final expanded browser run with added session-list screenshots was started after two passing runs; its final output could not be collected after the environment disconnected. The last code-bearing browser run had passed, including the 100-edit burst.
+At `2026-10-27T11:46:30.219Z`, direct HTTP checks verified all 24 release assets against local Git blob hashes in production; the same check passed in preview. The canonical production root returned HTTP 200, matched the release index bytes, and referenced the 072a stylesheet. Anonymous catalog/favorites requests returned HTTP 401 as expected. A prior request using the historical 072 query string returned cached previous stylesheet/index bytes; the canonical root and actual 072a release URLs serve the new bytes and were verified.
 
-The integrated preview deployment was started using:
-`node node_modules/wrangler/bin/wrangler.js deploy --config wrangler.explore-preview.jsonc --keep-vars --minify --no-upload-source-maps`.
-Its final log/exit status was not obtained. Do not assume either success or failure. Recover `work/release072-preview.log` in the original workspace and verify served files against this source commit before retrying or advancing.
+### Loader.io ready
 
-The selected Windows environment subsequently became unavailable and the Node/terminal transport closed. The remaining GitHub and Arbor connectors do not provide Cloudflare deployment execution. The Arbor runtime connector responded successfully, but its unchanged build label does not establish publication of 072. The web retrieval service could not access either the production Loader token URL or the preview JavaScript URL; that result is not HTTP status/body proof.
+PR #115 is merged to main as `45b5dfa95431d95342326565a14cc89b3fe9413e` and its exact file is included in this deployment.
 
-**Production 072 is not confirmed. Loader.io is not yet declared ready.** Last directly verified production Worker was 068 UUID `ba53c11b-1bb0-45c6-93a2-a68ad1e66584`. The earlier 070 preview UUID and live audio evidence remain historical evidence only.
+Direct GET: https://mahasiswa.arborvitae.workers.dev/loaderio-3be80543fb4b4402e50964f2d3e4d24c.txt
+- HTTP 200.
+- Content-Type: `text/plain`.
+- Exact 41-byte response, no trailing newline: `loaderio-3be80543fb4b4402e50964f2d3e4d24c`.
+- No redirect, login or application HTML.
 
-Resume in the existing complete `arbor-build` workspace; do not overwrite the user's D-drive checkout. Inspect the preview log and final browser output, verify the 24 release assets/token/auth guards in preview, then deploy using `wrangler.mahasiswa.jsonc` with the same keep-vars/minify/no-upload-source-maps options. Preserve existing R2/DO bindings and three cron schedules. Verify the production Worker UUID and matching release asset bytes. Directly GET `https://mahasiswa.arborvitae.workers.dev/loaderio-3be80543fb4b4402e50964f2d3e4d24c.txt`: require HTTP 200, exact 41-byte body `loaderio-3be80543fb4b4402e50964f2d3e4d24c`, no login/SPA redirect. Only then report that the founder can press Memeriksa. No further founder permission is required for this already-authorized release.
+The founder can now press **Memeriksa** in Loader.io. This confirms the verification endpoint, not a completed Loader.io dashboard verification or successful stress test.
 
-PR #115 is merged as `45b5dfa95431d95342326565a14cc89b3fe9413e`; the token is included in the integrated source. The old QA run's root cause remains unproven: failed job had no recorded steps and job logs were unavailable. Do not present that as a diagnosed code or billing problem.
+### Deployment recovery evidence
+
+The original 070 production attempt failed on fetch. The Windows environment temporarily disconnected during the subsequent 072 preview, leaving its result unknown at that time. After reconnection the recovered log proved preview `e3d7a6c9-f441-4301-ba43-d3cfc6a2b7dc` succeeded. Integrated 072 production then completed as `9ac20116-3b68-4a6b-aaf0-24f3b0c29472` and passed all 24 asset/token checks before the final single-column layout deployment above. These earlier UUIDs are superseded by the final versions.
+
+The old GitHub QA failure remains undiagnosed: its failed job had no recorded steps and job logs were unavailable. No billing or code root cause is asserted. The valid direct Wrangler path was used with the active mahasiswa target configuration. The Arbor runtime connector responds, but its unchanged legacy build label is not used to identify this release; Worker UUIDs and matching asset bytes provide that evidence.
+
+### Limits
+
+Some third-party services still block embedding through their own browser policies/challenges. Internal wrappers do not bypass those policies or open external fallback tabs. Real A Soft Murmur playback continuing across internal navigation was verified during 070 preview; the unchanged implementation remains included. DeepL/LanguageTool real credentials still require owner entry in the in-app configuration; fixture tests are not live credential validation. Touch/browser tests use Chromium device emulation rather than the founder's physical mobile device.
