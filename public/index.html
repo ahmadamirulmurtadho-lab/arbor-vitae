@@ -512,7 +512,7 @@
 <label>Catatan<textarea id="nsBody" maxlength="200000" spellcheck="true" placeholder="Apa yang kamu pahami? Mengapa mekanismenya demikian?"></textarea></label>
 <div class="ns-editor-actions"><span id="nsSaveStatus" class="ns-save-status" role="status">Tersimpan di perangkat</span><div class="ns-actions"><button type="button" class="ns-button" id="nsFloat">Jendela melayang</button><button type="button" class="ns-button" id="nsMarkdown">Ekspor Markdown</button><button type="button" class="ns-button" id="nsPrint">Cetak</button><button type="button" class="ns-button" id="nsPdf">Unduh PDF</button><button type="button" class="ns-button danger" id="nsDelete">Ke sampah</button></div></div>
 <details><summary>Sumber bacaan</summary><ul id="nsSources" class="ns-source-list"></ul><div class="ns-fields"><label>Judul sumber<input id="nsSourceTitle" maxlength="240" placeholder="Judul buku atau pedoman"/></label><label>Tautan sumber<input id="nsSourceUrl" maxlength="2000" type="url" placeholder="https://…"/></label><label>Halaman atau rentang (opsional)<input id="nsSourcePages" maxlength="40" placeholder="Contoh: 8 atau 1 sd 5"/></label></div><button type="button" class="ns-button" id="nsAddSource">Tautkan sumber</button><p class="ns-help">Catatan pribadi; verifikasi klaim klinis melalui sumber asli.</p></details>
-<details><summary>Recall dan hubungan konsep</summary><label>Pertanyaan<textarea id="nsQuestion" class="ns-recall-text" maxlength="2000" placeholder="Mengapa aktivasi trigeminal menimbulkan nyeri?"></textarea></label><label>Jawaban<textarea id="nsAnswer" class="ns-recall-text" maxlength="10000"></textarea></label><p class="ns-help">Gunakan [[Judul catatan]] untuk menghubungkan konsep. Catatan terkait muncul di bawah.</p><div id="nsLinks" class="ns-linklist"></div></details>
+<details id="nsRecallPairs"><summary>Recall dan hubungan konsep</summary><div id="nsQuestions"></div><button type="button" class="ns-button" id="nsAddQuestion">Tambah pertanyaan</button><p class="ns-help">Buka atau tutup tiap pasangan pertanyaan dan jawaban. Gunakan [[Judul catatan]] untuk menghubungkan konsep.</p><div id="nsLinks" class="ns-linklist"></div></details>
 </div></div>
 </section>
 <section class="arbor-learning-panel thalamus-panel hidden" data-learning-panel="thalamus" id="learningThalamusPanel" aria-labelledby="thalamusHeading">
@@ -2749,11 +2749,11 @@
 <script defer src="/assets/explore-cleanup.js?v=064-r2"></script>
 <script defer="" src="./assets/app.js?v=ARBOR-STUDENT-069&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062&amp;neuroscribe=001&amp;rev=063"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044&amp;neuroscribe=001&amp;rev=063"></script>
-<link rel="stylesheet" href="./assets/neuroscribe.css?v=070"/>
-<script defer="" src="./assets/neuroscribe-core.js?v=068"></script>
-<script defer src="./assets/neuroscribe-output.js?v=068"></script>
+<link rel="stylesheet" href="./assets/neuroscribe.css?v=071"/>
+<script defer="" src="./assets/neuroscribe-core.js?v=071"></script>
+<script defer src="./assets/neuroscribe-output.js?v=071"></script>
 <script defer src="./assets/neuroscribe-window.js?v=070"></script>
-<script defer="" src="./assets/neuroscribe.js?v=070"></script>
+<script defer="" src="./assets/neuroscribe.js?v=071"></script>
 <script defer="" src="./assets/finance-style-controller.js?v=finance-style-023a"></script>
 <script defer="" src="./assets/finance-planning.js?v=fin-plan-003-budget-reconciliation&amp;connector=005"></script>
 <script defer="" src="./assets/hcms-reward.js?v=064&previous=referral-001c-reward-payout-001b-admin-chat-003&amp;conversion=001b&amp;chatcard=004"></script>

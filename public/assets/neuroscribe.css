@@ -61,3 +61,7 @@
 .ns-edge-se{right:0;bottom:0;width:44px;height:44px;cursor:nwse-resize}
 #nsOverlay input,#nsOverlay textarea,#nsOverlay .ns-button{border-color:#758a7b}
 .ns-editor input,.ns-editor textarea,.ns-editor .ns-button{border-color:#758a7b}
+.ns-qa-fields{display:grid;gap:12px;margin:12px 0}
+.ns-qa-fields .ns-button{justify-self:start}
+#learningNeuroScribePanel .ns-qa summary{min-height:44px;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.5;padding-block:10px}
+#nsQuestions{margin-bottom:12px}

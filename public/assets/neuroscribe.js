@@ -63,8 +63,8 @@
     const collections=[...new Set(active().map(n=>n.collection).filter(Boolean))].sort();
     const select=$("nsFilter");select.replaceChildren(new Option("Semua koleksi",""));for(const c of collections)select.add(new Option(c,c));select.value=collection;
     list.replaceChildren();
-    const notes=active().filter(n=>(!collection||n.collection===collection)&&(!query||[n.title,n.body,...n.tags,...n.sources.map(s=>s.title)].join(" ").toLocaleLowerCase().includes(query))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
-    $("nsCount").textContent=`${notes.length} catatan • ${active().filter(n=>n.question&&n.review.due<=Date.now()).length} siap diulang`;
+    const notes=active().filter(n=>(!collection||n.collection===collection)&&(!query||[n.title,n.body,...n.tags,...n.sources.map(s=>s.title),...n.recallCards.flatMap(card=>[card.question,card.answer])].join(" ").toLocaleLowerCase().includes(query))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    $("nsCount").textContent=`${notes.length} catatan • ${active().reduce((count,n)=>count+n.recallCards.filter(card=>card.question.trim()&&card.review.due<=Date.now()).length,0)} pertanyaan siap diulang`;
     if(!notes.length)list.append(elem("p",query||collection?"Tidak ada catatan yang cocok.":"Belum ada catatan. Mulai dari satu ide.","ns-help"));
     for(const n of notes){const button=elem("button",undefined,"ns-note");button.type="button";button.setAttribute("aria-current",String(n.id===selected));button.append(elem("strong",n.title||"Tanpa judul"),elem("small",[n.collection,n.tags.map(t=>`#${t}`).join(" ")].filter(Boolean).join(" • ")||"Catatan pribadi"));button.addEventListener("click",()=>void choose(n.id));list.append(button);}
   }
@@ -81,14 +81,38 @@
     }
     if(!list.children.length)list.append(elem("li","Belum ada sumber tertaut."));
     const links=$("nsLinks");links.replaceChildren();const n=current();if(!n)return;
-    const forward=[...n.body.matchAll(/\[\[([^\]]{1,240})\]\]/g)].map(m=>m[1].toLocaleLowerCase());
-    for(const related of active().filter(x=>x.id!==n.id&&(forward.includes(x.title.toLocaleLowerCase())||x.body.toLocaleLowerCase().includes(`[[${n.title.toLocaleLowerCase()}]]`)))){
+    const linkedText=note=>[note.body,...note.recallCards.flatMap(card=>[card.question,card.answer])].join('\n');
+    const forward=[...linkedText(n).matchAll(/\[\[([^\]]{1,240})\]\]/g)].map(m=>m[1].toLocaleLowerCase());
+    for(const related of active().filter(x=>x.id!==n.id&&(forward.includes(x.title.toLocaleLowerCase())||linkedText(x).toLocaleLowerCase().includes(`[[${n.title.toLocaleLowerCase()}]]`)))){
       const button=elem("button",related.title,"ns-button");button.type="button";button.addEventListener("click",()=>void choose(related.id));links.append(button);
     }
   }
+  function renderQuestions(openId='') {
+    const n=current(),list=$('nsQuestions');list.replaceChildren();if(!n)return;
+    const fragment=document.createDocumentFragment();
+    n.recallCards.forEach((card,index)=>{
+      const row=elem('details',undefined,'ns-qa'),summary=elem('summary'),fields=elem('div',undefined,'ns-qa-fields');row.dataset.cardId=card.id;
+      const label=()=>`Pertanyaan ${index+1}${card.question.trim()?': '+card.question.trim().slice(0,90):''}`;summary.textContent=label();row.append(summary,fields);
+      let loaded=false;
+      const load=()=>{
+        if(loaded||!row.open)return;loaded=true;
+        const question=elem('textarea'),answer=elem('textarea'),qLabel=elem('label','Pertanyaan'),aLabel=elem('label','Jawaban'),remove=elem('button','Hapus pasangan','ns-button');
+        question.maxLength=2000;answer.maxLength=10000;question.className=answer.className='ns-recall-text';question.value=card.question;answer.value=card.answer;
+        question.setAttribute('aria-label',`Pertanyaan ${index+1}`);answer.setAttribute('aria-label',`Jawaban ${index+1}`);if(index===0){question.id='nsQuestion';answer.id='nsAnswer';}
+        const edit=()=>{const currentNote=current();if(!currentNote||currentNote.id!==n.id)return;const original=currentNote.recallCards.find(value=>value.id===card.id);if(!original)return;summary.textContent=`Pertanyaan ${index+1}${question.value.trim()?': '+question.value.trim().slice(0,90):''}`;update(C.edit(currentNote,{recallCards:currentNote.recallCards.map(value=>value.id===card.id?{...value,question:question.value,answer:answer.value,review:{due:0,interval:0}}:value)}));};
+        question.addEventListener('input',edit);answer.addEventListener('input',edit);question.addEventListener('change',renderSources);answer.addEventListener('change',renderSources);
+        remove.type='button';remove.setAttribute('aria-label',`Hapus pertanyaan ${index+1}`);remove.onclick=()=>{const currentNote=current();if(!currentNote||currentNote.id!==n.id)return;const value=currentNote.recallCards.find(value=>value.id===card.id);if(value&&(value.question||value.answer)&&!confirm('Hapus pasangan pertanyaan dan jawaban ini?'))return;update(C.edit(currentNote,{recallCards:currentNote.recallCards.filter(value=>value.id!==card.id)}));renderQuestions();renderSources();$('nsAddQuestion').focus();};
+        qLabel.append(question);aLabel.append(answer);fields.append(qLabel,aLabel,remove);
+      };
+      row.addEventListener('toggle',load);row.open=openId?card.id===openId:index===0;load();fragment.append(row);
+    });
+    if(!fragment.childNodes.length)fragment.append(elem('p','Belum ada pasangan. Tekan Tambah pertanyaan untuk mulai.','ns-help'));
+    list.append(fragment);
+  }
+  function addQuestion(){const n=current();if(!n)return;if(n.recallCards.length>=10000){message('Daftar pertanyaan sangat panjang. Lanjutkan pada catatan baru.');return;}const id=crypto.randomUUID();update(C.edit(n,{recallCards:[...n.recallCards,{id,question:'',answer:'',review:{due:0,interval:0}}]}));renderQuestions(id);$('nsQuestions').lastElementChild?.querySelector('textarea')?.focus();}
   function renderEditor() {
     const n=current();$("nsEditor").hidden=!n;$("nsEmpty").hidden=Boolean(n);
-    if(n){for(const [id,key] of [["nsTitle","title"],["nsBody","body"],["nsCollection","collection"],["nsQuestion","question"],["nsAnswer","answer"]])$(id).value=n[key];$("nsTags").value=n.tags.join(", ");renderSources();}
+    if(n){for(const [id,key] of [["nsTitle","title"],["nsBody","body"],["nsCollection","collection"]])$(id).value=n[key];$("nsTags").value=n.tags.join(", ");renderQuestions();renderSources();}else $('nsQuestions').replaceChildren();
   }
   async function choose(id) {try{await flush();selected=id;renderEditor();renderList();}catch{}}
   async function newNote() {
@@ -97,8 +121,7 @@
   }
   function onEdit() {
     const n=current();if(!n)return;
-    const question=$("nsQuestion").value,answer=$("nsAnswer").value;
-    update(C.edit(n,{title:$("nsTitle").value,body:$("nsBody").value,collection:$("nsCollection").value,tags:$("nsTags").value.split(","),question,answer,review:question!==n.question||answer!==n.answer?{due:0,interval:0}:n.review}));
+    update(C.edit(n,{title:$("nsTitle").value,body:$("nsBody").value,collection:$("nsCollection").value,tags:$("nsTags").value.split(",")}));
   }
   async function removeNote() {const n=current();if(!n||!confirm(`Pindahkan “${n.title||"Tanpa judul"}” ke sampah?`))return;update(C.edit(n,{deleted:true}));selected="";renderEditor();await flush().catch(()=>{});message("Catatan dipindah ke sampah. Gunakan Pulihkan sampah untuk mengembalikan.");}
   function download(content,name,type) {const url=URL.createObjectURL(new Blob([content],{type})),a=elem("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -110,7 +133,7 @@
       const result=C.merge(data,imported);data=result.data;saveSoon();await flush();if(uid===owner){renderEditor();message(`Backup dipulihkan.${result.conflicts?` ${result.conflicts} salinan konflik dipertahankan.`:""}`);}
     }catch(e){message(e.message);}finally{$("nsImportFile").value="";}
   }
-  function exportMarkdown() {const n=current();if(!n)return;const sources=n.sources.map(s=>`- ${s.title}${s.page?` (hlm. ${C.pageLabel(s)})`:""}${s.url?`: ${s.url}`:""}`).join("\n");download(`# ${n.title}\n\n${n.body}\n\n## Sumber\n${sources}\n\n## Recall\n${n.question}\n\n${n.answer}\n`,`${(n.title||"Catatan").replace(/[^\p{L}\p{N} -]/gu,"").slice(0,90)}.md`,"text/markdown;charset=utf-8");}
+  function exportMarkdown() {const n=current();if(!n)return;const sources=n.sources.map(s=>`- ${s.title}${s.page?` (hlm. ${C.pageLabel(s)})`:""}${s.url?`: ${s.url}`:""}`).join("\n"),recall=n.recallCards.filter(card=>card.question||card.answer).map((card,i)=>`### Pertanyaan ${i+1}\n${card.question}\n\n${card.answer}`).join('\n\n');download(`# ${n.title}\n\n${n.body}\n\n## Sumber\n${sources}\n\n## Recall\n${recall}\n`,`${(n.title||"Catatan").replace(/[^\p{L}\p{N} -]/gu,"").slice(0,90)}.md`,"text/markdown;charset=utf-8");}
   async function exportPdf(){
     const n=current();if(!n)return;const uid=owner,generation=epoch;
     $("nsPdf").disabled=true;message("Menyiapkan PDF…");
@@ -121,13 +144,13 @@
     const uid=owner,generation=epoch;if(!uid||bridge()?.isDemoMode?.())return '';
     await flush();const local=await readLocal(uid);if(uid!==owner||generation!==epoch)return '';
     const tokens=String(query||'').toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[];
-    const ranked=local.notes.filter(n=>!n.deleted).map(n=>({n,score:tokens.reduce((score,t)=>score+(n.title.toLocaleLowerCase().includes(t)?5:0)+(n.body.toLocaleLowerCase().includes(t)?1:0),0)})).filter(x=>x.score>0||/catatan|neuroscribe/i.test(query)).sort((a,b)=>b.score-a.score||b.n.updatedAt.localeCompare(a.n.updatedAt)).slice(0,5);
-    let budget=16000;return ranked.map(({n})=>{const content=`Judul: ${n.title}\nIsi: ${n.body}\nSumber: ${n.sources.map(s=>s.title+(s.page?` hlm. ${C.pageLabel(s)}`:'')).join('; ')}`.slice(0,Math.min(6000,budget));budget-=content.length;return content;}).filter(Boolean).join('\n\n');
+    const ranked=local.notes.filter(n=>!n.deleted).map(n=>{const qa=n.recallCards.map(card=>card.question+' '+card.answer).join(' ').toLocaleLowerCase();return {n,score:tokens.reduce((score,t)=>score+(n.title.toLocaleLowerCase().includes(t)?5:0)+(n.body.toLocaleLowerCase().includes(t)?1:0)+(qa.includes(t)?2:0),0)};}).filter(x=>x.score>0||/catatan|neuroscribe/i.test(query)).sort((a,b)=>b.score-a.score||b.n.updatedAt.localeCompare(a.n.updatedAt)).slice(0,5);
+    let budget=16000;return ranked.map(({n})=>{const content=`Judul: ${n.title}\nIsi: ${n.body}\nRecall: ${n.recallCards.filter(card=>card.question||card.answer).map(card=>card.question+'\n'+card.answer).join('\n\n')}\nSumber: ${n.sources.map(s=>s.title+(s.page?` hlm. ${C.pageLabel(s)}`:'')).join('; ')}`.slice(0,Math.min(6000,budget));budget-=content.length;return content;}).filter(Boolean).join('\n\n');
   }
   async function readNotes({note_id='',query='',offset=0,limit=5}={}){
     const uid=owner,generation=epoch;if(!uid||bridge()?.isDemoMode?.())throw Error('Masuk dengan akun aktif.');
     await flush();const local=await readLocal(uid);if(uid!==owner||generation!==epoch)throw Error('Sesi akun berubah.');
-    const notes=local.notes.filter(n=>!n.deleted&&(!note_id||n.id===note_id)&&(!query||[n.title,n.body,...n.tags].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())));
+    const notes=local.notes.filter(n=>!n.deleted&&(!note_id||n.id===note_id)&&(!query||[n.title,n.body,...n.tags,...n.recallCards.flatMap(card=>[card.question,card.answer])].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase())));
     if(note_id){if(!notes.length)throw Error('Catatan tidak ditemukan.');return {note:structuredClone(notes[0])};}
     const start=Math.max(0,Math.floor(offset)),size=Math.max(1,Math.min(20,Math.floor(limit)));
     return {records:notes.slice(start,start+size).map(n=>({id:n.id,title:n.title,collection:n.collection,tags:n.tags,updatedAt:n.updatedAt})),next_offset:start+size<notes.length?start+size:null};
@@ -160,11 +183,11 @@
     finally {passphrase="";syncBusy=false;$("nsSyncConfirm").disabled=false;}
   }
   function recall() {
-    reviewNote=active().filter(n=>n.question&&n.review.due<=Date.now()).sort((a,b)=>a.review.due-b.review.due)[0];
+    reviewNote=active().flatMap(n=>n.recallCards.filter(card=>card.question.trim()&&card.review.due<=Date.now()).map(card=>({noteId:n.id,cardId:card.id,question:card.question,answer:card.answer,body:n.body,due:card.review.due,owner}))).sort((a,b)=>a.due-b.due)[0];
     if(!reviewNote){message("Belum ada pertanyaan yang jatuh tempo. Tambahkan pertanyaan dan jawaban di bagian Recall.");return;}
     $("nsRecallQuestion").textContent=reviewNote.question;$("nsRecallAnswer").textContent=reviewNote.answer||reviewNote.body;$("nsRecallAnswer").hidden=true;$("nsRecallGrades").hidden=true;$("nsRecallReveal").hidden=false;$("nsRecallDialog").showModal();
   }
-  function grade(remembered) {if(!reviewNote)return;const n=data.notes.find(x=>x.id===reviewNote.id);if(!n||n.deleted)return;const interval=remembered?Math.min(365,Math.max(1,n.review.interval*2)):0;update(C.edit(n,{review:{interval,due:Date.now()+(remembered?interval*86400000:600000)}}));$("nsRecallDialog").close();reviewNote=null;message(remembered?`Ulangi dalam ${interval} hari.`:"Ulangi lagi dalam 10 menit.");}
+  function grade(remembered) {if(!reviewNote||reviewNote.owner!==owner)return;const n=data.notes.find(x=>x.id===reviewNote.noteId),card=n?.recallCards.find(value=>value.id===reviewNote.cardId);if(!n||n.deleted||!card)return;const interval=remembered?Math.min(365,Math.max(1,card.review.interval*2)):0;update(C.edit(n,{recallCards:n.recallCards.map(value=>value.id===card.id?{...value,review:{interval,due:Date.now()+(remembered?interval*86400000:600000)}}:value)}));$("nsRecallDialog").close();reviewNote=null;message(remembered?`Ulangi dalam ${interval} hari.`:"Ulangi lagi dalam 10 menit.");}
   async function reset() {
     const uid=bridge()?.getCurrentUser?.()?.id||"";if(uid===owner)return;
     if(dirty)void flush().catch(()=>{});epoch++;captureSession++;owner=uid;passphrase="";selected="";data={schema:C.SCHEMA,notes:[]};pending=new Set();dirty=false;overlaySource=null;captureBase=null;captureInitial=null;clearTimeout(timer);clearTimeout(listTimer);window.ArborNeuroScribeWindow?.reset();
@@ -225,7 +248,8 @@
     $("nsNew").addEventListener("click",()=>void newNote());$("nsSearch").addEventListener("input",renderList);$("nsFilter").addEventListener("change",renderList);
     $("nsFloat").addEventListener('click',event=>{const n=current();if(n)capture(n.sources[0]||null,event.currentTarget,n.id);});
     $("nsPrint").addEventListener("click",()=>{const n=current();if(n)try{window.ArborNeuroScribeOutput.print(n);}catch(error){message(error.message);}});$("nsPdf").addEventListener("click",()=>void exportPdf());
-    for(const id of ["nsTitle","nsBody","nsCollection","nsTags","nsQuestion","nsAnswer"])$(id).addEventListener("input",onEdit);
+    for(const id of ["nsTitle","nsBody","nsCollection","nsTags"])$(id).addEventListener("input",onEdit);
+    $('nsAddQuestion').addEventListener('click',addQuestion);
     $("nsDelete").addEventListener("click",()=>void removeNote());$("nsBackup").addEventListener("click",()=>void exportBackup());$("nsMarkdown").addEventListener("click",exportMarkdown);
     $("nsImport").addEventListener("click",()=>$("nsImportFile").click());$("nsImportFile").addEventListener("change",e=>void importBackup(e.target.files[0]));
     $("nsTrash").addEventListener("click",()=>{const trash=data.notes.filter(n=>n.deleted);if(!trash.length){message("Sampah kosong.");return;}if(confirm(`Pulihkan ${trash.length} catatan dari sampah?`)){for(const n of trash)update(C.edit(n,{deleted:false}));renderList();message("Catatan dipulihkan.");}});
@@ -243,6 +267,6 @@
     window.addEventListener("arbor:neuroscribe-capture",event=>capture(event.detail?.source,event.detail?.trigger));
     void reset();
   }
-  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-070",capture,flush,refreshAccess,noteContext,readNotes});
+  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-071",capture,flush,refreshAccess,noteContext,readNotes});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
 })();
