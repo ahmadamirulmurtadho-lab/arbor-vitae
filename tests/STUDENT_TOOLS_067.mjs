@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import defaults from '../public/assets/student-tools/catalog.json' with {type: 'json'};
 import {handleStudentTools} from '../worker/student-tools.js';
 import {readStudentCatalog,changeStudentCatalog,studentWebsite} from '../worker/student-tools-catalog.js';
 import {resolveStudentToolsEnvironment,readStudentCredential,studentCredentialStatus} from '../worker/student-tools-config.js';
@@ -18,22 +19,22 @@ const call=(env,path,body,options=deps(true))=>handleStudentTools(req(path,body)
 
 test('member and demo catalog reads expose no management; forged administration is rejected',async()=>{
   const env=environment();const result=await (await call(env,'catalog',null,deps())).json();
-  assert.equal(result.items.length,9);assert.equal(result.can_manage,false);assert.equal(result.can_configure_api,false);assert.equal(result.available_defaults,undefined);
+  assert.equal(result.items.length,defaults.length);assert.equal(result.can_manage,false);assert.equal(result.can_configure_api,false);assert.equal(result.available_defaults,undefined);
   const denied=await call(env,'catalog',{action:'delete',id:'student-1',expected_revision:'initial',can_manage:true},deps());assert.equal(denied.status,403);assert.equal(env.ACMS_USER_ASSETS.records.size,0);
   assert.equal((await call(env,'admin/credentials',null,deps())).status,403);
 });
 test('catalog changes preserve unrelated rows and reject stale edits; built-in services can be restored',async()=>{
   const env=environment(),before=await readStudentCatalog(env);
-  const deleted=await changeStudentCatalog(env,auth(true),{action:'delete',id:'student-1',expected_revision:before.revision});assert.equal(deleted.items.length,8);
+  const deleted=await changeStudentCatalog(env,auth(true),{action:'delete',id:'student-1',expected_revision:before.revision});assert.equal(deleted.items.length,defaults.length-1);
   assert.deepEqual(deleted.items,before.items.slice(1));
   await assert.rejects(changeStudentCatalog(env,auth(true),{action:'delete',id:'student-2',expected_revision:'initial'}),e=>e.status===409);
   const restored=await changeStudentCatalog(env,auth(true),{action:'restore',id:'student-1',expected_revision:deleted.revision});
-  assert.deepEqual(restored.items.find(i=>i.id==='student-1'),before.items[0]);assert.equal(restored.items.length,9);
+  assert.deepEqual(restored.items.find(i=>i.id==='student-1'),before.items[0]);assert.equal(restored.items.length,defaults.length);
 });
 test('preview catalog changes do not overwrite the production catalog',async()=>{
   const env=environment(),preview={...env,AV_CONNECTOR_ORIGIN:'https://mahasiswa-explore-preview.arborvitae.workers.dev'};
   await changeStudentCatalog(preview,auth(true),{action:'delete',id:'student-1',expected_revision:'initial'});
-  assert.equal((await readStudentCatalog(preview)).items.length,8);assert.equal((await readStudentCatalog(env)).items.length,9);
+  assert.equal((await readStudentCatalog(preview)).items.length,defaults.length-1);assert.equal((await readStudentCatalog(env)).items.length,defaults.length);
 });
 test('custom service creates a sandboxed internal browser route and escapes text, with no proxy fetch',async()=>{
   const env=environment();
@@ -113,7 +114,7 @@ test('connection test does not store keys; a saved DeepL Pro key uses the Pro pr
 test('racing catalog and credential writes preserve exactly one winner',async()=>{
   const env=environment();
   const catalog=await Promise.allSettled(['student-1','student-2'].map(id=>changeStudentCatalog(env,auth(true),{action:'delete',id,expected_revision:'initial'})));
-  assert.equal(catalog.filter(r=>r.status==='fulfilled').length,1);assert.equal(catalog.find(r=>r.status==='rejected').reason.status,409);assert.equal((await readStudentCatalog(env)).items.length,8);
+  assert.equal(catalog.filter(r=>r.status==='fulfilled').length,1);assert.equal(catalog.find(r=>r.status==='rejected').reason.status,409);assert.equal((await readStudentCatalog(env)).items.length,defaults.length-1);
   const writes=await Promise.all(['first-fixture-secret','second-fixture-secret'].map(api_key=>call(env,'admin/credentials',{action:'save',provider:'deepl',api_key,expected_revision:'initial'})));
   assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);assert.equal(env.ACMS_SYSTEM_VAULT.records.size,1);
 });

@@ -1,5 +1,6 @@
 import {readStudentCatalog,publicStudentCatalog,changeStudentCatalog,studentBrowserResponse} from './student-tools-catalog.js';
 import {resolveStudentToolsEnvironment,handleStudentCredentials} from './student-tools-config.js';
+import {studentFavorites} from './student-tools-favorites.js';
 const PROVIDERS = ['deepl', 'languagetool'];
 const TARGETS = ['ID', 'EN-US', 'EN-GB', 'DE', 'FR', 'ES', 'JA'];
 const LANGUAGES = ['en-US', 'en-GB', 'de-DE', 'fr', 'es'];
@@ -54,6 +55,12 @@ export async function handleStudentTools(request, env, {authorize, reserve, auth
     const auth = await authorize(); if (auth?.error) return auth.error;
     if (!/^[0-9a-f-]{36}$/i.test(auth?.user?.id || '')) throw problem('AUTH_REQUIRED', 401, 'Sesi login diperlukan.');
     if (url.search) throw problem('INVALID_INPUT', 400, 'Parameter URL tidak didukung.');
+    if (url.pathname === '/api/student-tools/favorites') {
+      if (request.method === 'GET') return reply(await studentFavorites(env, auth));
+      if (request.method !== 'POST') throw problem('METHOD_NOT_ALLOWED', 405, 'Gunakan GET atau POST.');
+      if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) throw problem('INVALID_INPUT', 415, 'Gunakan JSON.');
+      return reply(await studentFavorites(env, auth, await boundedJSON(request, 2000)));
+    }
     if (url.pathname === '/api/student-tools/catalog') {
       if (request.method === 'GET') return reply(publicStudentCatalog(await readStudentCatalog(env), auth));
       if (request.method !== 'POST') throw problem('METHOD_NOT_ALLOWED', 405, 'Gunakan GET atau POST.');

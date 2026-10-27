@@ -11,6 +11,9 @@
     trigger.className = 'student-admin-trigger'; trigger.setAttribute('aria-label', 'Kelola Student Tools'); trigger.setAttribute('aria-expanded', 'false'); menu.hidden = true;
     const action = (label, fn) => menu.append(button(label, () => {menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); fn();}));
     action('Tambah layanan', () => add(context, trigger)); action('Hapus layanan', () => remove(context, trigger));
+    action('Arsipkan layanan', () => archive(context, trigger, false));
+    action('Pulihkan arsip', () => archive(context, trigger, true));
+    action('Atur urutan', () => reorder(context, trigger));
     if (context.catalog.can_configure_api) action('Konfigurasi API', () => credentials(context, trigger));
     controls.append(trigger, menu); header.append(controls);
     controls.addEventListener('focusout', event => {if (!controls.contains(event.relatedTarget)) {menu.hidden = true; trigger.setAttribute('aria-expanded', 'false');}});
@@ -36,14 +39,51 @@
   }
   function remove(context, trigger) {
     const view = modal(context, 'Hapus layanan', trigger);
-    if (!context.catalog.items.length) {view.body.append(el('p', 'Tidak ada layanan untuk dihapus.')); return;}
-    const service = choose(context.catalog.items.map(i => [i.id, i.name]), 'Layanan yang dihapus'), form = el('form'), submit = el('button', 'Hapus dari Student Tools'); submit.type = 'submit';
+    const items = [...context.catalog.items, ...(context.catalog.archived_items || [])];
+    if (!items.length) {view.body.append(el('p', 'Tidak ada layanan untuk dihapus.')); return;}
+    const service = choose(items.map(i => [i.id, i.name + (i.archived ? ' (arsip)' : '')]), 'Layanan yang dihapus'), form = el('form'), submit = el('button', 'Hapus dari Student Tools'); submit.type = 'submit';
     form.append(service, el('p', 'Layanan akan hilang dari daftar untuk semua pengguna. Layanan bawaan dapat ditambahkan kembali.'), submit); view.body.append(form);
     form.onsubmit = async event => {
       event.preventDefault(); if (!confirm('Hapus ' + service.selectedOptions[0].textContent + ' dari Student Tools?')) return; submit.disabled = true; view.status.textContent = 'Menghapus layanan…';
       try {await context.request('/api/student-tools/catalog', {method: 'POST', body: {action: 'delete', id: service.value, expected_revision: context.catalog.revision}}); view.dialog.close(); await context.reload();}
       catch (error) {view.status.textContent = error.message;} finally {submit.disabled = false;}
     };
+  }
+  function archive(context, trigger, restore) {
+    const view = modal(context, restore ? 'Pulihkan arsip' : 'Arsipkan layanan', trigger);
+    const items = restore ? context.catalog.archived_items || [] : context.catalog.items;
+    if (!items.length) {view.body.append(el('p', restore ? 'Belum ada layanan yang diarsipkan.' : 'Tidak ada layanan untuk diarsipkan.')); return;}
+    const service = choose(items.map(item => [item.id, item.name]), 'Pilih layanan'), form = el('form'), submit = el('button', restore ? 'Pulihkan layanan' : 'Arsipkan layanan'); submit.type = 'submit';
+    form.append(service, el('p', restore ? 'Layanan akan terlihat kembali untuk semua pengguna.' : 'Layanan disembunyikan untuk semua pengguna. Konfigurasi dan favorit tetap tersimpan.'), submit); view.body.append(form);
+    form.onsubmit = async event => {
+      event.preventDefault(); submit.disabled = true; view.status.textContent = 'Menyimpan perubahan…';
+      try {await context.request('/api/student-tools/catalog', {method: 'POST', body: {action: restore ? 'unarchive' : 'archive', id: service.value, expected_revision: context.catalog.revision}}); view.dialog.close(); await context.reload();}
+      catch (error) {view.status.textContent = error.message;} finally {submit.disabled = false;}
+    };
+  }
+  function reorder(context, trigger) {
+    const view = modal(context, 'Atur urutan layanan', trigger), list = el('ol', '', 'student-order-list');
+    const items = [...context.catalog.items, ...(context.catalog.archived_items || [])].sort((a, b) => a.sortOrder - b.sortOrder);
+    if (!items.length) {view.body.append(el('p', 'Tambahkan layanan sebelum mengatur urutan.')); return;}
+    let busy = false;
+    const render = (focusId, direction) => {
+      list.replaceChildren();
+      items.forEach((item, index) => {
+        const row = el('li'), label = el('span', item.name + (item.archived ? ' (arsip)' : '')), actions = el('div');
+        for (const [step, text] of [[-1, 'Naik'], [1, 'Turun']]) {
+          const control = button(text, () => {const target = index + step; [items[index], items[target]] = [items[target], items[index]]; render(item.id, step); view.status.textContent = item.name + ' di posisi ' + (target + 1) + '. Tekan Simpan urutan untuk menerapkan.';});
+          control.setAttribute('aria-label', text + ' ' + item.name); control.dataset.id = item.id; control.dataset.step = step; control.disabled = busy || index + step < 0 || index + step >= items.length; actions.append(control);
+        }
+        row.append(label, actions); list.append(row);
+      });
+      if (focusId) {const controls = [...list.querySelectorAll('button')].filter(n => n.dataset.id === focusId); (controls.find(n => n.dataset.step === String(direction) && !n.disabled) || controls.find(n => !n.disabled))?.focus();}
+    };
+    const save = button('Simpan urutan', async () => {
+      if (busy) return; busy = true; save.disabled = true; render(); view.status.textContent = 'Menyimpan urutan…';
+      try {await context.request('/api/student-tools/catalog', {method: 'POST', body: {action: 'reorder', ids: items.map(item => item.id), expected_revision: context.catalog.revision}}); view.dialog.close(); await context.reload();}
+      catch (error) {view.status.textContent = error.message;} finally {busy = false; save.disabled = false; if (view.dialog.isConnected) render();}
+    });
+    view.body.append(el('p', 'Urutan ini berlaku untuk semua pengguna. Arsip tetap tersembunyi sampai dipulihkan.'), list, save); render();
   }
   function credentials(context, trigger) {
     const view = modal(context, 'Konfigurasi API Student Tools', trigger), provider = choose([['deepl','DeepL'],['languagetool','LanguageTool']], 'Penyedia API'), form = el('form'), key = field('API key', 'password', 12000), username = field('Email akun API LanguageTool', 'email', 320), password = field('Sandi administrator utama', 'password', 200), plan = choose([['free','DeepL API Free'],['pro','DeepL API Pro']], 'Paket DeepL');
@@ -73,9 +113,9 @@
       busy = true; update(); view.status.textContent = action === 'test' ? 'Menguji koneksi…' : 'Menyimpan pengaturan…';
       try {
         if (!window.ACMS_APP_BRIDGE.isSystemMaintainerUnlocked()) {if (!password.input.value) throw Error('Isi sandi administrator utama untuk membuka konfigurasi.'); await window.ACMS_APP_BRIDGE.unlockSystemMaintainer(password.input.value); password.input.value = '';}
-        if (!view.dialog.isConnected) return;
+        if (!view.dialog.isConnected || !view.dialog.open) return;
         const result = await context.request('/api/student-tools/admin/credentials', {method: 'POST', body});
-        if (!view.dialog.isConnected) return; state = result; key.input.value = username.input.value = password.input.value = '';
+        if (!view.dialog.isConnected || !view.dialog.open) return; state = result; key.input.value = username.input.value = password.input.value = '';
         view.status.textContent = action === 'test' ? 'Koneksi berhasil. Key belum disimpan.' : action === 'disable' ? 'API dinonaktifkan.' : 'API aktif dan tersimpan di server.';
       } catch (error) {view.status.textContent = error.message; password.input.value = '';}
       finally {busy = false; if (view.dialog.isConnected) update();}

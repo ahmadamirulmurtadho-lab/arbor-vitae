@@ -1,40 +1,70 @@
 (() => {
   'use strict';
-  let initialized=false,previous=null;
-  const panel=()=>document.getElementById('nsOverlay');
-  const bounds=()=>({width:Math.max(1,window.visualViewport?.width||innerWidth),height:Math.max(1,window.visualViewport?.height||innerHeight)});
-  function geometry(){const r=panel().getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height};}
-  function place(next){
-    const view=bounds(),width=Math.min(Math.max(Math.min(300,view.width-16),next.width),Math.max(1,view.width-16));
-    panel().style.width=width+'px';
-    const style=getComputedStyle(panel()),chrome=panel().querySelector('.ns-heading').offsetHeight+panel().querySelector('.ns-overlay-footer').offsetHeight+document.getElementById('nsOverlayStatus').offsetHeight+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+3*parseFloat(style.gap||0);
-    const height=Math.min(Math.max(Math.min(Math.max(260,chrome+100),view.height-16),next.height),Math.max(1,view.height-16));
-    Object.assign(panel().style,{inset:'auto',left:Math.max(8,Math.min(view.width-width-8,next.left))+'px',top:Math.max(8,Math.min(view.height-height-8,next.top))+'px',width:width+'px',height:height+'px'});
+  let initialized = false, frame = 0, nextFrame = null, drag = null, pinch = null, minimumHeight = 240;
+  const panel = () => document.getElementById('nsOverlay');
+  const bounds = () => ({left: window.visualViewport?.offsetLeft || 0, top: window.visualViewport?.offsetTop || 0, width: window.visualViewport?.width || innerWidth, height: window.visualViewport?.height || innerHeight});
+  const geometry = () => {const r = panel().getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height};};
+  function measure() {const style = getComputedStyle(panel()); minimumHeight = Math.max(240, panel().querySelector('.ns-heading').offsetHeight + panel().querySelector('.ns-overlay-footer').offsetHeight + document.getElementById('nsOverlayStatus').offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 130);}
+  function place(value) {
+    const v = bounds(), width = Math.min(Math.max(Math.min(260, v.width - 16), value.width), v.width - 16), height = Math.min(Math.max(Math.min(minimumHeight, v.height - 16), value.height), v.height - 16);
+    Object.assign(panel().style, {inset: 'auto', left: Math.max(v.left + 8, Math.min(v.left + v.width - width - 8, value.left)) + 'px', top: Math.max(v.top + 8, Math.min(v.top + v.height - height - 8, value.top)) + 'px', width: width + 'px', height: height + 'px'});
   }
-  function normal(){previous=null;document.getElementById('nsOverlayMaximize').setAttribute('aria-pressed','false');document.getElementById('nsOverlayMaximize').setAttribute('aria-label','Maksimalkan jendela catatan');}
-  function resize(delta){const current=geometry();normal();place({...current,width:current.width+delta,height:current.height+delta});}
-  function pointer(handle,kind){
-    let start=null;
-    handle.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();normal();start={...geometry(),x:event.clientX,y:event.clientY};handle.setPointerCapture(event.pointerId);});
-    handle.addEventListener('pointermove',event=>{if(!start)return;const x=event.clientX-start.x,y=event.clientY-start.y;place(kind==='move'?{...start,left:start.left+x,top:start.top+y}:{...start,width:start.width+x,height:start.height+y});});
-    const stop=()=>{start=null;};handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);handle.addEventListener('lostpointercapture',stop);
-    handle.addEventListener('keydown',event=>{
-      const axis={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];if(!axis)return;
-      event.preventDefault();normal();const r=geometry(),step=event.shiftKey?40:10;
-      place(kind==='move'?{...r,left:r.left+axis[0]*step,top:r.top+axis[1]*step}:{...r,width:r.width+axis[0]*step,height:r.height+axis[1]*step});
+  function schedule(value) {
+    nextFrame = value;
+    if (!frame) frame = requestAnimationFrame(() => {frame = 0; if (nextFrame && !panel().hidden) place(nextFrame); nextFrame = null;});
+  }
+  function clear() {cancelAnimationFrame(frame); frame = 0; nextFrame = null; drag = pinch = null;}
+  function pointer(handle, edge = '') {
+    handle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || pinch) return;
+      event.preventDefault(); event.stopPropagation(); measure();
+      drag = {id: event.pointerId, ...geometry(), x: event.clientX, y: event.clientY, edge}; handle.setPointerCapture(event.pointerId);
     });
+    handle.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id || pinch) return;
+      const x = event.clientX - drag.x, y = event.clientY - drag.y;
+      const value = {...drag};
+      if (!edge) {value.left += x; value.top += y;}
+      else {if (edge.includes('e')) value.width += x; if (edge.includes('s')) value.height += y; if (edge.includes('w')) {value.left += x; value.width -= x;} if (edge.includes('n')) {value.top += y; value.height -= y;}}
+      schedule(value);
+    });
+    const stop = event => {if (drag?.id === event.pointerId) drag = null;};
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) handle.addEventListener(type, stop);
   }
-  function initialize(){
-    if(initialized||!panel())return;initialized=true;
-    pointer(document.getElementById('nsOverlayMove'),'move');pointer(document.getElementById('nsOverlayResize'),'resize');
-    document.getElementById('nsOverlaySmaller').onclick=()=>resize(-100);document.getElementById('nsOverlayLarger').onclick=()=>resize(100);
-    const max=document.getElementById('nsOverlayMaximize');max.onclick=()=>{
-      if(previous){const restore=previous;normal();place(restore);return;}
-      previous=geometry();const v=bounds();place({left:8,top:8,width:v.width-16,height:v.height-16});max.setAttribute('aria-pressed','true');max.setAttribute('aria-label','Pulihkan ukuran jendela catatan');
+  function initialize() {
+    if (initialized || !panel()) return; initialized = true;
+    pointer(document.getElementById('nsOverlayMove'));
+    for (const edge of ['n','e','s','w','se']) {const handle = document.createElement('div'); handle.className = 'ns-resize-edge ns-edge-' + edge; handle.setAttribute('aria-hidden', 'true'); panel().append(handle); pointer(handle, edge);}
+    document.getElementById('nsOverlayMove').addEventListener('keydown', event => {
+      const direction = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1]}[event.key]; if (!direction) return;
+      event.preventDefault(); measure(); const r = geometry(), step = event.shiftKey ? 40 : 10;
+      place(event.altKey ? {...r, width: r.width + direction[0] * step, height: r.height + direction[1] * step} : {...r, left: r.left + direction[0] * step, top: r.top + direction[1] * step});
+    });
+    const touches = event => [...event.touches].filter(touch => panel().contains(touch.target)).slice(0, 2);
+    panel().addEventListener('touchstart', event => {
+      const points = touches(event); if (points.length !== 2) return;
+      event.preventDefault(); event.stopPropagation(); drag = null; measure();
+      const [a,b] = points; pinch = {distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, layout: geometry()};
+    }, {passive: false, capture: true});
+    panel().addEventListener('touchmove', event => {
+      if (!pinch) return; event.preventDefault(); event.stopPropagation(); const [a,b] = touches(event); if (!a || !b) return;
+      const ratio = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.distance, r = pinch.layout;
+      schedule({left: (a.clientX + b.clientX) / 2 - (pinch.x - r.left) * ratio, top: (a.clientY + b.clientY) / 2 - (pinch.y - r.top) * ratio, width: r.width * ratio, height: r.height * ratio});
+    }, {passive: false, capture: true});
+    const finish = event => {if (!pinch) return; event.preventDefault(); event.stopPropagation(); pinch = null; drag = null;};
+    panel().addEventListener('touchend', finish, {passive: false, capture: true}); panel().addEventListener('touchcancel', finish, {passive: false, capture: true});
+    const fit = event => {
+      if (panel().hidden) return; schedule(geometry());
+      if (event?.type !== 'scroll' && document.activeElement === document.getElementById('nsOverlayBody')) requestAnimationFrame(() => document.getElementById('nsOverlayBody').scrollIntoView({block: 'nearest'}));
     };
-    const fit=()=>{if(!panel().hidden)place(geometry());};window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+    window.addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); window.visualViewport?.addEventListener('scroll', fit);
+    window.addEventListener('arbor-library-reader-close', () => {if (!panel().hidden && panel().closest('#learningDocumentReader')) {document.body.append(panel()); fit();}});
   }
-  function open(){initialize();if(!panel().style.width){const v=bounds();place({left:v.width-520,top:v.height-650,width:500,height:620});}else place(geometry());}
-  function reset(){if(!panel())return;panel().removeAttribute('style');previous=null;if(initialized)normal();}
-  window.ArborNeuroScribeWindow=Object.freeze({open,reset});
+  function open() {
+    initialize(); clear(); measure(); const v = bounds();
+    if (!panel().style.width) place({left: v.left + v.width - 520, top: v.top + v.height - 650, width: Math.min(500, v.width - 16), height: Math.min(620, v.height - 16)});
+    else place(geometry());
+  }
+  function reset() {if (!panel()) return; clear(); panel().removeAttribute('style');}
+  window.ArborNeuroScribeWindow = Object.freeze({open, reset});
 })();

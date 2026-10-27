@@ -26,6 +26,7 @@ const path=require('node:path');
         isSystemMaintainerUnlocked:()=>true,
         requestStudentTools:async(path,options={})=>{
           const b=options.body;
+          if(path.endsWith('/favorites'))return Response.json({ok:true,revision:'initial',ids:[]});
           if(path.endsWith('/catalog')){
             if(b){
               if(b.expected_revision!==fixtureCatalog.revision)return Response.json({ok:false,error:{message:'Stale catalog'}},{status:409});
@@ -64,7 +65,7 @@ const path=require('node:path');
     await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Tambah layanan',exact:true}).click();
     const add=page.getByRole('dialog',{name:'Tambah layanan',exact:true});
     await add.getByLabel('Nama layanan',{exact:true}).fill('Example Service');await add.getByLabel('Alamat situs HTTPS',{exact:true}).fill('https://example.org/');await add.getByLabel('Kategori',{exact:true}).fill('Reference');
-    await add.getByRole('button',{name:'Tambahkan',exact:true}).click();await page.getByRole('button',{name:'Example Service',exact:true}).waitFor();assert.equal(await page.locator('.student-tool-card').count(),10);
+    await add.getByRole('button',{name:'Tambahkan',exact:true}).click();await page.getByRole('button',{name:'Example Service',exact:true}).waitFor();assert.equal(await page.locator('.student-tool-card').count(),catalog.length+1);
     await page.waitForFunction(()=>document.activeElement?.classList.contains('student-admin-trigger'));
     await page.getByRole('button',{name:'Kelola Student Tools',exact:true}).click();await page.getByRole('button',{name:'Konfigurasi API',exact:true}).click();
     const settings=page.getByRole('dialog',{name:'Konfigurasi API Student Tools',exact:true});

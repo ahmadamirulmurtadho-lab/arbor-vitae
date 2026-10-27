@@ -23,7 +23,7 @@
 .ns-recall-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9f0e7;padding:18px;border-radius:8px;margin-block:15px}
 .ns-actions[hidden],.ns-overlay[hidden]{display:none!important}
 .ns-count{font-size:13px;color:var(--ns-muted);margin-block:12px}
-@media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:230px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
+@media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:min(45dvh,380px);grid-template-columns:minmax(0,1fr)}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){#learningNeuroScribePanel *,.ns-overlay *{scroll-behavior:auto;transition:none}}
 .companion-media-plus-menu{max-height:min(70dvh,640px);overflow-y:auto;overscroll-behavior:contain}
 .companion-provider-choices{border-top:1px solid #bdcabe;margin-top:8px;padding-top:8px;display:grid;gap:3px}
@@ -38,8 +38,6 @@
 #nsOverlay>.ns-heading{margin:0;gap:8px;flex-shrink:0;align-items:center}
 #nsOverlay .ns-heading h2{flex:1 1 140px;margin:0;font-size:1.1rem}
 #nsOverlayMove{font:inherit;font-weight:600;color:inherit;background:transparent;border:0;min-height:44px;max-width:100%;padding:4px;text-align:left;cursor:move;touch-action:none}
-.ns-window-actions{display:flex;gap:4px;flex-wrap:wrap}
-.ns-window-actions .ns-button{min-width:44px;padding:8px}
 .ns-overlay-fields{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px}
 .ns-overlay-fields p{margin:0;overflow-wrap:anywhere}
 .ns-overlay-fields [hidden]{display:none!important}
@@ -47,6 +45,31 @@
 #nsOverlayBody{flex:1;min-height:140px;resize:none;margin:0;line-height:1.6;font-weight:400}
 #nsOverlayStatus{margin:0;flex-shrink:0;overflow-wrap:anywhere;font-size:.85rem;max-height:4.8em;overflow:auto}
 .ns-overlay-footer{display:flex;justify-content:space-between;gap:10px;flex-shrink:0}
-#nsOverlayResize{cursor:nwse-resize;touch-action:none;min-width:44px}
+#nsOverlay .ns-heading{flex-wrap:nowrap}
+#nsOverlay .ns-heading h2{min-width:0;flex:1}
+#nsOverlayMove{font-size:1rem;line-height:1.35}
+#nsOverlay .ns-overlay-fields input,#nsOverlayBody{font-size:16px;touch-action:manipulation;pointer-events:auto}
+#nsOverlay .ns-overlay-fields{scroll-padding-block:12px;-webkit-overflow-scrolling:touch}
+#nsOverlay .ns-overlay-text{min-height:130px;flex-shrink:0}
+#nsOverlayBody{min-height:100px}
+.ns-overlay-footer{padding-right:32px}
+.ns-resize-edge{position:absolute;touch-action:none;z-index:2;user-select:none}
+.ns-edge-n{top:0;left:10px;right:10px;height:10px;cursor:ns-resize}
+.ns-edge-s{bottom:0;left:10px;right:10px;height:10px;cursor:ns-resize}
+.ns-edge-e{right:0;top:10px;bottom:10px;width:10px;cursor:ew-resize}
+.ns-edge-w{left:0;top:10px;bottom:10px;width:10px;cursor:ew-resize}
+.ns-edge-se{right:0;bottom:0;width:44px;height:44px;cursor:nwse-resize}
 #nsOverlay input,#nsOverlay textarea,#nsOverlay .ns-button{border-color:#758a7b}
 .ns-editor input,.ns-editor textarea,.ns-editor .ns-button{border-color:#758a7b}
+.ns-qa-fields{display:grid;gap:12px;margin:12px 0}
+.ns-qa-fields .ns-button{justify-self:start}
+#learningNeuroScribePanel .ns-qa summary{min-height:44px;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.5;padding-block:10px}
+#nsQuestions{margin-bottom:12px}
+.ns-book-group{min-width:0;border:1px solid #758a7b;border-radius:8px;padding:0 10px}
+.ns-book-group>summary,.ns-session>summary{min-height:44px;padding:10px 2px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
+.ns-book-group summary strong,.ns-book-group summary small{display:block;line-height:1.5}
+.ns-book-group summary small{font-size:.8rem;color:var(--ns-muted)}
+.ns-session{margin:4px 0;border-top:1px solid #bdcabe}
+.ns-session.is-selected>summary{color:var(--ns-accent);font-weight:700}
+.ns-session-content{padding:0 2px 12px;overflow-wrap:anywhere}
+.ns-session-preview{font-size:.9rem;line-height:1.6;white-space:pre-wrap;margin:6px 0 12px}

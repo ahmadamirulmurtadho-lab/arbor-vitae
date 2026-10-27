@@ -3,6 +3,17 @@
   const SCHEMA = "arbor.neuroscribe.v1";
   const ID = /^[a-zA-Z0-9-]{1,180}$/;
   const text = (v,max) => String(v ?? "").slice(0,max);
+  const review = value => ({due:Number.isFinite(value?.due)?value.due:0,interval:Math.max(0,Math.min(365,Number(value?.interval)||0))});
+  function cards(input) {
+    if (!Object.hasOwn(input,'recallCards')) return [{id:'legacy-'+input.id.slice(0,150),question:text(input.question,2000),answer:text(input.answer,10000),review:review(input.review)}];
+    if (!Array.isArray(input.recallCards) || input.recallCards.length>10000) throw Error('Daftar pertanyaan tidak valid atau terlalu panjang.');
+    const result=input.recallCards.map(card=>{
+      if(!card||typeof card.id!=='string'||!ID.test(card.id)||typeof card.question!=='string'||typeof card.answer!=='string'||card.question.length>2000||card.answer.length>10000)throw Error('Pertanyaan atau jawaban tidak valid atau terlalu panjang.');
+      return {id:card.id,question:card.question,answer:card.answer,review:review(card.review)};
+    });
+    if(new Set(result.map(card=>card.id)).size!==result.length)throw Error('Daftar memuat ID pertanyaan ganda.');
+    return result;
+  }
   function parsePages(value) {
     const raw=String(value??'').trim();if(!raw)return {page:0,pageEnd:0};
     const match=/^(\d{1,6})(?:\s*(?:[-–—]|s\.?\s*d\.?|sampai)\s*(\d{1,6}))?$/i.exec(raw);
@@ -21,12 +32,12 @@
     return {key:text(documentId||(/^https?:\/\//i.test(inputKey)?url:inputKey)||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page,pageEnd,accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
   }
   function note(input) {
-    if (!input || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");
+    if (!input || typeof input.id!=='string' || typeof input.version!=='string' || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");
     if (typeof input.title!=="string" || typeof input.body!=="string" || input.title.length>240 || input.body.length>200000) throw Error("Isi catatan tidak valid atau terlalu panjang.");
+    const recallCards=cards(input),first=recallCards[0];
     return {id:input.id,version:input.version,ancestors:Array.isArray(input.ancestors)?input.ancestors.filter(v=>typeof v==="string"&&ID.test(v)).slice(0,64):[],title:input.title,body:input.body,
       collection:text(input.collection,80),tags:[...new Set((Array.isArray(input.tags)?input.tags:[]).map(v=>text(v,40).trim()).filter(Boolean))].slice(0,20),
-      sources:(Array.isArray(input.sources)?input.sources:[]).slice(0,40).map(source),question:text(input.question,2000),answer:text(input.answer,10000),
-      review:{due:Number.isFinite(input.review?.due)?input.review.due:0,interval:Math.max(0,Math.min(365,Number(input.review?.interval)||0))},
+      sources:(Array.isArray(input.sources)?input.sources:[]).slice(0,40).map(source),sourceGroupKey:text(input.sourceGroupKey,240),recallCards,question:first?.question||'',answer:first?.answer||'',review:review(first?.review),
       createdAt:text(input.createdAt,40),updatedAt:text(input.updatedAt,40),deleted:input.deleted===true};
   }
   function validate(data) {
@@ -36,11 +47,26 @@
     return {schema:SCHEMA,notes};
   }
   function edit(current,changes) {
-    return note({...current,...changes,version:crypto.randomUUID(),ancestors:[current.version,...current.ancestors].slice(0,64),updatedAt:new Date().toISOString()});
+    let recallCards=cards(current);
+    if(!Object.hasOwn(changes,'recallCards')&&['question','answer','review'].some(key=>Object.hasOwn(changes,key))){
+      const first=recallCards[0]||{id:'legacy-'+current.id.slice(0,150),question:'',answer:'',review:review()};
+      recallCards=[{...first,...Object.fromEntries(['question','answer','review'].filter(key=>Object.hasOwn(changes,key)).map(key=>[key,changes[key]]))},...recallCards.slice(1)];
+    }
+    return note({...current,recallCards,...changes,version:crypto.randomUUID(),ancestors:[current.version,...current.ancestors].slice(0,64),updatedAt:new Date().toISOString()});
   }
   function create(changes={}) {
     const now=new Date().toISOString();
     return note({id:crypto.randomUUID(),version:crypto.randomUUID(),title:"Catatan baru",body:"",createdAt:now,updatedAt:now,...changes});
+  }
+  function groupNotes(notes) {
+    const groups=new Map();
+    for(const n of notes){
+      if(n.deleted)continue;
+      const key=n.sourceGroupKey||n.sources.find(s=>s.menu!=='Manual')?.key||'',source=n.sources.find(s=>s.key===key);
+      if(!groups.has(key))groups.set(key,{key,title:source?.title||n.title,notes:[]});
+      groups.get(key).notes.push(n);
+    }
+    return [...groups.values()];
   }
   function merge(left,right) {
     const map=new Map(validate(left).notes.map(n=>[n.id,n]));
@@ -54,11 +80,19 @@
       if(existing.id.startsWith('source-')&&!existing.deleted&&!incoming.deleted&&existing.sources.some(a=>a.key&&incoming.sources.some(b=>b.key===a.key))){
         const pair=[existing,incoming].sort((a,b)=>a.version.localeCompare(b.version));
         const sources=[...new Map(pair.flatMap(n=>n.sources).map(s=>[JSON.stringify([s.key,s.url,s.documentId,s.page,s.pageEnd]),s])).values()];
+        const recallCards=new Map();
+        for(const version of pair)for(const card of version.recallCards){
+          const previous=recallCards.get(card.id);
+          if(!previous){recallCards.set(card.id,card);continue;}
+          if(previous.question===card.question&&previous.answer===card.answer){if(card.review.due>previous.review.due)recallCards.set(card.id,card);continue;}
+          if(!previous.question&&!previous.answer){recallCards.set(card.id,card);continue;}
+          if(card.question||card.answer){const id='conflict-'+card.id.slice(0,90)+'-'+version.version;recallCards.set(id,{...card,id});}
+        }
         let body;
         if(pair[0].body.includes(pair[1].body))body=pair[0].body;
         else if(pair[1].body.includes(pair[0].body))body=pair[1].body;
         else {const a=pair[0].body.split('\n'),b=pair[1].body.split('\n');let shared=0;while(shared<a.length&&shared<b.length&&a[shared]===b[shared])shared++;body=[a.slice(0,shared).join('\n'),a.slice(shared).join('\n'),b.slice(shared).join('\n')].filter(Boolean).join('\n\n');}
-        map.set(existing.id,note({...pair[0],body,sources,version:crypto.randomUUID(),ancestors:[...new Set(pair.flatMap(n=>[n.version,...n.ancestors]))].slice(0,64),updatedAt:pair.map(n=>n.updatedAt).sort().at(-1)}));
+        map.set(existing.id,note({...pair[0],body,sources,recallCards:[...recallCards.values()],version:crypto.randomUUID(),ancestors:[...new Set(pair.flatMap(n=>[n.version,...n.ancestors]))].slice(0,64),updatedAt:pair.map(n=>n.updatedAt).sort().at(-1)}));
         continue;
       }
       const pair=[existing,incoming].sort((a,b)=>a.deleted!==b.deleted?(a.deleted?-1:1):a.version.localeCompare(b.version));
@@ -100,5 +134,5 @@
     if (file?.format!=="neuroscribe-backup-1" || await checksum(file.payload)!==file.checksum) throw Error("Checksum backup tidak cocok. Impor dibatalkan.");
     return validate(file.payload);
   }
-  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,pageLabel,parsePages,note,create,edit,validate,merge,encrypt,decrypt,backup,restore});
+  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,pageLabel,parsePages,note,create,edit,groupNotes,validate,merge,encrypt,decrypt,backup,restore});
 })();
