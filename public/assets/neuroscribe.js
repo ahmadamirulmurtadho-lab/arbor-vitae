@@ -176,13 +176,14 @@
   function capture(source,trigger,noteId='') {
     if(!owner||bridge()?.isDemoMode?.()){message("Masuk dengan akun aktif untuk mencatat sumber.");return;}
     const identity=noteId?'note:'+noteId:C.source(source).key;
+    const anchor=trigger||document.activeElement,fullscreen=document.fullscreenElement;
+    const host=anchor?.closest?.('dialog[open]')||(fullscreen?.contains(anchor)?fullscreen:null)||anchor?.closest?.('#learningDocumentReader')||anchor?.closest?.('[role="dialog"]')||document.body;
     if(!$("nsOverlay").hidden){
-      if(identity===overlayIdentity){$("nsOverlayBody").focus();return;}
+      if(identity===overlayIdentity){host.append($("nsOverlay"));window.ArborNeuroScribeWindow?.open();$("nsOverlayBody").focus();return;}
       const changed=captureInitial&&['Title','Body','Pages'].some(key=>$("nsOverlay"+key).value!==captureInitial[key]);
       if(changed&&!confirm('Ganti sumber dan buang perubahan catatan yang belum disimpan?'))return;
     }
     captureSession++;overlayIdentity=identity;overlaySource=C.source({...source,page:0,pageEnd:0});overlayTrigger=trigger||document.activeElement;
-    const host=overlayTrigger?.closest?.("dialog")||overlayTrigger?.closest?.('[role="dialog"]')||document.body;
     host.append($("nsOverlay"));$("nsOverlayStatus").textContent="";
     const existing=noteId?active().find(n=>n.id===noteId):active().find(n=>n.sources.some(s=>overlaySource.key&&s.key===overlaySource.key));
     captureBase=existing?structuredClone(existing):null;
@@ -242,6 +243,6 @@
     window.addEventListener("arbor:neuroscribe-capture",event=>capture(event.detail?.source,event.detail?.trigger));
     void reset();
   }
-  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-068",capture,flush,refreshAccess,noteContext,readNotes});
+  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-070",capture,flush,refreshAccess,noteContext,readNotes});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
 })();

@@ -78,7 +78,7 @@
   function resetContent(){
     generation++;controller?.abort();controller=new AbortController();closeDialog();revokeImages();
     if(activeMaterial)window.ArborDocumentReader?.close();activeMaterial=false;acceptedHash='';
-    el('learningLessonMaterials')?.replaceChildren();el('learningLessonAdd').hidden=true;el('learningLessonCovers').hidden=true;catalog=null;
+    el('learningLessonMaterials')?.replaceChildren();el('learningLessonAdd').hidden=true;el('learningLessonCovers').hidden=false;el('learningLessonCovers').disabled=true;catalog=null;
   }
   function leave(){resetContent();}
   async function load(){
@@ -87,9 +87,9 @@
     status('Memuat materi…');el('learningLessonRetry').hidden=true;
     try{
       const data=await request('/catalog');if(serial!==generation)return;
-      catalog=data;el('learningLessonAdd').hidden=!data.can_manage;el('learningLessonCovers').hidden=!data.can_manage;
+      catalog=data;el('learningLessonAdd').hidden=!data.can_manage;el('learningLessonCovers').hidden=false;el('learningLessonCovers').disabled=!data.can_manage;el('learningLessonCovers').title=data.can_manage?'Kelola sampul':'Pengelolaan sampul khusus administrator';
       render();persist();
-    }catch(error){if(serial!==generation)return;if([401,403,404].includes(error.status)){try{localStorage.removeItem(cacheKey());}catch{}acceptedHash='';catalog=null;el('learningLessonAdd').hidden=true;el('learningLessonCovers').hidden=true;}status(error.message||'Materi belum dapat dimuat. Coba muat ulang.');el('learningLessonRetry').hidden=false;}
+    }catch(error){if(serial!==generation)return;if([401,403,404].includes(error.status)){try{localStorage.removeItem(cacheKey());}catch{}acceptedHash='';catalog=null;el('learningLessonAdd').hidden=true;}el('learningLessonCovers').hidden=false;el('learningLessonCovers').disabled=true;status(error.message||'Materi belum dapat dimuat. Coba muat ulang.');el('learningLessonRetry').hidden=false;}
   }
   async function open(value){
     resetContent();observedUser=bridge()?.getCurrentUser?.()?.id||'';context={...value};el('learningLessonTitle').textContent=value.name||'Pelajaran';

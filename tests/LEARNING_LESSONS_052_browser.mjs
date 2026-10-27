@@ -18,7 +18,7 @@ const index=await readFile(path.join(publicRoot,'index.html'),'utf8');
 const lesson=index.slice(index.indexOf('<section class="arbor-learning-panel hidden" data-learning-panel="lesson"'),index.indexOf('<section class="arbor-learning-panel hidden" data-learning-panel="area17"')).replace('arbor-learning-panel hidden','arbor-learning-panel');
 const readerStart=index.indexOf('<section',index.lastIndexOf('\n',index.indexOf('id="learningDocumentReader"'))),readerEnd=index.indexOf('</section>',readerStart)+10;
 const reader=index.slice(readerStart,readerEnd);
-const csp=(await readFile(path.join(publicRoot,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
+const csp=(await readFile(path.join(publicRoot,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1].trim();
 await init(await WebAssembly.compile(await readFile(new URL('../node_modules/@jsquash/webp/codec/dec/webp_dec.wasm',import.meta.url))));
 const fixturePdf=await PDFDocument.create(),page=fixturePdf.addPage([600,800]);page.drawRectangle({x:0,y:0,width:600,height:800,color:rgb(.1,.4,.3)});page.drawText('Materi pelajaran fixture',{x:40,y:700,size:24,color:rgb(1,1,1)});const pdf=await fixturePdf.save({useObjectStreams:false});
 const appSource=await readFile(path.join(publicRoot,'assets/app.js'),'utf8');
@@ -102,9 +102,9 @@ test('the supplied HTML files retain disclosure, random-question and checklist i
  }finally{await rm(temporary,{recursive:true,force:true});}
 }));
 
-test('sandboxed HTML cannot read the parent session or use network fetch; ordinary users cannot see management controls',async()=>runFixture(async(tab,base,f)=>{
+test('sandboxed HTML cannot read the parent session or use network fetch; ordinary users see the disabled butterfly but cannot use management actions',async()=>runFixture(async(tab,base,f)=>{
  await f.agree();const body=f.html('Isolation probe');body.html='<html><body><p id="parent">pending</p><p id="network">pending</p><script>try{parent.localStorage.getItem("session");document.getElementById("parent").textContent="leaked"}catch{document.getElementById("parent").textContent="blocked"}fetch("/api/learning/catalog").then(()=>document.getElementById("network").textContent="leaked",()=>document.getElementById("network").textContent="blocked")</script></body></html>';await f.call('/materials',body);
- await open(tab,base,'user');await agree(tab);assert.equal(await tab.locator('#learningLessonAdd').isVisible(),false);assert.equal(await tab.locator('#learningLessonCovers').isVisible(),false);
+ await open(tab,base,'user');await agree(tab);assert.equal(await tab.locator('#learningLessonAdd').isVisible(),false);assert.equal(await tab.locator('#learningLessonCovers').isVisible(),true);assert.equal(await tab.locator('#learningLessonCovers').isDisabled(),true);
  await tab.getByRole('button',{name:/Isolation probe/}).click();const frame=tab.frameLocator('.lesson-html-frame');await frame.locator('#parent').filter({hasText:'blocked'}).waitFor();await frame.locator('#network').filter({hasText:'blocked'}).waitFor();
  await tab.getByRole('button',{name:'Tutup',exact:true}).click();
  const doc=await f.call('/consent');await f.call('/consent',{action:'edit',expected_revision:doc.data.revision,text:doc.data.document.text+'!'});

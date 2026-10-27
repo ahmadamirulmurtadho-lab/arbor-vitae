@@ -14,7 +14,7 @@ const start=html.indexOf('<section class="arbor-learning-panel hidden" data-lear
 const shell=html.slice(start,html.indexOf('<section class="arbor-learning-panel hidden" data-learning-panel="lesson"',start)).replace('arbor-learning-panel hidden','arbor-learning-panel');
 const labels=Array.from({length:35},(_,i)=>({id:'label-'+i,name:i===0?'Anatomi':i===1?'English':i===34?'Zoologi terakhir':'Kategori '+String(i).padStart(2,'0')}));
 const books=Array.from({length:3},(_,i)=>({id:'00000000-0000-4000-8000-00000000000'+(i+1),title:i===0?'Fixture Anatomi dan Fisiologi':'Fixture Referensi '+i,author_text:'Penulis fixture',edition:'Edisi fixture',cover_version:0,updated_at:'2026-10-20T00:00:00Z',can_edit:true,labels:i===0?labels.slice(0,2):i===1?[labels[0]]:[labels[1]]}));
-const csp=(await readFile(path.join(root,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1];
+const csp=(await readFile(path.join(root,'_headers'),'utf8')).split('\n').find(line=>line.includes('Content-Security-Policy:')).split('Content-Security-Policy: ')[1].trim();
 const setup=`const role=new URLSearchParams(location.search).get('role')||'admin';window.fixtureBooks=${JSON.stringify(books)};const request=async(url,options={})=>{if(options.method==='PATCH')window.lastPatch=options.body;const response=await fetch(url,{method:options.method||'GET',headers:{Authorization:'Bearer '+role,'Content-Type':'application/json'},body:options.body?JSON.stringify(options.body):undefined});const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error?.message||'Fixture error'),{code:data.error?.code,status:response.status});return data;};window.ACMS_APP_BRIDGE={getCurrentUser:()=>({id:role==='admin'?'${founder}':'10000000-0000-4000-8000-000000000002'}),requestLearningConsent:request,notify:()=>{},showToast:()=>{}};window.fixtureOptions={books:fixtureBooks,labels:${JSON.stringify(labels)},userId:ACMS_APP_BRIDGE.getCurrentUser().id,canManage:role==='admin',request,reload:async()=>ArborLibraryCatalog.render(fixtureOptions),open:id=>{window.lastOpenedBook=id}};document.addEventListener('DOMContentLoaded',()=>{ArborLibraryCatalog.render(fixtureOptions);document.querySelector('#learningEncephalonAdminAddBookButton').classList.toggle('hidden',role!=='admin');void ArborLibraryPresentation.load();});`;
 
 async function fixture(run){
@@ -112,7 +112,7 @@ test('all labels scroll, multi-select and deselect in sync with aligned filters;
  await tab.getByRole('button',{name:'Filter',exact:true}).click();assert.equal(await tab.locator('#learningEncephalonFilters').isVisible(),false);
  await tab.locator('[data-library-category="label-1"]').click();assert.match(await tab.locator('#learningEncephalonBookCount').textContent(),/3 buku/);
  for(const width of [320,390,1024]){
-  await tab.setViewportSize({width,height:844});const bounds=await tab.locator('.encephalon-compact-actions button').evaluateAll(items=>items.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+  await tab.setViewportSize({width,height:844});const bounds=await tab.locator('.encephalon-compact-actions > button').evaluateAll(items=>items.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
   assert.equal(bounds[0].y,bounds[1].y);assert.equal(bounds[1].y,bounds[2].y);assert.ok(Math.abs(bounds[2].x-bounds[1].x-bounds[1].w-8)<1);assert.ok(bounds.every(x=>x.w>=44&&x.h>=44));
   const title=await tab.locator('#learningEncephalonTitle').boundingBox();assert.ok(title.y+title.height<=bounds[0].y);assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  }
@@ -134,12 +134,13 @@ test('inline admin edits persist globally; consent edits require renewed accepta
  await viewer.evaluate(()=>{void ArborLearningConsent.ensure('encephalon');});await viewer.locator('#learningConsentDialog').waitFor();assert.equal(await viewer.locator('#learningConsentAgree').isEnabled(),false);await accept(viewer);
  await tab.evaluate(()=>{const title=document.getElementById('learningEncephalonTitle'),description=document.getElementById('learningEncephalonDescription');title.focus();title.textContent='Judul cepat';title.blur();description.focus();description.textContent='Deskripsi cepat';description.blur();});
  await tab.waitForFunction(async()=>{const data=await ACMS_APP_BRIDGE.requestLearningConsent('/api/learning/library/presentation');return data.presentation.title==='Judul cepat'&&data.presentation.description==='Deskripsi cepat';});
- assert.equal(await viewer.locator('#learningEncephalonManageCovers').isVisible(),false);
+ assert.equal(await viewer.locator('#learningEncephalonManageCovers').isVisible(),true);
+ assert.equal(await viewer.locator('#learningEncephalonManageCovers').isDisabled(),true);
 }));
 
 test('title search exposes bounded health diagnostics and opens the selected book; original source is admin-only and never rewrites metadata source',async()=>fixture(async(tab,base,browser,_f,counts)=>{
  await tab.goto(base);await tab.waitForFunction(()=>document.getElementById('learningEncephalonTitle').isContentEditable);
- await tab.getByRole('button',{name:'Kelola sampul',exact:true}).click();await tab.getByPlaceholder('Judul atau penulis buku…').fill('Anatomi');await tab.getByRole('button',{name:'Cek file dan sampul',exact:true}).click();await tab.getByRole('status').filter({hasText:'header PDF valid'}).waitFor();
+ await tab.getByRole('button',{name:'Kelola perpustakaan',exact:true}).click();await tab.getByRole('button',{name:'Kelola sampul',exact:true}).click();await tab.getByPlaceholder('Judul atau penulis buku…').fill('Anatomi');await tab.getByRole('button',{name:'Cek file dan sampul',exact:true}).click();await tab.getByRole('status').filter({hasText:'header PDF valid'}).waitFor();
  assert.match(await tab.getByRole('status').filter({hasText:'header PDF valid'}).textContent(),/belum membuktikan seluruh PDF/);
  await tab.getByRole('button',{name:'Uji reader',exact:true}).click();assert.equal(await tab.evaluate(()=>lastOpenedBook),books[0].id);
  const card=tab.locator('[data-library-book-id="'+books[0].id+'"]');await card.locator('summary').click();await card.getByRole('button',{name:'Edit buku',exact:true}).click();await tab.waitForFunction(()=>document.getElementById('learningEncephalonOriginalSource').value.includes('fixture_original'));
