@@ -1,0 +1,5 @@
+#systemMaintainerCardExplore .settings-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px}
+#systemMaintainerCardExplore :is(input,select,.button){min-height:44px}
+#systemMaintainerCardExplore :is(input,select){min-width:0;border-color:#758a7b}
+#systemMaintainerCardExplore :is(input,select,.button):focus-visible{outline:3px solid #087965;outline-offset:3px}
+@media(max-width:600px){#systemMaintainerCardExplore .settings-form-grid{grid-template-columns:minmax(0,1fr)}}

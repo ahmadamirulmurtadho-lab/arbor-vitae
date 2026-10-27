@@ -1,3 +1,4 @@
+import {readExploreSettings,publicExploreSettings} from './explore-settings.js';
 import {handleStudentTools} from './student-tools.js';
 import {publishedBooks,publishedBook,publishedLessons,lessonSessionBucket} from './explore-published.js';
 import {runCompatibleChat,probeAccountProvider} from './ai/providers/compatible-chat.js';
@@ -14,7 +15,7 @@ import { hash, canonical } from './connector/security.js';
 import { recordId } from '../public/assets/finance-server-domain.js';
 import {handleAccountProvider,resolveAccountRoute,resolveChatEnvironment } from './ai/account-provider.js';
 
-const TTL=300000, COOKIE='__Host-av-explore', ID=/^[0-9a-f-]{36}$/, TOKEN=/^[0-9a-f]{64}$/;
+const COOKIE='__Host-av-explore', ID=/^[0-9a-f-]{36}$/, TOKEN=/^[0-9a-f]{64}$/;
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
 const problem=(code,status=400,message=code)=>Object.assign(Error(message),{code,status});
 const cookie=request=>{const raw=request.headers.get('Cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';return raw;};
@@ -36,6 +37,7 @@ export async function handleExplore(request,env,ctx){
  try{
   sameOrigin(request);
   if(url.pathname==='/explore-ended')return endPage(env,request);
+  if(url.pathname==='/api/explore/config'){if(request.method!=='GET')throw problem('METHOD_NOT_ALLOWED',405);return json({ok:true,...publicExploreSettings(await readExploreSettings(env))});}
   if(url.pathname==='/api/explore/start'){
    if(request.method!=='POST')throw problem('METHOD_NOT_ALLOWED',405);
    const existing=credential(request);
@@ -54,7 +56,7 @@ export async function handleExplore(request,env,ctx){
    const response=await stub(env,auth.id).fetch(new Request('https://internal/status',{headers:{'X-Explore-Token':auth.token}}));
    if(!response.ok)return Response.redirect(url.origin+'/explore-ended?partition='+auth.id,302);
    const session=await response.json(),asset=await env.ASSETS.fetch(new Request(url.origin+'/index.html'));
-   const html=(await asset.text()).replace('<head>','<head>\n<base href="/"/><script type="application/json" id="exploreBootstrap">'+JSON.stringify(session).replace(/</g,'\\u003c')+'</script><script src="/assets/explore-isolation.js?v=064-r2"></script>').replace('<body ','<body data-explore="true" ');
+   const html=(await asset.text()).replace('<head>','<head>\n<base href="/"/><script type="application/json" id="exploreBootstrap">'+JSON.stringify(session).replace(/</g,'\\u003c')+'</script><script src="/assets/explore-isolation.js?v=074"></script>').replace('<body ','<body data-explore="true" ');
    const headers=new Headers(asset.headers);headers.set('Cache-Control','no-store');headers.set('Permissions-Policy','camera=(self), microphone=(self), geolocation=(), payment=(), usb=()');return new Response(html,{headers});
   }
   const path=isAPI?url.pathname.replace('/api/explore','')+url.search:url.pathname+url.search;
@@ -64,7 +66,7 @@ export async function handleExplore(request,env,ctx){
 async function endPage(env,request){
  const asset=await env.ASSETS.fetch(new Request(new URL('/index.html',request.url))),source=await asset.text();
  const head=(source.match(/<head>[\s\S]*?<\/head>/)?.[0]||'<head></head>').replace(/<script[\s\S]*?<\/script>/g,'');
- return new Response('<!doctype html><html lang="id">'+head+'<body data-acms-theme="senja" class="explore-end-page"><main class="explore-ended"><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt="Arbor Vitae"/><h1>Waktu jelajah selesai</h1><p>Terima kasih telah menjelajahi Arbor Vitae selama 5 menit. Sesi Anda telah berakhir dan seluruh progres demo akan dihapus secara otomatis.</p><a class="button primary" href="/?register=1">Daftar Arbor Vitae</a></main><script src="/assets/explore-cleanup.js?v=064-r2"></script></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"}});
+ return new Response('<!doctype html><html lang="id">'+head+'<body data-acms-theme="senja" class="explore-end-page"><main class="explore-ended"><img src="/assets/logos/arbor-vitae-founder-20260917-640.webp" width="64" height="64" alt="Arbor Vitae"/><h1>Waktu jelajah selesai</h1><p>Terima kasih telah menjelajahi Arbor Vitae. Sesi Anda telah berakhir dan seluruh progres demo akan dihapus secara otomatis.</p><a class="button primary" href="/?register=1">Daftar Arbor Vitae</a></main><script src="/assets/explore-cleanup.js?v=064-r2"></script></body></html>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"}});
 }
 async function purgeExploreObjects(env,id){
  if(!ID.test(id||''))throw problem('INVALID_SESSION');const bucket=env.ACMS_USER_ASSETS;if(!bucket)return;
@@ -94,7 +96,7 @@ export class ArborExploreSession{
   const path=new URL(request.url).pathname;
   try{
    if(path==='/rate')return this.state.blockConcurrencyWhile(async()=>{const now=Date.now(),times=(await this.db.get('times')||[]).filter(t=>now-t<3600000);const limit=Math.max(3,Math.min(100,Number(this.env.AV_EXPLORE_SESSIONS_PER_HOUR)||20));if(times.length>=limit)return json({ok:false,error:{code:'DEMO_RATE_LIMIT',message:'Terlalu banyak sesi. Coba lagi nanti.'}},429,{'Retry-After':'300'});times.push(now);await this.db.put('times',times);await this.db.setAlarm(now+3600000);return json({ok:true});});
-   if(path==='/create')return this.state.blockConcurrencyWhile(async()=>{if(await this.db.get('session'))throw problem('SESSION_EXISTS',409);const b=await boundedJson(request,500);if(!ID.test(b.id)||!TOKEN.test(b.token))throw problem('INVALID_SESSION');const session={id:b.id,user_id:crypto.randomUUID(),token_hash:await hash(b.token),created:Date.now(),expires:Date.now()+TTL,ai_count:0,upload_bytes:0,vault_key:crypto.randomUUID()+crypto.randomUUID()};await this.db.put('session',session);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));this.finance=new FinanceStore(this.db);this.finance.owner(session.user_id);this.finance.setMeta('enabled',true);await this.seed(session);session.created=Date.now();session.expires=session.created+TTL;await this.db.put('session',session);await this.db.setAlarm(session.expires);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));return json(this.public(session,b.token));});
+   if(path==='/create')return this.state.blockConcurrencyWhile(async()=>{if(await this.db.get('session'))throw problem('SESSION_EXISTS',409);const b=await boundedJson(request,500);if(!ID.test(b.id)||!TOKEN.test(b.token))throw problem('INVALID_SESSION');const settings=await readExploreSettings(this.env),durationMs=settings.duration_minutes*60000;const session={duration_ms:durationMs,id:b.id,user_id:crypto.randomUUID(),token_hash:await hash(b.token),created:Date.now(),expires:Date.now()+durationMs,ai_count:0,upload_bytes:0,vault_key:crypto.randomUUID()+crypto.randomUUID()};await this.db.put('session',session);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));this.finance=new FinanceStore(this.db);this.finance.owner(session.user_id);this.finance.setMeta('enabled',true);await this.seed(session);session.created=Date.now();session.expires=session.created+durationMs;await this.db.put('session',session);await this.db.setAlarm(session.expires);if(this.env.ACMS_USER_ASSETS)await this.env.ACMS_USER_ASSETS.put('__explore/v1/index/'+session.id+'.json',JSON.stringify({id:session.id,expires:session.expires}));return json(this.public(session,b.token));});
    if(path==='/cleanup'){await this.cleanup();return json({ok:true});}
    const session=await this.authorize(request);
    if(path==='/status')return json(this.public(session,request.headers.get('X-Explore-Token')));
@@ -102,7 +104,7 @@ export class ArborExploreSession{
    return this.state.blockConcurrencyWhile(async()=>{try{const current=await this.authorize(request);const response=await this.dispatch(request,current);await this.authorize(request);return response;}catch(error){return json({ok:false,error:{code:error.code||'DEMO_UNAVAILABLE',message:error.status?error.message:'Pemrosesan demo belum berhasil.'}},error.status||503);}});
   }catch(error){return json({ok:false,error:{code:error.code||error.message||'DEMO_UNAVAILABLE',message:error.status?error.message:'Pemrosesan demo belum berhasil.'}},error.status||503);}
  }
- public(s,token){return {ok:true,demo:true,id:s.id,user:{id:s.user_id,email:'jelajah@demo.arborvitae.local',user_metadata:{full_name:'Pengunjung Arbor Vitae'}},access_token:'explore:'+s.id+'.'+token,expires_at:s.expires,server_now:Date.now(),remaining_ms:Math.max(0,s.expires-Date.now()),duration_seconds:300};}
+ public(s,token){return {ok:true,demo:true,id:s.id,user:{id:s.user_id,email:'jelajah@demo.arborvitae.local',user_metadata:{full_name:'Pengunjung Arbor Vitae'}},access_token:'explore:'+s.id+'.'+token,expires_at:s.expires,server_now:Date.now(),remaining_ms:Math.max(0,s.expires-Date.now()),duration_seconds:Math.round((s.duration_ms||s.expires-s.created)/1000)};}
  async authorize(request){const s=await this.db.get('session');if(!s||s.expires<=Date.now()){if(s)this.state.waitUntil(this.cleanup().catch(()=>{}));throw problem('DEMO_EXPIRED',410,'Sesi demo telah berakhir.');}if(await hash(request.headers.get('X-Explore-Token')||'')!==s.token_hash)throw problem('DEMO_AUTH_REQUIRED',401);return s;}
  async seed(s){
   const today=new Date().toISOString().slice(0,10),start=today.slice(0,7)+'-01',date=new Date(today+'T12:00:00Z'),end=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).toISOString().slice(0,10),uid=s.user_id;
