@@ -3,13 +3,22 @@
   const SCHEMA = "arbor.neuroscribe.v1";
   const ID = /^[a-zA-Z0-9-]{1,180}$/;
   const text = (v,max) => String(v ?? "").slice(0,max);
+  function parsePages(value) {
+    const raw=String(value??'').trim();if(!raw)return {page:0,pageEnd:0};
+    const match=/^(\d{1,6})(?:\s*(?:[-–—]|s\.?\s*d\.?|sampai)\s*(\d{1,6}))?$/i.exec(raw);
+    const page=Number(match?.[1]),pageEnd=Number(match?.[2]||match?.[1]);
+    if(!match||page<1||pageEnd<page||pageEnd>100000)throw Error('Isi halaman seperti 8 atau 1–5, dengan akhir tidak lebih kecil dari awal.');
+    return {page,pageEnd};
+  }
+  function pageLabel(value) {return value?.page?String(value.page)+(value.pageEnd>value.page?'–'+value.pageEnd:''):'';}
   function source(input) {
     let url = "";
     if (input?.url) {try {const u=new URL(input.url);if (["https:","http:"].includes(u.protocol)&&!u.username&&!u.password) url=u.href;} catch {}}
     const documentId = text(input?.documentId,80);
     if(url){const canonical=new URL(url);canonical.hash="";for(const key of [...canonical.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))canonical.searchParams.delete(key);url=canonical.href;}
     const inputKey=String(input?.key||'');
-    return {key:text(documentId||(/^https?:\/\//i.test(inputKey)?url:inputKey)||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page:Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
+    const page=Math.max(0,Math.min(100000,Math.floor(Number(input?.page)||0))),pageEnd=page?Math.max(page,Math.min(100000,Math.floor(Number(input?.pageEnd)||page))):0;
+    return {key:text(documentId||(/^https?:\/\//i.test(inputKey)?url:inputKey)||url,240),title:text(input?.title,240),menu:text(input?.menu,60),url,documentId,page,pageEnd,accessedAt:text(input?.accessedAt || new Date().toISOString(),40)};
   }
   function note(input) {
     if (!input || !ID.test(input.id) || !ID.test(input.version)) throw Error("Berkas memuat identitas catatan tidak valid.");
@@ -44,7 +53,7 @@
       if (incoming.ancestors.includes(existing.version)) {map.set(incoming.id,incoming);continue;}
       if(existing.id.startsWith('source-')&&!existing.deleted&&!incoming.deleted&&existing.sources.some(a=>a.key&&incoming.sources.some(b=>b.key===a.key))){
         const pair=[existing,incoming].sort((a,b)=>a.version.localeCompare(b.version));
-        const sources=[...new Map(pair.flatMap(n=>n.sources).map(s=>[JSON.stringify([s.key,s.url,s.documentId,s.page]),s])).values()];
+        const sources=[...new Map(pair.flatMap(n=>n.sources).map(s=>[JSON.stringify([s.key,s.url,s.documentId,s.page,s.pageEnd]),s])).values()];
         let body;
         if(pair[0].body.includes(pair[1].body))body=pair[0].body;
         else if(pair[1].body.includes(pair[0].body))body=pair[1].body;
@@ -91,5 +100,5 @@
     if (file?.format!=="neuroscribe-backup-1" || await checksum(file.payload)!==file.checksum) throw Error("Checksum backup tidak cocok. Impor dibatalkan.");
     return validate(file.payload);
   }
-  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,note,create,edit,validate,merge,encrypt,decrypt,backup,restore});
+  globalThis.ArborNeuroScribeCore=Object.freeze({SCHEMA,source,pageLabel,parsePages,note,create,edit,validate,merge,encrypt,decrypt,backup,restore});
 })();

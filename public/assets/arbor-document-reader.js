@@ -3330,7 +3330,7 @@ function init(){
     if(!pdfDoc){status("Buka PDF terlebih dahulu untuk mencatat sumber.","warning");return;}
     const documentId=lessonReader?"":libraryCurrentBookId||libraryActiveBookId;
     const key=lessonReader?`lesson:${lessonReader.material.id}`:documentId||`local:${pdfDoc?.fingerprints?.[0]||localFileName}`;
-    window.ArborNeuroScribe?.capture({key,title:el("learningDocumentReaderTitle")?.textContent||localFileName||"PDF",menu:lessonReader?"Ruang Pelajaran":"Encephalon",documentId,page:pageNumber},event.currentTarget);
+    window.ArborNeuroScribe?.capture({key,title:el("learningDocumentReaderTitle")?.textContent||localFileName||"PDF",menu:lessonReader?"Ruang Pelajaran":"Encephalon",documentId},event.currentTarget);
   });
   el("learningDocumentPageInput")?.addEventListener("keydown",event=>{
     if(event.key==="Enter"){

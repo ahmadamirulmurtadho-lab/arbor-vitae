@@ -3,60 +3,67 @@
   const C=window.ArborNeuroScribeCore,$=id=>document.getElementById(id),bridge=()=>window.ACMS_APP_BRIDGE;
   let owner="",epoch=0,data={schema:C.SCHEMA,notes:[]},selected="",timer=0,dirty=false,queue=Promise.resolve(),dbPromise;
   let syncBusy=false,passphrase="",policyRevision=null,policy=null,reviewNote=null,overlaySource=null,overlayTrigger=null;
-  let captureBase=null;
+  let captureBase=null,captureSession=0,listTimer=0,captureInitial=null,overlayIdentity='',pending=new Set();
   const message=(s)=>{$("nsMessage").textContent=s;};
   const current=()=>data.notes.find(n=>n.id===selected&&!n.deleted);
   const active=()=>data.notes.filter(n=>!n.deleted);
   const elem=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
   function database() {
     if (!dbPromise) dbPromise=new Promise((resolve,reject)=>{
-      const request=indexedDB.open("arbor-neuroscribe",1);
+      const request=indexedDB.open("arbor-neuroscribe",1);let expired=false;
+      const deadline=setTimeout(()=>{expired=true;reject(Error('Penyimpanan perangkat belum merespons. Tutup tab Arbor lain lalu coba kembali.'));},10000);
       request.onupgradeneeded=()=>{const db=request.result;db.createObjectStore("notes",{keyPath:["owner","id"]});};
-      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error("Penyimpanan perangkat tidak dapat dibuka."));
-      request.onblocked=()=>reject(Error("Tutup tab Arbor Vitae lain lalu coba kembali."));
+      request.onsuccess=()=>{clearTimeout(deadline);if(expired){request.result.close();return;}resolve(request.result);};request.onerror=()=>{clearTimeout(deadline);reject(Error("Penyimpanan perangkat tidak dapat dibuka."));};
+      request.onblocked=()=>{expired=true;clearTimeout(deadline);reject(Error("Tutup tab Arbor Vitae lain lalu coba kembali."));};
     }).catch(e=>{dbPromise=null;throw e;});
     return dbPromise;
   }
   async function readLocal(uid) {
     const db=await database();return new Promise((resolve,reject)=>{
-      const request=db.transaction("notes").objectStore("notes").getAll(IDBKeyRange.bound([uid,""],[uid,"\uffff"]));
-      request.onsuccess=()=>resolve(C.validate({schema:C.SCHEMA,notes:request.result.map(r=>r.note)}));
-      request.onerror=()=>reject(Error("Catatan lokal belum dapat dibaca."));
+      const tx=db.transaction("notes"),request=tx.objectStore("notes").getAll(IDBKeyRange.bound([uid,""],[uid,"\uffff"]));
+      const deadline=setTimeout(()=>{try{tx.abort();}catch{}reject(Error('Catatan lokal belum merespons. Coba kembali setelah tab Arbor lain ditutup.'));},15000);
+      request.onsuccess=()=>{clearTimeout(deadline);try{resolve(C.validate({schema:C.SCHEMA,notes:request.result.map(r=>r.note)}));}catch(error){reject(error);}};
+      request.onerror=()=>{clearTimeout(deadline);reject(Error("Catatan lokal belum dapat dibaca."));};
     });
   }
   async function persist(snapshot,uid) {
     const db=await database();return new Promise((resolve,reject)=>{
-      const tx=db.transaction("notes","readwrite"),store=tx.objectStore("notes");let merged;
-      const request=store.getAll(IDBKeyRange.bound([uid,""],[uid,"\uffff"]));
-      request.onsuccess=()=>{
-        try {merged=C.merge({schema:C.SCHEMA,notes:request.result.map(r=>r.note)},snapshot).data;for(const note of merged.notes)store.put({owner:uid,id:note.id,note});}
-        catch {tx.abort();}
-      };
-      tx.oncomplete=()=>resolve(merged);tx.onerror=tx.onabort=()=>reject(Error("Catatan belum tersimpan. Penyimpanan penuh atau tidak tersedia. Ekspor backup sekarang."));
+      const tx=db.transaction("notes","readwrite"),store=tx.objectStore("notes"),merged={schema:C.SCHEMA,notes:[]};
+      const deadline=setTimeout(()=>{try{tx.abort();}catch{}reject(Error('Penyimpanan belum merespons. Catatan belum tersimpan; pertahankan editor ini dan coba Simpan kembali.'));},15000);
+      for(const incoming of snapshot.notes){
+        const request=store.get([uid,incoming.id]);
+        request.onsuccess=()=>{
+          try {const saved=C.merge({schema:C.SCHEMA,notes:request.result?[request.result.note]:[]},{schema:C.SCHEMA,notes:[incoming]}).data.notes;for(const note of saved){store.put({owner:uid,id:note.id,note});merged.notes.push(note);}}
+          catch {tx.abort();}
+        };
+      }
+      tx.oncomplete=()=>{clearTimeout(deadline);resolve(merged);};tx.onerror=tx.onabort=()=>{clearTimeout(deadline);reject(Error("Catatan belum tersimpan. Penyimpanan penuh atau tidak tersedia. Ekspor backup sekarang."));};
     });
   }
   async function flush() {
     clearTimeout(timer);if(!owner||!dirty)return queue;
-    const uid=owner,generation=epoch,snapshot=structuredClone(data),versions=new Map(data.notes.map(n=>[n.id,n.version]));
-    dirty=false;$("nsSaveStatus").textContent="Menyimpan…";
+    const uid=owner,generation=epoch,snapshot={schema:C.SCHEMA,notes:data.notes.filter(n=>pending.has(n.id)).map(n=>structuredClone(n))},versions=new Map(snapshot.notes.map(n=>[n.id,n.version]));
+    for(const note of snapshot.notes)pending.delete(note.id);
+    dirty=false;$("nsSaveStatus").textContent="Menyimpan.";
     const task=queue.catch(()=>{}).then(()=>persist(snapshot,uid));queue=task;
     try {
       const saved=await task;
       if(generation!==epoch)return;
-      const changed=data.notes.filter(n=>versions.get(n.id)!==n.version);
-      data={schema:C.SCHEMA,notes:saved.notes.map(n=>changed.find(c=>c.id===n.id)||n)};
-      for(const n of changed)if(!data.notes.some(x=>x.id===n.id))data.notes.push(n);
-      $("nsSaveStatus").textContent=dirty?"Perubahan belum tersimpan":"Tersimpan di perangkat";renderList();
-    } catch(error) {if(generation===epoch){dirty=true;$("nsSaveStatus").textContent="Belum tersimpan";message(error.message);}throw error;}
+      const written=new Map(saved.notes.map(n=>[n.id,n]));
+      data={schema:C.SCHEMA,notes:data.notes.map(n=>written.has(n.id)&&versions.get(n.id)===n.version?written.get(n.id):n)};
+      for(const n of saved.notes)if(!data.notes.some(x=>x.id===n.id))data.notes.push(n);
+      $("nsSaveStatus").textContent=dirty?"Perubahan belum tersimpan":queue!==task?"Menyimpan.":"Tersimpan di perangkat";renderList();
+    } catch(error) {if(generation===epoch){for(const note of snapshot.notes)pending.add(note.id);dirty=true;$("nsSaveStatus").textContent="Belum tersimpan";message(error.message);}throw error;}
   }
-  function saveSoon() {dirty=true;$("nsSaveStatus").textContent="Perubahan belum tersimpan";clearTimeout(timer);timer=setTimeout(()=>void flush().catch(()=>{}),350);}
-  function update(note) {const i=data.notes.findIndex(n=>n.id===note.id);if(i<0)data.notes.push(note);else data.notes[i]=note;saveSoon();renderList();}
+  function saveSoon(id) {if(id)pending.add(id);else for(const note of data.notes)pending.add(note.id);dirty=true;$("nsSaveStatus").textContent="Perubahan belum tersimpan";clearTimeout(timer);timer=setTimeout(()=>void flush().catch(()=>{}),350);}
+  function update(note) {const i=data.notes.findIndex(n=>n.id===note.id);if(i<0)data.notes.push(note);else data.notes[i]=note;saveSoon(note.id);clearTimeout(listTimer);listTimer=setTimeout(renderList,200);}
   function renderList() {
+    clearTimeout(listTimer);
     const list=$("nsList"),query=$("nsSearch").value.toLocaleLowerCase(),collection=$("nsFilter").value;
     const collections=[...new Set(active().map(n=>n.collection).filter(Boolean))].sort();
     const select=$("nsFilter");select.replaceChildren(new Option("Semua koleksi",""));for(const c of collections)select.add(new Option(c,c));select.value=collection;
     list.replaceChildren();
-    const notes=active().filter(n=>(!collection||n.collection===collection)&&[n.title,n.body,...n.tags,...n.sources.map(s=>s.title)].join(" ").toLocaleLowerCase().includes(query)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    const notes=active().filter(n=>(!collection||n.collection===collection)&&(!query||[n.title,n.body,...n.tags,...n.sources.map(s=>s.title)].join(" ").toLocaleLowerCase().includes(query))).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
     $("nsCount").textContent=`${notes.length} catatan • ${active().filter(n=>n.question&&n.review.due<=Date.now()).length} siap diulang`;
     if(!notes.length)list.append(elem("p",query||collection?"Tidak ada catatan yang cocok.":"Belum ada catatan. Mulai dari satu ide.","ns-help"));
     for(const n of notes){const button=elem("button",undefined,"ns-note");button.type="button";button.setAttribute("aria-current",String(n.id===selected));button.append(elem("strong",n.title||"Tanpa judul"),elem("small",[n.collection,n.tags.map(t=>`#${t}`).join(" ")].filter(Boolean).join(" • ")||"Catatan pribadi"));button.addEventListener("click",()=>void choose(n.id));list.append(button);}
@@ -64,10 +71,13 @@
   function renderSources() {
     const list=$("nsSources");list.replaceChildren();
     for(const [i,s] of (current()?.sources||[]).entries()){
-      const li=elem("li"),label=`${s.title||"Sumber"}${s.page?` • hlm. ${s.page}`:""} (${s.menu||"Manual"})`;
+      const li=elem("li"),label=`${s.title||"Sumber"}${s.page?` • hlm. ${C.pageLabel(s)}`:""} (${s.menu||"Manual"})`;
       if(s.url){const a=elem("a",label);a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);}else li.append(elem("span",label));
       if(s.documentId){const open=elem("button","Buka PDF","ns-button");open.type="button";open.addEventListener("click",()=>void window.ArborDocumentReader?.openLibraryBook(s.documentId,{title:s.title}).then(()=>window.ArborDocumentReader?.goToPage?.(s.page||1)));li.append(" ",open);}
-      const remove=elem("button","Lepas","ns-button");remove.type="button";remove.setAttribute("aria-label",`Lepas sumber ${s.title||i+1}`);remove.addEventListener("click",()=>{const n=current();update(C.edit(n,{sources:n.sources.filter((_,j)=>j!==i)}));renderSources();});li.append(" ",remove);list.append(li);
+      const pages=elem('input');pages.value=C.pageLabel(s);pages.maxLength=40;pages.placeholder='Contoh: 1 sd 5';pages.setAttribute('aria-label',`Halaman sumber ${s.title||i+1}`);
+      pages.addEventListener('input',()=>pages.setCustomValidity(''));
+      pages.addEventListener('change',()=>{try{const range=C.parsePages(pages.value),n=current();if(!n)return;update(C.edit(n,{sources:n.sources.map((item,j)=>j===i?{...item,...range}:item)}));renderSources();}catch(error){pages.setCustomValidity(error.message);pages.reportValidity();}});
+      const remove=elem("button","Lepas","ns-button");remove.type="button";remove.setAttribute("aria-label",`Lepas sumber ${s.title||i+1}`);remove.addEventListener("click",()=>{const n=current();update(C.edit(n,{sources:n.sources.filter((_,j)=>j!==i)}));renderSources();});li.append(" ",pages," ",remove);list.append(li);
     }
     if(!list.children.length)list.append(elem("li","Belum ada sumber tertaut."));
     const links=$("nsLinks");links.replaceChildren();const n=current();if(!n)return;
@@ -100,7 +110,7 @@
       const result=C.merge(data,imported);data=result.data;saveSoon();await flush();if(uid===owner){renderEditor();message(`Backup dipulihkan.${result.conflicts?` ${result.conflicts} salinan konflik dipertahankan.`:""}`);}
     }catch(e){message(e.message);}finally{$("nsImportFile").value="";}
   }
-  function exportMarkdown() {const n=current();if(!n)return;const sources=n.sources.map(s=>`- ${s.title}${s.page?` (hlm. ${s.page})`:""}${s.url?`: ${s.url}`:""}`).join("\n");download(`# ${n.title}\n\n${n.body}\n\n## Sumber\n${sources}\n\n## Recall\n${n.question}\n\n${n.answer}\n`,`${(n.title||"Catatan").replace(/[^\p{L}\p{N} -]/gu,"").slice(0,90)}.md`,"text/markdown;charset=utf-8");}
+  function exportMarkdown() {const n=current();if(!n)return;const sources=n.sources.map(s=>`- ${s.title}${s.page?` (hlm. ${C.pageLabel(s)})`:""}${s.url?`: ${s.url}`:""}`).join("\n");download(`# ${n.title}\n\n${n.body}\n\n## Sumber\n${sources}\n\n## Recall\n${n.question}\n\n${n.answer}\n`,`${(n.title||"Catatan").replace(/[^\p{L}\p{N} -]/gu,"").slice(0,90)}.md`,"text/markdown;charset=utf-8");}
   async function exportPdf(){
     const n=current();if(!n)return;const uid=owner,generation=epoch;
     $("nsPdf").disabled=true;message("Menyiapkan PDF…");
@@ -112,7 +122,7 @@
     await flush();const local=await readLocal(uid);if(uid!==owner||generation!==epoch)return '';
     const tokens=String(query||'').toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[];
     const ranked=local.notes.filter(n=>!n.deleted).map(n=>({n,score:tokens.reduce((score,t)=>score+(n.title.toLocaleLowerCase().includes(t)?5:0)+(n.body.toLocaleLowerCase().includes(t)?1:0),0)})).filter(x=>x.score>0||/catatan|neuroscribe/i.test(query)).sort((a,b)=>b.score-a.score||b.n.updatedAt.localeCompare(a.n.updatedAt)).slice(0,5);
-    let budget=16000;return ranked.map(({n})=>{const content=`Judul: ${n.title}\nIsi: ${n.body}\nSumber: ${n.sources.map(s=>s.title+(s.page?` hlm. ${s.page}`:'')).join('; ')}`.slice(0,Math.min(6000,budget));budget-=content.length;return content;}).filter(Boolean).join('\n\n');
+    let budget=16000;return ranked.map(({n})=>{const content=`Judul: ${n.title}\nIsi: ${n.body}\nSumber: ${n.sources.map(s=>s.title+(s.page?` hlm. ${C.pageLabel(s)}`:'')).join('; ')}`.slice(0,Math.min(6000,budget));budget-=content.length;return content;}).filter(Boolean).join('\n\n');
   }
   async function readNotes({note_id='',query='',offset=0,limit=5}={}){
     const uid=owner,generation=epoch;if(!uid||bridge()?.isDemoMode?.())throw Error('Masuk dengan akun aktif.');
@@ -157,38 +167,51 @@
   function grade(remembered) {if(!reviewNote)return;const n=data.notes.find(x=>x.id===reviewNote.id);if(!n||n.deleted)return;const interval=remembered?Math.min(365,Math.max(1,n.review.interval*2)):0;update(C.edit(n,{review:{interval,due:Date.now()+(remembered?interval*86400000:600000)}}));$("nsRecallDialog").close();reviewNote=null;message(remembered?`Ulangi dalam ${interval} hari.`:"Ulangi lagi dalam 10 menit.");}
   async function reset() {
     const uid=bridge()?.getCurrentUser?.()?.id||"";if(uid===owner)return;
-    if(dirty)void flush().catch(()=>{});epoch++;owner=uid;passphrase="";selected="";data={schema:C.SCHEMA,notes:[]};dirty=false;clearTimeout(timer);
-    $("nsOverlay").hidden=true;$("nsSyncDialog").close();$("nsRecallDialog").close();$("nsPassphrase").value="";$("nsOverlayBody").value="";$("nsOverlayTitle").value="";
+    if(dirty)void flush().catch(()=>{});epoch++;captureSession++;owner=uid;passphrase="";selected="";data={schema:C.SCHEMA,notes:[]};pending=new Set();dirty=false;overlaySource=null;captureBase=null;captureInitial=null;clearTimeout(timer);clearTimeout(listTimer);window.ArborNeuroScribeWindow?.reset();
+    $("nsOverlay").hidden=true;$("nsSyncDialog").close();$("nsRecallDialog").close();$("nsPassphrase").value="";$("nsOverlayBody").value="";$("nsOverlayTitle").value="";$("nsOverlayPages").value='';
     $("nsNew").disabled=!owner;$("nsImport").disabled=!owner;renderEditor();renderList();message(owner?"Memuat catatan perangkat…":"Masuk ke akun Arbor Vitae untuk membuka catatan.");
     const generation=epoch;if(owner)try{data=await readLocal(owner);if(generation!==epoch)return;renderList();message(bridge()?.isDemoMode?.()?"Mode Demo: catatan contoh tidak dapat diubah.":"Catatan pribadi. Hilangkan identitas pasien sebelum mencatat kasus.");$("nsNew").disabled=bridge()?.isDemoMode?.()===true;$("nsImport").disabled=bridge()?.isDemoMode?.()===true;}catch(e){if(generation===epoch)message(e.message);}
     if(generation===epoch)void refreshAccess();
   }
-  function capture(source,trigger) {
+  function capture(source,trigger,noteId='') {
     if(!owner||bridge()?.isDemoMode?.()){message("Masuk dengan akun aktif untuk mencatat sumber.");return;}
-    overlaySource=C.source(source);overlayTrigger=trigger||document.activeElement;
+    const identity=noteId?'note:'+noteId:C.source(source).key;
+    if(!$("nsOverlay").hidden){
+      if(identity===overlayIdentity){$("nsOverlayBody").focus();return;}
+      const changed=captureInitial&&['Title','Body','Pages'].some(key=>$("nsOverlay"+key).value!==captureInitial[key]);
+      if(changed&&!confirm('Ganti sumber dan buang perubahan catatan yang belum disimpan?'))return;
+    }
+    captureSession++;overlayIdentity=identity;overlaySource=C.source({...source,page:0,pageEnd:0});overlayTrigger=trigger||document.activeElement;
     const host=overlayTrigger?.closest?.("dialog")||overlayTrigger?.closest?.('[role="dialog"]')||document.body;
     host.append($("nsOverlay"));$("nsOverlayStatus").textContent="";
-    const existing=active().find(n=>n.sources.some(s=>overlaySource.key&&s.key===overlaySource.key));
+    const existing=noteId?active().find(n=>n.id===noteId):active().find(n=>n.sources.some(s=>overlaySource.key&&s.key===overlaySource.key));
     captureBase=existing?structuredClone(existing):null;
     $("nsOverlay").dataset.noteId=existing?.id||"";$("nsOverlayTitle").value=existing?.title||overlaySource.title||"Catatan sumber";$("nsOverlayBody").value=existing?.body||"";
-    $("nsOverlayContext").textContent=`${overlaySource.menu||"Sumber"} • ${overlaySource.title}${overlaySource.page?` • hlm. ${overlaySource.page}`:""}`;$("nsOverlay").hidden=false;$("nsOverlayBody").focus();
+    $("nsOverlayPages").value=noteId?C.pageLabel(source):'';$("nsOverlayPages").closest('label').hidden=!source;$("nsOverlayPageHelp").hidden=!source;$("nsOverlayPages").setCustomValidity('');$("nsOverlaySave").disabled=false;
+    captureInitial={Title:$("nsOverlayTitle").value,Body:$("nsOverlayBody").value,Pages:$("nsOverlayPages").value};
+    $("nsOverlayContext").textContent=source?`${overlaySource.menu||"Sumber"} • ${overlaySource.title}`:'Catatan pribadi NeuroScribe';$("nsOverlay").hidden=false;window.ArborNeuroScribeWindow?.open();$("nsOverlayBody").focus();
   }
   async function saveCapture() {
-    if(!owner||!overlaySource)return;
-    const uid=owner,generation=epoch,source=structuredClone(overlaySource),draft={title:$("nsOverlayTitle").value,body:$("nsOverlayBody").value};
+    if(!owner||!overlaySource||$("nsOverlaySave").disabled)return;
+    let range;try{range=C.parsePages($("nsOverlayPages").value);}catch(error){$("nsOverlayPages").setCustomValidity(error.message);$("nsOverlayPages").reportValidity();return;}
+    const uid=owner,generation=epoch,session=captureSession,source=C.source({...overlaySource,...range}),draft={title:$("nsOverlayTitle").value,body:$("nsOverlayBody").value},original={...draft,pages:$("nsOverlayPages").value},baseNote=captureBase,sourceNoteId=$("nsOverlay").dataset.noteId;
     $("nsOverlaySave").disabled=true;
     try{
     await flush();const local=await readLocal(uid);if(uid!==owner||generation!==epoch)return;data=C.merge(data,local).data;
-    const existing=active().find(n=>n.id===$("nsOverlay").dataset.noteId)||active().find(n=>n.sources.some(s=>source.key&&s.key===source.key)),sources=[...(existing?.sources||[])];
-    if(!sources.some(s=>s.url===overlaySource.url&&s.documentId===overlaySource.documentId&&s.page===overlaySource.page))sources.push(overlaySource);
-    if(existing&&existing.version!==captureBase?.version&&existing.body!==draft.body){const addition=captureBase&&draft.body.startsWith(captureBase.body)?draft.body.slice(captureBase.body.length):draft.body;draft.body=existing.body+(addition.trim()?`\n\n${addition.trim()}`:'');}
+    const existing=active().find(n=>n.id===sourceNoteId)||active().find(n=>n.sources.some(s=>source.key&&s.key===source.key)),sources=[...(existing?.sources||[])];
+    if((source.key||source.url||source.documentId)&&!sources.some(s=>s.url===source.url&&s.documentId===source.documentId&&s.page===source.page&&s.pageEnd===source.pageEnd))sources.push(source);
+    if(existing&&existing.version!==baseNote?.version&&existing.body!==draft.body){const addition=baseNote&&draft.body.startsWith(baseNote.body)?draft.body.slice(baseNote.body.length):draft.body;draft.body=existing.body+(addition.trim()?`\n\n${addition.trim()}`:'');}
     const fields={...draft,sources};
     if(!existing&&source.key){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.key));fields.id='source-'+[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
     if(uid!==owner||generation!==epoch)return;
-    const n=existing?C.edit(existing,fields):C.create(fields);update(n);await flush();if(uid!==owner||generation!==epoch)return;closeCapture();bridge()?.notify?.("Catatan sumber tersimpan di NeuroScribe.");
-    }catch(e){if(generation===epoch)$("nsOverlayStatus").textContent=e.message;}finally{$("nsOverlaySave").disabled=false;}
+    const n=existing?C.edit(existing,fields):C.create(fields);update(n);await flush();if(uid!==owner||generation!==epoch||session!==captureSession)return;
+    if(selected===n.id)renderEditor();
+    if($("nsOverlayTitle").value===original.title&&$("nsOverlayBody").value===original.body&&$("nsOverlayPages").value===original.pages)closeCapture();
+    else{captureBase=structuredClone(n);$("nsOverlay").dataset.noteId=n.id;$("nsOverlayStatus").textContent='Versi sebelumnya tersimpan. Ada perubahan baru; tekan Simpan kembali.';}
+    bridge()?.notify?.("Catatan sumber tersimpan di NeuroScribe.");
+    }catch(e){if(generation===epoch&&session===captureSession)$("nsOverlayStatus").textContent=e.message;}finally{if(session===captureSession)$("nsOverlaySave").disabled=false;}
   }
-  function closeCapture() {$("nsOverlay").hidden=true;$("nsOverlayBody").value="";overlaySource=null;overlayTrigger?.focus?.();}
+  function closeCapture() {captureSession++;captureInitial=null;overlayIdentity='';$("nsOverlay").hidden=true;$("nsOverlayBody").value="";$("nsOverlayPages").value='';$("nsOverlaySave").disabled=false;overlaySource=null;overlayTrigger?.focus?.();}
   async function loadPolicy() {
     const status=$("nsMaintainerStatus");status.textContent="Memuat akses sinkronisasi…";
     try{const result=await api("/api/maintainer-neuroscribe");policy=result.policy;policyRevision=result.revision;$("nsPublicAccess").checked=policy.public_enabled;const uid=$("nsTargetUser").value.trim();$("nsUserAccess").value=Object.hasOwn(policy.users,uid)?String(policy.users[uid]):"default";status.textContent=`Akses non-admin secara umum: ${policy.public_enabled?"terbuka":"terkunci"}. ${Object.keys(policy.users).length} izin personal. Admin tetap memiliki akses sinkronisasi.`;}catch(e){status.textContent=e.message;}
@@ -198,18 +221,20 @@
     try{const body={action,revision:policyRevision,enabled:action==="global"?$("nsPublicAccess").checked:$("nsUserAccess").value==="default"?null:$("nsUserAccess").value==="true",user_id:$("nsTargetUser").value.trim()};const result=await api("/api/maintainer-neuroscribe",{method:"POST",body});policy=result.policy;policyRevision=result.revision;status.textContent=`Akses diperbarui. Audit ${result.audit_logged?"tercatat":"belum terkonfirmasi"}.`;void refreshAccess();}catch(e){status.textContent=e.message;}
   }
   function bind() {
+    $("nsFloat").addEventListener('click',event=>{const n=current();if(n)capture(n.sources[0]||null,event.currentTarget,n.id);});
     $("nsNew").addEventListener("click",()=>void newNote());$("nsSearch").addEventListener("input",renderList);$("nsFilter").addEventListener("change",renderList);
     $("nsPrint").addEventListener("click",()=>{const n=current();if(n)try{window.ArborNeuroScribeOutput.print(n);}catch(error){message(error.message);}});$("nsPdf").addEventListener("click",()=>void exportPdf());
     for(const id of ["nsTitle","nsBody","nsCollection","nsTags","nsQuestion","nsAnswer"])$(id).addEventListener("input",onEdit);
     $("nsDelete").addEventListener("click",()=>void removeNote());$("nsBackup").addEventListener("click",()=>void exportBackup());$("nsMarkdown").addEventListener("click",exportMarkdown);
     $("nsImport").addEventListener("click",()=>$("nsImportFile").click());$("nsImportFile").addEventListener("change",e=>void importBackup(e.target.files[0]));
-    $("nsTrash").addEventListener("click",()=>{const trash=data.notes.filter(n=>n.deleted);if(!trash.length){message("Sampah kosong.");return;}if(confirm(`Pulihkan ${trash.length} catatan dari sampah?`)){for(const n of trash)update(C.edit(n,{deleted:false}));message("Catatan dipulihkan.");}});
+    $("nsTrash").addEventListener("click",()=>{const trash=data.notes.filter(n=>n.deleted);if(!trash.length){message("Sampah kosong.");return;}if(confirm(`Pulihkan ${trash.length} catatan dari sampah?`)){for(const n of trash)update(C.edit(n,{deleted:false}));renderList();message("Catatan dipulihkan.");}});
     $("nsTemplate").addEventListener("change",e=>{const n=current(),v=e.target.value;if(!n||!v)return;if(n.body&&!confirm("Tambahkan kerangka di akhir catatan ini?")){e.target.value="";return;}const templates={concept:"## Definisi\n\n## Mekanisme\n\n## Manifestasi\n\n## Mengapa demikian?\n\n## Rujukan\n",clinical:"## Keluhan dan data anonim\n\n## Diagnosis banding\n\n## Penalaran klinis\n\n## Pemeriksaan\n\n## Prinsip tatalaksana\n\n## Rujukan\n",lecture:"## Tujuan belajar\n\n## Konsep inti\n\n## Penekanan dosen\n\n## Hal yang belum dipahami\n\n## Rujukan\n"};update(C.edit(n,{body:n.body+(n.body?"\n\n":"")+templates[v]}));renderEditor();e.target.value="";});
-    $("nsAddSource").addEventListener("click",()=>{const n=current();if(!n)return;const url=$("nsSourceUrl").value.trim(),title=$("nsSourceTitle").value.trim();const s=C.source({url,title,menu:"Manual"});if(!s.url){message("Masukkan URL http atau https yang valid.");return;}update(C.edit(n,{sources:[...n.sources,s]}));$("nsSourceUrl").value="";$("nsSourceTitle").value="";renderSources();});
+    $("nsAddSource").addEventListener("click",()=>{const n=current();if(!n)return;let range;try{range=C.parsePages($("nsSourcePages").value);}catch(error){message(error.message);return;}const url=$("nsSourceUrl").value.trim(),title=$("nsSourceTitle").value.trim();const s=C.source({url,title,menu:"Manual",...range});if(!s.url){message("Masukkan URL http atau https yang valid.");return;}update(C.edit(n,{sources:[...n.sources,s]}));$("nsSourceUrl").value="";$("nsSourceTitle").value="";$("nsSourcePages").value='';renderSources();});
     $("nsRefreshAccess").addEventListener("click",()=>void refreshAccess());$("nsSyncButton").addEventListener("click",()=>{$("nsSyncDialogStatus").textContent="";$("nsSyncDialog").showModal();$("nsPassphrase").focus();});$("nsSyncConfirm").addEventListener("click",()=>void sync());$("nsSyncCancel").addEventListener("click",()=>$("nsSyncDialog").close());
     $("nsSyncDialog").addEventListener("close",()=>{$("nsPassphrase").value="";});
     $("nsRecall").addEventListener("click",recall);$("nsRecallReveal").addEventListener("click",()=>{$("nsRecallAnswer").hidden=false;$("nsRecallGrades").hidden=false;$("nsRecallReveal").hidden=true;});$("nsRecallAgain").addEventListener("click",()=>grade(false));$("nsRecallGood").addEventListener("click",()=>grade(true));$("nsRecallClose").addEventListener("click",()=>$("nsRecallDialog").close());
     $("nsOverlaySave").addEventListener("click",()=>void saveCapture());$("nsOverlayClose").addEventListener("click",()=>{if(confirm("Tutup catatan sumber tanpa menyimpan perubahan?"))closeCapture();});
+    $("nsOverlayPages").addEventListener('input',()=>$("nsOverlayPages").setCustomValidity(''));
     $("nsPolicyLoad").addEventListener("click",()=>void loadPolicy());$("nsPolicyGlobal").addEventListener("click",()=>void savePolicy("global"));$("nsPolicyUser").addEventListener("click",()=>void savePolicy("user"));$("nsTargetUser").addEventListener("change",()=>{if(policy){const uid=$("nsTargetUser").value.trim();$("nsUserAccess").value=Object.hasOwn(policy.users,uid)?String(policy.users[uid]):"default";}});
     window.addEventListener("acms:session-change",()=>void reset());window.addEventListener("online",()=>void refreshAccess());window.addEventListener("offline",()=>void refreshAccess());
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void flush().catch(()=>{});});
@@ -217,6 +242,6 @@
     window.addEventListener("arbor:neuroscribe-capture",event=>capture(event.detail?.source,event.detail?.trigger));
     void reset();
   }
-  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-002",capture,flush,refreshAccess,noteContext,readNotes});
+  window.ArborNeuroScribe=Object.freeze({version:"neuroscribe-068",capture,flush,refreshAccess,noteContext,readNotes});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
 })();
