@@ -25,6 +25,15 @@
   async createSignedUrl(){throw Error('Aset privat pelanggan tidak tersedia dalam demo.');}
  }
  window.ArborExploreClient=ExploreDataClient;
+ const durationLabel=document.getElementById('exploreDurationLabel');
+ let durationSerial=0;
+ async function refreshDuration(){
+  if(!durationLabel)return;const serial=++durationSerial;
+  try{const r=await fetch('/api/explore/config',{cache:'no-store'}),b=await r.json();if(serial!==durationSerial)return;if(!r.ok||!Number.isSafeInteger(b.duration_minutes)||b.duration_minutes<1)throw Error('duration unavailable');const m=b.duration_minutes;durationLabel.textContent=m>=60&&m%60===0?(m/60)+' jam':m+' menit';}
+  catch{if(serial===durationSerial)durationLabel.textContent='Durasi demo';}
+ }
+ window.ArborExploreDuration=Object.freeze({refresh:refreshDuration});void refreshDuration();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshDuration();});
  const button=document.getElementById('startExploreButton');
  button?.addEventListener('click',async()=>{
   button.disabled=true;const notice=document.getElementById('loginNotice');

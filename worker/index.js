@@ -1,3 +1,4 @@
+import {handleMaintainerExploreSettings} from './explore-settings.js';
 import {handleExplore,cleanupExplore} from './explore.js';
 import {handleStudentTools,reserveStudentTools} from './student-tools.js';
 export {ArborExploreSession} from './explore.js';
@@ -4798,6 +4799,7 @@ const arborWorker = {
     if (url.pathname === "/api/reward/conversion") return handleRewardConversion(request,env);
     if (url.pathname === "/api/account-feature-policy") return handleAccountFeaturePolicy(request,env);
     if (url.pathname === "/api/provider-policy") return handleProviderPolicy(request,env);
+    if(url.pathname==='/api/maintainer-explore')return handleMaintainerExploreSettings(request,env,{authorize:authorizedMaintainerUser,unlock:validateMaintainerUnlock,sameOrigin:sameOriginAllowed});
     if (url.pathname === "/api/maintainer-account-policy") return handleMaintainerAccountPolicy(request,env);
     if (url.pathname === "/api/maintainer-global-defaults") return handleMaintainerGlobalDefaults(request,env);
     if (url.pathname === "/api/maintainer-payment-config") return handleMaintainerPaymentConfig(request,env);

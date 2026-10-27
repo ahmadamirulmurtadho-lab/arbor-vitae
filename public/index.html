@@ -88,6 +88,7 @@
 <link rel="preload" as="image" href="./assets/anime/masculina/experience-background-founder-20260810-900.webp?v=perf-launch-012" media="(max-width:919px)"/>
 <link rel="preload" as="image" href="./assets/anime/masculina/experience-background-founder-20260810-1448.webp?v=perf-launch-012" media="(min-width:920px)"/>
 <link rel="stylesheet" href="/assets/explore-login.css?v=064-r2"/>
+<link rel="stylesheet" href="/assets/system-maintainer-explore.css?v=074"/>
 <link rel="stylesheet" href="/assets/student-tools/student-tools.css?v=069"/><script defer src="/assets/student-tools/admin.js?v=069"></script><script defer src="/assets/student-tools/integration.js?v=069"></script></head>
 <body data-acms-theme="senja" data-auth-access-release="AUTH-ACCESS-LAUNCHER-014-20260921" data-acms-build="ARBOR-FOCUSED-062-RC1" data-companion-appearance="paper">
 <noscript><div class="fatal">Situs web ini membutuhkan JavaScript.</div></noscript>
@@ -183,7 +184,7 @@
 <button class="button primary wide" id="loginButton" type="submit">Masuk</button>
 <button class="button wide access-register-entry" id="openRegistrationButton" type="button">Daftar Arbor Vitae</button>
 <nav class="login-secondary-navigation" aria-label="Jelajahi Arbor Vitae">
-<button id="startExploreButton" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Coba Demo</span><small>5 menit</small></button>
+<button id="startExploreButton" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Coba Demo</span><small id="exploreDurationLabel">Durasi demo</small></button>
 <span class="login-navigation-divider" aria-hidden="true"></span>
 <a class="access-plugin-entry" href="/ai-connector"><img class="openai-logo-light" src="/assets/ai-icons/openai-black.svg" width="21" height="21" alt=""/><img class="openai-logo-dark" src="/assets/ai-icons/openai-white.svg" width="21" height="21" alt=""/>Plugin GPT</a>
 </nav>
@@ -1679,6 +1680,7 @@
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardAccount" data-system-maintainer-card-target="systemMaintainerCardAccount" aria-controls="systemMaintainerCardAccount" aria-expanded="false"><strong>Kontrol Akun</strong><span>Override fitur dan sitasi per user</span></a>
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardAdministrators" data-system-maintainer-card-target="systemMaintainerCardAdministrators" aria-controls="systemMaintainerCardAdministrators" aria-expanded="false"><strong>Administrator</strong><span>Undangan, hak akses, dan komisi referral</span></a>
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardDefaults" data-system-maintainer-card-target="systemMaintainerCardDefaults" aria-controls="systemMaintainerCardDefaults" aria-expanded="false"><strong>Pengaturan Default</strong><span>Default global + hard-pause lintas akun</span></a>
+<a class="system-maintainer-card-nav-link" href="#systemMaintainerCardExplore" data-system-maintainer-card-target="systemMaintainerCardExplore" aria-controls="systemMaintainerCardExplore" aria-expanded="false"><strong>Mode Demo</strong><span>Durasi global dalam menit atau jam</span></a>
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardPayment" data-system-maintainer-card-target="systemMaintainerCardPayment" aria-controls="systemMaintainerCardPayment" aria-expanded="false"><strong>Aktivasi, Pembayaran &amp; Reward</strong><span>QR, masa aktif, bonus, dan pencairan</span></a>
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardLearning" data-system-maintainer-card-target="systemMaintainerCardLearning" aria-controls="systemMaintainerCardLearning" aria-expanded="false"><strong>Arbor Vitae Learning</strong><span>Token dan masa akses peserta</span></a>
 <a class="system-maintainer-card-nav-link" href="#systemMaintainerCardAdminChat" data-system-maintainer-card-target="systemMaintainerCardAdminChat" aria-controls="systemMaintainerCardAdminChat" aria-expanded="false"><strong>Chat Administrator</strong><span>Klinik Ami dan ACMS Reward</span></a>
@@ -1774,6 +1776,12 @@
 <label for="systemMaintainerDefaultsOutput">Pratinjau / hasil Pengaturan Default</label>
 <textarea id="systemMaintainerDefaultsOutput" readonly rows="18" placeholder="Muat Pengaturan Default sebelum mengubah kebijakan global."></textarea>
 <p class="field-help">Jika belum pernah disimpan, HCMS memakai default bawaan baseline. Status fitur global selain Aktif berlaku sebagai master kill switch; override user tetap tersimpan tetapi tidak dapat melewatinya.</p>
+</section>
+<section class="system-maintainer-card" id="systemMaintainerCardExplore" hidden>
+<div class="panel-heading"><div><h3>Durasi Mode Demo</h3><p>Pengaturan global untuk seluruh pengunjung demo. Hanya Administrator Utama yang dapat mengubahnya.</p></div></div>
+<p class="field-help">Durasi 1 menit sampai 24 jam. Perubahan berlaku untuk sesi demo baru; sesi yang sudah berjalan mempertahankan waktu selesai sebelumnya. Data demo tetap dihapus saat sesi berakhir.</p>
+<div class="settings-form-grid"><label>Durasi<input id="maintainerExploreValue" type="number" min="1" max="1440" step="any" value="5" inputmode="decimal" disabled/></label><label>Satuan<select id="maintainerExploreUnit" disabled><option value="minutes">Menit</option><option value="hours">Jam</option></select></label></div>
+<p id="maintainerExploreCurrent" class="field-help">Durasi belum dimuat.</p><div class="settings-actions"><button class="button" id="maintainerExploreLoad" type="button">Muat durasi</button><button class="button primary" id="maintainerExploreSave" type="button" disabled>Simpan durasi demo</button></div><p id="maintainerExploreStatus" role="status" aria-live="polite">Muat durasi sebelum mengubah pengaturan.</p>
 </section>
 <section class="system-maintainer-card" id="systemMaintainerCardPayment" hidden>
 <div class="panel-heading"><div><span class="system-maintainer-card-kicker">AKSES</span><h3>Aktivasi & Pembayaran</h3><p>Kelola QR, antrean bukti, kebijakan auto-aktivasi, masa aktif, dan keputusan akses akun baru.</p></div><span class="status-badge neutral" id="systemMaintainerPaymentBadge">Belum dimuat</span></div>
@@ -2745,7 +2753,7 @@
 <script defer="" src="./assets/arbor-surface.js?v=060&amp;search=060-r3&amp;release=062"></script>
 <script defer src="./assets/library-category-manager.js?v=063"></script>
 <script defer src="./assets/arbor-search.js?v=001&amp;rev=063"></script>
-<script defer src="/assets/explore-runtime.js?v=064-r2"></script>
+<script defer src="/assets/explore-runtime.js?v=074"></script>
 <script defer src="/assets/explore-cleanup.js?v=064-r2"></script>
 <script defer="" src="./assets/app.js?v=ARBOR-STUDENT-069&amp;final=046&amp;covers=050&amp;lessons=058&amp;presentation=053&amp;marathon=060&amp;release=062&amp;neuroscribe=001&amp;rev=063"></script>
 <script defer="" src="./assets/thalamus.js?v=thalamus-044&amp;neuroscribe=001&amp;rev=063"></script>
@@ -2853,6 +2861,7 @@
 </aside>
 <dialog id="nsSyncDialog" class="ns-sync-dialog" aria-labelledby="nsSyncHeading"><h3 id="nsSyncHeading">Sinkronisasi catatan pribadi</h3><p>Gunakan frasa rahasia yang sama di semua perangkat. Frasa ini mengenkripsi catatan sebelum dikirim dan tidak disimpan di server. Jika lupa, server tidak dapat memulihkan isinya; catatan lokal dan backup tetap bisa digunakan.</p><p>Sinkronisasi dilakukan saat tombol ditekan. Jangan sertakan identitas pasien.</p><label>Frasa rahasia, minimal 12 karakter<input type="password" id="nsPassphrase" minlength="12" maxlength="300" autocomplete="off"/></label><p id="nsSyncDialogStatus" role="status"></p><div class="ns-actions"><button type="button" class="ns-button primary" id="nsSyncConfirm">Enkripsi dan sinkronkan</button><button type="button" class="ns-button" id="nsSyncCancel">Tutup</button></div></dialog>
 <dialog id="nsRecallDialog" class="ns-sync-dialog" aria-labelledby="nsRecallHeading"><h3 id="nsRecallHeading">Ingat sebelum membuka jawaban</h3><p id="nsRecallQuestion"></p><button type="button" class="ns-button" id="nsRecallReveal">Lihat jawaban</button><div id="nsRecallAnswer" class="ns-recall-answer" hidden></div><div id="nsRecallGrades" class="ns-actions" hidden><button type="button" class="ns-button" id="nsRecallAgain">Belum ingat</button><button type="button" class="ns-button primary" id="nsRecallGood">Sudah ingat</button></div><div class="ns-actions"><button type="button" class="ns-button" id="nsRecallClose">Tutup latihan</button></div></dialog>
+<script defer src="/assets/system-maintainer-explore.js?v=074"></script>
 </body>
 </html>
 
