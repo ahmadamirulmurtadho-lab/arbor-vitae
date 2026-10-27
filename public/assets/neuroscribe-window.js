@@ -43,7 +43,7 @@
     const touches = event => [...event.touches].filter(touch => panel().contains(touch.target)).slice(0, 2);
     panel().addEventListener('touchstart', event => {
       const points = touches(event); if (points.length !== 2) return;
-      event.preventDefault(); event.stopPropagation(); drag = null; measure();
+      event.preventDefault(); event.stopPropagation(); clear(); measure();
       const [a,b] = points; pinch = {distance: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, layout: geometry()};
     }, {passive: false, capture: true});
     panel().addEventListener('touchmove', event => {
@@ -53,6 +53,13 @@
     }, {passive: false, capture: true});
     const finish = event => {if (!pinch) return; event.preventDefault(); event.stopPropagation(); pinch = null; drag = null;};
     panel().addEventListener('touchend', finish, {passive: false, capture: true}); panel().addEventListener('touchcancel', finish, {passive: false, capture: true});
+    panel().addEventListener('wheel', event => {
+      if (!(event.ctrlKey || event.metaKey) || panel().hidden) return;
+      event.preventDefault(); event.stopPropagation(); measure();
+      const r = nextFrame || geometry(), ratio = Math.exp(Math.max(-.25, Math.min(.25, -event.deltaY * .01)));
+      const x = Math.max(r.left, Math.min(r.left + r.width, event.clientX)), y = Math.max(r.top, Math.min(r.top + r.height, event.clientY));
+      schedule({left: x - (x - r.left) * ratio, top: y - (y - r.top) * ratio, width: r.width * ratio, height: r.height * ratio});
+    }, {passive: false, capture: true});
     const fit = event => {
       if (panel().hidden) return; schedule(geometry());
       if (event?.type !== 'scroll' && document.activeElement === document.getElementById('nsOverlayBody')) requestAnimationFrame(() => document.getElementById('nsOverlayBody').scrollIntoView({block: 'nearest'}));
