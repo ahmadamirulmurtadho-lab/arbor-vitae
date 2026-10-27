@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 
-const VERSION="arbor-document-reader-062-r1";
+const VERSION="arbor-document-reader-073";
 const RUNTIME_BUILD="ARBOR-FOCUSED-062-RC1";
 const PDFJS_VERSION="5.6.205";
 const PDFJS_RUNTIME_REVISION="library-007";
@@ -84,6 +84,7 @@ let fullscreenRestoring=false;
 let fullscreenResizeGuardUntil=0;
 let resizeRenderTimer=0;
 let pointerGesture=null;
+let autoScrollRunning=false,autoScrollSpeed=30,autoScrollFrame=0,autoScrollLast=0,autoScrollPosition=0;
 let libraryActiveBookId="";
 let libraryCurrentBookId="";
 let lessonReader=null;
@@ -95,6 +96,7 @@ function offerDiscussion(){
 }
 function activateDiscussion(){if(!pdfDoc||el('learningDocumentReader')?.classList.contains('hidden'))return false;discussionDocument=pdfDoc;discussionOwner=readerOwner;return true;}
 function setCompanionOverlay(active){
+  if(active)stopAutoScroll();
   const portal=el('learningCompanionPortal'),reader=el('learningDocumentReader');
   if(active&&pdfDoc&&portal&&portal.parentElement!==reader){companionPortalHome=portal.parentElement;reader.append(portal);}
   if(!active&&portal&&companionPortalHome){companionPortalHome.append(portal);companionPortalHome=null;}
@@ -652,6 +654,7 @@ async function copyLibraryDiagnostic(){
 }
 
 function setLoadingState(state){
+  syncAutoScroll();
   clearTimeout(loadingHintTimer);
   const node=el("learningDocumentLoadingState"),cat=el("learningDocumentCatLoader"),text=el("learningDocumentLoadingText"),actions=el("learningDocumentLoadingActions"),recovery=el("learningDocumentRecoveryConsent");
   if(!node)return;
@@ -804,6 +807,7 @@ function savePreferences(){
 }
 
 function applyPreferenceControls(){
+  if(!continuousMode())stopAutoScroll();else syncAutoScroll();
   const fit=el("learningDocumentFitMode");
   const flow=el("learningDocumentFlowMode");
   if(fit)fit.value=fitMode;
@@ -1856,6 +1860,7 @@ function markLibraryFirstPageVisible(){
 }
 
 function reset(){
+  stopAutoScroll();
   window.ArborPdfHighlights?.clear();
   libraryOpeningController?.abort();
   libraryOpeningController=null;
@@ -1888,6 +1893,7 @@ function reset(){
   destroyThumbnails();
   pdfDoc?.destroy?.();
   pdfDoc=null;
+  syncAutoScroll();
   pageNumber=1;
   zoom=1;
   sourceMode="none";
@@ -1974,6 +1980,7 @@ function renderDpr(cssViewport){
 }
 
 function updateCurrentPageUi(){
+  syncAutoScroll();
   const pageInput=el("learningDocumentPageInput");
   if(pageInput){
     pageInput.max=String(pdfDoc?.numPages||1);
@@ -2823,6 +2830,69 @@ function nativeFullscreenActive(){
   return document.fullscreenElement===el("learningDocumentReader");
 }
 
+function syncAutoScroll(){
+  const host=el('learningDocumentAutoScroll');if(!host)return;
+  host.hidden=!nativeFullscreenActive();
+  const button=el('learningDocumentAutoScrollToggle');
+  button.disabled=!autoScrollRunning&&(!pdfDoc||!continuousMode()||libraryOpening||el('learningDocumentCanvas')?.hidden);
+  button.textContent=autoScrollRunning?'Jeda':'Auto-scroll';
+  button.setAttribute('aria-label',autoScrollRunning?'Jeda auto-scroll':'Mulai auto-scroll');
+  button.setAttribute('aria-pressed',String(autoScrollRunning));
+  button.title=button.disabled?'Buka PDF dalam mode vertikal untuk auto-scroll.':'Berhenti saat PDF disentuh atau Anda mulai mencatat.';
+  if(host.hidden)host.querySelector('details').open=false;
+}
+
+function stopAutoScroll(){
+  autoScrollRunning=false;cancelAnimationFrame(autoScrollFrame);autoScrollFrame=0;autoScrollLast=0;
+  syncAutoScroll();
+}
+
+function tickAutoScroll(now){
+  autoScrollFrame=0;
+  if(!autoScrollRunning)return;
+  if(!nativeFullscreenActive()||!pdfDoc||!continuousMode()||libraryOpening||document.hidden){stopAutoScroll();return;}
+  const stage=el('learningDocumentStage');
+  if(!fullscreenRestoring){
+    const seconds=autoScrollLast?Math.min(100,Math.max(0,now-autoScrollLast))/1000:0;
+    const end=Math.max(0,stage.scrollHeight-stage.clientHeight);
+    autoScrollPosition=Math.min(end,autoScrollPosition+autoScrollSpeed*seconds);
+    stage.scrollTop=autoScrollPosition;
+    if(autoScrollPosition>=end){stopAutoScroll();return;}
+  }
+  autoScrollLast=now;autoScrollFrame=requestAnimationFrame(tickAutoScroll);
+}
+
+function initAutoScroll(){
+  const reader=el('learningDocumentReader');if(!reader)return;
+  const host=document.createElement('div');host.id='learningDocumentAutoScroll';host.className='av-reader-autoscroll';host.hidden=true;
+  host.innerHTML='<button type="button" id="learningDocumentAutoScrollToggle" aria-pressed="false">Auto-scroll</button><details><summary>Kecepatan</summary><div class="av-reader-autoscroll-settings"><label for="learningDocumentAutoScrollSpeed">Kecepatan gulir</label><input id="learningDocumentAutoScrollSpeed" type="range" min="10" max="120" step="5" value="30" aria-describedby="learningDocumentAutoScrollHelp"><output for="learningDocumentAutoScrollSpeed" id="learningDocumentAutoScrollValue">30 px/detik</output><p id="learningDocumentAutoScrollHelp">Sentuh PDF atau mulai mencatat untuk menjeda.</p></div></details>';
+  (reader.querySelector('.learning-document-reader-shell')||reader).append(host);
+  el('learningDocumentAutoScrollToggle').addEventListener('click',()=>{
+    if(autoScrollRunning){stopAutoScroll();return;}
+    if(!pdfDoc||!continuousMode()||libraryOpening||!nativeFullscreenActive()||document.hidden)return;
+    autoScrollRunning=true;autoScrollPosition=el('learningDocumentStage').scrollTop;autoScrollLast=0;
+    syncAutoScroll();autoScrollFrame=requestAnimationFrame(tickAutoScroll);
+  });
+  el('learningDocumentAutoScrollSpeed').addEventListener('input',event=>{
+    const value=Number(event.target.value);if(!Number.isFinite(value))return;
+    autoScrollSpeed=Math.max(10,Math.min(120,value));
+    el('learningDocumentAutoScrollValue').textContent=autoScrollSpeed+' px/detik';
+  });
+  const manual=event=>{if(!host.contains(event.target)&&autoScrollRunning)stopAutoScroll();};
+  reader.addEventListener('pointerdown',manual,{capture:true,passive:true});
+  reader.addEventListener('wheel',manual,{capture:true,passive:true});
+  reader.addEventListener('focusin',event=>{if(event.target.matches('input,textarea,[contenteditable="true"]'))manual(event);});
+  reader.addEventListener('keydown',event=>{
+    if(host.contains(event.target)){
+      if(event.key!=='Tab')event.stopPropagation();
+      if(event.key==='Escape'&&host.querySelector('details').open){event.preventDefault();event.stopPropagation();host.querySelector('details').open=false;host.querySelector('summary').focus();}
+    }else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End','Escape',' '].includes(event.key))manual(event);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAutoScroll();});
+  document.addEventListener('click',event=>{if(!host.contains(event.target))host.querySelector('details').open=false;});
+  syncAutoScroll();
+}
+
 function captureFullscreenSnapshot(){
   if(fullscreenSnapshot)return;
   fullscreenRestoreToken+=1;fullscreenRestoring=false;
@@ -2868,6 +2938,8 @@ async function restoreFullscreenSnapshot(){
 }
 
 function updateFullscreenUi(){
+  if(!nativeFullscreenActive())stopAutoScroll();
+  syncAutoScroll();
   const reader=el("learningDocumentReader");
   const active=nativeFullscreenActive();
   const wasActive=Boolean(reader?.classList.contains("is-fullscreen"));
@@ -3275,6 +3347,7 @@ function initMobileToolbar(){
 
 function init(){
   bindDiscussion();
+  initAutoScroll();
   for(const [id,host] of [["learningDocumentFailureOffline",el("learningDocumentLoadingActions")],["learningDocumentRecoveryOffline",el("learningDocumentRecoveryConsent")?.querySelector(".learning-document-recovery-actions")||el("learningDocumentRecoveryConsent")]]){
     if(!host||el(id))continue;
     const button=document.createElement("button");button.id=id;button.type="button";button.className=id==="learningDocumentRecoveryOffline"?"button primary":"button";button.textContent="Simpan offline";
@@ -3439,6 +3512,7 @@ window.ArborDocumentReader=Object.freeze({
     effectiveFitMode:effectiveFitMode(),
     flowMode,
     fullscreen:nativeFullscreenActive(),
+    autoScroll:Object.freeze({running:autoScrollRunning,speed:autoScrollSpeed}),
     fullscreenRestoring,
     pdfLoaded:Boolean(pdfDoc),
     nativeTextSpans:el("learningDocumentTextLayer")?.querySelectorAll("span").length||0,

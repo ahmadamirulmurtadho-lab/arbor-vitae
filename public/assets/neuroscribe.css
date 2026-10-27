@@ -48,7 +48,8 @@
 #nsOverlay .ns-heading{flex-wrap:nowrap}
 #nsOverlay .ns-heading h2{min-width:0;flex:1}
 #nsOverlayMove{font-size:1rem;line-height:1.35}
-#nsOverlay .ns-overlay-fields input,#nsOverlayBody{font-size:16px;touch-action:manipulation;pointer-events:auto}
+#nsOverlay{touch-action:pan-x pan-y}
+#nsOverlay .ns-overlay-fields input,#nsOverlayBody{font-size:16px;touch-action:pan-x pan-y;pointer-events:auto}
 #nsOverlay .ns-overlay-fields{scroll-padding-block:12px;-webkit-overflow-scrolling:touch}
 #nsOverlay .ns-overlay-text{min-height:130px;flex-shrink:0}
 #nsOverlayBody{min-height:100px}
