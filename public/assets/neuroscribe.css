@@ -23,7 +23,7 @@
 .ns-recall-answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9f0e7;padding:18px;border-radius:8px;margin-block:15px}
 .ns-actions[hidden],.ns-overlay[hidden]{display:none!important}
 .ns-count{font-size:13px;color:var(--ns-muted);margin-block:12px}
-@media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:230px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
+@media(max-width:760px){.ns-grid{grid-template-columns:1fr;gap:16px}.ns-list{max-height:min(45dvh,380px);grid-template-columns:minmax(0,1fr)}.ns-fields{grid-template-columns:1fr}.ns-editor textarea{min-height:260px}.ns-overlay{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:80dvh}.ns-heading{align-items:flex-start}.ns-actions{gap:7px}.ns-button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){#learningNeuroScribePanel *,.ns-overlay *{scroll-behavior:auto;transition:none}}
 .companion-media-plus-menu{max-height:min(70dvh,640px);overflow-y:auto;overscroll-behavior:contain}
 .companion-provider-choices{border-top:1px solid #bdcabe;margin-top:8px;padding-top:8px;display:grid;gap:3px}
