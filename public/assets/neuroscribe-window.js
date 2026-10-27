@@ -25,7 +25,13 @@
       const x = event.clientX - drag.x, y = event.clientY - drag.y;
       const value = {...drag};
       if (!edge) {value.left += x; value.top += y;}
-      else {if (edge.includes('e')) value.width += x; if (edge.includes('s')) value.height += y; if (edge.includes('w')) {value.left += x; value.width -= x;} if (edge.includes('n')) {value.top += y; value.height -= y;}}
+      else {
+        const v=bounds(),minW=Math.min(260,v.width-16),minH=Math.min(minimumHeight,v.height-16),right=drag.left+drag.width,bottom=drag.top+drag.height;
+        if(edge.includes('e'))value.width=Math.max(minW,Math.min(v.left+v.width-8,right+x)-drag.left);
+        if(edge.includes('s'))value.height=Math.max(minH,Math.min(v.top+v.height-8,bottom+y)-drag.top);
+        if(edge.includes('w')){value.left=Math.max(v.left+8,Math.min(right-minW,drag.left+x));value.width=right-value.left;}
+        if(edge.includes('n')){value.top=Math.max(v.top+8,Math.min(bottom-minH,drag.top+y));value.height=bottom-value.top;}
+      }
       schedule(value);
     });
     const stop = event => {if (drag?.id === event.pointerId) drag = null;};
@@ -34,7 +40,7 @@
   function initialize() {
     if (initialized || !panel()) return; initialized = true;
     pointer(document.getElementById('nsOverlayMove'));
-    for (const edge of ['n','e','s','w','se']) {const handle = document.createElement('div'); handle.className = 'ns-resize-edge ns-edge-' + edge; handle.setAttribute('aria-hidden', 'true'); panel().append(handle); pointer(handle, edge);}
+    for (const edge of ['n','ne','e','se','s','sw','w','nw']) {const handle = document.createElement('div'); handle.className = 'ns-resize-edge ns-edge-' + edge; handle.setAttribute('aria-hidden', 'true'); panel().append(handle); pointer(handle, edge);}
     document.getElementById('nsOverlayMove').addEventListener('keydown', event => {
       const direction = {ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1]}[event.key]; if (!direction) return;
       event.preventDefault(); measure(); const r = geometry(), step = event.shiftKey ? 40 : 10;
@@ -60,6 +66,8 @@
       const x = Math.max(r.left, Math.min(r.left + r.width, event.clientX)), y = Math.max(r.top, Math.min(r.top + r.height, event.clientY));
       schedule({left: x - (x - r.left) * ratio, top: y - (y - r.top) * ratio, width: r.width * ratio, height: r.height * ratio});
     }, {passive: false, capture: true});
+    for(const type of ['click','dblclick','pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','wheel','contextmenu','keyup'])panel().addEventListener(type,event=>event.stopPropagation());
+    panel().addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();document.getElementById('nsOverlayClose').click();}});
     const fit = event => {
       if (panel().hidden) return; schedule(geometry());
       if (event?.type !== 'scroll' && document.activeElement === document.getElementById('nsOverlayBody')) requestAnimationFrame(() => document.getElementById('nsOverlayBody').scrollIntoView({block: 'nearest'}));
@@ -68,10 +76,13 @@
     window.addEventListener('arbor-library-reader-close', () => {if (!panel().hidden && panel().closest('#learningDocumentReader')) {document.body.append(panel()); fit();}});
   }
   function open() {
-    initialize(); clear(); measure(); const v = bounds();
+    initialize(); clear();
+    if(typeof panel().showPopover==='function'){panel().setAttribute('popover','manual');if(!panel().matches(':popover-open'))try{panel().showPopover();}catch{}}
+    measure(); const v = bounds();
     if (!panel().style.width) place({left: v.left + v.width - 520, top: v.top + v.height - 650, width: Math.min(500, v.width - 16), height: Math.min(620, v.height - 16)});
     else place(geometry());
   }
-  function reset() {if (!panel()) return; clear(); panel().removeAttribute('style');}
-  window.ArborNeuroScribeWindow = Object.freeze({open, reset});
+  function close(){clear();if(typeof panel()?.hidePopover==='function')try{panel().hidePopover();}catch{}}
+  function reset() {if (!panel()) return; close(); panel().removeAttribute('style');}
+  window.ArborNeuroScribeWindow = Object.freeze({open,close, reset});
 })();
