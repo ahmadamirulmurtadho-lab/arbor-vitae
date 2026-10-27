@@ -27,6 +27,21 @@ Purpose-Gate PASS: a dedicated Mode Demo card gives this global setting one owne
 Liveliness PASS: the duration form is the focal point, whitespace separates scope from input/actions, and existing primary-button styling identifies Save.
 Craftsmanship PASS: account changes discard stale responses, saves require a loaded revision, server permission/unlock remains decisive, and CAS conflicts require reload. Scoped boundary/focus colors reuse the already verified Arbor note controls (#758a7b and #087965); inherited text/action colors and existing theme identity are preserved. No shared stylesheet was redesigned.
 
-## Publication
+## Publication completed 2026-10-27
 
-Preview/production Worker UUIDs and direct asset/public-config/auth checks will be appended after publication. Deploy with the explicit configurations and --keep-vars --minify --no-upload-source-maps. Preserve bindings, secrets and cron schedules. No load test or live duration override is requested as part of deployment.
+Source commit: `6d84ed1e7b28bf9cb21e33045419d04b9f3e984f`, PR #118, branch `feat/demo-duration-074`, based on completed 073. All eleven changed blobs matched the workspace before deployment.
+
+Preview Worker: `d46be4a6-86b9-48de-ba4d-4f710cf0baf1` at https://mahasiswa-explore-preview.arborvitae.workers.dev.
+Production Worker: `97a2a5f5-ef07-4631-a9d1-14e5eac2704c` at https://mahasiswa.arborvitae.workers.dev.
+
+Production deploy exited 0 with its existing three schedules, R2 vaults, Durable Objects, variables and secrets preserved through --keep-vars. The first attempt failed during an OAuth refresh network outage; the IPv4-first retry succeeded. No credentials were replaced and no global duration override was performed. Large dependencies use drive D; no user checkout was overwritten.
+
+All 30 release assets matched source bytes in preview and production. The canonical production root returned HTTP 200 and matched the release index. Public GET /api/explore/config returned HTTP 200 and the unchanged five-minute default; anonymous /api/maintainer-explore returned HTTP 401. Preview's maintainer route fails closed with SERVER_CONFIG_MISSING/503 because no founder ID is configured there; production founder credentials were not copied into preview. Administrative saves were tested through the native settings handler with fixture authentication, not a live founder login.
+
+A real public demo session was created on each origin, matched the configured 300-second duration, returned status HTTP 200 and was explicitly ended in finally cleanup. No AI/provider call or load test was performed.
+
+At `2026-10-27T12:36:31.545Z`, a fresh mobile-sized production browser loaded Reader 073, showed the dynamic 5 menit label, found the new maintainer card hidden outside administrator access, initialized its Save handler and reported no page errors. An earlier smoke assertion had an incorrectly escaped digit pattern; correcting the assertion passed without application code changes.
+
+The Loader.io verification URL still returns HTTP 200, text/plain and the exact original 41-byte token without redirect. Auto-scroll and NeuroScribe gesture assets from 073 remain included and byte-verified.
+
+Reload the app, unlock System Maintainer through its existing administrator flow, then open Mode Demo. Enter the number/unit and save. This applies globally to new sessions; existing sessions retain their prior expiry. Default stays five minutes until changed by the founder. Documentation-only completion commits do not require another deploy.
