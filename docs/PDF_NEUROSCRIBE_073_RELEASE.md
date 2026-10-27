@@ -31,6 +31,18 @@ Liveliness PASS: the PDF remains the focal point, whitespace separates the two c
 
 Craftsmanship PASS: all new controls were clicked in a real rendered PDF; stop, active, empty/loading-disabled and reset states were exercised. Contrast computed with WCAG relative luminance: ink/paper 12.66:1, active text/forest 9.50:1, component boundary/paper 4.39:1, focus/paper 5.25:1. No low-contrast new text or removed focus outline.
 
-## Publication
+## Publication completed
 
-Pending final preview/production asset and Worker checks. Use explicit wrangler.explore-preview.jsonc and wrangler.mahasiswa.jsonc with --keep-vars --minify --no-upload-source-maps. Preserve all existing secrets, R2/DO bindings and cron schedules. Keep the verified Loader.io token file unchanged. No data migration or load test is part of this release.
+Source commit: `5049809e60e0dc0b52ef0049c2d6984c2405b854`. PR #117 stacks on the previously deployed 072 release and preserves its source/session/Q&A/Student Tools and Loader.io changes.
+
+- Preview: https://mahasiswa-explore-preview.arborvitae.workers.dev — Worker `e9394347-0188-4c89-82a9-d001bc54b9c2`.
+- Production: https://mahasiswa.arborvitae.workers.dev — Worker `f61218bf-f438-4434-af01-f66a2f9896a1`.
+- Both explicit Wrangler deploy commands exited 0 with `--keep-vars --minify --no-upload-source-maps`. Existing production vault/R2 bindings, all three Durable Objects, runtime settings and schedules `* * * * *`, `23 * * * *`, `17 2 * * *` were retained. No migration, secret rotation or load test.
+
+At `2026-10-27T12:12:43.943Z`, all 26 production release assets returned HTTP 200 and matched local Git blob hashes. The same assets passed preview verification. The canonical production root also returned HTTP 200 and matched the release index bytes. Public browser smoke checks on both origins loaded `arbor-document-reader-073`, initialized the gesture module, kept auto-scroll controls hidden outside fullscreen and reported no page errors. These smoke checks do not claim an authenticated physical-device test.
+
+Anonymous Student Tools catalog/favorites endpoints still return HTTP 401. The exact Loader.io verification URL still returns HTTP 200, text/plain, its original 41-byte token, and no redirect or login. An initial preview asset-check fetch encountered a transient network failure; a complete subsequent verification passed before production deploy.
+
+The old Reader stylesheet had LF endings in the Git source while the Windows workspace had CRLF. Its prefix was compared after newline normalization and is unchanged; the stylesheet diff's line-ending noise is not a redesign.
+
+The source is durable in the GitHub branch `feat/pdf-autoscroll-073`. Documentation-only completion commits do not require a new Worker deployment.
