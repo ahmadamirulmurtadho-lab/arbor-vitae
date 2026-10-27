@@ -43,4 +43,22 @@ This source is based on the saved 067 implementation, whose administrator catalo
 
 Favorites, catalog archive/reorder, additional curated websites, butterfly visibility and persistent ambient audio remain in the separately discussed Student Tools plan; they are not represented as implemented by this notes repair.
 
-Production preflight matched the 066 application assets and Worker version `1d1d3d73-063c-4fb3-aa96-8f365d089035`. Publish preview first, verify the exact changed assets, then publish production with existing variables, R2 bindings, Durable Objects and cron triggers preserved. Deployment version IDs and postflight results will be recorded after completion.
+Production preflight matched the 066 application assets and Worker version `1d1d3d73-063c-4fb3-aa96-8f365d089035`. Publish preview first, verify the exact changed assets, then publish production with existing variables, R2 bindings, Durable Objects and cron triggers preserved. Deployment completion is recorded below.
+
+
+## Deployment completion
+
+Deployed source commit: 463bb1aac417f41a86233cbff865114e4f6c8ff4. Source files were byte-compared with the tested Windows tree before publication; the temporary checkpoint reconstruction differences were corrected.
+
+- Preview: https://mahasiswa-explore-preview.arborvitae.workers.dev
+- Preview Worker version: 933e319a-52a7-4cc7-8a11-f549b20b4443
+- Production: https://mahasiswa.arborvitae.workers.dev
+- Production Worker version: ba53c11b-1bb0-45c6-93a2-a68ad1e66584
+- Both Wrangler deploy processes exited 0, each uploading 11 changed static assets.
+- Postflight on both origins: all 11 checked frontend assets (including HTML, app bridge, Student Tools assets, note core/output/window/editor/CSS and Reader JS) returned HTTP 200 and matched local Git blob hashes exactly.
+- Anonymous Student Tools catalog access returned HTTP 401 on both origins.
+- The authenticated Arbor connector runtime tool responded successfully after deployment.
+- Production preserved all three R2 buckets, all three Durable Object bindings, AI/assets bindings, existing runtime variables and all three cron triggers using --keep-vars. No credentials were inserted or rotated by this update.
+- The connector's inherited build_id/work_package strings still refer to older packages. Identify this deployment by the Worker UUID and verified asset hashes, not those inherited strings.
+
+The final expanded browser rerun completed and passed, including the range-specific Markdown/print assertions. The scoped editor delivery gate is complete for this release. Real provider-key authentication still requires owner credentials and was not simulated as a successful live provider call.

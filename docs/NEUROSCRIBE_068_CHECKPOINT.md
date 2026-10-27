@@ -4,6 +4,8 @@ Date: 27 October 2026, Asia/Jakarta.
 
 ## Status
 
+Final completion: exact Windows source comparison and the final browser rerun succeeded. Source commit 463bb1aac417f41a86233cbff865114e4f6c8ff4 was deployed to preview version 933e319a-52a7-4cc7-8a11-f549b20b4443 and production version ba53c11b-1bb0-45c6-93a2-a68ad1e66584. Both postflight asset checks passed; see NEUROSCRIBE_068_RELEASE.md. All earlier NOT DEPLOYED/pending statements below are historical recovery notes.
+
 Update after reconnection: Windows returned in the same turn. All source files were compared with the working copy. The three differences in the reconstructed checkpoint were presentation/line-ending differences (ellipsis, one CSS blank line, Reader CRLF); they were corrected to the exact tested Windows bytes. The final expanded NeuroScribe browser rerun completed successfully and its result was collected. The original workerd tests and production dry-run had passed. See NEUROSCRIBE_068_RELEASE.md for current release evidence. Deployment is still pending until actual version IDs are recorded.
 
 The following text records the earlier disconnection state for recovery context; its pending-comparison and pending-test statements are now superseded by the update above.
