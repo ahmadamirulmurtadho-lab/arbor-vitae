@@ -8,6 +8,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      deploy_after_qa_failure:
+        description: "Deploy to production even if QA Gate fails (manual emergency override)."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -260,7 +266,7 @@ jobs:
       - qa
     if: >-
       ${{
-        needs.qa.result == 'success' &&
+        (needs.qa.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.deploy_after_qa_failure == true)) &&
         github.ref == 'refs/heads/main' &&
         (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
       }}
