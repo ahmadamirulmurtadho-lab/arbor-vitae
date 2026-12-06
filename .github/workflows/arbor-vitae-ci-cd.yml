@@ -18,7 +18,7 @@ concurrency:
 
 env:
   NODE_VERSION: "22"
-  LIVE_URL: "https://acms-companion-neon-preview.acmsreports.workers.dev/"
+  LIVE_URL: "https://mahasiswa.arborvitae.workers.dev/"
 
 jobs:
   qa:
